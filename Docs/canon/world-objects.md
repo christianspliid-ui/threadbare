@@ -78,6 +78,10 @@ A **new node or edge type** additionally keeps the load-bearing rule (full desig
 
 **Cautious expansion, in one sentence:** before a new kind, ask whether it is a class or a subtype of one that exists — the answer is almost always yes, and the registry note on the nearest kind says what was decided last time.
 
+## Game words for things that are not kinds — the word-pair registry
+
+A kind carries its game word beside its code word here (`gameWord`: Place / sublocation). Every **other** term where the player word and the engine word differ — a quantity, a literal, an alias, a band ladder — lives in [`src/data/word-pairs.ts`](../../src/data/word-pairs.ts) (THR-2272): Means / `wealth`, age / `cycle`, freehold / `'holding'`, Congregation / *chapter*, Dissolution threshold / `'broken'`, and the band ladders (Dominion, Heat, Group Cohesion, Memory Word, Means tiers), which it imports or derives from their typed source rather than restating. A code word marked `playerFacing: 'never'` is hunted in the covered player-facing sources (the action catalog, `ui-content.ts`) by [`word-pairs.test.ts`](../../src/data/__tests__/word-pairs.test.ts) against a shrink-only baseline; `npm run check:word-pairs` prints the count. **A new player/code split adds a row there in the same PR as its UL entry**; a pair carried by a kind's `gameWord` stays here, and the test fails on a code word in both.
+
 ## Reading it from the game
 
 - **Headless:** `npm run cli` → `objects` prints every kind with its live count in the running world and the write-time warnings raised so far.

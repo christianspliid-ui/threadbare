@@ -25,23 +25,16 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { UNIFIED_ACTION_TEMPLATES } from '../unified-action-templates';
+import {
+  ENRICHMENT_SYNTAX,
+  collectActionTemplateProse,
+} from '../playerProseSources';
 
-/** Prose keys a player reads, by the object that holds them. */
-const TEMPLATE_PROSE_KEYS = ['description', 'name', 'spellName'] as const;
-const NARRATIVE_PROSE_KEYS = ['success', 'failure', 'initiation'] as const;
-const CONTROL_PROSE_KEYS = ['established', 'active', 'lapsed', 'destroyed', 'usurped'] as const;
-
-/**
- * Enrichment placeholder and conditional-block syntax — `{name}`, `{cast:patron}`,
- * `{?has_faction}…{/has_faction}`. These carry `snake_case` on purpose and the
- * player never sees a character of them: `enrichProse()` resolves the whole span
- * before the string reaches a surface (systemic wiring guide, Capability 1).
- *
- * Stripped before scanning rather than exempted afterwards, because the leak this
- * file hunts can sit *inside* an enriched string, next to a legitimate placeholder.
- */
-const ENRICHMENT_SYNTAX = /\{[^{}]*\}/g;
+// The corpus and the enrichment stripper live in `playerProseSources.ts` (THR-2272),
+// shared with the word-pair leak check so the two sweeps read one corpus. Enrichment
+// syntax (`{name}`, `{cast:patron}`, `{?has_faction}…{/has_faction}`) carries
+// `snake_case` on purpose and is stripped before scanning, never exempted after —
+// a leak can sit inside an enriched string next to a legitimate placeholder.
 
 /**
  * A bare `snake_case` token — the shape every engine identifier takes here
@@ -70,73 +63,20 @@ const DEV_STATUS = [
   /\bunimplemented\b/i,
 ];
 
-interface ProseEntry {
-  templateId: string;
-  field: string;
-  text: string;
-}
-
-/** Every player-facing string in the catalog, tagged with where it came from. */
-function collectPlayerProse(): ProseEntry[] {
-  const entries: ProseEntry[] = [];
-
-  for (const template of UNIFIED_ACTION_TEMPLATES) {
-    const id = template.id;
-    // Read by key rather than by field, so a prose field added later is picked up
-    // by adding its name to the lists above and nothing else.
-    const fields = template as unknown as Record<string, unknown>;
-
-    for (const key of TEMPLATE_PROSE_KEYS) {
-      const value = fields[key];
-      if (typeof value === 'string') entries.push({ templateId: id, field: key, text: value });
-    }
-
-    const narrative = fields.narrativeTemplates;
-    if (narrative && typeof narrative === 'object') {
-      for (const key of NARRATIVE_PROSE_KEYS) {
-        const value = (narrative as Record<string, unknown>)[key];
-        if (typeof value === 'string') {
-          entries.push({ templateId: id, field: `narrativeTemplates.${key}`, text: value });
-        }
-      }
-    }
-
-    const control = fields.controlSpec;
-    const controlNarrative =
-      control && typeof control === 'object'
-        ? (control as Record<string, unknown>).narrativeTemplates
-        : undefined;
-    if (controlNarrative && typeof controlNarrative === 'object') {
-      for (const key of CONTROL_PROSE_KEYS) {
-        const value = (controlNarrative as Record<string, unknown>)[key];
-        if (typeof value === 'string') {
-          entries.push({
-            templateId: id,
-            field: `controlSpec.narrativeTemplates.${key}`,
-            text: value,
-          });
-        }
-      }
-    }
-  }
-
-  return entries;
-}
-
 describe('THR-1085 — action-template prose speaks the world, not the engine', () => {
-  const prose = collectPlayerProse();
+  const prose = collectActionTemplateProse();
 
   it('sweeps a non-empty corpus (guards against a vacuous pass)', () => {
     // A predicate that finds nothing because it collected nothing is the failure
     // mode this whole file exists to avoid.
     expect(prose.length).toBeGreaterThan(400);
-    expect(new Set(prose.map((entry) => entry.templateId)).size).toBeGreaterThan(100);
+    expect(new Set(prose.map((entry) => entry.path.split(' · ')[0])).size).toBeGreaterThan(100);
   });
 
   it('names no engine identifier', () => {
     const offenders = prose.flatMap((entry) => {
       const hits = entry.text.replace(ENRICHMENT_SYNTAX, ' ').match(ENGINE_IDENTIFIER) ?? [];
-      return hits.map((hit) => `${entry.templateId} · ${entry.field} · "${hit}"`);
+      return hits.map((hit) => `${entry.path} · "${hit}"`);
     });
 
     expect(offenders).toEqual([]);
@@ -154,7 +94,7 @@ describe('THR-1085 — action-template prose speaks the world, not the engine', 
   it('narrates no development status', () => {
     const offenders = prose
       .filter((entry) => DEV_STATUS.some((pattern) => pattern.test(entry.text)))
-      .map((entry) => `${entry.templateId} · ${entry.field}`);
+      .map((entry) => entry.path);
 
     expect(offenders).toEqual([]);
   });

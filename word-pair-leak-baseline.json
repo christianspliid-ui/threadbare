@@ -1,0 +1,11 @@
+{
+  "note": "THR-2272 word-pair leak baseline: covered player-facing strings that name a playerFacing:'never' code word from src/data/word-pairs.ts. Shrink-only: fix a leak, then `npm run check:word-pairs -- --update`. Never add a row by hand.",
+  "leaks": [
+    "action-templates · encounter.anomaly.moons_tears · narrativeTemplates.failure · cycle",
+    "action-templates · loc.bless_harvest · description · cycle",
+    "ui-content · UI_TOOLTIPS.ui.harvest_cycle.desc · cycle",
+    "ui-content · UI_TOOLTIPS.ui.harvest_cycle.label · cycle",
+    "ui-content · UI_TOOLTIPS.ui.harvest_echo.desc · cycle",
+    "ui-content · UI_TOOLTIPS.ui.harvest_type.desc · cycle"
+  ]
+}

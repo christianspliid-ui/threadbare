@@ -1,7 +1,7 @@
 ---
 name: ubiquitous-language
 description: Maintain the canonical glossary in `Docs/ubiquitous-language`, including proposal, retirement, and arbitration workflows.
-last_validated_against: 2026-09-11
+last_validated_against: 2026-11-30
 ---
 
 # Ubiquitous Language Skill
@@ -16,6 +16,8 @@ Maintain and enforce the canonical glossary at `Docs/ubiquitous-language/`. Load
 - **Proposal mode** — when you encounter a concept in code, docs, or plans that has no UL entry
 - **Retirement mode** — when you notice a canonical term that appears stale or superseded
 - **Arbitration mode** — when CLAUDE.md, Obsidian, a plan doc, or code comments disagree with UL's definition
+
+**Seating a term whose player word differs from its code word** (an alias like *the `wealth` property*, *code word: chapter*): add a row to `src/data/word-pairs.ts` in the same PR — or, for a kind of thing, the `gameWord` in `src/data/world-objects.ts` — so the pair is checkable, not only prose (THR-2272).
 
 ## Loading strategy
 
