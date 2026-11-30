@@ -22,7 +22,7 @@
       "filename": "Encounters.md",
       "title": "Encounters",
       "contentAdjacent": true,
-      "termCount": 61,
+      "termCount": 65,
       "blurb": "Content-adjacent shard. Terms covering the encounter pipeline: templates, resolution, aftermath, awareness, and causation."
     },
     {
@@ -451,7 +451,7 @@
       ],
       "status": "canonical",
       "statusNote": "proposed [THR-1838](https://linear.app/threadbare/issue/THR-1838), seated with the build, [THR-1811](https://linear.app/threadbare/issue/THR-1811)",
-      "oneLiner": "The beat in which the world offers a god three cards, about once a day.",
+      "oneLiner": "the daily beat in which the world offers a god three cards, paid in essence earned through the card's sphere, or lets them pass",
       "body": "The beat in which the world offers a god three cards, about once a day. The god takes up one, paid in essence it has *earned* through the card's sphere (or from its first sphere at double), or lets them pass; an offering not entered passes when the day turns. Spending on an offering never lowers the earned counter. Code: `beat.offering`, beat kind `offering`; `src/engine/godProgression.ts`.\n\n**Collisions, reconciled:** *Omen* stays the omen track (`[[Omen]]` in Encounters.md), the card `divine.omen` and the Omens panel; the offering is never called an omen on screen. *Within reach* stays the Codex badge (\"you may yet hold this\", `codexRunState.ts`); the offering's price phrases avoid it: *Paid from {sphere}* · *From {primary}, at double* · *Beyond you yet*.",
       "seeAlso": [
         {
@@ -482,7 +482,7 @@
       ],
       "status": "canonical",
       "statusNote": "THR-1838 / THR-1811",
-      "oneLiner": "One of four steps of a run's card ladder, opened by the god's attunement marks summed over its bought spheres (`PROGRESSION_RUNG_MARKS` 0 / 3 / 6 / 8; rung 1 also waits for the opening spine).",
+      "oneLiner": "one of four steps of a run's card ladder, opened by the god's attunement marks; only rises, never shown as a number",
       "body": "One of four steps of a run's card ladder, opened by the god's attunement marks summed over its bought spheres (`PROGRESSION_RUNG_MARKS` 0 / 3 / 6 / 8; rung 1 also waits for the opening spine). A rung only rises. It is never shown as a number. Distinct from `rarityTier` (`[[Rarity Band]]`) and from forecast and spotlight tiers. Code anchor: `rungMarks` / `rungForMarks` in `src/engine/godProgression.ts`.",
       "seeAlso": [
         {
@@ -513,7 +513,7 @@
       ],
       "status": "canonical",
       "statusNote": "THR-1838 / THR-1811",
-      "oneLiner": "A card gifted when a rung opens, because it opens a card family, drives the Dominion loop, or tends the god's threads (`progression.giftBy: 'rung'`).",
+      "oneLiner": "a card gifted when a rung opens (`progression.giftBy: 'rung'`) because it opens a card family, drives the Dominion loop, or tends the god's threads",
       "body": "A card gifted when a rung opens, because it opens a card family, drives the Dominion loop, or tends the god's threads (`progression.giftBy: 'rung'`). Keys arrive one at a time, `RUNG_GIFT_SPACING` apart; the second rung's first key is the god's secondary reach signature. A key the god already holds is skipped.",
       "seeAlso": [
         {
@@ -539,7 +539,7 @@
       ],
       "status": "canonical",
       "statusNote": "THR-1838 / THR-1811",
-      "oneLiner": "The data on a god card that places it on the ladder: `tier` (1–4), `offer` (market / gift), `giftBy` (spine / milestone / rung / signature), `generic`, `pricedIn`, `offerWeight`, `flags`.",
+      "oneLiner": "the data on a god card that places it on the ladder: `tier`, `offer`, `giftBy`, `generic`, `pricedIn`, `offerWeight`, `flags`; tuned by editing the card, never code",
       "body": "The data on a god card that places it on the ladder: `tier` (1–4), `offer` (market / gift), `giftBy` (spine / milestone / rung / signature), `generic`, `pricedIn`, `offerWeight`, `flags`. Required on every ascendant-castable template (`npm run check:god-card-progression`). The distribution is tuned by editing the card, never code.",
       "seeAlso": [
         {
@@ -803,7 +803,7 @@
       ],
       "status": "canonical",
       "statusNote": "seated by THR-1348 under delegated seating, 2026-09-22; veto retained",
-      "oneLiner": "How much of a mortal the world simulates in full.",
+      "oneLiner": "how much of a mortal the world simulates in full — ambient, notable, spotlight; only spotlight mortals run the decision loop; an ambition with a strategic profile pulls its holder in",
       "body": "How much of a mortal the world simulates in full. Three tiers, in order: **ambient** (a face in the crowd — no individual AI), **notable** (named and tracked, promoted by importance), **spotlight** (a fully living individual with their own values, ambitions and choices). **Only spotlight mortals run the decision loop** (`isAutonomousDecisionActor`, shared by the loop and its census), so an ambition held below the spotlight is never carried to the board — it is *silenced*, and `npm run census:reachability` reports it as such. A node with no tier reads as spotlight; that default is pinned and is not to be flipped — mint sites stamp the tier instead.\n\n**Attention follows ambition** (THR-1348, Christian's ruling 2026-09-10). The tier's headcount is the intended attention budget and is not widened. Instead, **an ambition whose template carries a strategic profile pulls its holder into the spotlight** at assignment — the world's builders become the people the player can watch — and, to hold the deciding population flat, **the least-recently-witnessed spotlight mortal with no strategic ambition steps back to notable**. A mortal is *witnessed* when their encounter resolves (`lastWitnessedTick`); one never witnessed steps back first. **A threaded mortal — followed or retinue, any court position but dormant — is never demoted**, nor is the avatar, a mortal commanding an army or seated as a faction's leader or commander, a mortal mid-encounter or mid-undertaking, or one who was themselves pulled. A mortal is pulled **once** (`spotlightPulledTick`); when nobody can step back the pull may run net-additive up to an allowance scaled to the attention budget (`SPOTLIGHT_AMBITION_PULL_OVERFLOW_SHARE` of the deciding population, capped by `SPOTLIGHT_AMBITION_PULL_MAX` — one on a small world, two on a medium one), past which it is refused and the holder stays silenced. Demotion strips nothing the promotion minted. The pull writes one `[[Chronicle Entry]]` (*sets their mind to …*); a demotion writes none.\n\n**Unwatched builders step back** (THR-1523). When no mortal without a strategic ambition can make room, a spotlight **builder** (a strategic-ambition holder, pulled or not) may step back once they are **unwatched**: not *witnessed* **and** no progress on any of their undertakings for `SPOTLIGHT_UNWATCHED_BUILDER_TICKS` (six days), counted from the latest of their witness, their own pull, their work's progress and tick 0. *Unwatched* is not a synonym of *not witnessed*: a builder whose work advances off-screen is not unwatched. A builder who is travelling, **followed** (the Follow button) or threaded never steps back; at most `SPOTLIGHT_UNWATCHED_SWAPS_PER_WINDOW` step back per day. A mortal you kindled is treated like any pulled mortal — six days from the pull, extended by any progress, kept by following them. The stepped-back builder keeps their ambition. The retained dead hold no slot. Behind `SPOTLIGHT_UNWATCHED_BUILDERS_ENABLED`; the ledger's `unwatchedDemotions` and the trace's `demotedReason` name each one.\n\nCode anchors: `src/types/npc.ts` (`SpotlightTier`), `src/engine/npcGraduation.ts` (`hydrateToTier`, `demoteToTier`, `phaseNpcGraduation`), `src/engine/spotlightPull.ts` (`pullHolderIntoSpotlight`, `demotionCandidates`, `readSpotlightLedger`), `src/engine/strategicKindReachability.ts`, `src/data/agent-behavior-constants.ts` (`SPOTLIGHT_AMBITION_PULL_*`, `SPOTLIGHT_WITNESS_WINDOW_TICKS`), trace `spotlight_pull`, `window.__DEBUG.getSpotlightLedger`, CLI `spotlight`.",
       "seeAlso": [
         {
@@ -2814,7 +2814,7 @@
       ],
       "status": "canonical",
       "statusNote": null,
-      "oneLiner": "*Seated 2026-09-28 by THR-1630, which gave the word its first writer.* A `relates_to` bond of family: `basis: 'kin'`.",
+      "oneLiner": "a `relates_to` bond of family (`basis: 'kin'`); every named hero starts with one; readers compare through `bondBasisMatches`, which folds `lineage`, `heir`, `exile_kin` and `kinship` onto it",
       "body": "*Seated 2026-09-28 by THR-1630, which gave the word its first writer.*\n\nA `relates_to` bond of family: `basis: 'kin'`. Every named hero starts the game with one kin among their neighbours (the people of their home settlement, or the nearest settlement of their culture when they live outside one), written in both directions and stamped `origin: 'worldgen'`, alongside one friend and one rival.\n\n**One word, several spellings.** Ambition templates were authored against `lineage`, `heir` and `exile_kin` long before anything wrote a family tie, so every kin-reading template was dead. `kin` is the canonical word a writer stamps; a reader compares through `bondBasisMatches`, which folds `lineage`, `heir`, `exile_kin` and `kinship` onto `kin` (and, in the same table, `enemy` onto `rivalry` and `spouse` onto `romantic`).\n\n**What kin does.** Kin is the heaviest seeded tie (strength 0.8), so when a hero dies their grievance passes to kin (the heir is the strongest positive bond), grief routes to them, and the binder casts them in each other's scenes. A seeded kin tie never counts toward graduation into the deciding tier: seeding gives people family, not agency.\n\nCode anchors: `src/data/bond-basis.ts` (`CANONICAL_BOND_BASES`, `BOND_BASIS_ALIASES`, `bondBasisMatches`), `src/engine/seedLivingWorld.ts` (`seedTies`), `src/engine/npcGraduation.ts` (the `origin` filter).",
       "seeAlso": [
         {
@@ -3478,7 +3478,7 @@
       ],
       "status": "canonical",
       "statusNote": null,
-      "oneLiner": "An `[[Encounter Seed]]` bound to a **place** and a **due tick**, kept by the mortal being on the place's hex within a window after it falls due, and missed otherwise (THR-1479).",
+      "oneLiner": "an Encounter Seed bound to a place and a due tick — kept by being on the place's hex within the window, missed otherwise",
       "body": "An `[[Encounter Seed]]` bound to a **place** and a **due tick**, kept by the mortal being on the place's hex within a window after it falls due, and missed otherwise (THR-1479). The seed carries an `appointment` block naming the place, the window, the counterparty and the **missed** branch; its own template or query is the **kept** branch. The promise is a favour owed — an `owes_favor` edge carrying `properties.appointment`, a member of the world-object **Agreement** kind — redeemed when kept, marked `broken` when missed. The seed is the appointment's one record; nothing is copied onto the mortal. Only encounters mint appointments (director ruling 2026-09-12); a mortal must be able to miss one, and whether they do is personality-driven through their leave margin. The one lawful way for prose to bind a mortal to a place and a time (prose rule 7b's exception).",
       "seeAlso": [
         {
@@ -3767,7 +3767,7 @@
       ],
       "status": "canonical",
       "statusNote": null,
-      "oneLiner": "A mortal's ordinary chores: raw encounters authored `threatRating: 'trivial'` (mending, foraging, resting, harvest, taking stock of holdings).",
+      "oneLiner": "a mortal's ordinary chores (`threatRating: 'trivial'`): they happen and archive but never ask the god, notify, or show in the Ledger's default view",
       "body": "A mortal's ordinary chores: raw encounters authored `threatRating: 'trivial'` (mending, foraging, resting, harvest, taking stock of holdings). Daily life still happens, still archives and still has consequences, but it never asks the god, never raises an encounter notification, and never appears in the Chapter Ledger's default view or badge; the Ledger's **Daily life** filter lists it. Not a *Chapter*: a chapter is a scene the player may attend. Not the attention tier `background` (an effective processing tier, which The First's court position promotes), and not *idle behaviour* (`idleBehavior.ts` fill-in); daily life is the player-facing classification of the content itself. During a pause-mode mortal's **story breath** (`PAUSED_STORY_BREATH_TICKS`) daily life is all she starts. Seated by THR-1715 from [UL-proposal THR-1721](https://linear.app/threadbare/issue/THR-1721).",
       "seeAlso": [
         {
@@ -3906,12 +3906,13 @@
       "name": "Support Bundle",
       "aliases": [
         "EncounterSupportBundle",
-        "Support Specs"
+        "Support Specs",
+        "Support Bundle Contract"
       ],
       "status": "canonical",
       "statusNote": null,
       "oneLiner": "the template-side declaration of supporting entities, resolved into the Cast at instantiation; the bundle is the recipe, the Cast is the dish",
-      "body": "The authored, template-side declaration of an encounter's supporting entities: `EncounterSupportBundle` is a list of `EncounterSupportSpec`s (in use since 2026-04-03), each describing a keyed supporting actor or location — how it is delivered (reused from the graph or spawned), its `spawnName` fallback, and its persistence after the encounter. At instantiation the bundle resolves into the action's `supportBindings` — the Cast. The bundle is the recipe; the Cast is the dish.",
+      "body": "The authored, template-side declaration of an encounter's supporting entities: `EncounterSupportBundle` is a list of `EncounterSupportSpec`s (in use since 2026-04-03), each describing a keyed supporting actor or location — how it is delivered (reused from the graph or spawned), its `spawnName` fallback, and its persistence after the encounter. At instantiation the bundle resolves into the action's `supportBindings` — the Cast. The bundle is the recipe; the Cast is the dish. *Support Bundle Contract* is the name of the plan-doc section (§16 of an encounter plan) that declares the bundle.",
       "seeAlso": [
         {
           "raw": "Cast",
@@ -4059,7 +4060,7 @@
       ],
       "status": "canonical",
       "statusNote": null,
-      "oneLiner": "A kind of thing a person (or an authoring agent) **writes into a catalog** — an Encounter, an Action, an Undertaking, an Item, a Condition, a Power, a Card.",
+      "oneLiner": "a kind of thing a person writes into a catalog (twelve kinds, `src/data/content-objects.ts`); the authoring twin of World Object",
       "body": "A kind of thing a person (or an authoring agent) **writes into a catalog** — an Encounter, an Action, an Undertaking, an Item, a Condition, a Power, a Card. Twelve kinds, one row each in `src/data/content-objects.ts`, catalogued at `Docs/canon/content-objects.md`.\n\n**Distinguish from `[[World Object]]`**, which is a kind of thing the *engine mints into the world*. The two registries answer different questions — *what may I author?* versus *what is out there?* — and the join is one-way: a content object's `instantiatesAs` names the world object a granted entry becomes, or `null` for content that is never instantiated (an Omen is pressure the doom clock reads; a Card is played and spent).\n\nAdding a kind is a registry row **and** a UL term **and** a row on the canon page, in one PR (THR-1485).",
       "seeAlso": [
         {
@@ -4100,7 +4101,7 @@
       ],
       "status": "canonical",
       "statusNote": "seated in `src/data/content-tags.ts` by THR-1486 (THR-1481 slice 2)",
-      "oneLiner": "A word from a **closed vocabulary** that says what a piece of authored content *is*, so other content can ask for it without naming its id.",
+      "oneLiner": "a word from a closed `#`-prefixed vocabulary saying what authored content *is*; projected from typed fields where one exists, never authored twice",
       "body": "A word from a **closed vocabulary** that says what a piece of authored content *is*, so other content can ask for it without naming its id. Every tag carries its `#`: the library has always written `'#weapon'`, and `'weapon'` matches nothing (THR-1146).\n\nTags sit on five axes: `form` (what the thing is — `#weapon`, `#mount`, `#tome`), `family` (what class of story-object — `#relic`, `#blessing`, `#curse`), `reach`, `sphere` and `polarity`. The reach and sphere axes are **derived** from `REACH_DOMAINS` and `SPHERE_NAMES` rather than restated, so a new Reach or Sphere appears in the vocabulary the day it is added.\n\n**Where a typed field already exists, the tag is projected from it and never authored** — an encounter's `reach: 'iron'` yields `#iron`. A tag that contradicts its projection fails the contract test.\n\n**`family` is the wide axis, knowingly.** It holds both \"what kind of object\" (`#relic`, `#trinket`) and \"what walk of life\" (`#combat`, `#knowledge`, `#trade`), because the corpus treats those as one idea — an entry carries `#weapon` *and* `#combat`, never one instead of the other. Splitting them would be a sixth axis and a design decision.\n\n**The axis is presentation and completeness, never query semantics.** The resolver matches tags, not axes; an axis decides how a chip is grouped on a player surface and which axes a kind must carry (`requiredAxes`).\n\n**A tag is a game word.** The codex tag-filter row and the attachment sheet render tags as chips carrying the tag's own word and a `tag.*` tooltip — never the raw `#key` (Laws 14 and 17).\n\n**Adding one is a design-session decision**, recorded on `Docs/canon/content-objects.md`. The generated catalog badges a tag nothing wears as **DEAD**.\n\nDistinguish from `DealContextTag` (`might`, `finesse`, …), which is a **card-context** vocabulary and deliberately not a spelling of the eight Reaches.",
       "seeAlso": [
         {
@@ -4136,7 +4137,7 @@
       ],
       "status": "canonical",
       "statusNote": "resolver landed in THR-1487 (THR-1481 slice 3); bearer-side terms THR-1520",
-      "oneLiner": "A request for content **by kind and tags rather than by id** — *\"an item tagged `#weapon` and `#entropy`\"* instead of *\"`reward_arms_bronze_spear`\"*.",
+      "oneLiner": "a request for content by kind and tags rather than by id; resolved by one pure resolver, gated at authoring time",
       "body": "A request for content **by kind and tags rather than by id** — *\"an item tagged `#weapon` and `#entropy`\"* instead of *\"`reward_arms_bronze_spear`\"*. The shape the reward pool's tag-filtered draw already has (`reward_draw`, THR-1146), generalised so encounter seeds, undertaking catalysts and condition pools can share one resolver.\n\nWhy it matters: literal ids rot. 67 of 115 reveal families matched zero templates before THR-844 aliased them; undertaking `catalystEncounterIds` spell `encounter_` where the corpus spells `encounter.`, so none resolve. A query is gated at authoring time against the runtime's own predicate, so a filter that matches nothing fails the build rather than the tick.\n\nResolution is pure and deterministically ordered; exactly one seeded draw sits on top of it, and gates call the resolver and never the draw.\n\nTwo terms are about the **recipient** and are judged at the call site, never by the resolver (THR-1520): `exclude` — ids never returned, which the reward pool fills with everything the bearer already holds — and `requiresBearerTrait` — a `[[TraitPredicate]]` only a bearer satisfying it may be dealt past. The resolver returns the same hits with the trait term and without it; a site with no bearer to judge treats the term as unmet.",
       "seeAlso": [
         {
@@ -4168,7 +4169,7 @@
       ],
       "status": "canonical",
       "statusNote": null,
-      "oneLiner": "A track of signs the world shows before something breaks — five categories: breach, convergence, reckoning, sphere surge, cultural.",
+      "oneLiner": "a track of signs the world shows before something breaks (five categories); pressure on encounter scoring, never a thing a mortal holds",
       "body": "A track of signs the world shows before something breaks — five categories: breach, convergence, reckoning, sphere surge, cultural. An omen biases which encounters score while it is active, may apply per-tick sphere pressure, and runs for a PRNG-chosen duration inside its authored range.\n\n**An omen is pressure, never a thing a mortal holds.** It instantiates as no `[[World Object]]`, which is why its content row's `instantiatesAs` is `null` by decision rather than by omission (THR-1485). Authored in `src/data/omenTemplates.ts` as `OmenTrackTemplate`.",
       "seeAlso": [
         {
@@ -5080,7 +5081,7 @@
       ],
       "status": "canonical",
       "statusNote": "seated by delegation 2026-09-25 (THR-1548)",
-      "oneLiner": "A fight's clash critical failure; **the one ending that can kill.** Every other `[[Fight Result]]` leaves the fighter alive.",
+      "oneLiner": "a fight's clash critical failure — the one ending that can kill; *mauled* (survives, Scarred) or *slain*",
       "body": "A fight's clash critical failure; **the one ending that can kill.** Every other `[[Fight Result]]` leaves the fighter alive. What happens next is the victor's: a lair's monster kills at a chance set by its temper (`FIGHT_KILL_CHANCE_BY_TEMPER` — berserk 0.15, stubborn 0.05, skittish and bargainer never), drawn once and only after two guards — **The First is never killed in a fight, and neither is the god's avatar** — have passed; a named mortal on a derived card never kills (a duel victor's mercy is the duels plan's). A kill goes through the one death funnel, so a `death_prevented` ward still saves the mortal.\n\nTwo faces. **Mauled** — survived: `[[Scarred]]`, and a `blood_drawn` `[[Grudge]]` toward the victor, monster or mortal. **Slain** — died: retained with `deathCause: 'fight'` and the victor as `slainBy`, and a `named_death` harm written into the reactive loop in exactly the plot's shape, so the dead's bonds take it up and the omen agenda can portend it.\n\nCode anchors: `src/engine/fights/fightEnding.ts` (`fightDeathGuard`, `killStruckDownFighter`, `applyFightEndingForFighter`), `src/data/fight-constants.ts`.",
       "seeAlso": [
         {
@@ -5232,6 +5233,125 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Encounters.md#delve",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "unifiedaction",
+      "name": "UnifiedAction",
+      "aliases": [
+        "— (the runtime instance of `[[UnifiedActionTemplate]]`)"
+      ],
+      "status": "canonical",
+      "statusNote": "seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)",
+      "oneLiner": "one action in flight: the live instance minted from a UnifiedActionTemplate, keyed by `actionId` with its actor, target, template, scale and source",
+      "body": "One action in flight: the live instance minted from a `[[UnifiedActionTemplate]]`, keyed by `actionId` and carrying its `actorId`, `templateId`, `targetId`, `scale` and `source`. The template is authored and shared; a `UnifiedAction` is one actor doing it to one target at one time. Code anchor: `UnifiedAction` in `src/types/unifiedAction.ts`.",
+      "seeAlso": [
+        {
+          "raw": "UnifiedActionTemplate",
+          "termName": "UnifiedActionTemplate",
+          "resolvedSlug": "encounters#unifiedactiontemplate"
+        },
+        {
+          "raw": "ActionStep",
+          "termName": "ActionStep",
+          "resolvedSlug": "encounters#actionstep"
+        },
+        {
+          "raw": "Encounter",
+          "termName": "Encounter",
+          "resolvedSlug": "encounters#encounter"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#unifiedaction",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "actionstep",
+      "name": "ActionStep",
+      "aliases": [
+        "step"
+      ],
+      "status": "canonical",
+      "statusNote": "seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)",
+      "oneLiner": "one step of an action or encounter template: the `reach` it tests, its `duration` range and its `difficulty`; resolves to one StepOutcome",
+      "body": "One step of an action or encounter template: the `reach` it tests, its `duration` range in ticks and its `difficulty` (0–1). A template is an ordered list of steps; each step resolves to one `[[StepOutcome]]`. Code anchor: `ActionStep` in `src/types/unifiedAction.ts`.",
+      "seeAlso": [
+        {
+          "raw": "UnifiedActionTemplate",
+          "termName": "UnifiedActionTemplate",
+          "resolvedSlug": "encounters#unifiedactiontemplate"
+        },
+        {
+          "raw": "ActionStepBranch",
+          "termName": "ActionStepBranch",
+          "resolvedSlug": "encounters#actionstepbranch"
+        },
+        {
+          "raw": "StepOutcome",
+          "termName": "StepOutcome",
+          "resolvedSlug": "encounters#stepoutcome"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#actionstep",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "actionstepbranch",
+      "name": "ActionStepBranch",
+      "aliases": [
+        "— (a branching step)"
+      ],
+      "status": "canonical",
+      "statusNote": "seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)",
+      "oneLiner": "a step whose definition depends on an earlier choice (`branchOnStep`, `variants`, `fallback`); branching encounters only",
+      "body": "A step whose definition depends on the choice made at an earlier step: `branchOnStep` names that step, `variants` maps each `choiceId` to an `[[ActionStep]]`, and `fallback` runs when no choice was recorded. **Only branching encounters authored under `src/data/encounters/` may use it**; linear templates (guild, social, tavern, combat, borderland) carry their player choice in aftermath reactions instead (THR-191). Code anchor: `ActionStepBranch` in `src/types/unifiedAction.ts`.",
+      "seeAlso": [
+        {
+          "raw": "ActionStep",
+          "termName": "ActionStep",
+          "resolvedSlug": "encounters#actionstep"
+        },
+        {
+          "raw": "StepOutcome",
+          "termName": "StepOutcome",
+          "resolvedSlug": "encounters#stepoutcome"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#actionstepbranch",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "stepoutcome",
+      "name": "StepOutcome",
+      "aliases": [
+        "outcome band"
+      ],
+      "status": "canonical",
+      "statusNote": "seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)",
+      "oneLiner": "the six-way result of one step: critical success, success, success at cost, near miss, failure, critical failure",
+      "body": "The six-way result of resolving one `[[ActionStep]]`, best to worst: `critical_success`, `success`, `success_at_cost`, `near_miss`, `failure`, `critical_failure`. The list is `STEP_OUTCOMES` in `src/types/unifiedAction.ts`; band tables elsewhere are asserted total by iterating it, so a new band is added there first.",
+      "seeAlso": [
+        {
+          "raw": "ActionStep",
+          "termName": "ActionStep",
+          "resolvedSlug": "encounters#actionstep"
+        },
+        {
+          "raw": "Nudge",
+          "termName": "Nudge",
+          "resolvedSlug": "encounters#nudge"
+        },
+        {
+          "raw": "Band Fragment",
+          "termName": "Band Fragment",
+          "resolvedSlug": "prose#band-fragment"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#stepoutcome",
       "contentAdjacent": true
     },
     {
@@ -5403,7 +5523,7 @@
       ],
       "status": "canonical",
       "statusNote": null,
-      "oneLiner": "How remarkable a thing is, in four words: **Mundane**, **Storied**, **Mythic**, **Legendary** — numeric `tier` 1–4 on an item (`RarityTier`, `RARITY_TIER_NAMES`, `src/types/rarity.ts`).",
+      "oneLiner": "how remarkable a thing is in four words — Mundane, Storied, Mythic, Legendary; shown as a badge, never a numeral",
       "body": "How remarkable a thing is, in four words: **Mundane**, **Storied**, **Mythic**, **Legendary** — numeric `tier` 1–4 on an item (`RarityTier`, `RARITY_TIER_NAMES`, `src/types/rarity.ts`). Shown as the rarity badge on the artifact sheet; never as a numeral.\n\n**The *Storied* ruling (THR-1570, 2026-09-27).** *Storied* is both the second rarity word and an `[[Artifact Trait]]` (*has seen a thing or two / much / it all*). They are **one meaning, not two**: *Storied* means **has a history**. The band is the promise a thing makes about its history at birth; the trait is where that history lives and grows. The rule that makes the words agree: **a generated item of band Storied or higher is always born carrying the Storied trait** — a masterwork at level one (it has seen only its making), a found thing at `STORIED_START_LEVEL_FOUND_BY_BAND` (a past, but level three is only ever earned). A Mundane thing may still *earn* the trait by being carried where things happen.\n\nThe item generator (`src/engine/itemGenerator/`) mints Storied and up only; Mundane gear stays in the hand catalog. A workshop never makes a Legendary (`MASTERWORK_MAX_BAND`); a great day at the forge (`critical_success`) makes a Mythic thing.",
       "seeAlso": [
         {
@@ -5988,7 +6108,7 @@
       ],
       "status": "canonical",
       "statusNote": "seated by delegation 2026-09-25 (THR-1548)",
-      "oneLiner": "The one fight wound that never heals: a `scar`-class condition written on a mortal who was **struck down** in a fight and lived (the *mauled* ending).",
+      "oneLiner": "the one fight wound that never heals: a `scar`-class condition on a mortal who was struck down and lived",
       "body": "The one fight wound that never heals: a `scar`-class condition written on a mortal who was **struck down** in a fight and lived (the *mauled* ending). Written through the one condition writer (`applyConditionToActor`), so tag immunity refuses it like any other condition; the instance edge carries the victor as `inflictedBy` and the tick as `scarredTick`, and it has no duration, so it never expires. It moves no capability — it is a narrative mark. A mortal is scarred once: a second mauling adds no second scar (the first scar is the story, and `inflictedBy` keeps the first victor), though the grudge toward the new victor is still written.\n\n*The SCAR chip names what an encounter cost; Scarred is the one fight wound that never heals, and the chip that reports it is a SCAR.* The word \"mark\" is not used for it: the UL gives that word to `[[Hidden Mark]]`.\n\nCode anchors: `src/data/condition-trait-content.ts` (the definition), `src/engine/fights/fightEnding.ts` (`writeMauled`), `src/data/fight-constants.ts` (`FIGHT_SCARRED_TRAIT_ID`).",
       "seeAlso": [
         {

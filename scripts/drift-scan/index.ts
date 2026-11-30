@@ -112,6 +112,17 @@ const UL_STOPWORDS = new Set([
   "vite",
   "vitest",
   "workflow",
+  // THR-2271 / THR-911 verdicts — false positives, not game vocabulary. Recorded on THR-911.
+  "claude code", // the tool, not a game term
+  "readonlyset", // TypeScript built-in
+  "kael thornweaver", // fixture and example character name
+  "thematic pressure", // Linear project name in plan-doc headers
+  "living world", // Linear project name in plan-doc headers
+  "blast radius", // plain engineering English
+  "heavy hand", // encounter-pipeline plan-doc section label
+  "experience differentiator gate", // encounter-pipeline skill gate name
+  "encounter pipeline", // the encounter-pipeline skill's name
+  "encounterveil", // UI component, owned by Docs/design-system
 ]);
 
 export type SignalResult =
@@ -639,11 +650,31 @@ function buildCanonicalLookup(terms: UlTerm[]): Set<string> {
   return canonical;
 }
 
+/**
+ * The spellings a heading is actually written as in a corpus. A heading such as
+ * `mentors (edge)`, `Ubiquitous Language (UL)` or `worldVersion / touchWorld()` is never
+ * spelled that way in prose, so matching the heading verbatim reported eight live terms as
+ * "canonical-unused" for months (THR-911). Each form is matched on its own.
+ */
+export function ulTermSearchForms(name: string): string[] {
+  const forms = new Set<string>([name]);
+  const withoutParen = name.replace(/\s*\([^)]*\)/g, "").trim();
+  if (withoutParen) forms.add(withoutParen);
+  for (const m of name.matchAll(/\(([^)]+)\)/g)) forms.add(m[1].trim());
+  for (const part of withoutParen.split(/\s+\/\s+/)) {
+    const bare = part.replace(/\(\)$/, "").trim();
+    if (bare) forms.add(bare);
+  }
+  return [...forms].filter((f) => f.length >= 2);
+}
+
 function countTermOccurrences(corpus: CorpusEntry[], term: string): number {
-  const pattern = new RegExp(`\\b${escapeRegex(term)}\\b`, "gi");
   let count = 0;
-  for (const entry of corpus) {
-    count += countRegexMatches(entry.text, pattern);
+  for (const form of ulTermSearchForms(term)) {
+    const pattern = new RegExp(`\\b${escapeRegex(form)}\\b`, "gi");
+    for (const entry of corpus) {
+      count += countRegexMatches(entry.text, pattern);
+    }
   }
   return count;
 }

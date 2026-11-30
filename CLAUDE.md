@@ -90,7 +90,7 @@ Settled. Do not revisit. Full statements, rationale and measurements: [`Docs/can
 - **Everything is a graph node/edge.** No separate relational tables.
 - **Reaches and Spheres are orthogonal axes.** Reaches = what you do; Spheres = what fuels it. Neither subsumes the other.
 - **Ascendants use the same prerequisite system as agents** — powerful former mortals, not a special-cased entity type.
-- **No inventing node types without verification** — check `src/types/graph.ts` and `world-model.json`; if it is genuinely new, **stop and ask the human**, then design it fully (category, properties, edges, tick participation, traces) before code.
+- **No inventing node types without verification** — check `src/types/graph.ts` and the world-objects catalogue (`Docs/canon/world-objects.md` / `src/data/world-objects.ts`); if it is genuinely new, **stop and ask the human**, then design it fully (category, properties, edges, tick participation, traces) before code.
 - **Relationships between entities are graph edges, not property fields.** Check `src/types/graph.ts` for an existing edge first.
 - **Agent position is three-tier: hex → location → sublocation**, via a single `located_at` edge to the most specific node. **The sublocation tier is `type: 'location'` carrying `parentLocationId`** (THR-1183) — ask through `src/engine/sublocationShape.ts` (`isPlaceNode` / `isLocationNode` / `getPlaceNodes` / `getLocationNodes` / `resolveToParentLocation`); a bare `getNodesByType('location')` returns **both** tiers.
 - **Encounter awareness is hex-granular** (`encounterAwareness.ts`) — everything on a visible hex is visible; cross-hex is hex distance vs per-reach awareness hops. The location distance matrix is not used for awareness.

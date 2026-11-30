@@ -272,11 +272,11 @@ The node an action is performed on or with (`action.targetId`) — distinct from
 
 ### Support Bundle
 
-**Aliases:** EncounterSupportBundle, Support Specs
+**Aliases:** EncounterSupportBundle, Support Specs, Support Bundle Contract
 **Also see:** `[[Cast]]`, `[[Scene]]`, `[[UnifiedActionTemplate]]`
 **Status:** canonical
 
-The authored, template-side declaration of an encounter's supporting entities: `EncounterSupportBundle` is a list of `EncounterSupportSpec`s (in use since 2026-04-03), each describing a keyed supporting actor or location — how it is delivered (reused from the graph or spawned), its `spawnName` fallback, and its persistence after the encounter. At instantiation the bundle resolves into the action's `supportBindings` — the Cast. The bundle is the recipe; the Cast is the dish.
+The authored, template-side declaration of an encounter's supporting entities: `EncounterSupportBundle` is a list of `EncounterSupportSpec`s (in use since 2026-04-03), each describing a keyed supporting actor or location — how it is delivered (reused from the graph or spawned), its `spawnName` fallback, and its persistence after the encounter. At instantiation the bundle resolves into the action's `supportBindings` — the Cast. The bundle is the recipe; the Cast is the dish. *Support Bundle Contract* is the name of the plan-doc section (§16 of an encounter plan) that declares the bundle.
 
 ---
 
@@ -824,3 +824,43 @@ The **code word** for a [[Lead]]: the `knows_clue_of` edge, its types, its trace
 An expedition into a ruin, admitted by `phaseDelveAdmission` when a mortal holding a **located** [[Lead]] stands on the ruin's hex; admission consumes the lead. Elder ruins and ruined settlements (after `RUINED_SETTLEMENT_DELVE_DECAY_TICKS`) both admit delves. Delve families are group-eligible — a [[Company]] may take one a lone mortal cannot. Discovery through delving is the third breadth path for the Ascendant's cards (rulebook §4).
 
 Code anchors: `src/engine/phases/delveAdmission.ts`, `src/engine/ruins/delveTypes.ts`, `src/engine/ruins/delveVariant.ts`.
+
+---
+
+### UnifiedAction
+
+**Aliases:** — (the runtime instance of `[[UnifiedActionTemplate]]`)
+**Also see:** `[[UnifiedActionTemplate]]`, `[[ActionStep]]`, `[[Encounter]]`
+**Status:** canonical — seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)
+
+One action in flight: the live instance minted from a `[[UnifiedActionTemplate]]`, keyed by `actionId` and carrying its `actorId`, `templateId`, `targetId`, `scale` and `source`. The template is authored and shared; a `UnifiedAction` is one actor doing it to one target at one time. Code anchor: `UnifiedAction` in `src/types/unifiedAction.ts`.
+
+---
+
+### ActionStep
+
+**Aliases:** step
+**Also see:** `[[UnifiedActionTemplate]]`, `[[ActionStepBranch]]`, `[[StepOutcome]]`
+**Status:** canonical — seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)
+
+One step of an action or encounter template: the `reach` it tests, its `duration` range in ticks and its `difficulty` (0–1). A template is an ordered list of steps; each step resolves to one `[[StepOutcome]]`. Code anchor: `ActionStep` in `src/types/unifiedAction.ts`.
+
+---
+
+### ActionStepBranch
+
+**Aliases:** — (a branching step)
+**Also see:** `[[ActionStep]]`, `[[StepOutcome]]`
+**Status:** canonical — seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)
+
+A step whose definition depends on the choice made at an earlier step: `branchOnStep` names that step, `variants` maps each `choiceId` to an `[[ActionStep]]`, and `fallback` runs when no choice was recorded. **Only branching encounters authored under `src/data/encounters/` may use it**; linear templates (guild, social, tavern, combat, borderland) carry their player choice in aftermath reactions instead (THR-191). Code anchor: `ActionStepBranch` in `src/types/unifiedAction.ts`.
+
+---
+
+### StepOutcome
+
+**Aliases:** outcome band
+**Also see:** `[[ActionStep]]`, `[[Nudge]]`, `[[Band Fragment]]`
+**Status:** canonical — seated by delegation 2026-11-30 (THR-2271, from drift scan THR-911; veto retained)
+
+The six-way result of resolving one `[[ActionStep]]`, best to worst: `critical_success`, `success`, `success_at_cost`, `near_miss`, `failure`, `critical_failure`. The list is `STEP_OUTCOMES` in `src/types/unifiedAction.ts`; band tables elsewhere are asserted total by iterating it, so a new band is added there first.

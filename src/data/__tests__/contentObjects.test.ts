@@ -41,6 +41,7 @@ import {
 import { CONTENT_CATALOGS, catalogKey, entriesFor, entriesOfKind } from '../contentCatalogs';
 import { WORLD_OBJECT_KINDS } from '../world-objects';
 import { SUBSYSTEM_NAMES } from '../../../scripts/subsystems-registry';
+import { unresolvedUlTerms, shardAnchors } from './ulGlossary';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 
@@ -182,25 +183,10 @@ describe('content-object registry — internal consistency', () => {
     // Without it a row can point at a term that was never written, or — the case this
     // caught on its first run — at one that was *retired*: `Encounters.md#encountertemplate`
     // resolves to a retirement notice telling the reader not to use the format.
-    const anchorOf = (heading: string) =>
-      heading.toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/\s+/g, '-');
-    const shards = new Map<string, Set<string>>();
-    const broken: string[] = [];
-    for (const k of CONTENT_OBJECT_KINDS) {
-      const [shard, anchor] = k.ulTerm.split('#');
-      if (!shard || !anchor) { broken.push(`${k.id}: malformed ulTerm '${k.ulTerm}'`); continue; }
-      if (!shards.has(shard)) {
-        const file = path.join(REPO_ROOT, 'Docs', 'ubiquitous-language', shard);
-        if (!fs.existsSync(file)) { broken.push(`${k.id}: no shard ${shard}`); continue; }
-        const headings = fs.readFileSync(file, 'utf-8').split('\n')
-          .filter(l => l.startsWith('### ')).map(l => anchorOf(l.slice(4)));
-        shards.set(shard, new Set(headings));
-      }
-      if (!shards.get(shard)?.has(anchor)) broken.push(`${k.id}: ${shard} has no heading anchored '${anchor}'`);
-    }
+    const broken = unresolvedUlTerms(CONTENT_OBJECT_KINDS);
     expect(broken, 'ulTerm values that do not resolve to a UL heading').toEqual([]);
     // The three terms this slice seated must be findable by the name the registry uses.
-    const enc = shards.get('Encounters.md')!;
+    const enc = shardAnchors('Encounters.md');
     for (const seated of ['content-object', 'content-tag', 'content-query']) {
       expect(enc.has(seated), `Encounters.md is missing the '${seated}' term`).toBe(true);
     }
