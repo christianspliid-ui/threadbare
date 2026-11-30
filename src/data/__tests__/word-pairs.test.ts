@@ -53,7 +53,7 @@ describe('THR-2272 — the word-pair registry', () => {
     const worldCodeWords = new Set<string>();
     for (const kind of WORLD_OBJECT_KINDS) {
       const game = kind.gameWord.toLowerCase();
-      const words = [kind.id];
+      const words: string[] = [kind.id];
       if (kind.shape.kind === 'node') {
         words.push(...(kind.shape.discriminator?.values ?? []));
         if (kind.shape.refines) words.push(kind.shape.refines.value);
