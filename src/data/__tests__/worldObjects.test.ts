@@ -17,6 +17,8 @@
  *   5b. Every kind's `owningSystem` is a real systems-inventory subsystem, and every
  *      writer's module domain is claimed by some subsystem — the join that lets the
  *      undertaking grid emit a subsystem × verb view (THR-1407).
+ *   5c. Every kind's `ulTerm` resolves to a real heading in a real UL shard (THR-2271) —
+ *      the world-object twin of the content-object registry's guard E.
  *   6. A small seeded world writes no discriminator value the registry does not claim —
  *      the write-time guard, run against a generated world rather than a fixture, so a
  *      writer that mints an unregistered subtype fails here before it fails in `--check`.
@@ -41,6 +43,7 @@ import { SUBLOCATION_TYPE_CATEGORY } from '../sublocation-category-art';
 import { WORLD_REF_KINDS, WORLD_REF_RESERVED_KINDS, isWorldRefKind } from '../../types/worldRef';
 import { validateNodeAgainstRegistry, getNodeSchema } from '../../types/nodeSchema';
 import { parseUnionMembers, stripLineComments } from '../../../scripts/anchor-catalog-sources';
+import { unresolvedUlTerms } from './ulGlossary';
 import { SUBSYSTEM_NAMES, SUBSYSTEM_DOMAINS, CROSS_CUTTING_DOMAINS } from '../../../scripts/subsystems-registry';
 import { initializeGameState, MAP_SIZE_PRESETS } from '../../engine/gameInit';
 import { runTick, resetEventCounter, resetDecisionCache } from '../../engine/orchestrator';
@@ -144,6 +147,12 @@ describe('world-object registry — internal consistency', () => {
       .filter(k => !SUBSYSTEM_NAMES.has(k.owningSystem))
       .map(k => `${k.id}: ${k.owningSystem}`);
     expect(unknown, 'owningSystem values absent from SUBSYSTEM_NAMES').toEqual([]);
+  });
+
+  it('names a ulTerm that resolves to a real heading in a real UL shard (THR-2271)', () => {
+    // Shared with the content-object registry's guard E: a row pointing at a heading that
+    // was never written — or was renamed — fails by id, not by a reader's dead link.
+    expect(unresolvedUlTerms(WORLD_OBJECT_KINDS), 'ulTerm values that do not resolve to a UL heading').toEqual([]);
   });
 
   it('names writers whose module domain some subsystem claims', () => {

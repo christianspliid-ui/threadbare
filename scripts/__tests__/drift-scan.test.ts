@@ -11,6 +11,8 @@ import {
   evaluateSkillFreshness,
   evaluateTestSuiteHealth,
   evaluateUlDrift,
+  ulTermSearchForms,
+  extractCandidateTerms,
   executeSignalSteps,
   parseCodesightImporters,
   type SkillFreshnessEntry,
@@ -128,6 +130,37 @@ describe("drift-scan S4", () => {
       expect(evaluation.signal.summary).toContain("canonical-unused");
       expect(evaluation.signal.summary).toContain("used-uncanonical");
     }
+  });
+});
+
+describe("drift-scan S4 compound headings (THR-2271)", () => {
+  it("searches the spellings a compound heading is written as", () => {
+    expect(ulTermSearchForms("mentors (edge)")).toEqual(expect.arrayContaining(["mentors"]));
+    expect(ulTermSearchForms("Ubiquitous Language (UL)")).toEqual(
+      expect.arrayContaining(["Ubiquitous Language", "UL"]),
+    );
+    expect(ulTermSearchForms("worldVersion / touchWorld()")).toEqual(
+      expect.arrayContaining(["worldVersion", "touchWorld"]),
+    );
+  });
+
+  it("does not report a term unused when only its short form appears", () => {
+    const terms = parseUlShardTerms(
+      "### Non-Functional Priority (NFP)\n\n**Status:** canonical\n",
+      "Process.md",
+    );
+    const evaluation = evaluateUlDrift({
+      runDate: "2026-11-30",
+      terms,
+      priorLastSeen: { "non-functional priority (nfp)": "2026-01-01" },
+      corpus: [{ file: "Docs/a.md", text: "The NFP ordering decides ties." }],
+    });
+    expect(evaluation.signal.status).toBe("green");
+  });
+
+  it("skips the THR-911 false positives", () => {
+    const found = extractCandidateTerms("Claude Code and Blast Radius and Heavy Hand and EncounterVeil");
+    expect(found).toEqual([]);
   });
 });
 

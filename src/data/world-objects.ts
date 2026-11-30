@@ -421,13 +421,13 @@ export const WORLD_OBJECT_KINDS: readonly WorldObjectKind[] = [
 
   // ── Content that lives in the graph ──
   K({
-    id: 'action_template', gameWord: '(action template)', ulTerm: 'Encounters.md#template', worldRef: null,
+    id: 'action_template', gameWord: '(action template)', ulTerm: 'Encounters.md#unifiedactiontemplate', worldRef: null,
     shape: { kind: 'node', nodeType: 'action_template' },
     owningSystem: 'Encounters & Dilemmas', writers: ['gameInit'], status: 'content', contentKind: 'action_template',
     note: 'Authored content imported as nodes; not a thing a player points at.',
   }),
   K({
-    id: 'encounter_template', gameWord: '(encounter template)', ulTerm: 'Encounters.md#template', worldRef: 'encounter',
+    id: 'encounter_template', gameWord: '(encounter template)', ulTerm: 'Encounters.md#unifiedactiontemplate', worldRef: 'encounter',
     shape: { kind: 'node', nodeType: 'encounter_template' },
     owningSystem: 'Encounters & Dilemmas', writers: [], status: 'content', contentKind: 'encounter_template',
     note: 'A template graph node (design plan §3.8); no writer on the census seeds.',

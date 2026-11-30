@@ -45,6 +45,10 @@ Load this file at session start (referenced from CLAUDE.md). Load specific shard
 - **[Memory Word](./Cosmology.md#memory-word)** — how faded an echo is, as a word: still warm / fading / almost gone
 - **[Account Record](./Cosmology.md#account-record)** — the small versioned record that carries between runs; not a world save
 - **[World Tilt](./Cosmology.md#world-tilt)** — how far a new world leans toward the spheres earlier gods drew on, through the cosmology profile
+- **[Offering](./Cosmology.md#offering)** — the daily beat in which the world offers a god three cards, paid in essence earned through the card's sphere, or lets them pass
+- **[Rung](./Cosmology.md#rung)** — one of four steps of a run's card ladder, opened by the god's attunement marks; only rises, never shown as a number
+- **[Key Card](./Cosmology.md#key-card)** — a card gifted when a rung opens (`progression.giftBy: 'rung'`) because it opens a card family, drives the Dominion loop, or tends the god's threads
+- **[Card Progression](./Cosmology.md#card-progression)** — the data on a god card that places it on the ladder: `tier`, `offer`, `giftBy`, `generic`, `pricedIn`, `offerWeight`, `flags`; tuned by editing the card, never code
 
 ### Agents
 
@@ -111,6 +115,8 @@ Load this file at session start (referenced from CLAUDE.md). Load specific shard
 - **[Agreement](./Agents.md#agreement)** — a standing obligation as an *edge*, never a node: a favour (`owes_favor`) or a mark (`knows_secret_of`); the leverage economy, held from opposite ends
 - **[Means](./Agents.md#means)** — the player word for the engine's `wealth`; always a tier word, never a number (Laws 4/13)
 - **[Motive gate](./Agents.md#motive-gate)** — the licence a destroy verb needs: grudge, rivalry, contested ambition or faction war toward the owner; opt-in, and an unowned target is refused
+- **[Spotlight Tier](./Agents.md#spotlight-tier)** — how much of a mortal the world simulates in full — ambient, notable, spotlight; only spotlight mortals run the decision loop; an ambition with a strategic profile pulls its holder in
+- **[Kin](./Agents.md#kin)** — a `relates_to` bond of family (`basis: 'kin'`); every named hero starts with one; readers compare through `bondBasisMatches`, which folds `lineage`, `heir`, `exile_kin` and `kinship` onto it
 
 ### Encounters
 
@@ -168,6 +174,17 @@ Load this file at session start (referenced from CLAUDE.md). Load specific shard
 - **[Lead](./Encounters.md#lead)** — what a mortal knows about where a ruin or wonder lies; three rungs (vague / narrowed / located), sharpened by a survey, stale if unworked; a `knows_clue_of` edge (THR-1662)
 - **[Clue](./Encounters.md#clue)** — the code word for a Lead; code and traces only, never a player surface (THR-1662)
 - **[Delve](./Encounters.md#delve)** — an expedition into a ruin, admitted when a mortal with a *located* lead stands on the ruin's hex (THR-1662)
+- **[Appointment](./Encounters.md#appointment)** — an Encounter Seed bound to a place and a due tick — kept by being on the place's hex within the window, missed otherwise
+- **[Daily Life](./Encounters.md#daily-life)** — a mortal's ordinary chores (`threatRating: 'trivial'`): they happen and archive but never ask the god, notify, or show in the Ledger's default view
+- **[Content Object](./Encounters.md#content-object)** — a kind of thing a person writes into a catalog (twelve kinds, `src/data/content-objects.ts`); the authoring twin of World Object
+- **[Content Tag](./Encounters.md#content-tag)** — a word from a closed `#`-prefixed vocabulary saying what authored content *is*; projected from typed fields where one exists, never authored twice
+- **[Content Query](./Encounters.md#content-query)** — a request for content by kind and tags rather than by id; resolved by one pure resolver, gated at authoring time
+- **[Omen](./Encounters.md#omen)** — a track of signs the world shows before something breaks (five categories); pressure on encounter scoring, never a thing a mortal holds
+- **[Struck Down](./Encounters.md#struck-down)** — a fight's clash critical failure — the one ending that can kill; *mauled* (survives, Scarred) or *slain*
+- **[UnifiedAction](./Encounters.md#unifiedaction)** — one action in flight: the live instance minted from a UnifiedActionTemplate, keyed by `actionId` with its actor, target, template, scale and source
+- **[ActionStep](./Encounters.md#actionstep)** — one step of an action or encounter template: the `reach` it tests, its `duration` range and its `difficulty`; resolves to one StepOutcome
+- **[ActionStepBranch](./Encounters.md#actionstepbranch)** — a step whose definition depends on an earlier choice (`branchOnStep`, `variants`, `fallback`); branching encounters only
+- **[StepOutcome](./Encounters.md#stepoutcome)** — the six-way result of one step: critical success, success, success at cost, near miss, failure, critical failure
 
 ### Traits
 
@@ -192,6 +209,8 @@ Load this file at session start (referenced from CLAUDE.md). Load specific shard
 - **[Strained](./Traits.md#strained)** — a timed condition that thins one Reach, the price a strain spell charges (`condition.strained.<reach>`, THR-1571 / THR-1673); not Exhausted, never a permanent Reach loss
 - **[Temper](./Traits.md#temper)** — how a creature breaks when a fight turns (*stubborn*, *berserk*, *skittish*, *bargains*); a `trait.temper.*` trait each lair monster is minted with, read at the fight's temper checkpoint (THR-1544)
 - **[Tag Namespace](./Traits.md#tag-namespace)** — every content tag is written `#`-prefixed across one shared namespace; `normalizeTag` strips one leading `#` as a safety net, but the convention is the rule
+- **[Rarity Band](./Traits.md#rarity-band)** — how remarkable a thing is in four words — Mundane, Storied, Mythic, Legendary; shown as a badge, never a numeral
+- **[Scarred](./Traits.md#scarred)** — the one fight wound that never heals: a `scar`-class condition on a mortal who was struck down and lived
 
 ### Prose
 
@@ -278,8 +297,4 @@ Load this file at session start (referenced from CLAUDE.md). Load specific shard
 
 ---
 
-*v1.19 — 8 shards, **235 terms: 227 canonical, 5 deprecated, 1 rejected, 1 proposed, 1 retired** (THR-1813 seated the five THR-1845 words: `Cosmology#run`, `Cosmology#echo`, `Cosmology#memory-word`, `Cosmology#account-record`, `Cosmology#world-tilt`; per-shard census: Agents 64, Encounters 61, Cosmology 22, Traits 22, Graph 21, Process 17, Coordination 14, Prose 14. **The v1.18 tally was stale by 10** — terms seated after THR-1701 without the recount this line mandates). v1.18: (THR-1701 seated `Cosmology#tradition`; per-shard census: Agents 62, Encounters 60, Traits 22, Graph 21, Process 17, Coordination 14, Prose 14, Cosmology 10. **The v1.17 tally was stale by 33** — terms seated after THR-1457 without the recount this line mandates). v1.17: THR-1457 seated the eight delegated words: `Agents#hold`, `Agents#agreement`, `Agents#means`, `Agents#motive-gate`, `Encounters#cast-verb`, `Encounters#forecast-tier`, `Encounters#composition-contract`, `Prose#motive-receipt`). Per-shard census: Agents 56, Encounters 40, Graph 20, Process 17, Traits 16, Coordination 14, Prose 14, Cosmology 9. **The v1.16 tally was stale by 1** — it read `177 / 169 canonical` with `Agents 51` while the shards held 178 headings (`Agents 52`), because `Agents#realm` was seated by THR-1155 without the recount this very line mandates; that is the **fifth** time the count has been caught stale, and every one of the five was an addition seated without recounting. **Recount after any term change** with `grep -hoE "^\*\*Status:\*\* [A-Za-z]+" Docs/ubiquitous-language/*.md | sort | uniq -c` — count every `**Status:**` line, not only the statuses you expect (twice caught stale by an unexpected status). The `-oE … [A-Za-z]+` tail matches the **leading status word only**, so the annotated form and the bare form tally as one row (THR-1470; the previous `grep -h` recount reported `canonical (seated by …)` and bare `canonical` as two rows and told you to strip the notes by hand). **The annotated form is the recommended one** — `**Status:** canonical (seated 2026-09-03, THR-1390)` records when and why a term was seated, where a bare `canonical` records nothing; the `?view=ul` dashboard parses the leading word as the status and renders the parenthetical as a provenance note beside it, and this recount reads it the same way. When cross-checking against `### ` headings, exclude this README — it carries its own section headers. Coverage expands via the propose-new-term flow. UL wins on terminology disagreements.*
-
-*Index coverage: **177 of 177** — index every term in the same commit that seats it. `band-fragment` is shard-crossing and carries one row per shard, so 177 headings resolve to 177 anchors. **Measured both directions at THR-1391, not asserted:** that run diffed 177 shard headings against 177 index anchors with zero unindexed terms and zero dead anchors, seating `rivalry` and `covet-rivalry` in the same commit as their index rows. This line is an assertion, not a guard — it has been wrong twice while reading true (`141 of 141` with 15 terms unrecorded; `161 of 161` with 3), and only a measured diff can tell you which it is today. Verify with the shard-vs-index diff (THR-806): slugify every shard `### ` heading with `slugifyHeading` from `scripts/generate-ul-dashboard-data.ts` and diff both directions against the anchors above. Use that function, never a hand-rolled slugifier (it collapses repeated hyphens, which a naive one misreports as two dead anchors), and never the dashboard generator's warning list (its one-liner fallback stays silent on unindexed terms). **Match anchors with `[a-z0-9_-]+`, not `[a-z0-9-]+`** — three seated terms carry an underscore (`agents#reputation_set`, `agents#standing_welcome`, `graph#located_at-edge`), and a hyphen-only anchor pattern reports exactly those three as unindexed: a false alarm in the same family as the hand-rolled slugifier this line already warns about (caught and corrected mid-run at THR-1391). Self-detecting guard tracked as THR-959.*
-
-*Footer compressed at THR-1334 (2026-08-28, single-authority sweep): the full recount archaeology of v1.7–v1.12 — which additions landed when, and the three times the tally was caught stale and why — lives in this file's git history, where history belongs.*
+*Census: 8 shards, **246 terms: 238 canonical, 5 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 65, Encounters 65, Graph 26, Traits 23, Cosmology 22, Process 17, Coordination 14, Prose 14; index coverage: **246 of 246**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*

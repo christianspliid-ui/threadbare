@@ -163,8 +163,8 @@
 - **Divine receipt** (`divine_receipt`, UL `Encounters.md#aftermath`, chip kind `receipt`) — What the player’s own divine action came to (THR-727): a resolution record the receipt surface reads. State, not a node.
 - **Sphere** (`sphere`, UL `Cosmology.md#sphere`) — An axis of the cosmos, not an object. Twelve; foundation and creation.
 - **Reach** (`reach`, UL `Cosmology.md#reach`) — An axis, not an object. Eight.
-- **(action template)** (`action_template`, UL `Encounters.md#template`) — Authored content imported as nodes; not a thing a player points at.
-- **(encounter template)** (`encounter_template`, UL `Encounters.md#template`, chip kind `encounter`) — A template graph node (design plan §3.8); no writer on the census seeds.
+- **(action template)** (`action_template`, UL `Encounters.md#unifiedactiontemplate`) — Authored content imported as nodes; not a thing a player points at.
+- **(encounter template)** (`encounter_template`, UL `Encounters.md#unifiedactiontemplate`, chip kind `encounter`) — A template graph node (design plan §3.8); no writer on the census seeds.
 - **(cosmology node — dormant)** (`cosmology_node`, UL `Graph.md#nodetype`) — Never minted; `contextBuilder` reads it by value at two sites that are dead in a live world (no `aligned_with` edge targets a cosmology node). Kept DORMANT: the repoint at `GameState.cosmology` needs its integration test rewritten, which is its own ticket, not a green-test flip.
 - **(sublocation node — legacy)** (`sublocation_node`, UL `Graph.md#place`, chip kind `sublocation`) — Reader-accepted for saved worlds (THR-1177); no producer since THR-1183. A Place is a `location` node with `parentLocationId`.
 
