@@ -169,6 +169,13 @@ The game fills exactly one viewport. **Nothing scrolls. Nothing renders below th
 - **Modal/overlay rule:** Modals use `max-height: 85vh` (already in Modal primitive). Absolute-positioned overlays (InterventionConfirm, AgendaPicker) must use `inset: 0` within their parent, never exceed the parent's bounds.
 - **Test for it:** If a component renders off-screen at 1920×1080, that's a bug — same severity as a broken interaction.
 
+## Front-end reference — Modern Web Guidance
+
+Chrome's [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/get-started) (`.claude/skills/modern-web-guidance/`) is the default reference for HTML, CSS, client-side JavaScript, accessibility, performance, security and PWA work.
+
+- Before writing or reviewing front-end code, run `npx modern-web-guidance@latest search "<task>"`, then `npx modern-web-guidance@latest retrieve "<guide-id>"`. Skip it for backend, scripts, CI and tooling.
+- This project's Baseline target is **Baseline Widely available**.
+
 ## Design Governance
 
 Every design proposal **must be architecturally compliant before the user ever sees it.** Steps 1–4 happen in a single internal pass — never present a non-compliant design. If an NFP conflict is structural (not just a missing constant), flag it as a trade-off for the user.
