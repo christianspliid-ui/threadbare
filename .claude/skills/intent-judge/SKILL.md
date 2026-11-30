@@ -10,7 +10,7 @@ description: >
   by the design session after writing any plan doc in Docs/plans/ or Docs/audits/ and
   before the Linear state transitions to Ready for Dev.
   Also callable manually via `/intent-judge <plan-doc-path>`.
-last_validated_against: 2026-10-05
+last_validated_against: 2026-11-30
 ---
 
 # Intent Judge
@@ -136,7 +136,7 @@ For each, produce: **PASS / GAP / VIOLATION** + quoted evidence.
 8. **Load-bearing decisions** — Violates a settled decision in CLAUDE.md's Load-Bearing Architectural Decisions?
 9. **Blast radius** — If touched files include any with ≥100 importers, is there a Blast Radius section?
 10. **Kill criteria** — Does the plan state how we'll know if the approach is wrong, and what we do then?
-11. **Substrate existence (Engine-pillar plans, THR-658)** — Does the plan open with a `## Substrate inventory` section, and does it match reality? Read `Docs/canon/systems-inventory.md`, match the plan's premise nouns/aliases against it, and score VIOLATION if the plan proposes to *build* a subsystem the inventory already lists (a 🟠 DORMANT badge still counts as existing — it must be *activated*, not rebuilt) or if an Engine-pillar plan lacks the `## Substrate inventory` section. This is the dimension that would have caught THR-614's green-field war plan. PASS / N/A if there is no Engine pillar.
+11. **Substrate existence (Engine-pillar plans, THR-658)** — Does the plan open with a `## Substrate inventory` section, and does it match reality? Read `Docs/canon/systems-inventory.md`, match the plan's premise nouns/aliases against it, and score VIOLATION if the plan proposes to *build* a subsystem the inventory already lists (a 🟠 DORMANT badge still counts as existing — it must be *activated*, not rebuilt) or if an Engine-pillar plan lacks the `## Substrate inventory` section. This is the dimension that would have caught THR-614's green-field war plan. Start from the tool: `npm run lint:plan-doc -- <plan>` (THR-2273) lists backticked names that resolve nowhere in `src/` / `scripts/` and are not declared new — treat each unresolved warning as a candidate phantom reference to confirm or dismiss. PASS / N/A if there is no Engine pillar.
 12. **Player legibility (UI-pillar plans, THR-1743)** — Will the player understand what this plan puts in front of them? Read `Docs/ops/player-complaint-classes.md`, which lists the cold-playtest complaint classes (`PC-n`) that are still live. Then check the plan's `### Player-facing text` and `### Playtest signal` subsections (plan template, UI pillar):
     - **VIOLATION** if a plan with a UI pillar has no `### Player-facing text` subsection, or if that subsection describes text without quoting it anywhere ("show the odds", "add a tooltip explaining essence").
     - **GAP** if any one of these holds:

@@ -159,6 +159,12 @@ interface <TraceName>Trace {
 |--------------|----------|
 | <describe failure scenario> | <log + continue, use default value, or skip silently> |
 
+## New names
+
+*CONDITIONAL (THR-2273) — `npm run lint:plan-doc` warns on any backticked code name (`PascalCase`, `SCREAMING_SNAKE`, `snake_case`, `camelCase()`, `src/…` / `scripts/…` / `Docs/…` path) that resolves nowhere in `src/` or `scripts/`. List here every name this plan **introduces**, one backticked name per bullet, or mark it inline with `(new)` right after the name. A listed name that already exists is flagged as a collision. Delete this section if the plan introduces no names.*
+
+- `<NewTypeName>` — <what it is>
+
 ## Blast Radius
 
 *CONDITIONAL — required when any file in scope has ≥100 importers. See CLAUDE.md § Codesight — Codebase Intelligence for the named high-impact files list. Delete this section if no high-impact file is touched.*
