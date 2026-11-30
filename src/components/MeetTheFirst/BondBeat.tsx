@@ -364,7 +364,11 @@ export function BondBeat({
             value={name}
             onChange={e => setName(e.target.value)}
             onBlur={() => setEditingName(false)}
-            onKeyDown={e => { if (e.key === 'Enter') setEditingName(false); }}
+            onKeyDown={e => {
+              // Enter confirms an IME candidate (CJK input) — only a plain Enter ends editing.
+              // keyCode 229 covers Safari, which fires keydown after compositionend.
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) setEditingName(false);
+            }}
             autoFocus
             className="focus-ring"
             style={{
