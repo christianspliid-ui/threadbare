@@ -16,7 +16,7 @@ import {
   type WordPairLeakBaseline,
 } from '../wordPairLeaks';
 import { collectCoveredPlayerProse, type PlayerProseEntry } from '../playerProseSources';
-import { ulTermProblem } from './helpers/ulTermResolver';
+import { unresolvedUlTerms } from './ulGlossary';
 
 const BASELINE_PATH = path.resolve(__dirname, '..', '..', '..', 'word-pair-leak-baseline.json');
 const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf-8')) as WordPairLeakBaseline;
@@ -32,18 +32,14 @@ describe('THR-2272 — the word-pair registry', () => {
   });
 
   it('names a ulTerm that resolves to a real heading in a real shard on every row', () => {
-    const broken = WORD_PAIRS
-      .map((pair) => ({ id: pair.id, problem: ulTermProblem(pair.ulTerm) }))
-      .filter((row) => row.problem !== null)
-      .map((row) => `${row.id}: ${row.problem}`);
-    expect(broken, 'ulTerm values that do not resolve to a UL heading').toEqual([]);
+    expect(unresolvedUlTerms(WORD_PAIRS), 'ulTerm values that do not resolve to a UL heading').toEqual([]);
   });
 
   it('fails on a dangling ulTerm (the resolver is not vacuous)', () => {
-    expect(ulTermProblem('Agents.md#no-such-term-thr2272')).toMatch(/no heading/);
-    expect(ulTermProblem('Nowhere.md#means')).toMatch(/no shard/);
-    expect(ulTermProblem('Agents.md')).toMatch(/malformed/);
-    expect(ulTermProblem('Agents.md#means')).toBeNull();
+    expect(unresolvedUlTerms([{ id: 'x', ulTerm: 'Agents.md#no-such-term-thr2272' }])[0]).toMatch(/no heading/);
+    expect(unresolvedUlTerms([{ id: 'x', ulTerm: 'Nowhere.md#means' }])[0]).toMatch(/no shard/);
+    expect(unresolvedUlTerms([{ id: 'x', ulTerm: 'Agents.md' }])[0]).toMatch(/malformed/);
+    expect(unresolvedUlTerms([{ id: 'x', ulTerm: 'Agents.md#means' }])).toEqual([]);
   });
 
   it('shares no code word with the world-object registry', () => {
