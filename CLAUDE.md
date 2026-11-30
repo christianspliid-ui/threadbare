@@ -79,6 +79,13 @@ Full catalog: [`Docs/ops/sandbox-limitations.md`](Docs/ops/sandbox-limitations.m
 - In a worktree, prefix every Edit/Write path with `git rev-parse --show-toplevel` (a bare home-tree path succeeds silently). The home tree is autosync's read-only mirror (THR-672); stale worktrees belong to the hourly reaper (THR-674).
 - Verify-after-write on every Linear mutation (#48); keep issue ids out of PRs not meant to close them (#607).
 
+## Front-end reference — Modern Web Guidance
+
+Chrome's [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/get-started) (`.claude/skills/modern-web-guidance/`) is the default reference for HTML, CSS, client-side JavaScript, accessibility, performance, security and PWA work.
+
+- Before writing or reviewing front-end code, run `npx modern-web-guidance@latest search "<task>"`, then `npx modern-web-guidance@latest retrieve "<guide-id>"`. Skip it for backend, scripts, CI and tooling.
+- This project's Baseline target is **Baseline Widely available**.
+
 ## Design governance
 
 Authority: [`Docs/canon/design-governance.md`](Docs/canon/design-governance.md) — load it before any design pass. **Never present a non-compliant design** (draft → audit → revise → summarize in one internal pass; structural NFP conflicts surface as trade-offs). **Three-Pillar Rule:** every feature addresses **Engine**, **Content** and **UI**, or marks each N/A with rationale — one- and two-pillar plans do not move forward.
