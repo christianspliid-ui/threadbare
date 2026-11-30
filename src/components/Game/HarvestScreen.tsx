@@ -134,7 +134,7 @@ export function HarvestScreen({
     <Overlay
       open
       onClose={STAY_OPEN}
-      label="Cycle harvest"
+      label="Age harvest"
       {...surfaceHomeProps('cycle-harvest')}
       closeOnEscape={false}
       closeOnBackdrop={false}
@@ -161,7 +161,7 @@ export function HarvestScreen({
           )}
           <Tooltip id="ui.harvest_cycle" block>
             <p className="text-xs text-amber-200/70 mb-1 cursor-help">
-              Cycle {cycle} complete
+              Age {cycle} complete
             </p>
           </Tooltip>
           <Tooltip id="ui.harvest_type" block>
