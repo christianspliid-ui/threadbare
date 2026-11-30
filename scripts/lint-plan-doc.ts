@@ -6,6 +6,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { buildCodeIndex, checkCodeRefs, type CodeIndex } from './plan-doc-code-refs.ts';
 import { SUBSYSTEMS } from './subsystems-registry.ts';
 
 type Severity = 'error' | 'warn';
@@ -362,8 +363,8 @@ function checkRequiredHeadings(
 ): Map<string, SectionRange> {
   const sections = buildSectionRanges(lines);
   for (const heading of templateHeadings) {
-    if (heading === '## Blast Radius') {
-      continue;
+    if (heading === '## Blast Radius' || heading === '## New names') {
+      continue; // conditional sections: kept in the template, never required
     }
     if (!sections.has(heading)) {
       addFinding(findings, {
@@ -681,7 +682,32 @@ function checkPlanSize(file: string, lines: string[], findings: Finding[]): void
   });
 }
 
-function lintFile(repoPath: string, templateHeadings: Set<string>, findings: Finding[]): void {
+let codeIndex: CodeIndex | null = null;
+/** One index per run (THR-2273) — built on the first doc that names code, reused after. */
+function getCodeIndex(): CodeIndex {
+  codeIndex ??= buildCodeIndex(repoRoot);
+  return codeIndex;
+}
+
+const codeRefTally = { unresolved: 0, collisions: 0, docs: 0 };
+
+/** THR-2273 — warn by default, error under `--strict`; never blocking. */
+function checkCodeReferences(file: string, lines: string[], strict: boolean, findings: Finding[]): void {
+  codeRefTally.docs += 1;
+  for (const hit of checkCodeRefs(lines, repoRoot, getCodeIndex)) {
+    if (hit.check === 'code-ref-collision') codeRefTally.collisions += 1;
+    else codeRefTally.unresolved += 1;
+    addFinding(findings, {
+      check: hit.check,
+      severity: strict ? 'error' : 'warn',
+      file,
+      line: hit.line,
+      message: hit.message,
+    });
+  }
+}
+
+function lintFile(repoPath: string, templateHeadings: Set<string>, findings: Finding[], strict = false): void {
   const absPath = toAbsolutePath(repoPath);
   let text: string;
   try {
@@ -725,6 +751,7 @@ function lintFile(repoPath: string, templateHeadings: Set<string>, findings: Fin
   checkCoordinationBlock(repoPath, sections, findings);
   checkBlastRadiusConditional(repoPath, text, sections, findings);
   checkInterfaceImpactConditional(repoPath, text, sections, findings);
+  checkCodeReferences(repoPath, lines, strict, findings);
 }
 
 /**
@@ -843,10 +870,14 @@ function main(): number {
   const templateHeadings = extractTemplateHeadings(findings);
 
   for (const file of targetFiles) {
-    lintFile(file, templateHeadings, findings);
+    lintFile(file, templateHeadings, findings, strict);
   }
 
-  return printFindings(findings, strict);
+  const code = printFindings(findings, strict);
+  console.log(
+    `lint:plan-doc code-refs: ${codeRefTally.unresolved} unresolved, ${codeRefTally.collisions} collision(s) across ${codeRefTally.docs} doc(s).`,
+  );
+  return code;
 }
 
 process.exit(main());

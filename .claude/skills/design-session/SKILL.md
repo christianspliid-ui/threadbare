@@ -1,7 +1,7 @@
 ---
 name: design-session
 description: Use when running a Claude Code session that designs or plans rather than implements — authoring a plan doc, running the design-governance checklist, moving a Linear issue toward Ready for Dev, or writing a handoff for the executor lane. (Replaced the Cowork design role, retired 2026-07-21, THR-654.) For efforts too big for one session, see the scale gate — suggest a wayfinder map (THR-900).
-last_validated_against: 2026-10-24
+last_validated_against: 2026-11-30
 ---
 
 # design-session
@@ -159,6 +159,7 @@ the spine:
   — enumerate the cross-system contracts the plan touches and carry an `## Interface impact` table
   (preserve / extend / add / retire). UNAUDITED means audit-on-touch, never an exemption. A plan adding a
   cross-system write must name its production read site or cite a `Deferral` issue. `lint:plan-doc` nags.
+- **Code-name check (THR-2273)** — the cheap half of Step 0.6: run `npm run lint:plan-doc -- <plan>` and clear every `code-ref-unresolved` / `code-ref-collision` warning. A backticked name the code lacks is either a typo/phantom (fix the plan) or yours to introduce (list it under `## New names` or mark it `(new)`).
 - **Draft** the plan doc — all three pillars — plus its **Brainstorm companion** in the same pass.
 - **Audit** against the 7 NFPs, load-bearing decisions, and rejected approaches; **Revise** inline.
 - **Game Design Laws** — run the `game-design-laws` law check; a design that would break an [E] law goes to Christian as a plain-language yes/no, never silently.
