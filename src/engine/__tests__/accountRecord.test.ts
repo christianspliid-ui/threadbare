@@ -235,7 +235,7 @@ describe('THR-1813 — a world built from the record', () => {
     const next = newWorld(record);
     expect(next.echoDefinitions.map(d => d.id).sort()).toEqual(record.echoDefinitions.map(d => d.id).sort());
     expect(next.worldSoul.fundament.cycleCount).toBe(record.fundament.cycleCount);
-    // The next world is run 2, so its harvest reads "Cycle 2 complete" (review-gate cycle 3).
+    // The next world is run 2, so its harvest reads "Age 2 complete" (review-gate cycle 3).
     // Read the shaping trace before the next world is built: one world's generation
     // already fills most of the 2000-entry trace ring, so a second would evict it.
     const shaped = getTraces().find(t => t.category === 'account.world_shaped') as { echoesLoaded: number } | undefined;

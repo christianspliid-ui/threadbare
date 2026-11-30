@@ -99,9 +99,9 @@ describe('HarvestScreen', () => {
     expect(heading).toHaveTextContent(/somber age/i);
   });
 
-  it('renders cycle number', () => {
+  it('renders age number', () => {
     render(<HarvestScreen harvest={mockBitterSweetHarvest} cycle={5} onWakeNewWorld={vi.fn()} />);
-    expect(screen.getByText(/cycle 5 complete/i)).toBeInTheDocument();
+    expect(screen.getByText(/age 5 complete/i)).toBeInTheDocument();
   });
 
   it('renders chronicle summary', () => {

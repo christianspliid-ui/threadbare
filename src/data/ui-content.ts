@@ -760,11 +760,11 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // ─── Harvest ─────────────────────────────────────────────────────
   'ui.harvest_type': {
     label: 'Harvest Outcome',
-    desc: 'How this cycle ended — triumphant, somber, or bittersweet. Shapes the echoes carried forward.',
+    desc: 'How this age ended — triumphant, somber, or bittersweet. Shapes the echoes carried forward.',
   },
   'ui.harvest_echo': {
     label: 'Cosmic Echo',
-    desc: 'A persistent blessing or scar carried into the next cycle, earned by how this world ended.',
+    desc: 'A persistent blessing or scar carried into the next age, earned by how this world ended.',
   },
   // THR-1813 — the world remembers
   'ui.harvest_leaves': {
@@ -826,8 +826,8 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
     desc: 'Open the harvest: what this age leaves for the next world.',
   },
   'ui.harvest_cycle': {
-    label: 'Cycle',
-    desc: 'One complete arc of world-simulation — from first tick to harvest. Each cycle builds on echoes from the last.',
+    label: 'Age',
+    desc: 'One complete arc of world-simulation — from first tick to harvest. Each age builds on echoes from the last.',
   },
 
   // ─── Mandate Stages ──────────────────────────────────────────────
