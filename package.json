@@ -159,6 +159,7 @@
     "census:colocation": "esbuild scripts/colocation-census.ts --bundle --platform=node --format=esm --outfile=.cache/colocation-census.mjs --external:fs --external:path && node .cache/colocation-census.mjs",
     "census:reach-gates": "esbuild scripts/reach-gate-census.ts --bundle --platform=node --format=esm --outfile=.cache/reach-gate-census.mjs --external:fs --external:path && node .cache/reach-gate-census.mjs",
     "census:desire-poles": "esbuild scripts/desire-pole-census.ts --bundle --platform=node --format=esm --outfile=.cache/desire-pole-census.mjs --external:fs --external:path && node .cache/desire-pole-census.mjs",
+    "census:coherence": "esbuild scripts/coherence-census.ts --bundle --platform=node --format=esm --outfile=.cache/coherence-census.mjs --external:fs --external:path && node .cache/coherence-census.mjs",
     "census:undertakings": "esbuild scripts/undertaking-census.ts --bundle --platform=node --format=esm --outfile=.cache/undertaking-census.mjs --external:fs --external:path && node .cache/undertaking-census.mjs",
     "telemetry:calling": "esbuild scripts/calling-telemetry.ts --bundle --platform=node --format=esm --outfile=.cache/calling-telemetry.mjs --external:fs --external:path && node .cache/calling-telemetry.mjs",
     "census:location-traits": "esbuild scripts/location-trait-census.ts --bundle --platform=node --format=esm --outfile=.cache/location-trait-census.mjs --external:fs --external:path && node .cache/location-trait-census.mjs",
