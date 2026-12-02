@@ -27,6 +27,7 @@ import { createBorderMesh } from './scene/BorderMesh';
 import { createGeoBorderMesh } from './scene/GeoBorderMesh';
 import { createCapitalMarkers } from './scene/CapitalMarkers';
 import { createSignifierMesh } from './scene/SignifierMesh';
+import { createPaintedGroundMesh, getPaintedGroundVariant, PAINTED_GROUND_GRID_COLOR } from './scene/PaintedGroundMesh';
 import { createLocationIconMesh, LOCATION_ICON_THRESHOLD } from './scene/LocationIconMesh';
 import { createSettlementModelMesh, disposeSettlementModelMesh } from './scene/SettlementModelMesh';
 import type { LocationNode } from './scene/LocationIconMesh';
@@ -1204,11 +1205,40 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         coastlineRef.current = coastlineMesh;
         scene.add(coastlineMesh);
 
+        // LOOK-TARGET PROTOTYPE — `?ground=<variant>` swaps the flat fill for the painted,
+        // lit ground. It takes the fill's slot, so the fill and the coastline overlay are
+        // hidden and their refs released (no later effect can re-show them).
+        const paintedVariant = getPaintedGroundVariant();
+        const paintedGround = paintedVariant
+          ? createPaintedGroundMesh(tiles, cols, rows, seed, paintedVariant, lakeIdsArg)
+          : null;
+        if (paintedGround && paintedVariant) {
+          scene.add(paintedGround.mesh);
+          fillResult.landMesh.visible = false;
+          fillResult.waterMesh.visible = false;
+          coastlineMesh.visible = false;
+          coastlineRef.current = null;
+          if (gridLines) {
+            const gridMat = gridLines.material as THREE.MeshBasicMaterial;
+            gridMat.opacity = paintedVariant.gridOpacity;
+            gridMat.color.setHex(PAINTED_GROUND_GRID_COLOR);
+            if (paintedVariant.gridOpacity <= 0) {
+              gridLines.visible = false;
+              gridLinesRef.current = null;
+            }
+          }
+        }
+
         // Build elevation tick marks — caterpillar-style marks on steep hex edges (Plan 03-03)
         // Renders at RENDER_ORDER.ELEVATION_TICKS (3), above grid lines, below rivers
         const elevTicks = createElevationTicks(tiles);
         scene.add(elevTicks);
         elevTicksRef.current = elevTicks;
+        if (paintedGround) {
+          // Relief light replaces the tick marks on the painted ground.
+          elevTicks.visible = false;
+          elevTicksRef.current = null;
+        }
 
         // Build river overlay — curved blue quad strips above terrain (Plan 03-02)
         // Renders at RENDER_ORDER.RIVERS (4), above grid lines, overlaying terrain without changing hex color
@@ -1269,7 +1299,8 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         const signifierGroup = createSignifierMesh(tiles, seed, centeredLocationHexes);
         scene.add(signifierGroup);
         signifierGroup.visible = false; // Hidden until zoom reaches regional tier
-        signifierGroupRef.current = signifierGroup;
+        // The painted ground carries terrain character itself; the stamped symbols stay off.
+        signifierGroupRef.current = paintedGround ? null : signifierGroup;
 
         // Build location icon sprites — settlement and landmark icons (Plan 06-01)
         // Renders at RENDER_ORDER.LOCATIONS (8), above signifiers.
@@ -1639,6 +1670,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           }
           // THR-2221 — keep the camera for the next scene build of the same grid.
           keptCameraRef.current = { transform: d3.zoomTransform(canvas), cols, rows };
+          paintedGround?.dispose();
           destroy();
           zoomRef.current = null;
           destroyZoomRef.current = null;
