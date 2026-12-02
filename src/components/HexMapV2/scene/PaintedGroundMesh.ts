@@ -70,6 +70,12 @@ export const PAINTED_GROUND_CONSTANTS = {
   SHORE_HALF_BAND: 0.06,
   /** How much the wet strip on the land side of the waterline darkens the ground. */
   WET_STRIP_DARKEN: 0.35,
+  /** Where the wet strip starts and ends on the land side, as distances below SHORE_LEVEL. */
+  WET_STRIP_START: 0.2,
+  WET_STRIP_END: 0.03,
+  /** Where the shallows' lightening starts and fades out, as distances above SHORE_LEVEL. */
+  SHALLOWS_START: 0.02,
+  SHALLOWS_END: 0.25,
   /** The pale line at the waterline: offset into the water, half-width, strength. */
   FOAM_OFFSET: 0.035,
   FOAM_HALF_WIDTH: 0.035,
@@ -184,6 +190,10 @@ const FRAGMENT_SHADER = /* glsl */ `
   const float SHORE_LEVEL        = ${glsl(K.SHORE_LEVEL)};
   const float SHORE_HALF_BAND    = ${glsl(K.SHORE_HALF_BAND)};
   const float WET_STRIP_DARKEN   = ${glsl(K.WET_STRIP_DARKEN)};
+  const float WET_STRIP_START    = ${glsl(K.WET_STRIP_START)};
+  const float WET_STRIP_END      = ${glsl(K.WET_STRIP_END)};
+  const float SHALLOWS_START     = ${glsl(K.SHALLOWS_START)};
+  const float SHALLOWS_END       = ${glsl(K.SHALLOWS_END)};
   const float FOAM_OFFSET        = ${glsl(K.FOAM_OFFSET)};
   const float FOAM_HALF_WIDTH    = ${glsl(K.FOAM_HALF_WIDTH)};
   const float FOAM_STRENGTH      = ${glsl(K.FOAM_STRENGTH)};
@@ -438,7 +448,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     float ripple = fbm(vec2(q.x * 0.12, q.y * 0.5) + 11.0) - 0.5;
     water *= 1.0 + ripple * 0.35 * mix(0.4, 1.0, fade);
     // Shallows lighten toward the shore.
-    water = mix(water, uWaterShallow * 1.25, (1.0 - smoothstep(0.52, 0.75, waterFrac)) * 0.7);
+    water = mix(water, uWaterShallow * 1.25, (1.0 - smoothstep(SHORE_LEVEL + SHALLOWS_START, SHORE_LEVEL + SHALLOWS_END, waterFrac)) * 0.7);
 
     // ── Compose ──────────────────────────────────────────────────────────────
     // Relief light on land.
@@ -446,7 +456,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     litCol = mix(litCol, col * uShadowColor, clamp(-shade, 0.0, 1.0));
     vec3 outCol = mix(litCol, water, shore);
     // Wet dark strip on the land side, thin pale line at the waterline.
-    float wetStrip = smoothstep(0.30, 0.47, waterFrac) * (1.0 - shore);
+    float wetStrip = smoothstep(SHORE_LEVEL - WET_STRIP_START, SHORE_LEVEL - WET_STRIP_END, waterFrac) * (1.0 - shore);
     outCol *= 1.0 - wetStrip * WET_STRIP_DARKEN;
     float foam = 1.0 - smoothstep(0.0, FOAM_HALF_WIDTH, abs(waterFrac - (SHORE_LEVEL + FOAM_OFFSET)));
     outCol += vec3(0.16, 0.18, 0.17) * foam * (0.5 + 0.5 * vnoise(p * 0.9)) * FOAM_STRENGTH;
