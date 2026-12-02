@@ -12,6 +12,7 @@ import {
   PAINTED_GROUND_CONSTANTS,
   TERRAIN_FEATURES,
   bakePaintedGround,
+  createGrainTexture,
   buildPaintedGroundData,
   paintedGroundBakeSize,
   createPaintedGroundMesh,
@@ -103,6 +104,16 @@ describe('createPaintedGroundMesh', () => {
     const [dr] = hexToThreeColor(DUSK.waterOverrides['deep_ocean']);
     expect((u.uWaterDeep.value as THREE.Vector3).x).toBeCloseTo(dr, 6);
     dispose();
+  });
+
+  it('the grain tile is deterministic and tiles', () => {
+    const a = createGrainTexture();
+    const b = createGrainTexture();
+    expect([...(a.image.data as Uint8Array).slice(0, 64)]).toEqual([...(b.image.data as Uint8Array).slice(0, 64)]);
+    expect(a.wrapS).toBe(THREE.RepeatWrapping);
+    expect(a.image.width).toBe(PAINTED_GROUND_CONSTANTS.GRAIN_TEXTURE_SIZE);
+    a.dispose();
+    b.dispose();
   });
 
   it('encodes its output for the screen', () => {

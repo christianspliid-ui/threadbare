@@ -53,6 +53,16 @@ export const PAINTED_GROUND_CONSTANTS = {
   /** How strongly the world's elevation, and the fine surface detail, tilt the lit surface. */
   MACRO_RELIEF_GAIN: 30.0,
   DETAIL_RELIEF_GAIN: 1.5,
+  /** World units between the height samples the elevation slope is measured across. */
+  MACRO_SLOPE_STEP: 0.6,
+  /**
+   * The canvas tooth drawn live over the baked picture: its strength, how many world
+   * units one tile of the grain spans, and the grain tile's size in pixels. It keeps a
+   * close zoom crisp where the picture itself is magnified.
+   */
+  GRAIN_STRENGTH: 0.07,
+  GRAIN_WORLD_SPAN: 6.0,
+  GRAIN_TEXTURE_SIZE: 128,
   /** Reach of one hex's colour, in hex radii: beyond it the hex adds nothing to a pixel. */
   BLEND_REACH: 1.75,
   /** The water share at which land gives way to water, and half the width of that band. */
@@ -175,6 +185,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   const float FOAM_OFFSET        = ${glsl(K.FOAM_OFFSET)};
   const float FOAM_HALF_WIDTH    = ${glsl(K.FOAM_HALF_WIDTH)};
   const float FOAM_STRENGTH      = ${glsl(K.FOAM_STRENGTH)};
+  const float MACRO_SLOPE_STEP   = ${glsl(K.MACRO_SLOPE_STEP)};
 
   uniform sampler2D uColorElev;   // rgb = ground colour (sRGB), a = elevation
   uniform sampler2D uFeatures;    // r = water, g = roughness, b = canopy, a = drift
@@ -268,6 +279,31 @@ const FRAGMENT_SHADER = /* glsl */ `
     return h;
   }
 
+  // Softly blended height above the sea at a (warped) world position. Sampled three times
+  // for the relief slope: screen-space derivatives would step in 2x2 blocks in the bake.
+  float landHeightAt(vec2 q) {
+    float S = uHexSize;
+    vec2 px = vec2(q.x, -q.y);
+    float c0 = floor(px.x / (S * 1.5) + 0.5);
+    float elev = 0.0;
+    float elevW = 0.0;
+    for (int dc = -1; dc <= 1; dc++) {
+      float c = c0 + float(dc);
+      float off = mod(c, 2.0) > 0.5 ? SQRT3 * S * 0.5 : 0.0;
+      float r0 = floor((px.y - off) / (SQRT3 * S) + 0.5);
+      for (int dr = -1; dr <= 1; dr++) {
+        float r = r0 + float(dr);
+        if (c < 0.0 || r < 0.0 || c > uGrid.x - 0.5 || r > uGrid.y - 0.5) continue;
+        vec2 centre = vec2(c * S * 1.5, r * SQRT3 * S + off);
+        float k = max(0.0, 1.0 - distance(px, centre) / (S * BLEND_REACH));
+        float w = k * k;
+        elev += w * texture2D(uColorElev, (vec2(c, r) + 0.5) / uGrid).a;
+        elevW += w;
+      }
+    }
+    return max(elev / max(elevW, 1e-5) - uSeaLevel, 0.0);
+  }
+
   void main() {
     vec2 p = vWorld;
     float S = uHexSize;
@@ -340,7 +376,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     float landness = 1.0 - shore;
     float e = max(elev - uSeaLevel, 0.0);
     // Ortho, axis-aligned camera: dFdx(p.y) = dFdy(p.x) = 0, so each screen derivative maps to one world axis.
-    vec2 macroGrad = vec2(dFdx(e) / (abs(dFdx(p.x)) > 1e-5 ? dFdx(p.x) : 1e-5), dFdy(e) / (abs(dFdy(p.y)) > 1e-5 ? dFdy(p.y) : 1e-5));
+    vec2 macroGrad = vec2(landHeightAt(q + vec2(MACRO_SLOPE_STEP, 0.0)) - e, landHeightAt(q + vec2(0.0, MACRO_SLOPE_STEP)) - e) / MACRO_SLOPE_STEP;
     float eps = max(pxWorld, 0.12);
     float h0 = detailHeight(p, feat.x, feat.y, feat.z, fade);
     float hx = detailHeight(p + vec2(eps, 0.0), feat.x, feat.y, feat.z, fade);
@@ -396,13 +432,71 @@ const FRAGMENT_SHADER = /* glsl */ `
     float luma = dot(outCol, vec3(0.299, 0.587, 0.114));
     outCol = mix(vec3(luma), outCol, uSaturation);
     outCol *= uTint * uExposure;
-    // Fine paper / canvas tooth.
-    outCol *= 1.0 + (hash21(floor(gl_FragCoord.xy)) - 0.5) * 0.035;
+    // No per-pixel grain: the picture is baked once, and magnified grain reads as blocks.
 
     gl_FragColor = vec4(toLinear(clamp(outCol, 0.0, 1.0)), 1.0);
     #include <colorspace_fragment>
   }
 `;
+
+// ── Drawing the baked picture ────────────────────────────────────────────────
+
+const VERTEX_SHADER_UV = /* glsl */ `
+  varying vec2 vUv;
+  varying vec2 vWorld;
+  void main() {
+    vUv = uv;
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorld = world.xy;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+/**
+ * The frame loop's whole cost for the ground: one read of the picture and two of a small
+ * tiling grain. Pixels no hex reached are transparent in the picture and are not drawn.
+ */
+const DISPLAY_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+  uniform sampler2D uPicture;
+  uniform sampler2D uGrain;
+  uniform float uGrainStrength;
+  uniform float uGrainSpan;
+  varying vec2 vUv;
+  varying vec2 vWorld;
+  void main() {
+    vec4 picture = texture2D(uPicture, vUv);
+    if (picture.a < 0.5) discard;
+    float tooth = texture2D(uGrain, vWorld / uGrainSpan).r * 0.65
+                + texture2D(uGrain, vWorld.yx / (uGrainSpan * 0.37) + 0.31).r * 0.35;
+    gl_FragColor = vec4(picture.rgb * (1.0 + (tooth - 0.5) * uGrainStrength), 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
+/** A small tiling grey noise tile, built from a fixed seed (NFP #3). */
+export function createGrainTexture(): THREE.DataTexture {
+  const size = PAINTED_GROUND_CONSTANTS.GRAIN_TEXTURE_SIZE;
+  const data = new Uint8Array(size * size * 4);
+  let state = 0x9e3779b9;
+  for (let i = 0; i < size * size; i++) {
+    // xorshift32 — deterministic, no Math.random.
+    state ^= state << 13; state >>>= 0;
+    state ^= state >>> 17;
+    state ^= state << 5; state >>>= 0;
+    const v = state & 255;
+    data[i * 4] = v; data[i * 4 + 1] = v; data[i * 4 + 2] = v; data[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 // ── Factory ──────────────────────────────────────────────────────────────────
 
@@ -484,7 +578,17 @@ export function bakePaintedGround(result: PaintedGroundResult, renderer: THREE.W
 
     // Pixels no hex reaches stay transparent in the picture; alphaTest keeps them undrawn
     // while the ground stays in the opaque pass (its slot in the draw order is unchanged).
-    mesh.material = new THREE.MeshBasicMaterial({ map: target.texture, alphaTest: 0.5, toneMapped: false });
+    const grain = createGrainTexture();
+    mesh.material = new THREE.ShaderMaterial({
+      vertexShader: VERTEX_SHADER_UV,
+      fragmentShader: DISPLAY_FRAGMENT_SHADER,
+      uniforms: {
+        uPicture: { value: target.texture },
+        uGrain: { value: grain },
+        uGrainStrength: { value: PAINTED_GROUND_CONSTANTS.GRAIN_STRENGTH },
+        uGrainSpan: { value: PAINTED_GROUND_CONSTANTS.GRAIN_WORLD_SPAN },
+      },
+    });
     const uniforms = shaderMaterial.uniforms;
     (uniforms.uColorElev.value as THREE.Texture).dispose();
     (uniforms.uFeatures.value as THREE.Texture).dispose();
@@ -495,6 +599,7 @@ export function bakePaintedGround(result: PaintedGroundResult, renderer: THREE.W
       mesh.geometry.dispose();
       (mesh.material as THREE.Material).dispose();
       bakedTarget.dispose();
+      grain.dispose();
     };
     return true;
   } catch (err) {
