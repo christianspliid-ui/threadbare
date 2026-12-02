@@ -11,7 +11,7 @@
  * | MINIMUM_DESIRE              | 0.1     | Floor for desire multiplier (prevents zero) |
  * | GROWTH_REWARD_WEIGHT        | 0.4     | Weight for tier growth value (stub = 0)    |
  * | IDLE_SCORE_THRESHOLD        | 0.05    | Below this, agent idles instead of acting  |
- * | AMBITION_REACH_BOOST        | 0.2     | Flat boost when ambition reach matches     |
+ * | AMBITION_REACH_BOOST        | 0.5     | Boost at full ambition pull (THR-2279)     |
  * | ENCOUNTER_RESONANCE_MULTIPLIER | 0.1  | Per net-sphere score resonance bonus       |
  * | ENCOUNTER_RESONANCE_CAP     | 0.5     | Maximum resonance modifier per encounter   |
  * | RARITY_ENCOUNTER_SCORE_MULTIPLIER | {1:1.0,2:1.3,3:1.7,4:2.5} | Rarity boost on encounter base score |
@@ -76,6 +76,12 @@ import { getBehaviorWeights, computeBehaviorWeightMultiplier } from './effects/e
 import type { EligibilityFunnelCounters } from './kpi/gameplayKpi';
 import type { TraceBuffer } from './traceBuffer';
 import { computeBranchingCuratorMultiplier } from './encounter/branchingCurator';
+import {
+  ambitionReachPull,
+  readActiveAmbitionsForScoring,
+  AMBITION_FULL_PULL,
+  type ActiveAmbitionForScoring,
+} from './ambitionBoost';
 import { computeSurfaceKey, getSurfaceAxisValues } from './encounterSurface';
 import { computeEconomicContextBonus, resolveGoverningProsperity } from './economicContext';
 import { computeLocationTraitBonus } from './locationTraitBonus';
@@ -1016,37 +1022,41 @@ export function countPinnedMotivations(
 // ─── Ambition Boost ─────────────────────────────────────────────
 
 /**
- * Check whether an agent has a pursues-edge to any ambition with positive
- * reachAffinity for the given reach. Shared predicate for curator metadata
- * and the encounter scoring boost so both stay in lockstep.
+ * Whether an agent has an **active** pursues-edge to an ambition with positive
+ * reachAffinity for the given reach. Shared predicate for curator metadata and the
+ * encounter scoring boost so both stay in lockstep. A completed or abandoned want
+ * no longer counts (THR-2279).
  */
 export function agentPursuesReach(
   graph: WorldGraph,
   agentId: string,
   reach: ReachDomain,
 ): boolean {
-  const pursuesEdges = graph.getOutgoingEdges(agentId, 'pursues');
-  for (const edge of pursuesEdges) {
-    const ambition = graph.getNode(edge.target);
-    const reachAffinity = ambition?.properties?.reachAffinity as
-      | Partial<Record<ReachDomain, number>>
-      | undefined;
-    if (reachAffinity && (reachAffinity[reach] ?? 0) > 0) return true;
-  }
-  return false;
+  return ambitionReachPull(readActiveAmbitionsForScoring(graph, agentId), reach) > 0;
 }
 
 /**
- * Simple ambition boost: walk `pursues` edges from agent, check if any
- * ambition's reachAffinity has a non-zero value for the entry's primary reach.
- * Returns AMBITION_REACH_BOOST if any match, else 0.
+ * The encounter ambition boost (THR-2279): `AMBITION_REACH_BOOST` scaled by how hard
+ * the agent's active wants pull toward the entry's primary reach, relative to a
+ * primary want at full affinity (`AMBITION_FULL_PULL`). The main want outweighs the
+ * side want; a finished want pays nothing. Was a flat `AMBITION_REACH_BOOST` for any
+ * match on any `pursues` edge.
  */
 function getAmbitionBoostForEntry(
   graph: WorldGraph,
   agentId: string,
   reachPrimary: ReachDomain,
 ): number {
-  return agentPursuesReach(graph, agentId, reachPrimary) ? AMBITION_REACH_BOOST : 0;
+  return computeEncounterAmbitionBoost(readActiveAmbitionsForScoring(graph, agentId), reachPrimary);
+}
+
+/** The encounter boost for a given set of active ambitions — pure, exported for tests. */
+export function computeEncounterAmbitionBoost(
+  ambitions: readonly ActiveAmbitionForScoring[],
+  reach: ReachDomain,
+): number {
+  if (ambitions.length === 0) return 0;
+  return AMBITION_REACH_BOOST * (ambitionReachPull(ambitions, reach) / AMBITION_FULL_PULL);
 }
 
 // ─── Axiological Profile Resolver ───────────────────────────────

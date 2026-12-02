@@ -102,6 +102,26 @@ export const GRIEVANCE_CHAIN_DEPTH_MAX = 2;
  */
 export const GRIEVANCE_URGENCY_WEIGHT = 0.4;
 
+/**
+ * Board temperament multiplier for an undertaking aimed at the culprit of the
+ * grievance it pursues (THR-2279): its `victimAgentId` is the edge's `culpritAgentId`.
+ * Revenge strikes the person it is about first; the avenger's other quarrels stay on
+ * the board, only lower. Multiplies rather than adds so it orders candidates *within*
+ * the grievance, on top of `GRIEVANCE_URGENCY_WEIGHT`, which lifts them all alike.
+ * @range 1.0–4.0 (1 = no preference for the culprit)
+ */
+export const GRIEVANCE_CULPRIT_AIM_WEIGHT = 2.0;
+
+/**
+ * The most an undertaking under a grievance, aimed at someone *other* than its culprit,
+ * may score, as a share of the best culprit-aimed undertaking under the same grievance
+ * on that board (THR-2279). Below 1, so the culprit always leads the grievance's own
+ * candidates; other quarrels stay on the board and win whenever the culprit offers
+ * nothing. Applies only on a board where a culprit-aimed candidate exists.
+ * @range 0.0–1.0 (1 = no ordering; 0 = other quarrels vanish while the culprit is offered)
+ */
+export const GRIEVANCE_OTHER_QUARREL_SHARE = 0.9;
+
 // ─── Supply (THR-1383) ────────────────────────────────────────────
 //
 // The 300-tick observation run that closed THR-1298 minted zero grievances on both

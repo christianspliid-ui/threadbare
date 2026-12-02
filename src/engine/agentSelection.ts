@@ -18,8 +18,7 @@ import { perceiveReputation } from './reputationWalk';
 import { emitTrace } from './traceBuffer';
 import { getDivineInfluences, buildValueOverlay } from './interventionEffects';
 import type { DivineInfluenceEntry } from '../types/dream';
-import { applyAmbitionBoost, type ActiveAmbitionForScoring } from './ambitionBoost';
-import type { ReachDomain } from '../types/traits';
+import { applyAmbitionBoost, readActiveAmbitionsForScoring, type ActiveAmbitionForScoring } from './ambitionBoost';
 import type { EffectRuntimeState } from '../types/effects';
 import { getSocialModifiers, computeSocialCooperationBias } from './effects/effectQueries';
 import { getAgentFaction } from './graphQueries';
@@ -123,28 +122,14 @@ export function probabilisticSelect(
 }
 
 /**
- * Extract active ambitions from the graph for scoring purposes.
- * Looks for 'pursues' edges from the actor to ambition nodes.
+ * Extract active ambitions from the graph for scoring purposes — the shared
+ * reader in `ambitionBoost.ts` (THR-2279).
  */
 function getActiveAmbitionsForScoring(
   graph: WorldGraph,
   actorId: string,
 ): ActiveAmbitionForScoring[] {
-  const pursuesEdges = graph.getOutgoingEdges(actorId, 'pursues');
-  const ambitions: ActiveAmbitionForScoring[] = [];
-
-  for (const edge of pursuesEdges) {
-    if (edge.properties?.status !== 'active') continue;
-    const ambitionNode = graph.getNode(edge.target);
-    if (!ambitionNode) continue;
-
-    ambitions.push({
-      reachAffinity: (ambitionNode.properties.reachAffinity ?? {}) as Partial<Record<ReachDomain, number>>,
-      priority: (edge.properties.priority as 'primary' | 'secondary') ?? 'secondary',
-    });
-  }
-
-  return ambitions;
+  return readActiveAmbitionsForScoring(graph, actorId);
 }
 
 /**

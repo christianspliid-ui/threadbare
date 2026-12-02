@@ -604,7 +604,8 @@ describe('scoreAndSelect', () => {
       1,
     );
 
-    expect(result.topCandidates[0].ambitionBoost).toBe(AMBITION_REACH_BOOST);
+    // THR-2279: scaled by pull — a primary want at 0.8 pays 0.8 of the full boost.
+    expect(result.topCandidates[0].ambitionBoost).toBeCloseTo(AMBITION_REACH_BOOST * 0.8);
     // D.1: desireMultiplier is exponentiated, so compare score with/without ambition
     expect(result.topCandidates[0].desireMultiplier).toBeGreaterThan(0);
     expect(result.topCandidates[0].finalScore).toBeGreaterThan(0);
@@ -1237,7 +1238,14 @@ describe('computeRoleAffinityMultiplier', () => {
 
 import { agentPursuesReach } from '../encounterScoring';
 
-function makePursuesGraph(agentId: string, ambitions: Array<{ reachAffinity: Partial<Record<ReachDomain, number>> }>) {
+function makePursuesGraph(
+  agentId: string,
+  ambitions: Array<{
+    reachAffinity: Partial<Record<ReachDomain, number>>;
+    priority?: 'primary' | 'secondary';
+    status?: 'active' | 'completed' | 'abandoned';
+  }>,
+) {
   const graph = new WorldGraph();
   graph.addNode({
     id: agentId,
@@ -1258,7 +1266,7 @@ function makePursuesGraph(agentId: string, ambitions: Array<{ reachAffinity: Par
       source: agentId,
       target: ambId,
       type: 'pursues',
-      properties: { priority: 'primary', status: 'active' },
+      properties: { priority: amb.priority ?? 'primary', status: amb.status ?? 'active' },
     });
   });
   return graph;
@@ -1296,6 +1304,52 @@ describe('agentPursuesReach', () => {
   it('returns false for missing agent id (fail-soft via empty edge set)', () => {
     const graph = makePursuesGraph('agent1', [{ reachAffinity: { iron: 0.8 } }]);
     expect(agentPursuesReach(graph, 'nonexistent', 'iron')).toBe(false);
+  });
+});
+
+// ─── THR-2279: a finished want stops pulling; the main want outweighs the side want ──
+
+import { computeEncounterAmbitionBoost } from '../encounterScoring';
+import { readActiveAmbitionsForScoring } from '../ambitionBoost';
+
+describe('ambition boost repairs (THR-2279)', () => {
+  const boostFor = (graph: WorldGraph, reach: ReachDomain) =>
+    computeEncounterAmbitionBoost(readActiveAmbitionsForScoring(graph, 'agent1'), reach);
+
+  it('a mortal whose only pursues edges are completed or abandoned gets no boost', () => {
+    const graph = makePursuesGraph('agent1', [
+      { reachAffinity: { iron: 0.9 }, status: 'completed' },
+      { reachAffinity: { iron: 0.7 }, status: 'abandoned', priority: 'secondary' },
+    ]);
+    expect(agentPursuesReach(graph, 'agent1', 'iron')).toBe(false);
+    expect(boostFor(graph, 'iron')).toBe(0);
+  });
+
+  it("the primary's strongest reach outweighs the secondary's weakest reach", () => {
+    const graph = makePursuesGraph('agent1', [
+      { reachAffinity: { iron: 0.8, heart: 0.3 }, priority: 'primary' },
+      { reachAffinity: { gold: 0.7, shadow: 0.2 }, priority: 'secondary' },
+    ]);
+    const primaryStrongest = boostFor(graph, 'iron');
+    const secondaryWeakest = boostFor(graph, 'shadow');
+    expect(primaryStrongest).toBeGreaterThan(secondaryWeakest);
+    expect(secondaryWeakest).toBeGreaterThan(0);
+    // The same reach weighs more under the main want than under the side want.
+    expect(boostFor(graph, 'iron')).toBeGreaterThan(boostFor(graph, 'gold'));
+  });
+
+  it('scales with affinity and pays the full boost only at full pull', () => {
+    const graph = makePursuesGraph('agent1', [{ reachAffinity: { iron: 1.0, heart: 0.5 } }]);
+    expect(boostFor(graph, 'iron')).toBeCloseTo(AMBITION_REACH_BOOST);
+    expect(boostFor(graph, 'heart')).toBeCloseTo(AMBITION_REACH_BOOST * 0.5);
+  });
+
+  it('a missing priority reads as secondary and a missing status as not active (fail-soft)', () => {
+    const graph = new WorldGraph();
+    graph.addNode({ id: 'agent1', type: 'agent' as never, name: 'A', properties: {} });
+    graph.addNode({ id: 'amb', type: 'ambition', name: 'Amb', properties: { reachAffinity: { iron: 0.6 } } });
+    graph.addEdge({ id: 'e1', source: 'agent1', target: 'amb', type: 'pursues', properties: {} });
+    expect(boostFor(graph, 'iron')).toBe(0);
   });
 });
 

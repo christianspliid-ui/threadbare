@@ -1789,6 +1789,8 @@ export function phaseAgentDecision(
               ...(e.forecastZone !== undefined ? { forecastZone: e.forecastZone } : {}),
               ...(e.arrivalCommitment !== undefined ? { arrivalCommitment: e.arrivalCommitment } : {}),
               ...(e.restlessRoadGoal ? { restlessRoadGoal: e.restlessRoadGoal } : {}),
+              ...(e.aimedAtCulprit ? { aimedAtCulprit: e.aimedAtCulprit } : {}),
+              ...(e.cappedBelowCulprit ? { cappedBelowCulprit: e.cappedBelowCulprit } : {}),
               ...(e.leadPull !== undefined ? { leadPull: e.leadPull } : {}),
               ...(e.appointmentDiscount !== undefined ? { appointmentDiscount: e.appointmentDiscount } : {}),
               ...(e.whisperPull !== undefined ? { whisperPull: e.whisperPull } : {}),
