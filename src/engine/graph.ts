@@ -17,6 +17,71 @@ export class WorldGraph {
   private incoming = new Map<string, Set<string>>(); // nodeId → Set<edgeId>
 
   /**
+   * Type indexes (THR-2277). Every per-tick reader that asks "all nodes of type T",
+   * "all edges of type T" or "node N's outgoing/incoming edges of type T" used to walk
+   * the whole world (or the node's whole adjacency) and filter; with ~5k nodes and
+   * ~12k edges, repeated per actor, that was the largest single cost of a tick.
+   *
+   * **Order contract (NFP #3 — determinism).** Each index is a subsequence of the
+   * collection it narrows, in the same order: a JS `Set` iterates in insertion order,
+   * and every insert/delete here mirrors the insert/delete on `nodes` / `edges` /
+   * `outgoing` / `incoming`. The one write that would reorder — a type change through
+   * `updateNode` / `updateEdge`, which keeps the record's position in the base map —
+   * rebuilds the affected type sets from the base collection rather than appending.
+   * So every reader sees exactly the sequence the old full-scan-and-filter produced,
+   * and seeded runs replay identically.
+   */
+  private nodesByType = new Map<string, Set<string>>(); // NodeType → Set<nodeId>
+  private edgesByType = new Map<string, Set<string>>(); // EdgeType → Set<edgeId>
+  private outgoingByType = new Map<string, Map<string, Set<string>>>(); // nodeId → EdgeType → Set<edgeId>
+  private incomingByType = new Map<string, Map<string, Set<string>>>(); // nodeId → EdgeType → Set<edgeId>
+
+  private static addToIndex(index: Map<string, Set<string>>, key: string, id: string): void {
+    let set = index.get(key);
+    if (!set) {
+      set = new Set();
+      index.set(key, set);
+    }
+    set.add(id);
+  }
+
+  private static addToAdjacencyIndex(
+    index: Map<string, Map<string, Set<string>>>,
+    nodeId: string,
+    edgeType: string,
+    edgeId: string,
+  ): void {
+    let byType = index.get(nodeId);
+    if (!byType) {
+      byType = new Map();
+      index.set(nodeId, byType);
+    }
+    WorldGraph.addToIndex(byType, edgeType, edgeId);
+  }
+
+  /**
+   * Rebuild one node's per-type adjacency from its full adjacency set, preserving that
+   * set's order. Only called on the rare edge type change (see the order contract).
+   */
+  private rebuildAdjacencyIndex(
+    full: Map<string, Set<string>>,
+    index: Map<string, Map<string, Set<string>>>,
+    nodeId: string,
+  ): void {
+    const edgeIds = full.get(nodeId);
+    if (!edgeIds) {
+      index.delete(nodeId);
+      return;
+    }
+    const byType = new Map<string, Set<string>>();
+    for (const eid of edgeIds) {
+      const edge = this.edges.get(eid);
+      if (edge) WorldGraph.addToIndex(byType, edge.type, eid);
+    }
+    index.set(nodeId, byType);
+  }
+
+  /**
    * Removal notification (THR-1296 §4). Registered per session; unset by default.
    *
    * `removeNode` is the sole funnel all ~25 deleting call sites already pass
@@ -50,6 +115,9 @@ export class WorldGraph {
     this.nodes.set(node.id, { ...node, properties: { ...node.properties } });
     this.outgoing.set(node.id, new Set());
     this.incoming.set(node.id, new Set());
+    this.outgoingByType.set(node.id, new Map());
+    this.incomingByType.set(node.id, new Map());
+    WorldGraph.addToIndex(this.nodesByType, node.type, node.id);
   }
 
   getNode(id: string): GraphNode | undefined {
@@ -66,9 +134,13 @@ export class WorldGraph {
     for (const edge of allEdges) {
       this.removeEdge(edge.id);
     }
+    const removed = this.nodes.get(id);
+    if (removed) this.nodesByType.get(removed.type)?.delete(id);
     this.nodes.delete(id);
     this.outgoing.delete(id);
     this.incoming.delete(id);
+    this.outgoingByType.delete(id);
+    this.incomingByType.delete(id);
 
     // Notify AFTER the removal completes, so an observer that re-reads the graph
     // sees the world the removal produced rather than a half-torn-down one.
@@ -85,21 +157,35 @@ export class WorldGraph {
   updateNode(id: string, updates: Partial<GraphNode>): void {
     const existing = this.nodes.get(id);
     if (!existing) throw new Error(`Node not found: ${id}`);
-    this.nodes.set(id, {
+    const next = {
       ...existing,
       ...updates,
       id: existing.id, // ID is immutable
       properties: updates.properties
         ? { ...existing.properties, ...updates.properties }
         : existing.properties,
-    });
+    };
+    this.nodes.set(id, next);
+    if (next.type !== existing.type) {
+      // Keeps its position in `nodes`, so rebuild both type sets in that order.
+      this.rebuildNodeTypeIndex(existing.type);
+      this.rebuildNodeTypeIndex(next.type);
+    }
+  }
+
+  private rebuildNodeTypeIndex(type: string): void {
+    const ids = new Set<string>();
+    for (const node of this.nodes.values()) {
+      if (node.type === type) ids.add(node.id);
+    }
+    this.nodesByType.set(type, ids);
   }
 
   getNodesByType(type: NodeType): GraphNode[] {
+    const ids = this.nodesByType.get(type);
+    if (!ids) return [];
     const result: GraphNode[] = [];
-    for (const node of this.nodes.values()) {
-      if (node.type === type) result.push(node);
-    }
+    for (const id of ids) result.push(this.nodes.get(id)!);
     return result;
   }
 
@@ -162,6 +248,9 @@ export class WorldGraph {
     this.edges.set(edge.id, { ...edge, properties: { ...edge.properties } });
     this.outgoing.get(edge.source)!.add(edge.id);
     this.incoming.get(edge.target)!.add(edge.id);
+    WorldGraph.addToIndex(this.edgesByType, edge.type, edge.id);
+    WorldGraph.addToAdjacencyIndex(this.outgoingByType, edge.source, edge.type, edge.id);
+    WorldGraph.addToAdjacencyIndex(this.incomingByType, edge.target, edge.type, edge.id);
   }
 
   getEdge(id: string): GraphEdge | undefined {
@@ -173,6 +262,9 @@ export class WorldGraph {
     if (!edge) return;
     this.outgoing.get(edge.source)?.delete(id);
     this.incoming.get(edge.target)?.delete(id);
+    this.outgoingByType.get(edge.source)?.get(edge.type)?.delete(id);
+    this.incomingByType.get(edge.target)?.get(edge.type)?.delete(id);
+    this.edgesByType.get(edge.type)?.delete(id);
     this.edges.delete(id);
   }
 
@@ -203,41 +295,65 @@ export class WorldGraph {
     this.outgoing.get(existing.source)?.delete(id);
     if (!this.outgoing.has(newSource)) this.outgoing.set(newSource, new Set());
     this.outgoing.get(newSource)!.add(id);
+    this.outgoingByType.get(existing.source)?.get(existing.type)?.delete(id);
+    WorldGraph.addToAdjacencyIndex(this.outgoingByType, newSource, existing.type, id);
     this.edges.set(id, { ...existing, source: newSource });
   }
 
   updateEdge(id: string, updates: Partial<GraphEdge>): void {
     const existing = this.edges.get(id);
     if (!existing) throw new Error(`Edge not found: ${id}`);
-    this.edges.set(id, {
+    const next = {
       ...existing,
       ...updates,
       id: existing.id,
       properties: updates.properties
         ? { ...existing.properties, ...updates.properties }
         : existing.properties,
-    });
+    };
+    this.edges.set(id, next);
+    if (next.type !== existing.type) {
+      // No caller does this today (every updateEdge passes properties only). If one
+      // ever does, rebuild the touched indexes in base-collection order so readers
+      // see the same sequence a full scan would. The adjacency sets are the ones the
+      // edge is filed under — `updateEdge` never reindexes source/target (see
+      // `retargetEdgeSource`), so look it up where it actually sits.
+      this.rebuildEdgeTypeIndex(existing.type);
+      this.rebuildEdgeTypeIndex(next.type);
+      for (const [nodeId, set] of this.outgoing) {
+        if (set.has(id)) this.rebuildAdjacencyIndex(this.outgoing, this.outgoingByType, nodeId);
+      }
+      for (const [nodeId, set] of this.incoming) {
+        if (set.has(id)) this.rebuildAdjacencyIndex(this.incoming, this.incomingByType, nodeId);
+      }
+    }
+  }
+
+  private rebuildEdgeTypeIndex(type: string): void {
+    const ids = new Set<string>();
+    for (const edge of this.edges.values()) {
+      if (edge.type === type) ids.add(edge.id);
+    }
+    this.edgesByType.set(type, ids);
   }
 
   getOutgoingEdges(nodeId: string, edgeType?: EdgeType): GraphEdge[] {
-    const edgeIds = this.outgoing.get(nodeId);
+    const edgeIds = edgeType
+      ? this.outgoingByType.get(nodeId)?.get(edgeType)
+      : this.outgoing.get(nodeId);
     if (!edgeIds) return [];
     const result: GraphEdge[] = [];
-    for (const eid of edgeIds) {
-      const edge = this.edges.get(eid)!;
-      if (!edgeType || edge.type === edgeType) result.push(edge);
-    }
+    for (const eid of edgeIds) result.push(this.edges.get(eid)!);
     return result;
   }
 
   getIncomingEdges(nodeId: string, edgeType?: EdgeType): GraphEdge[] {
-    const edgeIds = this.incoming.get(nodeId);
+    const edgeIds = edgeType
+      ? this.incomingByType.get(nodeId)?.get(edgeType)
+      : this.incoming.get(nodeId);
     if (!edgeIds) return [];
     const result: GraphEdge[] = [];
-    for (const eid of edgeIds) {
-      const edge = this.edges.get(eid)!;
-      if (!edgeType || edge.type === edgeType) result.push(edge);
-    }
+    for (const eid of edgeIds) result.push(this.edges.get(eid)!);
     return result;
   }
 
@@ -249,10 +365,10 @@ export class WorldGraph {
   }
 
   getEdgesByType(type: EdgeType): GraphEdge[] {
+    const ids = this.edgesByType.get(type);
+    if (!ids) return [];
     const result: GraphEdge[] = [];
-    for (const edge of this.edges.values()) {
-      if (edge.type === type) result.push(edge);
-    }
+    for (const id of ids) result.push(this.edges.get(id)!);
     return result;
   }
 

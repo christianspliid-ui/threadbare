@@ -69,13 +69,18 @@ function hasTrait(graph: WorldGraph, actorId: string, traitId: string): boolean 
  * both the fix and the simpler expression, and matches `economicPower.ts`, which has
  * always used `getEdgesByType` here.
  */
-function countControlledRoutes(graph: WorldGraph, actorId: string): number {
-  let count = 0;
+function countControlledRoutesByActor(graph: WorldGraph): Map<string, number> {
+  // THR-2277: one walk of the family per tick, not one per actor. The phase loop below
+  // only writes actor properties and has_trait edges, so neither the routes nor their
+  // `controlledBy` can change between this read and the last actor that consults it.
+  const counts = new Map<string, number>();
   for (const edge of graph.getEdgesByType('trades_with')) {
     const props = readTradeRouteProps(edge.properties);
-    if (props.controlledBy === actorId) count++;
+    if (typeof props.controlledBy === 'string') {
+      counts.set(props.controlledBy, (counts.get(props.controlledBy) ?? 0) + 1);
+    }
   }
-  return count;
+  return counts;
 }
 
 /**
@@ -94,15 +99,16 @@ function getGuildMemberEdge(graph: WorldGraph, actorId: string) {
 }
 
 /**
- * Check if this actor controls a monopoly at any location.
+ * Every actor that controls a monopoly at some location. Built once per tick
+ * (THR-2277) for the same reason as `countControlledRoutesByActor`: the phase loop
+ * never writes `monopolyControlledBy`.
  */
-function hasMonopoly(graph: WorldGraph, actorId: string): boolean {
+function collectMonopolyHolders(graph: WorldGraph): Set<unknown> {
+  const holders = new Set<unknown>();
   for (const loc of graph.getNodesByType('location')) {
-    if (loc.properties.monopolyControlledBy === actorId) {
-      return true;
-    }
+    holders.add(loc.properties.monopolyControlledBy);
   }
-  return false;
+  return holders;
 }
 
 /**
@@ -212,6 +218,8 @@ export function phaseEconomicTraits(state: GameState): Partial<GameState> {
   const actors = graph.getNodesByType('actor').filter(
     n => n.properties.actorType === 'individual',
   );
+  const controlledRoutesByActor = countControlledRoutesByActor(graph);
+  const monopolyHolders = collectMonopolyHolders(graph);
 
   for (const actor of actors) {
     const wealth = readWealth(actor.properties);
@@ -237,7 +245,7 @@ export function phaseEconomicTraits(state: GameState): Partial<GameState> {
 
     // ─── 1. Trade Baron ─────────────────────────────────────────────
     if (!hasTrait(graph, actorId, TRAIT_TRADE_BARON)) {
-      const controlledRoutes = countControlledRoutes(graph, actorId);
+      const controlledRoutes = controlledRoutesByActor.get(actorId) ?? 0;
       if (controlledRoutes >= ECON_TRAIT_TRADE_BARON_MIN_ROUTES && wealth >= WEALTH_TIER_WEALTHY) {
         assignTrait(graph, actorId, TRAIT_TRADE_BARON, {
           tick,
@@ -277,7 +285,7 @@ export function phaseEconomicTraits(state: GameState): Partial<GameState> {
 
     // ─── 4. Monopolist ──────────────────────────────────────────────
     if (!hasTrait(graph, actorId, TRAIT_MONOPOLIST)) {
-      if (hasMonopoly(graph, actorId)) {
+      if (monopolyHolders.has(actorId)) {
         assignTrait(graph, actorId, TRAIT_MONOPOLIST, {
           tick,
           source: 'Established a monopoly',
