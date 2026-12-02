@@ -34,9 +34,9 @@ The coherence census (THR-2278) found wants barely steer: choices matched the pr
 
 1. `holdsMotive(…, 'grudge')` is also true when the actor holds an active grievance `pursues` edge whose `culpritAgentId` is the owner. A vendetta is the plainest injury there is; no new motive kind.
 2. `evaluateMotiveGate` takes an optional preferred owner and tests it first, so a target held by several owners names the culprit as `victimAgentId`.
-3. Candidate generation, walking a grievance ambition with a culprit, stable-sorts targets culprit-held first (the `preferOwnedTarget` idiom), so the per-template cap keeps them.
+3. Candidate generation, walking a grievance ambition with a culprit, stable-sorts targets culprit-held first (the `preferOwnedTarget` idiom), so the per-template cap keeps them; for object cells the culprit's holdings also ride ahead of the nearest-objects scan cap, the way a held lead's ruin does (THR-1663), so a culprit elsewhere is still reachable (review finding).
 4. The board multiplies a candidate's temperament by `GRIEVANCE_CULPRIT_AIM_WEIGHT` when its `victimAgentId` is the culprit of the grievance it would pursue, and records `aimedAtCulprit: true` on the entry.
-5. Added during implementation: the multiplier alone did not order the grievance's own candidates (a different cell's EVT can be several times larger). So, within one grievance, a candidate aimed at someone else scores at most `GRIEVANCE_OTHER_QUARREL_SHARE` of the best culprit-aimed one (`cappedBelowCulprit: true` on the entry), and an exact tie breaks toward the culprit. Encounters and other ambitions are untouched; other quarrels stay on the board and win whenever the culprit offers nothing.
+5. Added during implementation: the multiplier alone did not order the grievance's own candidates (a different cell's EVT can be several times larger). So, within one grievance, a candidate aimed at someone else scores at most `GRIEVANCE_OTHER_QUARREL_SHARE` of the best culprit-aimed one (`cappedBelowCulprit: true` on the entry), and an exact tie breaks toward the culprit. The cap ignores a culprit row the board refused, and compares scores before the god's Crossroads lean, re-applying it after (review findings). Encounters and other ambitions are untouched; other quarrels stay on the board and win whenever the culprit offers nothing.
 
 ### Graph nodes / edges
 
