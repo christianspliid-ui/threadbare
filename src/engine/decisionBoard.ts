@@ -1063,21 +1063,26 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
  * that grievance's candidates whatever their EVT. The other quarrels stay on the
  * board, and win whenever the culprit offers nothing live this tick (no culprit row at
  * or above `BOARD_SCORE_FLOOR`). Encounter entries and
- * other ambitions are untouched. Mutates `entries` in place (replacing capped rows).
+ * other ambitions are untouched. Compared on scores before the Crossroads lean, which
+ * is then re-applied, so a held lean still moves the row it names. Mutates `entries`
+ * in place (replacing capped rows).
  */
 export function capOtherQuarrelsBelowCulprit(
   entries: BoardEntry[],
   rows: readonly { at: number; ambitionId: string; aimed: boolean }[],
 ): void {
   if (rows.length === 0) return;
+  // Compared before the god's Crossroads lean (THR-1926): the cap orders the mortal's
+  // own revenge, and a lean is the player's — it must still move whichever row it names.
+  const unleaned = (e: BoardEntry): number => e.score / (e.crossroadsLean ?? 1);
   const bestAimed = new Map<string, number>();
   for (const r of rows) {
     if (!r.aimed) continue;
-    const score = entries[r.at]?.score ?? 0;
+    const entry = entries[r.at];
     // A culprit row the board refused (forecast window, variety) is not an offer:
     // the other quarrels stand uncapped, as when the culprit offers nothing.
-    if (!(score >= BOARD_SCORE_FLOOR)) continue;
-    bestAimed.set(r.ambitionId, Math.max(bestAimed.get(r.ambitionId) ?? 0, score));
+    if (!entry || !(entry.score >= BOARD_SCORE_FLOOR)) continue;
+    bestAimed.set(r.ambitionId, Math.max(bestAimed.get(r.ambitionId) ?? 0, unleaned(entry)));
   }
   for (const r of rows) {
     if (r.aimed) continue;
@@ -1085,7 +1090,9 @@ export function capOtherQuarrelsBelowCulprit(
     const entry = entries[r.at];
     if (best === undefined || !entry) continue;
     const ceiling = best * GRIEVANCE_OTHER_QUARREL_SHARE;
-    if (entry.score > ceiling) entries[r.at] = { ...entry, score: ceiling, cappedBelowCulprit: true };
+    if (unleaned(entry) > ceiling) {
+      entries[r.at] = { ...entry, score: ceiling * (entry.crossroadsLean ?? 1), cappedBelowCulprit: true };
+    }
   }
 }
 

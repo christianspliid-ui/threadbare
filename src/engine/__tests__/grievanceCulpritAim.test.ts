@@ -214,4 +214,27 @@ describe('revenge strikes the culprit first (THR-2279)', { timeout: 60_000 }, ()
     }
     expect(offered).toBe(true);
   });
+
+  it("the cap reads scores before the god's lean, so a lean toward another quarrel still wins", () => {
+    const row = (score: number, crossroadsLean?: number): BoardEntry =>
+      ({ family: 'strategic_action', id: 'x', score, candidateIndex: 0, ...(crossroadsLean ? { crossroadsLean } : {}) } as unknown as BoardEntry);
+    const rows = [
+      { at: 0, ambitionId: REVENGE, aimed: true },
+      { at: 1, ambitionId: REVENGE, aimed: false },
+    ];
+    const toward = [row(1.0), row(0.7 * 2, 2)];
+    capOtherQuarrelsBelowCulprit(toward, rows);
+    expect(toward[1].score).toBeCloseTo(1.4);
+    expect(toward[1].score).toBeGreaterThan(toward[0].score);
+
+    const towardStrong = [row(1.0), row(0.95 * 2, 2)];
+    capOtherQuarrelsBelowCulprit(towardStrong, rows);
+    expect(towardStrong[1].score).toBeCloseTo(1.0 * GRIEVANCE_OTHER_QUARREL_SHARE * 2);
+    expect(towardStrong[1].score).toBeGreaterThan(towardStrong[0].score);
+
+    const away = [row(1.0 * 0.5, 0.5), row(0.7)];
+    capOtherQuarrelsBelowCulprit(away, rows);
+    expect(away[1].score).toBeCloseTo(0.7);
+    expect(away[1].score).toBeGreaterThan(away[0].score);
+  });
 });
