@@ -12,6 +12,7 @@ import {
 import {
   PALETTE_THEMES,
   DEFAULT_PALETTE_THEME_ID,
+  ORGANIC_SHORE_PAINTED_REASON,
   type PaletteThemeId,
 } from '../HexMapV2/palette/paletteTheme';
 
@@ -201,6 +202,8 @@ export function SettingsPanel({
   };
 
   const paletteOptions = Object.values(PALETTE_THEMES);
+  // The painted ground draws its own shore; the overlay this switch shows is not built into the picture.
+  const shoreIsPainted = PALETTE_THEMES[paletteId].paintedGround !== undefined;
   const settingsIcon = dialogHeadingIcon('settings');
 
   return (
@@ -507,11 +510,14 @@ export function SettingsPanel({
             <label style={settingLabelStyle}>Organic Shore</label>
             <button
               onClick={onToggleOrganicShore}
-              style={toggleStyle(showOrganicShore)}
+              disabled={shoreIsPainted}
+              style={{ ...toggleStyle(showOrganicShore && !shoreIsPainted), ...(shoreIsPainted ? { opacity: 0.4, cursor: 'not-allowed' } : {}) }}
               aria-label="Toggle organic shore"
-              title={showOrganicShore ? 'Organic shore is on' : 'Organic shore is off'}
+              title={shoreIsPainted
+                ? ORGANIC_SHORE_PAINTED_REASON
+                : showOrganicShore ? 'Organic shore is on' : 'Organic shore is off'}
             >
-              <div style={toggleDotStyle(showOrganicShore)} />
+              <div style={toggleDotStyle(showOrganicShore && !shoreIsPainted)} />
             </button>
           </div>
         </div>

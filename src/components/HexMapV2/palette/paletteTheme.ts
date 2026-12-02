@@ -347,6 +347,9 @@ export const DARK_PARCHMENT: PaletteTheme = {
   fallbackTerrainColor: '#606060',
 } as const;
 
+/** Why the Organic Shore switch is off on a painted-ground theme (Settings, WebGL debug tab). */
+export const ORGANIC_SHORE_PAINTED_REASON = 'The painted ground draws its own shore. Pick Golden Hour or Dark Parchment to use this.';
+
 // ─── Registry ────────────────────────────────────────────────────────────────
 
 export const PALETTE_THEMES: Record<PaletteThemeId, PaletteTheme> = {

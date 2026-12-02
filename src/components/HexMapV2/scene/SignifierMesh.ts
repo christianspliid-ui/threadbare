@@ -21,6 +21,7 @@ import { hexKeyFromCoord } from '../../../lib/hexKey';
 import { hexToWorld } from '../../../lib/worldPosition';
 import { RENDER_ORDER } from './RenderLayers';
 import { resolveTerrainSymbolStyle } from '../palette/activePalette';
+import { hexToThreeColor } from '../palette/colorUtils';
 import { HEX_CONSTANTS } from './HexFillMesh';
 import {
   SIGNIFIER_REGISTRY,
@@ -88,7 +89,7 @@ const VERTEX_SHADER = `
 
 const FRAGMENT_SHADER = `
   uniform sampler2D uAtlas;
-  uniform vec4 uInk;       // rgb = ink colour (linear), a = how far the art leans to it
+  uniform vec4 uInk;       // rgb = ink colour (sRGB, as the atlas), a = how far the art leans to it
   uniform float uOpacity;
   varying vec2 vUv;
   varying float vFogAlpha;
@@ -272,7 +273,8 @@ export function createSignifierMesh(
 
   // How the active theme inks the symbols (THR-2282). Absent → the art as authored.
   const symbolStyle = resolveTerrainSymbolStyle();
-  const inkColor = new THREE.Color(symbolStyle?.ink ?? '#000000');
+  // Raw sRGB, like the atlas texels this shader writes straight out (no output encode).
+  const [inkR, inkG, inkB] = hexToThreeColor(symbolStyle?.ink ?? '#000000');
 
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
@@ -295,7 +297,7 @@ export function createSignifierMesh(
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uAtlas: { value: atlas.texture },
-        uInk: { value: new THREE.Vector4(inkColor.r, inkColor.g, inkColor.b, symbolStyle?.inkMix ?? 0) },
+        uInk: { value: new THREE.Vector4(inkR, inkG, inkB, symbolStyle?.inkMix ?? 0) },
         uOpacity: { value: symbolStyle?.opacity ?? 1 },
       },
       vertexShader: VERTEX_SHADER,

@@ -10,8 +10,9 @@
  * Drawn when the active palette theme carries a `paintedGround` look (the default Dusk
  * theme does). A theme without one keeps the flat fill (NFP #6).
  *
- * NFP #1: every tunable lives in PAINTED_GROUND_CONSTANTS, TERRAIN_FEATURES or the
- *         theme (`PaintedGroundLook`, terrain and water colours).
+ * NFP #1: the look's tunables live in PAINTED_GROUND_CONSTANTS, TERRAIN_FEATURES and the
+ *         theme (`PaintedGroundLook`, terrain and water colours). The noise scales and
+ *         brush weights inside the shader are its texture recipe, not look tunables.
  * NFP #3: deterministic — the only inputs are tiles, seed and world position.
  * NFP #4: an empty grid builds an invisible mesh; an unknown terrain takes the theme's
  *         fallback colour and no surface character.
@@ -49,6 +50,20 @@ export const PAINTED_GROUND_CONSTANTS = {
   SHORE_SHARPNESS: 2.2,
   /** How far noise shifts that contour (as a share of the field), so straight coasts wander. */
   SHORE_WANDER: 0.3,
+  /** How strongly the world's elevation, and the fine surface detail, tilt the lit surface. */
+  MACRO_RELIEF_GAIN: 30.0,
+  DETAIL_RELIEF_GAIN: 1.5,
+  /** Reach of one hex's colour, in hex radii: beyond it the hex adds nothing to a pixel. */
+  BLEND_REACH: 1.75,
+  /** The water share at which land gives way to water, and half the width of that band. */
+  SHORE_LEVEL: 0.5,
+  SHORE_HALF_BAND: 0.06,
+  /** How much the wet strip on the land side of the waterline darkens the ground. */
+  WET_STRIP_DARKEN: 0.35,
+  /** The pale line at the waterline: offset into the water, half-width, strength. */
+  FOAM_OFFSET: 0.035,
+  FOAM_HALF_WIDTH: 0.035,
+  FOAM_STRENGTH: 0.55,
   /** Light direction on the map plane (points toward the light), before normalising. */
   LIGHT_DIR: [-0.62, 0.55, 0.56] as const,
   /** Water-flag bytes in the feature texture: sea, and lake (drawn shallower). */
@@ -137,8 +152,22 @@ const VERTEX_SHADER = /* glsl */ `
   }
 `;
 
+/** A number as a GLSL float literal. */
+const glsl = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const K = PAINTED_GROUND_CONSTANTS;
+
 const FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
+
+  const float MACRO_RELIEF_GAIN  = ${glsl(K.MACRO_RELIEF_GAIN)};
+  const float DETAIL_RELIEF_GAIN = ${glsl(K.DETAIL_RELIEF_GAIN)};
+  const float BLEND_REACH        = ${glsl(K.BLEND_REACH)};
+  const float SHORE_LEVEL        = ${glsl(K.SHORE_LEVEL)};
+  const float SHORE_HALF_BAND    = ${glsl(K.SHORE_HALF_BAND)};
+  const float WET_STRIP_DARKEN   = ${glsl(K.WET_STRIP_DARKEN)};
+  const float FOAM_OFFSET        = ${glsl(K.FOAM_OFFSET)};
+  const float FOAM_HALF_WIDTH    = ${glsl(K.FOAM_HALF_WIDTH)};
+  const float FOAM_STRENGTH      = ${glsl(K.FOAM_STRENGTH)};
 
   uniform sampler2D uColorElev;   // rgb = ground colour (sRGB), a = elevation
   uniform sampler2D uFeatures;    // r = water, g = roughness, b = canopy, a = drift
@@ -264,7 +293,7 @@ const FRAGMENT_SHADER = /* glsl */ `
         float r = r0 + float(dr);
         if (c < 0.0 || r < 0.0 || c > uGrid.x - 0.5 || r > uGrid.y - 0.5) continue;
         vec2 centre = vec2(c * S * 1.5, r * SQRT3 * S + off);
-        float d = distance(px, centre) / (S * 1.75);
+        float d = distance(px, centre) / (S * BLEND_REACH);
         float k = max(0.0, 1.0 - d);
         float wSharp = pow(k, uBlendSharp);
         float wLand  = pow(k, uLandBlendSharp);
@@ -298,7 +327,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     elev /= max(elevW, 1e-5);
     vec3 land = landColW > 0.0 ? landCol / landColW : vec3(0.0);
     feat = landColW > 0.0 ? feat / landColW : vec3(0.0);
-    float shore = smoothstep(0.44, 0.56, waterFrac);          // 0 land → 1 water
+    float shore = smoothstep(SHORE_LEVEL - SHORE_HALF_BAND, SHORE_LEVEL + SHORE_HALF_BAND, waterFrac);          // 0 land → 1 water
 
     // ── Relief: macro slope from elevation + analytic detail height ──────────
     float landness = 1.0 - shore;
@@ -310,7 +339,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     float hx = detailHeight(p + vec2(eps, 0.0), feat.x, feat.y, feat.z, fade);
     float hy = detailHeight(p + vec2(0.0, eps), feat.x, feat.y, feat.z, fade);
     vec2 detailGrad = vec2(hx - h0, hy - h0) / eps;
-    vec2 grad = (macroGrad * 30.0 + detailGrad * 1.5) * uRelief * landness;
+    vec2 grad = (macroGrad * MACRO_RELIEF_GAIN + detailGrad * DETAIL_RELIEF_GAIN) * uRelief * landness;
     vec3 n = normalize(vec3(-grad, 1.0));
     float lit = dot(n, normalize(uLightDir));
     float flatLit = normalize(uLightDir).z;
@@ -352,9 +381,9 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 outCol = mix(litCol, water, shore);
     // Wet dark strip on the land side, thin pale line at the waterline.
     float wetStrip = smoothstep(0.30, 0.47, waterFrac) * (1.0 - shore);
-    outCol *= 1.0 - wetStrip * 0.35;
-    float foam = 1.0 - smoothstep(0.0, 0.035, abs(waterFrac - 0.535));
-    outCol += vec3(0.16, 0.18, 0.17) * foam * (0.5 + 0.5 * vnoise(p * 0.9)) * 0.55;
+    outCol *= 1.0 - wetStrip * WET_STRIP_DARKEN;
+    float foam = 1.0 - smoothstep(0.0, FOAM_HALF_WIDTH, abs(waterFrac - (SHORE_LEVEL + FOAM_OFFSET)));
+    outCol += vec3(0.16, 0.18, 0.17) * foam * (0.5 + 0.5 * vnoise(p * 0.9)) * FOAM_STRENGTH;
 
     // Grade.
     float luma = dot(outCol, vec3(0.299, 0.587, 0.114));
