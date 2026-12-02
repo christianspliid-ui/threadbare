@@ -141,7 +141,7 @@ N/A — rendering emits no trace; the state is read through `getMapChrome().grou
 | 4. Fail-soft | PASS | See the fail-soft table; unit-tested |
 | 5. Narrative over mechanical perfection | PASS | The dark land is what lets magic read as the bright thing |
 | 6. Additive over destructive | PASS | New theme and mesh; the flat fill and both older themes stay |
-| 7. Performance budget | PASS | Profiled after Christian found the preview sluggish (2026-12-02): the shader run every frame cost 1117 ms/frame on the software renderer against 83 ms for the flat map. The ground is now painted once into a picture at build (`bakePaintedGround`) and drawn as one textured quad: 100 ms/frame on the same machine. A read on Christian's GPU confirms it |
+| 7. Performance budget | PASS | Profiled after Christian found the preview sluggish (2026-12-02): the shader run every frame cost 1117 ms/frame on the software renderer against 83 ms for the flat map. The ground is now painted once into a picture at build (`bakePaintedGround`) and drawn as one textured quad: 100 ms/frame on the same machine. The relief slope is computed from the height field itself (`landHeightAt`, `MACRO_SLOPE_STEP`) and the canvas grain is a small tiling texture drawn live over the picture, so the baked ground stays smooth at close zoom. A read on Christian's GPU confirms it |
 
 ## Done when
 

@@ -9,7 +9,8 @@
 // This module introduces no relation of its own. Each of the four motives reads a
 // mechanism the world already writes:
 //
-//   grudge            — a `hostile_to` edge minted by a group engagement
+//   grudge            — a `hostile_to` edge minted by a past injury, or an active
+//                       grievance naming the owner as its culprit (THR-2279)
 //   rivalry           — any other standing `hostile_to` from actor toward owner
 //   contested_ambition— actor and owner both actively `pursues` the same ambition node
 //   faction_war       — the two factions are declared rivals (`relates_to.isRival`)
@@ -140,7 +141,12 @@ export function holdsMotive(
 
   switch (motive) {
     case 'grudge':
-      return hostileEdges(graph, actorId, ownerId).some(isInjuryProvenance);
+      // THR-2279: an active grievance against the owner is the plainest injury there
+      // is. It writes no `hostile_to` until it cools (`grievance_cooled`), so without
+      // this arm the vendetta could not license a move against the one person it is
+      // about — measured, 0 of 14 revenge undertakings struck the culprit.
+      return hostileEdges(graph, actorId, ownerId).some(isInjuryProvenance)
+        || holdsActiveGrievanceAgainst(graph, actorId, ownerId);
 
     case 'rivalry':
       return hostileEdges(graph, actorId, ownerId).some(props => !isInjuryProvenance(props));
@@ -180,6 +186,13 @@ export function evaluateMotiveGate(
    * which no node walk can answer.
    */
   objectHandle?: UndertakingObjectHandle,
+  /**
+   * An owner to test first (THR-2279): the culprit of the grievance the actor is
+   * walking. A target held by several owners then names the culprit as the victim
+   * rather than whichever owner comes first in edge order. Ignored when it is not
+   * among the owners.
+   */
+  preferredOwnerId?: string,
 ): MotiveGateResult {
   const gate = template.motiveGate;
   if (!gate || gate.length === 0) return ALLOWED_UNGATED;
@@ -205,7 +218,10 @@ export function evaluateMotiveGate(
     return { allowed: false, ownerCount: 0 };
   }
 
-  for (const ownerId of owners) {
+  const ordered = preferredOwnerId && owners.includes(preferredOwnerId)
+    ? [preferredOwnerId, ...owners.filter(o => o !== preferredOwnerId)]
+    : owners;
+  for (const ownerId of ordered) {
     for (const motive of gate) {
       if (holdsMotive(graph, actorId, ownerId, motive)) {
         return { allowed: true, motive, ownerId, ownerCount: owners.length };
@@ -255,6 +271,56 @@ function resolveGateExemption(
 }
 
 // ─── Readers ────────────────────────────────────────────────────────
+
+/**
+ * The culprit of the active grievance `actorId` pursues through `ambitionTemplateId`,
+ * when that culprit is still in the world (THR-2279). `undefined` for an ordinary
+ * ambition, a grievance with no named hand, or a culprit who is gone — the avenger's
+ * other quarrels then stand as before. Reads the edge directly rather than through
+ * `grievanceLifecycle` to keep the candidate walk free of that module's imports.
+ */
+export function activeGrievanceCulprit(
+  graph: WorldGraph,
+  actorId: string,
+  ambitionTemplateId: string,
+): string | undefined {
+  try {
+    for (const e of graph.getOutgoingEdges(actorId, 'pursues')) {
+      if (e.properties?.grievance !== true || e.properties.status !== 'active') continue;
+      if (graph.getNode(e.target)?.properties?.templateId !== ambitionTemplateId) continue;
+      const culpritId = e.properties.culpritAgentId;
+      if (typeof culpritId !== 'string') return undefined;
+      const culprit = graph.getNode(culpritId);
+      const props = culprit?.properties as Record<string, unknown> | undefined;
+      if (!culprit || props?.deceased === true || props?.status === 'dead') return undefined;
+      return culpritId;
+    }
+  } catch {
+    // Fail-soft: no preference.
+  }
+  return undefined;
+}
+
+/**
+ * Whether `actorId` holds an active grievance naming `culpritId` (THR-2279). Reads the
+ * actor's `pursues` edges directly — the grievance state lives on the edge. Fail-soft:
+ * an unreadable graph answers `false`.
+ */
+export function holdsActiveGrievanceAgainst(
+  graph: WorldGraph,
+  actorId: string,
+  culpritId: string,
+): boolean {
+  try {
+    return graph.getOutgoingEdges(actorId, 'pursues').some(
+      e => e.properties?.grievance === true
+        && e.properties.status === 'active'
+        && e.properties.culpritAgentId === culpritId,
+    );
+  } catch {
+    return false;
+  }
+}
 
 function hostileEdges(
   graph: WorldGraph,

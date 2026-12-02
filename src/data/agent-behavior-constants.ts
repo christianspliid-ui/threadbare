@@ -45,8 +45,11 @@ export const GROWTH_REWARD_WEIGHT = 0.4;
  * @range 0.0001–0.1 (lower = agents attempt more marginal encounters) */
 export const IDLE_SCORE_THRESHOLD = 0.0001;
 
-/** Flat boost when an active ambition's reach matches the encounter's primary reach.
- * @range 0.0–0.5 (higher = ambitions more strongly steer encounter selection) */
+/** Encounter boost at full ambition pull — a primary want at affinity 1.0 (THR-2279).
+ * Scaled by `ambitionReachPull / AMBITION_FULL_PULL` (`ambitionBoost.ts`), so the main
+ * want outweighs the side want and a finished want pays nothing. Was a flat boost for
+ * any match on any `pursues` edge.
+ * @range 0.0–1.0 (higher = ambitions more strongly steer encounter selection) */
 export const AMBITION_REACH_BOOST = 0.5;
 
 // ═══════════════════════════════════════════════════════════════════

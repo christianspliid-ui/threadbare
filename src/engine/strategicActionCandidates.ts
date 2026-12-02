@@ -55,6 +55,7 @@ import {
   getUndertakingObjectType,
   eligibilityRefusal,
   enumerateObjectHandles,
+  resolveObjectOwners,
   objectPlaceNodeId,
 } from '../data/undertaking-objects';
 import { ownershipOf, ownershipSatisfies, readObjectTier } from './undertakingResolver';
@@ -62,7 +63,7 @@ import { getCellTemplate, isCellTemplateId } from '../data/undertaking-cells';
 import { UNDERTAKING_MODEL, UNDERTAKING_DEFAULT_TIER, UNDERTAKING_MAX_CANDIDATES_PER_CELL, MENTORSHIP_AMBITION_CATEGORIES, type UndertakingModel } from '../data/strategic-action-constants';
 import { deriveDivisionCells, rotateForTick } from './divisionRule';
 import type { AmbitionStrategicProfile as StrategicProfileForCells } from '../types/strategicAction';
-import { evaluateMotiveGate } from './undertakingMotive';
+import { evaluateMotiveGate, activeGrievanceCulprit, resolveTargetOwners } from './undertakingMotive';
 import { computeReachShare } from './domainCapability';
 import { isAutonomousDecisionActor } from './decisionTier';
 import { CLUE_LEAD_SURVEY_CANDIDATES_MAX, CLUE_LEAD_SURVEY_PULL_MULT } from './ruins/constants';
@@ -244,6 +245,10 @@ export function generateStrategicCandidates(
 
     const profile = ambitionTemplate.strategicProfile;
     let ambitionCandidateCount = 0;
+    // THR-2279 — revenge strikes the culprit first. Walking a grievance with a living
+    // culprit, targets the culprit holds or commands ride ahead of the rest (so the
+    // per-template cap keeps them) and the motive gate names the culprit as the victim.
+    const culpritId = leadOnly ? undefined : activeGrievanceCulprit(graph, actorId, ambitionTemplateId);
 
     // THR-1403: under `cells` the mortal's spread is the division rule's derivation
     // (category × leading Reaches) with the profile's hand list added on top; rotated
@@ -318,8 +323,12 @@ export function generateStrategicCandidates(
       let targets = leadOnly
         ? leadSurveyTargets(graph, actorId, template, leadRuinIds.filter(id => !leadRuinsProposed.has(id)), objectHandles)
         : findValidTargets(graph, actorId, template, locationId, actorHex, objectHandles, objectSweep, tick,
-          leadSurvey ? leadRuinIds : undefined);
+          leadSurvey ? leadRuinIds : undefined, template.motiveGate?.length ? culpritId : undefined);
       if (review?.targetId) targets = targets.filter(t => t.id === review.targetId);
+      if (culpritId && template.motiveGate?.length) {
+        const culpritHeld = new Map(targets.map(t => [t.id, targetHeldBy(graph, template, t.id, objectHandles.get(t.id), culpritId)]));
+        targets = [...targets].sort((a, b) => Number(culpritHeld.get(b.id)) - Number(culpritHeld.get(a.id)));
+      }
       if (review?.preferOwnedTarget) {
         // Owned first, stable otherwise: the motive gate already knows how to count
         // owners, so the ordering reads the same answer it would refuse on.
@@ -414,7 +423,7 @@ export function generateStrategicCandidates(
           }
         }
 
-        const motiveGate = evaluateMotiveGate(graph, actorId, target.id, template, objectHandle);
+        const motiveGate = evaluateMotiveGate(graph, actorId, target.id, template, objectHandle, culpritId);
         // THR-1436: a gate the object type waived (the cure for an ally) is recorded on
         // the board beside the refusals, so a skipped gate is as inspectable as a
         // refused one. The candidate is kept — this entry is a note, not a rejection.
@@ -531,6 +540,31 @@ export function generateStrategicCandidates(
   }
 
   return { candidates, rejections };
+}
+
+/**
+ * Whether `ownerId` holds or commands the target (THR-2279). Asks the motive gate's own
+ * owner reader (with only that owner preferred and the gate forced), so the ordering
+ * reads the same answer the gate would license on. Fail-soft: `false`.
+ */
+function targetHeldBy(
+  graph: WorldGraph,
+  template: StrategicActionTemplate,
+  targetId: string,
+  objectHandle: UndertakingObjectHandle | undefined,
+  ownerId: string,
+): boolean {
+  try {
+    if (objectHandle) {
+      const type = template.targetRule.type === 'object' ? getUndertakingObjectType(template.targetRule.objectTypeId) : undefined;
+      if (type) return resolveObjectOwners(graph, type, objectHandle).includes(ownerId);
+      if (objectHandle.kind !== 'node') return false;
+      return resolveTargetOwners(graph, objectHandle.nodeId).includes(ownerId);
+    }
+    return resolveTargetOwners(graph, targetId).includes(ownerId);
+  } catch {
+    return false;
+  }
 }
 
 /** The survey cell a held lead draws its holder to (THR-1663). */
@@ -726,6 +760,12 @@ function findValidTargets(
    * ownership rule admits ride ahead of the proximity cap, in the order given.
    */
   leadRuinIds?: readonly string[],
+  /**
+   * THR-2279: the culprit of the grievance being walked. Objects the culprit holds or
+   * commands ride ahead of the proximity cap — a culprit three towns away is exactly
+   * the far, reasoned target the lead ruins are (THR-1663).
+   */
+  culpritId?: string,
 ): GraphNode[] {
   const rule = template.targetRule;
 
@@ -789,14 +829,29 @@ function findValidTargets(
       );
       // THR-1663: a held lead's ruin is exactly that far, reasoned object — it rides
       // ahead of the cap rather than competing with every nearer Location for a slot.
-      if (!leadRuinIds || leadRuinIds.length === 0) return nearest;
-      const leads = leadRuinIds
-        .filter(id => seen.has(id))
-        .map(id => graph.getNode(id))
-        .filter((n): n is GraphNode => n !== undefined);
-      if (leads.length === 0) return nearest;
-      const leadIds = new Set(leads.map(n => n.id));
-      return [...leads, ...nearest.filter(n => !leadIds.has(n.id))];
+      // THR-2279: so does whatever the grievance's culprit holds, in proximity order.
+      const ahead: GraphNode[] = [];
+      for (const id of leadRuinIds ?? []) {
+        const n = seen.has(id) ? graph.getNode(id) : undefined;
+        if (n) ahead.push(n);
+      }
+      if (culpritId) {
+        const held = nodes.filter(n => {
+          const h = kept.get(n.id);
+          try {
+            return h !== undefined && resolveObjectOwners(graph, type, h).includes(culpritId);
+          } catch {
+            return false;
+          }
+        });
+        ahead.push(...orderTargetsByProximity(
+          graph, held, actorHex,
+          STRATEGIC_TARGET_SCAN_CAPS[rule.objectTypeId] ?? STRATEGIC_TARGET_SCAN_CAPS.object,
+        ));
+      }
+      if (ahead.length === 0) return nearest;
+      const aheadIds = new Set(ahead.map(n => n.id));
+      return [...new Map(ahead.map(n => [n.id, n])).values(), ...nearest.filter(n => !aheadIds.has(n.id))];
     }
 
     case 'self':
