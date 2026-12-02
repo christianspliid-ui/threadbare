@@ -307,7 +307,7 @@ interface WantMoodTrace {
 
 - [x] Plan doc and brainstorm companion written; intent-judge verdict and forked audits recorded below.
 - [x] Census targets stated (§ Census targets).
-- [ ] Build tickets 1 to 5 filed with coordination blocks; UL-proposal issue filed.
+- [x] Build tickets 1 to 5 filed with coordination blocks (THR-2283, THR-2284, THR-2285, THR-2286, THR-2287); UL-proposal issue filed (THR-2288).
 
 Each build ticket's Done-when adds: its census rows above, pasted for both seeds; the UL edits (**Grievance** § ways an account closes, **Heat** widened, new terms **Ending** and **Mood**) once the UL-proposal is accepted; the rulebook lines in § Rulebook impact; `interface-map` rows; and the UI evidence its size owes.
 
