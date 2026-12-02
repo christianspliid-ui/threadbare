@@ -273,8 +273,6 @@ export interface CompletedAmbition {
    * closed by a named ending, absent on an everyday want (which keeps its name).
    */
   storyRow?: string;
-  /** `completed` or `abandoned`; only a named ending puts an `abandoned` want here. */
-  outcome?: 'completed' | 'abandoned';
 }
 
 export interface TopValue {
@@ -1433,7 +1431,6 @@ export function getCompletedAmbitions(graph: WorldGraph, agentId: string): Compl
       name,
       resolvedTick,
       ...(storyRow ? { storyRow } : {}),
-      outcome: entry.status === 'abandoned' ? 'abandoned' : 'completed',
     });
   }
 

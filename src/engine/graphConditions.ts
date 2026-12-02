@@ -638,10 +638,11 @@ export function evaluateGraphCondition(
       if (typeof eventId !== 'string') return false;
       const holdingId = graph.getNode(eventId)?.properties.targetNodeId;
       if (typeof holdingId !== 'string' || !graph.getNode(holdingId)) return false;
-      return [
-        ...graph.getOutgoingEdges(agentId, 'owns'),
-        ...graph.getOutgoingEdges(agentId, 'controls'),
-      ].some(e => e.target === holdingId);
+      // Every way a holding is held — owns, controls, possesses (an item), commanded_by
+      // (a company) — the same four edges the motive gate reads (resolveTargetOwners).
+      const held = ['owns', 'controls', 'possesses'].some(type =>
+        graph.getOutgoingEdges(agentId, type).some(e => e.target === holdingId));
+      return held || graph.getOutgoingEdges(holdingId, 'commanded_by').some(e => e.target === agentId);
     }
 
     default: {

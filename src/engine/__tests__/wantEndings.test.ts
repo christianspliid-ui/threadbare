@@ -220,6 +220,14 @@ describe('the other endings', () => {
     expect(ended.event?.message).toBe('Lirik has taken Grey Cathedral back from the Captain of The Shattered Sanctum.');
   });
 
+  it('retaken: an item held again by possesses counts too', () => {
+    const graph = world(RECLAIM, 0.6);
+    expect(passAt(graph, 15).closed).toBe(false);
+    graph.addEdge({ id: 'possesses_grey', source: HOLDER, target: GREY, type: 'possesses', properties: {} });
+    passAt(graph, 30);
+    expect(edgeProps(graph).endedBy).toBe('retaken');
+  });
+
   it('closeWant on an edge already closed writes nothing', () => {
     const graph = world();
     closeWant(graph, EDGE, HOLDER, 15, 'outlived', { door: 'milestone_pass' });
@@ -366,7 +374,6 @@ describe('the sheet and the arc strip read the same Story row', () => {
     passAt(graph, 15);
     const rows = getCompletedAmbitions(graph, HOLDER);
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.outcome).toBe('abandoned');
     expect(rows[0]!.storyRow).toBe('Outlived the Captain of The Shattered Sanctum. The vow was never kept.');
     const arc = getAgentArc({ tick: 20, strategicState: undefined, pendingUndertakingMoments: [] } as never, graph, HOLDER);
     expect(arc.map(e => e.line)).toEqual(['Outlived the Captain of The Shattered Sanctum. The vow was never kept.']);
