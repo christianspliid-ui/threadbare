@@ -166,6 +166,85 @@ describe('the one-time bake', () => {
     ground.dispose();
   });
 
+  it('a scene rebuild reuses the kept picture instead of painting again', () => {
+    const tiles = [tile(0, 0, 'grassland'), tile(1, 0, 'forest')];
+    let renders = 0;
+    let readbacks = 0;
+    const renderer = {
+      capabilities: { maxTextureSize: 4096, getMaxAnisotropy: () => 1 },
+      getRenderTarget: () => null,
+      getClearColor: () => undefined,
+      getClearAlpha: () => 1,
+      setRenderTarget: () => undefined,
+      setClearColor: () => undefined,
+      clear: () => undefined,
+      render: () => { renders++; },
+      readRenderTargetPixels: (_t: unknown, _x: number, _y: number, _w: number, _h: number, buf: Uint8Array) => {
+        readbacks++;
+        buf.fill(7);
+      },
+      getContext: () => ({ isContextLost: () => false }),
+    } as unknown as THREE.WebGLRenderer;
+    const cache = { current: null as null | { key: string; width: number; height: number; pixels: Uint8Array } };
+
+    const first = createPaintedGroundMesh(tiles, 2, 1, 42, look);
+    expect(bakePaintedGround(first, renderer, cache)).toBe(true);
+    expect(renders).toBe(1);
+    expect(cache.current?.key).toBe(first.key);
+    first.dispose();
+
+    // Same land, new scene (a road or border changed): no second paint.
+    const second = createPaintedGroundMesh(tiles, 2, 1, 42, look);
+    expect(second.key).toBe(first.key);
+    expect(bakePaintedGround(second, renderer, cache)).toBe(true);
+    expect(renders).toBe(1);
+    expect(readbacks).toBe(1);
+    const uniforms = (second.mesh.material as THREE.ShaderMaterial).uniforms;
+    expect((uniforms.uPicture.value as THREE.DataTexture).image.data).toBe(cache.current?.pixels);
+    second.dispose();
+
+    // Different land: painted again.
+    const third = createPaintedGroundMesh([tile(0, 0, 'desert'), tile(1, 0, 'forest')], 2, 1, 42, look);
+    expect(third.key).not.toBe(first.key);
+    expect(bakePaintedGround(third, renderer, cache)).toBe(true);
+    expect(renders).toBe(2);
+    third.dispose();
+  });
+
+  it('a context lost during the bake is not kept as the picture (fail-soft)', () => {
+    const ground = createPaintedGroundMesh([tile(0, 0, 'grassland')], 1, 1, 42, look);
+    const shader = ground.mesh.material;
+    const renderer = {
+      capabilities: { maxTextureSize: 4096, getMaxAnisotropy: () => 1 },
+      getRenderTarget: () => null,
+      getClearColor: () => undefined,
+      getClearAlpha: () => 1,
+      setRenderTarget: () => undefined,
+      setClearColor: () => undefined,
+      clear: () => undefined,
+      render: () => undefined,
+      readRenderTargetPixels: () => undefined,
+      getContext: () => ({ isContextLost: () => true }),
+    } as unknown as THREE.WebGLRenderer;
+    const cache = { current: null };
+    const warn = console.warn;
+    console.warn = () => undefined;
+    try { expect(bakePaintedGround(ground, renderer, cache)).toBe(false); } finally { console.warn = warn; }
+    expect(cache.current).toBeNull();
+    expect(ground.mesh.material).toBe(shader);
+    ground.dispose();
+  });
+
+  it('the seed and the look are part of the picture key', () => {
+    const tiles = [tile(0, 0, 'grassland')];
+    const a = createPaintedGroundMesh(tiles, 1, 1, 42, look);
+    const b = createPaintedGroundMesh(tiles, 1, 1, 43, look);
+    const c = createPaintedGroundMesh(tiles, 1, 1, 42, { ...look, brush: look.brush + 0.1 });
+    expect(b.key).not.toBe(a.key);
+    expect(c.key).not.toBe(a.key);
+    a.dispose(); b.dispose(); c.dispose();
+  });
+
   it('an empty world is not baked', () => {
     const ground = createPaintedGroundMesh([], 0, 0, 1, look);
     expect(bakePaintedGround(ground, {} as THREE.WebGLRenderer)).toBe(false);

@@ -92,6 +92,7 @@ None. No cross-system read or write changes: the map already reads `tiles`, lake
 | `PAINTED_GROUND_CONSTANTS.LIGHT_DIR` | [-0.62, 0.55, 0.56] | Direction of the evening light |
 | `PAINTED_GROUND_CONSTANTS.LAKE_DEPTH_FRACTION` | 0.8 | Depth a lake draws at, as a share of sea level |
 | `PAINTED_GROUND_CONSTANTS.BAKE_TEXELS_PER_UNIT` / `BAKE_MAX_SIZE` | 8 / 4096 | Resolution of the one-time painted picture |
+| `PAINTED_GROUND_CONSTANTS.WORLD_EDGE_OVERLAP` | 0.02 | How far the paint runs past the outermost hexes (the paint is clipped to the world's hexes so none shows outside the uncharted cover) |
 | `TERRAIN_FEATURES` | per terrain | Crag, canopy and drift character |
 | `DUSK.terrainOverrides` / `waterOverrides` | per terrain | Ground colours |
 | `DUSK.riverColor` / `settlementModelTint` | `#4d8496` / `#8c8372` | River line; multiplier that keeps pale models in the brightness band |
@@ -113,6 +114,8 @@ N/A — rendering emits no trace; the state is read through `getMapChrome().grou
 | Tile outside the grid | Skipped |
 | Empty world | Invisible mesh |
 | The one-time bake fails (lost context, no render target) | The live shader draws the same picture, slower; a console warning |
+| The scene is rebuilt during play (a road, border or settlement changed) | The kept picture is reused when the land, seed and look are unchanged (`paintedGroundKey`); the painter does not run again |
+| The graphics context is lost and restored | The picture is drawn from kept bytes, which three uploads again; the ground does not go black |
 
 ## Three-pillar check
 

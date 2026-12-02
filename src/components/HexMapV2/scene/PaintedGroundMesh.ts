@@ -81,6 +81,8 @@ export const PAINTED_GROUND_CONSTANTS = {
   BAKE_TEXELS_PER_UNIT: 8,
   /** ...and never wider or taller than this (or the graphics card's own limit, if lower). */
   BAKE_MAX_SIZE: 4096,
+  /** How far (in hex radii) the paint runs past the outermost hexes' outline, so no seam shows under the cover. */
+  WORLD_EDGE_OVERLAP: 0.02,
   /** Light direction on the map plane (points toward the light), before normalising. */
   LIGHT_DIR: [-0.62, 0.55, 0.56] as const,
   /** Water-flag bytes in the feature texture: sea, and lake (drawn shallower). */
@@ -304,9 +306,30 @@ const FRAGMENT_SHADER = /* glsl */ `
     return max(elev / max(elevW, 1e-5) - uSeaLevel, 0.0);
   }
 
+  // True when the (unwarped) point lies inside a hex of the grid. The uncharted cover is
+  // exact hexes, so paint past the outermost hexes would show outside it.
+  bool insideWorld(vec2 px) {
+    float S = uHexSize;
+    float c0 = floor(px.x / (S * 1.5) + 0.5);
+    for (int dc = -1; dc <= 1; dc++) {
+      float c = c0 + float(dc);
+      float off = mod(c, 2.0) > 0.5 ? SQRT3 * S * 0.5 : 0.0;
+      float r0 = floor((px.y - off) / (SQRT3 * S) + 0.5);
+      for (int dr = -1; dr <= 1; dr++) {
+        float r = r0 + float(dr);
+        if (c < 0.0 || r < 0.0 || c > uGrid.x - 0.5 || r > uGrid.y - 0.5) continue;
+        vec2 d = abs(px - vec2(c * S * 1.5, r * SQRT3 * S + off));
+        float edge = S * ${glsl(K.WORLD_EDGE_OVERLAP)};
+        if (d.y <= SQRT3 * 0.5 * S + edge && SQRT3 * d.x + d.y <= SQRT3 * S + edge * 2.0) return true;
+      }
+    }
+    return false;
+  }
+
   void main() {
     vec2 p = vWorld;
     float S = uHexSize;
+    if (!insideWorld(vec2(p.x, -p.y))) discard;
     float pxWorld = max(fwidth(p.x), fwidth(p.y));          // world units per screen pixel
     float fade = 1.0 - smoothstep(0.35, 1.4, pxWorld);       // fine detail fades when zoomed far out
 
@@ -500,8 +523,48 @@ export function createGrainTexture(): THREE.DataTexture {
 
 // ── Factory ──────────────────────────────────────────────────────────────────
 
+/**
+ * A painted ground kept as bytes, so a scene rebuild (roads, borders and settlements rebuild
+ * the scene during play) reuses it instead of painting again, and so the picture survives a
+ * lost graphics context (three re-uploads a data texture; a render target comes back empty).
+ */
+export interface PaintedGroundPicture {
+  /** What was painted: the per-hex data, the seed, the look and the water colours. */
+  readonly key: string;
+  readonly width: number;
+  readonly height: number;
+  /** RGBA8, sRGB-encoded, rows bottom-up (as the bake target stores them). */
+  readonly pixels: Uint8Array;
+}
+
+/** Holder for the last painted picture; owned by the map component, one per mounted map. */
+export interface PaintedGroundPictureCache {
+  current: PaintedGroundPicture | null;
+}
+
+/** FNV-1a over the inputs the painter reads; equal keys paint equal pictures. */
+export function paintedGroundKey(
+  data: PaintedGroundData,
+  seed: number,
+  look: PaintedGroundLook,
+  waterColors: readonly string[],
+): string {
+  let h = 0x811c9dc5;
+  const mix = (byte: number): void => {
+    h ^= byte;
+    h = Math.imul(h, 0x01000193);
+  };
+  for (let i = 0; i < data.colorElev.length; i++) mix(data.colorElev[i]);
+  for (let i = 0; i < data.features.length; i++) mix(data.features[i]);
+  const rest = JSON.stringify([data.cols, data.rows, seed, look, waterColors]);
+  for (let i = 0; i < rest.length; i++) mix(rest.charCodeAt(i) & 0xff);
+  return `${data.cols}x${data.rows}:${(h >>> 0).toString(16)}`;
+}
+
 export interface PaintedGroundResult {
   mesh: THREE.Mesh;
+  /** Identifies the picture this ground paints (see `paintedGroundKey`). */
+  key: string;
   /** True once `bakePaintedGround` has replaced the per-pixel shader with a painted picture. */
   baked: boolean;
   dispose: () => void;
@@ -530,17 +593,26 @@ export function paintedGroundBakeSize(
  *
  * The per-pixel shader is the painter, and it is costly: run every frame it made panning
  * and zooming sluggish on a real graphics card (Christian, 2026-12-02). The ground only
- * changes when the world is rebuilt, so it is painted once here and the frame loop draws
+ * changes when the land itself changes, so it is painted once here and the frame loop draws
  * one textured quad. Mipmaps take over the far-zoom softening.
+ *
+ * The picture is read back into bytes and held in `cache`: the scene is rebuilt during play
+ * (a new road, border or settlement), and a rebuild with the same `key` reuses the bytes
+ * instead of running the painter again. Drawing from bytes also survives a lost context.
  *
  * Fail-soft: any failure leaves the mesh on the live shader (slower, same picture).
  * Returns whether the bake happened.
  */
-export function bakePaintedGround(result: PaintedGroundResult, renderer: THREE.WebGLRenderer): boolean {
+export function bakePaintedGround(
+  result: PaintedGroundResult,
+  renderer: THREE.WebGLRenderer,
+  cache?: PaintedGroundPictureCache,
+): boolean {
   const { mesh } = result;
   if (result.baked || !mesh.visible) return false;
   const shaderMaterial = mesh.material as THREE.ShaderMaterial;
   let target: THREE.WebGLRenderTarget | null = null;
+  let pictureTex: THREE.DataTexture | null = null;
   const previousTarget = renderer.getRenderTarget();
   const previousClear = new THREE.Color();
   renderer.getClearColor(previousClear);
@@ -552,29 +624,43 @@ export function bakePaintedGround(result: PaintedGroundResult, renderer: THREE.W
     const width = box.max.x - box.min.x;
     const height = box.max.y - box.min.y;
     const size = paintedGroundBakeSize(width, height, renderer.capabilities.maxTextureSize);
-    target = new THREE.WebGLRenderTarget(size.width, size.height, {
-      depthBuffer: false,
-      stencilBuffer: false,
-      generateMipmaps: true,
-      minFilter: THREE.LinearMipmapLinearFilter,
-      magFilter: THREE.LinearFilter,
-    });
-    // Stored sRGB-encoded: a dark world kept as 8-bit linear values would band.
-    target.texture.colorSpace = THREE.SRGBColorSpace;
-    target.texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    let picture = cache?.current ?? null;
+    if (!picture || picture.key !== result.key || picture.width !== size.width || picture.height !== size.height) {
+      target = new THREE.WebGLRenderTarget(size.width, size.height, { depthBuffer: false, stencilBuffer: false });
+      // Stored sRGB-encoded: a dark world kept as 8-bit linear values would band.
+      target.texture.colorSpace = THREE.SRGBColorSpace;
 
-    const bakeScene = new THREE.Scene();
-    const bakeCamera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 10);
-    bakeCamera.position.set(mesh.position.x, mesh.position.y, mesh.position.z + 5);
-    bakeCamera.lookAt(mesh.position.x, mesh.position.y, mesh.position.z);
-    const parent = mesh.parent;
-    bakeScene.add(mesh);
-    renderer.setRenderTarget(target);
-    renderer.setClearColor(0x000000, 0);
-    renderer.clear();
-    renderer.render(bakeScene, bakeCamera);
-    bakeScene.remove(mesh);
-    if (parent) parent.add(mesh);
+      const bakeScene = new THREE.Scene();
+      const bakeCamera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 10);
+      bakeCamera.position.set(mesh.position.x, mesh.position.y, mesh.position.z + 5);
+      bakeCamera.lookAt(mesh.position.x, mesh.position.y, mesh.position.z);
+      const parent = mesh.parent;
+      bakeScene.add(mesh);
+      renderer.setRenderTarget(target);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(bakeScene, bakeCamera);
+      bakeScene.remove(mesh);
+      if (parent) parent.add(mesh);
+
+      const pixels = new Uint8Array(size.width * size.height * 4);
+      renderer.readRenderTargetPixels(target, 0, 0, size.width, size.height, pixels);
+      // A context lost mid-bake reads back zeros; never keep those as the picture.
+      if (renderer.getContext().isContextLost()) throw new Error('graphics context lost during the bake');
+      target.dispose();
+      target = null;
+      picture = { key: result.key, width: size.width, height: size.height, pixels };
+      if (cache) cache.current = picture;
+    }
+    pictureTex = new THREE.DataTexture(
+      picture.pixels, picture.width, picture.height, THREE.RGBAFormat, THREE.UnsignedByteType,
+    );
+    pictureTex.colorSpace = THREE.SRGBColorSpace;
+    pictureTex.generateMipmaps = true;
+    pictureTex.minFilter = THREE.LinearMipmapLinearFilter;
+    pictureTex.magFilter = THREE.LinearFilter;
+    pictureTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    pictureTex.needsUpdate = true;
 
     // Pixels no hex reaches stay transparent in the picture; alphaTest keeps them undrawn
     // while the ground stays in the opaque pass (its slot in the draw order is unchanged).
@@ -583,7 +669,7 @@ export function bakePaintedGround(result: PaintedGroundResult, renderer: THREE.W
       vertexShader: VERTEX_SHADER_UV,
       fragmentShader: DISPLAY_FRAGMENT_SHADER,
       uniforms: {
-        uPicture: { value: target.texture },
+        uPicture: { value: pictureTex },
         uGrain: { value: grain },
         uGrainStrength: { value: PAINTED_GROUND_CONSTANTS.GRAIN_STRENGTH },
         uGrainSpan: { value: PAINTED_GROUND_CONSTANTS.GRAIN_WORLD_SPAN },
@@ -593,18 +679,19 @@ export function bakePaintedGround(result: PaintedGroundResult, renderer: THREE.W
     (uniforms.uColorElev.value as THREE.Texture).dispose();
     (uniforms.uFeatures.value as THREE.Texture).dispose();
     shaderMaterial.dispose();
-    const bakedTarget = target;
+    const bakedPicture = pictureTex;
     result.baked = true;
     result.dispose = () => {
       mesh.geometry.dispose();
       (mesh.material as THREE.Material).dispose();
-      bakedTarget.dispose();
+      bakedPicture.dispose();
       grain.dispose();
     };
     return true;
   } catch (err) {
     console.warn('[PaintedGround] bake failed; drawing with the live shader', err);
     target?.dispose();
+    pictureTex?.dispose();
     mesh.material = shaderMaterial;
     return false;
   } finally {
@@ -695,6 +782,10 @@ export function createPaintedGroundMesh(
 
   return {
     mesh,
+    key: paintedGroundKey(data, seed, look, [
+      water['deep_ocean'] ?? WATER_PALETTE['deep_ocean'],
+      water['shallows'] ?? WATER_PALETTE['shallows'],
+    ]),
     baked: false,
     dispose: () => {
       geometry.dispose();
