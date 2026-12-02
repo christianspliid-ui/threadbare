@@ -107,7 +107,11 @@ import {
   findGrievanceForAmbitionTemplate,
   grievanceHeat01,
 } from './grievance/grievanceLifecycle';
-import { GRIEVANCE_URGENCY_WEIGHT } from '../data/grievance-constants';
+import {
+  GRIEVANCE_URGENCY_WEIGHT,
+  GRIEVANCE_CULPRIT_AIM_WEIGHT,
+  GRIEVANCE_OTHER_QUARREL_SHARE,
+} from '../data/grievance-constants';
 import {
   MINIMUM_DESIRE,
   PERSONALITY_SCORE_EXPONENT,
@@ -339,6 +343,18 @@ export interface BoardEntry {
    * vacuous.
    */
   readonly heldTownAffinity?: number;
+  /**
+   * THR-2279 — the undertaking strikes the culprit of the grievance it pursues;
+   * `GRIEVANCE_CULPRIT_AIM_WEIGHT` is already folded into `temperamentWeight`.
+   * Absent otherwise.
+   */
+  readonly aimedAtCulprit?: true;
+  /**
+   * THR-2279 — an undertaking under the same grievance aimed at someone else, whose
+   * score was held to `GRIEVANCE_OTHER_QUARREL_SHARE` of the best culprit-aimed one.
+   * Absent otherwise.
+   */
+  readonly cappedBelowCulprit?: true;
   /**
    * THR-1969 — the thieves' guild boost on `create × faction` (Open the Markets'
    * promise), already folded into `temperamentWeight`. Absent when 1.
@@ -905,6 +921,8 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
   }
 
   // ── Undertakings ──
+  /** THR-2279 — undertakings with a victim, under a grievance that names a culprit. */
+  const grievanceRows: { at: number; ambitionId: string; aimed: boolean }[] = [];
   for (const [index, candidate] of input.strategicCandidates.entries()) {
     // THR-1952 — a founding the mortal cannot afford is not on their board at all.
     if (droppedIdx.has(index)) continue;
@@ -952,9 +970,17 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
     // several ambitions and only the ones under the vendetta may claim its urgency —
     // the lookup is two edge reads against an agent holding at most one grievance, and
     // an agent with none exits on the first.
-    const grievanceHeat = grievanceHeat01(
-      findGrievanceForAmbitionTemplate(graph, candidate.actorId, candidate.ambitionId),
-    );
+    const grievanceEdge = findGrievanceForAmbitionTemplate(graph, candidate.actorId, candidate.ambitionId);
+    const grievanceHeat = grievanceHeat01(grievanceEdge);
+    // THR-2279 — revenge strikes the culprit first: a candidate whose victim is the
+    // culprit of the grievance it would pursue ranks ahead of the avenger's other
+    // quarrels, which stay on the board, only lower.
+    const culpritId = grievanceEdge?.properties.culpritAgentId;
+    const aimedAtCulprit = typeof culpritId === 'string' && candidate.victimAgentId === culpritId;
+    const culpritAim = aimedAtCulprit ? GRIEVANCE_CULPRIT_AIM_WEIGHT : 1;
+    if (typeof culpritId === 'string' && candidate.victimAgentId !== undefined) {
+      grievanceRows.push({ at: entries.length, ambitionId: candidate.ambitionId, aimed: aimedAtCulprit });
+    }
 
     // A held town is a faction position (THR-1448): the keeper's work leans toward
     // what they hold. Keyed on the candidate's *object*, so most candidates read `0`
@@ -969,7 +995,7 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
       : 1;
     const temperamentWeight = computeTemperamentWeight(
       template, reach, ambitionPrefersVerb(candidate.ambitionId, template), grievanceHeat, affinity,
-    ) * cellMeans * thievesGuildOffer;
+    ) * cellMeans * thievesGuildOffer * culpritAim;
 
     const varietyMultiplier = computeBoardVarietyMultiplier(
       candidate.scoreComponents?.varietyPenalty,
@@ -990,6 +1016,7 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
       advanceProbability,
       ambitionBoost,
       heldTownAffinity: affinity,
+      ...(aimedAtCulprit ? { aimedAtCulprit: true as const } : {}),
       ...(leadPull !== undefined ? { leadPull } : {}),
       ...(cellEarning ? { meansEarning: true } : {}),
       ...(meansWant && cellEarning ? { meansMultiplier: cellMeans } : {}),
@@ -1005,13 +1032,18 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
     });
   }
 
+  capOtherQuarrelsBelowCulprit(entries, grievanceRows);
+
   // Ties break on the input order both families already arrived in (each is
   // pre-ranked by its own scorer), never on `sort`'s unspecified behaviour for
   // equal keys — the board decides in live mode, and determinism is NFP #3.
   // THR-2036: a restless road's story ranks first on arrival, whatever its score
   // (`RESTLESS_ROAD_ARRIVAL_PRECEDENCE`); the scores stay honest for the trace.
   entries.sort((a, b) => (Number(!!b.restlessRoadGoal) - Number(!!a.restlessRoadGoal))
-    || (b.score - a.score) || (a.candidateIndex - b.candidateIndex));
+    || (b.score - a.score)
+    // THR-2279 — at equal score, revenge strikes the culprit first.
+    || (Number(!!b.aimedAtCulprit) - Number(!!a.aimedAtCulprit))
+    || (a.candidateIndex - b.candidateIndex));
 
   return {
     entries,
@@ -1020,6 +1052,37 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
     ...(meansWant ? { meansWant } : {}),
     ...(meansDropped.length > 0 ? { meansDropped } : {}),
   };
+}
+
+// ─── Grievance aim ──────────────────────────────────────────────
+
+/**
+ * Revenge strikes the culprit first (THR-2279). Within one grievance, an undertaking
+ * aimed at someone other than the culprit scores at most
+ * `GRIEVANCE_OTHER_QUARREL_SHARE` of the best culprit-aimed one, so the culprit leads
+ * that grievance's candidates whatever their EVT. The other quarrels stay on the
+ * board, and win whenever the culprit offers nothing this tick. Encounter entries and
+ * other ambitions are untouched. Mutates `entries` in place (replacing capped rows).
+ */
+function capOtherQuarrelsBelowCulprit(
+  entries: BoardEntry[],
+  rows: readonly { at: number; ambitionId: string; aimed: boolean }[],
+): void {
+  if (rows.length === 0) return;
+  const bestAimed = new Map<string, number>();
+  for (const r of rows) {
+    if (!r.aimed) continue;
+    const score = entries[r.at]?.score ?? 0;
+    bestAimed.set(r.ambitionId, Math.max(bestAimed.get(r.ambitionId) ?? 0, score));
+  }
+  for (const r of rows) {
+    if (r.aimed) continue;
+    const best = bestAimed.get(r.ambitionId);
+    const entry = entries[r.at];
+    if (best === undefined || !entry) continue;
+    const ceiling = best * GRIEVANCE_OTHER_QUARREL_SHARE;
+    if (entry.score > ceiling) entries[r.at] = { ...entry, score: ceiling, cappedBelowCulprit: true };
+  }
 }
 
 // ─── EVT ────────────────────────────────────────────────────────

@@ -4537,6 +4537,10 @@ export interface DecisionBoardComparisonTrace extends TraceBase {
     arrivalCommitment?: number;
     /** THR-2036 — a restless road's goal, ranked first whatever its score. */
     restlessRoadGoal?: true;
+    /** THR-2279 — the undertaking strikes its grievance's culprit (`GRIEVANCE_CULPRIT_AIM_WEIGHT`, already in `temperamentWeight`). */
+    aimedAtCulprit?: true;
+    /** THR-2279 — same grievance, another victim; score held to `GRIEVANCE_OTHER_QUARREL_SHARE` of the culprit's best. */
+    cappedBelowCulprit?: true;
     /** THR-1663 — the lead pull on a survey of a held lead's ruin, already in `desireMultiplier`. */
     leadPull?: number;
     /** THR-1686 — the `leaning` appointment overrun discount on an encounter (already in `score`). */
