@@ -210,21 +210,7 @@ export function getFactionNetworkSummary(
   }
 
   const definition = getFactionDefinitionForNode(factionNode);
-  const members = graph.getIncomingEdges(factionId, 'member_of')
-    .map(edge => buildMemberEntry(graph, edge.source, edge.properties as Partial<MemberOfEdgeProperties>, definition))
-    .filter((entry): entry is FactionNetworkMember => entry != null);
-
-  const sortedMembers = [...members].sort((a, b) => leadershipScore(b) - leadershipScore(a));
-  // THR-432 — `leads` edge is authoritative when present, with score derivation
-  // as the untouched fallback. Anointed succession sets this edge.
-  const anointedId = getAnointedLeaderId(graph, factionId);
-  // THR-1430: and the fallback skips the dead too. Guarding only the anointed seam
-  // above would have moved the problem rather than fixed it — a murdered leader with
-  // no `leads` edge would simply have been re-derived as leader by score.
-  const fallbackLeaderId = sortedMembers.find(
-    member => !member.isArmy && !isAgentGone(graph.getNode(member.id)),
-  )?.id ?? null;
-  const leaderId = anointedId ?? fallbackLeaderId;
+  const { sortedMembers, leaderId } = deriveFactionLeadership(graph, factionId, definition);
 
   const normalizedMembers = sortedMembers.map(member => ({
     ...member,
@@ -311,6 +297,35 @@ export function getFactionNetworkSummary(
     relations,
     activeAmbition,
   };
+}
+
+/**
+ * Members in leadership order, and who leads. The one derivation both the full
+ * summary and `getFactionLeaderId` read, so the two can never name different
+ * leaders. Split out (THR-2277) because `getFactionLeaderId` runs several times per
+ * faction per tick and was building the whole summary — halls, controlled places
+ * (a scan of every location), relations, ambition — to read one id.
+ */
+function deriveFactionLeadership(
+  graph: WorldGraph,
+  factionId: string,
+  definition: FactionDefinition | null,
+): { sortedMembers: FactionNetworkMember[]; leaderId: string | null } {
+  const members = graph.getIncomingEdges(factionId, 'member_of')
+    .map(edge => buildMemberEntry(graph, edge.source, edge.properties as Partial<MemberOfEdgeProperties>, definition))
+    .filter((entry): entry is FactionNetworkMember => entry != null);
+
+  const sortedMembers = [...members].sort((a, b) => leadershipScore(b) - leadershipScore(a));
+  // THR-432 — `leads` edge is authoritative when present, with score derivation
+  // as the untouched fallback. Anointed succession sets this edge.
+  const anointedId = getAnointedLeaderId(graph, factionId);
+  // THR-1430: and the fallback skips the dead too. Guarding only the anointed seam
+  // above would have moved the problem rather than fixed it — a murdered leader with
+  // no `leads` edge would simply have been re-derived as leader by score.
+  const fallbackLeaderId = sortedMembers.find(
+    member => !member.isArmy && !isAgentGone(graph.getNode(member.id)),
+  )?.id ?? null;
+  return { sortedMembers, leaderId: anointedId ?? fallbackLeaderId };
 }
 
 function normalizeDomainValues(
@@ -565,8 +580,7 @@ export function getDoubterCandidate(
 
   const memberEdges = graph.getIncomingEdges(factionId, 'member_of');
   // Resolve leader so we can exclude them.
-  const summary = getFactionNetworkSummary(graph, factionId);
-  const leaderId = summary?.leader?.id ?? null;
+  const leaderId = getFactionLeaderId(graph, factionId);
 
   let best: DoubterCandidate | null = null;
   for (const edge of memberEdges) {
@@ -600,8 +614,18 @@ export function getFactionLeaderId(
   graph: WorldGraph,
   factionId: string,
 ): string | null {
-  const summary = getFactionNetworkSummary(graph, factionId);
-  return summary?.leader?.id ?? null;
+  // Same answer as `getFactionNetworkSummary(graph, factionId)?.leader?.id`: the
+  // summary's `leader` is the first member, in leadership order, that is the leader
+  // and not an army.
+  const factionNode = graph.getNode(factionId);
+  if (!factionNode || factionNode.type !== 'actor' || factionNode.properties.actorType !== 'faction') {
+    return null;
+  }
+  const { sortedMembers, leaderId } = deriveFactionLeadership(
+    graph, factionId, getFactionDefinitionForNode(factionNode),
+  );
+  if (leaderId === null) return null;
+  return sortedMembers.find(member => member.id === leaderId && !member.isArmy)?.id ?? null;
 }
 
 /**
