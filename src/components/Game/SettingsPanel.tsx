@@ -11,6 +11,7 @@ import {
 } from '../HexMapV2/palette/activePalette';
 import {
   PALETTE_THEMES,
+  DEFAULT_PALETTE_THEME_ID,
   type PaletteThemeId,
 } from '../HexMapV2/palette/paletteTheme';
 
@@ -104,7 +105,7 @@ export function SettingsPanel({
     // Palette change requires full reload because module-level constants
     // (label halos, label colors) are computed at import time.
     const url = new URL(window.location.href);
-    if (id === 'golden-hour') {
+    if (id === DEFAULT_PALETTE_THEME_ID) {
       url.searchParams.delete('palette');
     } else {
       url.searchParams.set('palette', id);

@@ -2,16 +2,65 @@
  * PaletteTheme — Feature-flagged color scheme system for HexMapV2.
  *
  * Every hardcoded color in the hex renderer is consolidated into themed palettes.
- * Two shipped themes: "golden-hour" (warm default) and "dark-parchment" (cool/dark alt).
+ * Three shipped themes: "dusk" (the dark painted world — the default, THR-2282),
+ * "golden-hour" (the earlier warm flat map) and "dark-parchment" (cool/dark flat alt).
  *
  * NFP #1: Every color is named and tunable per-theme.
  * NFP #3: Theme selection is deterministic — URL param or explicit set, never random.
- * NFP #4: Unknown theme IDs fall back to golden-hour.
+ * NFP #4: Unknown theme IDs fall back to the default theme.
  */
 
 // ─── Theme Type ──────────────────────────────────────────────────────────────
 
-export type PaletteThemeId = 'golden-hour' | 'dark-parchment';
+export type PaletteThemeId = 'dusk' | 'golden-hour' | 'dark-parchment';
+
+/** How the stamped terrain symbols are inked over the ground (THR-2282). */
+export interface TerrainSymbolStyle {
+  /** Ink colour (#RRGGBB) the symbol art leans toward. */
+  readonly ink: string;
+  /** 0 = the art's own colours, 1 = a pure ink silhouette. */
+  readonly inkMix: number;
+  /** Opacity of the whole symbol. */
+  readonly opacity: number;
+}
+
+/**
+ * Review styles for the terrain symbols on the painted ground, reachable by
+ * `?symbols=<id>` until Christian picks one (THR-2282). `none` is the shipped default.
+ */
+export const TERRAIN_SYMBOL_STYLES: Record<string, TerrainSymbolStyle | null> = {
+  none: null,
+  'pale-ink': { ink: '#d8ccb0', inkMix: 1, opacity: 0.38 },
+  'shadow-ink': { ink: '#0c0a08', inkMix: 1, opacity: 0.5 },
+};
+
+/**
+ * How the painted ground is graded and lit (THR-2282). A theme that carries one draws
+ * the ground as a single painted, lit surface (`scene/PaintedGroundMesh.ts`); a theme
+ * without one draws the flat per-hex fill.
+ */
+export interface PaintedGroundLook {
+  /** Multiplies every ground colour (1 = the theme's terrain colours as authored). */
+  readonly exposure: number;
+  /** 0 = grey, 1 = as authored, >1 = richer. */
+  readonly saturation: number;
+  /** Per-channel tint applied after exposure. */
+  readonly tint: readonly [number, number, number];
+  /** Strength of the relief light (0 = flat). */
+  readonly relief: number;
+  /** Colour the lit slopes lean toward. */
+  readonly lightColor: readonly [number, number, number];
+  /** Colour the shaded slopes lean toward. */
+  readonly shadowColor: readonly [number, number, number];
+  /** Strength of the brush / impasto layer (0 = smooth). */
+  readonly brush: number;
+  /** Width of the blend at the waterline and between hexes: lower = wider, softer. */
+  readonly blendSharpness: number;
+  /** Width of the blend between neighbouring land terrains: lower = wider, softer. */
+  readonly landBlendSharpness: number;
+  /** Opacity the hex grid lines are drawn at over this ground. */
+  readonly gridOpacity: number;
+}
 
 /**
  * Complete color vocabulary for the hex renderer.
@@ -93,6 +142,19 @@ export interface PaletteTheme {
   readonly waterOverrides: Readonly<Record<string, string>>;
   /** Fallback color for unknown terrain types (#RRGGBB). */
   readonly fallbackTerrainColor: string;
+
+  // ── Ground & rivers (THR-2282) ───────────────────────────────────────────
+  /** The painted ground's look, or absent for the flat per-hex fill. */
+  readonly paintedGround?: PaintedGroundLook;
+  /** River line colour (#RRGGBB). Absent → the theme's deep-ocean colour, as before. */
+  readonly riverColor?: string;
+  /**
+   * How the stamped terrain symbols are drawn. Absent → the art as authored. On a theme
+   * with a painted ground, `null` draws no symbols: the paint carries the terrain.
+   */
+  readonly terrainSymbols?: TerrainSymbolStyle | null;
+  /** Multiplies settlement and city model colours (#RRGGBB). Absent → as authored. */
+  readonly settlementModelTint?: string;
 }
 
 /** The uncharted-land fill token (THR-1902). */
@@ -108,7 +170,74 @@ export interface FogUnexploredFill {
 // ─── Theme Definitions ───────────────────────────────────────────────────────
 
 /**
- * Golden Hour — warm, sunlit parchment. The default theme.
+ * Dusk — the dark painted world (STYLE.md: environment at 10–40% brightness, only magic
+ * is bright). Warm umber land under a low evening light. The default theme: Christian
+ * picked it from three rendered candidates on 2026-12-02 (THR-2282).
+ */
+export const DUSK: PaletteTheme = {
+  id: 'dusk',
+  displayName: 'Dusk',
+
+  sceneBackground:      0x08080a,
+  roadMajor:            '#a8946a',  // pale dust — a road is lighter than the land it crosses
+  roadTrail:            '#7c6c50',
+  borderColor:          0xC83030,
+  capitalColor:         0xC83030,
+  capitalRingColor:     '#cc3333',
+  geoBorderColor:       0x0a0806,
+  borderInkUnheld:      '#9a8f7c',  // pale umber — reads on the dark ground
+  gridLineColor:        0xd8ccb0,   // pale ink, drawn faint (paintedGround.gridOpacity)
+  elevationTickColor:   0x0e0a06,
+  fogUnexploredColor:   '#08080a',
+  // The same paper, in evening light; a dark umber tint when it cannot load.
+  fogUnexploredFill:    { texture: '/textures/parchment-512.png', tint: '#3a3026', textureTint: '#9c8c72' },
+  labelLandColor:       '#e6dcc2',
+  labelRiverColor:      '#9cc4d4',
+  labelLocationColor:   '#e0d6bc',
+  labelHaloColor:       '10,9,8',  // RGB triplet for rgba()
+  labelHaloOpacity:     0.9,
+  labelHaloOpacityOuter: 0.55,
+  // Cold wastes are the deliberate exception to the brightness band, so terrain stays readable.
+  terrainOverrides: {
+    grassland: '#4a5230', farmland: '#55532f', savanna: '#5c5230', steppe: '#5a5a3a', floodplain: '#3f4a2c',
+    temperate_forest: '#26371f', dense_forest: '#1c2c1a', boreal_forest: '#1f3026', jungle: '#1b3320',
+    tropical_forest: '#1d3424', evergreen_forest: '#1f3026', light_forest: '#35442a', woodland: '#35442a',
+    dead_forest: '#3a3832',
+    swamp: '#2a3324', marsh: '#36402c', moor_bog: '#33443a',
+    hills: '#52482f', forested_hills: '#2e3b24', mountains: '#4a433c', high_mountains: '#5b5a5e',
+    plateau: '#524733', badlands: '#573c2c', mountain_pass: '#4f4638',
+    great_home_trees: '#1f3a22', broken_lands: '#3b3634', oasis: '#3f5a34',
+    desert: '#5f5440', sand_desert: '#5f5440', rocky_desert: '#574838', sand_dunes: '#655840',
+    hardened_clay: '#644a3e', tundra: '#6a6c66', glacier: '#7d8a94', volcano: '#3a2420',
+    volcanic: '#2e2a2a', lava: '#8a3a1c', arctic: '#848c92', snow_fields: '#8a8e90',
+  },
+  waterOverrides: {
+    shallows:   '#1f3d4a',
+    ocean:      '#132736',
+    deep_ocean: '#0d1722',
+    lake:       '#17303c',
+    river:      '#1f3d4a',
+  },
+  fallbackTerrainColor: '#444038',
+  paintedGround: {
+    exposure: 0.95,
+    saturation: 0.95,
+    tint: [1.06, 1.0, 0.9],
+    relief: 1.0,
+    lightColor: [1.25, 1.1, 0.85],
+    shadowColor: [0.55, 0.55, 0.66],
+    brush: 0.55,
+    blendSharpness: 5.0,
+    landBlendSharpness: 2.6,
+    gridOpacity: 0.13,
+  },
+  riverColor: '#4d8496',
+  settlementModelTint: '#8c8372',
+  terrainSymbols: null,
+} as const;
+
+/**
+ * Golden Hour — warm, sunlit parchment. The earlier default; the flat-fill fallback.
  * Warm-shifted greens, ivory halos, earth-tone roads, red political borders.
  */
 export const GOLDEN_HOUR: PaletteTheme = {
@@ -221,15 +350,16 @@ export const DARK_PARCHMENT: PaletteTheme = {
 // ─── Registry ────────────────────────────────────────────────────────────────
 
 export const PALETTE_THEMES: Record<PaletteThemeId, PaletteTheme> = {
+  'dusk': DUSK,
   'golden-hour': GOLDEN_HOUR,
   'dark-parchment': DARK_PARCHMENT,
 } as const;
 
-export const DEFAULT_PALETTE_THEME_ID: PaletteThemeId = 'golden-hour';
+export const DEFAULT_PALETTE_THEME_ID: PaletteThemeId = 'dusk';
 
 /**
  * Resolves a string to a valid PaletteThemeId, falling back to the default.
- * NFP #4: Never throws — unknown IDs silently resolve to golden-hour.
+ * NFP #4: Never throws — unknown IDs silently resolve to the default theme.
  */
 export function resolvePaletteThemeId(raw: string | null | undefined): PaletteThemeId {
   if (raw && raw in PALETTE_THEMES) {

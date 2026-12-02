@@ -16,7 +16,7 @@ import type { RealmProjection, RealmProjectionEntry } from '../../../../engine/r
 import { createBorderMesh } from '../BorderMesh';
 import { createCapitalMarkers } from '../CapitalMarkers';
 import { BORDER_INK, holderHeraldicInk } from '../borderInk';
-import { GOLDEN_HOUR } from '../../palette/paletteTheme';
+import { getActivePalette } from '../../palette/activePalette';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -265,7 +265,7 @@ describe('createBorderMesh — holder ink', () => {
 
   it('a Realm with no holder index draws the palette unheld ink (fail-soft)', () => {
     const mesh = createBorderMesh(twoRealms, tiles).realmMesh;
-    const unheld = new THREE.Color(GOLDEN_HOUR.borderInkUnheld);
+    const unheld = new THREE.Color(getActivePalette().borderInkUnheld);
     const colors = [...vertexColors(mesh)];
     expect(colors).toEqual([[unheld.r, unheld.g, unheld.b].map(v => v.toFixed(3)).join(',')]);
   });

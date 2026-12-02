@@ -20,6 +20,7 @@ import type { HexTile } from '../../../types';
 import { hexKeyFromCoord } from '../../../lib/hexKey';
 import { hexToWorld } from '../../../lib/worldPosition';
 import { RENDER_ORDER } from './RenderLayers';
+import { resolveTerrainSymbolStyle } from '../palette/activePalette';
 import { HEX_CONSTANTS } from './HexFillMesh';
 import {
   SIGNIFIER_REGISTRY,
@@ -87,14 +88,17 @@ const VERTEX_SHADER = `
 
 const FRAGMENT_SHADER = `
   uniform sampler2D uAtlas;
+  uniform vec4 uInk;       // rgb = ink colour (linear), a = how far the art leans to it
+  uniform float uOpacity;
   varying vec2 vUv;
   varying float vFogAlpha;
 
   void main() {
     vec4 texel = texture2D(uAtlas, vUv);
     if (texel.a < 0.01) discard;
-    texel.a *= vFogAlpha;
+    texel.a *= vFogAlpha * uOpacity;
     if (texel.a < 0.01) discard;
+    texel.rgb = mix(texel.rgb, uInk.rgb, uInk.a);
     gl_FragColor = texel;
   }
 `;
@@ -266,6 +270,10 @@ export function createSignifierMesh(
   // gets its own instanced buffer attributes (aUvRect, aFogAlpha).
   const baseQuadGeometry = new THREE.PlaneGeometry(1, 1);
 
+  // How the active theme inks the symbols (THR-2282). Absent → the art as authored.
+  const symbolStyle = resolveTerrainSymbolStyle();
+  const inkColor = new THREE.Color(symbolStyle?.ink ?? '#000000');
+
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
   const quaternion = new THREE.Quaternion();
@@ -287,6 +295,8 @@ export function createSignifierMesh(
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uAtlas: { value: atlas.texture },
+        uInk: { value: new THREE.Vector4(inkColor.r, inkColor.g, inkColor.b, symbolStyle?.inkMix ?? 0) },
+        uOpacity: { value: symbolStyle?.opacity ?? 1 },
       },
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,

@@ -1,19 +1,20 @@
 /**
- * PaintedGroundMesh.ts — LOOK-TARGET PROTOTYPE (not wired by default).
+ * PaintedGroundMesh.ts — the map's ground as one painted, lit surface (THR-2282).
  *
- * One world-space plane that draws the whole map's ground per pixel instead of
- * one flat colour per hex: terrain colours blend across hex edges along a
- * noise-warped boundary, elevation is lit by a low directional light, and a
- * procedural brush layer breaks the surface up. It takes the flat fill's slot;
- * HexMapV2 hides the fill, coastline overlay, terrain symbols and elevation
- * ticks while it draws, and nothing else in the renderer changes.
+ * One world-space plane draws the whole map's ground per pixel instead of one flat
+ * colour per hex: terrain colours blend across hex edges along a noise-warped boundary,
+ * elevation is lit by a low directional light, and a procedural brush layer breaks the
+ * surface up. It takes the flat fill's slot; HexMapV2 hides the fill, coastline overlay,
+ * terrain symbols and elevation ticks while it draws.
  *
- * Switched on by `?ground=<variant>` (see PAINTED_GROUND_VARIANTS). Absent or
- * unknown → null → the map draws exactly as before (NFP #4).
+ * Drawn when the active palette theme carries a `paintedGround` look (the default Dusk
+ * theme does). A theme without one keeps the flat fill (NFP #6).
  *
- * NFP #1: every tunable lives in PAINTED_GROUND_CONSTANTS, DARK_TERRAIN,
- *         TERRAIN_FEATURES or a variant row.
+ * NFP #1: every tunable lives in PAINTED_GROUND_CONSTANTS, TERRAIN_FEATURES or the
+ *         theme (`PaintedGroundLook`, terrain and water colours).
  * NFP #3: deterministic — the only inputs are tiles, seed and world position.
+ * NFP #4: an empty grid builds an invisible mesh; an unknown terrain takes the theme's
+ *         fallback colour and no surface character.
  */
 
 import * as THREE from 'three';
@@ -21,87 +22,12 @@ import type { HexTile } from '../../../types';
 import { HEX_SCALE_X, HEX_SCALE_Y } from '../../../lib/hexMath';
 import { isWaterTerrain } from '../../../engine/coastline';
 import { SEA_LEVEL } from '../../../engine/worldgen/constants';
-import { hexToThreeColor } from '../palette/colorUtils';
+import { hexToThreeColor, resolveTerrainColorHex } from '../palette/colorUtils';
+import { getActivePalette } from '../palette/activePalette';
+import type { PaintedGroundLook } from '../palette/paletteTheme';
+import { WATER_PALETTE } from '../palette/waterPalette';
 import { HEX_CONSTANTS } from './HexFillMesh';
 import { LAYER_Z, RENDER_ORDER } from './RenderLayers';
-
-// ── Variants ─────────────────────────────────────────────────────────────────
-
-export interface PaintedGroundVariant {
-  readonly id: string;
-  readonly displayName: string;
-  /** Multiplies every ground colour (1 = the DARK_TERRAIN table as authored). */
-  readonly exposure: number;
-  /** 0 = grey, 1 = as authored, >1 = richer. */
-  readonly saturation: number;
-  /** Per-channel tint applied after exposure. */
-  readonly tint: readonly [number, number, number];
-  /** Strength of the relief light (0 = flat). */
-  readonly relief: number;
-  /** Colour the lit slopes lean toward. */
-  readonly lightColor: readonly [number, number, number];
-  /** Colour the shaded slopes lean toward. */
-  readonly shadowColor: readonly [number, number, number];
-  /** Strength of the brush / impasto layer (0 = smooth). */
-  readonly brush: number;
-  /** Width of the blend between neighbouring terrains: lower = wider, softer. */
-  readonly blendSharpness: number;
-  /** Opacity the hex grid lines are drawn at over this ground. */
-  readonly gridOpacity: number;
-}
-
-/** Grid line colour over the painted ground: pale ink, so a faint line still reads on dark land. */
-export const PAINTED_GROUND_GRID_COLOR = 0xd8ccb0;
-
-export const PAINTED_GROUND_VARIANTS: Record<string, PaintedGroundVariant> = {
-  dusk: {
-    id: 'dusk',
-    displayName: 'Dusk',
-    exposure: 0.95,
-    saturation: 0.95,
-    tint: [1.06, 1.0, 0.9],
-    relief: 1.0,
-    lightColor: [1.25, 1.1, 0.85],
-    shadowColor: [0.55, 0.55, 0.66],
-    brush: 0.55,
-    blendSharpness: 5.0,
-    gridOpacity: 0.13,
-  },
-  moon: {
-    id: 'moon',
-    displayName: 'Moonlight',
-    exposure: 0.86,
-    saturation: 0.62,
-    tint: [0.86, 0.97, 1.12],
-    relief: 1.35,
-    lightColor: [0.95, 1.08, 1.3],
-    shadowColor: [0.45, 0.5, 0.62],
-    brush: 0.4,
-    blendSharpness: 4.0,
-    gridOpacity: 0.07,
-  },
-  oil: {
-    id: 'oil',
-    displayName: 'Deep oil',
-    exposure: 0.74,
-    saturation: 1.18,
-    tint: [1.04, 0.98, 0.92],
-    relief: 1.7,
-    lightColor: [1.45, 1.2, 0.8],
-    shadowColor: [0.34, 0.36, 0.46],
-    brush: 1.0,
-    blendSharpness: 3.2,
-    gridOpacity: 0.05,
-  },
-};
-
-/** URL switch: `?ground=dusk|moon|oil`. Anything else → null (flat fill, as before). */
-export function getPaintedGroundVariant(): PaintedGroundVariant | null {
-  if (typeof window === 'undefined') return null;
-  const raw = new URLSearchParams(window.location.search).get('ground');
-  if (!raw) return null;
-  return PAINTED_GROUND_VARIANTS[raw] ?? null;
-}
 
 // ── Tunables ─────────────────────────────────────────────────────────────────
 
@@ -111,35 +37,25 @@ export const PAINTED_GROUND_CONSTANTS = {
   RENDER_ORDER: RENDER_ORDER.HEX_FILL,
   /** World units of plane beyond the outermost hex centres. */
   PADDING: HEX_CONSTANTS.HEX_SIZE * 1.2,
-  /** How far (in hex radii) the terrain boundary is pushed around by noise. */
+  /** How far (in hex radii) fine noise pushes a terrain boundary around. */
   WARP_AMOUNT: 0.42,
+  /**
+   * How far (in hex radii) a broad, slow noise pushes a terrain boundary around. Its
+   * wavelength spans several hexes, so at whole-world zoom an edge wanders instead of
+   * stepping along hex sides.
+   */
+  BROAD_WARP_AMOUNT: 0.5,
+  /** Falloff of the soft field whose half-way contour is the waterline: lower = rounder coast. */
+  SHORE_SHARPNESS: 2.2,
+  /** How far noise shifts that contour (as a share of the field), so straight coasts wander. */
+  SHORE_WANDER: 0.3,
   /** Light direction on the map plane (points toward the light), before normalising. */
   LIGHT_DIR: [-0.62, 0.55, 0.56] as const,
-} as const;
-
-/**
- * Ground colours for the dark painted world (STYLE.md: environment at 10–40%
- * brightness; cold wastes are the deliberate exception so terrain stays readable).
- */
-export const DARK_TERRAIN: Record<string, string> = {
-  grassland: '#4a5230', farmland: '#55532f', savanna: '#5c5230', steppe: '#5a5a3a', floodplain: '#3f4a2c',
-  temperate_forest: '#26371f', dense_forest: '#1c2c1a', boreal_forest: '#1f3026', jungle: '#1b3320',
-  tropical_forest: '#1d3424', evergreen_forest: '#1f3026', light_forest: '#35442a', woodland: '#35442a',
-  dead_forest: '#3a3832',
-  swamp: '#2a3324', marsh: '#36402c', moor_bog: '#33443a',
-  hills: '#52482f', forested_hills: '#2e3b24', mountains: '#4a433c', high_mountains: '#5b5a5e',
-  plateau: '#524733', badlands: '#573c2c', mountain_pass: '#4f4638',
-  great_home_trees: '#1f3a22', broken_lands: '#3b3634', oasis: '#3f5a34',
-  desert: '#5f5440', sand_desert: '#5f5440', rocky_desert: '#574838', sand_dunes: '#655840',
-  hardened_clay: '#644a3e', tundra: '#6a6c66', glacier: '#7d8a94', volcano: '#3a2420',
-  volcanic: '#2e2a2a', lava: '#8a3a1c', arctic: '#848c92', snow_fields: '#8a8e90',
-};
-export const DARK_TERRAIN_FALLBACK = '#444038';
-
-export const DARK_WATER = {
-  deep: '#0d1722',
-  shallow: '#1f3d4a',
-  lake: '#17303c',
+  /** Water-flag bytes in the feature texture: sea, and lake (drawn shallower). */
+  WATER_FLAG_SEA: 160,
+  WATER_FLAG_LAKE: 255,
+  /** Lakes sit above sea level in the world's data; they draw at this fraction of it. */
+  LAKE_DEPTH_FRACTION: 0.8,
 } as const;
 
 /** Surface character per terrain: [roughness (crags), canopy (tree cover), drift (dunes / snow drifts)]. */
@@ -154,6 +70,61 @@ export const TERRAIN_FEATURES: Record<string, readonly [number, number, number]>
   sand_dunes: [0, 0, 1], desert: [0, 0, 0.6], sand_desert: [0, 0, 0.6], savanna: [0, 0.08, 0.15],
   steppe: [0, 0, 0.1], tundra: [0.1, 0, 0.3], snow_fields: [0, 0, 0.4], arctic: [0.1, 0, 0.4],
 };
+const NO_FEATURES: readonly [number, number, number] = [0, 0, 0];
+
+// ── Per-hex data (pure — unit-tested without WebGL) ──────────────────────────
+
+export interface PaintedGroundData {
+  readonly cols: number;
+  readonly rows: number;
+  /** RGBA8 per hex: rgb = the theme's ground colour (sRGB), a = elevation. */
+  readonly colorElev: Uint8Array;
+  /** RGBA8 per hex: r = water flag, g = roughness, b = canopy, a = drift. */
+  readonly features: Uint8Array;
+}
+
+/**
+ * Packs what the shader needs to know about each hex into two cols×rows byte grids.
+ * A tile outside the grid is skipped; a hex no tile covers stays zero (drawn as the
+ * fallback-free black the uncharted cover sits over).
+ */
+export function buildPaintedGroundData(
+  tiles: readonly HexTile[],
+  cols: number,
+  rows: number,
+  lakeIds?: Int16Array,
+): PaintedGroundData {
+  const safeCols = Math.max(1, Math.floor(cols));
+  const safeRows = Math.max(1, Math.floor(rows));
+  const colorElev = new Uint8Array(safeCols * safeRows * 4);
+  const features = new Uint8Array(safeCols * safeRows * 4);
+  const byte = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 255);
+
+  for (let i = 0; i < tiles.length; i++) {
+    const tile = tiles[i];
+    const { col, row } = tile.coord;
+    if (col < 0 || row < 0 || col >= safeCols || row >= safeRows) continue;
+    const o = (row * safeCols + col) * 4;
+    const isLake = lakeIds !== undefined && lakeIds[i] >= 0;
+    const isWater = isLake || isWaterTerrain(tile.terrain);
+    const [r, g, b] = hexToThreeColor(resolveTerrainColorHex(tile.terrain, isLake ? lakeIds[i] : undefined));
+    colorElev[o] = byte(r);
+    colorElev[o + 1] = byte(g);
+    colorElev[o + 2] = byte(b);
+    const elevation = isLake
+      ? SEA_LEVEL * PAINTED_GROUND_CONSTANTS.LAKE_DEPTH_FRACTION
+      : (tile.geoParams?.elevation ?? SEA_LEVEL);
+    colorElev[o + 3] = byte(elevation);
+    const f = TERRAIN_FEATURES[tile.terrain] ?? NO_FEATURES;
+    features[o] = isWater
+      ? (isLake ? PAINTED_GROUND_CONSTANTS.WATER_FLAG_LAKE : PAINTED_GROUND_CONSTANTS.WATER_FLAG_SEA)
+      : 0;
+    features[o + 1] = byte(f[0]);
+    features[o + 2] = byte(f[1]);
+    features[o + 3] = byte(f[2]);
+  }
+  return { cols: safeCols, rows: safeRows, colorElev, features };
+}
 
 // ── Shaders ──────────────────────────────────────────────────────────────────
 
@@ -176,6 +147,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uSeed;
   uniform float uSeaLevel;
   uniform float uWarp;
+  uniform float uBroadWarp;
   uniform vec3  uLightDir;
   uniform float uExposure;
   uniform float uSaturation;
@@ -185,6 +157,9 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec3  uShadowColor;
   uniform float uBrush;
   uniform float uBlendSharp;
+  uniform float uLandBlendSharp;
+  uniform float uShoreSharp;
+  uniform float uShoreWander;
   uniform vec3  uWaterDeep;
   uniform vec3  uWaterShallow;
 
@@ -266,15 +241,18 @@ const FRAGMENT_SHADER = /* glsl */ `
     // Noise-warped position → organic terrain boundaries instead of hex edges.
     vec2 w = vec2(fbm(p * 0.085 + uSeed * 0.01), fbm(p * 0.085 + 41.7 + uSeed * 0.01)) - 0.5;
     w += (vec2(fbm(p * 0.27 + 7.0), fbm(p * 0.27 + 19.0)) - 0.5) * 0.45;
-    vec2 q = p + w * S * uWarp * 2.0;
+    // A slow, broad push (wavelength of several hexes) so edges wander at whole-world zoom.
+    vec2 wb = vec2(fbm(p * 0.021 + 71.3 + uSeed * 0.01), fbm(p * 0.021 + 113.9 + uSeed * 0.01)) - 0.5;
+    vec2 q = p + w * S * uWarp * 2.0 + wb * S * uBroadWarp * 2.0;
 
     // Pixel space is y-down (hexToPixel); world is y-up.
     vec2 px = vec2(q.x, -q.y);
     float colF = px.x / (S * 1.5);
     float c0 = floor(colF + 0.5);
 
-    vec3  landCol = vec3(0.0);  float landW = 0.0;
+    vec3  landCol = vec3(0.0);  float landW = 0.0;  float landColW = 0.0;
     float waterW = 0.0;         float lakeish = 0.0;
+    float shoreWater = 0.0;     float shoreW = 0.0;
     float elev = 0.0;           float elevW = 0.0;
     vec3  feat = vec3(0.0);
 
@@ -289,17 +267,23 @@ const FRAGMENT_SHADER = /* glsl */ `
         float d = distance(px, centre) / (S * 1.75);
         float k = max(0.0, 1.0 - d);
         float wSharp = pow(k, uBlendSharp);
+        float wLand  = pow(k, uLandBlendSharp);
+        float wShore = pow(k, uShoreSharp);
         float wSoft  = k * k;
         vec2 uv = (vec2(c, r) + 0.5) / uGrid;
         vec4 ce = texture2D(uColorElev, uv);
         vec4 ft = texture2D(uFeatures, uv);
+        // The waterline is the half-way contour of a soft field, so it rounds hex corners.
+        shoreW += wShore;
         if (ft.r > 0.5) {
+          shoreWater += wShore;
           waterW += wSharp;
           lakeish += wSharp * step(0.75, ft.r) ;
         } else {
-          landCol += wSharp * ce.rgb;
+          landCol += wLand * ce.rgb;
+          landColW += wLand;
           landW += wSharp;
-          feat += wSharp * ft.gba;
+          feat += wLand * ft.gba;
         }
         elev += wSoft * ce.a;
         elevW += wSoft;
@@ -308,10 +292,12 @@ const FRAGMENT_SHADER = /* glsl */ `
     float total = landW + waterW;
     if (total <= 0.0) discard;
 
-    float waterFrac = waterW / total;
+    // Soft water share, nudged by noise so a straight run of coast still wanders.
+    float waterFrac = shoreWater / max(shoreW, 1e-5);
+    waterFrac += (fbm(p * 0.045 + 201.7 + uSeed * 0.01) - 0.5) * uShoreWander * step(0.001, waterFrac) * step(waterFrac, 0.999);
     elev /= max(elevW, 1e-5);
-    vec3 land = landW > 0.0 ? landCol / landW : vec3(0.0);
-    feat = landW > 0.0 ? feat / landW : vec3(0.0);
+    vec3 land = landColW > 0.0 ? landCol / landColW : vec3(0.0);
+    feat = landColW > 0.0 ? feat / landColW : vec3(0.0);
     float shore = smoothstep(0.44, 0.56, waterFrac);          // 0 land → 1 water
 
     // ── Relief: macro slope from elevation + analytic detail height ──────────
@@ -339,8 +325,9 @@ const FRAGMENT_SHADER = /* glsl */ `
     // Brush layer: broad value patches, mid-size strokes, a directional drag.
     float broad = fbm(q * 0.045 + 3.0);
     float stroke = fbm(q * 0.16 + broad * 3.0);
-    float ang = broad * 6.2831;
-    vec2 dragUv = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * p;
+    // One drag direction for the whole sheet: a turning angle draws contour-like moire.
+    const float ang = 0.5;
+    vec2 dragUv = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * (p + (broad - 0.5) * 14.0);
     float drag = vnoise(dragUv * vec2(1.6, 0.16)) - 0.5;
     float brush = (broad - 0.5) * 0.55 + (stroke - 0.5) * 0.5 * mix(0.35, 1.0, fade) + drag * 0.22 * fade;
     col *= 1.0 + brush * uBrush;
@@ -356,7 +343,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     float ripple = fbm(vec2(q.x * 0.12, q.y * 0.5) + 11.0) - 0.5;
     water *= 1.0 + ripple * 0.35 * mix(0.4, 1.0, fade);
     // Shallows lighten toward the shore.
-    water = mix(water, uWaterShallow * 1.25, smoothstep(0.75, 0.52, waterFrac) * 0.7);
+    water = mix(water, uWaterShallow * 1.25, (1.0 - smoothstep(0.52, 0.75, waterFrac)) * 0.7);
 
     // ── Compose ──────────────────────────────────────────────────────────────
     // Relief light on land.
@@ -389,7 +376,7 @@ export interface PaintedGroundResult {
 }
 
 /**
- * Builds the painted ground plane for the given world.
+ * Builds the painted ground plane for the given world, graded by `look`.
  * Fail-soft: an empty grid returns an empty, invisible mesh.
  */
 export function createPaintedGroundMesh(
@@ -397,45 +384,23 @@ export function createPaintedGroundMesh(
   cols: number,
   rows: number,
   seed: number,
-  variant: PaintedGroundVariant,
+  look: PaintedGroundLook,
   lakeIds?: Int16Array,
 ): PaintedGroundResult {
-  const safeCols = Math.max(1, cols);
-  const safeRows = Math.max(1, rows);
-  const colorElev = new Uint8Array(safeCols * safeRows * 4);
-  const features = new Uint8Array(safeCols * safeRows * 4);
+  const data = buildPaintedGroundData(tiles, cols, rows, lakeIds);
+  const safeCols = data.cols;
+  const safeRows = data.rows;
 
-  for (let i = 0; i < tiles.length; i++) {
-    const tile = tiles[i];
-    const { col, row } = tile.coord;
-    if (col < 0 || row < 0 || col >= safeCols || row >= safeRows) continue;
-    const o = (row * safeCols + col) * 4;
-    const isLake = lakeIds !== undefined && lakeIds[i] >= 0;
-    const isWater = isLake || isWaterTerrain(tile.terrain);
-    const [r, g, b] = hexToThreeColor(DARK_TERRAIN[tile.terrain] ?? DARK_TERRAIN_FALLBACK);
-    colorElev[o] = Math.round(r * 255);
-    colorElev[o + 1] = Math.round(g * 255);
-    colorElev[o + 2] = Math.round(b * 255);
-    // Lakes sit above sea level in the world's data; draw them as shallow water.
-    const elevation = isLake ? SEA_LEVEL * 0.8 : tile.geoParams.elevation;
-    colorElev[o + 3] = Math.round(Math.min(1, Math.max(0, elevation)) * 255);
-    const f = TERRAIN_FEATURES[tile.terrain] ?? [0, 0, 0];
-    features[o] = isWater ? (isLake ? 255 : 160) : 0;
-    features[o + 1] = Math.round(f[0] * 255);
-    features[o + 2] = Math.round(f[1] * 255);
-    features[o + 3] = Math.round(f[2] * 255);
-  }
-
-  const makeTexture = (data: Uint8Array): THREE.DataTexture => {
-    const tex = new THREE.DataTexture(data, safeCols, safeRows, THREE.RGBAFormat, THREE.UnsignedByteType);
+  const makeTexture = (bytes: Uint8Array): THREE.DataTexture => {
+    const tex = new THREE.DataTexture(bytes, safeCols, safeRows, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.colorSpace = THREE.NoColorSpace;
     tex.needsUpdate = true;
     return tex;
   };
-  const colorElevTex = makeTexture(colorElev);
-  const featuresTex = makeTexture(features);
+  const colorElevTex = makeTexture(data.colorElev);
+  const featuresTex = makeTexture(data.features);
 
   const S = HEX_CONSTANTS.HEX_SIZE;
   const pad = PAINTED_GROUND_CONSTANTS.PADDING;
@@ -447,8 +412,9 @@ export function createPaintedGroundMesh(
   const height = maxPy - minPy;
 
   const geometry = new THREE.PlaneGeometry(width, height);
-  const [dr, dg, db] = hexToThreeColor(DARK_WATER.deep);
-  const [sr, sg, sb] = hexToThreeColor(DARK_WATER.shallow);
+  const water = getActivePalette().waterOverrides;
+  const [dr, dg, db] = hexToThreeColor(water['deep_ocean'] ?? WATER_PALETTE['deep_ocean']);
+  const [sr, sg, sb] = hexToThreeColor(water['shallows'] ?? WATER_PALETTE['shallows']);
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
@@ -460,15 +426,19 @@ export function createPaintedGroundMesh(
       uSeed: { value: seed % 1000 },
       uSeaLevel: { value: SEA_LEVEL },
       uWarp: { value: PAINTED_GROUND_CONSTANTS.WARP_AMOUNT },
+      uBroadWarp: { value: PAINTED_GROUND_CONSTANTS.BROAD_WARP_AMOUNT },
       uLightDir: { value: new THREE.Vector3(...PAINTED_GROUND_CONSTANTS.LIGHT_DIR).normalize() },
-      uExposure: { value: variant.exposure },
-      uSaturation: { value: variant.saturation },
-      uTint: { value: new THREE.Vector3(...variant.tint) },
-      uRelief: { value: variant.relief },
-      uLightColor: { value: new THREE.Vector3(...variant.lightColor) },
-      uShadowColor: { value: new THREE.Vector3(...variant.shadowColor) },
-      uBrush: { value: variant.brush },
-      uBlendSharp: { value: variant.blendSharpness },
+      uExposure: { value: look.exposure },
+      uSaturation: { value: look.saturation },
+      uTint: { value: new THREE.Vector3(...look.tint) },
+      uRelief: { value: look.relief },
+      uLightColor: { value: new THREE.Vector3(...look.lightColor) },
+      uShadowColor: { value: new THREE.Vector3(...look.shadowColor) },
+      uBrush: { value: look.brush },
+      uBlendSharp: { value: look.blendSharpness },
+      uLandBlendSharp: { value: look.landBlendSharpness },
+      uShoreSharp: { value: PAINTED_GROUND_CONSTANTS.SHORE_SHARPNESS },
+      uShoreWander: { value: PAINTED_GROUND_CONSTANTS.SHORE_WANDER },
       uWaterDeep: { value: new THREE.Vector3(dr, dg, db) },
       uWaterShallow: { value: new THREE.Vector3(sr, sg, sb) },
     },

@@ -10,7 +10,7 @@ description: >
   "hex renderer", "d3-zoom", "hex coordinate", "hex grid", "coordinate
   system", "zoom tier", "render layer", "stencil", "InstancedMesh",
   "terrain palette".
-last_validated_against: 2026-08-29
+last_validated_against: 2026-12-02
 validated_doctrine: architecture@1
 ---
 
@@ -233,6 +233,14 @@ Key files: `src/engine/coastline.ts` (full pipeline), `src/types/coastline.ts` (
 ---
 
 ## 7. Color System
+
+### Themes and the painted ground (THR-2282)
+
+- The default theme is `dusk` (`palette/paletteTheme.ts`): the dark painted world. A theme that carries a `paintedGround` look draws the ground with `scene/PaintedGroundMesh.ts` (one plane, a per-pixel shader over two cols×rows data textures) in place of the flat fill, the coastline overlay and the elevation ticks. `golden-hour` and `dark-parchment` keep the flat fill.
+- Ground colours come from the theme through `resolveTerrainColorHex()`, so the minimap and the ground cannot disagree. Tunables: the theme's `PaintedGroundLook`, `PAINTED_GROUND_CONSTANTS`, `TERRAIN_FEATURES`.
+- Terrain symbols on a painted theme follow `terrainSymbols` (`null` = none). `?symbols=none|pale-ink|shadow-ink` is the review switch.
+- Tests that read palette colours must set the theme they mean (`setActivePalette(...)` in `beforeEach`): the default is no longer `golden-hour`, and module state can be shared between test files.
+- Headless capture: Chromium with `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` renders the map; `window.__DEBUG.setFog(false)` lifts the uncharted cover.
 
 ### Terrain Palette
 

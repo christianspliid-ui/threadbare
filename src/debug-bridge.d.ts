@@ -740,6 +740,8 @@ export interface DebugMapChromeResult {
     /** Hexes the parchment currently covers. */
     unexploredHexes: number;
   };
+  /** THR-2282 — how the ground is drawn: one painted, lit surface, or the flat per-hex fill. */
+  ground: { mode: 'painted' | 'flat'; palette: string };
   /** THR-1899 — the zoom as applied: d3 scale, tier and the MAP_MARKERS band. */
   k: number;
   tier: 'hero-local' | 'regional' | 'continental' | 'full-world';

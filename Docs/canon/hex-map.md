@@ -41,6 +41,7 @@ If your task crosses both skills (e.g. adding a new render layer), load `hexmap-
 CLAUDE.md is authoritative — repeated here as Step-0 reminders. Do not revisit.
 
 - **Raw Three.js, no React Three Fiber.** Direct Three.js gives full control over `InstancedMesh`, the render loop, stencil buffer operations, and d3-zoom integration without R3F abstraction overhead. R3F is on the Rejected Approaches list.
+- **The map is the dark painted world (Christian, 2026-12-02: "lets go with dark"; Dusk picked the same day, THR-2282).** The default theme is `dusk`: the ground is one painted, lit surface ([`scene/PaintedGroundMesh.ts`](../../src/components/HexMapV2/scene/PaintedGroundMesh.ts)), land at STYLE.md's 10–40% brightness so magic, borders and people are the bright things. `golden-hour` and `dark-parchment` remain as flat-fill fallback themes. Remembered land is **not** dimmed (Christian had the sepia wash removed, THR-635) — do not reintroduce a remembered-hex tint without asking him.
 - **Flat hex grid + 2D signifier art, no 3D models per hex.** The KayKit GLTF approach was rejected; terrain art is composited per-hex via signifier sprites. Discrete 3D models (cities, fortresses) ship via the `blender-to-hexmap` pipeline at landmark scale, not per-hex.
 - **Three-tier position model: hex → location → sublocation.** An agent occupies exactly one tier via a single `located_at` edge to the most-specific node. Resolution upward: sublocation → parent location → hex. All systems needing spatial reasoning resolve to the hex level. See [Graph UL shard](../ubiquitous-language/Graph.md) for the canonical definition.
 - **Hex-granular awareness, not location-graph hops.** Within-hex visibility is automatic (distance 0). Cross-hex visibility uses hex coordinate distance, not the location-distance matrix. The distance matrix exists for other purposes (encounter scoring) but is **not** the awareness oracle.
@@ -66,6 +67,8 @@ RIVERS 4 → ROADS 5 → BORDERS 6 → SIGNIFIERS 7 → LOCATIONS 8 → AGENTS 9
 EVENTS 10 → LABELS 11 → FOG 12
 ```
 
+**The painted ground (THR-2282)** takes the `HEX_FILL` slot when the active theme carries a `paintedGround` look: one world-space plane whose shader reads two cols×rows data textures (ground colour + elevation, water flag + surface character) and draws blended terrain, a rounded waterline, relief light from `geoParams.elevation` and a brush layer. While it draws, the flat fill, the `COASTLINE` overlay and `ELEVATION_TICKS` are hidden (the fill meshes stay built for fog routing), the grid draws at the look's `gridOpacity`, and `SIGNIFIERS` follow the theme's `terrainSymbols` (`null` = none, Christian's pick for `dusk` on 2026-12-02; `?symbols=<id>` reaches the ink styles in `TERRAIN_SYMBOL_STYLES`). `__DEBUG.getMapChrome().ground` reports `{ mode, palette }`.
+
 **Adding a layer:** add to `RENDER_ORDER` → add visibility row to `ZOOM_VISIBILITY_MATRIX` → factory in `scene/` (`create*Mesh(tiles, …) → THREE.Group`) → wire into `HexMapV2.tsx` lifecycle → tests in `scene/__tests__/`. The `hexmap-layers` skill walks each step.
 
 **Map lenses (THR-1878):** one lens at a time, none by default (`GameScreenState.activeLens`). `MAP_LENSES` (`src/data/map-lenses.ts`) is the one list; each row names its layer family. Dominion is THR-1750's own `DominionLensLayer`, unchanged; every other lens is a `HexLensVM` (`src/engine/views/lenses/`) drawn by the one generic `HexLensLayer`: a dim over every land hex not lit (`LENS_DIM` 8.95, Dominion's slot and Foreign alpha), dashed arrows (`LENS_ARROWS` 9.55) and badges (`LENS_MARKS` 10.85), all below `FOG`, none pickable (hex picking is `screenToHex` math). A lens's mortals are drawn one step up by the agent layer (`AgentSpriteGroup.lensStepIds`). `GameScreenState.lensSuppressed` holds the lens layer off while a moment or an armed card holds the map. A new hex lens adds rows and a builder, never layer code (`Docs/design-system/extending.md`).
@@ -90,6 +93,7 @@ Authoritative table: [`ZoomVisibilityMatrix.ts`](../../src/components/HexMapV2/s
 - `renderer.toneMapping = THREE.NoToneMapping` — flat 2D map, not HDR. Default AgX/ACES compresses the gamut and washes 30 distinct terrain colors into one shade.
 - `renderer.outputColorSpace = THREE.SRGBColorSpace` — so `#RRGGBB` strings display true to value.
 - `color.setRGB(r, g, b, THREE.SRGBColorSpace)` — always specify the color space; without it, gamma is applied twice.
+- Themes: [`palette/paletteTheme.ts`](../../src/components/HexMapV2/palette/paletteTheme.ts) — `dusk` (default, painted ground), `golden-hour`, `dark-parchment`; `?palette=<id>` or Settings → Map Palette. Every ink a layer draws with (labels, roads, river, grid, uncharted paper, settlement model tint, the painted ground's look) is a theme field. A custom `ShaderMaterial` must end with `#include <colorspace_fragment>` or it draws too dark.
 - Palettes: [`palette/terrainPalette.ts`](../../src/components/HexMapV2/palette/terrainPalette.ts) (30 land terrains + ±5% Simplex brightness noise), [`palette/waterPalette.ts`](../../src/components/HexMapV2/palette/waterPalette.ts) (depth bands, lake / river / shallows / ocean / deep_ocean).
 
 ## Visual verification (always two-tier)
@@ -112,6 +116,7 @@ Always `preview_resize` to 1920×1080 before screenshots — default viewports v
 - [`2026-04-06-parchment-fog-of-war-design.md`](../plans/2026-04-06-parchment-fog-of-war-design.md) and [`-implementation.md`](../plans/2026-04-06-parchment-fog-of-war-implementation.md) — fog-of-war system. Status: implementation-log.
 - [`2026-04-08-procedural-hex-vignettes.md`](../plans/2026-04-08-procedural-hex-vignettes.md) — hex vignette tooltip flow. Status: current.
 - [`2026-04-24-hex-map-rarity-signifiers.md`](../plans/2026-04-24-hex-map-rarity-signifiers.md) — rarity-tier signifier work. Status: current.
+- [`2026-12-02-thr-2282-painted-dusk-ground.md`](../plans/2026-12-02-thr-2282-painted-dusk-ground.md) — the painted, lit Dusk ground as the default map (step 2 of the map fidelity sequence). Status: current.
 - [`2026-05-05-canonical-documentation-strategy.md`](../plans/2026-05-05-canonical-documentation-strategy.md) — strategy plan for this Canon page (Phase 2b, THR-313).
 
 ## Exemplars and lessons learned
@@ -144,4 +149,4 @@ Always `preview_resize` to 1920×1080 before screenshots — default viewports v
 
 ## Last-reviewed
 
-2026-05-06 by Cowork. Review trigger: monthly, or when any linked plan moves to `superseded`, or when `src/components/HexMapV2/scene/RenderLayers.ts` / `ZoomVisibilityMatrix.ts` / `HexSceneSetup.ts` change shape.
+2026-12-02 by Claude Code (THR-2282: dark painted world, painted ground, themes). Review trigger: monthly, or when any linked plan moves to `superseded`, or when `src/components/HexMapV2/scene/RenderLayers.ts` / `ZoomVisibilityMatrix.ts` / `HexSceneSetup.ts` change shape.
