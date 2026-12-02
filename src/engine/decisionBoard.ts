@@ -1061,10 +1061,11 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
  * aimed at someone other than the culprit scores at most
  * `GRIEVANCE_OTHER_QUARREL_SHARE` of the best culprit-aimed one, so the culprit leads
  * that grievance's candidates whatever their EVT. The other quarrels stay on the
- * board, and win whenever the culprit offers nothing this tick. Encounter entries and
+ * board, and win whenever the culprit offers nothing live this tick (no culprit row at
+ * or above `BOARD_SCORE_FLOOR`). Encounter entries and
  * other ambitions are untouched. Mutates `entries` in place (replacing capped rows).
  */
-function capOtherQuarrelsBelowCulprit(
+export function capOtherQuarrelsBelowCulprit(
   entries: BoardEntry[],
   rows: readonly { at: number; ambitionId: string; aimed: boolean }[],
 ): void {
@@ -1073,6 +1074,9 @@ function capOtherQuarrelsBelowCulprit(
   for (const r of rows) {
     if (!r.aimed) continue;
     const score = entries[r.at]?.score ?? 0;
+    // A culprit row the board refused (forecast window, variety) is not an offer:
+    // the other quarrels stand uncapped, as when the culprit offers nothing.
+    if (!(score >= BOARD_SCORE_FLOOR)) continue;
     bestAimed.set(r.ambitionId, Math.max(bestAimed.get(r.ambitionId) ?? 0, score));
   }
   for (const r of rows) {

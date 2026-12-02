@@ -17,7 +17,7 @@ import { generateArchetypes } from '../ascendant';
 import { createSimulationRuntime } from '../simulationRuntime';
 import { generateStrategicCandidates } from '../strategicActionCandidates';
 import { scoreStrategicCandidates } from '../strategicActionScoring';
-import { scoreUnifiedBoard } from '../decisionBoard';
+import { scoreUnifiedBoard, capOtherQuarrelsBelowCulprit, type BoardEntry } from '../decisionBoard';
 import { writeGrudge } from '../grievance/grudgeEdge';
 import { assignAmbitionToActor } from '../ambitionAssignment';
 import { holdsMotive, holdsActiveGrievanceAgainst } from '../undertakingMotive';
@@ -155,5 +155,24 @@ describe('revenge strikes the culprit first (THR-2279)', { timeout: 60_000 }, ()
     const edge = s.graph.getOutgoingEdges(avenger.id, 'pursues').find(e => e.properties.grievance === true)!;
     (edge.properties as Record<string, unknown>).status = 'completed';
     expect(holdsActiveGrievanceAgainst(s.graph, avenger.id, culprit.id)).toBe(false);
+  });
+
+  it('a refused culprit row caps nothing; a live one caps the other quarrels', () => {
+    const row = (score: number): BoardEntry => ({ family: 'strategic_action', id: 'x', score, candidateIndex: 0 } as unknown as BoardEntry);
+    const refused = [row(0), row(0.3)];
+    capOtherQuarrelsBelowCulprit(refused, [
+      { at: 0, ambitionId: REVENGE, aimed: true },
+      { at: 1, ambitionId: REVENGE, aimed: false },
+    ]);
+    expect(refused[1].score).toBe(0.3);
+    expect(refused[1].cappedBelowCulprit).toBeUndefined();
+
+    const live = [row(0.2), row(0.3)];
+    capOtherQuarrelsBelowCulprit(live, [
+      { at: 0, ambitionId: REVENGE, aimed: true },
+      { at: 1, ambitionId: REVENGE, aimed: false },
+    ]);
+    expect(live[1].score).toBeCloseTo(0.2 * GRIEVANCE_OTHER_QUARREL_SHARE);
+    expect(live[1].cappedBelowCulprit).toBe(true);
   });
 });
