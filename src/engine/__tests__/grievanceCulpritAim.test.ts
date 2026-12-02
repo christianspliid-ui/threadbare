@@ -22,6 +22,8 @@ import { writeGrudge } from '../grievance/grudgeEdge';
 import { assignAmbitionToActor } from '../ambitionAssignment';
 import { holdsMotive, holdsActiveGrievanceAgainst } from '../undertakingMotive';
 import { isPlaceNode, resolveToParentLocation } from '../sublocationShape';
+import { resolveLocationToHex } from '../encounterAwareness';
+import { hexDistance } from '../../lib/hexMath';
 import { isAgentGone } from '../groups/groupQueries';
 import { mulberry32 } from '../../lib/prng';
 import { GRIEVANCE_OTHER_QUARREL_SHARE } from '../../data/grievance-constants';
@@ -174,5 +176,42 @@ describe('revenge strikes the culprit first (THR-2279)', { timeout: 60_000 }, ()
     ]);
     expect(live[1].score).toBeCloseTo(0.2 * GRIEVANCE_OTHER_QUARREL_SHARE);
     expect(live[1].cappedBelowCulprit).toBe(true);
+  });
+
+  it('a culprit far away is still offered: their holdings ride ahead of the proximity cap', () => {
+    const s = world();
+    const crowd = biggestCrowd(s);
+    const avenger = crowd[0];
+    const here = standsAt(s, avenger.id);
+    // The culprit is the living mortal who stands farthest from the avenger.
+    const hexOf = (id: string) => {
+      const at = standsAt(s, id);
+      return at ? resolveLocationToHex(s.graph, at) : null;
+    };
+    const avengerHex = hexOf(avenger.id)!;
+    const culprit = s.graph.getNodesByType('actor')
+      .filter(m => m.properties.actorType === 'individual' && !isAgentGone(m) && m.id !== avenger.id && hexOf(m.id))
+      .sort((a, b) => hexDistance(avengerHex, hexOf(b.id)!) - hexDistance(avengerHex, hexOf(a.id)!))[0];
+    expect(culprit).toBeDefined();
+    for (const e of s.graph.getOutgoingEdges(avenger.id, 'pursues')) {
+      (e.properties as Record<string, unknown>).status = 'abandoned';
+    }
+    assignAmbitionToActor(s.graph, avenger.id, REVENGE, s.tick, {
+      priority: 'primary', skipSpotlightPull: true,
+      extraProperties: { grievance: true, culpritAgentId: culprit.id, harmMagnitude: 1, heat: 1 },
+    });
+    // Whatever item lies farthest from the avenger's crowd, handed to the culprit.
+    const items = [...new Set(s.graph.getEdgesByType('possesses').map(e => e.target))]
+      .filter(id => s.graph.getNode(id)?.type === 'artifact');
+    let offered = false;
+    for (const itemId of items.slice(-5)) {
+      handOver(s, itemId, culprit.id);
+      for (let t = s.tick; t < s.tick + ROTATION_CYCLE_TICKS && !offered; t++) {
+        const gen = generateStrategicCandidates(s.graph, avenger.id, [REVENGE], undefined, t, mulberry32(7), undefined, 'cells');
+        offered = gen.candidates.some(c => c.victimAgentId === culprit.id);
+      }
+      if (offered) break;
+    }
+    expect(offered).toBe(true);
   });
 });
