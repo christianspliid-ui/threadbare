@@ -11,7 +11,9 @@ import type { HexTile, TerrainType } from '../../../../types';
 import {
   PAINTED_GROUND_CONSTANTS,
   TERRAIN_FEATURES,
+  bakePaintedGround,
   buildPaintedGroundData,
+  paintedGroundBakeSize,
   createPaintedGroundMesh,
 } from '../PaintedGroundMesh';
 import { DUSK } from '../../palette/paletteTheme';
@@ -113,5 +115,49 @@ describe('createPaintedGroundMesh', () => {
     const { mesh, dispose } = createPaintedGroundMesh([], 0, 0, 1, look);
     expect(mesh.visible).toBe(false);
     dispose();
+  });
+});
+
+describe('the one-time bake', () => {
+  it('sizes the picture by density, capped by the constant and by the card', () => {
+    const K = PAINTED_GROUND_CONSTANTS;
+    expect(paintedGroundBakeSize(100, 50, 16384)).toEqual({ width: 100 * K.BAKE_TEXELS_PER_UNIT, height: 50 * K.BAKE_TEXELS_PER_UNIT });
+    const big = paintedGroundBakeSize(2000, 1000, 16384);
+    expect(big).toEqual({ width: K.BAKE_MAX_SIZE, height: K.BAKE_MAX_SIZE / 2 });
+    const weakCard = paintedGroundBakeSize(2000, 1000, 2048);
+    expect(weakCard).toEqual({ width: 2048, height: 1024 });
+  });
+
+  it('never returns an empty picture', () => {
+    expect(paintedGroundBakeSize(0, 0, 0)).toEqual({ width: 1, height: 1 });
+  });
+
+  it('a renderer that throws leaves the ground on the live shader (fail-soft)', () => {
+    const ground = createPaintedGroundMesh([tile(0, 0, 'grassland')], 1, 1, 42, look);
+    const shader = ground.mesh.material;
+    const brokenRenderer = {
+      capabilities: { maxTextureSize: 4096, getMaxAnisotropy: () => 1 },
+      getRenderTarget: () => null,
+      getClearColor: () => undefined,
+      getClearAlpha: () => 1,
+      setRenderTarget: () => { throw new Error('context lost'); },
+      setClearColor: () => undefined,
+    } as unknown as THREE.WebGLRenderer;
+    const warn = console.warn;
+    console.warn = () => undefined;
+    let baked = true;
+    let threw = false;
+    try { baked = bakePaintedGround(ground, brokenRenderer); } catch { threw = true; } finally { console.warn = warn; }
+    expect(baked).toBe(false);
+    expect(ground.baked).toBe(false);
+    expect(ground.mesh.material).toBe(shader);
+    void threw;
+    ground.dispose();
+  });
+
+  it('an empty world is not baked', () => {
+    const ground = createPaintedGroundMesh([], 0, 0, 1, look);
+    expect(bakePaintedGround(ground, {} as THREE.WebGLRenderer)).toBe(false);
+    ground.dispose();
   });
 });

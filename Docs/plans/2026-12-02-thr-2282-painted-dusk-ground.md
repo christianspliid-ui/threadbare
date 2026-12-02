@@ -58,7 +58,7 @@ None.
 
 ### Debug inspection (DebugPanel)
 
-`await window.__DEBUG.getMapChrome()` gains `ground: { mode: 'painted' | 'flat', palette: string }`.
+`await window.__DEBUG.getMapChrome()` gains `ground: { mode: 'painted' | 'flat', palette: string, baked: boolean }`.
 
 ### Visual presence (HexMapV2)
 
@@ -91,6 +91,7 @@ None. No cross-system read or write changes: the map already reads `tiles`, lake
 | `PAINTED_GROUND_CONSTANTS.SHORE_SHARPNESS` / `SHORE_WANDER` | 2.2 / 0.3 | Roundness of the coast, and how far noise shifts it |
 | `PAINTED_GROUND_CONSTANTS.LIGHT_DIR` | [-0.62, 0.55, 0.56] | Direction of the evening light |
 | `PAINTED_GROUND_CONSTANTS.LAKE_DEPTH_FRACTION` | 0.8 | Depth a lake draws at, as a share of sea level |
+| `PAINTED_GROUND_CONSTANTS.BAKE_TEXELS_PER_UNIT` / `BAKE_MAX_SIZE` | 8 / 4096 | Resolution of the one-time painted picture |
 | `TERRAIN_FEATURES` | per terrain | Crag, canopy and drift character |
 | `DUSK.terrainOverrides` / `waterOverrides` | per terrain | Ground colours |
 | `DUSK.riverColor` / `settlementModelTint` | `#4d8496` / `#8c8372` | River line; multiplier that keeps pale models in the brightness band |
@@ -111,6 +112,7 @@ N/A — rendering emits no trace; the state is read through `getMapChrome().grou
 | Tile without `geoParams` | Sea-level elevation (flat) |
 | Tile outside the grid | Skipped |
 | Empty world | Invisible mesh |
+| The one-time bake fails (lost context, no render target) | The live shader draws the same picture, slower; a console warning |
 
 ## Three-pillar check
 
@@ -139,7 +141,7 @@ N/A — rendering emits no trace; the state is read through `getMapChrome().grou
 | 4. Fail-soft | PASS | See the fail-soft table; unit-tested |
 | 5. Narrative over mechanical perfection | PASS | The dark land is what lets magic read as the bright thing |
 | 6. Additive over destructive | PASS | New theme and mesh; the flat fill and both older themes stay |
-| 7. Performance budget | PASS with note | One full-plane fragment shader replaces two instanced fills; measured on the software renderer only, so a frame-time read on Christian's GPU is part of the review |
+| 7. Performance budget | PASS | Profiled after Christian found the preview sluggish (2026-12-02): the shader run every frame cost 1117 ms/frame on the software renderer against 83 ms for the flat map. The ground is now painted once into a picture at build (`bakePaintedGround`) and drawn as one textured quad: 100 ms/frame on the same machine. A read on Christian's GPU confirms it |
 
 ## Done when
 

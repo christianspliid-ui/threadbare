@@ -741,7 +741,12 @@ export interface DebugMapChromeResult {
     unexploredHexes: number;
   };
   /** THR-2282 — how the ground is drawn: one painted, lit surface, or the flat per-hex fill. */
-  ground: { mode: 'painted' | 'flat'; palette: string };
+  ground: {
+    mode: 'painted' | 'flat';
+    palette: string;
+    /** The painted ground was painted once into a picture (false = live shader, or flat). */
+    baked: boolean;
+  };
   /** THR-1899 — the zoom as applied: d3 scale, tier and the MAP_MARKERS band. */
   k: number;
   tier: 'hero-local' | 'regional' | 'continental' | 'full-world';

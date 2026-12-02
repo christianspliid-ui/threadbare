@@ -27,7 +27,7 @@ import { createBorderMesh } from './scene/BorderMesh';
 import { createGeoBorderMesh } from './scene/GeoBorderMesh';
 import { createCapitalMarkers } from './scene/CapitalMarkers';
 import { createSignifierMesh } from './scene/SignifierMesh';
-import { createPaintedGroundMesh } from './scene/PaintedGroundMesh';
+import { createPaintedGroundMesh, bakePaintedGround } from './scene/PaintedGroundMesh';
 import { createLocationIconMesh, LOCATION_ICON_THRESHOLD } from './scene/LocationIconMesh';
 import { createSettlementModelMesh, disposeSettlementModelMesh } from './scene/SettlementModelMesh';
 import type { LocationNode } from './scene/LocationIconMesh';
@@ -825,6 +825,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     const coastlineRef       = useRef<THREE.Group | null>(null);
     /** True while the painted ground (THR-2282) draws in place of the flat fill. */
     const paintedGroundActiveRef = useRef(false);
+    const paintedGroundBakedRef = useRef(false);
 
     // Follow mode ref — mutable state, does not trigger re-renders
     const followModeRef = useRef<FollowModeState>(createFollowMode());
@@ -1217,6 +1218,9 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           : null;
         paintedGroundActiveRef.current = paintedGround !== null;
         if (paintedGround && paintedLook) {
+          // Paint it once into a picture; the frame loop then draws one textured quad.
+          bakePaintedGround(paintedGround, renderer);
+          paintedGroundBakedRef.current = paintedGround.baked;
           scene.add(paintedGround.mesh);
           fillResult.landMesh.visible = false;
           fillResult.waterMesh.visible = false;
@@ -1916,7 +1920,11 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           for (const kind of MAP_MARKER_KINDS) sizePx[kind] = markerSizePx(kind, band);
           return {
             fog: getFogOverlayStatus(fogOverlayRef.current),
-            ground: { mode: paintedGroundActiveRef.current ? 'painted' : 'flat', palette: getActivePalette().id },
+            ground: {
+              mode: paintedGroundActiveRef.current ? 'painted' : 'flat',
+              palette: getActivePalette().id,
+              baked: paintedGroundActiveRef.current && paintedGroundBakedRef.current,
+            },
             k,
             tier,
             band,

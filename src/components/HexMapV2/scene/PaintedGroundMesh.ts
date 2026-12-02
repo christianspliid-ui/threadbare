@@ -64,6 +64,13 @@ export const PAINTED_GROUND_CONSTANTS = {
   FOAM_OFFSET: 0.035,
   FOAM_HALF_WIDTH: 0.035,
   FOAM_STRENGTH: 0.55,
+  /**
+   * The ground is painted once into a picture when the map is built (`bakePaintedGround`),
+   * then drawn as that picture: this many picture pixels per world unit, at most...
+   */
+  BAKE_TEXELS_PER_UNIT: 8,
+  /** ...and never wider or taller than this (or the graphics card's own limit, if lower). */
+  BAKE_MAX_SIZE: 4096,
   /** Light direction on the map plane (points toward the light), before normalising. */
   LIGHT_DIR: [-0.62, 0.55, 0.56] as const,
   /** Water-flag bytes in the feature texture: sea, and lake (drawn shallower). */
@@ -401,7 +408,107 @@ const FRAGMENT_SHADER = /* glsl */ `
 
 export interface PaintedGroundResult {
   mesh: THREE.Mesh;
+  /** True once `bakePaintedGround` has replaced the per-pixel shader with a painted picture. */
+  baked: boolean;
   dispose: () => void;
+}
+
+/** Picture size for a ground `width` × `height` world units, on a card that allows `maxTextureSize`. */
+export function paintedGroundBakeSize(
+  width: number,
+  height: number,
+  maxTextureSize: number,
+): { width: number; height: number } {
+  const limit = Math.max(1, Math.min(PAINTED_GROUND_CONSTANTS.BAKE_MAX_SIZE, Math.floor(maxTextureSize) || 1));
+  const density = Math.min(
+    PAINTED_GROUND_CONSTANTS.BAKE_TEXELS_PER_UNIT,
+    limit / Math.max(width, 1e-6),
+    limit / Math.max(height, 1e-6),
+  );
+  return {
+    width: Math.max(1, Math.min(limit, Math.round(width * density))),
+    height: Math.max(1, Math.min(limit, Math.round(height * density))),
+  };
+}
+
+/**
+ * Paints the ground once into a picture and swaps the mesh over to drawing that picture.
+ *
+ * The per-pixel shader is the painter, and it is costly: run every frame it made panning
+ * and zooming sluggish on a real graphics card (Christian, 2026-12-02). The ground only
+ * changes when the world is rebuilt, so it is painted once here and the frame loop draws
+ * one textured quad. Mipmaps take over the far-zoom softening.
+ *
+ * Fail-soft: any failure leaves the mesh on the live shader (slower, same picture).
+ * Returns whether the bake happened.
+ */
+export function bakePaintedGround(result: PaintedGroundResult, renderer: THREE.WebGLRenderer): boolean {
+  const { mesh } = result;
+  if (result.baked || !mesh.visible) return false;
+  const shaderMaterial = mesh.material as THREE.ShaderMaterial;
+  let target: THREE.WebGLRenderTarget | null = null;
+  const previousTarget = renderer.getRenderTarget();
+  const previousClear = new THREE.Color();
+  renderer.getClearColor(previousClear);
+  const previousAlpha = renderer.getClearAlpha();
+  try {
+    mesh.geometry.computeBoundingBox();
+    const box = mesh.geometry.boundingBox;
+    if (!box) return false;
+    const width = box.max.x - box.min.x;
+    const height = box.max.y - box.min.y;
+    const size = paintedGroundBakeSize(width, height, renderer.capabilities.maxTextureSize);
+    target = new THREE.WebGLRenderTarget(size.width, size.height, {
+      depthBuffer: false,
+      stencilBuffer: false,
+      generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter,
+      magFilter: THREE.LinearFilter,
+    });
+    // Stored sRGB-encoded: a dark world kept as 8-bit linear values would band.
+    target.texture.colorSpace = THREE.SRGBColorSpace;
+    target.texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+    const bakeScene = new THREE.Scene();
+    const bakeCamera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 10);
+    bakeCamera.position.set(mesh.position.x, mesh.position.y, mesh.position.z + 5);
+    bakeCamera.lookAt(mesh.position.x, mesh.position.y, mesh.position.z);
+    const parent = mesh.parent;
+    bakeScene.add(mesh);
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(bakeScene, bakeCamera);
+    bakeScene.remove(mesh);
+    if (parent) parent.add(mesh);
+
+    // Pixels no hex reaches stay transparent in the picture; alphaTest keeps them undrawn
+    // while the ground stays in the opaque pass (its slot in the draw order is unchanged).
+    mesh.material = new THREE.MeshBasicMaterial({ map: target.texture, alphaTest: 0.5, toneMapped: false });
+    const uniforms = shaderMaterial.uniforms;
+    (uniforms.uColorElev.value as THREE.Texture).dispose();
+    (uniforms.uFeatures.value as THREE.Texture).dispose();
+    shaderMaterial.dispose();
+    const bakedTarget = target;
+    result.baked = true;
+    result.dispose = () => {
+      mesh.geometry.dispose();
+      (mesh.material as THREE.Material).dispose();
+      bakedTarget.dispose();
+    };
+    return true;
+  } catch (err) {
+    console.warn('[PaintedGround] bake failed; drawing with the live shader', err);
+    target?.dispose();
+    mesh.material = shaderMaterial;
+    return false;
+  } finally {
+    // Restoring must not throw either: a lost context fails here too.
+    try {
+      renderer.setRenderTarget(previousTarget);
+      renderer.setClearColor(previousClear, previousAlpha);
+    } catch { /* the renderer is gone; nothing to restore */ }
+  }
 }
 
 /**
@@ -483,6 +590,7 @@ export function createPaintedGroundMesh(
 
   return {
     mesh,
+    baked: false,
     dispose: () => {
       geometry.dispose();
       material.dispose();
