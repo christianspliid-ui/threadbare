@@ -8,6 +8,7 @@
  * - getAgentFullProfile: Tier 3 UI (detailed profile, knowledge level filtered)
  */
 
+import { describeWantEnding } from './wantEndings';
 import { readTrade } from './firstTrade';
 import { buildDeadPastLine, type PastLine } from './worldPastWords';
 import type { WorldGraph } from './graph';
@@ -267,6 +268,13 @@ export interface CompletedAmbition {
   description?: string;
   /** Tick the ambition resolved; undefined when the edge lacks `resolvedTick`. */
   resolvedTick?: number;
+  /**
+   * How it ended, in the ending's own Story-row words (THR-2283) — present on a want
+   * closed by a named ending, absent on an everyday want (which keeps its name).
+   */
+  storyRow?: string;
+  /** `completed` or `abandoned`; only a named ending puts an `abandoned` want here. */
+  outcome?: 'completed' | 'abandoned';
 }
 
 export interface TopValue {
@@ -1400,8 +1408,11 @@ function getAgentIntents(graph: WorldGraph, agentId: string): ActiveIntent[] {
  * Capped at COMPLETED_AMBITIONS_MAX_DISPLAY (newest kept). Pure + fail-soft.
  */
 export function getCompletedAmbitions(graph: WorldGraph, agentId: string): CompletedAmbition[] {
+  // THR-2283: an ended want that carries a named ending shows for both outcomes — a vow
+  // gone cold is part of the story too. An everyday want still shows only completed.
   const completed = getAgentAmbitions(graph, agentId)
-    .filter(a => a.status === 'completed');
+    .filter(a => a.status === 'completed'
+      || (a.status === 'abandoned' && typeof a.edge.properties.endedBy === 'string'));
 
   const results: CompletedAmbition[] = [];
   for (const entry of completed) {
@@ -1416,7 +1427,14 @@ export function getCompletedAmbitions(graph: WorldGraph, agentId: string): Compl
       ? (entry.edge.properties.resolvedTick as number)
       : undefined;
 
-    results.push({ ambitionId: entry.ambition.id, name, resolvedTick });
+    const storyRow = describeWantEnding(graph, entry.edge, agentId);
+    results.push({
+      ambitionId: entry.ambition.id,
+      name,
+      resolvedTick,
+      ...(storyRow ? { storyRow } : {}),
+      outcome: entry.status === 'abandoned' ? 'abandoned' : 'completed',
+    });
   }
 
   // Newest first; entries missing a resolvedTick sort last (never throw).

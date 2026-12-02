@@ -13,7 +13,9 @@ import type { ReachDomain } from '../types/traits';
 import type { SphereName } from '../types/index';
 import type { AxiologicalProfile } from '../types/agent';
 import type { WorldGraph } from './graph';
-import { evaluateAmbitionProgress } from './ambitionLifecycle';
+import { evaluateAmbitionProgress, checkMilestones } from './ambitionLifecycle';
+import { closeWant, closeWantsOfTheDead, coolWant, evaluateWantEndings } from './wantEndings';
+import { hasWantEndings } from '../data/want-endings';
 import { computeReachShare, computeReachShares } from './domainCapability';
 import { assignInitialAmbitions, assignAmbitionToActor, spentSpotlightPull, MAX_ACTIVE_AMBITIONS } from './ambitionAssignment';
 import { collectBusyActorIds, flushSpotlightPullTrace } from './spotlightPull';
@@ -46,6 +48,7 @@ import {
   GRIEVANCE_OVERSHOOT_RATIO,
   GRIEVANCE_DISPLACE_MIN_MAGNITUDE,
   GRIEVANCE_DISPLACE_EVENT_SIGNIFICANCE,
+  WANT_HEAT_BY_MINT_CLASS,
 } from '../data/grievance-constants';
 import { emitTrace } from './traceBuffer';
 import type { AmbitionMintedTrace, AmbitionDisplacedTrace, GrievanceTransitionTrace } from '../types/trace';
@@ -637,6 +640,71 @@ export function mintAmbitionsFromEvents(
   };
 }
 
+// ─── Wants with an ending row (THR-2283) ─────────────────────────
+
+/**
+ * One milestone pass over a want whose template has an ending row.
+ *
+ * The milestones stay as beats on the way — newly met ones are recorded and keep their
+ * toasts — but only `evaluateWantEndings` can close the want. An ending that holds this
+ * pass takes the newly met milestones with it and raises no toast for them: its own
+ * line is the news.
+ */
+function progressWantWithEndings(
+  graph: WorldGraph,
+  edgeId: string,
+  actorId: string,
+  actorLabel: string,
+  tick: number,
+  templateId: string,
+  reachShare: (agentId: string, reach: ReachDomain) => number,
+  newEvents: TickEvent[],
+): ReturnType<typeof evaluateWantEndings> {
+  const edge = graph.getEdge(edgeId);
+  const template = findAmbitionTemplateById(templateId);
+  if (!edge || !template) return { closed: false };
+  const already = (edge.properties.completedMilestones as string[] | undefined) ?? [];
+  const context = {
+    currentTick: tick,
+    windowStartTick: (edge.properties.assignedTick as number | undefined) ?? 0,
+    pursuesProperties: edge.properties,
+    reachShare,
+  };
+  const fresh = checkMilestones(template, graph, actorId, already, context);
+  const all = [...already, ...fresh];
+
+  const ended = evaluateWantEndings(graph, edgeId, actorId, tick, {
+    door: 'milestone_pass',
+    reachShare,
+    extraProperties: { completedMilestones: all },
+  });
+  if (ended.closed || fresh.length === 0) return ended;
+
+  graph.updateEdge(edgeId, { properties: { ...edge.properties, completedMilestones: all } });
+  for (const milestoneId of fresh) {
+    const milestone = template.milestones.find(m => m.id === milestoneId);
+    newEvents.push({
+      id: nextAmbitionEventId(tick),
+      tick,
+      type: 'ambition_milestone',
+      message: resolveAmbitionProseFor(milestone?.prose[0]
+        ?? `${actorLabel} progressed toward: ${template.displayName}`, graph, actorId),
+      significance: 0.6,
+      actorId,
+      notification: { channel: 'toast' },
+    });
+    emitTrace({
+      tick,
+      category: 'ambition_progress',
+      summary: `${actorLabel} reached milestone ${milestoneId} for ${template.displayName}`,
+      actorId,
+      templateId,
+      result: 'milestone',
+    });
+  }
+  return ended;
+}
+
 // ─── Main Phase Function ─────────────────────────────────────────
 
 export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
@@ -691,6 +759,17 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
     n => n.properties.actorType === 'individual' && !isAgentGone(n),
   );
 
+  // ── The dead end their wants (THR-2283, decision 8) ──
+  //
+  // The walk below skips the gone, which left a dead holder's vendetta `active` for
+  // ever. Their wants with an ending row close here as **died** — one chronicle line
+  // per holder — and nothing else runs for them.
+  for (const n of graph.getNodesByType('actor')) {
+    if (n.properties.actorType !== 'individual' || !isAgentGone(n)) continue;
+    const diedEvent = closeWantsOfTheDead(graph, n.id, tick);
+    if (diedEvent) newEvents.push(diedEvent);
+  }
+
   for (const actor of actors) {
     const actorLabel = actor.name || actor.id;
 
@@ -711,6 +790,34 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
 
     // ── Evaluate each active ambition ──
     for (const edge of activeEdges) {
+      // ── A want with an ending row (THR-2283) ──
+      //
+      // Closes by a named ending through the one writer, never by N-of-M. Cooling runs
+      // first, as for every grievance before it, so a want that goes cold this pass
+      // ends cold rather than being scored for an ending it is no longer pursuing.
+      const tabledTemplateId = getAmbitionTemplateId(graph.getNode(edge.target));
+      if (tabledTemplateId && hasWantEndings(tabledTemplateId)) {
+        const cooled = coolWant(graph, edge, actor.id, tick, strategicProjects);
+        const ended = cooled.closed ? cooled : progressWantWithEndings(
+          graph, edge.id, actor.id, actorLabel, tick, tabledTemplateId, reachShareReader, newEvents,
+        );
+        if (ended.closed) {
+          if (ended.event) newEvents.push(ended.event);
+          const callingChange = recomputeCalling(graph, actor.id, tick, 'ambition_change');
+          if (callingChange?.event) newEvents.push(callingChange.event);
+          emitTrace({
+            tick,
+            category: 'ambition_progress',
+            summary: `${actorLabel} ${ended.outcome} ambition ${tabledTemplateId} (${ended.endingId})`,
+            actorId: actor.id,
+            templateId: tabledTemplateId,
+            result: ended.outcome ?? 'abandoned',
+            milestones: (graph.getEdge(edge.id)?.properties.completedMilestones as string[] | undefined) ?? [],
+          });
+        }
+        continue;
+      }
+
       // ── Cool any grievance first (THR-1298 slice 5) ──
       //
       // Before evaluation, so a vendetta that goes cold this pass closes as a grudge
@@ -936,6 +1043,7 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
             }
             holderId = disposition.holderId;
             grievanceProperties = disposition.properties;
+            if (disposition.endedEvent) newEvents.push(disposition.endedEvent);
             grievanceMintCount++;
             if (grievanceCulpritIds.length < MINT_TRACE_SAMPLE_CAP) {
               grievanceCulpritIds.push(disposition.properties.culpritAgentId);
@@ -967,14 +1075,26 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
                 );
                 continue;
               }
-              graph.updateEdge(yielding.id, {
-                properties: {
-                  ...yielding.properties,
-                  status: 'abandoned',
-                  resolvedTick: tick,
-                  abandonedReason: 'displaced_by_grievance',
-                },
-              });
+              // A want with an ending row closes through the one writer, as **displaced**,
+              // and its line names the new hand (THR-2283); any other keeps today's line.
+              const displacedTabled = hasWantEndings(getAmbitionTemplateId(graph.getNode(yielding.target)));
+              const displacedEnd = displacedTabled
+                ? closeWant(graph, yielding, holderId, tick, 'displaced', {
+                    door: 'displacement',
+                    endedByEventId: minted.mintedByEventId,
+                    extraProperties: { abandonedReason: 'displaced_by_grievance' },
+                  })
+                : undefined;
+              if (!displacedTabled) {
+                graph.updateEdge(yielding.id, {
+                  properties: {
+                    ...yielding.properties,
+                    status: 'abandoned',
+                    resolvedTick: tick,
+                    abandonedReason: 'displaced_by_grievance',
+                  },
+                });
+              }
               const displacedTemplateId = getAmbitionTemplateId(graph.getNode(yielding.target)) ?? yielding.target;
               const displacedName = (graph.getNode(yielding.target)?.properties.displayName as string | undefined)
                 ?? displacedTemplateId;
@@ -994,16 +1114,20 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
               emitTrace(displacedTrace);
               // The one line the chronicle gets: the harm's own line carries the news;
               // this one names what it cost.
-              newEvents.push({
-                id: nextAmbitionEventId(tick),
-                tick,
-                type: 'ambition_abandoned',
-                // alert-chronicle: ambition_abandoned
-                message: `${holderName} sets aside ${displacedName} — a vendetta against ${culpritName} takes its place.`,
-                significance: GRIEVANCE_DISPLACE_EVENT_SIGNIFICANCE,
-                actorId: holderId,
-                notification: { channel: 'alert', icon: 'dilemma' },
-              });
+              if (displacedEnd?.event) {
+                newEvents.push(displacedEnd.event);
+              } else if (!displacedTabled) {
+                newEvents.push({
+                  id: nextAmbitionEventId(tick),
+                  tick,
+                  type: 'ambition_abandoned',
+                  // alert-chronicle: ambition_abandoned
+                  message: `${holderName} sets aside ${displacedName} — a vendetta against ${culpritName} takes its place.`,
+                  significance: GRIEVANCE_DISPLACE_EVENT_SIGNIFICANCE,
+                  actorId: holderId,
+                  notification: { channel: 'alert', icon: 'dilemma' },
+                });
+              }
               displacedCount++;
               if (holderId === actor.id) currentActiveCount--;
             }
@@ -1032,6 +1156,12 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
               // otherwise overwrite each other's culprit. This is the same reason
               // `mintedByEventId` lives here (THR-726).
               ...(grievanceProperties ?? {}),
+              // A soft want with an ending row opens warm, so it can go cold (THR-2283):
+              // its N-of-M close is gone, and cooling is now how it ends unanswered.
+              ...(!grievanceProperties && hasWantEndings(minted.templateId)
+                && WANT_HEAT_BY_MINT_CLASS[minted.eventClass] !== undefined
+                ? { heat: WANT_HEAT_BY_MINT_CLASS[minted.eventClass] }
+                : {}),
             },
             seed: state.seed,
             busyActorIds,

@@ -12,6 +12,7 @@ import { isAtAncestralRuin, tookAncestralGround, isOffAncestralLand } from './de
 import { OLD_BANNER_RUIN_REACH_HEXES } from '../data/descent-constants';
 import { getWealthTier, readWealth, type WealthTier } from './wealth';
 import { LOCATION_CLASSES } from '../data/world-objects';
+import { GRIEVANCE_ANSWER_RATIO } from '../data/grievance-constants';
 
 /** Location subtypes that count as a home settlement — the `settlement` class (THR-1967). */
 const SETTLEMENT_LOCATION_SUBTYPES: ReadonlySet<string> = new Set(LOCATION_CLASSES.settlement ?? []);
@@ -264,6 +265,110 @@ function readReachShare(
   const caps = agent.properties.domainCapabilities as Record<string, number> | undefined;
   const raw = caps?.[reach];
   return rawToReachShare(typeof raw === 'number' ? raw : 0);
+}
+
+/** One deed the holder did to a grievance's culprit (THR-2283). */
+export interface CulpritDeed {
+  readonly eventId: string;
+  readonly harmClass: string | undefined;
+  readonly harmMagnitude: number;
+  readonly tick: number;
+}
+
+/**
+ * Every deed the holder did to the culprit since `windowStartTick` (THR-2283).
+ *
+ * Walks one holder's own `participated_in` edges — never a scan of event nodes by
+ * type (plan § Notes for the executor) — keeping the `undertaking_outcome` nodes where
+ * the holder is the culprit and the culprit named on the edge is the victim or the
+ * target. Oldest first, so the last entry is the deed that tipped a sum.
+ */
+export function deedsAgainstCulprit(
+  graph: ConditionGraph,
+  holderId: string,
+  culpritId: string,
+  windowStartTick: number,
+): CulpritDeed[] {
+  const deeds: CulpritDeed[] = [];
+  for (const e of graph.getOutgoingEdges(holderId, 'participated_in')) {
+    if (e.properties.role !== 'primary') continue;
+    const node = graph.getNode(e.target);
+    if (!node) continue;
+    const p = node.properties;
+    if (p.eventType !== 'undertaking_outcome' || p.culpritAgentId !== holderId) continue;
+    if (p.victimAgentId !== culpritId && p.targetNodeId !== culpritId) continue;
+    const tick = typeof p.tick === 'number' ? p.tick : -Infinity;
+    if (tick < windowStartTick) continue;
+    const magnitude = typeof p.harmMagnitude === 'number' && Number.isFinite(p.harmMagnitude) ? p.harmMagnitude : 0;
+    deeds.push({
+      eventId: node.id,
+      harmClass: typeof p.harmClass === 'string' ? p.harmClass : undefined,
+      harmMagnitude: magnitude,
+      tick,
+    });
+  }
+  deeds.sort((a, b) => a.tick - b.tick || a.eventId.localeCompare(b.eventId));
+  return deeds;
+}
+
+/** What `grievance_culprit_struck` decided, for the ending writer and its trace. */
+export interface CulpritStruckReading {
+  readonly struck: boolean;
+  /** Summed harm on the culprit (the summing form only). */
+  readonly answered: number;
+  /** The deed that decided it, when one did. */
+  readonly deedEventId?: string;
+}
+
+/**
+ * The reading behind `grievance_culprit_struck` (THR-2283), exported so the ending
+ * writer can name the deed and the sum without walking the edges twice.
+ */
+export function readCulpritStruck(
+  graph: ConditionGraph,
+  holderId: string,
+  harmClasses: readonly string[] | undefined,
+  context: ConditionContext | undefined,
+): CulpritStruckReading {
+  const none: CulpritStruckReading = { struck: false, answered: 0 };
+  const props = context?.pursuesProperties;
+  const culpritId = props?.culpritAgentId;
+  if (typeof culpritId !== 'string') return none;
+  const windowStart = context?.windowStartTick ?? 0;
+  const deeds = deedsAgainstCulprit(graph, holderId, culpritId, windowStart);
+
+  if (harmClasses && harmClasses.length > 0) {
+    const hit = deeds.find(d => d.harmClass !== undefined && harmClasses.includes(d.harmClass));
+    if (hit) return { struck: true, answered: hit.harmMagnitude, deedEventId: hit.eventId };
+    // A beast felled in a fight is marked dead with `slainBy`, and writes no outcome
+    // node (`monsterFelling.ts`): the holder's hand is on the death all the same.
+    if (harmClasses.includes('named_death')) {
+      const culprit = graph.getNode(culpritId);
+      if (culprit && isDeceased(culprit) && culprit.properties.slainBy === holderId) {
+        return { struck: true, answered: 0 };
+      }
+    }
+    return none;
+  }
+
+  const founding = props?.harmMagnitude;
+  if (typeof founding !== 'number' || !Number.isFinite(founding) || founding <= 0) return none;
+  const need = founding * GRIEVANCE_ANSWER_RATIO;
+  let sum = 0;
+  for (const d of deeds) {
+    sum += d.harmMagnitude;
+    if (sum >= need) return { struck: true, answered: sum, deedEventId: d.eventId };
+  }
+  return { struck: false, answered: sum };
+}
+
+function culpritStruck(
+  graph: ConditionGraph,
+  holderId: string,
+  harmClasses: readonly string[] | undefined,
+  context: ConditionContext | undefined,
+): boolean {
+  return readCulpritStruck(graph, holderId, harmClasses, context).struck;
 }
 
 /**
@@ -521,6 +626,22 @@ export function evaluateGraphCondition(
       const culprit = graph.getNode(culpritId);
       if (!culprit) return false;
       return isDeceased(culprit);
+    }
+
+    // THR-2283: the holder's own hand on the culprit. See the union member's doc.
+    case 'grievance_culprit_struck':
+      return culpritStruck(graph, agentId, condition.harmClasses, context);
+
+    // THR-2283: the holding the grievance was minted over is the holder's again.
+    case 'grievance_holding_retaken': {
+      const eventId = context?.pursuesProperties?.mintedByEventId;
+      if (typeof eventId !== 'string') return false;
+      const holdingId = graph.getNode(eventId)?.properties.targetNodeId;
+      if (typeof holdingId !== 'string' || !graph.getNode(holdingId)) return false;
+      return [
+        ...graph.getOutgoingEdges(agentId, 'owns'),
+        ...graph.getOutgoingEdges(agentId, 'controls'),
+      ].some(e => e.target === holdingId);
     }
 
     default: {

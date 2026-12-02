@@ -353,7 +353,7 @@ describe('the person rows resolve in the engine (THR-1909)', () => {
     };
     (state as unknown as { agentKnowledge: Map<string, unknown> }).agentKnowledge = new Map([['kael', knowledge]]);
     // One meaningful exposure opens the ambitions gate, as on the Chronicle tab.
-    expect(completedLine()).toContain('Kael has yet to fulfill an ambition.');
+    expect(completedLine()).toContain('Kael has no ambition behind them yet.');
   });
 
   it('the person rows never resolve without a state (the hover card stays fail-soft)', () => {

@@ -159,6 +159,55 @@ export const GRIEVANCE_DISPLACE_EVENT_SIGNIFICANCE = 0.6;
  */
 export const GRIEVANCE_SHARE_CEILING = 0.35;
 
+// ─── A want has an end (THR-2283, slice 1 of THR-2281) ────────────
+
+/**
+ * Share of the founding harm the avenger's own harm on the culprit must reach for the
+ * vow to be kept (the **answered** ending).
+ *
+ * On the `HARM_MAGNITUDE_BY_CLASS` scale, summed over every deed the holder did to the
+ * culprit since the vow was sworn. At 1.0 a seizure (0.6) is answered by a razing
+ * (0.8), and a killing (1.0) is not answered by cutting a trade tie (0.5) — that is a
+ * first blow, and the vow stays. The plan's kill criterion lowers it to 0.75 if fewer
+ * than a quarter of ended grievances end on a deed.
+ */
+export const GRIEVANCE_ANSWER_RATIO = 1.0;
+
+/**
+ * Chronicle weight of an ending line. A vendetta's ending sits between the two
+ * whichever way it went: a kept vow is less of a triumph than a founded town, and an
+ * unkept one more of a chapter than a cooled hope.
+ */
+export const WANT_ENDING_SIGNIFICANCE = {
+  completed: 0.8,
+  abandoned: 0.5,
+  vendetta: 0.7,
+} as const;
+
+/**
+ * Opening heat of an encounter-born want that has an ending row and no grievance block
+ * (THR-2283). Slice 1 needs it for one template only — Avenge the Wrong, whose old
+ * N-of-M close is gone and which would otherwise never end — so only the two classes
+ * that mint it carry a value. Slice 2 (THR-2284) widens it to every class and template.
+ */
+export const WANT_HEAT_BY_MINT_CLASS: Readonly<Record<string, number>> = {
+  violence: 0.8,
+  severance: 0.7,
+};
+
+/**
+ * Decision 5 of the THR-2281 design as a switch: `false` means a want does not cool on
+ * a pass where its holder has a work in its name in progress, so a vow cannot go cold
+ * mid-siege and leave the deed to land on a closed account. Slice 1 (THR-2283) applies
+ * it to the wants with an ending row; slice 2 widens it with heat.
+ */
+export const WANT_COOLS_WHILE_AT_WORK = false;
+
+/** The worded count used when one dead holder's line covers more than one want. */
+export const WANT_ENDING_MORE_WORDS: readonly string[] = [
+  '', 'one thing more', 'two things more', 'three things more',
+];
+
 // ─── Prose bands (THR-1298 slice 7) ───────────────────────────────
 //
 // Heat reaches the player as one of three words, never as a numeral. The bands are

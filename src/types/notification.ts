@@ -6,7 +6,9 @@ export type NotificationChannel = 'toast' | 'popup' | 'alert';
 export type AlertIcon =
   | 'death' | 'birth' | 'doom' | 'mandate'
   | 'discovery' | 'rival' | 'dilemma' | 'harvest' | 'revelation'
-  | 'social' | 'faction' | 'trust';
+  | 'social' | 'faction' | 'trust'
+  /** A want that ended unkept (THR-2283) — a cost, never a choice waiting on the player. */
+  | 'unkept';
 
 // ─── Navigation Targets ────────────────────────────────────────
 

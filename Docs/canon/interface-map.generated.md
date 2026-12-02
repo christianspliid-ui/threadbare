@@ -20,8 +20,8 @@ remediation ticket or the build fails.
 | 🔴 LEAKED | 7 |
 | 🟣 HOLLOW | 0 |
 | ⚫ UNWIRED | 0 |
-| 🔵 UNVERIFIED-OK | 125 |
-| **Total** | **372** |
+| 🔵 UNVERIFIED-OK | 127 |
+| **Total** | **374** |
 
 ## Contracts by producing subsystem
 
@@ -60,6 +60,7 @@ remediation ticket or the build fails.
 | `generated-spell-honest-vocabulary` | A spell the world makes promises only what the engine does. A generated spell's carried effects pass the item generator's per-effect checks and the shared-node rule; its cast effects are live rows of the cast vocabulary (a cast must write); the library mints only spells the validator passed. | module-export: `validateGeneratedSpell`, `SPELL_CAST_HONEST_VOCABULARY` | Effects & Conditions | 🟢 LIVE | — |
 | `grievance-opens-hunt-door` | A mortal hunts a beast only for a reason the world gave them — a scar it left, a grievance whose culprit it is, or its den near home — and the board records which, so every hunt can say why it formed. | function: `huntReason`, `gateExemption`, `culpritAgentId` | Ambitions & Undertakings | 🔵 UNVERIFIED-OK | — |
 | `grievance-reaches-the-mortal-sheet` | A vendetta says on the character sheet whose it is and how hot it burns — "burning · against Oswen, after the razing of Thornhall" — so a drive the world minted from a harm is legible as such rather than as an ordinary want. | edge-prop: `grievance`, `culpritAgentId`, `heat`, `heatWord` | Attention, Chronicle & Narrative | 🟢 LIVE | — |
+| `harm-on-culprit-answers-grievance` | A vendetta is kept only by the holder's own harm on the culprit, weighing as much as the wrong; harm on a bystander answers nothing and no longer suppresses that bystander's own Grievance, and a culprit dead by another's hand ends the vow unkept. | function: `grievance_culprit_struck`, `readCulpritStruck`, `deedsAgainstCulprit`, `GRIEVANCE_ANSWER_RATIO`, `answersGrievance` | Ambitions & Undertakings | 🔵 UNVERIFIED-OK | — |
 | `holdings-single-writer-owns-edge` | What a mortal owns is written in exactly one place. The `owns` edge is the authority; the bearer-side attachment is its face, and both are minted, moved and retired by `holdings.ts` alone. | edge-prop: `owns` | Attachments, Items & Possessions | 🟢 LIVE | — |
 | `hunt-completion-defers-grievance` | Finishing a hunt harms nobody yet, so it writes no outcome and closes no grievance; a grievance against a beast closes only when the beast dies — never because the hunt, or any other project, finished — so a hunter whose fight breaks off can go back. | function: `deferredPayoff`, `payoffDeferred`, `grievanceClosesOnCompletion` | Ambitions & Undertakings | 🔵 UNVERIFIED-OK | — |
 | `hunt-payoff-plants-confront` | A finished hunt is a promise to be at the beast's den: the appointment it plants is judged at the lair, and its kept branch is the fight against that very beast — the missed one tells the hunter the trail went cold wherever they stand. Without it a hunt would end in nothing, or the confront would fire wherever the hunter happened to be. | function: `inheritSiteAsTarget`, `requirePlace`, `pricedByHex`, `maybePlantAppointmentPayoff`, `liveHuntFavourAt` | Encounters & Dilemmas | 🔵 UNVERIFIED-OK | — |
@@ -77,6 +78,7 @@ remediation ticket or the build fails.
 | `undertaking-creation-effects` | A long work now puts things into the world as it runs rather than only at completion: an advancing checkpoint builds what the step earned, an at-cost one builds the cost besides, and a critical failure builds the disaster. A person the work must keep is born through the mint valve; a face that exists for one scene is written by the encounter support bundle’s own walk-on writer, which this contract shares rather than copies. Routing every spawn through the valve would spend the one-per-tick birth budget on faces; copying the node shape instead is how the two writers drift. | function: `materializeWalkOnActor`, `applyCreationEffects`, `selectCreationBand` | Encounters & Dilemmas | 🔵 UNVERIFIED-OK | THR-1297 |
 | `undertaking-object-types` | An undertaking is a verb — create · change (raise | lower) · use · control (claim | seize) · destroy · observe — acted on a kind of thing the world-object catalogue names (Area, Location, Place, Route, Mortal, Faction, Company, Army, Network, Companion, Item, Power, Condition, Agreement, Standing). Each kind registers once — its graph shape, the edges that say who holds one, its tier source, its harm class, and what each verb does to it, which is the graph op its owning system already had — and the one resolver dispatches every cell completion through that registry, naming the object on the world-change trace. A verb a kind does not declare is refused and traced unreachable, never faked; the generated grid (every kind × every verb) names each undeclared cell as an open decision or not an object, and fails the build when a cell has no place on it (THR-1392). | function: `UNDERTAKING_OBJECT_TYPES`, `resolveUndertakingCompletion`, `resolveObjectOwners`, `undertaking_cell_unreachable`, `ownershipOverride`, `eligibilityRefusal` | Strategic Projects & Control | 🟢 LIVE | — |
 | `undertaking-outcomes-cast-omens` | A mortal’s work casts omens: a razing, a seizure, a killing or a curse done by mortal hands becomes a portent the world carries — a chronicle line and a pressure on what happens next near the place — instead of the foreshadowing layer reading only the doom clock and the god’s own weather. | event: `undertaking_outcome`, `castUndertakingPortent`, `portendedTick`, `OMEN_UNDERTAKING_LOOKBACK_TICKS` | Omens & Atmospheric Pressure | 🟢 LIVE | — |
+| `want-ending-reaches-sheet-and-chronicle` | A want born of a world event closes by one named Ending, and the sheet's Story row, the arc strip and the chronicle line all say the same thing about how — a vow kept, a vow outlived, a vow gone cold — because all three read the one ending row the closing wrote. | function: `closeWant`, `evaluateWantEndings`, `endedBy`, `describeWantEnding`, `WANT_ENDINGS` | Attention, Chronicle & Narrative | 🔵 UNVERIFIED-OK | — |
 | `yield-is-a-verb` | Holding something pays a trickle; *working* it pays a lump. A mortal who holds a Location can harvest it — at a cost to the town and to how the town sees them — and a mortal who holds a lane can widen what it carries, so the economy the holding cells reach into is worth reaching into rather than a number that only ever accrues. | node-prop: `wealth`, `lastWealthReason`, `volume` | Mortal Economy & Prosperity | 🟢 LIVE | — |
 
 ### Ascendant Beats & Progression
@@ -686,10 +688,10 @@ remediation ticket or the build fails.
 
 - **Intent:** Ambitions progress and complete, firing milestone events the player sees.
 - **Producer → Consumer:** Ambitions & Undertakings → Attention, Chronicle & Narrative
-- **Production hits:** 8 total — 1 write, 1 read, 6 unclassified
+- **Production hits:** 9 total — 1 write, 1 read, 7 unclassified
 - **Write sites:** `src/engine/phases/ambitionProgress.ts`
 - **Read sites:** `src/engine/ambitionTick.ts`
-- **Other hits:** `src/data/ambition-templates.ts`, `src/engine/agentResidence.ts`, `src/engine/graphConditions.ts`, `src/engine/grievance/grievanceLifecycle.ts`, `src/engine/spotlightPull.ts` +1 more
+- **Other hits:** `src/data/ambition-templates.ts`, `src/engine/agentResidence.ts`, `src/engine/graphConditions.ts`, `src/engine/grievance/grievanceLifecycle.ts`, `src/engine/spotlightPull.ts` +2 more
 - **Verdict:** Verified 2026-07-23: 15-tick cadence; milestone events observed firing. Docs/plans/2026-07-23-system-interface-map.md § Audit findings (manual audit + independent cold-context review, both grep-verified)
 
 ### `ambitions-read-means-lanes-buildings` — 🟢 LIVE
@@ -2272,10 +2274,10 @@ exit
 - **Producer → Consumer:** Encounters & Dilemmas → Ambitions & Undertakings
 - **UL terms:** *Struck down*, *Grievance*
 - **Module:** `src/engine/fights/fightEnding.ts`
-- **Production hits:** 17 total — 2 write, 2 read, 13 unclassified
+- **Production hits:** 20 total — 2 write, 2 read, 16 unclassified
 - **Write sites:** `src/engine/fights/fightEnding.ts`, `src/engine/grievance/undertakingOutcomeNode.ts`
 - **Read sites:** `src/engine/ambitionTick.ts`, `src/engine/phaseOmenAgenda.ts`
-- **Other hits:** `src/data/ambition-minting-rules.ts`, `src/data/ambition-templates.ts`, `src/data/fight-constants.ts`, `src/data/game-config.ts`, `src/data/omenTemplates.ts` +8 more
+- **Other hits:** `src/data/ambition-minting-rules.ts`, `src/data/ambition-templates.ts`, `src/data/fight-constants.ts`, `src/data/game-config.ts`, `src/data/omenTemplates.ts` +11 more
 - **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
 
 ### `fight-ending-reaches-chronicle` — 🔵 UNVERIFIED-OK
@@ -2683,10 +2685,10 @@ exit
 - **Producer → Consumer:** Ambitions & Undertakings → Ambitions & Undertakings
 - **UL terms:** *Grievance*, *Undertaking*
 - **Module:** `src/engine/monsters/hunts.ts`
-- **Production hits:** 20 total — 2 write, 2 read, 16 unclassified
+- **Production hits:** 22 total — 2 write, 2 read, 18 unclassified
 - **Write sites:** `src/engine/fights/fightEnding.ts`, `src/engine/grievance/grievanceLifecycle.ts`
 - **Read sites:** `src/data/undertaking-objects.ts`, `src/engine/undertakingMotive.ts`
-- **Other hits:** `src/data/grievance-constants.ts`, `src/debug-bridge.ts`, `src/engine/agentDetail.ts`, `src/engine/ambitionTick.ts`, `src/engine/battleAftermath.ts` +11 more
+- **Other hits:** `src/data/grievance-constants.ts`, `src/debug-bridge.ts`, `src/engine/agentDetail.ts`, `src/engine/ambitionTick.ts`, `src/engine/battleAftermath.ts` +13 more
 - **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
 
 ### `grievance-reaches-the-mortal-sheet` — 🟢 LIVE
@@ -2695,10 +2697,10 @@ exit
 - **Producer → Consumer:** Ambitions & Undertakings → Attention, Chronicle & Narrative
 - **UL terms:** *Ambition*
 - **Module:** `src/engine/agentDetail.ts`
-- **Production hits:** 108 total — 2 write, 3 read, 103 unclassified
+- **Production hits:** 110 total — 2 write, 3 read, 105 unclassified
 - **Write sites:** `src/engine/ambitionTick.ts`, `src/engine/grievance/grievanceLifecycle.ts`
 - **Read sites:** `src/debug-bridge.ts`, `src/engine/agentDetail.ts`, `src/engine/views/subjects/personRows.ts`
-- **Other hits:** `src/components/CMS/undertaking-package/UndertakingPackageViewer.tsx`, `src/components/Codex/undertakingCodex.ts`, `src/components/shared/EntityLink.tsx`, `src/data/action-template-content.ts`, `src/data/actionEffectsProse.ts` +98 more
+- **Other hits:** `src/components/CMS/undertaking-package/UndertakingPackageViewer.tsx`, `src/components/Codex/undertakingCodex.ts`, `src/components/shared/EntityLink.tsx`, `src/data/action-template-content.ts`, `src/data/actionEffectsProse.ts` +100 more
 - **Verdict:** Verified 2026-09-02: Constructed proof against the real pipeline (seed 42, medium): `createUndertakingOutcomeNode` wrote evt_und_proof_60 (property_destroyed, culprit ind_0 "Oswen", victim agent_mc_cmdr_1), the tick-75 mint pass wrote the `pursues` edge {grievance:true, culpritAgentId:"ind_0", harmMagnitude:0.8, heat:0.8, mintedByLabel:"the razing of Wilderness (13, 6) — Oswen's work"}, and `getAgentInfoCard` rendered it as `Seek Revenge -> burning · against Oswen, after the razing of Wilderness (13, 6) — Oswen's work`. Locked by src/engine/__tests__/agentDetail-grievance.test.ts and src/components/Game/__tests__/grievance-surfaces.test.tsx, each guard falsified by a reverted mutation.
 
 ### `group-command-changes-through-one-writer` — 🟢 LIVE
@@ -2759,6 +2761,18 @@ exit
 - **Read sites:** `src/engine/unrestPressure/inputs.ts`
 - **Other hits:** `src/engine/settlementEconomy/describe.ts`
 - **Verdict:** Verified 2026-10-25: THR-1923. settlementEconomy.test.ts › the unrest target reads the economy: contentment is economyContentment when present, else the prosperity relief.
+
+### `harm-on-culprit-answers-grievance` — 🔵 UNVERIFIED-OK
+
+- **Intent:** A vendetta is kept only by the holder's own harm on the culprit, weighing as much as the wrong; harm on a bystander answers nothing and no longer suppresses that bystander's own Grievance, and a culprit dead by another's hand ends the vow unkept.
+- **Producer → Consumer:** Ambitions & Undertakings → Ambitions & Undertakings
+- **UL terms:** *Grievance*, *Undertaking*
+- **Module:** `src/engine/graphConditions.ts`
+- **Production hits:** 10 total — 2 write, 1 read, 7 unclassified
+- **Write sites:** `src/engine/grievance/undertakingOutcomeNode.ts`, `src/engine/strategicActionLifecycle.ts`
+- **Read sites:** `src/engine/wantEndings.ts`
+- **Other hits:** `src/data/grievance-constants.ts`, `src/data/want-endings.ts`, `src/engine/ambitionTick.ts`, `src/engine/graphConditions.ts`, `src/engine/grievance/grievanceLifecycle.ts` +2 more
+- **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
 
 ### `held-control-slows-doom` — 🟢 LIVE
 
@@ -3207,10 +3221,10 @@ exit
 
 - **Intent:** Motive receipts name the origin of a minted want — "she seeks vengeance for the blighted fields."
 - **Producer → Consumer:** Ambitions & Undertakings → Omens & Atmospheric Pressure
-- **Production hits:** 9 total — 1 write, 1 read, 7 unclassified
+- **Production hits:** 11 total — 1 write, 1 read, 9 unclassified
 - **Write sites:** `src/engine/ambitionTick.ts`
 - **Read sites:** `src/engine/foreshadowing/motiveReceipt.ts`
-- **Other hits:** `src/debug-bridge.ts`, `src/engine/ambitionAssignment.ts`, `src/engine/grievance/grievanceLifecycle.ts`, `src/engine/views/stage/momentCardModel.ts`, `src/engine/worldPastAmbitions.ts` +2 more
+- **Other hits:** `src/debug-bridge.ts`, `src/engine/ambitionAssignment.ts`, `src/engine/graphConditions.ts`, `src/engine/grievance/grievanceLifecycle.ts`, `src/engine/views/stage/momentCardModel.ts` +4 more
 - **Verdict:** Verified 2026-07-24: THR-726: `ambitionTick.ts` writes `mintedByEventId`/`mintedByLabel` on the minted `pursues` edge; `motiveReceipt.ts` `resolveMintedAmbitionProvenance` reads them and overrides the ambition contribution's provenance detail so the receipt names the origin event.
 
 ### `missed-appointment-breaks-agreement` — 🟢 LIVE
@@ -3254,10 +3268,10 @@ exit
 - **Producer → Consumer:** Ambitions & Undertakings → Effects & Conditions
 - **UL terms:** *Condition*, *Curse*, *Blessing*
 - **Module:** `src/data/undertaking-objects.ts`
-- **Production hits:** 32 total — 1 write, 3 read, 28 unclassified
+- **Production hits:** 33 total — 1 write, 3 read, 29 unclassified
 - **Write sites:** `src/data/undertaking-objects.ts`
 - **Read sites:** `src/engine/agentAttachments.ts`, `src/engine/effects/effectSuppression.ts`, `src/engine/strategicActionLifecycle.ts`
-- **Other hits:** `src/components/Game/momentBadgeModel.ts`, `src/data/action-template-content.ts`, `src/data/ambition-minting-rules.ts`, `src/data/culture-content.ts`, `src/data/game-config.ts` +23 more
+- **Other hits:** `src/components/Game/momentBadgeModel.ts`, `src/data/action-template-content.ts`, `src/data/ambition-minting-rules.ts`, `src/data/culture-content.ts`, `src/data/game-config.ts` +24 more
 - **Verdict:** Verified 2026-09-07: THR-1429. On seed 42 small a motive-gated `cell.create.condition` left reward_condition_nightmares on npc_10 with sign=curse, inflictedBy=npc_11 and ticksRemaining=19 (24 from CURSE_DURATION_TICKS_BY_BAND.success, decayed 5 by conditionDecay — the live reader), plus an undertaking_outcome event carrying harmClass=afflicted, victim npc_10, culprit npc_11. `cell.destroy.power` left reward_condition_null_touched with sign=seal and the bearer reading sealed through the effect walker. The blessing arm registers no harm, and the stranger arm refuses no_sign — both falsified in src/data/__tests__/dormantKindsPowersConditions.test.ts, along with the cross-bearer guard: a second wielder of the same shared spell node is NOT sealed when the first is cursed.
 
 ### `mortal-learns-a-spell` — 🟢 LIVE
@@ -4032,10 +4046,10 @@ exit
 - **Intent:** THR-1286’s invariant — live `controls` edges equal active stances — has to survive a place changing hands, not only a place being neglected. A seized hold retires the loser’s stance instead of leaving them a live record over somewhere that is no longer theirs.
 - **Producer → Consumer:** Strategic Projects & Control → Strategic Projects & Control
 - **Module:** `src/engine/strategicActionLifecycle.ts`
-- **Production hits:** 441 total — 1 write, 1 read, 439 unclassified
+- **Production hits:** 442 total — 1 write, 1 read, 440 unclassified
 - **Write sites:** `src/engine/strategicActionLifecycle.ts`
 - **Read sites:** `src/engine/strategicTelemetry.ts`
-- **Other hits:** `src/audio/BackgroundChannel.ts`, `src/audio/MusicChannel.ts`, `src/components/CMS/registry.ts`, `src/components/CMS/tunableConstants.ts`, `src/components/CMS/types.ts` +434 more
+- **Other hits:** `src/audio/BackgroundChannel.ts`, `src/audio/MusicChannel.ts`, `src/components/CMS/registry.ts`, `src/components/CMS/tunableConstants.ts`, `src/components/CMS/types.ts` +435 more
 - **Verdict:** Verified 2026-09-10: THR-1287, written as a pin first and found broken. `transferHolding` (`src/engine/holdings.ts`) resolves owners through `findOwnersOf`, which reads `owns` edges **only** — so a Location held through a `controls` stance reads as unowned to it and the seize took the “seize of the unowned is a claim” branch: the seizer got a fresh `owns` edge (correctly — a seized place is a Freehold, THR-1280) while the incumbent kept both a live `StrategicControlState` and a live `controls` edge over somewhere already handed on, then sat out a full grace-plus-degradation window before collapsing on it. `controlRenewal.test.ts` drives the real `control:seize × Location` semantic and asserts active stances equal live strategic `controls` edges afterwards, with a pre-seize guard so “no active stance for the loser” cannot pass vacuously; the assertion is red without `applySeizeRetirement`.
 
 ### `settlement-economy-drives-tier` — 🟢 LIVE
@@ -4434,10 +4448,10 @@ exit
 - **Intent:** A held town On the edge turns to a better lord (THR-1957 S2). Once a day the unrest phase weighs every faction that holds a settlement within DEFECTION_RADIUS_HEXES 8 (protection from the crown's offer term over this town, standing, fed, solvent); when the best beats the holder by DEFECTION_MARGIN 0.4 the holder's controls edges are retargeted to it with via defection and takenFrom, the old holder's relates_to toward it drops past the enemy line (DEFECTION_GRUDGE_SENTIMENT −0.35, defectionTick) and it adopts a revenge ambition whose grievanceSourceId / targetNodeId name the lord and the town. The crown's holding_lost reads takenFrom; war aims' isEnemyFaction reads the grudge.
 - **Producer → Consumer:** Mortal Economy & Prosperity → Factions & Succession
 - **UL terms:** *Settlement*, *Unrest*, *Faction*, *Ambition*
-- **Production hits:** 269 total — 2 write, 2 read, 265 unclassified
+- **Production hits:** 271 total — 2 write, 2 read, 267 unclassified
 - **Write sites:** `src/engine/factionAmbitions.ts`, `src/engine/unrestPressure/defection.ts`
 - **Read sites:** `src/engine/crown.ts`, `src/engine/warAims/enemy.ts`
-- **Other hits:** `src/components/CMS/types.ts`, `src/components/CMS/undertaking-package/buildUndertakingPackage.ts`, `src/components/Game/ascendant-bar/CovenantsBlock.tsx`, `src/components/Game/ascendant-bar/HooksBlock.tsx`, `src/components/Game/debug/BeatsDebugTab.tsx` +260 more
+- **Other hits:** `src/components/CMS/types.ts`, `src/components/CMS/undertaking-package/buildUndertakingPackage.ts`, `src/components/Game/ascendant-bar/CovenantsBlock.tsx`, `src/components/Game/ascendant-bar/HooksBlock.tsx`, `src/components/Game/debug/BeatsDebugTab.tsx` +262 more
 - **Verdict:** Verified 2026-10-20: THR-1957. src/engine/__tests__/unrestPressureS2.test.ts: a fed, solvent neighbour with a hall in the town beats a broke holder and the town defects on the next daily pass — controls moves (via defection, takenFrom), the grudge reads as enemies under isEnemyFaction, and the holder pursues revenge naming the town; a holder that feeds and pays keeps it; the cooldown holds.
 
 ### `trace-ring-to-incident-bundle` — 🟢 LIVE
@@ -4571,10 +4585,10 @@ exit
 - **Intent:** A mortal’s work casts omens: a razing, a seizure, a killing or a curse done by mortal hands becomes a portent the world carries — a chronicle line and a pressure on what happens next near the place — instead of the foreshadowing layer reading only the doom clock and the god’s own weather.
 - **Producer → Consumer:** Ambitions & Undertakings → Omens & Atmospheric Pressure
 - **Module:** `src/engine/phaseOmenAgenda.ts`
-- **Production hits:** 8 total — 1 write, 2 read, 5 unclassified
+- **Production hits:** 10 total — 1 write, 2 read, 7 unclassified
 - **Write sites:** `src/engine/grievance/undertakingOutcomeNode.ts`
 - **Read sites:** `src/data/game-config.ts`, `src/engine/phaseOmenAgenda.ts`
-- **Other hits:** `src/data/world-objects.ts`, `src/engine/ambitionTick.ts`, `src/types/omen.ts`, `src/types/strategicAction.ts`, `src/types/trace.ts`
+- **Other hits:** `src/data/world-objects.ts`, `src/engine/ambitionTick.ts`, `src/engine/graphConditions.ts`, `src/types/ambition.ts`, `src/types/omen.ts` +2 more
 - **Verdict:** Verified 2026-09-07: THR-1432. `castUndertakingPortent` (phase 1.7, last step) weighs every `undertaking_outcome` node within `OMEN_UNDERTAKING_LOOKBACK_TICKS` by its `harmMagnitude` × `OMEN_UNDERTAKING_WEIGHT_BY_HARM` × the attention term (`OMEN_UNDERTAKING_FOLLOWED_WEIGHT` when the god follows the culprit or the victim), casts the top one as an `EmittedOmen` carrying `provenance.outcomeNodeId` and the deed in words, stamps the node `portendedTick`, and appends a `narrative` chronicle event. Non-vacuous by `src/engine/__tests__/phaseOmenAgenda.undertakingPortent.test.ts` (nodes written by the real writer `createUndertakingOutcomeNode`; lookback, attention in both directions, victim follow, heavier harm, once-only, one-per-tick, seeded tie) and `src/engine/__tests__/undertakingPortent.live.test.ts` (heavy lane: seed 42 medium, a destroy × Location started through the review lever completes and the next tick’s `state.emittedOmens` names its node). Headless CLI run recorded on the ticket.
 
 ### `undertaking-ownership-agrees-with-writers` — 🟢 LIVE
@@ -4605,10 +4619,10 @@ exit
 - **Intent:** What the player sees of a mortal’s work, on three surfaces that never list capability on a person: the Undertakings codex page (one card per live cell, generated from the registry and the grid’s dispositions — who tends to do it derived under the division rule), the roster’s doing-line (what each mortal is in the middle of, in words), and the ledger that names each finished deed by verb and object with the object linked.
 - **Producer → Consumer:** Strategic Projects & Control → Attention, Chronicle & Narrative
 - **Module:** `src/engine/undertakingDeed.ts`
-- **Production hits:** 64 total — 5 write, 5 read, 54 unclassified
+- **Production hits:** 68 total — 5 write, 5 read, 58 unclassified
 - **Write sites:** `src/data/division-rule-tables.ts`, `src/data/undertaking-verb-prose.ts`, `src/engine/strategicActionLifecycle.ts`, `src/engine/strategicPresentation.ts`, `src/engine/undertakingDeed.ts`
 - **Read sites:** `src/components/Codex/codexRegistry.ts`, `src/components/Codex/undertakingCodex.ts`, `src/components/Game/ThreadsPanel.tsx`, `src/debug-bridge.ts`, `src/engine/agentArc.ts`
-- **Other hits:** `src/components/Game/inspector/lab/stressFixture.ts`, `src/components/Game/inspector/SubjectHeader.tsx`, `src/components/Game/MandateDetail.tsx`, `src/data/ascendant-bar-content.ts`, `src/data/builders-fellowship-encounter-content.ts` +49 more
+- **Other hits:** `src/components/Game/inspector/lab/stressFixture.ts`, `src/components/Game/inspector/SubjectHeader.tsx`, `src/components/Game/MandateDetail.tsx`, `src/data/ascendant-bar-content.ts`, `src/data/builders-fellowship-encounter-content.ts` +53 more
 - **Verdict:** Verified 2026-09-07: THR-1434. The codex builds one card per live cell from `UNDERTAKING_CELL_TEMPLATES` and `LIVE_CELL_NOTES` (49 = 49 on the shipped grid, `validateUndertakingCodex` fails by name on a cell without a phrase, glyph, lexicon line or note); the roster reads `activeProject.doingLine` composed in `getAgentStrategicSummary`; the lifecycle names the deed once (`describeDeed`) on the history entry and the completion event’s `refs`, and the arc strip renders it with the object linked. Non-vacuous by `codexUndertakings.test.ts` (count equals live cells, game words only, derivation reversible, the guard falsified on an injected template), `ThreadsPanelDoingLine.test.tsx` (phrase + progress word, trouble word, "and more", nothing when idle), `JourneyTabDeed.test.tsx` (verb tooltip, linked object, plain object with no page) and `undertakingDeed.test.ts` (the namer’s branches and the real pipeline: an instant cell through the review lever writes its deed). Browser proof on the closing PR: the codex section open on a card, a roster with three mortals mid-work, Ashara’s ledger with two linked deeds.
 
 ### `undertow-card-drifts-mortal-values` — 🔴 LEAKED
@@ -4655,15 +4669,27 @@ exit
 - **Read sites:** `src/components/Game/stage/useStageDebugBridge.ts`
 - **Verdict:** Verified 2026-11-15: THR-2226. ordealRollAndVisionScene.thr2226.test.ts: every LOCATION_SUBTYPES entry and every undertaking verb maps to an activity; a shrine reads worship and a battleground conflict; over 200 seeds a worship scene picks the worship-tagged variant over a conflict-only one scored higher, and with no fitting variant the tagged one still plays.
 
+### `want-ending-reaches-sheet-and-chronicle` — 🔵 UNVERIFIED-OK
+
+- **Intent:** A want born of a world event closes by one named Ending, and the sheet's Story row, the arc strip and the chronicle line all say the same thing about how — a vow kept, a vow outlived, a vow gone cold — because all three read the one ending row the closing wrote.
+- **Producer → Consumer:** Ambitions & Undertakings → Attention, Chronicle & Narrative
+- **UL terms:** *Ambition*, *Grievance*
+- **Module:** `src/engine/wantEndings.ts`
+- **Production hits:** 9 total — 3 write, 1 read, 5 unclassified
+- **Write sites:** `src/engine/ambitionTick.ts`, `src/engine/grievance/grievanceLifecycle.ts`, `src/engine/strategicActionLifecycle.ts`
+- **Read sites:** `src/engine/agentDetail.ts`
+- **Other hits:** `src/data/want-endings.ts`, `src/debug-bridge.ts`, `src/engine/wantEndings.ts`, `src/types/ambition.ts`, `src/types/trace.ts`
+- **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
+
 ### `war-aim-targets-faction-ambitions` — 🟢 LIVE
 
 - **Intent:** A territorial_expansion or revenge ambition takes its army's conquer target as its targetNodeId (THR-1933 S1), written at the raise (aimNewArmy) and on every daily re-aim that changes it (reaimArmies). The existing abandon check in phaseFactionAmbitions reads it. A revenge army scores the towns of the faction it holds its grievance against ×WAR_AIM_REVENGE_FOCUS. Campaign ambitions (compositionId) keep their declared target.
 - **Producer → Consumer:** War, Armies & Battles → Factions & Succession
 - **UL terms:** *Faction*
-- **Production hits:** 78 total — 1 write, 1 read, 76 unclassified
+- **Production hits:** 81 total — 1 write, 1 read, 79 unclassified
 - **Write sites:** `src/engine/warAims.ts`
 - **Read sites:** `src/engine/factionAmbitions.ts`
-- **Other hits:** `src/components/Game/debug/ArmiesTabContent.tsx`, `src/components/Game/debug/DebugTabContent.tsx`, `src/components/Game/ThreadsPanel.tsx`, `src/data/army-words.ts`, `src/data/detailPageTemplates.ts` +71 more
+- **Other hits:** `src/components/Game/debug/ArmiesTabContent.tsx`, `src/components/Game/debug/DebugTabContent.tsx`, `src/components/Game/ThreadsPanel.tsx`, `src/data/army-words.ts`, `src/data/detailPageTemplates.ts` +74 more
 - **Verdict:** Verified 2026-10-17: THR-1933. warAims.test.ts: aimNewArmy writes the conquer target onto a territorial_expansion ambition the army pursues; grievanceFactionOf picks the enemy with the worst relates_to sentiment.
 
 ### `war-news-reaches-chronicle` — 🟢 LIVE
