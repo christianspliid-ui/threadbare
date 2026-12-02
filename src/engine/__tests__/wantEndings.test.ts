@@ -14,7 +14,7 @@ import { phaseAmbitionProgress, resetAmbitionEventCounter, MILESTONE_CHECK_INTER
 import { resolveGrievanceDisposition } from '../grievance/grievanceLifecycle';
 import { hasGrudge } from '../grievance/grudgeEdge';
 import { HARM_MAGNITUDE_BY_CLASS } from '../../data/ambition-minting-rules';
-import { GRIEVANCE_COOL_THRESHOLD } from '../../data/grievance-constants';
+import { GRIEVANCE_COOL_THRESHOLD, WANT_HEAT_WHEN_UNSET } from '../../data/grievance-constants';
 import {
   SYSTEM_WANT_ENDINGS,
   WANT_ENDINGS,
@@ -182,6 +182,14 @@ describe('the other endings', () => {
     expect(ended.event?.message).toBe(
       "Lirik's vow against the Captain of The Shattered Sanctum has gone cold with nothing done. The grudge stays.",
     );
+  });
+
+  it('a want minted without heat is seeded warm, never closed on first sight', () => {
+    const graph = world(REVENGE, 0.8, { heat: undefined, grievance: undefined });
+    expect(coolWant(graph, graph.getEdge(EDGE)!, HOLDER, 15).closed).toBe(false);
+    expect(edgeProps(graph).heat).toBe(WANT_HEAT_WHEN_UNSET);
+    expect(edgeProps(graph).status).toBe('active');
+    expect(coolWant(graph, graph.getEdge(EDGE)!, HOLDER, 30).closed).toBe(false);
   });
 
   it('a warm vow only cools — one field changed: the heat', () => {

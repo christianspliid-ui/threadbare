@@ -43,6 +43,7 @@ import {
 } from '../data/want-endings';
 import {
   GRIEVANCE_COOL_THRESHOLD,
+  WANT_HEAT_WHEN_UNSET,
   GRIEVANCE_HEAT_DECAY_PER_CHECK,
   WANT_COOLS_WHILE_AT_WORK,
   WANT_ENDING_MORE_WORDS,
@@ -415,7 +416,12 @@ export function coolWant(
     }
   }
   const raw = edge.properties.heat;
-  const heat = typeof raw === 'number' && Number.isFinite(raw) ? raw : GRIEVANCE_COOL_THRESHOLD;
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    // Minted without heat: seed it this pass rather than reading it as already cold.
+    graph.updateEdge(edge.id, { properties: { ...edge.properties, heat: WANT_HEAT_WHEN_UNSET } });
+    return { closed: false };
+  }
+  const heat = raw;
   const cooled = heat - GRIEVANCE_HEAT_DECAY_PER_CHECK;
   const endingId = coolingEndingId(edgeTemplateId(graph, edge));
   if (cooled > GRIEVANCE_COOL_THRESHOLD || !endingId) {

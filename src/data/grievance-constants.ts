@@ -203,6 +203,15 @@ export const WANT_HEAT_BY_MINT_CLASS: Readonly<Record<string, number>> = {
  */
 export const WANT_COOLS_WHILE_AT_WORK = false;
 
+/**
+ * THR-2283: the heat a want with an ending row takes on its first cooling pass when it
+ * was minted without one (a want kindled by a reaction, a soft want with no culprit, a
+ * save from before heat was written). It is seeded, not decayed, on that pass, so the
+ * want has (0.5 - 0.15) / 0.06 ≈ 6 passes (~90 ticks) to be answered before it goes cold —
+ * never a close on first sight.
+ */
+export const WANT_HEAT_WHEN_UNSET = 0.5;
+
 /** The worded count used when one dead holder's line covers more than one want. */
 export const WANT_ENDING_MORE_WORDS: readonly string[] = [
   '', 'one thing more', 'two things more', 'three things more',
