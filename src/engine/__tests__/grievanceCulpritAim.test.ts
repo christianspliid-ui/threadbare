@@ -182,7 +182,6 @@ describe('revenge strikes the culprit first (THR-2279)', { timeout: 60_000 }, ()
     const s = world();
     const crowd = biggestCrowd(s);
     const avenger = crowd[0];
-    const here = standsAt(s, avenger.id);
     // The culprit is the living mortal who stands farthest from the avenger.
     const hexOf = (id: string) => {
       const at = standsAt(s, id);
