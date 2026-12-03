@@ -651,7 +651,9 @@ function CardsSectionRenderer({ section, inAside = false }: { section: CardsSect
                 {/* THR-2182: the rank word's hover lists its ladder; the ▲ mark keeps its own. */}
                 {li === 0 && tile.wordHover
                   ? <Tooltip label={tile.wordHover.label} desc={tile.wordHover.desc}><span data-tile-word-hover="">{line}</span></Tooltip>
-                  : line}
+                  : tile.lineHover?.line === li
+                    ? <Tooltip label={tile.lineHover.label} desc={tile.lineHover.desc}><span data-tile-line-hover="">{line}</span></Tooltip>
+                    : line}
                 {/* THR-2149: a recent gain draws the Aftermath's ▲ cluster after the first line's word,
                     at DeltaCluster's default size — the Law 11 floor, since the count is the reading. */}
                 {li === 0 && tile.mark && (

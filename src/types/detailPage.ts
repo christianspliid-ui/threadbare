@@ -383,6 +383,12 @@ export interface CardTile {
   subline?: string;
   /** THR-2182 (additive): a hover on the first line's text — the rank word's whole ladder. */
   wordHover?: { label: string; desc: string };
+  /**
+   * THR-2284 (additive): a hover on one line by index — a want's heat line ("Born of the
+   * bloodshed at Thornhaven — hot") says what the heat word means. Ignored on line 0
+   * when `wordHover` is set.
+   */
+  lineHover?: { line: number; label: string; desc: string };
   /** THR-2182 (additive): a registry hover on the title (ignored when the tile has a `ref`). */
   titleTooltipId?: string;
   /**

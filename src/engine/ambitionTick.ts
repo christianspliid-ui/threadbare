@@ -14,7 +14,7 @@ import type { SphereName } from '../types/index';
 import type { AxiologicalProfile } from '../types/agent';
 import type { WorldGraph } from './graph';
 import { evaluateAmbitionProgress, checkMilestones } from './ambitionLifecycle';
-import { closeWant, closeWantsOfTheDead, coolWant, evaluateWantEndings } from './wantEndings';
+import { closeWant, closeWantsOfTheDead, coolWant, evaluateWantEndings, groupCoolingLines, type CoolingClosure } from './wantEndings';
 import { hasWantEndings } from '../data/want-endings';
 import { computeReachShare, computeReachShares } from './domainCapability';
 import { assignInitialAmbitions, assignAmbitionToActor, spentSpotlightPull, MAX_ACTIVE_AMBITIONS } from './ambitionAssignment';
@@ -49,6 +49,7 @@ import {
   GRIEVANCE_DISPLACE_MIN_MAGNITUDE,
   GRIEVANCE_DISPLACE_EVENT_SIGNIFICANCE,
   WANT_HEAT_BY_MINT_CLASS,
+  WANT_HEAT_WITNESS_SCALE,
 } from '../data/grievance-constants';
 import { emitTrace } from './traceBuffer';
 import type { AmbitionMintedTrace, AmbitionDisplacedTrace, GrievanceTransitionTrace } from '../types/trace';
@@ -302,6 +303,10 @@ export interface MintedAmbition {
   mintedByLabel: string;
   /** Class of the source event, for the aggregate trace — a Reach class or a harm class. */
   eventClass: string;
+  /** THR-2284: how the holder stood to the source event — a witness's want opens cooler. */
+  relation?: MintRelation;
+  /** THR-2284: the source harm's magnitude, for a harm-born want's opening heat. */
+  harmMagnitude?: number;
   /**
    * Set when the winning candidate was flagged `grievance` in the rules table AND the
    * source harm named a culprit. A drive with this block gets a vendetta; one without
@@ -537,6 +542,8 @@ export function mintAmbitionsFromEvents(
     eventId: string;
     eventClass: string;
     label: string;
+    relation: MintRelation;
+    harmMagnitude?: number;
     grievance?: MintedGrievance;
   }
   const candidates: Candidate[] = [];
@@ -554,6 +561,7 @@ export function mintAmbitionsFromEvents(
           eventId: t.eventId,
           eventClass: t.eventClass,
           label: composeMintLabel(t.eventClass, t.locationName),
+          relation: t.relation,
         });
       }
       continue;
@@ -570,6 +578,8 @@ export function mintAmbitionsFromEvents(
         eventId: t.eventId,
         eventClass: t.harmClass,
         label,
+        relation: t.relation,
+        harmMagnitude: t.harmMagnitude,
         // A grievance needs both halves: the rules row must flag it AND the harm must
         // have named a hand. An unattributed razing still mints the drive to rebuild;
         // it cannot mint the drive to avenge, because there is nobody to avenge it on
@@ -636,8 +646,24 @@ export function mintAmbitionsFromEvents(
     mintedByEventId: source.eventId,
     mintedByLabel: source.label,
     eventClass: source.eventClass,
+    relation: source.relation,
+    ...(source.harmMagnitude !== undefined ? { harmMagnitude: source.harmMagnitude } : {}),
     grievance: source.grievance,
   };
+}
+
+/**
+ * The heat a soft event-born want opens at (THR-2284): its harm's magnitude for a
+ * harm-born want, as a grievance's always was; `WANT_HEAT_BY_MINT_CLASS` for an
+ * encounter-born one; times `WANT_HEAT_WITNESS_SCALE` for a witness. Undefined when the
+ * class has no value — the cooling pass then seeds `WANT_HEAT_WHEN_UNSET`.
+ */
+export function openingWantHeat(minted: Pick<MintedAmbition, 'eventClass' | 'relation' | 'harmMagnitude'>): number | undefined {
+  const base = typeof minted.harmMagnitude === 'number' && Number.isFinite(minted.harmMagnitude) && minted.harmMagnitude > 0
+    ? minted.harmMagnitude
+    : WANT_HEAT_BY_MINT_CLASS[minted.eventClass];
+  if (base === undefined) return undefined;
+  return minted.relation === 'witness' ? base * WANT_HEAT_WITNESS_SCALE : base;
 }
 
 // ─── Wants with an ending row (THR-2283) ─────────────────────────
@@ -759,6 +785,9 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
     n => n.properties.actorType === 'individual' && !isAgentGone(n),
   );
 
+  // Wants that went cold this pass, for the grouped cooling line (THR-2284).
+  const coolingClosures: CoolingClosure[] = [];
+
   // ── The dead end their wants (THR-2283, decision 8) ──
   //
   // The walk below skips the gone, which left a dead holder's vendetta `active` for
@@ -802,7 +831,10 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
           graph, edge.id, actor.id, actorLabel, tick, tabledTemplateId, reachShareReader, newEvents,
         );
         if (ended.closed) {
-          if (ended.event) newEvents.push(ended.event);
+          // A cooling line waits for the end of the walk, where wants that went cold
+          // together from one event share a line (THR-2284); any other line goes now.
+          if (cooled.closed && ended.event) coolingClosures.push({ edgeId: edge.id, holderId: actor.id, event: ended.event });
+          else if (ended.event) newEvents.push(ended.event);
           const callingChange = recomputeCalling(graph, actor.id, tick, 'ambition_change');
           if (callingChange?.event) newEvents.push(callingChange.event);
           emitTrace({
@@ -1146,6 +1178,9 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
           // spread last, in the inline order) — pinned by
           // `ambitionAssignment-routing.test.ts`. A refusal here is fail-soft where
           // the inline `addEdge` would have thrown on a duplicate id.
+          const softHeat = grievanceProperties || !hasWantEndings(minted.templateId)
+            ? undefined
+            : openingWantHeat(minted);
           const mintAssignment = assignAmbitionToActor(graph, holderId, minted.templateId, tick, {
             priority,
             extraProperties: {
@@ -1156,12 +1191,10 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
               // otherwise overwrite each other's culprit. This is the same reason
               // `mintedByEventId` lives here (THR-726).
               ...(grievanceProperties ?? {}),
-              // A soft want with an ending row opens warm, so it can go cold (THR-2283):
-              // its N-of-M close is gone, and cooling is now how it ends unanswered.
-              ...(!grievanceProperties && hasWantEndings(minted.templateId)
-                && WANT_HEAT_BY_MINT_CLASS[minted.eventClass] !== undefined
-                ? { heat: WANT_HEAT_BY_MINT_CLASS[minted.eventClass] }
-                : {}),
+              // A soft want with an ending row opens warm, so it can go cold (THR-2283,
+              // widened to every event-born want by THR-2284): its N-of-M close is gone,
+              // and cooling is now how it ends unanswered.
+              ...(softHeat !== undefined ? { heat: softHeat } : {}),
             },
             seed: state.seed,
             busyActorIds,
@@ -1261,6 +1294,9 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
       }
     }
   }
+
+  // ── Cooling lines, thinned (THR-2284) ──
+  if (coolingClosures.length > 0) newEvents.push(...groupCoolingLines(graph, coolingClosures, tick));
 
   // ── Aggregate residence trace — ONE per tick, never per-agent (THR-822) ──
   // Same typed-const discipline as the mint trace below: an inline literal hits the

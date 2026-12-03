@@ -25,7 +25,12 @@ export type GraphCondition =
    * widened it additively: `locationType` may be a list (any one matches), and
    * `foundedBySelf` requires the held place to carry a `constructed_by` edge to the agent.
    */
-  | { type: 'agent_controls_location'; locationType: string | readonly string[]; foundedBySelf?: boolean }
+  /*
+   * THR-2284 (additive): `sinceWindow` asks that the founding (`constructed_by` edge's
+   * `tick`) fall at or after the evaluation window's start — a town founded since the
+   * want was born, not one founded long before it.
+   */
+  | { type: 'agent_controls_location'; locationType: string | readonly string[]; foundedBySelf?: boolean; sinceWindow?: boolean }
   /**
    * The agent's Means are at least this word (THR-1967): `getWealthTier(readWealth)`
    * at or above `tier` on the sheet's ladder. A missing agent reads `false`.
@@ -120,6 +125,21 @@ export type GraphCondition =
    * the holder `owns` or `controls` that node. `false` when either is gone.
    */
   | { type: 'grievance_holding_retaken' }
+  /**
+   * The holder's home settlement was struck after the want was born (THR-2284, slice 2
+   * of THR-2281): a razing or a seizure (`property_destroyed`, `holding_seized`) whose
+   * outcome node occurred at the home or at a Place inside it, at or after the window
+   * start — the want's own minting event never counts. Home is the rule
+   * `agent_home_has_place` uses. `false` with no home recorded.
+   */
+  | { type: 'agent_home_struck' }
+  /**
+   * The holder has held a position for `minTicks` (the `agent_settled_since` window
+   * rule) that is not the minting event's site, nor inside it (THR-2284): "made a life
+   * far from Dunmar". Both sides are climbed to their Location before comparing.
+   * `false` with no clock, no minting event or site, or no observed residence.
+   */
+  | { type: 'agent_left_minting_site'; minTicks: number }
   /**
    * The agent is currently in the region it originated from — or is not (THR-841).
    *

@@ -97,7 +97,7 @@ export function heldLaneIds(graph: ConditionGraph, agentId: string): Set<string>
  * observed position, each climbed from a Place to its Location and kept only when that
  * Location is a settlement. The same rule as `fighterHomeSettlement`, on the condition view.
  */
-function homeSettlementId(graph: ConditionGraph, agentId: string): string | undefined {
+export function homeSettlementId(graph: ConditionGraph, agentId: string): string | undefined {
   const residence = readResidence(graph, agentId);
   for (const id of [residence.originLocationId, residence.positionId]) {
     if (!id) continue;
@@ -109,6 +109,51 @@ function homeSettlementId(graph: ConditionGraph, agentId: string): string | unde
     }
   }
   return undefined;
+}
+
+/**
+ * A position climbed to the Location it sits in (THR-2284): a Place reads as its parent
+ * Location, anything else as itself. Bounded like `resolveRegionId`. Undefined for an
+ * absent id or a node that is gone.
+ */
+export function climbToLocation(graph: ConditionGraph, id: string | undefined): string | undefined {
+  let currentId = id;
+  for (let depth = 0; depth < MAX_PARENT_WALK_DEPTH; depth++) {
+    if (!currentId) return undefined;
+    const node = graph.getNode(currentId);
+    if (!node) return undefined;
+    const parentId = node.properties.parentLocationId;
+    if (typeof parentId !== 'string' || parentId.length === 0) return node.id;
+    currentId = parentId;
+  }
+  return currentId;
+}
+
+/** The harms that strike a home (THR-2284): it was razed, or it was taken. */
+const HOME_STRIKING_HARM_CLASSES: ReadonlySet<string> = new Set(['property_destroyed', 'holding_seized']);
+
+/**
+ * `agent_home_struck` (THR-2284). Reads the incoming `occurred_at` edges of the home and
+ * of each Place inside it — one settlement's own events, never a scan by type.
+ */
+function homeStruck(graph: ConditionGraph, agentId: string, context: ConditionContext | undefined): boolean {
+  // The plan's second arm — "a recorded origin whose node no longer exists" — is left
+  // out on purpose: nothing records *when* a node went, so an origin Place razed before
+  // the want was born (often the very harm that minted it) read as fallen on the first
+  // pass. Measured on seed 42 at 400 ticks: 5 of 18 "fell" endings were on holders whose origin Place was gone.
+  const homeId = homeSettlementId(graph, agentId);
+  if (!homeId) return false;
+  const windowStart = context?.windowStartTick ?? 0;
+  const mintedBy = context?.pursuesProperties?.mintedByEventId;
+  const sites = [homeId, ...graph.getOutgoingEdges(homeId, 'contains').map(e => e.target)];
+  return sites.some(siteId => graph.getIncomingEdges(siteId, 'occurred_at').some(e => {
+    if (e.source === mintedBy) return false; // the harm the want was born of is not news
+    const p = graph.getNode(e.source)?.properties;
+    return p !== undefined
+      && p.eventType === 'undertaking_outcome'
+      && typeof p.harmClass === 'string' && HOME_STRIKING_HARM_CLASSES.has(p.harmClass)
+      && typeof p.tick === 'number' && p.tick >= windowStart;
+  }));
 }
 
 /** A Place's type with the `sublocation-type.` prefix stripped, or undefined. */
@@ -494,8 +539,13 @@ export function evaluateGraphCondition(
         const wanted: readonly string[] = typeof condition.locationType === 'string' ? [condition.locationType] : condition.locationType;
         const typed = wanted.some(t => p.locationSubtype === t || p.locationType === t || typeId === t);
         if (!typed) return false;
-        return !condition.foundedBySelf
-          || graph.getOutgoingEdges(locNode.id, 'constructed_by').some(c => c.target === agentId);
+        if (!condition.foundedBySelf) return true;
+        // THR-2284: `sinceWindow` also asks that the founding fall inside the window.
+        // A founding with no recorded tick cannot be placed in time, so it reads `false`.
+        const since = condition.sinceWindow ? (context?.windowStartTick ?? 0) : undefined;
+        return graph.getOutgoingEdges(locNode.id, 'constructed_by').some(c =>
+          c.target === agentId
+          && (since === undefined || (typeof c.properties.tick === 'number' && c.properties.tick >= since)));
       });
     }
 
@@ -643,6 +693,25 @@ export function evaluateGraphCondition(
       const held = ['owns', 'controls', 'possesses'].some(type =>
         graph.getOutgoingEdges(agentId, type).some(e => e.target === holdingId));
       return held || graph.getOutgoingEdges(holdingId, 'commanded_by').some(e => e.target === agentId);
+    }
+
+    // THR-2284: the home a Protect-the-Home want watches over was struck.
+    case 'agent_home_struck':
+      return homeStruck(graph, agentId, context);
+
+    // THR-2284: the holder has made a life away from where the want was born.
+    case 'agent_left_minting_site': {
+      if (typeof context?.currentTick !== 'number') return false;
+      const eventId = context.pursuesProperties?.mintedByEventId;
+      if (typeof eventId !== 'string' || !graph.getNode(eventId)) return false;
+      const siteId = graph.getOutgoingEdges(eventId, 'occurred_at')[0]?.target;
+      const site = climbToLocation(graph, siteId);
+      if (!site) return false;
+      const residence = readResidence(graph, agentId);
+      const here = climbToLocation(graph, residence.positionId);
+      if (!here || here === site) return false;
+      const dwell = dwellTicks(residence, context.currentTick, context.windowStartTick);
+      return dwell !== undefined && dwell >= condition.minTicks;
     }
 
     default: {
