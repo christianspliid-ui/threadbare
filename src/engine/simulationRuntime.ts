@@ -202,6 +202,13 @@ export interface SimulationRuntime {
    */
   meansPaysActorCache: Map<string, boolean>;
 
+  /**
+   * THR-2291 — `readWantAim` per holder, for one tick. The pull, the journey and the
+   * board read through it inside the tick; it is dropped when the tick advances.
+   * Absent until the decision phase first reads an aim.
+   */
+  wantAimCache?: { tick: number; byHolder: Map<string, import('./wantAim').WantAim | null> };
+
   // ── Detail-page render cache (THR-577; migrated from module scope) ──
   /**
    * Per-session cache of fully resolved DetailPages keyed by
