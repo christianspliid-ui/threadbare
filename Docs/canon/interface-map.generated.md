@@ -20,8 +20,8 @@ remediation ticket or the build fails.
 | 🔴 LEAKED | 7 |
 | 🟣 HOLLOW | 0 |
 | ⚫ UNWIRED | 0 |
-| 🔵 UNVERIFIED-OK | 127 |
-| **Total** | **374** |
+| 🔵 UNVERIFIED-OK | 130 |
+| **Total** | **377** |
 
 ## Contracts by producing subsystem
 
@@ -78,6 +78,9 @@ remediation ticket or the build fails.
 | `undertaking-creation-effects` | A long work now puts things into the world as it runs rather than only at completion: an advancing checkpoint builds what the step earned, an at-cost one builds the cost besides, and a critical failure builds the disaster. A person the work must keep is born through the mint valve; a face that exists for one scene is written by the encounter support bundle’s own walk-on writer, which this contract shares rather than copies. Routing every spawn through the valve would spend the one-per-tick birth budget on faces; copying the node shape instead is how the two writers drift. | function: `materializeWalkOnActor`, `applyCreationEffects`, `selectCreationBand` | Encounters & Dilemmas | 🔵 UNVERIFIED-OK | THR-1297 |
 | `undertaking-object-types` | An undertaking is a verb — create · change (raise | lower) · use · control (claim | seize) · destroy · observe — acted on a kind of thing the world-object catalogue names (Area, Location, Place, Route, Mortal, Faction, Company, Army, Network, Companion, Item, Power, Condition, Agreement, Standing). Each kind registers once — its graph shape, the edges that say who holds one, its tier source, its harm class, and what each verb does to it, which is the graph op its owning system already had — and the one resolver dispatches every cell completion through that registry, naming the object on the world-change trace. A verb a kind does not declare is refused and traced unreachable, never faked; the generated grid (every kind × every verb) names each undeclared cell as an open decision or not an object, and fails the build when a cell has no place on it (THR-1392). | function: `UNDERTAKING_OBJECT_TYPES`, `resolveUndertakingCompletion`, `resolveObjectOwners`, `undertaking_cell_unreachable`, `ownershipOverride`, `eligibilityRefusal` | Strategic Projects & Control | 🟢 LIVE | — |
 | `undertaking-outcomes-cast-omens` | A mortal’s work casts omens: a razing, a seizure, a killing or a curse done by mortal hands becomes a portent the world carries — a chronicle line and a pressure on what happens next near the place — instead of the foreshadowing layer reading only the doom clock and the god’s own weather. | event: `undertaking_outcome`, `castUndertakingPortent`, `portendedTick`, `OMEN_UNDERTAKING_LOOKBACK_TICKS` | Omens & Atmospheric Pressure | 🟢 LIVE | — |
+| `want-aim-reaches-sheet-and-receipt` | The sheet says what a holder is doing about a fresh want (far from them, on the road after them, keeping close to them), the "why they chose this" receipt says when the want put them in a scene, and a set-out is one News row — three or more after the same person on one tick share one, counted only among mortals the player can see. | function: `wantAimSheetLine`, `aimLine`, `buildAimSetOutEvent`, `groupWantAimSetOuts`, `WANT_AIM_RECEIPT_CLAUSES` | Attention, Chronicle & Narrative | 🔵 UNVERIFIED-OK | — |
+| `want-aim-sets-holder-moving` | A holder whose fresh want names a person out of reach may set out after them, the journey competing with the best scene on offer the way a promise's journey does; it defers to a work in the want's name, to a promise and to the player's steer, a prudent mortal prices a dangerous destination down, and a holder on the road follows a person who moves on. | function: `scoreAimJourney`, `planAimJourney`, `aimSetOutBlockedBy`, `aimJourney`, `want_aim_set_out` | Movement & Colocation | 🔵 UNVERIFIED-OK | — |
+| `want-aim-steers-scene-choice` | A fresh want born of a world event leans its holder toward scenes with the person it names, in proportion to its heat and to how well the scene suits the want, and the board's culprit-first rule for works reads that same person, so the scene pull and the works can never name different people. | function: `readWantAim`, `readWantAimForTemplate`, `applyWantAimPull`, `aimPull`, `WANT_AIMS`, `aimedPerson` | Encounters & Dilemmas | 🔵 UNVERIFIED-OK | — |
 | `want-ending-reaches-sheet-and-chronicle` | A want born of a world event closes by one named Ending, and the sheet's Story row, the arc strip and the chronicle line all say the same thing about how — a vow kept, a vow outlived, a vow gone cold — because all three read the one ending row the closing wrote. | function: `closeWant`, `evaluateWantEndings`, `endedBy`, `describeWantEnding`, `WANT_ENDINGS` | Attention, Chronicle & Narrative | 🔵 UNVERIFIED-OK | — |
 | `yield-is-a-verb` | Holding something pays a trickle; *working* it pays a lump. A mortal who holds a Location can harvest it — at a cost to the town and to how the town sees them — and a mortal who holds a lane can widen what it carries, so the economy the holding cells reach into is worth reaching into rather than a number that only ever accrues. | node-prop: `wealth`, `lastWealthReason`, `volume` | Mortal Economy & Prosperity | 🟢 LIVE | — |
 
@@ -1315,10 +1318,10 @@ exit
 - **Intent:** A company travels as one — members share a destination instead of wandering off separately.
 - **Producer → Consumer:** Companies & Group Travel → Movement & Colocation
 - **UL terms:** *Company*
-- **Production hits:** 20 total — 1 write, 1 read, 18 unclassified
+- **Production hits:** 21 total — 1 write, 1 read, 19 unclassified
 - **Write sites:** `src/engine/groups/groupMovement.ts`
 - **Read sites:** `src/engine/phaseMovement.ts`
-- **Other hits:** `src/data/action-technical-effects.ts`, `src/data/agent-behavior-constants.ts`, `src/engine/agentActivity.ts`, `src/engine/agentValidation.ts`, `src/engine/armyMovement.ts` +13 more
+- **Other hits:** `src/data/action-technical-effects.ts`, `src/data/agent-behavior-constants.ts`, `src/engine/agentActivity.ts`, `src/engine/agentValidation.ts`, `src/engine/armyMovement.ts` +14 more
 - **Verdict:** Verified 2026-07-24: phaseGroups writes members' MovementState and phaseMovement (next phase in runTick) executes it. 72-tick CLI smoke, seed 42 medium: "The Watch of the Nameless Road" members Nareth and Hestia both at Wolfton; "The Steadfast Sparrows" both at Shadow-shade.
 
 ### `company-gates-exclusive-content-reachability` — 🟢 LIVE
@@ -2673,10 +2676,10 @@ exit
 - **Intent:** What the god pays for in God's Will changes what the mortal does next, and the player is told how it went (THR-1781). A whisper's `whisper_*` influence is read by `applyWhisperPull` into `whisperPull` on the live board; a compulsion is held on the mortal (`compulsionTargetTemplateId` / `compulsionTargetLocationId`) until its next full decision, where `resolveCompulsion` takes it or lapses it with a reason, and a `divine_premonition` toast event reports the ending. Before, whispers were written and never read, and a compulsion lapsed three ticks after the click while The First was mid-chapter.
 - **Producer → Consumer:** Essence & Divine Economy → Encounters & Dilemmas
 - **UL terms:** *Agent*, *Encounter*
-- **Production hits:** 9 total — 1 write, 3 read, 5 unclassified
+- **Production hits:** 10 total — 1 write, 3 read, 6 unclassified
 - **Write sites:** `src/engine/premonitionActions.ts`
 - **Read sites:** `src/engine/decisionBoard.ts`, `src/engine/encounterFilterPipeline.ts`, `src/engine/phaseAgentDecision.ts`
-- **Other hits:** `src/engine/attentionCadence.ts`, `src/engine/encounterCache.ts`, `src/engine/encounterScoring.ts`, `src/engine/premonitionSteer.ts`, `src/types/trace.ts`
+- **Other hits:** `src/engine/attentionCadence.ts`, `src/engine/encounterCache.ts`, `src/engine/encounterScoring.ts`, `src/engine/premonitionSteer.ts`, `src/engine/wantAim.ts` +1 more
 - **Verdict:** Verified 2026-10-09: Playwright at 1920×1080 on ?view=game&seeded&size=medium (worktree Vite): forcePremonition(The First, whisper), paid "Seek the path of Gold" → toast "Kael Thornweaver is subtly drawn toward Seek the path of Gold"; after tick(1) the decision_board_comparison trace's top three entries were all Gold encounters carrying whisperPull 1.596. premonitionSteer.integration.test.ts (seed 42, generated world): a compulsion paid mid-chapter is held past the old 3-tick window and taken at the next decision (motiveReceipt.templateId = the paid template).
 
 ### `grievance-opens-hunt-door` — 🔵 UNVERIFIED-OK
@@ -2685,10 +2688,10 @@ exit
 - **Producer → Consumer:** Ambitions & Undertakings → Ambitions & Undertakings
 - **UL terms:** *Grievance*, *Undertaking*
 - **Module:** `src/engine/monsters/hunts.ts`
-- **Production hits:** 22 total — 2 write, 2 read, 18 unclassified
+- **Production hits:** 24 total — 2 write, 2 read, 20 unclassified
 - **Write sites:** `src/engine/fights/fightEnding.ts`, `src/engine/grievance/grievanceLifecycle.ts`
 - **Read sites:** `src/data/undertaking-objects.ts`, `src/engine/undertakingMotive.ts`
-- **Other hits:** `src/data/grievance-constants.ts`, `src/debug-bridge.ts`, `src/engine/agentDetail.ts`, `src/engine/ambitionTick.ts`, `src/engine/battleAftermath.ts` +13 more
+- **Other hits:** `src/data/grievance-constants.ts`, `src/data/want-aims.ts`, `src/debug-bridge.ts`, `src/engine/agentDetail.ts`, `src/engine/ambitionTick.ts` +15 more
 - **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
 
 ### `grievance-reaches-the-mortal-sheet` — 🟢 LIVE
@@ -2697,10 +2700,10 @@ exit
 - **Producer → Consumer:** Ambitions & Undertakings → Attention, Chronicle & Narrative
 - **UL terms:** *Ambition*
 - **Module:** `src/engine/agentDetail.ts`
-- **Production hits:** 110 total — 2 write, 3 read, 105 unclassified
+- **Production hits:** 112 total — 2 write, 3 read, 107 unclassified
 - **Write sites:** `src/engine/ambitionTick.ts`, `src/engine/grievance/grievanceLifecycle.ts`
 - **Read sites:** `src/debug-bridge.ts`, `src/engine/agentDetail.ts`, `src/engine/views/subjects/personRows.ts`
-- **Other hits:** `src/components/CMS/undertaking-package/UndertakingPackageViewer.tsx`, `src/components/Codex/undertakingCodex.ts`, `src/components/shared/EntityLink.tsx`, `src/data/action-template-content.ts`, `src/data/actionEffectsProse.ts` +100 more
+- **Other hits:** `src/components/CMS/undertaking-package/UndertakingPackageViewer.tsx`, `src/components/Codex/undertakingCodex.ts`, `src/components/shared/EntityLink.tsx`, `src/data/action-template-content.ts`, `src/data/actionEffectsProse.ts` +102 more
 - **Verdict:** Verified 2026-09-02: Constructed proof against the real pipeline (seed 42, medium): `createUndertakingOutcomeNode` wrote evt_und_proof_60 (property_destroyed, culprit ind_0 "Oswen", victim agent_mc_cmdr_1), the tick-75 mint pass wrote the `pursues` edge {grievance:true, culpritAgentId:"ind_0", harmMagnitude:0.8, heat:0.8, mintedByLabel:"the razing of Wilderness (13, 6) — Oswen's work"}, and `getAgentInfoCard` rendered it as `Seek Revenge -> burning · against Oswen, after the razing of Wilderness (13, 6) — Oswen's work`. Locked by src/engine/__tests__/agentDetail-grievance.test.ts and src/components/Game/__tests__/grievance-surfaces.test.tsx, each guard falsified by a reverted mutation.
 
 ### `group-command-changes-through-one-writer` — 🟢 LIVE
@@ -3221,10 +3224,10 @@ exit
 
 - **Intent:** Motive receipts name the origin of a minted want — "she seeks vengeance for the blighted fields."
 - **Producer → Consumer:** Ambitions & Undertakings → Omens & Atmospheric Pressure
-- **Production hits:** 11 total — 1 write, 1 read, 9 unclassified
+- **Production hits:** 13 total — 1 write, 1 read, 11 unclassified
 - **Write sites:** `src/engine/ambitionTick.ts`
 - **Read sites:** `src/engine/foreshadowing/motiveReceipt.ts`
-- **Other hits:** `src/debug-bridge.ts`, `src/engine/ambitionAssignment.ts`, `src/engine/graphConditions.ts`, `src/engine/grievance/grievanceLifecycle.ts`, `src/engine/views/stage/momentCardModel.ts` +4 more
+- **Other hits:** `src/data/want-aims.ts`, `src/debug-bridge.ts`, `src/engine/ambitionAssignment.ts`, `src/engine/graphConditions.ts`, `src/engine/grievance/grievanceLifecycle.ts` +6 more
 - **Verdict:** Verified 2026-07-24: THR-726: `ambitionTick.ts` writes `mintedByEventId`/`mintedByLabel` on the minted `pursues` edge; `motiveReceipt.ts` `resolveMintedAmbitionProvenance` reads them and overrides the ambition contribution's provenance detail so the receipt names the origin event.
 
 ### `missed-appointment-breaks-agreement` — 🟢 LIVE
@@ -3684,10 +3687,10 @@ exit
 - **Intent:** A Restless town loses people (THR-1934 S1). Every RESTLESS_LEAVE_DAYS 3 days of the restless trait, the nearest fed, calm settlement within MIGRATION_RADIUS_HEXES 6 (same tax holder first) gains a person and the town loses one — once the settlement economy counts population; before it, skipped and traced — and the town's most recent arrival gets a relocationIntent (source unrest) toward it, which the movement pull scores like any intent.
 - **Producer → Consumer:** Mortal Economy & Prosperity → Movement & Colocation
 - **UL terms:** *Settlement*, *Unrest*
-- **Production hits:** 84 total — 1 write, 1 read, 82 unclassified
+- **Production hits:** 85 total — 1 write, 1 read, 83 unclassified
 - **Write sites:** `src/engine/unrestPressure.ts`
 - **Read sites:** `src/engine/relocationIntent.ts`
-- **Other hits:** `src/components/CMS/registry.ts`, `src/components/CMS/tunableConstants.ts`, `src/components/Codex/Codex.tsx`, `src/components/Codex/codexRegistry.ts`, `src/components/Codex/codexRunState.ts` +77 more
+- **Other hits:** `src/components/CMS/registry.ts`, `src/components/CMS/tunableConstants.ts`, `src/components/Codex/Codex.tsx`, `src/components/Codex/codexRegistry.ts`, `src/components/Codex/codexRunState.ts` +78 more
 - **Verdict:** Verified 2026-10-17: THR-1934. unrestPressure.test.ts: the latest arrival leans to the nearest fed, calm town (not the nearer hungry one, not the nearer Restless one, not the one past 6 hexes); with population counted the two towns move −1 / +1. measure:unrest: 0 leave-rule violations on seeds 42 / 99 / 7.
 
 ### `restless-road-reaches-chronicle` — 🔵 UNVERIFIED-OK
@@ -4046,10 +4049,10 @@ exit
 - **Intent:** THR-1286’s invariant — live `controls` edges equal active stances — has to survive a place changing hands, not only a place being neglected. A seized hold retires the loser’s stance instead of leaving them a live record over somewhere that is no longer theirs.
 - **Producer → Consumer:** Strategic Projects & Control → Strategic Projects & Control
 - **Module:** `src/engine/strategicActionLifecycle.ts`
-- **Production hits:** 442 total — 1 write, 1 read, 440 unclassified
+- **Production hits:** 443 total — 1 write, 1 read, 441 unclassified
 - **Write sites:** `src/engine/strategicActionLifecycle.ts`
 - **Read sites:** `src/engine/strategicTelemetry.ts`
-- **Other hits:** `src/audio/BackgroundChannel.ts`, `src/audio/MusicChannel.ts`, `src/components/CMS/registry.ts`, `src/components/CMS/tunableConstants.ts`, `src/components/CMS/types.ts` +435 more
+- **Other hits:** `src/audio/BackgroundChannel.ts`, `src/audio/MusicChannel.ts`, `src/components/CMS/registry.ts`, `src/components/CMS/tunableConstants.ts`, `src/components/CMS/types.ts` +436 more
 - **Verdict:** Verified 2026-09-10: THR-1287, written as a pin first and found broken. `transferHolding` (`src/engine/holdings.ts`) resolves owners through `findOwnersOf`, which reads `owns` edges **only** — so a Location held through a `controls` stance reads as unowned to it and the seize took the “seize of the unowned is a claim” branch: the seizer got a fresh `owns` edge (correctly — a seized place is a Freehold, THR-1280) while the incumbent kept both a live `StrategicControlState` and a live `controls` edge over somewhere already handed on, then sat out a full grace-plus-degradation window before collapsing on it. `controlRenewal.test.ts` drives the real `control:seize × Location` semantic and asserts active stances equal live strategic `controls` edges afterwards, with a pre-seize guard so “no active stance for the loser” cannot pass vacuously; the assertion is red without `applySeizeRetirement`.
 
 ### `settlement-economy-drives-tier` — 🟢 LIVE
@@ -4357,10 +4360,10 @@ exit
 - **Intent:** The player sees where each of their people is going (THR-1878 Lenses I, plan D4). `phaseMovement` writes `movementState.destinationId` on a moving mortal; the Threads lens (`views/lenses/threadsLens.ts`, read through `hexLensViewSelector`) lights each threaded mortal at court the_first / retinue / watched, resolves the destination to its place-tier Location (`resolveToParentLocation`) and draws a dashed arrow to that hex in the court colour, with a hover line naming the place. Nothing is drawn on an unexplored hex (the seen floor hex rule, `views/knowledge.ts`). The Dominion hover line gains its pressure clause on the same pass (`dominion-band-projected-to-hex-map`, extended).
 - **Producer → Consumer:** Movement & Colocation → Intelligence, Knowledge & Familiarity
 - **UL terms:** *The First*
-- **Production hits:** 20 total — 1 write, 1 read, 18 unclassified
+- **Production hits:** 21 total — 1 write, 1 read, 19 unclassified
 - **Write sites:** `src/engine/phaseMovement.ts`
 - **Read sites:** `src/engine/views/lenses/threadsLens.ts`
-- **Other hits:** `src/data/action-technical-effects.ts`, `src/debug-bridge.ts`, `src/engine/agentActivity.ts`, `src/engine/agentValidation.ts`, `src/engine/appointments.ts` +13 more
+- **Other hits:** `src/data/action-technical-effects.ts`, `src/debug-bridge.ts`, `src/engine/agentActivity.ts`, `src/engine/agentValidation.ts`, `src/engine/appointments.ts` +14 more
 - **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
 
 ### `thread-luck-protection` — 🟢 LIVE
@@ -4448,10 +4451,10 @@ exit
 - **Intent:** A held town On the edge turns to a better lord (THR-1957 S2). Once a day the unrest phase weighs every faction that holds a settlement within DEFECTION_RADIUS_HEXES 8 (protection from the crown's offer term over this town, standing, fed, solvent); when the best beats the holder by DEFECTION_MARGIN 0.4 the holder's controls edges are retargeted to it with via defection and takenFrom, the old holder's relates_to toward it drops past the enemy line (DEFECTION_GRUDGE_SENTIMENT −0.35, defectionTick) and it adopts a revenge ambition whose grievanceSourceId / targetNodeId name the lord and the town. The crown's holding_lost reads takenFrom; war aims' isEnemyFaction reads the grudge.
 - **Producer → Consumer:** Mortal Economy & Prosperity → Factions & Succession
 - **UL terms:** *Settlement*, *Unrest*, *Faction*, *Ambition*
-- **Production hits:** 271 total — 2 write, 2 read, 267 unclassified
+- **Production hits:** 273 total — 2 write, 2 read, 269 unclassified
 - **Write sites:** `src/engine/factionAmbitions.ts`, `src/engine/unrestPressure/defection.ts`
 - **Read sites:** `src/engine/crown.ts`, `src/engine/warAims/enemy.ts`
-- **Other hits:** `src/components/CMS/types.ts`, `src/components/CMS/undertaking-package/buildUndertakingPackage.ts`, `src/components/Game/ascendant-bar/CovenantsBlock.tsx`, `src/components/Game/ascendant-bar/HooksBlock.tsx`, `src/components/Game/debug/BeatsDebugTab.tsx` +262 more
+- **Other hits:** `src/components/CMS/types.ts`, `src/components/CMS/undertaking-package/buildUndertakingPackage.ts`, `src/components/Game/ascendant-bar/CovenantsBlock.tsx`, `src/components/Game/ascendant-bar/HooksBlock.tsx`, `src/components/Game/debug/BeatsDebugTab.tsx` +264 more
 - **Verdict:** Verified 2026-10-20: THR-1957. src/engine/__tests__/unrestPressureS2.test.ts: a fed, solvent neighbour with a hall in the town beats a broke holder and the town defects on the next daily pass — controls moves (via defection, takenFrom), the grudge reads as enemies under isEnemyFaction, and the holder pursues revenge naming the town; a holder that feeds and pays keeps it; the cooldown holds.
 
 ### `trace-ring-to-incident-bundle` — 🟢 LIVE
@@ -4668,6 +4671,42 @@ exit
 - **Write sites:** `src/data/vision-scene-content.ts`, `src/engine/journeyEngine.ts`
 - **Read sites:** `src/components/Game/stage/useStageDebugBridge.ts`
 - **Verdict:** Verified 2026-11-15: THR-2226. ordealRollAndVisionScene.thr2226.test.ts: every LOCATION_SUBTYPES entry and every undertaking verb maps to an activity; a shrine reads worship and a battleground conflict; over 200 seeds a worship scene picks the worship-tagged variant over a conflict-only one scored higher, and with no fitting variant the tagged one still plays.
+
+### `want-aim-reaches-sheet-and-receipt` — 🔵 UNVERIFIED-OK
+
+- **Intent:** The sheet says what a holder is doing about a fresh want (far from them, on the road after them, keeping close to them), the "why they chose this" receipt says when the want put them in a scene, and a set-out is one News row — three or more after the same person on one tick share one, counted only among mortals the player can see.
+- **Producer → Consumer:** Ambitions & Undertakings → Attention, Chronicle & Narrative
+- **UL terms:** *Ambition*
+- **Module:** `src/engine/wantAim.ts`
+- **Production hits:** 8 total — 1 write, 3 read, 4 unclassified
+- **Write sites:** `src/engine/phaseAgentDecision.ts`
+- **Read sites:** `src/components/Game/hooks/useNotifications.ts`, `src/engine/agentDetail.ts`, `src/engine/views/subjects/personRows.ts`
+- **Other hits:** `src/data/foreshadowing-content.ts`, `src/data/want-aims.ts`, `src/engine/wantAim.ts`, `src/types/gameState.ts`
+- **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
+
+### `want-aim-sets-holder-moving` — 🔵 UNVERIFIED-OK
+
+- **Intent:** A holder whose fresh want names a person out of reach may set out after them, the journey competing with the best scene on offer the way a promise's journey does; it defers to a work in the want's name, to a promise and to the player's steer, a prudent mortal prices a dangerous destination down, and a holder on the road follows a person who moves on.
+- **Producer → Consumer:** Ambitions & Undertakings → Movement & Colocation
+- **UL terms:** *Ambition*, *Grievance*
+- **Module:** `src/engine/wantAim.ts`
+- **Production hits:** 4 total — 1 write, 1 read, 2 unclassified
+- **Write sites:** `src/engine/phaseAgentDecision.ts`
+- **Read sites:** `src/engine/phaseMovement.ts`
+- **Other hits:** `src/engine/wantAim.ts`, `src/types/trace.ts`
+- **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
+
+### `want-aim-steers-scene-choice` — 🔵 UNVERIFIED-OK
+
+- **Intent:** A fresh want born of a world event leans its holder toward scenes with the person it names, in proportion to its heat and to how well the scene suits the want, and the board's culprit-first rule for works reads that same person, so the scene pull and the works can never name different people.
+- **Producer → Consumer:** Ambitions & Undertakings → Encounters & Dilemmas
+- **UL terms:** *Ambition*, *Grievance*
+- **Module:** `src/engine/wantAim.ts`
+- **Production hits:** 12 total — 2 write, 2 read, 8 unclassified
+- **Write sites:** `src/engine/encounterFilterPipeline.ts`, `src/engine/phaseAgentDecision.ts`
+- **Read sites:** `src/engine/decisionBoard.ts`, `src/engine/encounterScoring.ts`
+- **Other hits:** `src/data/want-aims.ts`, `src/debug-bridge.ts`, `src/engine/encounterCache.ts`, `src/engine/foreshadowing/motiveReceipt.ts`, `src/engine/simulationRuntime.ts` +3 more
+- **Verdict:** Tier 2: production writes and reads both present. Not proof of liveness — payloads are unchecked.
 
 ### `want-ending-reaches-sheet-and-chronicle` — 🔵 UNVERIFIED-OK
 
