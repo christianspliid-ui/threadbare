@@ -30,6 +30,7 @@ import { evaluateGraphCondition, readCulpritStruck, homeSettlementId, climbToLoc
 import { checkAbandonment } from './ambitionLifecycle';
 import { resolveAmbitionProseFor } from './ambitionProse';
 import { emitTrace } from './traceBuffer';
+import { isLocationNode } from './sublocationShape';
 import { writeGrudge } from './grievance/grudgeEdge';
 import { findAmbitionTemplateById } from '../data/ambition-templates';
 import {
@@ -363,7 +364,8 @@ function foundedSince(graph: WorldGraph, holderId: string, since: number): strin
   let best: { id: string; tick: number } | undefined;
   for (const e of graph.getIncomingEdges(holderId, 'constructed_by')) {
     const tick = e.properties.tick;
-    if (typeof tick !== 'number' || tick < since || graph.getNode(e.source)?.type !== 'location') continue;
+    // The town, never a hall or mill raised inside it later (the place tier only).
+    if (typeof tick !== 'number' || tick < since || !isLocationNode(graph.getNode(e.source))) continue;
     if (!best || tick > best.tick || (tick === best.tick && e.source.localeCompare(best.id) < 0)) {
       best = { id: e.source, tick };
     }
@@ -575,7 +577,8 @@ function holderNames(names: readonly string[]): string {
  * Thin the cooling lines of one pass (THR-2284, plan § How often an ending line fires).
  * Wants minted by one event open at the same heat and go cold together; when
  * `WANT_ENDING_GROUP_MIN` or more of them do so on one pass they share one line, and
- * every other closure keeps its own. The edges are already closed — each holder keeps
+ * every other closure keeps its own — a vendetta always does, because its line says
+ * the grudge stays. The edges are already closed — each holder keeps
  * their own Story row; only the chronicle is thinned.
  *
  * Order is stable: groups and singles come out in the order their first closure came in.
@@ -584,8 +587,11 @@ export function groupCoolingLines(graph: WorldGraph, closures: readonly CoolingC
   const byEvent = new Map<string, CoolingClosure[]>();
   const order: Array<CoolingClosure | string> = [];
   for (const c of closures) {
-    const mintedBy = graph.getEdge(c.edgeId)?.properties.mintedByEventId;
-    if (typeof mintedBy !== 'string') { order.push(c); continue; }
+    const edgeProps = graph.getEdge(c.edgeId)?.properties;
+    const mintedBy = edgeProps?.mintedByEventId;
+    // A vendetta's cooling line says the grudge stays; a shared "let it lie" would
+    // contradict the grudge edge just written. Vendettas keep their own lines.
+    if (typeof mintedBy !== 'string' || edgeProps?.grievance === true) { order.push(c); continue; }
     const list = byEvent.get(mintedBy);
     if (list) list.push(c);
     else { byEvent.set(mintedBy, [c]); order.push(mintedBy); }

@@ -210,6 +210,14 @@ describe('Flee the Ravaged Land — gone, or stayed', () => {
     expect(evaluateWantEndings(graph, edge, MARA, ASSIGNED + 4 + SETTLED_DWELL_TICKS, { door: 'milestone_pass' }).closed).toBe(false);
   });
 
+  it('a mortal who never moved has not fled — one field changed: the arrival tick', () => {
+    const graph = baseWorld();
+    // Mara lives in Thornhaven, far from the fire at Dunmar, and has since before the want.
+    const edge = holdWant(graph, MARA, 'Mara', FLEE, FIRE, {}, THORN);
+    const tick = ASSIGNED + SETTLED_DWELL_TICKS + 30;
+    expect(evaluateWantEndings(graph, edge, MARA, tick, { door: 'milestone_pass' }).endingId).not.toBe('gone');
+  });
+
   it('stayed: settled at the site itself is the template\'s own abandonment', () => {
     const graph = baseWorld();
     const edge = holdWant(graph, MARA, 'Mara', FLEE, FIRE, {}, DUNMAR);
@@ -278,6 +286,15 @@ describe('Found Something New — a town founded since the want was born', () =>
     expect(ended.endingId).toBe('founded');
     expect(ended.event?.message).toBe('Hesk has founded Newhaven.');
     expect(describeWantEnding(graph, graph.getEdge(edge)!, MARA)).toBe('Founded Newhaven.');
+  });
+
+  it('names the town, never a hall raised inside it afterwards', () => {
+    const graph = baseWorld();
+    const edge = holdWant(graph, MARA, 'Hesk', FOUND, FIRE);
+    found(graph, ASSIGNED + 10);
+    graph.addNode({ id: MILL, name: 'the Saltway Mill', type: 'location', properties: { parentLocationId: NEWHAVEN, sublocationTypeId: 'sublocation-type.mill' } });
+    graph.addEdge({ id: 'built_mill', source: MILL, target: MARA, type: 'constructed_by', properties: { tick: ASSIGNED + 20 } });
+    expect(evaluateWantEndings(graph, edge, MARA, 60, { door: 'milestone_pass' }).event?.message).toBe('Hesk has founded Newhaven.');
   });
 
   it('a town founded before the want was born does not answer it — one field changed: the tick', () => {
@@ -362,6 +379,20 @@ describe('many wants going cold together share a line (PC-5)', () => {
       'The fear has passed and Thornhaven still stands. Lirik stands the watch down.',
       'The fear has passed and Thornhaven still stands. Mara stands the watch down.',
     ]);
+  });
+
+  it('vendettas cooling together keep their own lines, which say the grudge stays', () => {
+    const graph = baseWorld();
+    addActor(graph, 'actor.hesk', 'Hesk');
+    const closures = ['Lirik', 'Mara', 'Orla'].map(name => {
+      const holderId = `actor.${name.toLowerCase()}`;
+      const edgeId = holdWant(graph, holderId, name, 'ambition_avenge_fallen', FIRE,
+        { ...cold, grievance: true, culpritAgentId: 'actor.hesk', harmMagnitude: 1, chainDepth: 0 }, DUNMAR);
+      return { edgeId, holderId, event: coolWant(graph, graph.getEdge(edgeId)!, holderId, 60).event! };
+    });
+    const lines = groupCoolingLines(graph, closures, 60).map(e => e.message);
+    expect(lines).toHaveLength(3);
+    for (const line of lines) expect(line).toContain('The grudge stays.');
   });
 
   it('exactly three are named in full', () => {

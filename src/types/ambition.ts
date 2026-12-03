@@ -135,8 +135,9 @@ export type GraphCondition =
   | { type: 'agent_home_struck' }
   /**
    * The holder has held a position for `minTicks` (the `agent_settled_since` window
-   * rule) that is not the minting event's site, nor inside it (THR-2284): "made a life
-   * far from Dunmar". Both sides are climbed to their Location before comparing.
+   * rule) that is not the minting event's site, nor inside it, and that they arrived at
+   * after the want was born (THR-2284): "made a life far from Dunmar". A mortal who
+   * never moved has not fled. Both sides are climbed to their Location before comparing.
    * `false` with no clock, no minting event or site, or no observed residence.
    */
   | { type: 'agent_left_minting_site'; minTicks: number }

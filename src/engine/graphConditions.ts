@@ -710,6 +710,9 @@ export function evaluateGraphCondition(
       const residence = readResidence(graph, agentId);
       const here = climbToLocation(graph, residence.positionId);
       if (!here || here === site) return false;
+      // They must have moved since the want was born. A bond who heard of the death at
+      // Dunmar from Thornhaven, and never left Thornhaven, did not flee anything.
+      if (residence.arrivedTick === undefined || residence.arrivedTick < (context.windowStartTick ?? 0)) return false;
       const dwell = dwellTicks(residence, context.currentTick, context.windowStartTick);
       return dwell !== undefined && dwell >= condition.minTicks;
     }
