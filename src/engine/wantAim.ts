@@ -569,7 +569,11 @@ export function settleAimJourneyMemo(
     writeAimJourney(graph, agentId, null, snapshot);
     return null;
   }
-  if (memo.arrivedTick !== undefined || node?.properties?.movementState) return memo;
+  // A finished walk leaves `movementState` on the node with an empty queue, so only a
+  // queue with hexes still in it counts as on the road (review-gate, THR-2291).
+  const stillMoving = ((node?.properties?.movementState as { movementQueue?: unknown[] } | undefined)
+    ?.movementQueue?.length ?? 0) > 0;
+  if (memo.arrivedTick !== undefined || stillMoving) return memo;
   const arrived: AimJourneyMemo = { ...memo, arrivedTick: tick };
   writeAimJourney(graph, agentId, arrived, snapshot);
   return arrived;

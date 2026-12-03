@@ -268,4 +268,25 @@ describe('a want that ends mid-journey steers nothing further', () => {
     writeAimJourney(graph, HOLDER, { edgeId: EDGE, destinationId: FAR, personId: CULPRIT, startedTick: 3 });
     expect(settleAimJourneyMemo(graph, HOLDER, 50)?.arrivedTick).toBe(50);
   });
+
+  it('arrival is recorded although the finished walk left an empty movementState behind', () => {
+    const graph = world();
+    const node = graph.getNode(HOLDER)!;
+    // What phaseMovement leaves on arrival: the state stays, its queue empty.
+    graph.updateNode(HOLDER, {
+      properties: { ...node.properties, movementState: { movementQueue: [], destinationId: FAR } },
+    });
+    writeAimJourney(graph, HOLDER, { edgeId: EDGE, destinationId: FAR, personId: CULPRIT, startedTick: 3 });
+    expect(settleAimJourneyMemo(graph, HOLDER, 50)?.arrivedTick).toBe(50);
+  });
+
+  it('a holder still on the road has no arrival yet', () => {
+    const graph = world();
+    const node = graph.getNode(HOLDER)!;
+    graph.updateNode(HOLDER, {
+      properties: { ...node.properties, movementState: { movementQueue: [FAR], destinationId: FAR } },
+    });
+    writeAimJourney(graph, HOLDER, { edgeId: EDGE, destinationId: FAR, personId: CULPRIT, startedTick: 3 });
+    expect(settleAimJourneyMemo(graph, HOLDER, 50)?.arrivedTick).toBeUndefined();
+  });
 });
