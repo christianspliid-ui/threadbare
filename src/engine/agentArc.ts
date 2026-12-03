@@ -94,7 +94,9 @@ export function getAgentArc(
       id: `amb_${a.ambitionId}_${tick}`,
       kind: 'ambition_completed',
       tick,
-      line: `Saw ${a.name} through.`,
+      // THR-2283: a want closed by a named ending reads as its Story row, for both
+      // outcomes — the same words the sheet shows. An everyday want keeps today's line.
+      line: a.storyRow ?? `Saw ${a.name} through.`,
       when: ticksAgoWord(now - tick),
     });
   }

@@ -951,7 +951,8 @@ const completedAmbitions: SectionResolver = (ctx) => {
   const done = readable ? s.card.completedAmbitions ?? [] : [];
   return story('completed_ambitions', PERSON_ROW_LABELS.completedAmbitions, done.map(a => ({
     whenLabel: a.resolvedTick != null ? agoWord(s.state.tick, a.resolvedTick) : '',
-    prose: a.name,
+    // THR-2283: the ending's own sentence when one closed it; else the name.
+    prose: a.storyRow ?? a.name,
   })), personLine(readable ? PERSON_EMPTY_LINES.completedNone : PERSON_EMPTY_LINES.completedHidden, { name: s.card.name }));
 };
 

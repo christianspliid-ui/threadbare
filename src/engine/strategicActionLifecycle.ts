@@ -93,6 +93,7 @@ import { getAgentLocationId } from './graphQueries';
 import { isPlaceNode, resolveToParentLocation } from './sublocationShape';
 import { getStrategicTemplate } from './strategicActionCandidates';
 import { createUndertakingOutcomeNode } from './grievance/undertakingOutcomeNode';
+import { evaluateWantEndings, findWantWithEndingsForTemplate } from './wantEndings';
 import { describeDeed } from './undertakingDeed';
 import { growCapabilityOnCompletion } from './undertakingCapabilityGrowth';
 import {
@@ -1129,7 +1130,18 @@ export function advanceStrategicProjects(
       const grievanceMatched = payoffDeferred ? undefined : findGrievanceForAmbitionTemplate(
         graph, checked.actorId, checked.ambitionId,
       );
-      const grievanceAnswered = grievanceClosesOnCompletion(graph, grievanceMatched) ? grievanceMatched : undefined;
+      // THR-2283 — the tightened door. Only harm that lands on the grievance's culprit
+      // answers it: a harm on a bystander no longer stamps `answersGrievance` (and so
+      // no longer suppresses that bystander's own grievance), and no longer closes
+      // anything. Whether the vow is *kept* is the ending rule's to say, below, once
+      // the deed's node exists to be summed.
+      const grievanceCulpritId = grievanceMatched?.properties.culpritAgentId;
+      const signedVictimId = ops.find(o => o.success && o.harmClass)?.victimAgentId ?? checked.victimAgentId;
+      const harmOnCulprit = typeof grievanceCulpritId === 'string'
+        && (signedVictimId === grievanceCulpritId || checked.targetNodeId === grievanceCulpritId);
+      const grievanceAnswered = harmOnCulprit && grievanceClosesOnCompletion(graph, grievanceMatched)
+        ? grievanceMatched
+        : undefined;
       const answeredMagnitude = grievanceAnswered
         ? (grievanceAnswered.properties.harmMagnitude as number | undefined)
         : undefined;
@@ -1173,7 +1185,15 @@ export function advanceStrategicProjects(
 
       // Closed after the node is written: the node describes the world at the moment
       // the harm landed, and the grievance was still standing then.
-      if (grievanceAnswered) {
+      //
+      // THR-2283: a want with an ending row (every vendetta) is closed by the ending
+      // rule, on this tick, so the deed and the ending it earns share a tick. A want
+      // without one keeps the old door.
+      const endingEdge = payoffDeferred ? undefined : findWantWithEndingsForTemplate(graph, checked.actorId, checked.ambitionId);
+      if (endingEdge) {
+        const ended = evaluateWantEndings(graph, endingEdge, checked.actorId, tick, { door: 'work_completion' });
+        if (ended.event) events.push(ended.event);
+      } else if (grievanceAnswered) {
         satisfyGrievance(
           graph, grievanceAnswered, checked.actorId, tick,
           `answered by ${checked.templateId}`,

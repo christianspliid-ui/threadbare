@@ -21,7 +21,7 @@ import { INTERRUPT_SURFACES } from '../interruptRegistry';
 import { homedSurfaceForId } from '../../../data/homed-surfaces';
 import { assertSerialisable } from './viewContract';
 
-const ALL_ALERT_ICONS: AlertIcon[] = ['death', 'birth', 'doom', 'mandate', 'discovery', 'rival', 'dilemma', 'harvest', 'revelation', 'social', 'faction', 'trust'];
+const ALL_ALERT_ICONS: AlertIcon[] = ['death', 'birth', 'doom', 'mandate', 'discovery', 'rival', 'dilemma', 'harvest', 'revelation', 'social', 'faction', 'trust', 'unkept'];
 
 function alert(id: string, tick: number, icon: AlertIcon = 'faction', message = `News ${id}`): AlertItem {
   return { id, icon, message, sourceEventId: id, tick, navigationTarget: { kind: 'faction', factionId: 'f1' } };
