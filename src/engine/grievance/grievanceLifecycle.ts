@@ -32,6 +32,9 @@ import { isAutonomousDecisionActor } from '../strategicKindReachability';
 import { isBrokenMortal } from '../brokenState';
 import { writeGrudge, hasGrudge } from './grudgeEdge';
 import { isMonster } from '../monsters/isMonster';
+import { closeWant } from '../wantEndings';
+import { hasWantEndings } from '../../data/want-endings';
+import type { TickEvent } from '../../types/gameState';
 import {
   GRIEVANCE_CHAIN_DEPTH_MAX,
   GRIEVANCE_COOL_THRESHOLD,
@@ -76,6 +79,11 @@ export type GrievanceDisposition =
       /** Who ends up holding the drive — the victim, or their heir after succession. */
       readonly holderId: string;
       readonly properties: GrievanceEdgeProperties;
+      /**
+       * The chronicle line for the vendetta this one replaced, when the replaced want
+       * has an ending row (THR-2283). The caller pushes it; world generation drops it.
+       */
+      readonly endedEvent?: TickEvent;
     };
 
 /**
@@ -257,7 +265,16 @@ export function resolveGrievanceDisposition(
 
     // The worse harm takes the slot; the displaced one keeps existing as a grudge, so
     // letting it go is never the same as never having felt it.
-    demoteGrievanceToGrudge(graph, standing, holderId, tick, 'replaced');
+    // THR-2283: a vendetta with an ending row closes through the one writer, as
+    // **replaced**, keeping its grudge and naming the new hand from the new harm.
+    const standingTemplateId = graph.getNode(standing.target)?.properties.templateId;
+    const replacedEnd = hasWantEndings(typeof standingTemplateId === 'string' ? standingTemplateId : undefined)
+      ? closeWant(graph, standing, holderId, tick, 'replaced', {
+          door: 'replacement',
+          ...(seed.sourceEventId ? { endedByEventId: seed.sourceEventId } : {}),
+        })
+      : undefined;
+    if (!replacedEnd?.closed) demoteGrievanceToGrudge(graph, standing, holderId, tick, 'replaced');
     trace({
       tick, agentId: holderId, transition: 'replaced',
       culpritAgentId: seed.culpritAgentId, heat,
@@ -265,6 +282,7 @@ export function resolveGrievanceDisposition(
     });
     return {
       write: true, outcome: 'replaced', holderId, properties: edgeProperties(seed, heat),
+      ...(replacedEnd?.event ? { endedEvent: replacedEnd.event } : {}),
     };
   }
 

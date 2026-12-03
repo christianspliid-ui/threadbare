@@ -100,6 +100,27 @@ export type GraphCondition =
    */
   | { type: 'grievance_culprit_eliminated' }
   /**
+   * The holder's own hand has reached this grievance's culprit (THR-2283, slice 1 of
+   * THR-2281). Reads the holder's `participated_in` edges (primary role) to
+   * `undertaking_outcome` event nodes written at or after the window start whose victim
+   * or target is the edge's `culpritAgentId`.
+   *
+   * With `harmClasses`: any one such deed of a listed class holds — and for
+   * `named_death`, so does a culprit whose node carries `slainBy` = the holder, because a
+   * beast felled in a fight is marked dead without an outcome node. Without it: the
+   * summed `harmMagnitude` of those deeds must reach the edge's founding `harmMagnitude`
+   * times `GRIEVANCE_ANSWER_RATIO` — an answer must weigh as much as the wrong.
+   *
+   * Fails soft to `false` with no edge context, no culprit, or no founding magnitude.
+   */
+  | { type: 'grievance_culprit_struck'; harmClasses?: readonly string[] }
+  /**
+   * The holding this grievance was minted over is the holder's again (THR-2283). Reads
+   * the minting event (`mintedByEventId` on the edge) for its `targetNodeId`; true when
+   * the holder `owns` or `controls` that node. `false` when either is gone.
+   */
+  | { type: 'grievance_holding_retaken' }
+  /**
    * The agent is currently in the region it originated from — or is not (THR-841).
    *
    * The region-relative twins of `agent_away_from_origin`, and the pair authored
@@ -279,6 +300,14 @@ export interface PursuesEdgeProperties {
    * enough harm took this secondary want's slot for a vendetta.
    */
   readonly abandonedReason?: 'displaced_by_grievance';
+  /**
+   * The named ending that closed this edge (THR-2283): an id from `WANT_ENDINGS` or one
+   * of the system endings (`displaced`, `replaced`, `died`). Written only by
+   * `closeWant()`; absent on an everyday want and on an edge still active.
+   */
+  readonly endedBy?: string;
+  /** The deed's outcome node, when a deed closed the want (THR-2283). Provenance only. */
+  readonly endedByEventId?: string;
   /** Present when the world minted this ambition from an event node (THR-726). */
   readonly mintedByEventId?: string;
   /** Prose stem naming the minting event, for motive-receipt provenance (THR-726). */

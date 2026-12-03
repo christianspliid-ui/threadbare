@@ -1491,6 +1491,10 @@ export interface DebugBridge {
       chainDepth: number | null;
       mintedByEventId: string | null;
       mintedByLabel: string | null;
+      /** The named ending that closed it (THR-2283), or `null` while open. */
+      endedBy: string | null;
+      /** The deed's outcome node when a deed closed it (THR-2283). */
+      endedByEventId: string | null;
     }>;
     grudges: Array<{
       agentId: string;

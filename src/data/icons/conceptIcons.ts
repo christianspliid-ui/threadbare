@@ -241,6 +241,9 @@ export const ICON_FOR_ALERT: Readonly<Record<AlertIcon, IconName>> = {
   social: 'social',
   faction: 'faction',
   trust: 'trust',
+  // THR-2283: an unkept vow is a scar — what it cost — and never the crossroads, which
+  // read in the News list as a dilemma waiting on the player.
+  unkept: 'scar',
 };
 
 // ─── Consequences and thread-row marks ───────────────────────────────────────

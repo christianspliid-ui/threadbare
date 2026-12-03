@@ -4870,6 +4870,8 @@ if (import.meta.env.DEV) {
             chainDepth: typeof p.chainDepth === 'number' ? p.chainDepth : null,
             mintedByEventId: typeof p.mintedByEventId === 'string' ? p.mintedByEventId : null,
             mintedByLabel: typeof p.mintedByLabel === 'string' ? p.mintedByLabel : null,
+            endedBy: typeof p.endedBy === 'string' ? p.endedBy : null,
+            endedByEventId: typeof p.endedByEventId === 'string' ? p.endedByEventId : null,
           });
         }
 

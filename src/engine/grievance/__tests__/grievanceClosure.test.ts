@@ -47,6 +47,7 @@ import type { StrategicProjectRuntime } from '../../../types/strategicAction';
 const VICTIM = 'actor.victim';
 const CULPRIT = 'actor.culprit';
 const SITE = 'loc.dunmar';
+const BYSTANDER = 'actor.bystander';
 const REVENGE_NODE = 'ambition.ambition_seek_revenge';
 const REVENGE_TEMPLATE = 'ambition_seek_revenge';
 
@@ -333,8 +334,9 @@ describe('the board urgency term', () => {
 // ─── Satisfaction door (a): the answering undertaking completes ───
 
 describe('an undertaking pursued under a grievance answers it on completion', () => {
-  function completingProject(ambitionId: string): StrategicProjectRuntime {
+  function completingProject(ambitionId: string, victimAgentId?: string): StrategicProjectRuntime {
     return {
+      ...(victimAgentId ? { victimAgentId } : {}),
       projectId: 'proj_answer',
       actorId: VICTIM,
       // A multi-tick harm verb: the completion terminal is the seam under test, and an
@@ -379,9 +381,10 @@ describe('an undertaking pursued under a grievance answers it on completion', ()
       .filter(n => n.properties.eventType === 'undertaking_outcome');
   }
 
-  function runAt(ambitionId: string, seed: number) {
+  function runAt(ambitionId: string, seed: number, victimAgentId?: string) {
     const graph = grievanceWorld(0.8);
-    const state = stateFor(graph, completingProject(ambitionId), seed);
+    addActor(graph, BYSTANDER);
+    const state = stateFor(graph, completingProject(ambitionId, victimAgentId), seed);
     const result = advanceStrategicProjects(state, graph, 10, mulberry32(42));
     return { graph, status: result.strategicState.projects[0]!.status };
   }
@@ -408,11 +411,16 @@ describe('an undertaking pursued under a grievance answers it on completion', ()
   });
 
   it('closes the grievance and stamps the answer on the outcome node', () => {
-    const { graph, status } = runAt(REVENGE_TEMPLATE, COMPLETING_SEED!);
+    // THR-2283: the harm lands on the culprit, and a razing (0.8) weighs as much as
+    // the founding wrong (0.8), so the vow is kept on the deed's own tick.
+    const { graph, status } = runAt(REVENGE_TEMPLATE, COMPLETING_SEED!, CULPRIT);
     expect(status).toBe('completed');
 
     expect(findActiveGrievanceEdge(graph, VICTIM)).toBeUndefined();
-    expect(graph.getOutgoingEdges(VICTIM, 'pursues')[0]!.properties.status).toBe('completed');
+    const closed = graph.getOutgoingEdges(VICTIM, 'pursues')[0]!.properties;
+    expect(closed.status).toBe('completed');
+    expect(closed.endedBy).toBe('answered');
+    expect(closed.endedByEventId).toBe(outcomeNodes(graph)[0]!.id);
 
     const node = outcomeNodes(graph)[0];
     expect(node).toBeDefined();
@@ -420,6 +428,25 @@ describe('an undertaking pursued under a grievance answers it on completion', ()
     expect(node!.properties.answeredMagnitude).toBe(0.8);
     // An answer sits one link further down than the harm it answered.
     expect(node!.properties.chainDepth).toBe(1);
+  });
+
+  it('a harm on a bystander answers nothing — one field changed: the victim (THR-2283)', () => {
+    const { graph, status } = runAt(REVENGE_TEMPLATE, COMPLETING_SEED!, BYSTANDER);
+    expect(status).toBe('completed');
+
+    // The vow stands: a work in its name that did no harm to the culprit keeps nothing.
+    expect(findActiveGrievanceEdge(graph, VICTIM)).toBeDefined();
+    const node = outcomeNodes(graph)[0];
+    expect(node).toBeDefined();
+    // And the bystander's own grievance is no longer suppressed.
+    expect(node!.properties.answersGrievance).toBeUndefined();
+    expect(node!.properties.chainDepth).toBe(0);
+  });
+
+  it('a work with no victim answers nothing (THR-2283)', () => {
+    const { graph, status } = runAt(REVENGE_TEMPLATE, COMPLETING_SEED!);
+    expect(status).toBe('completed');
+    expect(findActiveGrievanceEdge(graph, VICTIM)).toBeDefined();
   });
 
   it('leaves an unrelated undertaking alone — one field changed: the ambition', () => {

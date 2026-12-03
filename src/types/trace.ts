@@ -220,6 +220,8 @@ export type TraceCategory =
   | 'undertaking_outcome_event'
   | 'grievance_transition'
   | 'ambition_displaced'
+  // A want has an end (THR-2283)
+  | 'want_ended'
   // Attention follows ambition (THR-1348)
   | 'spotlight_pull'
   | 'covet_rivalry_seeded'
@@ -893,6 +895,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'undertaking_outcome_event',
   'grievance_transition',
   'ambition_displaced',
+  'want_ended',
   'spotlight_pull',
   'covet_rivalry_seeded',
   'undertaking_cell_unreachable',
@@ -3878,6 +3881,32 @@ export interface GrievanceTransitionTrace extends TraceBase {
 }
 
 /**
+ * Trace: an event-born want closed by a named ending (THR-2283, slice 1 of THR-2281).
+ *
+ * One per closed want, from `closeWant()` — the only writer that closes a want with a
+ * row in `WANT_ENDINGS`. `door` says which code path found the ending; `endedByEventId`
+ * names the deed node when a deed decided it; `answered` is the summed harm on the
+ * culprit when the struck condition read it. `grievance_transition` keeps firing beside
+ * it for a vendetta, so its existing readers lose nothing.
+ */
+export interface WantEndedTrace extends TraceBase {
+  category: 'want_ended';
+  agentId: string;
+  templateId: string;
+  /** The ending id (`WANT_ENDINGS`) or a system ending: `displaced`, `replaced`, `died`. */
+  endedBy: string;
+  outcome: 'completed' | 'abandoned';
+  door: 'milestone_pass' | 'work_completion' | 'cooling' | 'displacement' | 'replacement' | 'death';
+  endedByEventId?: string;
+  culpritAgentId?: string;
+  heat?: number;
+  /** Summed harm on the culprit, when the door read it. */
+  answered?: number;
+  /** Always `false` in slice 1; moods arrive with slice 3 (THR-2285). */
+  mood: boolean;
+}
+
+/**
  * Trace: a vendetta took a full mortal's secondary want (THR-1383).
  *
  * Emitted once per displacement, from the mint-block gate in `ambitionTick`. The
@@ -5941,6 +5970,7 @@ export type TraceEntry =
   | StrategicProjectProgressTrace
   | UndertakingOutcomeEventTrace
   | GrievanceTransitionTrace
+  | WantEndedTrace
   | AmbitionDisplacedTrace
   | SpotlightPullTrace
   | CovetRivalrySeededTrace

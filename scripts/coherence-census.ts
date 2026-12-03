@@ -18,6 +18,11 @@
  *     apart; and whether any grievance ended through `grievance_culprit_eliminated`.
  *  5. **Open wants** — the share of `pursues` edges still active with no milestone.
  *  6. **Where minted wants land** — event-minted edges by holder `spotlightTier`.
+ *  7. **Endings** (THR-2283) — ended wants by their named ending (`endedBy`); the
+ *     share of ended grievances that ended on a deed against the culprit or on the
+ *     culprit's death (`by_own_hand`, `answered`, `outlived`); the ends and open wants
+ *     split by event-born (`mintedByEventId`) and everyday; and vendettas as a share of
+ *     active wants beside `GRIEVANCE_SHARE_CEILING`.
  *
  * Offline measure. It is not a gate and not a CI job.
  *
@@ -70,6 +75,7 @@ import {
 import { ENCOUNTER_TEMPLATES } from '../src/data/encounter-content';
 import type { AmbitionTemplate } from '../src/types/ambition';
 import type { WorldGraph } from '../src/engine/graph';
+import { GRIEVANCE_SHARE_CEILING } from '../src/data/grievance-constants';
 
 // ─── Constants ────────────────────────────────────────────────────
 
@@ -98,6 +104,9 @@ const SKILL_OR_TRAIT_CONDITION_TYPES: ReadonlySet<string> = new Set([
 
 /** The one condition that closes a grievance by the culprit's end. */
 const GRIEVANCE_END_CONDITION = 'grievance_culprit_eliminated';
+
+/** Named endings that close a grievance on a deed against the culprit, or on their death (THR-2283). */
+const GRIEVANCE_DEED_OR_DEATH_ENDINGS: ReadonlySet<string> = new Set(['by_own_hand', 'answered', 'outlived']);
 
 // ─── Lookups ──────────────────────────────────────────────────────
 
@@ -139,6 +148,13 @@ interface SeedCoherence {
   };
   openWants: Share;
   mintedWants: { total: number; onSpotlight: number; byTier: Record<string, number> };
+  endings: {
+    byEndedBy: Record<string, number>;
+    grievancesOnDeedOrDeath: Share;
+    eventBorn: { resolved: number; completed: number; abandoned: number; withEnding: number; openNoMilestone: Share };
+    everyday: { resolved: number; completed: number; abandoned: number; openNoMilestone: Share };
+    vendettaShareOfActive: Share;
+  };
 }
 
 // ─── Arg parsing ──────────────────────────────────────────────────
@@ -298,6 +314,13 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
   let activeNoMilestone = 0;
   let minted = 0;
   const byTier: Record<string, number> = {};
+  const byEndedBy: Record<string, number> = {};
+  let grievanceDeedOrDeath = 0;
+  let activeGrievances = 0;
+  const split = {
+    eventBorn: { resolved: 0, completed: 0, abandoned: 0, withEnding: 0, active: 0, activeNoMilestone: 0 },
+    everyday: { resolved: 0, completed: 0, abandoned: 0, withEnding: 0, active: 0, activeNoMilestone: 0 },
+  };
 
   for (const edge of edges) {
     const p = edge.properties as Record<string, any>;
@@ -316,6 +339,21 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
       byEdge.push({ holder: edge.source, culprit: p.culpritAgentId, started, aimed });
       startedTotal += started;
       aimedTotal += aimed;
+    }
+
+    const lane = typeof p.mintedByEventId === 'string' ? split.eventBorn : split.everyday;
+    if (p.status === 'active') {
+      lane.active++;
+      if (p.grievance === true) activeGrievances++;
+      if (!p.completedMilestones || p.completedMilestones.length === 0) lane.activeNoMilestone++;
+    } else {
+      lane.resolved++;
+      if (p.status === 'completed') lane.completed++; else lane.abandoned++;
+      if (typeof p.endedBy === 'string') {
+        lane.withEnding++;
+        byEndedBy[p.endedBy] = (byEndedBy[p.endedBy] ?? 0) + 1;
+        if (p.grievance === true && GRIEVANCE_DEED_OR_DEATH_ENDINGS.has(p.endedBy)) grievanceDeedOrDeath++;
+      }
     }
 
     if (p.status === 'active') {
@@ -374,6 +412,24 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
     },
     openWants: share(activeNoMilestone, edges.length > 0 ? active : 0),
     mintedWants: { total: minted, onSpotlight: byTier[COHERENCE_DEFAULT_TIER] ?? 0, byTier },
+    endings: {
+      byEndedBy,
+      grievancesOnDeedOrDeath: share(grievanceDeedOrDeath, grievancesResolved),
+      eventBorn: {
+        resolved: split.eventBorn.resolved,
+        completed: split.eventBorn.completed,
+        abandoned: split.eventBorn.abandoned,
+        withEnding: split.eventBorn.withEnding,
+        openNoMilestone: share(split.eventBorn.activeNoMilestone, split.eventBorn.active),
+      },
+      everyday: {
+        resolved: split.everyday.resolved,
+        completed: split.everyday.completed,
+        abandoned: split.everyday.abandoned,
+        openNoMilestone: share(split.everyday.activeNoMilestone, split.everyday.active),
+      },
+      vendettaShareOfActive: share(activeGrievances, active),
+    },
   };
 }
 
@@ -397,6 +453,12 @@ function report(all: SeedCoherence[]): void {
     console.log(`            grievances resolved ${c.ends.grievancesResolved}, ended by culprit eliminated ${c.ends.grievancesEndedByCulpritEliminated}`);
     console.log(`Open wants  ${fmtShare(c.openWants)} of active wants have no milestone`);
     console.log(`Minted      ${c.mintedWants.onSpotlight} of ${c.mintedWants.total} on spotlight mortals (${fmtTally(c.mintedWants.byTier)})`);
+    const e = c.endings;
+    console.log(`Endings     by id: ${fmtTally(e.byEndedBy)}`);
+    console.log(`            grievances ended on a deed against the culprit or the culprit's death: ${fmtShare(e.grievancesOnDeedOrDeath)}`);
+    console.log(`            event-born: ${e.eventBorn.resolved} ended (${e.eventBorn.completed} completed, ${e.eventBorn.abandoned} abandoned; ${e.eventBorn.withEnding} with an ending id) · open with no milestone ${fmtShare(e.eventBorn.openNoMilestone)}`);
+    console.log(`            everyday:   ${e.everyday.resolved} ended (${e.everyday.completed} completed, ${e.everyday.abandoned} abandoned) · open with no milestone ${fmtShare(e.everyday.openNoMilestone)}`);
+    console.log(`Vendettas   ${fmtShare(e.vendettaShareOfActive)} of active wants (ceiling ${pct(GRIEVANCE_SHARE_CEILING)})`);
   }
   console.log('');
 }

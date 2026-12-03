@@ -42,7 +42,8 @@ export const PERSON_ROW_LABELS = {
   timeline: 'Timeline',
   fullAccount: 'Full account',
   interactionRecord: 'Interaction record',
-  completedAmbitions: 'Completed ambitions',
+  // THR-2283 — both outcomes now show, so the label no longer says "Completed".
+  completedAmbitions: 'Ambitions, and how they ended',
   intelligence: 'Intelligence',
   chapters: 'Chapters',
 } as const;
@@ -176,7 +177,7 @@ export const PERSON_EMPTY_LINES = {
   noWork: 'No long work under way.',
   ambitionsHidden: "You don't yet know what drives {name}.",
   arcEmpty: 'Nothing yet worth the telling.',
-  completedNone: '{name} has yet to fulfill an ambition.',
+  completedNone: '{name} has no ambition behind them yet.',
   completedHidden: "You don't yet know what {name} has accomplished.",
   chaptersNone: 'No chapter has named them yet.',
 } as const;

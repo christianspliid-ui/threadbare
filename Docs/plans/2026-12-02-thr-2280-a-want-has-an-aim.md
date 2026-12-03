@@ -350,7 +350,7 @@ The receipt contribution of kind `aim` carries the minting event as its provenan
 
 - [x] Plan doc and brainstorm companion written; intent-judge verdict and forked audits recorded below.
 - [x] Census targets stated with the variety limits (§ Census targets).
-- [ ] Build tickets 1 to 5 filed with coordination blocks.
+- [x] Build tickets 1 to 5 filed with coordination blocks (THR-2291, THR-2292, THR-2295, THR-2293) and the UL-proposal issue (THR-2294).
 
 Each build ticket's Done-when adds: its census rows, pasted for all three seeds, with the variety limits beside them; the distribution of `beatScore` against `journeyScore` from the trace, as the evidence for the journey constants it shipped; tick time before and after on a 400-tick run; the rulebook lines in § Rulebook impact; `interface-map` rows; the UL edits once the proposal is accepted; and the UI evidence its size owes.
 

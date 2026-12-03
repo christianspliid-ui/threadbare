@@ -6522,6 +6522,48 @@ export const CONTRACTS: readonly Contract[] = [
     writeSites: ['src/engine/grievance/grievanceLifecycle.ts', 'src/engine/fights/fightEnding.ts'],
     readSites: ['src/data/undertaking-objects.ts', 'src/engine/undertakingMotive.ts'],
   },
+  // ── A want has an end (THR-2283, slice 1 of THR-2281) ───────────────
+  {
+    id: 'want-ending-reaches-sheet-and-chronicle',
+    producerSystem: AMBITIONS,
+    consumerSystem: 'Attention, Chronicle & Narrative',
+    intent:
+      'A want born of a world event closes by one named Ending, and the sheet\'s Story row, the arc strip and the chronicle line all say the same thing about how — a vow kept, a vow outlived, a vow gone cold — because all three read the one ending row the closing wrote.',
+    ulTerms: ['Ambition', 'Grievance'],
+    mechanism: {
+      kind: 'function',
+      symbols: ['closeWant', 'evaluateWantEndings', 'endedBy', 'describeWantEnding', 'WANT_ENDINGS'],
+      module: 'src/engine/wantEndings.ts',
+    },
+    writeSites: [
+      'src/engine/ambitionTick.ts',
+      'src/engine/strategicActionLifecycle.ts',
+      'src/engine/grievance/grievanceLifecycle.ts',
+    ],
+    readSites: [
+      'src/engine/agentDetail.ts',
+      'src/engine/agentArc.ts',
+      'src/engine/views/subjects/personRows.ts',
+    ],
+  },
+  {
+    id: 'harm-on-culprit-answers-grievance',
+    producerSystem: AMBITIONS,
+    consumerSystem: AMBITIONS,
+    intent:
+      'A vendetta is kept only by the holder\'s own harm on the culprit, weighing as much as the wrong; harm on a bystander answers nothing and no longer suppresses that bystander\'s own Grievance, and a culprit dead by another\'s hand ends the vow unkept.',
+    ulTerms: ['Grievance', 'Undertaking'],
+    mechanism: {
+      kind: 'function',
+      symbols: ['grievance_culprit_struck', 'readCulpritStruck', 'deedsAgainstCulprit', 'GRIEVANCE_ANSWER_RATIO', 'answersGrievance'],
+      module: 'src/engine/graphConditions.ts',
+    },
+    writeSites: [
+      'src/engine/grievance/undertakingOutcomeNode.ts',
+      'src/engine/strategicActionLifecycle.ts',
+    ],
+    readSites: ['src/engine/wantEndings.ts'],
+  },
   {
     id: 'hunt-completion-defers-grievance',
     producerSystem: AMBITIONS,
