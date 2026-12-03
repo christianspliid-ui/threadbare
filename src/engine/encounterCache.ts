@@ -159,6 +159,14 @@ export interface EncounterCacheEntry {
    */
   leanedRoad?: boolean;
   /**
+   * THR-2291 — true on a scene whose other party is the person the deciding mortal's
+   * fresh want is aimed at, set per decision by `phaseAgentDecision` on a copy of the
+   * shared entry. Claims a slot at the cap stage (Phase 1e-quater, at most
+   * `WANT_AIM_CAP_RESERVE`), so the scene the vow is about reaches the scorer; every
+   * gate still runs and scoring still decides. Optional and falsy by default.
+   */
+  aimedPerson?: boolean;
+  /**
    * THR-1640 — on a guild **join** entry only: the mortal's fit for that guild, the
    * mean reach share (0–1) over the guild's primary reaches, computed per agent by
    * `generateFactionLifecycleCandidates`. `scoreAndSelect` adds

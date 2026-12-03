@@ -107,6 +107,7 @@ import {
   findGrievanceForAmbitionTemplate,
   grievanceHeat01,
 } from './grievance/grievanceLifecycle';
+import { readWantAimForTemplate } from './wantAim';
 import {
   GRIEVANCE_URGENCY_WEIGHT,
   GRIEVANCE_CULPRIT_AIM_WEIGHT,
@@ -442,6 +443,11 @@ export interface BoardEntry {
    * of the path's two Reaches), already folded into `score`; absent when it is 1.
    */
   readonly firstPathPull?: number;
+  /**
+   * THR-2291 — the holder's want aimed at this scene's other party (`aimPull`, from
+   * `applyWantAimPull`), already folded into `score`; absent when it is 1.
+   */
+  readonly aimPull?: number;
   /**
    * THR-2071 — the scorer's context lean (`boardContextPull`: boom/bust, place traits,
    * resonance, reputation, faction, chain, intel), already folded into `score`; absent
@@ -876,6 +882,8 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
     const roleAffinityPull = roleAffinityBoardPull(candidate.roleAffinityMultiplier);
     // THR-2068 — The First's chosen path leans the board toward its two Reaches.
     const firstPathPull = candidate.firstPathPull;
+    // THR-2291 — a fresh want leans the board toward scenes with the one it is aimed at.
+    const aimPull = candidate.aimPull;
     // THR-2071 — where the mortal stands and who they are lean the pick, in the scorer's proportion.
     const contextTerms = boardContextTerms(candidate);
     const contextPull = contextPulls[index];
@@ -889,7 +897,7 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
     );
     const score = candidate.valuePerTick * candidate.desireMultiplier * forecastFit * arrivalCommitment
       * (appointmentDiscount ?? 1) * (whisperPull ?? 1) * roleAffinityPull * (firstPathPull ?? 1)
-      * contextPull * encMeans * crossroadsLean;
+      * (aimPull ?? 1) * contextPull * encMeans * crossroadsLean;
     // THR-2036: only a goal she would still take ranks first — one refused on arrival
     // (fit 0) or otherwise under the floor sorts by its score, so it cannot idle her.
     const roadGoal = isGoal && goal.restlessRoad === true && RESTLESS_ROAD_ARRIVAL_PRECEDENCE
@@ -909,6 +917,7 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
       ...(whisperPull !== undefined ? { whisperPull } : {}),
       ...(roleAffinityPull !== 1 ? { roleAffinityPull } : {}),
       ...(firstPathPull !== undefined ? { firstPathPull } : {}),
+      ...(aimPull !== undefined ? { aimPull } : {}),
       ...(contextPull !== 1 ? { contextPull } : {}),
       ...(crossroadsLean !== 1 ? { crossroadsLean } : {}),
       // Terms ride even at weight 0, so the census can measure the off arm.
@@ -975,7 +984,12 @@ export function scoreUnifiedBoard(input: BoardInput): BoardResult {
     // THR-2279 — revenge strikes the culprit first: a candidate whose victim is the
     // culprit of the grievance it would pursue ranks ahead of the avenger's other
     // quarrels, which stay on the board, only lower.
-    const culpritId = grievanceEdge?.properties.culpritAgentId;
+    // THR-2291 — the culprit is found through the one aim reader, so this rule and the
+    // scene pull can never name different people; a want that names a person and is not
+    // a grievance gets the same rule. A grievance the reader does not see (one passed to
+    // an heir carries no minting event) keeps its own culprit, as before.
+    const wantAim = readWantAimForTemplate(graph, candidate.actorId, candidate.ambitionId);
+    const culpritId = wantAim?.person?.id ?? grievanceEdge?.properties.culpritAgentId;
     const aimedAtCulprit = typeof culpritId === 'string' && candidate.victimAgentId === culpritId;
     const culpritAim = aimedAtCulprit ? GRIEVANCE_CULPRIT_AIM_WEIGHT : 1;
     if (typeof culpritId === 'string' && candidate.victimAgentId !== undefined) {

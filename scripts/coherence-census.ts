@@ -338,7 +338,7 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
         if (holderAims.length === 0) continue;
         const here = resolveAgentHex(g, node.id);
         const memo = readAimJourney(node);
-        const moving = !!node.properties.movementState;
+        const moving = ((node.properties.movementState as { movementQueue?: unknown[] } | undefined)?.movementQueue?.length ?? 0) > 0;
         for (const aim of holderAims) {
           if (!aim.person) continue;
           const dist = here && aim.person.hex ? hexDistance(here, aim.person.hex) : undefined;
@@ -357,17 +357,31 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
           if (hot) {
             rec.holderTicksHot++;
             if (dist !== undefined && dist <= NEAR_READING_HEXES) rec.nearTicksHot++;
-            if (memo && memo.edgeId === aim.edgeId && moving && memo.arrivedTick === undefined) rec.travellingTicksHot++;
+            const dest = (node.properties.movementState as { destinationId?: string } | undefined)?.destinationId;
+            if (memo && memo.edgeId === aim.edgeId && moving && memo.arrivedTick === undefined
+              && dest === memo.destinationId) rec.travellingTicksHot++;
           }
           const list = hotHolders.get(node.id) ?? [];
           list.push({ rec, hot });
           hotHolders.set(node.id, list);
         }
       }
+      // A scene started this tick: a unified encounter action, or a legacy encounter
+      // (social scenes run there and carry their other party as `targetAgentId`).
+      const newScenes: Array<{ actorId: string; templateId: string; targetId: string | undefined }> = [];
       for (const action of state.unifiedActions ?? []) {
         if (seenActions.has(action.actionId)) continue;
         seenActions.add(action.actionId);
         if (!isEncounterAction(action.templateId)) continue;
+        newScenes.push({ actorId: action.actorId, templateId: action.templateId, targetId: action.targetId });
+      }
+      for (const ep of state.encounterProgress ?? []) {
+        const key = `ep|${ep.actorId}|${ep.encounterId}|${ep.startedTick}`;
+        if (seenActions.has(key)) continue;
+        seenActions.add(key);
+        newScenes.push({ actorId: ep.actorId, templateId: ep.encounterId, targetId: ep.targetAgentId });
+      }
+      for (const action of newScenes) {
         worldTemplates.add(action.templateId);
         const held = hotHolders.get(action.actorId);
         if (!held) continue;

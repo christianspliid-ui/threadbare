@@ -105,7 +105,14 @@ export type MotiveContributionKind =
    * to this mortal, or their own work collapsing (THR-1432). Carries the outcome
    * node as `provenance.nodeId` and the deed in words as `provenance.detail`.
    */
-  | 'undertaking';
+  | 'undertaking'
+  /**
+   * THR-2291 — a fresh want put the mortal in this scene: its other party is the
+   * person the want is aimed at (`aimPull`). Carries the want's minting event as
+   * `provenance.nodeId` (so "why this scene" traces to the wrong itself) and the
+   * person's name as `provenance.detail`.
+   */
+  | 'aim';
 
 export interface MotiveContribution {
   kind: MotiveContributionKind;

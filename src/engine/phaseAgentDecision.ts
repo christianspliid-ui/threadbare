@@ -101,6 +101,25 @@ import { computeCapability } from './domainCapability';
 import { isCompulsionEligible, buildCompulsionEvent, shouldEmitCompulsion, FORCE_COMPULSION_FLAG, resolveCompulsionEncounterName } from './premonitionCompulsion';
 import { applyWhisperPull, anchorHeldWhispers, whisperLapseMessage, resolveCompulsion, compulsionOutcomeMessage } from './premonitionSteer';
 import { applyFirstPathPull, getFirstPathFor } from './firstPath';
+import {
+  aimSetOutBlockedBy,
+  applyWantAimPull,
+  buildAimSetOutEvent,
+  planAimJourney,
+  readAimJourney,
+  readWantAim,
+  readWantAimCached,
+  scoreAimJourney,
+  settleAimJourneyMemo,
+  wantAimPullFor,
+  writeAimJourney,
+  type WantAim,
+} from './wantAim';
+import {
+  WANT_AIM_JOURNEY_PULL,
+  WANT_AIM_NEAR_HEXES,
+  WANT_AIM_REROUTE_INTERVAL_TICKS,
+} from '../data/want-aims';
 import { getDivineInfluences } from './interventionEffects';
 import type { CompulsionOutcomeTrace } from '../types/trace';
 import type { PremonitionEvent } from '../types/premonition';
@@ -473,6 +492,79 @@ function startTravelTo(
   return true;
 }
 
+// ─── A want's aim: pursuit (THR-2291) ────────────────────────────────────────
+
+/**
+ * A holder on the road after their aimed person, whose person has moved more than
+ * `WANT_AIM_NEAR_HEXES` from the journey's destination, is re-routed to where they
+ * stand now — the GUARD 3 re-route's shape (the road hex in progress is kept, only the
+ * downstream queue changes). A memo whose want is no longer the holder's live aim is
+ * cleared, and the walk in progress finishes as ordinary travel. A re-route raises no
+ * News line. Returns true when the journey was re-routed.
+ */
+function pursueAimedPerson(
+  graph: WorldGraph,
+  agentId: string,
+  actor: GraphNode,
+  movementState: MovementState,
+  tick: number,
+): boolean {
+  const memo = readAimJourney(actor);
+  if (!memo || memo.destinationId !== movementState.destinationId) return false;
+  const aim = readWantAim(graph, agentId);
+  if (!aim || aim.edgeId !== memo.edgeId) {
+    writeAimJourney(graph, agentId, null, actor);
+    return false;
+  }
+  const newDestId = aim.person?.locationId;
+  const personHex = aim.person?.hex;
+  const destHex = resolveLocationToHex(graph, memo.destinationId);
+  if (!newDestId || !personHex || newDestId === memo.destinationId) return false;
+  if (destHex && hexDistance(destHex, personHex) <= WANT_AIM_NEAR_HEXES) return false;
+  const rerouteFromId = movementState.movementQueue[0];
+  if (!rerouteFromId) return false;
+  const graphPath = findShortestPath(graph, agentId, rerouteFromId, newDestId);
+  if (!graphPath) return false;
+  const next: MovementState = {
+    ...movementState,
+    destinationId: newDestId,
+    movementQueue: [rerouteFromId, ...graphPath.path],
+    lastDecisionTick: tick,
+    targetEncounterId: undefined,
+    targetSublocationId: undefined,
+    roadSegments: [
+      ...(movementState.roadSegments ?? []),
+      ...(graphPath.roadSegments ?? []).map(seg => ({
+        fromId: seg.fromId,
+        toId: seg.toId,
+        roadType: seg.roadType,
+        hexPath: seg.hexPath.map(h => ({ col: h.col, row: h.row })),
+        discountedCost: seg.discountedCost,
+      })),
+    ],
+  };
+  graph.updateNode(agentId, { properties: { ...actor.properties, movementState: next } });
+  writeAimJourney(graph, agentId, { ...memo, destinationId: newDestId }, actor);
+  emitTrace({
+    category: 'want_aim_set_out',
+    tick,
+    agentId,
+    edgeId: aim.edgeId,
+    templateId: aim.templateId,
+    sense: aim.sense,
+    ...(aim.person ? { personId: aim.person.id } : {}),
+    destinationId: newDestId,
+    grip: aim.grip,
+    travelTicks: graphPath.totalCost,
+    threatModifier: 1,
+    journeyScore: scoreAimJourney(aim.grip, graphPath.totalCost, 1),
+    beatScore: 0,
+    rerouted: true,
+    summary: `${actor.name ?? agentId} turns after ${aim.person?.name ?? 'their quarry'}, who has moved on`,
+  });
+  return true;
+}
+
 // ─── Appointments (THR-1479) ────────────────────────────────────────────────
 
 function appointmentPlaceName(graph: WorldGraph, ctx: AppointmentContext): string {
@@ -771,6 +863,20 @@ export function phaseAgentDecision(
             continue;
           }
         }
+        // THR-2291 — on the ambition pass's rhythm, a holder on the road after their
+        // aimed person follows them if they have moved on. A compelled journey is the
+        // god's outvote and is never turned aside here.
+        if (!compelledJourneyHeld && state.tick % WANT_AIM_REROUTE_INTERVAL_TICKS === 0) {
+          try {
+            if (pursueAimedPerson(graph, agentId, actor, movementState, state.tick)) {
+              if (runtime) touchWorld(runtime);
+              continue;
+            }
+          } catch {
+            // Fail-soft: the pursuit is a lean; the walk in progress goes on.
+          }
+        }
+
         // GUARD 1: Tick gating — only re-evaluate every DECISION_REEVALUATION_TICKS
         if (state.tick - (movementState.lastDecisionTick ?? 0) < DECISION_REEVALUATION_TICKS) {
           continue;
@@ -950,6 +1056,14 @@ export function phaseAgentDecision(
         continue;
       }
 
+      // THR-2291 — a finished aim journey records its arrival (the set-out cooldown
+      // runs from it); a memo whose want has ended is cleared.
+      try {
+        settleAimJourneyMemo(graph, agentId, state.tick, actor);
+      } catch {
+        // Fail-soft: a memo left as it was only delays the next set-out.
+      }
+
       // Get agent location — check located_at outgoing, then contains outgoing
       // (worldSeed uses contains: source=agent, target=location — legacy fallback)
       let locationId = getAgentLocationId(graph, agentId);
@@ -1076,6 +1190,20 @@ export function phaseAgentDecision(
           const flagged = mergedEntries.slice();
           flagged[idx] = { ...mergedEntries[idx], leanedRoad: true };
           mergedEntries = flagged;
+        }
+      }
+
+      // THR-2291: a scene with the person a fresh want is aimed at flags itself the
+      // same way (on a copy), so the cap (Phase 1e-quater) keeps it for the scorer.
+      const aimForCap = (() => {
+        try { return readWantAimCached(runtime, graph, agentId, state.tick); } catch { return null; }
+      })();
+      if (aimForCap?.person) {
+        // Only a scene the aim would pull (one of the want's own Reaches): a scene with
+        // the person that the want does not lean toward competes for the cap as before.
+        const pulls = (e: EncounterCacheEntry): boolean => wantAimPullFor(aimForCap, e) > 1;
+        if (mergedEntries.some(pulls)) {
+          mergedEntries = mergedEntries.map(e => (pulls(e) ? { ...e, aimedPerson: true } : e));
         }
       }
 
@@ -1329,6 +1457,19 @@ export function phaseAgentDecision(
         applyFirstPathPull(decision, getFirstPathFor(graph, state.ascendantId, agentId), IDLE_SCORE_THRESHOLD);
       } catch {
         // Fail-soft: the path is a lean, never a reason to drop the decision.
+      }
+
+      // ── THR-2291: a fresh want leans toward the one it is aimed at ──────
+      // A scene whose other party is the aimed person carries `aimPull` (heat × how
+      // well the scene suits the want) and a scaled `finalScore`; the live board
+      // multiplies it in beside `whisperPull` and `firstPathPull`.
+      let wantAim: WantAim | null = null;
+      try {
+        wantAim = readWantAimCached(runtime, graph, agentId, state.tick);
+        applyWantAimPull(decision, wantAim, IDLE_SCORE_THRESHOLD);
+      } catch {
+        // Fail-soft: the aim is a lean, never a reason to drop the decision.
+        wantAim = null;
       }
 
       // ── THR-2214: the path's road ─────────────────────────────────────
@@ -1797,6 +1938,7 @@ export function phaseAgentDecision(
               ...(e.crossroadsLean !== undefined ? { crossroadsLean: e.crossroadsLean } : {}),
               ...(e.roleAffinityPull !== undefined ? { roleAffinityPull: e.roleAffinityPull } : {}),
               ...(e.firstPathPull !== undefined ? { firstPathPull: e.firstPathPull } : {}),
+              ...(e.aimPull !== undefined ? { aimPull: e.aimPull } : {}),
               ...(e.contextPull !== undefined ? { contextPull: e.contextPull } : {}),
               ...(e.contextTerms !== undefined ? { contextTerms: e.contextTerms } : {}),
               ...(e.meansMultiplier !== undefined ? { meansMultiplier: e.meansMultiplier } : {}),
@@ -2220,6 +2362,83 @@ export function phaseAgentDecision(
         decision.rankedCandidates,
         decision.selected,
       );
+
+      // ── THR-2291: setting out after the aim ──────────────────────────────
+      // When the aimed person is out of reach, the journey to them competes with the
+      // best scene on offer, as a promise's journey does (decision 5: chosen, never
+      // forced). It runs after the board has chosen and defers to a work in the want's
+      // name (chosen now or in progress), to a promise, and to a held steer of the
+      // player's; a prudent mortal prices a dangerous destination down. The set-out
+      // line replaces the ordinary travel line for this departure.
+      if (wantAim) {
+        try {
+          const aim = wantAim;
+          const memo = readAimJourney(graph.getNode(agentId) ?? actor);
+          const workChosenForWant = decisionFamily === 'strategic_action'
+            && strategicWinner?.ambitionId === aim.templateId;
+          const workInProgressForWant = (accumulatedStrategicState?.projects ?? []).some(
+            p => p.actorId === agentId && p.ambitionId === aim.templateId
+              && (p.status === 'active' || p.status === 'stalled'),
+          );
+          const blocked = aimSetOutBlockedBy(graph, aim, {
+            travelling: false,
+            workChosenForWant,
+            workInProgressForWant,
+            appointmentHolds: !!appointmentCtx
+              && (appointmentCtx.regime === 'departing' || appointmentCtx.regime === 'waiting'),
+            playerSteers: playerSteers || actor.properties?.compelledJourneyTemplateId !== undefined,
+          }, memo, state.tick);
+          if (!blocked) {
+            const profile = resolveAxiologicalProfile(graph, agentId, state.tick, state.worldSoul?.fundament);
+            const plan = planAimJourney(graph, aim, locationId, profile?.courage_prudence);
+            const beatScore = decision.rankedCandidates[0]?.finalScore ?? -Infinity;
+            if (plan && plan.journeyScore > beatScore
+              && startTravelTo(graph, agentId, graph.getNode(agentId) ?? actor, locationId, plan.destinationId, state.tiles, state.tick)) {
+              const traveller = graph.getNode(agentId);
+              const travelling = traveller?.properties?.movementState as MovementState | undefined;
+              if (traveller && travelling) {
+                // The road's own pull, so the reroute guard weighs the vow as it
+                // weighs a promise's journey.
+                travelling.motivationPull = WANT_AIM_JOURNEY_PULL * aim.grip;
+              }
+              writeAimJourney(graph, agentId, {
+                edgeId: aim.edgeId,
+                destinationId: plan.destinationId,
+                ...(aim.person ? { personId: aim.person.id } : {}),
+                startedTick: state.tick,
+              }, actor);
+              emitTrace({
+                category: 'want_aim_set_out',
+                tick: state.tick,
+                agentId,
+                edgeId: aim.edgeId,
+                templateId: aim.templateId,
+                sense: aim.sense,
+                ...(aim.person ? { personId: aim.person.id } : {}),
+                destinationId: plan.destinationId,
+                grip: aim.grip,
+                travelTicks: plan.travelTicks,
+                threatModifier: plan.threatModifier,
+                journeyScore: plan.journeyScore,
+                beatScore,
+                summary: `${actor.name} sets out after ${aim.person?.name ?? 'their quarry'} (journey ${plan.journeyScore.toFixed(3)} > best scene ${Number.isFinite(beatScore) ? beatScore.toFixed(3) : 'none'})`,
+              });
+              newEvents.push(buildAimSetOutEvent(graph, aim, actor.name, state.tick));
+              appendEvent(agentId, {
+                phase: 'IDLE',
+                tick: state.tick,
+                reason: 'want_aim_set_out',
+                idleAction: 'want_aim_set_out',
+                driftTarget: graph.getNode(plan.destinationId)?.name ?? plan.destinationId,
+              });
+              if (runtime) touchWorld(runtime);
+              continue;
+            }
+          }
+        } catch {
+          // Fail-soft: no journey this decision; the board's choice stands.
+        }
+      }
 
       // ── Strategic Action Execution ──────────────────────────────────
       // If a strategic candidate beat all encounter candidates, execute it

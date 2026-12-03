@@ -34,6 +34,7 @@ import {
   DEFAULT_STAKE_CLAUSES,
   MATTER_NO_PLACE,
   DEED_UNKNOWN,
+  AIM_PERSON_UNKNOWN,
   matterAtPlace,
 } from '../../data/foreshadowing-content';
 import { STAKE_CLAUSE_MIN_WEIGHT } from './constants';
@@ -95,7 +96,11 @@ export function composeReceiptForeshadowing(
   const number = pronounNumber(subject);
 
   const tier = receipt.intelTier in KNOWLEDGE_CLAUSES ? receipt.intelTier : 'unknown';
-  const topKind = receipt.contributions[0]?.kind ?? 'personality';
+  // THR-2291 — when a fresh want put them in this scene, that is the pull sentence:
+  // it is the most specific reason the receipt holds ("the one they swore against is
+  // here"), whatever its share of the score mass.
+  const aimTerm = receipt.contributions.find(c => c.kind === 'aim');
+  const topKind = aimTerm ? 'aim' : receipt.contributions[0]?.kind ?? 'personality';
   const forecast = receipt.expectation in EXPECTATION_BY_FORECAST ? receipt.expectation : 'uncertain';
 
   // Optional S4: the second contribution, only if it clears the stake floor.
@@ -129,6 +134,7 @@ export function composeReceiptForeshadowing(
   // the grievance lane's own label — "the razing of Dunmar — Hesk's work" — never a
   // cell id, so the tooltip says what was done and not which enum it was.
   const deed = receipt.contributions.find(c => c.kind === 'undertaking')?.provenance?.detail ?? DEED_UNKNOWN;
+  const person = aimTerm?.provenance?.detail ?? AIM_PERSON_UNKNOWN;
 
   const slots = {
     name: firstName,
@@ -140,6 +146,7 @@ export function composeReceiptForeshadowing(
     Matter,
     place: locationName,
     deed,
+    person,
   };
   const ctx = { number, slots };
 

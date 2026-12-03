@@ -650,6 +650,16 @@ export interface ScoredCandidate {
    * scene's main Reach is neither of the path's two, and on every other mortal.
    */
   firstPathPull?: number;
+  /**
+   * THR-2291 — the holder's want aimed at this scene's other party (`wantAimPullFor`),
+   * already folded into `finalScore` and read by the live board. Absent when the scene
+   * is not with the aimed person, and on every mortal with no aim.
+   */
+  aimPull?: number;
+  /** THR-2291 — the minting event of the want behind `aimPull`, for the receipt's provenance. */
+  aimEventId?: string;
+  /** THR-2291 — the aimed person's name, for the receipt clause. */
+  aimPersonName?: string;
   /** Phase 4: Estimated benefit of pushing (Q spend for better odds), 0 if not applicable */
   pushBenefit: number;
   /** Phase 4: Estimated benefit of resist option, 0 if not applicable */

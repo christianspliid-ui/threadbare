@@ -6564,6 +6564,57 @@ export const CONTRACTS: readonly Contract[] = [
     ],
     readSites: ['src/engine/wantEndings.ts'],
   },
+  // ── A want has an aim (THR-2291, slice 1 of THR-2280) ────────────────
+  {
+    id: 'want-aim-steers-scene-choice',
+    producerSystem: AMBITIONS,
+    consumerSystem: ENCOUNTERS,
+    intent:
+      'A fresh want born of a world event leans its holder toward scenes with the person it names, in proportion to its heat and to how well the scene suits the want, and the board\'s culprit-first rule for works reads that same person, so the scene pull and the works can never name different people.',
+    ulTerms: ['Ambition', 'Grievance'],
+    mechanism: {
+      kind: 'function',
+      symbols: ['readWantAim', 'readWantAimForTemplate', 'applyWantAimPull', 'aimPull', 'WANT_AIMS', 'aimedPerson'],
+      module: 'src/engine/wantAim.ts',
+    },
+    writeSites: ['src/engine/phaseAgentDecision.ts', 'src/engine/encounterFilterPipeline.ts'],
+    readSites: ['src/engine/decisionBoard.ts', 'src/engine/encounterScoring.ts'],
+  },
+  {
+    id: 'want-aim-sets-holder-moving',
+    producerSystem: AMBITIONS,
+    consumerSystem: 'Movement & Colocation',
+    intent:
+      'A holder whose fresh want names a person out of reach may set out after them, the journey competing with the best scene on offer the way a promise\'s journey does; it defers to a work in the want\'s name, to a promise and to the player\'s steer, a prudent mortal prices a dangerous destination down, and a holder on the road follows a person who moves on.',
+    ulTerms: ['Ambition', 'Grievance'],
+    mechanism: {
+      kind: 'function',
+      symbols: ['scoreAimJourney', 'planAimJourney', 'aimSetOutBlockedBy', 'aimJourney', 'want_aim_set_out'],
+      module: 'src/engine/wantAim.ts',
+    },
+    writeSites: ['src/engine/phaseAgentDecision.ts'],
+    readSites: ['src/engine/phaseMovement.ts', 'src/engine/movementCandidates.ts'],
+  },
+  {
+    id: 'want-aim-reaches-sheet-and-receipt',
+    producerSystem: AMBITIONS,
+    consumerSystem: NARRATIVE,
+    intent:
+      'The sheet says what a holder is doing about a fresh want (far from them, on the road after them, keeping close to them), the "why they chose this" receipt says when the want put them in a scene, and a set-out is one News row — three or more after the same person on one tick share one, counted only among mortals the player can see.',
+    ulTerms: ['Ambition'],
+    mechanism: {
+      kind: 'function',
+      symbols: ['wantAimSheetLine', 'aimLine', 'buildAimSetOutEvent', 'groupWantAimSetOuts', 'WANT_AIM_RECEIPT_CLAUSES'],
+      module: 'src/engine/wantAim.ts',
+    },
+    writeSites: ['src/engine/phaseAgentDecision.ts', 'src/engine/foreshadowing/motiveReceipt.ts'],
+    readSites: [
+      'src/engine/agentDetail.ts',
+      'src/engine/views/subjects/personRows.ts',
+      'src/engine/foreshadowing/composeReceipt.ts',
+      'src/components/Game/hooks/useNotifications.ts',
+    ],
+  },
   {
     id: 'hunt-completion-defers-grievance',
     producerSystem: AMBITIONS,

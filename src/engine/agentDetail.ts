@@ -8,6 +8,7 @@
  * - getAgentFullProfile: Tier 3 UI (detailed profile, knowledge level filtered)
  */
 
+import { wantAimSheetLine } from './wantAim';
 import { describeWantEnding } from './wantEndings';
 import { readTrade } from './firstTrade';
 import { buildDeadPastLine, type PastLine } from './worldPastWords';
@@ -233,6 +234,11 @@ export interface ActiveIntent {
   mintedByLabel?: string;
   /** Set when this drive is a vendetta rather than a want (THR-1298). */
   grievance?: IntentGrievance;
+  /**
+   * THR-2291 — what the holder is doing about this want's aim now ("On the road after
+   * them."). Present only on the holder's one live aim; never on a mood.
+   */
+  aimLine?: string;
   /**
    * The ambition's own authored flavor line (THR-1299 slice 4, THR-1279 verdict
    * 2: `AMBITION: name` + flavor). The template's first `selectionProse` line —
@@ -1381,6 +1387,10 @@ function getAgentIntents(graph: WorldGraph, agentId: string): ActiveIntent[] {
       reachAffinity: { ...template.reachAffinity },
       ...(mintedByLabel && { mintedByLabel }),
       ...(grievance && { grievance }),
+      ...((): { aimLine?: string } => {
+        const aimLine = wantAimSheetLine(graph, agentId, entry.edge.id);
+        return aimLine ? { aimLine } : {};
+      })(),
       // THR-1779 — the line authors pronoun tokens; fill them for this mortal.
       ...(template.selectionProse?.[0] && {
         flavorText: resolveAmbitionProseFor(template.selectionProse[0], graph, agentId),

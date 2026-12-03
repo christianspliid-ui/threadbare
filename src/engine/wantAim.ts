@@ -24,6 +24,10 @@ import { getAmbitionTemplateId } from './ambitionShape';
 import { resolveAgentHex } from './relocationIntent';
 import { hexDistance } from '../lib/hexMath';
 import { isAgentGone } from './groups/groupQueries';
+import { computeThreatModifier, scoreMovementCandidate } from './movementCandidates';
+import { computeHexThreatRating } from './threatRating';
+import { findShortestPath } from './pathfinding';
+import type { TickEvent } from '../types/gameState';
 import { getGrievanceHeatWord } from '../data/grievance-prose';
 import {
   AMBITION_TEMPLATES,
@@ -44,6 +48,8 @@ import {
   WANT_AIM_PULL_MIN,
   WANT_AIM_SET_OUT_COOLDOWN_TICKS,
   WANT_AIM_SET_OUT_MIN_GRIP,
+  WANT_AIM_SET_OUT_SIGNIFICANCE,
+  WANT_AIM_GROUP_MIN,
   WANT_AIM_TOKEN_FALLBACKS,
   type WantAimPosture,
   type WantAimRow,
@@ -296,7 +302,117 @@ export function applyWantAimPull<C extends AimPullCandidate>(
 export function scoreAimJourney(grip: number, travelTicks: number, threatModifier: number): number {
   const ticks = Number.isFinite(travelTicks) && travelTicks > 0 ? travelTicks : 0;
   const threat = Number.isFinite(threatModifier) ? threatModifier : 1;
-  return (WANT_AIM_JOURNEY_PULL * grip * threat) / (1 + WANT_AIM_JOURNEY_DECAY * ticks);
+  return scoreMovementCandidate(WANT_AIM_JOURNEY_PULL * grip * threat, ticks, WANT_AIM_JOURNEY_DECAY);
+}
+
+export interface AimJourneyPlan {
+  readonly destinationId: string;
+  readonly travelTicks: number;
+  readonly threatModifier: number;
+  readonly journeyScore: number;
+}
+
+/**
+ * Price the journey to where the aimed person stands now: the road-aware path's cost
+ * (hex distance when no road path exists), the destination's threat weighed by the
+ * holder's courage (a prudent mortal does not walk into a stronghold), and the grip.
+ * Null when there is no person, no place, or the holder already stands there.
+ */
+export function planAimJourney(
+  graph: WorldGraph,
+  aim: WantAim,
+  fromLocationId: string,
+  couragePrudence: number | undefined,
+): AimJourneyPlan | null {
+  const destinationId = aim.person?.locationId;
+  if (!destinationId || destinationId === fromLocationId) return null;
+  const path = findShortestPath(graph, aim.holderId, fromLocationId, destinationId);
+  let travelTicks: number;
+  if (path && path.path.length > 0 && Number.isFinite(path.totalCost)) {
+    travelTicks = path.totalCost;
+  } else {
+    const distance = wantAimDistance(graph, aim);
+    if (distance === null) return null;
+    travelTicks = distance;
+  }
+  const threat = computeHexThreatRating(graph, destinationId);
+  const threatModifier = computeThreatModifier(
+    Number.isFinite(threat) ? threat : 0,
+    typeof couragePrudence === 'number' && Number.isFinite(couragePrudence) ? couragePrudence : 0,
+  );
+  return { destinationId, travelTicks, threatModifier, journeyScore: scoreAimJourney(aim.grip, travelTicks, threatModifier) };
+}
+
+/**
+ * The set-out row: an `agent_movement` line on the appointment journey's channel,
+ * carrying the holder's hex (so the fog filter sees it) and what grouping needs.
+ */
+export function buildAimSetOutEvent(
+  graph: WorldGraph,
+  aim: WantAim,
+  holderName: string,
+  tick: number,
+): TickEvent {
+  const holderHex = resolveAgentHex(graph, aim.holderId);
+  const personName = aim.person?.name;
+  return {
+    id: `want_aim_set_out_${aim.holderId}_${tick}`,
+    tick,
+    type: 'agent_movement',
+    message: renderWantAimLine(aim.row.setOut, { holder: holderName, person: personName }),
+    significance: WANT_AIM_SET_OUT_SIGNIFICANCE,
+    actorId: aim.holderId,
+    ...(holderHex ? { hexCoords: holderHex } : {}),
+    aimSetOut: {
+      templateId: aim.templateId,
+      holderName,
+      ...(aim.person ? { personId: aim.person.id, personName: aim.person.name } : {}),
+    },
+  };
+}
+
+/**
+ * Three or more holders who set out after the same person on one tick share one row
+ * (PC-5). Runs on what the player may see (after the fog filter), so the row never
+ * names or counts a mortal they cannot. One or two stand alone; a template with no
+ * group words keeps each holder's own row. The grouped row takes the first member's
+ * place and keeps the rest's ids in `aggregatedFromIds`.
+ */
+export function groupWantAimSetOuts(events: TickEvent[]): TickEvent[] {
+  const groups = new Map<string, TickEvent[]>();
+  for (const e of events) {
+    const a = e.aimSetOut;
+    if (!a?.personId) continue;
+    const key = `${e.tick}|${a.personId}`;
+    const list = groups.get(key) ?? [];
+    list.push(e);
+    groups.set(key, list);
+  }
+  let changed = false;
+  const replace = new Map<string, TickEvent | null>();
+  for (const members of groups.values()) {
+    if (members.length < WANT_AIM_GROUP_MIN) continue;
+    const first = members[0];
+    const row = WANT_AIMS[first.aimSetOut!.templateId];
+    if (!row?.setOutGroup) continue;
+    changed = true;
+    const names = members.map(m => m.aimSetOut!.holderName);
+    replace.set(first.id, {
+      ...first,
+      id: `${first.id}_group`,
+      message: renderWantAimLine(row.setOutGroup, { holders: wordHolders(names), person: first.aimSetOut!.personName }),
+      aggregatedFromIds: members.map(m => m.id),
+    });
+    for (const m of members.slice(1)) replace.set(m.id, null);
+  }
+  if (!changed) return events;
+  const out: TickEvent[] = [];
+  for (const e of events) {
+    if (!replace.has(e.id)) { out.push(e); continue; }
+    const r = replace.get(e.id);
+    if (r) out.push(r);
+  }
+  return out;
 }
 
 /** Hexes between the holder and the aimed person, or null when either stands nowhere. */
@@ -379,8 +495,10 @@ export function renderWantAimLine(template: string, tokens: Readonly<Record<stri
 export function wantAimPosture(graph: WorldGraph, aim: WantAim): WantAimPosture {
   const node = graph.getNode(aim.holderId);
   const memo = readAimJourney(node);
-  const moving = !!node?.properties?.movementState;
-  if (memo && memo.edgeId === aim.edgeId && moving && memo.arrivedTick === undefined) return 'travelling';
+  const moving = ((node?.properties?.movementState as { movementQueue?: unknown[] } | undefined)?.movementQueue?.length ?? 0) > 0;
+  const destination = (node?.properties?.movementState as { destinationId?: string } | undefined)?.destinationId;
+  if (memo && memo.edgeId === aim.edgeId && moving && memo.arrivedTick === undefined
+    && destination === memo.destinationId) return 'travelling';
   const distance = wantAimDistance(graph, aim);
   return distance !== null && distance <= WANT_AIM_NEAR_HEXES ? 'near' : 'far';
 }
@@ -408,4 +526,51 @@ export function wordHolders(names: readonly string[]): string {
 /** The heat word the sheet already shows, for a trace or a debug read. */
 export function wantAimHeatWord(aim: WantAim): string {
   return getGrievanceHeatWord(aim.grip);
+}
+
+// ─── The journey memo ───────────────────────────────────────────────
+
+/**
+ * Write (or clear, with null) the journey memo on both handles: the graph's current
+ * node and the decision loop's snapshot, whose properties later writes spread.
+ */
+export function writeAimJourney(
+  graph: WorldGraph,
+  agentId: string,
+  memo: AimJourneyMemo | null,
+  snapshot?: GraphNode,
+): void {
+  const handles = new Set<GraphNode>();
+  const live = graph.getNode(agentId);
+  if (live) handles.add(live);
+  if (snapshot) handles.add(snapshot);
+  for (const h of handles) {
+    if (memo) h.properties[AIM_JOURNEY_PROP] = memo;
+    else delete h.properties[AIM_JOURNEY_PROP];
+  }
+}
+
+/**
+ * On a decision taken standing still: a memo whose want has ended is cleared (the
+ * walk already finished as ordinary travel), and a finished journey records its
+ * arrival, which starts the set-out cooldown. Returns the memo as it now stands.
+ */
+export function settleAimJourneyMemo(
+  graph: WorldGraph,
+  agentId: string,
+  tick: number,
+  snapshot?: GraphNode,
+): AimJourneyMemo | null {
+  const node = graph.getNode(agentId) ?? snapshot;
+  const memo = readAimJourney(node);
+  if (!memo) return null;
+  const edge = graph.getEdge(memo.edgeId);
+  if (!edge || edge.properties?.status !== 'active') {
+    writeAimJourney(graph, agentId, null, snapshot);
+    return null;
+  }
+  if (memo.arrivedTick !== undefined || node?.properties?.movementState) return memo;
+  const arrived: AimJourneyMemo = { ...memo, arrivedTick: tick };
+  writeAimJourney(graph, agentId, arrived, snapshot);
+  return arrived;
 }

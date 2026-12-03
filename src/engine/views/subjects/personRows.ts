@@ -891,6 +891,8 @@ const ambitions: SectionResolver = (ctx) => {
       ...(i.flavorText ? [i.flavorText] : []),
       ...(i.mintedByLabel ? [`Born of ${i.mintedByLabel}`] : []),
       ...(i.grievance ? [`Against ${i.grievance.culpritName ?? 'someone unnamed'} — ${i.grievance.heatWord}`] : []),
+      // THR-2291 — what they are doing about it now; only on the holder's one live aim.
+      ...(i.aimLine ? [i.aimLine] : []),
     ],
   })));
 };

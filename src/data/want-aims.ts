@@ -89,8 +89,16 @@ export const WANT_AIM_GROUP_MANY_OTHERS = 'others';
 /** Pull on a scene with the aimed person, at full grip and full fit. */
 export const WANT_AIM_PERSON_PULL = 2.0;
 
-/** Least fit: how much of the pull a scene of the wrong kind still earns. */
-export const WANT_AIM_OFF_REACH_FIT = 0.25;
+/**
+ * Least fit: how much of the pull a scene of the wrong kind still earns.
+ *
+ * THR-2291 set this to 0 from the plan's 0.25, by the plan's own kill criterion: on
+ * seed 99 the only scenes a culprit could share were forging an alliance, recruiting
+ * to a faction and asking after a reputation, and at 0.25 the first two (heart, which
+ * no vow carries) were pulled — a vow-holder courting their enemy. At 0 a scene earns
+ * pull only through the want's own Reaches. The confrontations are THR-2293's scenes.
+ */
+export const WANT_AIM_OFF_REACH_FIT = 0;
 
 /** Pull on a scene on the aimed place's hex, at full grip (slice 2). */
 export const WANT_AIM_PLACE_PULL = 1.0;
@@ -131,6 +139,12 @@ export const WANT_AIM_GROUP_MIN = 3;
 
 /** How often a travelling holder checks whether the person has moved: the ambition pass. */
 export const WANT_AIM_REROUTE_INTERVAL_TICKS = 15;
+
+/**
+ * Cap-stage slots kept for scenes with the aimed person (filter Phase 1e-quater): one
+ * per social template a target can offer (`MAX_SOCIAL_CANDIDATES_PER_AGENT`).
+ */
+export const WANT_AIM_CAP_RESERVE = 3;
 
 /** Receipt weight of the aim: `(aimPull - 1) × this`, beside the other multiplier terms. */
 export const WANT_AIM_RECEIPT_SCALE = 1.0;
