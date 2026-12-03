@@ -129,15 +129,16 @@ export type GraphCondition =
    * The holder's home settlement was struck after the want was born (THR-2284, slice 2
    * of THR-2281): a razing or a seizure (`property_destroyed`, `holding_seized`) whose
    * outcome node occurred at the home or at a Place inside it, at or after the window
-   * start — the want's own minting event never counts. Home is the rule
+   * start — the want's own minting event, and a harm the holder did, never count. Home is the rule
    * `agent_home_has_place` uses. `false` with no home recorded.
    */
   | { type: 'agent_home_struck' }
   /**
    * The holder has held a position for `minTicks` (the `agent_settled_since` window
-   * rule) that is not the minting event's site, nor inside it, and that they arrived at
-   * after the want was born (THR-2284): "made a life far from Dunmar". A mortal who
-   * never moved has not fled. Both sides are climbed to their Location before comparing.
+   * rule) that is not the minting event's site, nor inside it, when the site is where
+   * they came from — their residence origin (THR-2284): "made a life far from Dunmar".
+   * A mortal who never lived there has not fled it. All sides are climbed to their
+   * Location before comparing.
    * `false` with no clock, no minting event or site, or no observed residence.
    */
   | { type: 'agent_left_minting_site'; minTicks: number }

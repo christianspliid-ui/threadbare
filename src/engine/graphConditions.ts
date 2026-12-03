@@ -150,6 +150,7 @@ function homeStruck(graph: ConditionGraph, agentId: string, context: ConditionCo
     if (e.source === mintedBy) return false; // the harm the want was born of is not news
     const p = graph.getNode(e.source)?.properties;
     return p !== undefined
+      && p.culpritAgentId !== agentId // their own seizure in town is not their home falling
       && p.eventType === 'undertaking_outcome'
       && typeof p.harmClass === 'string' && HOME_STRIKING_HARM_CLASSES.has(p.harmClass)
       && typeof p.tick === 'number' && p.tick >= windowStart;
@@ -710,9 +711,10 @@ export function evaluateGraphCondition(
       const residence = readResidence(graph, agentId);
       const here = climbToLocation(graph, residence.positionId);
       if (!here || here === site) return false;
-      // They must have moved since the want was born. A bond who heard of the death at
-      // Dunmar from Thornhaven, and never left Thornhaven, did not flee anything.
-      if (residence.arrivedTick === undefined || residence.arrivedTick < (context.windowStartTick ?? 0)) return false;
+      // They must have lived there to leave it: their origin, climbed to its Location, is
+      // the site. A bond who heard of the death at Dunmar from Thornhaven and never left
+      // Thornhaven fled nothing, however often they cross Thornhaven's market.
+      if (climbToLocation(graph, residence.originLocationId) !== site) return false;
       const dwell = dwellTicks(residence, context.currentTick, context.windowStartTick);
       return dwell !== undefined && dwell >= condition.minTicks;
     }

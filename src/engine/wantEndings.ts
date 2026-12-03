@@ -360,12 +360,16 @@ function edgeContext(edge: GraphEdge, tick: number, reachShare?: ConditionContex
  * town a **founded** ending names. Reads the holder's own incoming `constructed_by`
  * edges, never a scan of locations.
  */
-function foundedSince(graph: WorldGraph, holderId: string, since: number): string | undefined {
+function foundedSince(graph: WorldGraph, holderId: string, since: number, types: readonly string[]): string | undefined {
   let best: { id: string; tick: number } | undefined;
   for (const e of graph.getIncomingEdges(holderId, 'constructed_by')) {
     const tick = e.properties.tick;
-    // The town, never a hall or mill raised inside it later (the place tier only).
-    if (typeof tick !== 'number' || tick < since || !isLocationNode(graph.getNode(e.source))) continue;
+    const node = graph.getNode(e.source);
+    // The town, never a hall or mill raised inside it later (the place tier only), nor
+    // a route's identity node: only the kinds the condition asked for.
+    if (typeof tick !== 'number' || tick < since || !isLocationNode(node)) continue;
+    const sub = node?.properties.locationSubtype ?? node?.properties.locationType;
+    if (typeof sub !== 'string' || !types.includes(sub)) continue;
     if (!best || tick > best.tick || (tick === best.tick && e.source.localeCompare(best.id) < 0)) {
       best = { id: e.source, tick };
     }
@@ -398,7 +402,8 @@ function endingHolds(
       }
       const holds = evaluateGraphCondition(c, graph, holderId, context);
       if (holds && c.type === 'agent_controls_location' && c.foundedBySelf) {
-        const nodeId = foundedSince(graph, holderId, c.sinceWindow ? (context.windowStartTick ?? 0) : 0);
+        const types = typeof c.locationType === 'string' ? [c.locationType] : c.locationType;
+        const nodeId = foundedSince(graph, holderId, c.sinceWindow ? (context.windowStartTick ?? 0) : 0, types);
         return { holds, ...(nodeId ? { nodeId } : {}) };
       }
       return { holds };

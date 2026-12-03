@@ -174,6 +174,14 @@ describe('Protect the Home — a watch kept is a want fulfilled', () => {
     expect(evaluateGraphCondition({ type: 'agent_home_struck' }, graph, MARA, context)).toBe(true);
   });
 
+  it('the holder\'s own seizure in town is not their home falling — one field changed: the culprit', () => {
+    const graph = baseWorld();
+    const edge = holdWant(graph, MARA, 'Mara', PROTECT, BLOODSHED);
+    strike(graph, 'evt_seize_own', THORN, 'holding_seized', 40);
+    graph.updateNode('evt_seize_own', { properties: { ...graph.getNode('evt_seize_own')!.properties, culpritAgentId: MARA } });
+    expect(evaluateWantEndings(graph, edge, MARA, 45, { door: 'milestone_pass' }).closed).toBe(false);
+  });
+
   it('a strike on another town is not a strike on home — one field changed: the site', () => {
     const graph = baseWorld();
     const edge = holdWant(graph, MARA, 'Mara', PROTECT, BLOODSHED);
@@ -210,11 +218,13 @@ describe('Flee the Ravaged Land — gone, or stayed', () => {
     expect(evaluateWantEndings(graph, edge, MARA, ASSIGNED + 4 + SETTLED_DWELL_TICKS, { door: 'milestone_pass' }).closed).toBe(false);
   });
 
-  it('a mortal who never moved has not fled — one field changed: the arrival tick', () => {
+  it('a mortal who never lived at the site has not fled it, however they move about town', () => {
     const graph = baseWorld();
-    // Mara lives in Thornhaven, far from the fire at Dunmar, and has since before the want.
+    graph.addNode({ id: 'loc.thorn_market', name: 'the market', type: 'location', properties: { parentLocationId: THORN, sublocationTypeId: 'sublocation-type.market' } });
+    // Mara is from Thornhaven, far from the fire at Dunmar; after the want she crosses to the market.
     const edge = holdWant(graph, MARA, 'Mara', FLEE, FIRE, {}, THORN);
-    const tick = ASSIGNED + SETTLED_DWELL_TICKS + 30;
+    graph.updateNode(MARA, { properties: { ...graph.getNode(MARA)!.properties, residencePositionId: 'loc.thorn_market', residenceArrivedTick: ASSIGNED + 5 } });
+    const tick = ASSIGNED + 5 + SETTLED_DWELL_TICKS + 30;
     expect(evaluateWantEndings(graph, edge, MARA, tick, { door: 'milestone_pass' }).endingId).not.toBe('gone');
   });
 
@@ -288,12 +298,14 @@ describe('Found Something New — a town founded since the want was born', () =>
     expect(describeWantEnding(graph, graph.getEdge(edge)!, MARA)).toBe('Founded Newhaven.');
   });
 
-  it('names the town, never a hall raised inside it afterwards', () => {
+  it('names the town, never a hall raised inside it afterwards nor a road', () => {
     const graph = baseWorld();
     const edge = holdWant(graph, MARA, 'Hesk', FOUND, FIRE);
     found(graph, ASSIGNED + 10);
     graph.addNode({ id: MILL, name: 'the Saltway Mill', type: 'location', properties: { parentLocationId: NEWHAVEN, sublocationTypeId: 'sublocation-type.mill' } });
     graph.addEdge({ id: 'built_mill', source: MILL, target: MARA, type: 'constructed_by', properties: { tick: ASSIGNED + 20 } });
+    graph.addNode({ id: 'loc.route_id', name: 'the Salt Road', type: 'location', properties: { locationSubtype: 'trade_route' } });
+    graph.addEdge({ id: 'built_route', source: 'loc.route_id', target: MARA, type: 'constructed_by', properties: { tick: ASSIGNED + 25 } });
     expect(evaluateWantEndings(graph, edge, MARA, 60, { door: 'milestone_pass' }).event?.message).toBe('Hesk has founded Newhaven.');
   });
 
