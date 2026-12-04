@@ -767,8 +767,11 @@ export const FIRST_CHAPTER_REPEAT_FLOOR_TICKS = PAUSED_STORY_REPEAT_FLOOR_TICKS;
  * another story is within reach. Story chapters only (a routine template — a
  * chore — is never capped). Counts attempts, so a failed telling counts. Tighter
  * than MAX_COMPLETIONS_PER_TEMPLATE, which still holds for every mortal.
- * Two, not one: a local pool of 6–7 stories with one telling each droughts
- * within two weeks (natural-firing baseline, 2026-10-16).
+ * One: a story told twice word for word is the first thing a player notices.
+ * At two, a played age (seed of `?seeded`, 2026-12-04) told 4 of 8 stories twice;
+ * at one it told 13 stories, none twice, with no season empty. The restless road
+ * (STORY_DROUGHT_TICKS) now carries her to new stories, which the 2026-10-16
+ * baseline that chose two did not have.
  * @range 1–5 */
 export const PAUSED_STORY_MAX_TELLINGS = 1;
 
