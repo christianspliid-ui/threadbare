@@ -7,6 +7,7 @@ import { hexToWorld } from '../../../lib/worldPosition';
 import type { ViewSelector } from '../readView';
 import type { MapThreadLineVM } from './mapTypes';
 import { nodeMapHex } from './mapPosition';
+import { resolveMortalHex } from './focusTargets';
 
 export interface MapThreadLinesArgs {
   avatarNodeId: string | null;
@@ -29,7 +30,8 @@ export const mapThreadLinesSelector: ViewSelector<MapThreadLinesArgs, MapThreadL
     for (const edge of graph.getOutgoingEdges(ctx.ascendantId, 'thread')) {
       const agentNode = graph.getNode(edge.target);
       if (!agentNode) continue;
-      const pos = nodeMapHex(graph, agentNode);
+      // A mortal inside a town stands in a sublocation with no hex of its own: climb to the town's.
+      const pos = nodeMapHex(graph, agentNode) ?? resolveMortalHex(graph, edge.target);
       if (!pos) continue;
       const toWorld = hexToWorld(pos, hexSize);
       const courtPosition = (edge.properties as Record<string, unknown>)['courtPosition'] as string | undefined;

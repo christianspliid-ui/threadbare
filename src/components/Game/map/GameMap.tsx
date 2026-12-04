@@ -194,6 +194,14 @@ export function GameMap({
     [gameState.graph, gameState.ascendantId, gameState.tick],
   );
 
+  // The god's threads: a thread to a place draws in its own colour. The selector hands a
+  // new list each world version; the map layer rebuilds only when an end actually moved.
+  const threadStrands = useMemo(
+    () => (threadLineData ?? []).map(line =>
+      (gameState.graph.getNode(line.agentId)?.type === 'location' ? { ...line, kind: 'place' as const } : line)),
+    [threadLineData, gameState.graph],
+  );
+
   // Story marks — the First to ring and name, and the scenes open or just resolved.
   // The graph is mutated in place, so the bond is read each render (two lookups) and the
   // mark is rebuilt only when the First or their name changes.
@@ -285,7 +293,7 @@ export function GameMap({
         armies={armyRenderData}
         reachSignatureMarkers={reachSignatureMarkers}
         battles={battleRenderData}
-        threadLines={threadLineData}
+        threadLines={threadStrands}
         companies={companyRenderData}
         activityIcons={activityIconData}
         attentionRatio={attentionRatio}

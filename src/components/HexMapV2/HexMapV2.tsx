@@ -2325,7 +2325,12 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     // ── Thread line layer rebuild when threadLines prop changes ──
     useEffect(() => {
       threadLineLayerRef.current?.rebuild(threadLines ?? []);
-    }, [threadLines]);
+    }, [threadLines, sceneEpoch]);
+
+    // ── Thread strands keep a readable width on screen as the zoom changes ──
+    useEffect(() => {
+      threadLineLayerRef.current?.setZoom(zoomK);
+    }, [zoomK, sceneEpoch]);
 
     // ── Company cluster layer rebuild when companies prop changes (THR-74) ──
     useEffect(() => {
