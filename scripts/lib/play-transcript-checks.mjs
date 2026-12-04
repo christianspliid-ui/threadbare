@@ -17,6 +17,7 @@ const LEAK_PATTERNS = [
   { name: 'unfilled slot', pattern: /\{[A-Za-z_][A-Za-z0-9_.]*\}/ },
   { name: 'undefined or null in prose', pattern: /\b(undefined|null|NaN)\b/ },
   { name: 'object printed as text', pattern: /\[object Object\]/ },
+  { name: 'a person called "the agent"', pattern: /\bthe agent('s)?\b/i },
   { name: 'snake_case key in prose', pattern: /\b[a-z]+_[a-z]+(_[a-z]+)+\b/ },
 ];
 
