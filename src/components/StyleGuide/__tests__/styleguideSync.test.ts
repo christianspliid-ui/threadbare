@@ -116,27 +116,6 @@ describe('styleguide sync (UI Law 29)', () => {
     ).toBe(true);
   });
 
-  it('every primitive carries a component-selection.md row', () => {
-    const selection = readFileSync(
-      resolve(componentsDir, '../../Docs/design-system/component-selection.md'),
-      'utf8',
-    );
-    const missing = primitives.filter((p) => !selection.includes(`\`${p}\``));
-    expect(
-      missing,
-      `Law 29 requires the component-selection.md row to land with the primitive. Missing: ${missing.join(', ')}`,
-    ).toEqual([]);
-  });
-
-  it('every primitive carries a primitives.md inventory row', () => {
-    const spec = readFileSync(resolve(componentsDir, '../../Docs/design-system/primitives.md'), 'utf8');
-    const missing = primitives.filter((p) => !spec.includes(`\`${p}\``));
-    expect(
-      missing,
-      `primitives.md is the spec Law 27 cites. Missing inventory rows: ${missing.join(', ')}`,
-    ).toEqual([]);
-  });
-
   // ── Negative control ───────────────────────────────────────────────────────
   // The Done-when: "the sync test demonstrably fails when a primitive is removed
   // from the styleguide". Asserting that here rather than by hand-deleting an

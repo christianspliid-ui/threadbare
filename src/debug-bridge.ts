@@ -4822,6 +4822,40 @@ if (import.meta.env.DEV) {
       };
     },
 
+    // THR-2285: every event-born want, with whether its holder carries it as a mood.
+    getEventBornWants: async (agentIdOrName?: string) => {
+      const graph = _graphProvider?.();
+      if (!graph) return [];
+      const { isAutonomousDecisionActor } = await import('./engine/decisionTier');
+      let scope: string[] | null = null;
+      if (agentIdOrName !== undefined) {
+        const match = await resolveAgentNode(agentIdOrName);
+        scope = match ? [match.id] : [];
+      }
+      const ids = scope ?? graph.getNodesByType('actor').map(n => n.id);
+      const out: Awaited<ReturnType<import('./debug-bridge.d').DebugBridge['getEventBornWants']>> = [];
+      for (const agentId of ids) {
+        const holder = graph.getNode(agentId);
+        if (!holder) continue;
+        for (const edge of graph.getOutgoingEdges(agentId, 'pursues')) {
+          const p = edge.properties;
+          if (typeof p.mintedByEventId !== 'string') continue;
+          const templateId = graph.getNode(edge.target)?.properties.templateId;
+          out.push({
+            agentId,
+            agentName: holder.name ?? agentId,
+            templateId: typeof templateId === 'string' ? templateId : edge.target,
+            status: typeof p.status === 'string' ? p.status : null,
+            mood: p.mood === true,
+            holderDecides: isAutonomousDecisionActor(holder),
+            heat: typeof p.heat === 'number' ? p.heat : null,
+            kindledTick: typeof p.kindledTick === 'number' ? p.kindledTick : null,
+            endedBy: typeof p.endedBy === 'string' ? p.endedBy : null,
+          });
+        }
+      }
+      return out;
+    },
     // THR-1298: the reactive loop's readout — who is carrying a vendetta, against whom,
     // and what the cooled ones left behind.
     getGrievances: async (agentIdOrName?: string) => {
@@ -4887,6 +4921,7 @@ if (import.meta.env.DEV) {
                 journey: memo && memo.edgeId === edge.id ? { ...memo } : null,
               };
             })(),
+            mood: p.mood === true,
           });
         }
 

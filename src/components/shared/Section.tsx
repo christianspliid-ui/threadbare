@@ -639,7 +639,11 @@ function CardsSectionRenderer({ section, inAside = false }: { section: CardsSect
           >
             <TileArt tile={tile} />
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', fontWeight: 700 }}>
-              {tile.kindWordTooltipId ? <Tooltip id={tile.kindWordTooltipId}><span>{tile.kindWord}</span></Tooltip> : tile.kindWord}
+              {tile.kindWordTooltipId
+                ? <Tooltip id={tile.kindWordTooltipId}><span>{tile.kindWord}</span></Tooltip>
+                : tile.kindWordHover
+                  ? <Tooltip label={tile.kindWordHover.label} desc={tile.kindWordHover.desc}><span data-tile-kind-hover="">{tile.kindWord}</span></Tooltip>
+                  : tile.kindWord}
             </div>
             <div style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)', fontWeight: 700, overflowWrap: 'anywhere' }}>
               {tile.ref
