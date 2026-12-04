@@ -72,24 +72,24 @@ const step0TheReception: ActionStep = {
     'The audience chamber had the quality of rooms that exist to make people ' +
     'feel the weight of institutional attention: high ceilings, narrow windows admitting ' +
     'cold light in measured portions, marble floors that made every footstep audible to ' +
-    'everyone who mattered. The court functionary who met the agent at the door was polished ' +
+    'everyone who mattered. The court functionary who met {actor} at the door was polished ' +
     'in the way that courts polish people — all surface, very little friction — and his welcome ' +
     'was measured and correct.\n\n' +
     'He did not say: we have heard nothing about you that would give us reason to be careful. ' +
     'He did not need to. The welcome itself said it: doors opening without hesitation, the ' +
     'small courtesies extended without calculation, the way the senior courtier rose slightly ' +
-    'when the agent was announced. These were not performances. They were the court\'s natural ' +
+    'when {actor} was announced. These were not performances. They were the court\'s natural ' +
     'behavior toward someone it had no reason to distrust, which was a rarer thing than most ' +
     'people realized.\n\n' +
     'The senior courtier — a woman of middle years with the hands of someone who had spent a ' +
     'long time writing important correspondence — gestured to the chair across the table from ' +
     'her own. She offered no refreshment. Courts at this level did not offer refreshments to ' +
     'strangers. They offered attention, which was more valuable, and harder to extend.',
-  successAfterimage: 'The court received the agent with cautious openness. The door was ajar.',
+  successAfterimage: 'The court received {actor} with cautious openness. The door was ajar.',
   failureAfterimage: 'The court\'s welcome felt conditional, as though the opening had been hedged.',
-  successAtCostAfterimage: 'The court received the agent, and one courtier smiled too long.',
+  successAtCostAfterimage: 'The court received {actor}, and one courtier smiled too long.',
   criticalSuccessAfterimage: 'Every courtier in the chamber, and what each one feared, stood plain at once.',
-  criticalFailureAfterimage: 'The chamber blurred into silk and murmurs, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The chamber blurred into silk and murmurs, and {actor} chose half-blind.',
   purposeLine: 'Read the court',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `honesty_cunning`; the Repertoire fills the rest of the hand.
@@ -143,23 +143,23 @@ const step1PresentHonestly: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    'The agent chose the simplest course there was: to settle into their own ' +
+    '{actor} chose the simplest course there was: to settle into their own ' +
     'honesty. Not a revelation, not a confession — the court was not a confessional — but ' +
     'the alignment of saying what one means without excess and meaning what one ' +
-    'says without apology. The courtier watched with professional attention as the agent ' +
+    'says without apology. The courtier watched with professional attention as {actor} ' +
     'spoke, and what she heard was someone who was not performing anything.\n\n' +
     'This was unusual enough to be interesting. Courts are fluent in performance. They run ' +
     'on it. But courts also develop, over time, a sensitivity to the absence of performance, ' +
     'the way any specialized environment develops receptors for the things it rarely encounters. ' +
     'The courtier\'s posture shifted almost imperceptibly — not relaxation exactly, but the small ' +
     'recalibration of someone who has met something they hadn\'t accounted for in their morning.\n\n' +
-    'She asked three questions. They were good questions. The agent answered them all. By the ' +
+    'She asked three questions. They were good questions. {actor} answered them all. By the ' +
     'third answer, the senior courtier had set down the pen she\'d been rolling between her ' +
     'fingers and was simply listening.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: -0.05 },
   successAfterimage: 'Honest in the court\'s hearing. The courtier listened — really listened — and found something worth the attention.',
-  failureAfterimage: 'Honest, but the court\'s questions cut to something the agent could not answer cleanly.',
+  failureAfterimage: 'Honest, but the court\'s questions cut to something {actor} could not answer cleanly.',
 };
 
 const step1VeiledThreat: ActionStep = {
@@ -183,7 +183,7 @@ const step1VeiledThreat: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    'The agent folded something underneath their own words — not a threat in the way that ' +
+    '{actor} folded something underneath their own words — not a threat in the way that ' +
     'courts recognize threats, with raised voices and explicit stakes, but the kind of ' +
     'pressure that professionals apply through implication. The weight of: I know more than ' +
     'I have said. The implication of: I have not yet decided what to do with what I know. ' +
@@ -219,10 +219,10 @@ const step1Branch: ActionStepBranch = {
 
 const HONEST_AFTERMATH = {
   overview:
-    'The senior courtier sent a note to the agent\'s lodgings the following morning. It ' +
+    'The senior courtier sent a note to {actor}\'s lodgings the following morning. It ' +
     'was written in a personal hand, not a court hand, which was a distinction that mattered ' +
     'in this place. The note said very little but said it specifically: there was a matter ' +
-    'she had been uncertain how to address, and she thought the agent might be the kind of ' +
+    'she had been uncertain how to address, and she thought {actor} might be the kind of ' +
     'person who would not make the address more complicated than necessary. No signature. ' +
     'Only a small seal pressed into the bottom corner that anyone familiar with the court\'s ' +
     'internal hierarchy would recognize immediately. This was not an official communication. ' +
@@ -240,7 +240,7 @@ const HONEST_AFTERMATH = {
       id: 'honest_court_access',
       kind: 'future_hook' as const,
       title: 'The Courtier\'s Commission',
-      detail: 'A matter outside normal channels. The courtier needs something only the agent can provide.',
+      detail: 'A matter outside normal channels. The courtier needs something only {actor} can provide.',
       polarity: 'gain' as const,
     },
   ],
@@ -250,7 +250,7 @@ const HONEST_AFTERMATH = {
     {
       id: 'honest_react_accept',
       label: 'Accept the commission.',
-      intent: 'The god moves the agent toward the courtier\'s matter — whatever it is, the court\'s trust was worth earning.',
+      intent: 'The god moves {actor} toward the courtier\'s matter — whatever it is, the court\'s trust was worth earning.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -301,7 +301,7 @@ const HONEST_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The courtier\'s note waits. The god does not move the agent toward it yet — but the door stays open.',
+          message: 'The courtier\'s note waits. The god does not press toward it yet — but the door stays open.',
           significance: 0.5,
         },
       ],
@@ -313,7 +313,7 @@ const THREAT_AFTERMATH = {
   overview:
     'The favor the courtier had offered was delivered in two days, through proper channels, ' +
     'without acknowledgment that anything had been asked. Courts are excellent at transacting ' +
-    'things that officially did not happen. The favor was useful. It was also, the agent ' +
+    'things that officially did not happen. The favor was useful. It was also, {actor} ' +
     'understood, the exact price of having made the courtier\'s morning slightly more complicated ' +
     'than it needed to be — no more, no less, calibrated to the millimeter by a professional ' +
     'who had spent fifteen years deciding what things were worth.\n\n' +

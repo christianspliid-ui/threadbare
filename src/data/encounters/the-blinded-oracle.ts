@@ -92,7 +92,7 @@ const step0TheSeer: ActionStep = {
     'The seer was seated inside, facing the door. The eyes were open and the eyes ' +
     'were not there, in the way of eyes that have been gone long enough that the ' +
     'face has reorganized itself around their absence. She did not turn her head ' +
-    'when the agent arrived, because she had already known they were coming in ' +
+    'when {actor} arrived, because she had already known they were coming in ' +
     'the way she knew most things — by means that the people who had taken her ' +
     'sight had been trying to address when they took it.\n\n' +
     '"I know who stands in the doorway," she said. Not a question. "{title}." ' +
@@ -103,9 +103,9 @@ const step0TheSeer: ActionStep = {
     'She had a prophecy. She had been keeping it for some time.',
   successAfterimage: 'She knew who stood in the doorway. She gestured to the bench without turning.',
   failureAfterimage: 'She sensed the arrival but something in the threshold hadn\'t fully resolved — the acknowledgment partial.',
-  successAtCostAfterimage: 'She named the agent, and something in the dying grove had begun to watch.',
+  successAtCostAfterimage: 'She named {actor}, and something in the dying grove had begun to watch.',
   criticalSuccessAfterimage: 'The seer, her prophecy and the wound behind it all stood clear at once.',
-  criticalFailureAfterimage: 'The hut blurred into wrong-hour light and her voice, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The hut blurred into wrong-hour light and her voice, and {actor} chose half-blind.',
   purposeLine: 'Sit with the seer',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `revelation_discretion`; the Repertoire fills the rest of the hand.
@@ -150,7 +150,7 @@ const step1TakeProphecy: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent sat, paid the cost of receiving, and let the prophecy ' +
+    '{actor} sat, paid the cost of receiving, and let the prophecy ' +
     'arrive. Not gently — the seer had been keeping this for long enough that it ' +
     'had accumulated the density of words that have been held rather than ' +
     'spoken, and it arrived in the {title}\'s awareness with the weight of a thing ' +
@@ -180,7 +180,7 @@ const step1AskAboutSight: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent turned their attention from the prophecy to the seer — from ' +
+    '{actor} turned their attention from the prophecy to the seer — from ' +
     'what she was about to give to what had been taken from her. The {title} sat on ' +
     'the bench and did not ask for the prophecy. They asked the older question: ' +
     'how did you lose your sight?\n\n' +

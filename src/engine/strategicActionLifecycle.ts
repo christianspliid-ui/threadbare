@@ -178,6 +178,7 @@ export function renderNameTemplate(
 // Moved to `foundingSite.ts` (THR-1937) so the `create × location` cell can call it
 // without importing the lifecycle; re-exported for the callers that import it from here.
 export { findUnclaimedSite } from './foundingSite';
+import { barePlaceTypeId } from '../data/world-objects';
 import { findUnclaimedSite } from './foundingSite';
 import { plannedBuildingFor, stampLegacyPlace } from './undertakingEconomy';
 
@@ -215,7 +216,7 @@ function leadingReachOfTemplate(templateId: string): ReachDomain | undefined {
  * Returns undefined when there is no subtype to read, in which case the family noun
  * is the right answer anyway.
  */
-function nounForCreatedNode(created: { properties?: Record<string, unknown> }): string | undefined {
+export function nounForCreatedNode(created: { properties?: Record<string, unknown> }): string | undefined {
   // `sublocationTypeId` first: it is what `createSublocation` actually stamps, and
   // reading only the settlement-shaped `locationSubtype` silently returned undefined
   // for every strategic sublocation — the exact nodes this seam christens.
@@ -223,7 +224,9 @@ function nounForCreatedNode(created: { properties?: Record<string, unknown> }): 
     ?? created.properties?.locationSubtype
     ?? created.properties?.locationType;
   if (typeof subtype !== 'string' || subtype.trim().length === 0) return undefined;
-  return subtype
+  // The stamped id carries its registry prefix; left on, a smithy was christened
+  // "The Sublocation Type.smithy of Set Hamlet".
+  return barePlaceTypeId(subtype)
     .split(/[_\-\s]+/)
     .filter(Boolean)
     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())

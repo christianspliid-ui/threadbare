@@ -70,7 +70,7 @@ const step0ThePlant: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The contender planted themselves in the agent\'s path the way someone plants themselves ' +
+    'The contender planted themselves in {actor}\'s path the way someone plants themselves ' +
     'when they have been rehearsing the moment and want the blocking to be legible. A wooden ' +
     'practice blade strapped to their back — not concealed, which was also a statement. ' +
     'The stance was technically correct and carried in it the quality of someone ' +
@@ -86,7 +86,7 @@ const step0ThePlant: ActionStep = {
   failureAfterimage: 'The plant in the road, and then a silence that didn\'t settle the way they had practiced.',
   successAtCostAfterimage: 'The challenge was plain, and a crowd had begun to gather at the roadside.',
   criticalSuccessAfterimage: 'The contender\'s stance, and the flaw hidden in it, stood clear at once.',
-  criticalFailureAfterimage: 'The road blurred into dust and onlookers, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The road blurred into dust and onlookers, and {actor} chose half-blind.',
   purposeLine: 'Size up the contender',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `courage_prudence`; the Repertoire fills the rest of the hand.
@@ -131,7 +131,7 @@ const step1GrantDuel: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent stepped into the bout with the quality of someone for whom this is ' +
+    '{actor} stepped into the bout with the quality of someone for whom this is ' +
     'a real thing happening and not a performance of a real thing. The contender felt ' +
     'the difference immediately. They adjusted. Their form was good — better than the ' +
     'practice blade suggested — and they pressed, which was the point: they had not ' +
@@ -161,11 +161,11 @@ const step1DeclineWithDignity: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent did not reach for the blade. They reached for something adjacent — ' +
+    '{actor} did not reach for the blade. They reached for something adjacent — ' +
     'the register that recognizes what someone is asking for underneath what they\'re ' +
     'asking for. The contender wanted the duel, yes. Underneath the duel they wanted ' +
     'to be seen.\n\n' +
-    'The agent did not unsheath anything. They walked to where the contender was ' +
+    '{actor} did not unsheath anything. They walked to where the contender was ' +
     'standing and looked at them for a moment the way someone looks when they are ' +
     'actually seeing the person in front of them rather than the role the person ' +
     'is playing. Then they said: not today. And then, because the {title} understood ' +
@@ -199,7 +199,7 @@ const DUEL_AFTERMATH = {
     'overcorrection the {title} had noticed — they went back further, to where the ' +
     'problem had started, which required finding a teacher who knew where it started ' +
     'rather than what it looked like. They found one. Two months later, they sent a ' +
-    'message to the yard — not to the agent, to the yard itself, which was a specific ' +
+    'message to the yard — not to {actor}, to the yard itself, which was a specific ' +
     'form of respect — saying they would return. The message said nothing about ' +
     'whether the return was for another bout or for something else. It did not need to.',
   changes: [

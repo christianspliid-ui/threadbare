@@ -15,7 +15,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { WorldGraph } from '../graph';
-import { renderNameTemplate, recordFailureScar } from '../strategicActionLifecycle';
+import { renderNameTemplate, recordFailureScar, nounForCreatedNode } from '../strategicActionLifecycle';
 import { classifyFailureResidue } from '../undertakingCheckpoints';
 import {
   grantHolding,
@@ -271,5 +271,12 @@ describe('holding faces follow a christened name', () => {
     const graph = world();
     expect(() => refreshHoldingFaceNames(graph, 'loc.mill')).not.toThrow();
     expect(refreshHoldingFaceNames(graph, 'loc.nonexistent')).toHaveLength(0);
+  });
+});
+
+describe('the noun a christened place keeps', () => {
+  it('reads the place type without its registry prefix', () => {
+    expect(nounForCreatedNode({ properties: { sublocationTypeId: 'sublocation-type.healing-spring' } })).toBe('Healing Spring');
+    expect(nounForCreatedNode({ properties: { sublocationTypeId: 'guild_chapter' } })).toBe('Guild Chapter');
   });
 });

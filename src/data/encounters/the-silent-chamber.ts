@@ -85,9 +85,9 @@ const step0TheDoor: ActionStep = {
     'suspended. The chamber had been waiting.',
   successAfterimage: 'The mechanism yielded. The lantern held. The manuscript on its plinth.',
   failureAfterimage: 'The chamber\'s threshold resisted — not entirely, but enough to make the entry feel uncertain.',
-  successAtCostAfterimage: 'The chamber opened, and the lantern flame bent toward the agent.',
+  successAtCostAfterimage: 'The chamber opened, and the lantern flame bent toward {actor}.',
   criticalSuccessAfterimage: 'The manuscript, and what the guild had buried in it, stood clear at once.',
-  criticalFailureAfterimage: 'The chamber blurred into dust and guttering light, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The chamber blurred into dust and guttering light, and {actor} chose half-blind.',
   purposeLine: 'Face the manuscript',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `revelation_discretion`; the Repertoire fills the rest of the hand.
@@ -132,12 +132,12 @@ const step1ReadTheLore: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent paid the cost of attention and let the knowledge ' +
+    '{actor} paid the cost of attention and let the knowledge ' +
     'arrive. Not gently — the manuscript was forbidden because it was true, and ' +
     'true things of this kind arrive with the weight of information ' +
     'that changes the shape of what you knew before. The {title} paid the essence ' +
     'that the chamber demanded and let the text in.\n\n' +
-    'The lantern held for as long as the reading took. When the agent rose from the ' +
+    'The lantern held for as long as the reading took. When {actor} rose from the ' +
     'plinth, the knowledge was already beginning to settle into the places where ' +
     'understanding goes when it arrives in this form — not stored, not filed, ' +
     'but structural. The kind of knowing that cannot be unknowed. The chamber ' +
@@ -162,14 +162,14 @@ const step1DestroyUnread: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent turned toward the lantern rather than the plinth — toward ' +
+    '{actor} turned toward the lantern rather than the plinth — toward ' +
     'the ending rather than the reading. The {title} brought the flame to the ' +
     'manuscript\'s binding, which caught as undyed leather catches, without drama, ' +
     'just commitment. The pages were thorough and uniform, the way pages burn when ' +
     'they have been written by someone who knew what they were writing and did not ' +
     'protect their work against fire, because the protection was always supposed ' +
     'to be the locked door.\n\n' +
-    'The agent walked out with clean hands and colder. The chamber\'s lantern had ' +
+    '{actor} walked out with clean hands and colder. The chamber\'s lantern had ' +
     'gone out on its own when the burning finished. The ruin behind them was ' +
     'the same ruin it had been before, except that the thing the guild had meant ' +
     'to preserve inside its most careful lock was now ash on a stone plinth.',

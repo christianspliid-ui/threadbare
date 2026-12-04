@@ -80,7 +80,7 @@ const step0TheOffer: ActionStep = {
     'now living could remember.\n\n' +
     'The magistrate was seated at a writing desk near the far arch, which was a strange ' +
     'place to have a writing desk unless the magistrate had chosen it because it was not ' +
-    'visible from the door. They looked up when the agent entered. Not surprised. The ' +
+    'visible from the door. They looked up when {actor} entered. Not surprised. The ' +
     'magistrate had arranged for this meeting to happen in the way people arrange for ' +
     'meetings when they cannot be seen to have arranged them.\n\n' +
     'The offer was wrapped in the language of plausible deniability: ' +
@@ -92,9 +92,9 @@ const step0TheOffer: ActionStep = {
     'choice of meeting place.',
   successAfterimage: 'A name. Tomorrow. The magistrate\'s hands stayed flat on the desk.',
   failureAfterimage: 'The offer was laid out, but something in the room hadn\'t settled into its full weight yet.',
-  successAtCostAfterimage: 'The offer was plain, and the magistrate now knew the agent\'s face.',
+  successAtCostAfterimage: 'The offer was plain, and the magistrate now knew {actor}\'s face.',
   criticalSuccessAfterimage: 'The name, the coin and the condemned all stood clear at once.',
-  criticalFailureAfterimage: 'The cloister blurred into lamplight and half-words, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The cloister blurred into lamplight and half-words, and {actor} chose half-blind.',
   purposeLine: 'Weigh the offer',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `mercy_ruthlessness`; the Repertoire fills the rest of the hand.
@@ -140,19 +140,19 @@ const step1CarryOut: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent took the work, and carried it with grim purpose — not heat, not righteousness, ' +
+    '{actor} took the work, and carried it with grim purpose — not heat, not righteousness, ' +
     'but the cold specific gravity of work that has been accepted and must now be done. ' +
-    'The magistrate had offered debt erasure and coin; the agent understood that what the ' +
-    'magistrate had actually offered was a mirror of the agent\'s standing: the work ' +
+    'The magistrate had offered debt erasure and coin; {actor} understood that what the ' +
+    'magistrate had actually offered was a mirror of {actor}\'s standing: the work ' +
     'that only {title} could do.\n\n' +
-    'The sentence was carried. The magistrate never thanked the agent by name — ' +
+    'The sentence was carried. The magistrate never thanked {actor} by name — ' +
     'there was no name, in the official record, to thank. The debt was erased quietly, ' +
     'through channels the magistrate had not explained and did not need to explain. ' +
     'The coin arrived the following evening, counted, no note. The courthouse had ' +
     'the stillness of a building that has gotten what it needed.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'Carried. The debt erased. The magistrate did not look up when the agent left.',
+  successAfterimage: 'Carried. The debt erased. The magistrate did not look up when {actor} left.',
   failureAfterimage: 'The work was attempted but something slipped in the execution — the magistrate\'s expression held a question.',
 };
 
@@ -169,15 +169,15 @@ const step1WarnTheCondemned: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent did not comply. They chose the opposite: the ' +
+    '{actor} did not comply. They chose the opposite: the ' +
     'kind of resolve that turns away from a clean exit and chooses the expensive one ' +
-    'instead. The agent left the magistrate waiting in the cloister. Word went ' +
+    'instead. {actor} left the magistrate waiting in the cloister. Word went ' +
     'out by a different path — not official, not traceable — that the blade was coming ' +
     'and from which direction.\n\n' +
     'The condemned had time. Whether they used it was their own. The magistrate, ' +
     'who had remained at the writing desk in the cloister until it was too late for ' +
     'the arrangement to proceed, would eventually understand that {title} had refused ' +
-    'a commission that had seemed, given the agent\'s reputation, like an obvious ' +
+    'a commission that had seemed, given {actor}\'s reputation, like an obvious ' +
     'acceptance. The magistrate would file this understanding somewhere inconvenient.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
@@ -204,7 +204,7 @@ const CARRY_AFTERMATH = {
     'had always operated — not through corruption exactly, but through the quiet ' +
     'understanding that the law has two surfaces, and that someone must tend the underside. ' +
     'The name that had been named at the cloister desk was no longer a name that would ' +
-    'cause problems for the magistrate. The agent\'s debt was gone. There were no records. ' +
+    'cause problems for the magistrate. {actor}\'s debt was gone. There were no records. ' +
     'There was, however, a family. Families, in the experience of anyone who had been ' +
     'doing this work long enough, always found out. The question was only when, and ' +
     'what they did with the finding.',
@@ -533,7 +533,7 @@ export const THE_EXECUTIONERS_COMMISSION_TEMPLATE: UnifiedActionTemplate = withE
       'commission is no longer pending.',
     failure:
       'The meeting left the commission in an uncertain state — the magistrate unclear ' +
-      'on whether the work would proceed, the agent unclear on the full terms of what ' +
+      'on whether the work would proceed, {actor} unclear on the full terms of what ' +
       'had been offered.',
   },
 

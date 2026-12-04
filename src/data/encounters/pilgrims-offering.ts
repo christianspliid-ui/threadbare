@@ -77,7 +77,7 @@ const step0ThePilgrim: ActionStep = {
     'stopping there had become something different from simply stopping. The ground ' +
     'around the cairn was worn smooth by knees and feet, which meant the stopping was ' +
     'regular and had been regular for some time.\n\n' +
-    'The pilgrim was kneeling when the agent arrived, head down, both hands extended in ' +
+    'The pilgrim was kneeling when {actor} arrived, head down, both hands extended in ' +
     'the old form — palms up, fingers together, something balanced in the cup of the hands. ' +
     'A bundle of dried herbs tied with thread the color of old honey. Not a valuable thing. ' +
     'Very much a personal one.\n\n' +
@@ -90,7 +90,7 @@ const step0ThePilgrim: ActionStep = {
   failureAfterimage: 'The pilgrim looked up, uncertain — as though the recognition they had hoped for was arriving at the wrong angle.',
   successAtCostAfterimage: 'The pilgrim knelt on, and their hands had begun to shake.',
   criticalSuccessAfterimage: 'Every year the pilgrim had carried showed in the bundle at once.',
-  criticalFailureAfterimage: 'The shrine blurred into dust and herb-smell, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The shrine blurred into dust and herb-smell, and {actor} chose half-blind.',
   purposeLine: 'Meet the pilgrim',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `tradition_novelty`; the Repertoire fills the rest of the hand.
@@ -143,17 +143,17 @@ const step1AcceptGraciously: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent bent toward the offering — not the gesture of someone receiving ' +
+    '{actor} bent toward the offering — not the gesture of someone receiving ' +
     'tribute, but the gesture of someone who understands what the bundle in the pilgrim\'s ' +
     'hands has cost them. The herbs had been carried a long distance. The thread had been ' +
     'tied by someone who did not have easy access to nice thread. These were not observations. ' +
-    'They were weight, and the agent let that weight arrive in their own bearing ' +
+    'They were weight, and {actor} let that weight arrive in their own bearing ' +
     'without language.\n\n' +
-    'The agent accepted the bundle with both hands — the correct form, the one that says: ' +
+    '{actor} accepted the bundle with both hands — the correct form, the one that says: ' +
     'I am receiving what you are giving, which is not the herbs but the intention behind them. ' +
     'The pilgrim\'s breath released in stages. Their hands did not shake exactly, but something ' +
     'that had been held very tight in them let go.\n\n' +
-    '"I will carry this," the agent said. It was the right thing to say. The pilgrim heard ' +
+    '"I will carry this," {actor} said. It was the right thing to say. The pilgrim heard ' +
     'the fullness of it and looked at the cairn and looked back at the {title} and did ' +
     'not say anything else, because there was nothing else that needed to be said.',
   successMetadata: { reputationDelta: 0.05 },
@@ -184,8 +184,8 @@ const step1BlessInstead: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent did something gentle: they turned the offering back toward the giver, ' +
-    'not as refusal but as amplification. The agent\'s hands rested for a moment on the ' +
+    '{actor} did something gentle: they turned the offering back toward the giver, ' +
+    'not as refusal but as amplification. {actor}\'s hands rested for a moment on the ' +
     'pilgrim\'s still-extended palms — not taking, but touching — and the bundle of herbs ' +
     'remained where it was while something else moved through the contact.\n\n' +
     'It was the kind of blessing that does not announce itself. No light, no formality, ' +
@@ -196,7 +196,7 @@ const step1BlessInstead: ActionStep = {
     'The pilgrim went very still. Then they closed their hands around the herbs and held ' +
     'them against their chest instead of offering them outward. A different gesture: ' +
     'keeping rather than giving. As though what they had brought to leave at the shrine ' +
-    'was now something to carry with them. The agent moved on. At the shrine behind them, ' +
+    'was now something to carry with them. {actor} moved on. At the shrine behind them, ' +
     'a cloth strip tied to the branches above the cairn had loosened in the still air and ' +
     'wrapped itself once around the topmost stone.',
   successMetadata: { reputationDelta: 0.05 },
@@ -222,11 +222,11 @@ const step1Branch: ActionStepBranch = {
 
 const ACCEPT_AFTERMATH = {
   overview:
-    'The herbs were small enough to carry in a belt pouch. The agent carried them. Three ' +
-    'days later, a child in a settlement the agent passed through recognized the bundle by ' +
+    'The herbs were small enough to carry in a belt pouch. {actor} carried them. Three ' +
+    'days later, a child in a settlement {actor} passed through recognized the bundle by ' +
     'its smell — her grandmother had made the same preparation, had tied it the same way — ' +
     'and asked, with the complete lack of social filtration that children have, where the ' +
-    'agent had gotten it. The agent told the truth. The child went to find her grandmother. ' +
+    'agent had gotten it. {actor} told the truth. The child went to find her grandmother. ' +
     'The grandmother, when the story was relayed to her, sat down heavily in her chair and ' +
     'was quiet for a time and then said: that pilgrim is my brother\'s youngest, who has ' +
     'been walking to every shrine on the road south for six years, looking for the answer ' +
@@ -254,7 +254,7 @@ const ACCEPT_AFTERMATH = {
     {
       id: 'accept_react_keep',
       label: 'Keep carrying the offering.',
-      intent: 'Let the bundle remain in the agent\'s keeping — what the pilgrim gave is not finished yet.',
+      intent: 'Let the bundle remain in {actor}\'s keeping — what the pilgrim gave is not finished yet.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -526,7 +526,7 @@ export const PILGRIMS_OFFERING_TEMPLATE: UnifiedActionTemplate = withEncounterCo
       'The intention behind it is not.',
     success:
       'The offering changed hands, or the blessing moved from the shrine back to the giver. ' +
-      'Either way, neither the pilgrim nor the agent is exactly the same person who arrived at this cairn.',
+      'Either way, neither the pilgrim nor {actor} is exactly the same person who arrived at this cairn.',
     failure:
       'The moment was real but did not land cleanly. The pilgrim left without the full ' +
       'weight of their intention finding its target.',

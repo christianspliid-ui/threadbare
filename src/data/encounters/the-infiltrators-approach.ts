@@ -72,7 +72,7 @@ const step0TheProposal: ActionStep = {
     'The back room had the quality of a space that had heard things before and was ' +
     'not surprised to hear them again. Two lamps. A table that leaned slightly toward ' +
     'the window. Someone had left a cup that no one had removed.\n\n' +
-    'The hood stayed up. The stranger slid into the seat across from the agent the ' +
+    'The hood stayed up. The stranger slid into the seat across from {actor} the ' +
     'way someone slides into a seat when they have been watching the room long enough ' +
     'to know which approach goes unnoticed. They spoke low — names, specific names, ' +
     'the kind of names that do not travel as far as the stranger was implying unless ' +
@@ -85,7 +85,7 @@ const step0TheProposal: ActionStep = {
   failureAfterimage: 'The stranger laid out the proposal, but something in the room did not settle into the shape they had expected.',
   successAtCostAfterimage: 'The names were laid out, and someone at the bar had seen the booth.',
   criticalSuccessAfterimage: 'The stranger, the master and every name between them stood clear at once.',
-  criticalFailureAfterimage: 'The booth blurred into lamp-smoke and whispers, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The booth blurred into lamp-smoke and whispers, and {actor} chose half-blind.',
   purposeLine: 'Hear the proposal',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `honesty_cunning`; the Repertoire fills the rest of the hand.
@@ -131,12 +131,12 @@ const step1AcceptDeal: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent said yes — not out loud, because the right answer in this kind of room ' +
+    '{actor} said yes — not out loud, because the right answer in this kind of room ' +
     'is a gesture, not a word. A hand placed flat on the table for a moment, then ' +
     'lifted. The intelligence would come first; shelter would follow when it arrived ' +
     'and was verified as what the stranger said it was.\n\n' +
     'The stranger understood the structure of the agreement. They slid a folded paper ' +
-    'across the table — not the full list, a sample, the names on top — and the agent ' +
+    'across the table — not the full list, a sample, the names on top — and {actor} ' +
     'read it with the quality of attention that tells a room the reader knows what ' +
     'they are looking at. The stranger watched the reader read and came to some ' +
     'conclusion about their own safety in the arrangement. Their posture changed in ' +
@@ -160,12 +160,12 @@ const step1RevealToMaster: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent did not take the deal. They took the information — which is a different thing. ' +
+    '{actor} did not take the deal. They took the information — which is a different thing. ' +
     'The stranger was offering betrayal. The {title} accepted the betrayal and then ran it ' +
     'one layer deeper: through three cut-outs, before the stranger had left the building, ' +
     'word went to the rival master that their operative was in this room, had come to this ' +
     'table, had offered exactly this.\n\n' +
-    'The stranger did not know. They finished speaking, received the agent\'s considered ' +
+    'The stranger did not know. They finished speaking, received {actor}\'s considered ' +
     'silence, and left the way they came in. They had told themselves the meeting had ' +
     'gone well. The rival master would have a different opinion by morning, and the ' +
     'operative would have to resolve the gap between those two versions of events.',

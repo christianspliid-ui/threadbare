@@ -118,7 +118,7 @@ const LINEAR_AFTERMATH = {
       id: 'healer_departs',
       kind: 'reputation' as const,
       title: 'Maret Departs',
-      detail: 'The wandering healer leaves the settlement. Her disposition toward the agent is set by the outcome.',
+      detail: 'The wandering healer leaves the settlement. Her disposition toward {actor} is set by the outcome.',
       polarity: 'mixed' as const,
     },
     {

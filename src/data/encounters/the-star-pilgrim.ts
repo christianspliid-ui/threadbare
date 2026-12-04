@@ -92,7 +92,7 @@ const step0TheChild: ActionStep = {
     'where tired was the word that applied. The child\'s breathing was shallow in the ' +
     'way that means the body is working at something the rest of the system ' +
     'is not being told about.\n\n' +
-    'The father did not speak first. He stopped when the agent appeared and stood in the ' +
+    'The father did not speak first. He stopped when {actor} appeared and stood in the ' +
     'road and waited. Then he unwrapped the blanket from around the child\'s shoulders — ' +
     'slowly, the way people move when they are doing something they have been rehearsing ' +
     'for a long time and are now doing for the last time. He did not say {title}. ' +
@@ -101,7 +101,7 @@ const step0TheChild: ActionStep = {
   failureAfterimage: 'The unwrapping, and then a silence that arrived at the wrong angle.',
   successAtCostAfterimage: 'The child lay bare to the road, and the father\'s knees had begun to give.',
   criticalSuccessAfterimage: 'The child\'s sickness, and what each mending would cost, stood clear at once.',
-  criticalFailureAfterimage: 'The road blurred into dust and the child\'s breathing, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The road blurred into dust and the child\'s breathing, and {actor} chose half-blind.',
   purposeLine: 'Meet the child',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `sacrifice_survival`; the Repertoire fills the rest of the hand.
@@ -146,7 +146,7 @@ const step1ChannelRadiance: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent opened the full channel — the one that star-touch runs through when it ' +
+    '{actor} opened the full channel — the one that star-touch runs through when it ' +
     'runs, and that costs the one who opens it — and set it moving toward the child. Not ' +
     'curative exactly. Not a repair of something broken. More like a realignment of the ' +
     'terms the child\'s body was operating under.\n\n' +
@@ -154,7 +154,7 @@ const step1ChannelRadiance: ActionStep = {
     'and then released, the way hands release when they recognize that what they are ' +
     'holding has changed. The child\'s breathing shifted — not dramatically, not suddenly, ' +
     'but in the way that a room shifts when someone opens a window: the air is the same ' +
-    'air, but it is moving now. The child opened their eyes. They looked at the agent. ' +
+    'air, but it is moving now. The child opened their eyes. They looked at {actor}. ' +
     'They did not say anything. They looked at their father. The father said: {title}. ' +
     'It was the first word he had said since stopping.',
   successMetadata: { reputationDelta: 0.08 },
@@ -175,14 +175,14 @@ const step1BlessAndSend: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent did not open the full channel. What they gave instead was a direction and a ' +
+    '{actor} did not open the full channel. What they gave instead was a direction and a ' +
     'blessing of the kind that does not guarantee outcomes but changes the quality of the ' +
-    'road toward them. The agent laid hands on the child\'s forehead for a moment — the ' +
+    'road toward them. {actor} laid hands on the child\'s forehead for a moment — the ' +
     'old form, which the father recognized from something his own grandmother had done, ' +
     'which was not coincidence — and then pointed northeast, toward the sister shrine ' +
     'the {title} knew was three hours\' travel on a flat road.\n\n' +
     'The father listened. He wrapped the child back in the blanket. He turned northeast. ' +
-    'He had not said thank you yet, which some people read as ingratitude and the agent ' +
+    'He had not said thank you yet, which some people read as ingratitude and {actor} ' +
     'read correctly as a man who had run out of the kind of emotional surplus that thanks ' +
     'requires and was saving everything remaining for the walk.',
   successMetadata: { reputationDelta: 0.05 },

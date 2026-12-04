@@ -100,10 +100,10 @@ const step0TheOffer: ActionStep = {
     '"I know where the Pale Court keeps its shrine in the Vessen uplands. ' +
     'I have not sold this to anyone because I wanted to sell it to you, and because ' +
     'what I want in return is something only your people can give me." ' +
-    'She turned the ledger to face the agent. The last debt was circled in red ink. ' +
+    'She turned the ledger to face {actor}. The last debt was circled in red ink. ' +
     '"Brinewall. The curing technique. The {cast:carin_harken} family\'s process — the tidal pools, ' +
     'the calcium-ite, the timing. I need a working description." ' +
-    'She met the agent\'s eyes with the flat professional regard of someone who has ' +
+    'She met {actor}\'s eyes with the flat professional regard of someone who has ' +
     'calculated this conversation twelve times before having it.',
   successAfterimage: 'The god read the ledger and the friendship it would cost.',
   failureAfterimage: 'The god read the ledger, but the broker\'s calm made the sums hard to hold.',
@@ -194,12 +194,12 @@ const step1AcceptExtraction: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    '{cast:carin_harken} walked the agent through the second curing shed as though showing ' +
+    '{cast:carin_harken} walked {actor} through the second curing shed as though showing ' +
     'a friend a garden. She pointed out where the calcium-ite deposit surfaced through ' +
     'the floor stones — a pale vein of mineral that the family had chipped at for three ' +
     'generations. Her daughter Lenne brought tea and dried plums. {cast:carin_harken} talked while she ' +
     'worked, her hands moving through the process the way a musician\'s hands move through ' +
-    'a piece they have played ten thousand times. The agent listened. And the agent ' +
+    'a piece they have played ten thousand times. {actor} listened. And {actor} ' +
     'recorded — not the way a guest remembers a host\'s generosity, but the way a ' +
     'surveyor records a claim.',
   successMetadata: {
@@ -310,7 +310,7 @@ const ACCEPT_AFTERMATH = {
       id: 'accept_hidden_mark',
       kind: 'reputation_tally' as const,
       title: 'Betrayal Mark',
-      detail: 'A hidden mark placed on the agent. When Brinewall investigates, this increases discovery chance.',
+      detail: 'A hidden mark placed on {actor}. When Brinewall investigates, this increases discovery chance.',
       polarity: 'loss' as const,
     },
   ],
@@ -428,7 +428,7 @@ const REFUSE_AFTERMATH = {
       id: 'refuse_alliance_preserved',
       kind: 'reputation' as const,
       title: 'Alliance Preserved',
-      detail: 'Brinewall community trust slightly increased. The agent\'s continued reliability registers.',
+      detail: 'Brinewall community trust slightly increased. {actor}\'s continued reliability registers.',
       polarity: 'gain' as const,
     },
     {
@@ -456,7 +456,7 @@ const REFUSE_AFTERMATH = {
       id: 'refuse_principle_established',
       kind: 'reputation_tally' as const,
       title: 'Principle Established',
-      detail: 'The agent network learns that alliances are not expendable. Future contacts assess the player as principled.',
+      detail: '{actor} network learns that alliances are not expendable. Future contacts assess the player as principled.',
       polarity: 'gain' as const,
     },
   ],

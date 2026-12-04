@@ -83,7 +83,7 @@ const step0TheKneeling: ActionStep = {
   failureAfterimage: 'He looked up uncertain — as if the recognition he had been pointed toward was arriving sideways.',
   successAtCostAfterimage: 'The merchant told it all, and the telling cost him his pride.',
   criticalSuccessAfterimage: 'The robbery and the guildhall\'s politics stood plain at once.',
-  criticalFailureAfterimage: 'The merchant\'s story blurred into numbers, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The merchant\'s story blurred into numbers, and {actor} chose half-blind.',
   purposeLine: 'Hear the merchant',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `asceticism_extravagance`; the Repertoire fills the rest of the hand.
@@ -129,7 +129,7 @@ const step1Intercede: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent walked to the guildhall with the quality of ' +
+    '{actor} walked to the guildhall with the quality of ' +
     'presence that makes doors open before a hand reaches them. The guildmaster was in the ' +
     'middle of something — ledgers, a heated exchange about a border tariff — and he stopped ' +
     'when {title} entered, the way men stop when they have learned that certain interruptions ' +
@@ -137,7 +137,7 @@ const step1Intercede: ActionStep = {
     'The merchant\'s name was said. The loss was named. The guildmaster\'s expression did not ' +
     'move much, but the conversation about the tariff was ended, which meant something about ' +
     'where the guildmaster\'s real attention was. He said: let him come in tomorrow morning. ' +
-    'He said it to his clerk, not to the agent, which was the correct form — as though the ' +
+    'He said it to his clerk, not to {actor}, which was the correct form — as though the ' +
     'matter was already decided and only the paperwork remained.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
@@ -158,10 +158,10 @@ const step1MarkRobbers: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent said nothing about the guildhall. The guildhall was a lobby of an argument ' +
+    '{actor} said nothing about the guildhall. The guildhall was a lobby of an argument ' +
     'that would resolve itself when it was ready. What was useful was the description of ' +
     'the road, the point where the caravan had stopped, the pattern of a robbery ' +
-    'that left drivers alive — and the agent filed all of this in the part of awareness ' +
+    'that left drivers alive — and {actor} filed all of this in the part of awareness ' +
     'that tracks things for later.\n\n' +
     'The merchant left without a commitment and understood he was not getting one. What he ' +
     'got instead was a question about the driver\'s condition — asked with a precision that ' +
