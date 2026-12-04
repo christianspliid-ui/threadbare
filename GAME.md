@@ -1,19 +1,47 @@
 # Threadbearer as it is today
 
-Written 2026-12-04 from the code and from one short play session, not from design documents. Keep it to one page. Correct it whenever the game proves it wrong.
+Written 2026-12-04 from the code and from one full run played from the front door to the end of an age. Keep it to one page. Correct it whenever the game proves it wrong.
+
+## What the game should feel like
+
+Christian's words, 2026-12-04:
+
+> Like a mix between Eldritch Horror, Arkham Horror board games and Stellaris. It's this living, breathing, simulated world where you start small and you build bigger. That's from Stellaris. From Arkham Horror and Eldritch Horror, it's the opportunity to follow characters and stories and the deep character progression and development through a tumultuous and interesting journey filled with challenges and wins and losses across interesting character arcs. It's not that power fantasy, more as it's the interesting stories. It's not always success. It's just cool failures also. The feeling you should sit with when you're done is: I made a lot of choices, a lot of fucking funny things happened. The feeling that some of the agents are alive, that they make decisions themselves and you can only influence and nudge them. They're not just things on a board. Like in the old days when I opened an atlas book and just looked at the world and all the places and it just exhilarated my fantasy. So having the world as a central character, a world that's interesting with interesting places and factions, is also very important. The encounter and action systems is where you pull the character or the situation out in front of you and tell the story. And then also inspired by this Malazan Book of the Fallen large-scale cosmological battle between gods that are actually just aspects of reality that mingle and interact and shape the world through convergences and conflicts and tells us something about how it is to be human.
 
 ## What the player is
 
 A newly woken god, an **Ascendant**, in a generated fantasy world that is already old. The god cannot act directly. It holds **threads** to mortals, starting with one, **the First**, and bends their stories by playing **cards** paid for with **essence** from eight spheres (Mind, Spirit, Force, Matter, Energy, Life, Time, Entropy).
 
-## What a session looks like
+## What a run looks like
+
+A run is one **age**: about two and a half game years, 850 ticks, 25 to 40 minutes at normal speed.
 
 1. **Front door** (`/`): title screen, New World.
-2. **Opening**: choose an Ascendant, remember who you were, meet the First.
-3. **The map**: a hex map of the known world with a clock that runs or pauses. The left rail shows the god's essence and cards. The right rail shows threads and the chronicle.
-4. **Scenes** (encounters): the world pauses on a written situation about a mortal. The player plays cards into it or stays silent, sees odds as a word from Doomed to Fated, and fate answers.
-5. **Between scenes** the world moves by itself: mortals pursue wants, factions scheme and go to war, towns grow, rivals rise, and a **Doom** clock advances through stages.
-6. **A goal**, the Mandate, sets what the god is trying to bring about before the Doom lands.
+2. **Opening** (three minutes): remember who you were, pour yourself into spheres, choose the First from three painted mortals, nudge them through one dilemma, choose what they will become.
+3. **The map**: a hex map with a clock that runs by itself and stops when a scene needs you. Left rail: essence and cards. Right rail: threads and the chronicle.
+4. **Scenes**: a written situation about the First in two or three steps. Each step you play cards or stay silent, read the odds as a word from Doomed to Fated, and the answer arrives after the world has turned a little. The run above had 17 steps across 8 stories.
+5. **Between scenes** the First does small jobs alone, claims roads and buildings, and has dreams and "journey" visions that ask you to pick a line. Rival gods and rulers scheme in the background. New panels unlock about once every two minutes through the first year.
+6. **The end**: the **Doom** bar fills and the age ends, or the **Mandate** is fulfilled first. One screen names the doom, says how the First ended and lists three things the world will remember. A second screen keeps a few "echoes" and offers a new world.
+
+## What is strong
+
+- The front door and the whole opening. Choosing the First and the first dilemma are the best three minutes in the game.
+- Authored scenes: the leaning bell tower, the fallen silver drift, the mill lease. Short, concrete, with a real choice and failures that read well.
+- The odds word, the helps and hinders lines, and "At this pace, Doom ends the age before your Mandate is fulfilled" are clear.
+- The world has a written past and keeps moving.
+
+## What a player hits
+
+- **The game drops when the map appears.** After painted portraits come flat mustard hexes with a dot on them. Nothing on the map shows a story happening. This is the furthest thing from the atlas feeling.
+- **The First stops being a person.** The opening gives a wall-watcher who heard something below the wall. The run then sends her to read stars, collect tales, price a mill lease and claim three roads. Nothing follows from who she is or from what you chose for her.
+- **Stories repeat word for word.** Of 8 stories in the run, 3 were told twice, the first one within five minutes.
+- **The player is a spectator between scenes.** The First's small jobs flick past on her card. The three cards in hand are never asked for. A full run can be finished by pressing one button.
+- **Too many voices.** In year one: about ten "new beside the map" panels, dozens of rival and ruler notices about places never seen, a chronicle that passed 2,600 entries, a god sheet with twelve spheres and three signatures. The depth is not hidden. It is all talking at once.
+- **Scene cards are mostly the same six.** Insurance, Heavy hand, Mercy, Boost, Omen and a trait card, all with one bowl picture. The cards written for the scene are the good ones and there are one or two per step.
+- **Wants, vows and hunts never surfaced.** In a whole age with one mortal, no vow, enemy or chase was shown.
+- **The ending forgets the run.** It names the doom and three facts about spheres and places. None of the scenes, choices or failures come back. The second screen contradicted the first about the First's fate and kept "echoes" of three strangers.
+- **Names leak.** "Rhoen's Sublocation Type.healing Spring", "Horsepolis", "Armory (Ardenmor Keep)".
+- **It gets heavy.** By year two each tick took half a second in a software-rendered browser. Not yet checked on a real graphics card.
 
 ## What is under the hood
 
@@ -22,26 +50,6 @@ A newly woken god, an **Ascendant**, in a generated fantasy world that is alread
 - `src/components/`: the interface. `Game/` is the main view, `HexMapV2/` the Three.js map.
 - About 1,800 test files. The world is deterministic from a seed.
 
-## What is strong
+## How the run was played
 
-- The front door looks finished.
-- The world arrives with a written past and keeps moving without the player.
-- Scene writing is good: short, concrete, with a real dilemma.
-
-## What a new player hits
-
-- No clear first move on the opening map screen.
-- More than a dozen invented words before the first choice.
-- The map is flat and empty next to the painted art elsewhere.
-- A scene can deal nine cards at once, all with the same placeholder picture.
-- People outside scenes are thin: a letter for a portrait and a one-line description.
-- Some generated place names break the tone.
-- It is hard to tell how a run is going, how long it lasts and how it ends.
-
-## What the game should feel like
-
-*To be written with Christian in his own words, ten sentences at most. Until then: a player should feel like a patient, half-seen god whose small nudges turn into stories worth retelling.*
-
-## Not yet verified
-
-Nobody has written down a full run from the front door to an ending under this setup. That is the first task in `NEXT.md`.
+Front door to the first map scene by hand. Then a script that pressed the real buttons and logged every scene, playing a card on two steps of three, to autumn of year 2. The last 230 ticks were fast-forwarded without choices because the browser had slowed. The ending was read by hand.
