@@ -120,6 +120,9 @@ async function play(page) {
   let lastDate = '';
   let lastToast = '';
   let seasons = 0;
+  let lastChoiceKey = '';
+  let lastChoice = '';
+  let choiceTries = 0;
 
   while (ticks < MAX_TICKS) {
     if (Date.now() - startedAt > WALL_CLOCK_LIMIT_MS) {
@@ -137,6 +140,7 @@ async function play(page) {
       lastDate = screen.date;
       seasons += 1;
       record('season', { date, text: `tick ${ticks}` });
+      writeTranscript();
       await page
         .screenshot({ path: path.join(OUT_DIR, `season-${String(seasons).padStart(2, '0')}.png`), timeout: 20_000 })
         .catch(() => {});
@@ -208,12 +212,23 @@ async function play(page) {
         continue;
       }
       // A dream, a vision or a dilemma: its options are buttons with a quoted line.
-      const choice = screen.buttons.find((b) => /\n["“]/.test(b));
-      if (choice) {
-        record('choice', { date, title: oneLine(screen.held, 120), text: oneLine(screen.tail.slice(-900)), played: oneLine(choice, 200) });
-        await clickButton(page, choice.split('\n')[0]);
+      const choices = screen.buttons.filter((b) => /\n["“]/.test(b));
+      if (choices.length > 0 && choiceTries < choices.length * 2) {
+        // Same options as last time means the last press did nothing: try the next one.
+        const key = choices.join('|');
+        if (key === lastChoiceKey) {
+          record('dead-button', { date, title: oneLine(screen.held, 120), text: oneLine(lastChoice, 200) });
+          choiceTries += 1;
+        } else {
+          lastChoiceKey = key;
+          choiceTries = 0;
+          record('choice', { date, title: oneLine(screen.held, 120), text: oneLine(screen.tail.slice(-900)) });
+        }
+        lastChoice = choices[choiceTries % choices.length];
+        events[events.length - 1].played = oneLine(lastChoice, 200);
+        await clickButton(page, lastChoice.split('\n')[0]);
         await page.waitForTimeout(2000);
-        holdTries = 0;
+        holdTries = HOLD_TRIES_BEFORE_FALLBACK - 1;
         continue;
       }
       const soft = screen.buttons.find((b) => SOFT_EXITS.test(b));

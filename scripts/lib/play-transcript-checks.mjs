@@ -5,7 +5,7 @@
 
 /**
  * @typedef {{
- *   kind: 'season' | 'scene' | 'choice' | 'moment' | 'aftermath' | 'notice' | 'ending' | 'stuck' | 'error' | 'pace',
+ *   kind: 'season' | 'scene' | 'choice' | 'moment' | 'aftermath' | 'notice' | 'ending' | 'stuck' | 'error' | 'pace' | 'dead-button',
  *   date?: string, title?: string, text: string,
  *   cards?: string[], played?: string | null, result?: string, tick?: number,
  * }} PlayEvent
@@ -44,7 +44,7 @@ export function findRepeatedScenes(events) {
 export function findLeaks(events) {
   const problems = new Set();
   for (const e of events) {
-    if (e.kind === 'pace' || e.kind === 'error' || e.kind === 'stuck' || e.kind === 'season') continue;
+    if (e.kind === 'pace' || e.kind === 'dead-button' || e.kind === 'error' || e.kind === 'stuck' || e.kind === 'season') continue;
     const fields = [e.title, e.text, e.result, ...(e.cards ?? [])].filter(Boolean);
     for (const field of fields) {
       for (const { name, pattern } of LEAK_PATTERNS) {
@@ -75,6 +75,7 @@ export function checkTranscript(events) {
   const problems = [
     ...events.filter((e) => e.kind === 'error').map((e) => e.text),
     ...events.filter((e) => e.kind === 'stuck').map((e) => `stuck: ${e.title ?? ''} ${e.text}`.slice(0, 400)),
+    ...new Set(events.filter((e) => e.kind === 'dead-button').map((e) => `a choice did nothing when pressed (${e.date}): ${e.text}`)),
     ...findRepeatedScenes(events),
     ...findLeaks(events),
   ];
