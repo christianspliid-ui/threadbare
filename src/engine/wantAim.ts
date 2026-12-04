@@ -54,6 +54,7 @@ import {
   type WantAimPosture,
   type WantAimRow,
   type WantAimSense,
+  WANT_AIM_MAX_JOURNEY_TICKS,
 } from '../data/want-aims';
 
 // ─── Types ──────────────────────────────────────────────────────────
@@ -335,6 +336,8 @@ export function planAimJourney(
     if (distance === null) return null;
     travelTicks = distance;
   }
+  // Too far to chase: no journey at all, rather than one the decay merely discounts.
+  if (travelTicks > WANT_AIM_MAX_JOURNEY_TICKS) return null;
   const threat = computeHexThreatRating(graph, destinationId);
   const threatModifier = computeThreatModifier(
     Number.isFinite(threat) ? threat : 0,

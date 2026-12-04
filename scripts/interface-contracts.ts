@@ -1964,6 +1964,9 @@ export const CONTRACTS: readonly Contract[] = [
     // defined + run in `ambitionTick.ts`). Greping ambitionSelection.ts would have
     // manufactured a permanent phantom leak.
     writeSites: ['src/engine/ambitionTick.ts'],
+    // THR-2284: the edge this lane writes now carries `heat` on every soft event-born
+    // want; the cooling pass (`wantEndings.ts` `coolWant`) and the sheet's heat word
+    // (`agentDetail.ts`) read it as an edge property, not through these symbols.
     readSites: ['src/data/ambition-minting-rules.ts'],
     verifiedLive: {
       date: '2026-07-24',

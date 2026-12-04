@@ -26,15 +26,18 @@ import type { TickEvent } from '../types/gameState';
 import type { AmbitionTemplate } from '../types/ambition';
 import type { GrievanceTransitionTrace, WantEndedTrace } from '../types/trace';
 import type { ConditionContext } from './graphConditions';
-import { evaluateGraphCondition, readCulpritStruck } from './graphConditions';
+import { evaluateGraphCondition, readCulpritStruck, homeSettlementId, climbToLocation } from './graphConditions';
 import { checkAbandonment } from './ambitionLifecycle';
 import { resolveAmbitionProseFor } from './ambitionProse';
 import { emitTrace } from './traceBuffer';
+import { isLocationNode } from './sublocationShape';
 import { writeGrudge } from './grievance/grudgeEdge';
 import { findAmbitionTemplateById } from '../data/ambition-templates';
 import {
   SYSTEM_WANT_ENDINGS,
   WANT_ENDING_DEED_CLAUSES,
+  WANT_ENDING_GROUP_LINES,
+  WANT_ENDING_GROUP_LINE_DEFAULT,
   WANT_ENDING_TOKEN_FALLBACKS,
   getWantEndingRow,
   type SystemWantEndingId,
@@ -48,7 +51,13 @@ import {
   WANT_COOLS_WHILE_AT_WORK,
   WANT_ENDING_MORE_WORDS,
   WANT_ENDING_SIGNIFICANCE,
+  WANT_ENDING_GROUP_MIN,
+  WANT_ENDING_GROUP_NAMED,
+  WANT_ENDING_OTHERS_WORDS,
+  WANT_ENDING_MANY_OTHERS,
 } from '../data/grievance-constants';
+import { HARM_CLASS_LABELS, MINT_CLASS_LABELS, classifyMintEvent } from '../data/ambition-minting-rules';
+import type { UndertakingHarmClass } from '../types/strategicAction';
 import type { StrategicProjectRuntime } from '../types/strategicAction';
 
 export type WantEndingDoor = WantEndedTrace['door'];
@@ -76,8 +85,24 @@ function fill(text: string, values: Readonly<Record<string, string | undefined>>
   return text.replace(/\{(\w+)\}/g, (whole, key: string) => {
     if (key in values) return values[key] ?? WANT_ENDING_TOKEN_FALLBACKS[key] ?? '';
     if (key in WANT_ENDING_TOKEN_FALLBACKS) return WANT_ENDING_TOKEN_FALLBACKS[key];
+    // THR-2284: `{Home}` at the head of a sentence is `{home}` capitalised — its
+    // fallback ("home") would otherwise open a line in lower case.
+    const lower = key[0].toLowerCase() + key.slice(1);
+    if (lower !== key && !PRONOUN_HEAD_TOKENS.has(key)
+      && (lower in values || lower in WANT_ENDING_TOKEN_FALLBACKS)) {
+      return capitalise(values[lower] ?? WANT_ENDING_TOKEN_FALLBACKS[lower] ?? '');
+    }
     return whole; // a pronoun token — `resolveAmbitionProseFor` fills it next
   });
+}
+
+/** Capitalised pronoun tokens `resolveAmbitionProseFor` owns; never filled here. */
+const PRONOUN_HEAD_TOKENS: ReadonlySet<string> = new Set(['They', 'Them', 'Their', 'Theirs', 'Themselves']);
+
+/** The minting event's site, climbed to its Location (THR-2284). */
+function mintSiteId(graph: WorldGraph, mintedByEventId: unknown): string | undefined {
+  if (typeof mintedByEventId !== 'string') return undefined;
+  return climbToLocation(graph, graph.getOutgoingEdges(mintedByEventId, 'occurred_at')[0]?.target);
 }
 
 /**
@@ -92,11 +117,18 @@ function endingTokens(
 ): Record<string, string | undefined> {
   const mintEvent = typeof props.mintedByEventId === 'string' ? graph.getNode(props.mintedByEventId) : undefined;
   const endEvent = typeof props.endedByEventId === 'string' ? graph.getNode(props.endedByEventId) : undefined;
+  // THR-2284: the node a work raised or reached, or the town a holder founded.
+  const endNode = nodeName(graph, props.endedByNodeId);
   const base: Record<string, string | undefined> = {
     name: graph.getNode(holderId)?.name || undefined,
     culprit: nodeName(graph, props.culpritAgentId),
     holding: nodeName(graph, mintEvent?.properties.targetNodeId),
     wrong: typeof props.mintedByLabel === 'string' && props.mintedByLabel.length > 0 ? props.mintedByLabel : undefined,
+    home: nodeName(graph, homeSettlementId(graph, holderId)),
+    place: nodeName(graph, mintSiteId(graph, props.mintedByEventId)),
+    work: endNode,
+    reached: endNode,
+    founded: endNode,
   };
   // The new hand behind a displacement or replacement is the culprit of the event that
   // closed this want — the new grievance's minting harm.
@@ -168,6 +200,8 @@ export interface CloseWantOptions {
   readonly endedByEventId?: string;
   /** Summed harm on the culprit, for the trace. */
   readonly answered?: number;
+  /** THR-2284: the node a work raised or reached, or the town founded — the line names it. */
+  readonly endedByNodeId?: string;
   /** `true` writes the edge and the trace but returns no event (one line per dead holder). */
   readonly silent?: boolean;
   /** Extra edge properties written with the close (`abandonedReason`, `completedMilestones`). */
@@ -219,6 +253,7 @@ export function closeWant(
     resolvedTick: tick,
     endedBy: ending.id,
     ...(options.endedByEventId ? { endedByEventId: options.endedByEventId } : {}),
+    ...(options.endedByNodeId ? { endedByNodeId: options.endedByNodeId } : {}),
   };
   graph.updateEdge(edge.id, { properties: props });
 
@@ -298,6 +333,13 @@ function endingEvent(
 
 export interface EvaluateWantEndingsOptions {
   readonly door: 'milestone_pass' | 'work_completion';
+  /**
+   * THR-2284, work door only: the node the work raised or reached. A completion whose
+   * every op failed passes `workDone: false` and earns no "work" ending — nothing was
+   * raised, so nothing was rebuilt.
+   */
+  readonly workNodeId?: string;
+  readonly workDone?: boolean;
   readonly reachShare?: ConditionContext['reachShare'];
   /** Extra properties written with the close (the pass carries `completedMilestones`). */
   readonly extraProperties?: Record<string, unknown>;
@@ -313,19 +355,43 @@ function edgeContext(edge: GraphEdge, tick: number, reachShare?: ConditionContex
   };
 }
 
+/**
+ * The settlement the holder founded at or after `since`, newest first (THR-2284) — the
+ * town a **founded** ending names. Reads the holder's own incoming `constructed_by`
+ * edges, never a scan of locations.
+ */
+function foundedSince(graph: WorldGraph, holderId: string, since: number, types: readonly string[]): string | undefined {
+  let best: { id: string; tick: number } | undefined;
+  for (const e of graph.getIncomingEdges(holderId, 'constructed_by')) {
+    const tick = e.properties.tick;
+    const node = graph.getNode(e.source);
+    // The town, never a hall or mill raised inside it later (the place tier only), nor
+    // a route's identity node: only the kinds the condition asked for.
+    if (typeof tick !== 'number' || tick < since || !isLocationNode(node)) continue;
+    const sub = node?.properties.locationSubtype ?? node?.properties.locationType;
+    if (typeof sub !== 'string' || !types.includes(sub)) continue;
+    if (!best || tick > best.tick || (tick === best.tick && e.source.localeCompare(best.id) < 0)) {
+      best = { id: e.source, tick };
+    }
+  }
+  return best?.id;
+}
+
 function endingHolds(
   graph: WorldGraph,
   ending: WantEnding,
   template: AmbitionTemplate,
   holderId: string,
   context: ConditionContext,
-  door: EvaluateWantEndingsOptions['door'],
-): { holds: boolean; deedEventId?: string; answered?: number } {
+  options: EvaluateWantEndingsOptions,
+): { holds: boolean; deedEventId?: string; answered?: number; nodeId?: string } {
   switch (ending.trigger.kind) {
     case 'cooling':
       return { holds: false }; // the cooling exit is the decay step's, never the rule's
     case 'work':
-      return { holds: door === 'work_completion' };
+      return options.door === 'work_completion' && options.workDone !== false
+        ? { holds: true, ...(options.workNodeId ? { nodeId: options.workNodeId } : {}) }
+        : { holds: false };
     case 'template_abandonment':
       return { holds: checkAbandonment(template, graph, holderId, context) };
     case 'condition': {
@@ -334,7 +400,13 @@ function endingHolds(
         const reading = readCulpritStruck(graph, holderId, c.harmClasses, context);
         return { holds: reading.struck, deedEventId: reading.deedEventId, answered: reading.answered };
       }
-      return { holds: evaluateGraphCondition(c, graph, holderId, context) };
+      const holds = evaluateGraphCondition(c, graph, holderId, context);
+      if (holds && c.type === 'agent_controls_location' && c.foundedBySelf) {
+        const types = typeof c.locationType === 'string' ? [c.locationType] : c.locationType;
+        const nodeId = foundedSince(graph, holderId, c.sinceWindow ? (context.windowStartTick ?? 0) : 0, types);
+        return { holds, ...(nodeId ? { nodeId } : {}) };
+      }
+      return { holds };
     }
   }
 }
@@ -359,11 +431,12 @@ export function evaluateWantEndings(
 
   const context = edgeContext(edge, tick, options.reachShare);
   for (const ending of row.endings) {
-    const reading = endingHolds(graph, ending, template, holderId, context, options.door);
+    const reading = endingHolds(graph, ending, template, holderId, context, options);
     if (!reading.holds) continue;
     return closeWant(graph, edge, holderId, tick, ending.id, {
       door: options.door,
       ...(reading.deedEventId ? { endedByEventId: reading.deedEventId } : {}),
+      ...(reading.nodeId ? { endedByNodeId: reading.nodeId } : {}),
       ...(reading.answered !== undefined && reading.answered > 0 ? { answered: reading.answered } : {}),
       ...(options.extraProperties ? { extraProperties: options.extraProperties } : {}),
     });
@@ -459,4 +532,98 @@ export function closeWantsOfTheDead(graph: WorldGraph, holderId: string, tick: n
     ? SYSTEM_WANT_ENDINGS.died.chronicleMany
     : SYSTEM_WANT_ENDINGS.died.chronicle;
   return endingEvent(graph, holderId, tick, hottest.id, { outcome: 'abandoned' }, renderLine(graph, holderId, text, tokens), closed.properties.grievance === true);
+}
+
+
+// ─── Grouped cooling lines (THR-2284) ─────────────────────────────
+
+/** One want that went cold on this pass, and the line it would raise on its own. */
+export interface CoolingClosure {
+  readonly edgeId: string;
+  readonly holderId: string;
+  readonly event: TickEvent;
+}
+
+/**
+ * The minting event as a phrase and its class (THR-2284): "the bloodshed at
+ * Thornhaven" (a Reach class), "the razing of Dunmar" (a harm class). Never the
+ * provenance label with its "— Hesk's work" tail, which reads wrongly as a subject.
+ */
+function mintingEventPhrase(
+  graph: WorldGraph,
+  eventId: string,
+  fallbackLabel: string | undefined,
+): { phrase: string | undefined; cls: string | undefined } {
+  const ev = graph.getNode(eventId);
+  const loc = nodeName(graph, graph.getOutgoingEdges(eventId, 'occurred_at')[0]?.target);
+  if (ev?.properties.eventType === 'undertaking_outcome' && typeof ev.properties.harmClass === 'string') {
+    const stem = HARM_CLASS_LABELS[ev.properties.harmClass as UndertakingHarmClass];
+    if (stem) return { phrase: loc ? `${stem} of ${loc}` : stem, cls: ev.properties.harmClass };
+  }
+  if (ev?.properties.eventType === 'encounter_outcome') {
+    const cls = classifyMintEvent(ev.properties.reachTested as string | undefined);
+    if (cls) return { phrase: loc ? `${MINT_CLASS_LABELS[cls]} at ${loc}` : MINT_CLASS_LABELS[cls], cls };
+  }
+  const trimmed = fallbackLabel?.split(' — ')[0]?.split(', done to ')[0];
+  return { phrase: trimmed && trimmed.length > 0 ? trimmed : undefined, cls: undefined };
+}
+
+/** "Lirik", "Lirik and Mara", "Lirik, Mara and Hesk", "Lirik, Mara and three others". */
+function holderNames(names: readonly string[]): string {
+  if (names.length <= WANT_ENDING_GROUP_NAMED + 1) {
+    return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  }
+  const rest = names.length - WANT_ENDING_GROUP_NAMED;
+  const others = WANT_ENDING_OTHERS_WORDS[rest] ?? WANT_ENDING_MANY_OTHERS;
+  return `${names.slice(0, WANT_ENDING_GROUP_NAMED).join(', ')} and ${others}`;
+}
+
+/**
+ * Thin the cooling lines of one pass (THR-2284, plan § How often an ending line fires).
+ * Wants minted by one event open at the same heat and go cold together; when
+ * `WANT_ENDING_GROUP_MIN` or more of them do so on one pass they share one line, and
+ * every other closure keeps its own — a vendetta always does, because its line says
+ * the grudge stays. The edges are already closed — each holder keeps
+ * their own Story row; only the chronicle is thinned.
+ *
+ * Order is stable: groups and singles come out in the order their first closure came in.
+ */
+export function groupCoolingLines(graph: WorldGraph, closures: readonly CoolingClosure[], tick: number): TickEvent[] {
+  const byEvent = new Map<string, CoolingClosure[]>();
+  const order: Array<CoolingClosure | string> = [];
+  for (const c of closures) {
+    const edgeProps = graph.getEdge(c.edgeId)?.properties;
+    const mintedBy = edgeProps?.mintedByEventId;
+    // A vendetta's cooling line says the grudge stays; a shared "let it lie" would
+    // contradict the grudge edge just written. Vendettas keep their own lines.
+    if (typeof mintedBy !== 'string' || edgeProps?.grievance === true) { order.push(c); continue; }
+    const list = byEvent.get(mintedBy);
+    if (list) list.push(c);
+    else { byEvent.set(mintedBy, [c]); order.push(mintedBy); }
+  }
+  const out: TickEvent[] = [];
+  for (const entry of order) {
+    if (typeof entry !== 'string') { out.push(entry.event); continue; }
+    const group = byEvent.get(entry) ?? [];
+    if (group.length < WANT_ENDING_GROUP_MIN) { for (const c of group) out.push(c.event); continue; }
+    const first = graph.getEdge(group[0].edgeId);
+    const label = typeof first?.properties.mintedByLabel === 'string' ? first.properties.mintedByLabel : undefined;
+    const { phrase, cls } = mintingEventPhrase(graph, entry, label);
+    const names = group.map(c => graph.getNode(c.holderId)?.name || WANT_ENDING_TOKEN_FALLBACKS.name);
+    const text = (cls ? WANT_ENDING_GROUP_LINES[cls] : undefined) ?? WANT_ENDING_GROUP_LINE_DEFAULT;
+    const message = text
+      .replace('{Event}', capitalise(phrase ?? WANT_ENDING_TOKEN_FALLBACKS.event))
+      .replace('{names}', holderNames(names));
+    const allCompleted = group.every(c => c.event.type === 'ambition_completed');
+    // alert-chronicle: ambition_completed, ambition_abandoned
+    out.push({
+      ...group[0].event,
+      id: `want_end_group_${entry}_${tick}`,
+      type: allCompleted ? 'ambition_completed' : 'ambition_abandoned',
+      message,
+      significance: Math.max(...group.map(c => c.event.significance)),
+      notification: allCompleted ? { channel: 'alert', icon: 'discovery' } : { channel: 'alert', icon: 'unkept' },
+    });
+  }
+  return out;
 }

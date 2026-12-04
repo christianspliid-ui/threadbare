@@ -93,6 +93,7 @@ import {
   WHO_THEY_ARE_MEANS,
   personArticle,
   PERSON_FACT_WORDS,
+  PERSON_HEAT_HOVER,
   PERSON_ROW_LABELS,
   RELIABILITY_WORD,
   personLine,
@@ -883,18 +884,27 @@ const ambitions: SectionResolver = (ctx) => {
   if (!s) return null;
   const intents = visibleJourneyIntents(s.card, s.knowledge);
   if (intents.length === 0) return prose('ambitions', PERSON_ROW_LABELS.ambitions, [personLine(PERSON_EMPTY_LINES.ambitionsHidden, { name: s.card.name })]);
-  return cards('ambitions', PERSON_ROW_LABELS.ambitions, intents.map(i => ({
-    title: i.displayName,
-    // The raw priority key, worded at the source.
-    kindWord: i.priority === 'primary' ? PERSON_FACT_WORDS.primaryAmbition : PERSON_FACT_WORDS.secondaryAmbition,
-    lines: [
+  return cards('ambitions', PERSON_ROW_LABELS.ambitions, intents.map(i => {
+    const lines = [
       ...(i.flavorText ? [i.flavorText] : []),
-      ...(i.mintedByLabel ? [`Born of ${i.mintedByLabel}`] : []),
+      // THR-2284: a soft event-born want carries its heat on its "Born of" line.
+      ...(i.mintedByLabel ? [`Born of ${i.mintedByLabel}${i.heatWord ? ` — ${i.heatWord}` : ''}`] : []),
       ...(i.grievance ? [`Against ${i.grievance.culpritName ?? 'someone unnamed'} — ${i.grievance.heatWord}`] : []),
-      // THR-2291 — what they are doing about it now; only on the holder's one live aim.
-      ...(i.aimLine ? [i.aimLine] : []),
-    ],
-  })));
+    ];
+    // The heat line is the last one either way: a vendetta's "Against …", or the soft
+    // want's "Born of …" (a soft want has no "Against" line).
+    const heatLine = i.grievance || i.heatWord ? lines.length - 1 : undefined;
+    // THR-2291 — what they are doing about it now; only on the holder's one live aim.
+    // Pushed after the heat line's index is taken, so the hover stays on the heat line.
+    if (i.aimLine) lines.push(i.aimLine);
+    return {
+      title: i.displayName,
+      // The raw priority key, worded at the source.
+      kindWord: i.priority === 'primary' ? PERSON_FACT_WORDS.primaryAmbition : PERSON_FACT_WORDS.secondaryAmbition,
+      lines,
+      ...(heatLine !== undefined && { lineHover: { line: heatLine, ...PERSON_HEAT_HOVER } }),
+    };
+  }));
 };
 
 const arcSoFar: SectionResolver = (ctx) => {

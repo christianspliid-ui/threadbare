@@ -19,9 +19,12 @@
 // renders a raw token or an id.
 //
 // Slice 1 rows: the three vengeance templates, Reclaim the Homeland. Slice 2
-// (THR-2284) adds the five soft templates; ticket THR-2287 writes the variants.
+// (THR-2284) adds the five soft templates, the `{home}`, `{place}`, `{work}` and
+// `{founded}` tokens and the grouped cooling line; ticket THR-2287 writes the variants.
 
 import type { GraphCondition } from '../types/ambition';
+import { SETTLED_DWELL_TICKS } from '../engine/agentResidence';
+import { SETTLEMENT_TIER_SUBTYPES } from './faction-purse-constants';
 
 export type WantEndingOutcome = 'completed' | 'abandoned';
 
@@ -72,9 +75,12 @@ export const SYSTEM_WANT_ENDINGS: Readonly<Record<SystemWantEndingId, {
   readonly storyRow: string;
   readonly grudge?: true;
 }>> = {
+  // Only a want that is not a vendetta is ever displaced (the displacement block yields
+  // a non-grievance secondary), so these read the soft wants' phrases: "the watch over
+  // Thornhaven", "the anger over the bloodshed".
   displaced: {
-    chronicle: "What {newCulprit} did has driven all else from {name}'s mind. {Want} is set aside.",
-    storyRow: 'Set {want} aside when {newCulprit} wronged {them}.',
+    chronicle: "What {newCulprit} did has driven all else from {name}'s mind. The {want} is set aside.",
+    storyRow: 'Set the {want} aside when {newCulprit} wronged {them}.',
   },
   replaced: {
     chronicle: "A worse wrong has taken the place of {name}'s {want}: it is {newCulprit} that {name} means to answer now. The grudge against {culprit} stays.",
@@ -137,6 +143,133 @@ const VENGEANCE_WENT_COLD: WantEnding = {
 const VENGEANCE: WantEndingRow = {
   wantPhrase: 'vow against {culprit}',
   endings: [BY_OWN_HAND, OUTLIVED, ANSWERED, VENGEANCE_FORGAVE, VENGEANCE_WENT_COLD],
+};
+
+// ─── The five soft templates (THR-2284, slice 2) ─────────────────
+//
+// Wants born of an event with no one to answer. Each cools on the one curve a grievance
+// has; for Protect the Home cooling is the good ending. Flee the Ravaged Land can only
+// reach **gone** once the aim design (THR-2280) gives the mortal a lean away; until then
+// it ends as **stayed**. Rebuild and Found Anew get the means to act in THR-2286.
+
+const STAYED = {
+  id: 'stayed',
+  outcome: 'abandoned',
+  chronicle: '{name} meant to leave {place}, and stayed.',
+  storyRow: 'Meant to leave {place}, and stayed.',
+} as const;
+
+const LEFT_IN_RUINS = {
+  id: 'left_in_ruins',
+  outcome: 'abandoned',
+  chronicle: '{name} has left the ruin of {place} as it is.',
+  storyRow: 'Left the ruin of {place} as it was.',
+} as const;
+
+const NEVER_FOUNDED = {
+  id: 'never_founded',
+  outcome: 'abandoned',
+  chronicle: '{name} spoke of a new town and never raised it.',
+  storyRow: 'Spoke of a new town and never raised it.',
+} as const;
+
+const LOST_IT = {
+  id: 'lost_it',
+  outcome: 'abandoned',
+  chronicle: '{name} has stopped following the wonder.',
+  storyRow: 'Stopped following the wonder.',
+} as const;
+
+const SOFT_WANT_ENDINGS: Readonly<Record<string, WantEndingRow>> = {
+  ambition_protect_the_home: {
+    wantPhrase: 'watch over {home}',
+    endings: [
+      {
+        id: 'fell',
+        outcome: 'abandoned',
+        trigger: { kind: 'condition', condition: { type: 'agent_home_struck' } },
+        chronicle: '{Home} fell while {name} kept watch over it.',
+        storyRow: '{Home} fell on {their} watch.',
+      },
+      {
+        id: 'warded',
+        outcome: 'completed',
+        trigger: { kind: 'condition', condition: { type: 'agent_home_has_place', placeType: 'city-walls' } },
+        chronicle: "{Home} has its walls. {name}'s watch is answered in stone.",
+        storyRow: 'Saw {home} walled.',
+      },
+      {
+        id: 'kept_watch',
+        outcome: 'completed',
+        trigger: { kind: 'cooling' },
+        chronicle: 'The fear has passed and {home} still stands. {name} stands the watch down.',
+        storyRow: 'Kept watch over {home} until the fear passed.',
+      },
+    ],
+  },
+
+  ambition_flee_the_ravaged_land: {
+    wantPhrase: 'wish to leave {place}',
+    endings: [
+      {
+        id: 'gone',
+        outcome: 'completed',
+        trigger: { kind: 'condition', condition: { type: 'agent_left_minting_site', minTicks: SETTLED_DWELL_TICKS } },
+        chronicle: '{name} has made a life far from {place}.',
+        storyRow: 'Left {place} for good.',
+      },
+      { ...STAYED, trigger: { kind: 'template_abandonment' } },
+      { ...STAYED, trigger: { kind: 'cooling' } },
+    ],
+  },
+
+  ambition_rebuild_from_ashes: {
+    wantPhrase: 'wish to rebuild {place}',
+    endings: [
+      {
+        id: 'rebuilt',
+        outcome: 'completed',
+        trigger: { kind: 'work' },
+        chronicle: 'Where {place} lay in ruin, {name} has raised {work}.',
+        storyRow: 'Raised {work} where {place} lay in ruin.',
+      },
+      { ...LEFT_IN_RUINS, trigger: { kind: 'template_abandonment' } },
+      { ...LEFT_IN_RUINS, trigger: { kind: 'cooling' } },
+    ],
+  },
+
+  ambition_found_anew: {
+    wantPhrase: 'hope of a new town',
+    endings: [
+      {
+        id: 'founded',
+        outcome: 'completed',
+        trigger: {
+          kind: 'condition',
+          condition: { type: 'agent_controls_location', locationType: SETTLEMENT_TIER_SUBTYPES, foundedBySelf: true, sinceWindow: true },
+        },
+        chronicle: '{name} has founded {founded}.',
+        storyRow: 'Founded {founded}.',
+      },
+      { ...NEVER_FOUNDED, trigger: { kind: 'template_abandonment' } },
+      { ...NEVER_FOUNDED, trigger: { kind: 'cooling' } },
+    ],
+  },
+
+  ambition_chase_the_wonder: {
+    wantPhrase: 'chase after the wonder',
+    endings: [
+      {
+        id: 'found_it',
+        outcome: 'completed',
+        trigger: { kind: 'work' },
+        chronicle: '{name} followed the wonder as far as {reached}.',
+        storyRow: 'Followed the wonder as far as {reached}.',
+      },
+      { ...LOST_IT, trigger: { kind: 'template_abandonment' } },
+      { ...LOST_IT, trigger: { kind: 'cooling' } },
+    ],
+  },
 };
 
 /**
@@ -202,7 +335,31 @@ export const WANT_ENDINGS: Readonly<Record<string, WantEndingRow>> = {
       },
     ],
   },
+  ...SOFT_WANT_ENDINGS,
 };
+
+/**
+ * The line many wants share when `WANT_ENDING_GROUP_MIN` or more minted by one event go
+ * cold on one pass (THR-2284), by the minting event's class (a Reach class or a harm
+ * class). `{Event}` is the event as a phrase ("The bloodshed at Thornhaven"); `{names}`
+ * the first holders by name and the rest in words ("Lirik, Mara and three others").
+ * A class with no row takes `WANT_ENDING_GROUP_LINE_DEFAULT`.
+ */
+export const WANT_ENDING_GROUP_LINES: Readonly<Record<string, string>> = {
+  violence: '{Event} has gone quiet. {names} have let it lie.',
+  severance: '{Event} has gone quiet. {names} have let it lie.',
+  named_death: '{Event} has gone quiet. {names} have let it lie.',
+  afflicted: '{Event} has gone quiet. {names} have let it lie.',
+  property_destroyed: '{Event} is behind them now. {names} have let it go.',
+  holding_seized: '{Event} is behind them now. {names} have let it go.',
+  network_severed: '{Event} is behind them now. {names} have let it go.',
+  upheaval: '{Event} is behind them now. {names} have let it go.',
+  hardship: '{Event} is behind them now. {names} have let it go.',
+  undertaking_abandoned: '{Event} is behind them now. {names} have let it go.',
+  wonder: '{Event} has faded. {names} have stopped looking for it.',
+};
+
+export const WANT_ENDING_GROUP_LINE_DEFAULT = '{Event} is behind them now. {names} have let it go.';
 
 /**
  * Worded fallbacks, one per token, used when the world cannot supply a value — a
@@ -217,6 +374,13 @@ export const WANT_ENDING_TOKEN_FALLBACKS: Readonly<Record<string, string>> = {
   deed: 'It is done.',
   deedRow: 'it is done',
   more: 'one thing more',
+  // THR-2284
+  home: 'home',
+  place: 'the place it happened',
+  work: 'something new',
+  reached: 'it would go',
+  founded: 'a new town',
+  event: 'What happened',
 };
 
 /**
