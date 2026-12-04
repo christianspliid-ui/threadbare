@@ -26,6 +26,9 @@
  *     wants: completed with no ending id, ended with no ending id on a template that has
  *     an ending row, and open on a deciding mortal past `COHERENCE_STALE_WANT_TICKS`
  *     with no work in progress in the want's name.
+ *  8. **Moods** (THR-2285) — minted wants held by mortals who do not decide at the end
+ *     of the run, split into moods (`mood: true`) and full wants, all statuses and
+ *     still active; and how many moods were kindled into wants (`kindledTick`).
  *
  * Offline measure. It is not a gate and not a CI job.
  *
@@ -160,6 +163,11 @@ interface SeedCoherence {
   };
   openWants: Share;
   mintedWants: { total: number; onSpotlight: number; byTier: Record<string, number> };
+  /** THR-2285: minted wants on holders who do not decide, as moods and as full wants. */
+  moods: {
+    onNonDeciders: number; asMood: number; asFullWant: number;
+    activeAsMood: number; activeAsFullWant: number; kindled: number;
+  };
   endings: {
     byEndedBy: Record<string, number>;
     grievancesOnDeedOrDeath: Share;
@@ -340,6 +348,7 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
   let active = 0;
   let activeNoMilestone = 0;
   let minted = 0;
+  const moods = { onNonDeciders: 0, asMood: 0, asFullWant: 0, activeAsMood: 0, activeAsFullWant: 0, kindled: 0 };
   const byTier: Record<string, number> = {};
   const byEndedBy: Record<string, number> = {};
   let grievanceDeedOrDeath = 0;
@@ -425,6 +434,15 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
     }
 
     if (typeof p.mintedByEventId === 'string') {
+      const holderNode = finalGraph.getNode(edge.source);
+      if (typeof p.kindledTick === 'number') moods.kindled++;
+      if (holderNode && !isAutonomousDecisionActor(holderNode)) {
+        moods.onNonDeciders++;
+        if (p.mood === true) moods.asMood++; else moods.asFullWant++;
+        if (p.status === 'active') {
+          if (p.mood === true) moods.activeAsMood++; else moods.activeAsFullWant++;
+        }
+      }
       minted++;
       const tier = (finalGraph.getNode(edge.source)?.properties as Record<string, unknown> | undefined)?.spotlightTier;
       const key = typeof tier === 'string' ? tier : COHERENCE_DEFAULT_TIER;
@@ -460,6 +478,7 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
     },
     openWants: share(activeNoMilestone, edges.length > 0 ? active : 0),
     mintedWants: { total: minted, onSpotlight: byTier[COHERENCE_DEFAULT_TIER] ?? 0, byTier },
+    moods,
     endings: {
       byEndedBy,
       grievancesOnDeedOrDeath: share(grievanceDeedOrDeath, grievancesResolved),
@@ -505,6 +524,8 @@ function report(all: SeedCoherence[]): void {
     console.log(`            grievances resolved ${c.ends.grievancesResolved}, ended by culprit eliminated ${c.ends.grievancesEndedByCulpritEliminated}`);
     console.log(`Open wants  ${fmtShare(c.openWants)} of active wants have no milestone`);
     console.log(`Minted      ${c.mintedWants.onSpotlight} of ${c.mintedWants.total} on spotlight mortals (${fmtTally(c.mintedWants.byTier)})`);
+    const m = c.moods;
+    console.log(`Moods       minted wants on mortals who do not decide: ${m.onNonDeciders} (${m.asMood} as moods, ${m.asFullWant} as full wants) · still active: ${m.activeAsMood} moods, ${m.activeAsFullWant} full wants · kindled into wants: ${m.kindled}`);
     const e = c.endings;
     console.log(`Endings     by id: ${fmtTally(e.byEndedBy)}`);
     console.log(`            grievances ended on a deed against the culprit or the culprit's death: ${fmtShare(e.grievancesOnDeedOrDeath)}`);

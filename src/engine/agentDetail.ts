@@ -241,6 +241,11 @@ export interface ActiveIntent {
    */
   heatWord?: GrievanceHeatWord;
   /**
+   * THR-2285: the holder carries this minted want as a mood — felt, shown, never
+   * promised. The sheet words it "Carried, not pursued" in place of the priority word.
+   */
+  mood?: boolean;
+  /**
    * The ambition's own authored flavor line (THR-1299 slice 4, THR-1279 verdict
    * 2: `AMBITION: name` + flavor). The template's first `selectionProse` line —
    * the same one the assignment event narrates with — so the sheet and the
@@ -1390,6 +1395,7 @@ function getAgentIntents(graph: WorldGraph, agentId: string): ActiveIntent[] {
       ...(grievance && { grievance }),
       ...(!grievance && mintedByLabel && hasWantEndings(templateId) && typeof props.heat === 'number'
         && { heatWord: getGrievanceHeatWord(props.heat) }),
+      ...(props.mood === true && { mood: true }),
       // THR-1779 — the line authors pronoun tokens; fill them for this mortal.
       ...(template.selectionProse?.[0] && {
         flavorText: resolveAmbitionProseFor(template.selectionProse[0], graph, agentId),
