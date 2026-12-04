@@ -31,8 +31,12 @@ const WORD_FROM_THE_WALL_DIFFICULTY = 0.5;
 const DRAIN_SEALED_DIFFICULTY = 0.35;
 /** Answering the watch after her directions failed them. */
 const WRONG_STONES_DIFFICULTY = 0.55;
-/** From the runner to the watch's answer: about two seasons, so the thread returns in year two. */
-const SENTINEL_SEQUEL_DELAY_TICKS = 200;
+/**
+ * From the runner to the watch's answer. The runner comes about 45 ticks after the bond
+ * and a year is 360, so 320 puts the answer in the first spring of year two. At 200 it
+ * arrived in the first autumn (played age, 2026-12-04).
+ */
+const SENTINEL_SEQUEL_DELAY_TICKS = 320;
 
 export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
   id: SENTINEL_WORD_FROM_THE_WALL_ID,
