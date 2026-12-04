@@ -55,10 +55,10 @@ const EMPTY_POST_DIFFICULTY = 0.5;
 const SENTINEL_THIRD_WATCH_DELAY_TICKS = 100;
 /**
  * From the watch's answer to the sergeant's visit. The answer lands in year two
- * (about tick 430), so 290 puts the visit in the spring of year three, before the age
+ * (tick 365 to 430 in played ages), so 350 puts the visit in the spring of year three, before the age
  * ends at about tick 850.
  */
-const SENTINEL_CLOSE_DELAY_TICKS = 290;
+const SENTINEL_CLOSE_DELAY_TICKS = 350;
 
 /** The sergeant's visit follows the watch's answer however that answer went. */
 const SEED_THE_EMPTY_POST = {

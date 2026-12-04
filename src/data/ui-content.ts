@@ -732,7 +732,7 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   },
   'ui.agenda_select': {
     label: 'Set Agenda',
-    desc: 'Assign this agenda to the agent. Their future decisions will lean toward its behavioral tag.',
+    desc: 'Assign this agenda to this mortal. Their future decisions will lean toward its behavioral tag.',
   },
 
   // ─── Scry ────────────────────────────────────────────────────────
@@ -914,7 +914,7 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   },
   'ui.encounter_progress': {
     label: 'Encounter Progress',
-    desc: 'Steps completed and outcomes so far — how deep into this encounter the agent has come.',
+    desc: 'Steps completed and outcomes so far — how deep into this encounter they have come.',
   },
 
   // ─── Misc ─────────────────────────────────────────────────────────

@@ -1152,7 +1152,7 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             intent:
               'The star metal will change {name} — not dramatically, not immediately, but the contact registers. ' +
               'Objects from outside the world\'s usual physics carry their origin with them. ' +
-              'So does the agent who keeps one.',
+              'So does anyone who keeps one.',
             effects: [
               {
                 kind: 'hidden_mark',

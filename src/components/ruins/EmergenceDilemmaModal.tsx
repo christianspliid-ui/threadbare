@@ -156,7 +156,7 @@ const CHOICE_SPECS: ChoiceSpec[] = [
     choice: 'bargain',
     label: 'Bargain',
     iconKey: 'dilemmaBargain',
-    poet: 'Let the agent keep it. Owe them a favor that will ripen in time.',
+    poet: 'Let them keep it. Owe them a favor that will ripen in time.',
     costSentence: () => 'Costs a favor you will owe.',
   },
   {
