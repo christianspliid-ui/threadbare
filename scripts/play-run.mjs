@@ -1,0 +1,328 @@
+// Plays a whole age with the real buttons and writes down what a player would read.
+//
+//   npm run play:run                 play until the age ends
+//   PLAY_RUN_TICKS=200 npm run play:run   stop after 200 ticks
+//
+// It starts the dev server, opens a seeded game, lets the clock run, and every
+// time the game stops for the player it presses a real button: a card and Commit
+// in a scene, a line in a dream, Acknowledge on a moment. Everything it read goes
+// into `.cache/play-run/transcript.md`, with a screenshot per season.
+//
+// Then it checks the transcript and exits non-zero if a player would have hit:
+//   - the same scene text twice in one run,
+//   - a name that leaked a code key or an unfilled slot,
+//   - a stop it could not get past,
+//   - a page error.
+//
+// The checks live in `scripts/lib/play-transcript-checks.mjs` so they can be unit tested.
+
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { checkTranscript } from './lib/play-transcript-checks.mjs';
+
+const PORT = Number(process.env.PLAY_RUN_PORT ?? 5198);
+/** An age ends near tick 850; the margin lets a slow doom still finish. */
+const MAX_TICKS = Number(process.env.PLAY_RUN_TICKS ?? 1000);
+/** A short run asked for by hand is not expected to reach the ending. */
+const EXPECT_ENDING = process.env.PLAY_RUN_TICKS === undefined;
+/** Ticks per clock advance. Small enough that a scene is met close to when it opened. */
+const TICKS_PER_STEP = 18;
+/** Stay silent on every Nth scene step, so both "played" and "silent" results are read. */
+const SILENT_EVERY = 3;
+/** Looks at a held clock this many times before trying the fallbacks, then gives up. */
+const HOLD_TRIES_BEFORE_FALLBACK = 3;
+const HOLD_TRIES_BEFORE_STOP = 8;
+const BOOT_TIMEOUT_MS = 120_000;
+const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
+const BASE = `http://127.0.0.1:${PORT}`;
+const OUT_DIR = path.resolve('.cache/play-run');
+
+/** Buttons that only move things along. First match wins. */
+const PASS_ALONG = ['Acknowledge', 'Let the world turn', 'Go on', 'Continue', 'Take the Seat', 'Reach Down', 'Let them walk'];
+const SOFT_EXITS = /^(Let it be|Let the dream fade|Walk away|Close|Later|Not now|Decline|Leave|Done|Begin|Accept|Yes|Ok)/i;
+const IGNORED_CONSOLE = [/Failed to load resource/i, /net::ERR_/i, /sentry/i];
+
+/** @type {import('./lib/play-transcript-checks.mjs').PlayEvent[]} */
+const events = [];
+const record = (kind, fields) => events.push({ kind, ...fields });
+const oneLine = (text, max = 900) => (text ?? '').replace(/\s*\n+\s*/g, ' / ').trim().slice(0, max);
+
+/** Everything the script needs to know about the screen, read in one round trip. */
+const readScreen = (page) =>
+  page.evaluate(() => {
+    const seen = (id) => {
+      const node = document.querySelector(`[data-testid="${id}"]`);
+      return node && node.offsetParent ? node.innerText : null;
+    };
+    const buttons = [...document.querySelectorAll('button')]
+      .filter((b) => b.offsetParent && !b.disabled)
+      .map((b) => (b.innerText || b.getAttribute('aria-label') || '').trim())
+      .filter(Boolean);
+    const cardParts = /nudge-card-(art|keyword|cost|provenance|odds|channel|row|lean|title|name|desc)/;
+    const cards = [...document.querySelectorAll('[data-testid^="nudge-card-"]')]
+      .filter((n) => n.offsetParent && !cardParts.test(n.getAttribute('data-testid')))
+      .map((n) => ({ id: n.getAttribute('data-testid'), text: n.innerText.replace(/\n+/g, ' | ') }));
+    return {
+      date: seen('time-date'),
+      held: seen('clock-held-status'),
+      needsYou: seen('needs-you-pill'),
+      commit: seen('nudge-commit'),
+      title: seen('veil-title'),
+      prose: seen('veil-scene-prose'),
+      content: seen('veil-content-column'),
+      toast: seen('toast-stack'),
+      twilight: seen('age-twilight'),
+      buttons,
+      cards,
+      tail: document.body.innerText.slice(-1500),
+    };
+  });
+
+/** Clicks through the DOM: transitions stall in a headless browser and Playwright waits on them. */
+const clickTestId = (page, id) =>
+  page.evaluate((testId) => {
+    const node = document.querySelector(`[data-testid="${testId}"]`);
+    if (!node) return false;
+    node.click();
+    return true;
+  }, id);
+
+const clickButton = (page, label) =>
+  page.evaluate((wanted) => {
+    const hits = [...document.querySelectorAll('button')].filter(
+      (b) => b.offsetParent && !b.disabled && (b.innerText || '').trim().toLowerCase().startsWith(wanted.toLowerCase()),
+    );
+    if (hits.length === 0) return false;
+    hits[hits.length - 1].click();
+    return true;
+  }, label);
+
+async function waitForServer() {
+  const deadline = Date.now() + BOOT_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    try {
+      if ((await fetch(BASE)).ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`dev server did not answer on ${BASE}`);
+}
+
+async function play(page) {
+  const startedAt = Date.now();
+  let ticks = 0;
+  let sceneSteps = 0;
+  let holdTries = 0;
+  let lastDate = '';
+  let lastToast = '';
+  let seasons = 0;
+  let lastChoiceKey = '';
+  let lastChoice = '';
+  let choiceTries = 0;
+
+  while (ticks < MAX_TICKS) {
+    if (Date.now() - startedAt > WALL_CLOCK_LIMIT_MS) {
+      record('stuck', { date: lastDate, text: `ran out of time after ${ticks} ticks` });
+      return;
+    }
+    const screen = await readScreen(page);
+    const date = screen.date ?? lastDate;
+
+    if (screen.toast && screen.toast !== lastToast) {
+      lastToast = screen.toast;
+      record('notice', { date, text: oneLine(screen.toast, 400) });
+    }
+    if (screen.date && screen.date !== lastDate) {
+      lastDate = screen.date;
+      seasons += 1;
+      record('season', { date, text: `tick ${ticks}` });
+      writeTranscript();
+      await page
+        .screenshot({ path: path.join(OUT_DIR, `season-${String(seasons).padStart(2, '0')}.png`), timeout: 20_000 })
+        .catch(() => {});
+    }
+
+    // The age is over: read both ending screens and stop.
+    if (screen.twilight) {
+      record('ending', { date, title: 'The age ends', text: oneLine(screen.twilight, 3000) });
+      await page.screenshot({ path: path.join(OUT_DIR, 'ending-1.png'), timeout: 20_000 }).catch(() => {});
+      if (await clickTestId(page, 'age-twilight-continue')) {
+        await page.waitForTimeout(2500);
+        const after = await page.evaluate(() => document.body.innerText);
+        record('ending', { date, title: 'After the age', text: oneLine(after, 3000) });
+        await page.screenshot({ path: path.join(OUT_DIR, 'ending-2.png'), timeout: 20_000 }).catch(() => {});
+      }
+      return;
+    }
+
+    const held = Boolean(screen.held && /held by/.test(screen.held));
+    if (!held) holdTries = 0;
+
+    // A scene step: play a card on most, stay silent on some.
+    if (screen.commit) {
+      holdTries = 0;
+      sceneSteps += 1;
+      let played = null;
+      if (sceneSteps % SILENT_EVERY !== 0 && screen.cards.length > 0) {
+        const pick = screen.cards.find((c) => /Leans/.test(c.text)) ?? screen.cards[sceneSteps % screen.cards.length];
+        await clickTestId(page, pick.id);
+        played = oneLine(pick.text, 120);
+        await page.waitForTimeout(600);
+      }
+      await clickTestId(page, 'nudge-commit');
+      await page.waitForTimeout(2500);
+      const after = await readScreen(page);
+      record('scene', {
+        date,
+        title: oneLine(screen.title, 200).replace(/\s*Waits for you$/, ''),
+        text: oneLine(screen.prose ?? screen.content, 1500),
+        cards: screen.cards.map((c) => oneLine(c.text, 90)),
+        played,
+        result: oneLine(after.content ?? after.tail, 600),
+      });
+      continue;
+    }
+
+    const passAlong = PASS_ALONG.find((label) => screen.buttons.some((b) => b.toLowerCase().startsWith(label.toLowerCase())));
+    if (passAlong) {
+      if (passAlong === 'Acknowledge') record('moment', { date, text: oneLine(screen.tail.slice(-500)) });
+      if (passAlong === 'Continue' && screen.content) record('aftermath', { date, text: oneLine(screen.content, 600) });
+      await clickButton(page, passAlong);
+      await page.waitForTimeout(1500);
+      continue;
+    }
+
+    if (screen.needsYou && /\d/.test(screen.needsYou)) {
+      await clickTestId(page, 'needs-you-pill');
+      await page.waitForTimeout(600);
+      if (await clickButton(page, 'Open')) {
+        await page.waitForTimeout(2000);
+        continue;
+      }
+    }
+
+    if (held) {
+      holdTries += 1;
+      if (holdTries < HOLD_TRIES_BEFORE_FALLBACK) {
+        await page.waitForTimeout(1500);
+        continue;
+      }
+      // A dream, a vision or a dilemma: its options are buttons with a quoted line.
+      const choices = screen.buttons.filter((b) => /\n["“]/.test(b));
+      if (choices.length > 0 && choiceTries < choices.length * 2) {
+        // Same options as last time means the last press did nothing: try the next one.
+        const key = choices.join('|');
+        if (key === lastChoiceKey) {
+          record('dead-button', { date, title: oneLine(screen.held, 120), text: oneLine(lastChoice, 200) });
+          choiceTries += 1;
+        } else {
+          lastChoiceKey = key;
+          choiceTries = 0;
+          record('choice', { date, title: oneLine(screen.held, 120), text: oneLine(screen.tail.slice(-900)) });
+        }
+        lastChoice = choices[choiceTries % choices.length];
+        events[events.length - 1].played = oneLine(lastChoice, 200);
+        await clickButton(page, lastChoice.split('\n')[0]);
+        await page.waitForTimeout(2000);
+        holdTries = HOLD_TRIES_BEFORE_FALLBACK - 1;
+        continue;
+      }
+      const soft = screen.buttons.find((b) => SOFT_EXITS.test(b));
+      if (soft && holdTries < HOLD_TRIES_BEFORE_STOP) {
+        record('moment', { date, title: oneLine(screen.held, 120), text: oneLine(screen.tail.slice(-700)), played: oneLine(soft, 100) });
+        await clickButton(page, soft.split('\n')[0]);
+        await page.waitForTimeout(1500);
+        continue;
+      }
+      if (holdTries < HOLD_TRIES_BEFORE_STOP) {
+        await page.evaluate(() => window.__DEBUG.dismissBeats?.()).catch(() => {});
+        await page.waitForTimeout(1500);
+        continue;
+      }
+      record('stuck', { date, title: oneLine(screen.held, 120), text: `buttons: ${screen.buttons.slice(-14).join(' ; ')} / ${oneLine(screen.tail.slice(-900))}` });
+      await page.screenshot({ path: path.join(OUT_DIR, 'stuck.png'), timeout: 20_000 }).catch(() => {});
+      return;
+    }
+
+    const tickStarted = Date.now();
+    const error = await page.evaluate(async (n) => {
+      try {
+        await window.__DEBUG.tick(n);
+        return null;
+      } catch (e) {
+        return e instanceof Error ? e.message : String(e);
+      }
+    }, TICKS_PER_STEP);
+    if (error) record('error', { date, text: `tick threw: ${error}` });
+    ticks += TICKS_PER_STEP;
+    record('pace', { date, text: String(Math.round((Date.now() - tickStarted) / TICKS_PER_STEP)), tick: ticks });
+    await page.waitForTimeout(150);
+  }
+  if (EXPECT_ENDING) record('stuck', { date: lastDate, text: `no ending after ${ticks} ticks` });
+}
+
+function writeTranscript() {
+  const lines = ['# Play run transcript', ''];
+  for (const e of events) {
+    if (e.kind === 'pace') continue;
+    if (e.kind === 'season') lines.push('', `## ${e.date} (${e.text})`, '');
+    else if (e.kind === 'scene') {
+      lines.push(`### Scene: ${e.title}`, '', e.text, '', `- Cards: ${e.cards.join(' || ')}`, `- Played: ${e.played ?? 'stayed silent'}`, `- Then: ${e.result}`, '');
+    } else if (e.kind === 'ending') lines.push('', `## Ending: ${e.title}`, '', e.text, '');
+    else lines.push(`- **${e.kind}**${e.title ? ` (${e.title})` : ''}: ${e.text}${e.played ? ` → chose: ${e.played}` : ''}`);
+  }
+  writeFileSync(path.join(OUT_DIR, 'transcript.md'), `${lines.join('\n')}\n`);
+  writeFileSync(path.join(OUT_DIR, 'events.json'), JSON.stringify(events, null, 1));
+}
+
+async function main() {
+  let chromium;
+  try {
+    ({ chromium } = createRequire(import.meta.url)('playwright'));
+  } catch {
+    console.error('play-run needs Playwright: npm install --no-save playwright');
+    process.exit(2);
+  }
+  mkdirSync(OUT_DIR, { recursive: true });
+  const server = spawn('npx', ['vite', '--port', String(PORT), '--host', '127.0.0.1', '--strictPort'], {
+    stdio: 'ignore',
+    shell: process.platform === 'win32',
+  });
+  let browser;
+  try {
+    await waitForServer();
+    browser = await chromium.launch({
+      args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    });
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+    page.on('pageerror', (error) => record('error', { date: '', text: `page threw: ${error.message}` }));
+    page.on('console', (message) => {
+      if (message.type() !== 'error') return;
+      const text = message.text();
+      if (IGNORED_CONSOLE.some((pattern) => pattern.test(text))) return;
+      record('error', { date: '', text: `console error: ${text.slice(0, 300)}` });
+    });
+    await page.goto(`${BASE}/?view=game&seeded&size=medium`, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT_MS });
+    await page.waitForFunction(() => typeof window.__DEBUG?.tick === 'function', null, { timeout: BOOT_TIMEOUT_MS });
+    await page.getByText('Your First is').first().waitFor({ timeout: BOOT_TIMEOUT_MS });
+    await play(page);
+  } catch (error) {
+    record('error', { date: '', text: error instanceof Error ? error.message : String(error) });
+  } finally {
+    writeTranscript();
+    if (browser) await browser.close();
+    server.kill();
+  }
+
+  const report = checkTranscript(events);
+  console.log(report.summary.join('\n'));
+  for (const problem of report.problems) console.error(`FAIL  ${problem}`);
+  console.log(`\nTranscript: ${path.join(OUT_DIR, 'transcript.md')}`);
+  process.exit(report.problems.length > 0 ? 1 : 0);
+}
+
+main();
