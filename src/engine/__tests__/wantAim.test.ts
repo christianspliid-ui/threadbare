@@ -15,6 +15,7 @@ import {
   groupWantAimSetOuts,
   readAimJourney,
   readWantAim,
+  readWantAimCached,
   readWantAimForTemplate,
   planAimJourney,
   scoreAimJourney,
@@ -183,6 +184,17 @@ describe('the pull on scenes with the aimed person', () => {
     );
     expect(prose.tooltipProse).toContain('the Captain of The Shattered Sanctum');
     expect(prose.tooltipProse).not.toMatch(/[{}]/);
+  });
+});
+
+describe('the per-tick aim cache', () => {
+  it('a different graph at the same tick reads afresh', () => {
+    const runtime = {} as Parameters<typeof readWantAimCached>[0];
+    const first = world();
+    expect(readWantAimCached(runtime, first, HOLDER, 7)?.person?.id).toBe(CULPRIT);
+    const second = world({ culpritAgentId: OTHER });
+    second.getNode(MINT_EVENT)!.properties.culpritAgentId = OTHER;
+    expect(readWantAimCached(runtime, second, HOLDER, 7)?.person?.id).toBe(OTHER);
   });
 });
 

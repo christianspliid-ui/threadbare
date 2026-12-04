@@ -206,8 +206,10 @@ export function readWantAimCached(
 ): WantAim | null {
   if (!runtime) return readWantAim(graph, holderId);
   let cache = runtime.wantAimCache;
-  if (!cache || cache.tick !== tick) {
-    cache = { tick, byHolder: new Map() };
+  // Keyed on the graph too: a loaded save or a new world can reach the same tick with
+  // another graph, and the aims read from the old one must not answer (review-gate).
+  if (!cache || cache.tick !== tick || cache.graph !== graph) {
+    cache = { tick, graph, byHolder: new Map() };
     runtime.wantAimCache = cache;
   }
   if (cache.byHolder.has(holderId)) return cache.byHolder.get(holderId) ?? null;

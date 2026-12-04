@@ -207,7 +207,7 @@ export interface SimulationRuntime {
    * board read through it inside the tick; it is dropped when the tick advances.
    * Absent until the decision phase first reads an aim.
    */
-  wantAimCache?: { tick: number; byHolder: Map<string, import('./wantAim').WantAim | null> };
+  wantAimCache?: { tick: number; graph: unknown; byHolder: Map<string, import('./wantAim').WantAim | null> };
 
   // ── Detail-page render cache (THR-577; migrated from module scope) ──
   /**
@@ -853,6 +853,8 @@ export function updateDominionDrops(
  */
 export function resetRuntimeCaches(runtime: SimulationRuntime): void {
   runtime.encounterCache = null;
+  // THR-2291 — a new world restarts the tick and reuses ids; last world's aims must go.
+  runtime.wantAimCache = undefined;
   // THR-1750 — a new cycle restarts the tick at 0, so tick-stamped lens state goes too:
   // a badge minted late last cycle would otherwise outlive its 36 ticks by a whole cycle.
   runtime.dominionProjection = null;
