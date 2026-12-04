@@ -45,7 +45,10 @@ import { ENCOUNTER_TEMPLATES } from '../data/encounter-content';
  * spawns). An entry here silences the no-planter warning. Empty today: every shipped
  * `drawable: false` template is planted by content.
  */
-export const ENGINE_PLANTED_SEED_ONLY_IDS: readonly string[] = [];
+export const ENGINE_PLANTED_SEED_ONLY_IDS: readonly string[] = [
+  // Planted by `firstThread.ts` once after the bond (`first-thread-stories.ts`).
+  'first.sentinel.word_from_the_wall',
+];
 
 /** One place the corpus names an encounter template. */
 export interface SeedPlantSite {

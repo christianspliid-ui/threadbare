@@ -24,6 +24,7 @@
  * placeholder prose rather than throwing. Resolution is never blocked.
  */
 
+import { openingColorationReach } from './openingColoration';
 import type { WorldGraph } from './graph';
 import { isRoutineTemplate } from './attentionCadence';
 import type { StepProseRecord } from '../types/stepProseRecord';
@@ -198,7 +199,7 @@ export function buildChapterRecord(
         contextFragments: template.contextFragments,
         contextFragmentTemplateId: template.id,
         bindsFaction: template.bindsFaction,
-        templateReach: template.reach,
+        templateReach: openingColorationReach(template),
       },
     );
 

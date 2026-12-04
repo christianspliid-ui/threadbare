@@ -1,3 +1,4 @@
+import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
 import { getEffectiveUnifiedActionChoiceMemory } from '../../encounterChoiceMemory';
@@ -982,7 +983,7 @@ function buildGateDutyEnricher(args: {
           contextFragments: template.contextFragments,
           contextFragmentTemplateId: template.id,
           bindsFaction: template.bindsFaction,
-          templateReach: template.reach, // THR-1635 — the {frag:place_fact} line
+          templateReach: openingColorationReach(template), // THR-1635 — the {frag:place_fact} line
         },
       )
     : undefined;

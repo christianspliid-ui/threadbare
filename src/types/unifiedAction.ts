@@ -2689,6 +2689,12 @@ export interface UnifiedActionTemplate {
   /** Attention tier classification — controls how this action surfaces to the player. */
   readonly intrinsicTier: AttentionTier;
   /**
+   * The scene is about somewhere else (a runner bringing word from a far wall). It fires
+   * wherever the actor stands, so the opening never adds a line about the ground under
+   * their feet (`proseEnrichment.ts`, opening coloration). Absent = coloured as usual.
+   */
+  readonly aboutElsewhere?: boolean;
+  /**
    * Daily life (THR-1715, UL: *Daily life*): a chore — authored
    * `threatRating: 'trivial'` on a raw encounter. It still happens, archives and
    * has consequences, but it never notifies, never asks the god, and is never a

@@ -123,7 +123,17 @@ export function applyStoryTellingsCap<T extends { templateId: string; journeyGoa
 ): T[] {
   if (candidates.length === 0) return candidates;
   if (!isPausedThreadActor(graph, agentId)) return candidates;
-  if (isTellingsCapRelaxed(graph, agentId, tick)) return candidates;
+  const told = (c: T): boolean =>
+    !isRoutineTemplate(c.templateId)
+    && c.journeyGoal !== true && c.compelledTarget !== true
+    && (attemptCount[c.templateId] ?? 0) >= PAUSED_STORY_MAX_TELLINGS;
+  // A drought relaxes the cap so she is never starved, but a story she has told only
+  // comes back when no untold story is in reach: a retelling next to a fresh story is
+  // the repeat a player notices (played age, 2026-12-04: one story told three times).
+  if (isTellingsCapRelaxed(graph, agentId, tick)) {
+    const hasUntoldStory = candidates.some(c => !isRoutineTemplate(c.templateId) && !told(c));
+    if (!hasUntoldStory) return candidates;
+  }
   const dropped = new Set<string>();
   const kept = candidates.filter(c => {
     if (isRoutineTemplate(c.templateId)) return true;

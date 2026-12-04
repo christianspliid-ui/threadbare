@@ -14,6 +14,7 @@
  * All functions are pure or take explicit state — no hidden globals.
  */
 
+import { openingColorationReach } from './openingColoration';
 import { buildTierUpProse } from './chronicleGrowth';
 import type { GameState, TickEvent } from '../types/gameState';
 import type { WorldGraph } from './graph';
@@ -2745,7 +2746,7 @@ export function executeStepResult(
           contextFragments: template.contextFragments,
           contextFragmentTemplateId: template.id,
           bindsFaction: template.bindsFaction,
-          templateReach: template.reach, // THR-1635 — the {frag:place_fact} line
+          templateReach: openingColorationReach(template), // THR-1635 — the {frag:place_fact} line
           // THR-1516 — the template id keys `{sphere_flavor}`'s approach lookup.
           templateId: template.id,
         },

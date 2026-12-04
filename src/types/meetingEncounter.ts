@@ -507,6 +507,12 @@ export interface MeetingChoiceRecord {
    * (`intentReachOf`) falls back to the spark vision's family.
    */
   primaryReach?: ReachDomain;
+  /**
+   * The candidate vignette the god chose (`src/data/candidate-vignettes.ts`). The
+   * First's own thread (`firstThread.ts`) reads it to bring the opening's premise
+   * back. Absent on records bonded before it existed and on the dev-seeded First.
+   */
+  vignetteId?: string;
   /** The chosen candidate's secondary Reach (read by THR-2034). */
   secondaryReach?: ReachDomain;
 

@@ -1417,6 +1417,7 @@ export function buildNarrativeResult(input: NarrativeResultInput): MeetingEncoun
     foundingGateTags,
     primaryReach: candidate.primaryReach,
     secondaryReach: candidate.secondaryReach,
+    ...(candidate.vignetteId ? { vignetteId: candidate.vignetteId } : {}),
   };
 
   return {
