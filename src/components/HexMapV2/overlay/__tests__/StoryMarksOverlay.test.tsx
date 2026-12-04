@@ -65,6 +65,16 @@ describe('StoryMarksOverlay', () => {
     expect(container.querySelector('[data-story-scene-caption]')).toBeNull();
   });
 
+  it('lights only a scene that waits: a sheen on the open tag, none on a resolved one', () => {
+    const { container } = mount(
+      [scene({}), scene({ id: 'kael|oath', state: 'resolved', caption: 'held', notificationId: null })],
+      MAP_TEXT_BANDS.REALM_MIN_ZOOM,
+    );
+    expect(container.querySelectorAll('[data-story-scene-sheen]')).toHaveLength(1);
+    expect(container.querySelector('[data-story-scene-state="resolved"] .story-mark-light')).toBeNull();
+    expect(container.querySelectorAll('[data-story-scene-state="open"] .story-mark-light').length).toBeGreaterThan(1);
+  });
+
   it('renders nothing with no First and no scenes', () => {
     const { container } = render(
       <StoryMarksOverlay

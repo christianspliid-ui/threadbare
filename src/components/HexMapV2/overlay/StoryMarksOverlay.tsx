@@ -5,7 +5,8 @@
  *   at every zoom, so the one mortal the story follows is never an anonymous dot. Inside
  *   a town the map draws no portrait, so their name stands over the town instead.
  * - **Scenes** — a tag standing on the hex of each scene from `map.storyMarkers`: an open
- *   scene reads its name and "waits for you" and opens on click; a scene that just
+ *   scene reads its name and "waits for you", is lit (a breathing halo, a sheen across
+ *   the tag, ripples from its diamond) and opens on click; a scene that just
  *   resolved reads how it went, dimmed, and leaves on its own.
  *
  * Zoom: the widest view (`mapTextBand` world) keeps the marks small — the First's name,
@@ -57,8 +58,17 @@ export const STORY_MARKS = {
   SCENE_DIAMOND_PX: 9,
   /** A resolved scene's opacity. */
   SCENE_RESOLVED_OPACITY: 0.72,
-  /** Seconds per breath of an open scene's diamond. */
-  SCENE_BREATH_S: 2.4,
+  /** The light on an open scene: seconds per breath of its halo, per sweep of the sheen, per ripple from its diamond. */
+  SCENE_HALO_S: 2.8,
+  SCENE_SHEEN_S: 4.5,
+  SCENE_RIPPLE_S: 2.6,
+  /** How far the halo reaches past the tag (px), and the ripple's full diameter (px). */
+  SCENE_HALO_REACH_PX: 30,
+  SCENE_RIPPLE_PX: 72,
+  /** Ripples in flight at once. */
+  SCENE_RIPPLES: 3,
+  /** The light's colour: candle-warm, brighter than the parchment text so it reads as light, not ink. */
+  SCENE_LIGHT: '#ffe9b3',
   /** Marks further than this outside the canvas are hidden (px). */
   OFFSCREEN_MARGIN_PX: 80,
 } as const;
@@ -276,40 +286,97 @@ export function StoryMarksOverlay({
               }}
             >
               {!bare && (
-                <div
-                  style={{
-                    padding: compact ? '1px 7px' : '3px 9px 4px',
-                    borderRadius: 4,
-                    background: 'color-mix(in srgb, var(--bg-abyss) 82%, transparent)',
-                    border: `1px solid ${open ? 'var(--text-primary)' : 'color-mix(in srgb, var(--text-primary) 35%, transparent)'}`,
-                    whiteSpace: 'nowrap',
-                    textAlign: 'center',
-                    fontFamily: 'var(--font-body)',
-                    lineHeight: 1.15,
-                  }}
-                >
-                  <div data-story-scene-title style={{ fontWeight: 700, fontSize: STORY_MARKS.SCENE_TITLE_PX, color: 'var(--text-primary)' }}>
-                    {scene.title}
-                  </div>
-                  {!compact && (
-                    <div data-story-scene-caption style={{ fontStyle: 'italic', fontSize: STORY_MARKS.SCENE_CAPTION_PX, color: 'var(--text-secondary, var(--text-primary))' }}>
-                      {scene.caption}
-                    </div>
+                <div style={{ position: 'relative' }}>
+                  {open && (
+                    <div
+                      aria-hidden
+                      className="story-mark-light"
+                      style={{
+                        position: 'absolute',
+                        inset: -STORY_MARKS.SCENE_HALO_REACH_PX,
+                        borderRadius: '50%',
+                        background: `radial-gradient(closest-side, color-mix(in srgb, ${STORY_MARKS.SCENE_LIGHT} 80%, transparent) 30%, color-mix(in srgb, ${STORY_MARKS.SCENE_LIGHT} 30%, transparent) 60%, transparent)`,
+                        mixBlendMode: 'screen',
+                        animation: `storyMarkHalo ${STORY_MARKS.SCENE_HALO_S}s ease-in-out infinite`,
+                      }}
+                    />
                   )}
+                  <div
+                    style={{
+                      position: 'relative',
+                      overflow: 'hidden',
+                      padding: compact ? '1px 7px' : '3px 9px 4px',
+                      borderRadius: 4,
+                      background: 'color-mix(in srgb, var(--bg-abyss) 86%, transparent)',
+                      border: `1px solid ${open ? STORY_MARKS.SCENE_LIGHT : 'color-mix(in srgb, var(--text-primary) 35%, transparent)'}`,
+                      boxShadow: open ? `0 0 14px 2px color-mix(in srgb, ${STORY_MARKS.SCENE_LIGHT} 60%, transparent)` : undefined,
+                      whiteSpace: 'nowrap',
+                      textAlign: 'center',
+                      fontFamily: 'var(--font-body)',
+                      lineHeight: 1.15,
+                    }}
+                  >
+                    <div data-story-scene-title style={{ fontWeight: 700, fontSize: STORY_MARKS.SCENE_TITLE_PX, color: 'var(--text-primary)' }}>
+                      {scene.title}
+                    </div>
+                    {!compact && (
+                      <div data-story-scene-caption style={{ fontStyle: 'italic', fontSize: STORY_MARKS.SCENE_CAPTION_PX, color: 'var(--text-secondary, var(--text-primary))' }}>
+                        {scene.caption}
+                      </div>
+                    )}
+                    {open && (
+                      <div
+                        aria-hidden
+                        data-story-scene-sheen
+                        className="story-mark-light"
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          bottom: 0,
+                          left: 0,
+                          width: '34%',
+                          background: `linear-gradient(90deg, transparent, color-mix(in srgb, ${STORY_MARKS.SCENE_LIGHT} 60%, transparent), transparent)`,
+                          transform: 'translateX(-160%) skewX(-20deg)',
+                          animation: `storyMarkSheen ${STORY_MARKS.SCENE_SHEEN_S}s ease-in-out infinite`,
+                          pointerEvents: 'none',
+                        }}
+                      />
+                    )}
+                  </div>
                 </div>
               )}
-              <div
-                aria-hidden
-                style={{
-                  width: STORY_MARKS.SCENE_DIAMOND_PX,
-                  height: STORY_MARKS.SCENE_DIAMOND_PX,
-                  transform: 'rotate(45deg)',
-                  background: open ? 'var(--text-primary)' : 'color-mix(in srgb, var(--text-primary) 55%, var(--bg-abyss))',
-                  border: '1px solid var(--bg-abyss)',
-                  boxShadow: open ? '0 0 8px var(--text-primary)' : undefined,
-                  animation: open ? `breathe ${STORY_MARKS.SCENE_BREATH_S}s ease-in-out infinite` : undefined,
-                }}
-              />
+              <div aria-hidden style={{ position: 'relative', width: STORY_MARKS.SCENE_DIAMOND_PX, height: STORY_MARKS.SCENE_DIAMOND_PX }}>
+                {open && Array.from({ length: STORY_MARKS.SCENE_RIPPLES }, (_, r) => (
+                  <div
+                    key={r}
+                    className="story-mark-light"
+                    style={{
+                      position: 'absolute',
+                      left: '50%',
+                      top: '50%',
+                      width: STORY_MARKS.SCENE_RIPPLE_PX,
+                      height: STORY_MARKS.SCENE_RIPPLE_PX,
+                      borderRadius: '50%',
+                      border: `2px solid ${STORY_MARKS.SCENE_LIGHT}`,
+                      boxShadow: `0 0 8px ${STORY_MARKS.SCENE_LIGHT}`,
+                      boxSizing: 'border-box',
+                      opacity: 0,
+                      transform: 'translate(-50%, -50%) scale(0.25)',
+                      animation: `storyMarkRipple ${STORY_MARKS.SCENE_RIPPLE_S}s ease-out ${(r * STORY_MARKS.SCENE_RIPPLE_S) / STORY_MARKS.SCENE_RIPPLES}s infinite`,
+                    }}
+                  />
+                ))}
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    transform: 'rotate(45deg)',
+                    background: open ? STORY_MARKS.SCENE_LIGHT : 'color-mix(in srgb, var(--text-primary) 55%, var(--bg-abyss))',
+                    border: '1px solid var(--bg-abyss)',
+                    boxShadow: open ? `0 0 10px 2px ${STORY_MARKS.SCENE_LIGHT}` : undefined,
+                  }}
+                />
+              </div>
             </div>
           </div>
         );
