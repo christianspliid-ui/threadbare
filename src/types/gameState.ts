@@ -200,6 +200,17 @@ export interface TickEvent {
    * god holds a thread to `actorId`.
    */
   chronicleGate?: 'threaded_only';
+  /**
+   * THR-2291 — a holder set out for their want's aim. Carried so the News can fold
+   * three or more who set out after the same person on one tick into one row
+   * (`groupWantAimSetOuts`, after the fog filter). Present on set-out lines only.
+   */
+  aimSetOut?: {
+    readonly templateId: string;
+    readonly holderName: string;
+    readonly personId?: string;
+    readonly personName?: string;
+  };
 }
 
 export interface ArchetypeDrift {

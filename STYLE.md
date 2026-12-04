@@ -29,6 +29,8 @@ The world itself should feel old, heavy, and dim. Not grey — *dark*. Deep char
 
 **Key principle:** The world's value range is 10–40% brightness. Nothing in the environment should be bright. Overcast, twilight, or torchlit — never midday sun.
 
+**The game map follows this (Christian, 2026-12-02: "lets go with dark").** The in-game hex map is part of the dark painted world, not a bright atlas: its ground is one painted, lit surface in the **Dusk** look he picked from three rendered candidates the same day — warm umber land under a low evening light (THR-2282). The ground colours are the `dusk` theme in `src/components/HexMapV2/palette/paletteTheme.ts`; they sit inside the ranges above, with cold wastes (tundra, snow, glacier) the deliberate exception so terrain stays readable, and the map's water is dark (`#0d1722` deep to `#1f3d4a` shallows) rather than the bright reference water in the table, which stays the source for illustration. The earlier warm "Golden Hour" map remains as a fallback theme only.
+
 ---
 
 ## Magic Colors (Concentrated, Threadlike, Networked)

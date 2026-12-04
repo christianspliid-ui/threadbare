@@ -19,6 +19,7 @@ import { hexToWorld } from '../../../lib/worldPosition';
 import { RENDER_ORDER, LAYER_Z } from './RenderLayers';
 import { HEX_CONSTANTS } from './HexFillMesh';
 import type { LocationNode } from './LocationIconMesh';
+import { getActivePalette } from '../palette/activePalette';
 
 // ── NFP #1: All tunable values named ─────────────────────────────────────────
 
@@ -96,13 +97,15 @@ export function createCityModelMesh(
       // MeshStandardMaterial would render pure black without lights.
       // MeshBasicMaterial ignores lighting and shows the color directly.
       const matCache = new Map<THREE.Material, THREE.MeshBasicMaterial>();
+      const modelTint = new THREE.Color(getActivePalette().settlementModelTint ?? '#ffffff');
 
       gltf.scene.traverse(child => {
         if (!(child instanceof THREE.Mesh)) return;
         const orig = child.material as THREE.MeshStandardMaterial;
         if (!matCache.has(orig)) {
           matCache.set(orig, new THREE.MeshBasicMaterial({
-            color: orig.color.clone(),
+            // The theme's tint keeps a pale model inside the dark world's brightness band (THR-2282).
+            color: orig.color.clone().multiply(modelTint),
             side: THREE.DoubleSide,
           }));
         }

@@ -7,12 +7,14 @@
  *
  * NFP #1: Theme selection is a single named constant (the active ID).
  * NFP #3: Deterministic — URL param at load time, explicit set thereafter.
- * NFP #4: Fail-soft — invalid URL param falls back to golden-hour.
+ * NFP #4: Fail-soft — invalid URL param falls back to the default theme.
  */
 
 import {
   type PaletteTheme,
   type PaletteThemeId,
+  type TerrainSymbolStyle,
+  TERRAIN_SYMBOL_STYLES,
   PALETTE_THEMES,
   DEFAULT_PALETTE_THEME_ID,
   resolvePaletteThemeId,
@@ -67,6 +69,23 @@ export function setActivePalette(id: string): void {
   for (const listener of listeners) {
     listener(theme);
   }
+}
+
+// ── Terrain symbols ──────────────────────────────────────────────────────────
+
+/**
+ * How the terrain symbols are drawn right now: `undefined` = the art as authored,
+ * `null` = no symbols, otherwise an ink style. A known `?symbols=<id>` wins over the
+ * theme (the review switch, THR-2282); an unknown id is ignored (NFP #4).
+ */
+export function resolveTerrainSymbolStyle(): TerrainSymbolStyle | null | undefined {
+  if (typeof window !== 'undefined') {
+    const raw = new URLSearchParams(window.location.search).get('symbols');
+    if (raw && Object.prototype.hasOwnProperty.call(TERRAIN_SYMBOL_STYLES, raw)) {
+      return TERRAIN_SYMBOL_STYLES[raw];
+    }
+  }
+  return getActivePalette().terrainSymbols;
 }
 
 // ── Label halo helpers ───────────────────────────────────────────────────────

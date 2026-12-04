@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import type { WebGLDiagnosticsSnapshot, WebGLLogEntry } from '../../HexMapV2/diagnostics/WebGLDiagnostics';
 import { getZoomTier } from '../../HexMapV2/scene/ZoomVisibilityMatrix';
+import { getActivePalette } from '../../HexMapV2/palette/activePalette';
+import { ORGANIC_SHORE_PAINTED_REASON } from '../../HexMapV2/palette/paletteTheme';
 
 interface WebGLDebugTabProps {
   getDiagnostics: () => WebGLDiagnosticsSnapshot | null;
@@ -116,6 +118,8 @@ export const WebGLDebugTab = React.memo(function WebGLDebugTab({ getDiagnostics,
       : 'Full-world'
     : '—';
 
+  const shoreIsPainted = getActivePalette().paintedGround !== undefined;
+
   return (
     <div>
       {/* Feature Flags */}
@@ -124,11 +128,13 @@ export const WebGLDebugTab = React.memo(function WebGLDebugTab({ getDiagnostics,
         <label style={TOGGLE_LABEL_STYLE}>
           <input
             type="checkbox"
-            checked={showOrganicShore}
+            checked={showOrganicShore && !shoreIsPainted}
+            disabled={shoreIsPainted}
+            title={shoreIsPainted ? ORGANIC_SHORE_PAINTED_REASON : undefined}
             onChange={(e) => onToggleOrganicShore(e.target.checked)}
-            style={{ cursor: 'pointer' }}
+            style={{ cursor: shoreIsPainted ? 'not-allowed' : 'pointer' }}
           />
-          Organic Shore
+          Organic Shore{shoreIsPainted ? ' (painted ground draws its own)' : ''}
         </label>
       </div>
 

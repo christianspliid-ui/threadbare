@@ -895,6 +895,9 @@ const ambitions: SectionResolver = (ctx) => {
     // The heat line is the last one either way: a vendetta's "Against …", or the soft
     // want's "Born of …" (a soft want has no "Against" line).
     const heatLine = i.grievance || i.heatWord ? lines.length - 1 : undefined;
+    // THR-2291 — what they are doing about it now; only on the holder's one live aim.
+    // Pushed after the heat line's index is taken, so the hover stays on the heat line.
+    if (i.aimLine) lines.push(i.aimLine);
     return {
       title: i.displayName,
       // The raw priority key, worded at the source. THR-2285: a mood is carried, not

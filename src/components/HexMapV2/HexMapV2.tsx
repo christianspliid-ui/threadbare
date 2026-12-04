@@ -27,6 +27,7 @@ import { createBorderMesh } from './scene/BorderMesh';
 import { createGeoBorderMesh } from './scene/GeoBorderMesh';
 import { createCapitalMarkers } from './scene/CapitalMarkers';
 import { createSignifierMesh } from './scene/SignifierMesh';
+import { createPaintedGroundMesh, bakePaintedGround, type PaintedGroundPicture } from './scene/PaintedGroundMesh';
 import { createLocationIconMesh, LOCATION_ICON_THRESHOLD } from './scene/LocationIconMesh';
 import { createSettlementModelMesh, disposeSettlementModelMesh } from './scene/SettlementModelMesh';
 import type { LocationNode } from './scene/LocationIconMesh';
@@ -105,7 +106,7 @@ import type { ZoomTier } from './scene/ZoomVisibilityMatrix';
 import {
   buildOriginalColorCache,
 } from './scene/FogCulling';
-import { getActivePalette } from './palette/activePalette';
+import { getActivePalette, resolveTerrainSymbolStyle } from './palette/activePalette';
 import { capitalInk } from './scene/borderInk';
 import { createFollowMode, updateFollowTarget } from './camera/FollowMode';
 import { WebGLDiagnostics } from './diagnostics/WebGLDiagnostics';
@@ -822,6 +823,11 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     const borderRealmRef     = useRef<THREE.Mesh | null>(null);
     const geoBorderRef       = useRef<THREE.LineSegments | null>(null);
     const coastlineRef       = useRef<THREE.Group | null>(null);
+    /** True while the painted ground (THR-2282) draws in place of the flat fill. */
+    const paintedGroundActiveRef = useRef(false);
+    const paintedGroundBakedRef = useRef(false);
+    /** The painted picture, kept across scene rebuilds so the painter runs once per land, not per rebuild. */
+    const paintedPictureRef = useRef<{ current: PaintedGroundPicture | null }>({ current: null });
 
     // Follow mode ref — mutable state, does not trigger re-renders
     const followModeRef = useRef<FollowModeState>(createFollowMode());
@@ -1204,17 +1210,49 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         coastlineRef.current = coastlineMesh;
         scene.add(coastlineMesh);
 
+        // The painted ground (THR-2282) — a theme that carries a `paintedGround` look draws
+        // the ground as one painted, lit surface. It takes the fill's slot, so the flat fill
+        // and the coastline overlay are hidden and the coastline ref released (no later
+        // effect can re-show it). The fill meshes stay built: fog routing reads them.
+        const paintedLook = getActivePalette().paintedGround;
+        const paintedGround = paintedLook
+          ? createPaintedGroundMesh(tiles, cols, rows, seed, paintedLook, lakeIdsArg)
+          : null;
+        paintedGroundActiveRef.current = paintedGround !== null;
+        if (paintedGround && paintedLook) {
+          // Paint it once into a picture; the frame loop then draws one textured quad.
+          bakePaintedGround(paintedGround, renderer, paintedPictureRef.current);
+          paintedGroundBakedRef.current = paintedGround.baked;
+          scene.add(paintedGround.mesh);
+          fillResult.landMesh.visible = false;
+          fillResult.waterMesh.visible = false;
+          coastlineMesh.visible = false;
+          coastlineRef.current = null;
+          if (gridLines) {
+            (gridLines.material as THREE.MeshBasicMaterial).opacity = paintedLook.gridOpacity;
+            if (paintedLook.gridOpacity <= 0) {
+              gridLines.visible = false;
+              gridLinesRef.current = null;
+            }
+          }
+        }
+
         // Build elevation tick marks — caterpillar-style marks on steep hex edges (Plan 03-03)
         // Renders at RENDER_ORDER.ELEVATION_TICKS (3), above grid lines, below rivers
         const elevTicks = createElevationTicks(tiles);
         scene.add(elevTicks);
         elevTicksRef.current = elevTicks;
+        if (paintedGround) {
+          // Relief light replaces the tick marks on the painted ground.
+          elevTicks.visible = false;
+          elevTicksRef.current = null;
+        }
 
         // Build river overlay — curved blue quad strips above terrain (Plan 03-02)
         // Renders at RENDER_ORDER.RIVERS (4), above grid lines, overlaying terrain without changing hex color
         let riverMesh: THREE.Group | null = null;
         if (riverPathsRef.current.length > 0) {
-          riverMesh = createRiverMesh(riverPathsRef.current, tiles, seed);
+          riverMesh = createRiverMesh(riverPathsRef.current, tiles, seed, lakeIdsArg);
           scene.add(riverMesh);
         }
         riverGroupRef.current = riverMesh;
@@ -1269,7 +1307,10 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         const signifierGroup = createSignifierMesh(tiles, seed, centeredLocationHexes);
         scene.add(signifierGroup);
         signifierGroup.visible = false; // Hidden until zoom reaches regional tier
-        signifierGroupRef.current = signifierGroup;
+        // A theme (or the `?symbols=` review switch) may draw no symbols at all: on the
+        // painted ground the paint carries the terrain. The group then stays hidden and
+        // its ref released, so no zoom or fog effect re-shows it.
+        signifierGroupRef.current = resolveTerrainSymbolStyle() === null ? null : signifierGroup;
 
         // Build location icon sprites — settlement and landmark icons (Plan 06-01)
         // Renders at RENDER_ORDER.LOCATIONS (8), above signifiers.
@@ -1639,6 +1680,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           }
           // THR-2221 — keep the camera for the next scene build of the same grid.
           keptCameraRef.current = { transform: d3.zoomTransform(canvas), cols, rows };
+          paintedGround?.dispose();
           destroy();
           zoomRef.current = null;
           destroyZoomRef.current = null;
@@ -1880,6 +1922,11 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           for (const kind of MAP_MARKER_KINDS) sizePx[kind] = markerSizePx(kind, band);
           return {
             fog: getFogOverlayStatus(fogOverlayRef.current),
+            ground: {
+              mode: paintedGroundActiveRef.current ? 'painted' : 'flat',
+              palette: getActivePalette().id,
+              baked: paintedGroundActiveRef.current && paintedGroundBakedRef.current,
+            },
             k,
             tier,
             band,

@@ -4862,8 +4862,9 @@ if (import.meta.env.DEV) {
       const graph = _graphProvider?.();
       if (!graph) return { grievances: [], grudges: [] };
 
-      const [{ getGrievanceHeatWord, getGrudgeCauseClause }] = await Promise.all([
+      const [{ getGrievanceHeatWord, getGrudgeCauseClause }, { readWantAim, readAimJourney, wantAimPosture }] = await Promise.all([
         import('./data/grievance-prose'),
+        import('./engine/wantAim'),
       ]);
 
       // A selector that matches nobody returns empty rather than falling through to the
@@ -4906,6 +4907,20 @@ if (import.meta.env.DEV) {
             mintedByLabel: typeof p.mintedByLabel === 'string' ? p.mintedByLabel : null,
             endedBy: typeof p.endedBy === 'string' ? p.endedBy : null,
             endedByEventId: typeof p.endedByEventId === 'string' ? p.endedByEventId : null,
+            aim: (() => {
+              // THR-2291 — the holder's one live aim, when it is this edge's.
+              const aim = readWantAim(graph, agentId);
+              if (!aim || aim.edgeId !== edge.id) return null;
+              const memo = readAimJourney(graph.getNode(agentId));
+              return {
+                personId: aim.person?.id ?? null,
+                personName: aim.person?.name ?? null,
+                sense: aim.sense,
+                grip: aim.grip,
+                posture: wantAimPosture(graph, aim),
+                journey: memo && memo.edgeId === edge.id ? { ...memo } : null,
+              };
+            })(),
             mood: p.mood === true,
           });
         }

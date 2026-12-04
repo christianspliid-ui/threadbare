@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  DUSK,
   GOLDEN_HOUR,
+  TERRAIN_SYMBOL_STYLES,
   DARK_PARCHMENT,
   PALETTE_THEMES,
   DEFAULT_PALETTE_THEME_ID,
@@ -9,8 +11,8 @@ import {
 } from '../paletteTheme';
 
 describe('paletteTheme', () => {
-  it('golden-hour is the default theme', () => {
-    expect(DEFAULT_PALETTE_THEME_ID).toBe('golden-hour');
+  it('dusk is the default theme (THR-2282)', () => {
+    expect(DEFAULT_PALETTE_THEME_ID).toBe('dusk');
   });
 
   it('both themes exist in PALETTE_THEMES registry', () => {
@@ -92,12 +94,52 @@ describe('resolvePaletteThemeId', () => {
   });
 
   it('falls back to default for null/undefined', () => {
-    expect(resolvePaletteThemeId(null)).toBe('golden-hour');
-    expect(resolvePaletteThemeId(undefined)).toBe('golden-hour');
+    expect(resolvePaletteThemeId(null)).toBe(DEFAULT_PALETTE_THEME_ID);
+    expect(resolvePaletteThemeId(undefined)).toBe(DEFAULT_PALETTE_THEME_ID);
   });
 
   it('falls back to default for unknown IDs (NFP #4: fail-soft)', () => {
-    expect(resolvePaletteThemeId('neon-pink')).toBe('golden-hour');
-    expect(resolvePaletteThemeId('')).toBe('golden-hour');
+    expect(resolvePaletteThemeId('neon-pink')).toBe(DEFAULT_PALETTE_THEME_ID);
+    expect(resolvePaletteThemeId('')).toBe(DEFAULT_PALETTE_THEME_ID);
+  });
+});
+
+describe('dusk — the dark painted world (THR-2282)', () => {
+  const luma = (hex: string): number => {
+    const n = parseInt(hex.slice(1), 16);
+    return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  };
+
+  it('is registered and carries a painted ground; the flat themes do not', () => {
+    expect(PALETTE_THEMES['dusk']).toBe(DUSK);
+    expect(DUSK.paintedGround).toBeDefined();
+    expect(GOLDEN_HOUR.paintedGround).toBeUndefined();
+    expect(DARK_PARCHMENT.paintedGround).toBeUndefined();
+  });
+
+  it('keeps warm land inside the style guide brightness band (cold wastes excepted)', () => {
+    const coldWastes = new Set(['tundra', 'glacier', 'arctic', 'snow_fields']);
+    for (const [terrain, hex] of Object.entries(DUSK.terrainOverrides)) {
+      if (coldWastes.has(terrain)) continue;
+      expect(luma(hex), terrain).toBeLessThanOrEqual(0.4);
+    }
+  });
+
+  it('labels, roads and rivers are lighter than the land they sit on', () => {
+    const land = luma(DUSK.terrainOverrides['grassland']);
+    expect(luma(DUSK.labelLandColor)).toBeGreaterThan(land + 0.4);
+    expect(luma(DUSK.roadMajor)).toBeGreaterThan(land + 0.15);
+    expect(luma(DUSK.riverColor!)).toBeGreaterThan(land + 0.1);
+  });
+
+  it('draws no terrain symbols by default, and every review style is a valid ink', () => {
+    expect(DUSK.terrainSymbols).toBeNull();
+    expect(TERRAIN_SYMBOL_STYLES['none']).toBeNull();
+    for (const style of Object.values(TERRAIN_SYMBOL_STYLES)) {
+      if (!style) continue;
+      expect(style.ink).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      expect(style.opacity).toBeGreaterThan(0);
+      expect(style.opacity).toBeLessThanOrEqual(1);
+    }
   });
 });

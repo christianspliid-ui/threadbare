@@ -15,7 +15,7 @@ describe('activePalette', () => {
     setActivePalette('golden-hour');
   });
 
-  it('returns golden-hour by default', () => {
+  it('returns the theme it was reset to', () => {
     expect(getActivePaletteId()).toBe('golden-hour');
     expect(getActivePalette()).toBe(GOLDEN_HOUR);
   });
@@ -29,7 +29,7 @@ describe('activePalette', () => {
   it('falls back to default for unknown IDs', () => {
     setActivePalette('dark-parchment');
     setActivePalette('nonexistent');
-    expect(getActivePaletteId()).toBe('golden-hour');
+    expect(getActivePaletteId()).toBe('dusk');
   });
 
   it('no-ops when setting same palette', () => {

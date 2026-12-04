@@ -30,6 +30,7 @@ import {
   RECEIPT_MIN_WEIGHT,
   RECEIPT_TOP_CONTRIBUTIONS,
 } from './constants';
+import { WANT_AIM_RECEIPT_SCALE } from '../../data/want-aims';
 
 /**
  * Map an IntelligenceRecord reliability (0..1) to a foreshadowing intel tier.
@@ -109,6 +110,17 @@ function extractRawTerms(
     { kind: 'exploration', term: candidate.explorationBonus },
     { kind: 'rarity', term: rarityDelta },
     { kind: 'proximity', term: proximityTerm },
+    // THR-2291 — the aim is a multiplier like rarity and bond; its delta is the term.
+    {
+      kind: 'aim',
+      term: candidate.aimPull !== undefined ? (candidate.aimPull - 1) * WANT_AIM_RECEIPT_SCALE : 0,
+      provenance: candidate.aimPull !== undefined
+        ? {
+          ...(candidate.aimEventId ? { nodeId: candidate.aimEventId } : {}),
+          ...(candidate.aimPersonName ? { detail: candidate.aimPersonName } : {}),
+        }
+        : undefined,
+    },
   ];
 
   return terms;

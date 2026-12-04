@@ -22,7 +22,17 @@
  *     share of ended grievances that ended on a deed against the culprit or on the
  *     culprit's death (`by_own_hand`, `answered`, `outlived`); the ends and open wants
  *     split by event-born (`mintedByEventId`) and everyday; and vendettas as a share of
- *     active wants beside `GRIEVANCE_SHARE_CEILING`. THR-2284 adds, for event-born
+ *     active wants beside `GRIEVANCE_SHARE_CEILING`.
+ *  8. **Nearness** (THR-2291) — for every event-born want aimed at a living person
+ *     (`resolveWantAims`, deciding holders only) while it is burning or hot: the share
+ *     of holder-ticks spent within `NEAR_READING_HEXES` (5) of the person; for wants
+ *     seen 30 ticks or more, the median of end distance over start distance; the share
+ *     of the holder's scenes whose other party is the person; and the variety limits
+ *     (scenes carrying `aimPull` above one, distinct templates per holder, ticks spent
+ *     travelling for the aim, the most scenes one person was sought out in over any 30
+ *     ticks, world-wide distinct templates and idle rate), plus the set-out journeys
+ *     (`want_aim_set_out`: journey score against the score it beat) and run time.
+ *     THR-2284 adds, for event-born
  *     wants: completed with no ending id, ended with no ending id on a template that has
  *     an ending row, and open on a deciding mortal past `COHERENCE_STALE_WANT_TICKS`
  *     with no work in progress in the want's name.
@@ -53,12 +63,12 @@
  *
  * Time: about 5 to 6 minutes per seed at 400 ticks on medium.
  * Usage:
- *   npm run census:coherence                          # seeds 42,99 × 400 ticks
+ *   npm run census:coherence                          # seeds 42,99,123 × 400 ticks
  *   npm run census:coherence -- --seeds 42 --ticks 60 # faster arm
  *   npm run census:coherence -- --json                # machine-readable
  *
  * Flags:
- *   --seeds N,N,...  Comma-separated seeds (default 42,99)
+ *   --seeds N,N,...  Comma-separated seeds (default 42,99,123)
  *   --ticks N        Ticks per run (default 400)
  *   --map <preset>   Map size (default medium)
  *   --json           Emit one JSON object instead of the report
@@ -81,14 +91,18 @@ import {
 import { ENCOUNTER_TEMPLATES } from '../src/data/encounter-content';
 import type { AmbitionTemplate } from '../src/types/ambition';
 import type { WorldGraph } from '../src/engine/graph';
-import { GRIEVANCE_SHARE_CEILING } from '../src/data/grievance-constants';
-import { hasWantEndings } from '../src/data/want-endings';
+import { GRIEVANCE_SHARE_CEILING, GRIEVANCE_HEAT_BAND_HOT } from '../src/data/grievance-constants';
+import { resolveWantAims, readAimJourney } from '../src/engine/wantAim';
+import { resolveAgentHex } from '../src/engine/relocationIntent';
+import { hexDistance } from '../src/lib/hexMath';
 import { isAutonomousDecisionActor } from '../src/engine/decisionTier';
+import { isEncounterAction } from '../src/engine/chapterArchive';
+import { hasWantEndings } from '../src/data/want-endings';
 
 // ─── Constants ────────────────────────────────────────────────────
 
-/** Seeds the proposal measured — two, so one lucky world cannot carry a reading. */
-const COHERENCE_DEFAULT_SEEDS: readonly number[] = [42, 99];
+/** Seeds the proposal measured, and 123 since the aim design (THR-2280) — so one lucky world cannot carry a reading. */
+const COHERENCE_DEFAULT_SEEDS: readonly number[] = [42, 99, 123];
 
 /** The length the baseline in THR-2278 was taken at. */
 const COHERENCE_DEFAULT_TICKS = 400;
@@ -122,6 +136,15 @@ const COHERENCE_STALE_WANT_TICKS = 240;
 
 /** Named endings that close a grievance on a deed against the culprit, or on their death (THR-2283). */
 const GRIEVANCE_DEED_OR_DEATH_ENDINGS: ReadonlySet<string> = new Set(['by_own_hand', 'answered', 'outlived']);
+
+/** THR-2291 — the awareness range the THR-2280 baseline counted nearness at, kept so before and after compare. */
+const NEAR_READING_HEXES = 5;
+
+/** THR-2291 — a want counts for the start-against-end distance reading once seen this many ticks. */
+const NEAR_READING_MIN_LIFE_TICKS = 30;
+
+/** THR-2291 — the window the "hounded" variety limit counts scenes in. */
+const HOUNDING_WINDOW_TICKS = 30;
 
 // ─── Lookups ──────────────────────────────────────────────────────
 
@@ -184,6 +207,39 @@ interface SeedCoherence {
     everyday: { resolved: number; completed: number; abandoned: number; openNoMilestone: Share };
     vendettaShareOfActive: Share;
   };
+  nearness: {
+    wants: number;
+    holderTicksHot: Share;
+    distanceRatio: { wants: number; median: number | undefined; startMedian: number | undefined; endMedian: number | undefined };
+    scenesWithPersonHot: Share;
+    variety: {
+      scenesAimPulledHot: Share;
+      meanDistinctTemplatesPerHolder: number | undefined;
+      travellingTicksHot: Share;
+      mostScenesOnePersonIn30Ticks: number;
+      worldDistinctTemplates: number;
+      idleRate: Share;
+    };
+    setOuts: { count: number; rerouted: number; journeyScores: number[]; beatScores: number[]; travelTicks: number[] };
+    runMs: number;
+  };
+}
+
+/** One aimed want, followed across the run. */
+interface AimRecord {
+  holderId: string;
+  personId: string;
+  firstTick: number;
+  lastTick: number;
+  startDist: number | undefined;
+  lastDist: number | undefined;
+  holderTicksHot: number;
+  nearTicksHot: number;
+  travellingTicksHot: number;
+  scenesHot: number;
+  scenesWithPersonHot: number;
+  scenesAimPulledHot: number;
+  templatesHot: Set<string>;
 }
 
 // ─── Arg parsing ──────────────────────────────────────────────────
@@ -242,6 +298,15 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
   let fromTemplate = 0;
   /** Projects seen on any tick, keyed by id, so completed ones are not lost when pruned. */
   const projects = new Map<string, { actorId: string; ambitionId: string; victimAgentId?: string; startedTick: number }>();
+  // THR-2291 — nearness.
+  const aims = new Map<string, AimRecord>();
+  const seenActions = new Set<string>();
+  const worldTemplates = new Set<string>();
+  const soughtOutTicks = new Map<string, number[]>();
+  let engagementDecisions = 0;
+  let idleDecisions = 0;
+  const setOuts = { count: 0, rerouted: 0, journeyScores: [] as number[], beatScores: [] as number[], travelTicks: [] as number[] };
+  const runStart = Date.now();
 
   let finalGraph: WorldGraph;
   let finalTick = 0;
@@ -263,7 +328,19 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
       const scoringByAgent = new Map<string, { templateId: string | null; reach: string | undefined }>();
       const boardByAgent = new Map<string, ReadonlyArray<{ family: string; id: string }>>();
       const chosenByAgent = new Map<string, string>();
+      const chosenAimPull = new Map<string, number>();
       for (const t of getTraces()) {
+        const c = (t as unknown as Record<string, any>).category;
+        if (c === 'want_aim_set_out') {
+          const w = t as unknown as Record<string, any>;
+          if (w.rerouted) setOuts.rerouted++;
+          else {
+            setOuts.count++;
+            setOuts.journeyScores.push(w.journeyScore);
+            setOuts.beatScores.push(w.beatScore);
+            setOuts.travelTicks.push(w.travelTicks);
+          }
+        }
         const a = t as unknown as Record<string, any>;
         const agentId = a.agentId as string | undefined;
         if (!agentId) continue;
@@ -276,6 +353,84 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
           boardByAgent.set(agentId, a.boardTop ?? []);
         } else if (a.category === 'engagement_decision') {
           if (typeof a.chosenId === 'string') chosenByAgent.set(agentId, a.chosenId);
+        }
+      }
+      for (const [agentId, chosenId] of chosenByAgent) {
+        const entry = (boardByAgent.get(agentId) ?? []).find(e => e.family === 'encounter' && e.id === chosenId) as
+          { aimPull?: number } | undefined;
+        if (entry?.aimPull !== undefined) chosenAimPull.set(agentId, entry.aimPull);
+      }
+
+      // ── 8: nearness, read after the tick ──
+      const g = state.graph;
+      const hotHolders = new Map<string, Array<{ rec: AimRecord; hot: boolean }>>();
+      for (const node of g.getNodesByType('actor')) {
+        if (!isAutonomousDecisionActor(node)) continue;
+        const holderAims = resolveWantAims(g, node.id);
+        if (holderAims.length === 0) continue;
+        const here = resolveAgentHex(g, node.id);
+        const memo = readAimJourney(node);
+        const moving = ((node.properties.movementState as { movementQueue?: unknown[] } | undefined)?.movementQueue?.length ?? 0) > 0;
+        for (const aim of holderAims) {
+          if (!aim.person) continue;
+          const dist = here && aim.person.hex ? hexDistance(here, aim.person.hex) : undefined;
+          let rec = aims.get(aim.edgeId);
+          if (!rec) {
+            rec = {
+              holderId: node.id, personId: aim.person.id, firstTick: state.tick, lastTick: state.tick,
+              startDist: dist, lastDist: dist, holderTicksHot: 0, nearTicksHot: 0, travellingTicksHot: 0,
+              scenesHot: 0, scenesWithPersonHot: 0, scenesAimPulledHot: 0, templatesHot: new Set(),
+            };
+            aims.set(aim.edgeId, rec);
+          }
+          rec.lastTick = state.tick;
+          if (dist !== undefined) { rec.lastDist = dist; rec.startDist ??= dist; }
+          const hot = aim.grip >= GRIEVANCE_HEAT_BAND_HOT;
+          if (hot) {
+            rec.holderTicksHot++;
+            if (dist !== undefined && dist <= NEAR_READING_HEXES) rec.nearTicksHot++;
+            const dest = (node.properties.movementState as { destinationId?: string } | undefined)?.destinationId;
+            if (memo && memo.edgeId === aim.edgeId && moving && memo.arrivedTick === undefined
+              && dest === memo.destinationId) rec.travellingTicksHot++;
+          }
+          const list = hotHolders.get(node.id) ?? [];
+          list.push({ rec, hot });
+          hotHolders.set(node.id, list);
+        }
+      }
+      // A scene started this tick: a unified encounter action, or a legacy encounter
+      // (social scenes run there and carry their other party as `targetAgentId`).
+      const newScenes: Array<{ actorId: string; templateId: string; targetId: string | undefined }> = [];
+      for (const action of state.unifiedActions ?? []) {
+        if (seenActions.has(action.actionId)) continue;
+        seenActions.add(action.actionId);
+        if (!isEncounterAction(action.templateId)) continue;
+        newScenes.push({ actorId: action.actorId, templateId: action.templateId, targetId: action.targetId });
+      }
+      for (const ep of state.encounterProgress ?? []) {
+        const key = `ep|${ep.actorId}|${ep.encounterId}|${ep.startedTick}`;
+        if (seenActions.has(key)) continue;
+        seenActions.add(key);
+        newScenes.push({ actorId: ep.actorId, templateId: ep.encounterId, targetId: ep.targetAgentId });
+      }
+      for (const action of newScenes) {
+        worldTemplates.add(action.templateId);
+        const held = hotHolders.get(action.actorId);
+        if (!held) continue;
+        const pull = chosenByAgent.get(action.actorId) === action.templateId ? chosenAimPull.get(action.actorId) : undefined;
+        for (const { rec, hot } of held) {
+          if (!hot) continue;
+          rec.scenesHot++;
+          rec.templatesHot.add(action.templateId);
+          if (action.targetId === rec.personId) rec.scenesWithPersonHot++;
+          if (pull !== undefined && pull > 1) {
+            rec.scenesAimPulledHot++;
+            if (action.targetId === rec.personId) {
+              const list = soughtOutTicks.get(rec.personId) ?? [];
+              list.push(state.tick);
+              soughtOutTicks.set(rec.personId, list);
+            }
+          }
         }
       }
 
@@ -309,6 +464,10 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
       }
     }
     finalGraph = state.graph;
+    // The engine's own idle gauge (THR-1578): decisions that reached the board, and
+    // of those, how many ended on the idle path.
+    engagementDecisions = runtime.engagementLedger.boardDecisions;
+    idleDecisions = runtime.engagementLedger.idleDecisions;
     finalTick = state.tick;
     activeWork = new Set((state.strategicState?.projects ?? [])
       .filter(p => p.status === 'active')
@@ -450,7 +609,52 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
     }
   }
 
+  // ── 8: nearness ──
+  const recs = [...aims.values()];
+  const median = (xs: number[]): number | undefined => {
+    if (xs.length === 0) return undefined;
+    const sorted = [...xs].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  };
+  const lived = recs.filter(r => r.lastTick - r.firstTick >= NEAR_READING_MIN_LIFE_TICKS
+    && r.startDist !== undefined && r.lastDist !== undefined && r.startDist > 0);
+  let mostSought = 0;
+  for (const ticksList of soughtOutTicks.values()) {
+    for (let i = 0; i < ticksList.length; i++) {
+      let j = i;
+      while (j < ticksList.length && ticksList[j] - ticksList[i] < HOUNDING_WINDOW_TICKS) j++;
+      mostSought = Math.max(mostSought, j - i);
+    }
+  }
+  const holdersWithScenes = recs.filter(r => r.scenesHot > 0);
+  const sum = (f: (r: AimRecord) => number): number => recs.reduce((acc, r) => acc + f(r), 0);
+  const nearness: SeedCoherence['nearness'] = {
+    wants: recs.length,
+    holderTicksHot: share(sum(r => r.nearTicksHot), sum(r => r.holderTicksHot)),
+    distanceRatio: {
+      wants: lived.length,
+      median: median(lived.map(r => r.lastDist! / r.startDist!)),
+      startMedian: median(lived.map(r => r.startDist!)),
+      endMedian: median(lived.map(r => r.lastDist!)),
+    },
+    scenesWithPersonHot: share(sum(r => r.scenesWithPersonHot), sum(r => r.scenesHot)),
+    variety: {
+      scenesAimPulledHot: share(sum(r => r.scenesAimPulledHot), sum(r => r.scenesHot)),
+      meanDistinctTemplatesPerHolder: holdersWithScenes.length > 0
+        ? holdersWithScenes.reduce((acc, r) => acc + r.templatesHot.size, 0) / holdersWithScenes.length
+        : undefined,
+      travellingTicksHot: share(sum(r => r.travellingTicksHot), sum(r => r.holderTicksHot)),
+      mostScenesOnePersonIn30Ticks: mostSought,
+      worldDistinctTemplates: worldTemplates.size,
+      idleRate: share(idleDecisions, engagementDecisions),
+    },
+    setOuts,
+    runMs: Date.now() - runStart,
+  };
+
   return {
+    nearness,
     seed,
     ticks,
     decisions: {
@@ -534,6 +738,24 @@ function report(all: SeedCoherence[]): void {
     console.log(`            event-born open on deciding mortals: ${e.eventBorn.openOnDeciders}, of which older than ${COHERENCE_STALE_WANT_TICKS} ticks with no work in progress: ${e.eventBorn.staleOnDeciders}`);
     console.log(`            everyday:   ${e.everyday.resolved} ended (${e.everyday.completed} completed, ${e.everyday.abandoned} abandoned) · open with no milestone ${fmtShare(e.everyday.openNoMilestone)}`);
     console.log(`Vendettas   ${fmtShare(e.vendettaShareOfActive)} of active wants (ceiling ${pct(GRIEVANCE_SHARE_CEILING)})`);
+    const n = c.nearness;
+    const num = (x: number | undefined, d = 2): string => (x === undefined ? 'n/a' : x.toFixed(d));
+    console.log(`Nearness    ${n.wants} wants aimed at a living person (deciding holders)`);
+    console.log(`            burning or hot, holder-ticks within ${NEAR_READING_HEXES} hexes: ${fmtShare(n.holderTicksHot)}`);
+    console.log(`            lived ${NEAR_READING_MIN_LIFE_TICKS}+ ticks (${n.distanceRatio.wants}): median end/start distance ${num(n.distanceRatio.median)} (start ${num(n.distanceRatio.startMedian, 1)}, end ${num(n.distanceRatio.endMedian, 1)} hexes)`);
+    console.log(`            scenes with the aimed person as the other party, burning or hot: ${fmtShare(n.scenesWithPersonHot)}`);
+    const v = n.variety;
+    console.log(`Variety     scenes carrying aimPull > 1: ${fmtShare(v.scenesAimPulledHot)} · distinct templates per holder ${num(v.meanDistinctTemplatesPerHolder)} · ticks travelling for the aim ${fmtShare(v.travellingTicksHot)}`);
+    console.log(`            most scenes one person was sought out in over ${HOUNDING_WINDOW_TICKS} ticks: ${v.mostScenesOnePersonIn30Ticks} · world distinct templates ${v.worldDistinctTemplates} · idle ${fmtShare(v.idleRate)}`);
+    const js = n.setOuts.journeyScores;
+    const bs = n.setOuts.beatScores;
+    const q = (xs: number[], f: number): string => {
+      if (xs.length === 0) return 'n/a';
+      const s2 = [...xs].sort((a, b) => a - b);
+      return s2[Math.min(s2.length - 1, Math.floor(f * s2.length))].toFixed(3);
+    };
+    console.log(`Set out     ${n.setOuts.count} journeys, ${n.setOuts.rerouted} re-routes · journey score p10/p50/p90 ${q(js, 0.1)}/${q(js, 0.5)}/${q(js, 0.9)} · beat p10/p50/p90 ${q(bs, 0.1)}/${q(bs, 0.5)}/${q(bs, 0.9)} · travel ticks ${[...n.setOuts.travelTicks].sort((a, b) => a - b).map(t => t.toFixed(0)).join(' ')}`);
+    console.log(`Run time    ${(n.runMs / 1000).toFixed(1)} s for ${c.ticks} ticks`);
   }
   console.log('');
 }

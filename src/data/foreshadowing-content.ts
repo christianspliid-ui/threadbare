@@ -32,6 +32,7 @@
  * grounded detail, no exclamation marks, no digits.
  */
 
+import { WANT_AIM_RECEIPT_CLAUSES, WANT_AIM_TOKEN_FALLBACKS } from './want-aims';
 import type { ForeshadowingIntelligenceTier, MotiveContributionKind } from '../types/foreshadowing';
 import type { ReachDomain } from '../types/traits';
 import type { ForecastTier } from '../types/traces/encounter-traces';
@@ -273,7 +274,14 @@ export const MOTIVE_CLAUSES: Record<MotiveContributionKind, readonly string[]> =
     '{Subject} {v:go} to {matter} because of {deed}; the account is open, and {subject} {v:intend} to close it.',
     'What drives {object} to {matter} is {deed} — no fresh want, an old one with a name on it.',
   ],
+  // A fresh want put them here: `{person}` is the one it is aimed at (THR-2291). The
+  // composer uses this pool whenever the receipt carries an `aim` term; the table
+  // lives beside the aim rows (`WANT_AIM_RECEIPT_CLAUSES`).
+  aim: WANT_AIM_RECEIPT_CLAUSES,
 };
+
+/** The `{person}` slot when the receipt names no person — an aim with no name (fail-soft). */
+export const AIM_PERSON_UNKNOWN = WANT_AIM_TOKEN_FALLBACKS.person;
 
 /** The `{deed}` slot when the receipt names no deed — a pull attributed to an undertaking with no label (fail-soft). */
 export const DEED_UNKNOWN = 'what was done';

@@ -740,6 +740,13 @@ export interface DebugMapChromeResult {
     /** Hexes the parchment currently covers. */
     unexploredHexes: number;
   };
+  /** THR-2282 — how the ground is drawn: one painted, lit surface, or the flat per-hex fill. */
+  ground: {
+    mode: 'painted' | 'flat';
+    palette: string;
+    /** The painted ground was painted once into a picture (false = live shader, or flat). */
+    baked: boolean;
+  };
   /** THR-1899 — the zoom as applied: d3 scale, tier and the MAP_MARKERS band. */
   k: number;
   tier: 'hero-local' | 'regional' | 'continental' | 'full-world';
@@ -1508,6 +1515,20 @@ export interface DebugBridge {
       endedBy: string | null;
       /** The deed's outcome node when a deed closed it (THR-2283). */
       endedByEventId: string | null;
+      /**
+       * THR-2291 — the want's aim, when this edge is the holder's one live aim (the
+       * hottest); `null` otherwise. `grip` is the heat the aim pulls with; `posture`
+       * is the sheet's phrase (`far` · `travelling` · `near`); `journey` is the set-out
+       * memo while it names this edge.
+       */
+      aim: {
+        personId: string | null;
+        personName: string | null;
+        sense: 'toward' | 'away' | 'stay';
+        grip: number;
+        posture: 'far' | 'travelling' | 'near';
+        journey: { edgeId: string; destinationId: string; personId?: string; startedTick: number; arrivedTick?: number } | null;
+      } | null;
       /** THR-2285: the holder carries this vendetta as a mood (they do not decide). */
       mood: boolean;
     }>;
