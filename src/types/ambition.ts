@@ -330,6 +330,16 @@ export interface PursuesEdgeProperties {
   readonly endedBy?: string;
   /** The deed's outcome node, when a deed closed the want (THR-2283). Provenance only. */
   readonly endedByEventId?: string;
+  /**
+   * THR-2285: the holder carries this want as a mood — they feel it but do not decide,
+   * so the world cannot keep it as a promise. A mood is evaluated, cools and ends like a
+   * want, but raises no chronicle line and no milestone toast; the sheet shows it as
+   * "Carried, not pursued". Set at mint (and on any later pass) while the holder is not
+   * `isAutonomousDecisionActor`; removed when they come to decide (kindling).
+   */
+  readonly mood?: true;
+  /** THR-2285: the tick a mood was kindled into a want. Provenance only. */
+  readonly kindledTick?: number;
   /** Present when the world minted this ambition from an event node (THR-726). */
   readonly mintedByEventId?: string;
   /** Prose stem naming the minting event, for motive-receipt provenance (THR-726). */

@@ -1490,6 +1490,9 @@ export const CONTRACTS: readonly Contract[] = [
     // sheet's ambitions section and "What they want most" read it through the one
     // gate, visibleJourneyIntents. THR-2192 retired src/engine/strands.ts, whose
     // getAmbitionsStrand lost its last reader when THR-1956 deleted StrandView.
+    // THR-2285: an intent now carries `mood` (a minted want its holder carries but
+    // does not decide on); the ambitions card words it "Carried, not pursued" through
+    // the same gate.
     writeSites: ['src/engine/agentDetail.ts'],
     readSites: ['src/engine/views/subjects/personRows.ts'],
     verifiedLive: {

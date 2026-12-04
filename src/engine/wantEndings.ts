@@ -55,6 +55,10 @@ import {
   WANT_ENDING_GROUP_NAMED,
   WANT_ENDING_OTHERS_WORDS,
   WANT_ENDING_MANY_OTHERS,
+  WANT_KINDLE_HEAT_FLOOR,
+  WANT_KINDLE_LINE,
+  WANT_KINDLE_LINE_MANY,
+  WANT_KINDLE_SIGNIFICANCE,
 } from '../data/grievance-constants';
 import { HARM_CLASS_LABELS, MINT_CLASS_LABELS, classifyMintEvent } from '../data/ambition-minting-rules';
 import type { UndertakingHarmClass } from '../types/strategicAction';
@@ -265,6 +269,7 @@ export function closeWant(
   }
 
   const heat = typeof props.heat === 'number' ? props.heat : undefined;
+  const mood = props.mood === true;
   const wantTrace: Omit<WantEndedTrace, 'id' | 'timestamp'> = {
     tick,
     category: 'want_ended',
@@ -278,7 +283,7 @@ export function closeWant(
     ...(culpritId ? { culpritAgentId: culpritId } : {}),
     ...(heat !== undefined ? { heat } : {}),
     ...(options.answered !== undefined ? { answered: options.answered } : {}),
-    mood: false,
+    mood,
   };
   emitTrace(wantTrace);
 
@@ -291,7 +296,9 @@ export function closeWant(
     }
   }
 
-  if (options.silent) return { closed: true, endingId: ending.id, outcome: ending.outcome };
+  // THR-2285: a mood ends with its Story row (the edge write above) and no line — the
+  // world never promised it.
+  if (options.silent || mood) return { closed: true, endingId: ending.id, outcome: ending.outcome };
 
   const tokens = endingTokens(graph, holderId, props, row.wantPhrase);
   return {
@@ -517,13 +524,16 @@ export function closeWantsOfTheDead(graph: WorldGraph, holderId: string, tick: n
   if (open.length === 0) return undefined;
   const heatOf = (e: GraphEdge): number => (typeof e.properties.heat === 'number' ? e.properties.heat : 0);
   const ordered = [...open].sort((a, b) => heatOf(b) - heatOf(a) || a.id.localeCompare(b.id));
-  const hottest = ordered[0];
+  // THR-2285: the line names only wants the world was told of; moods close silently.
+  const told = ordered.filter(e => e.properties.mood !== true);
   for (const e of ordered) closeWant(graph, e, holderId, tick, 'died', { door: 'death', silent: true });
+  if (told.length === 0) return undefined;
+  const hottest = told[0];
 
   const closed = graph.getEdge(hottest.id) ?? hottest;
   const row = getWantEndingRow(edgeTemplateId(graph, closed));
   if (!row) return undefined;
-  const more = ordered.length - 1;
+  const more = told.length - 1;
   const tokens = {
     ...endingTokens(graph, holderId, closed.properties, row.wantPhrase),
     more: WANT_ENDING_MORE_WORDS[more] ?? 'more things',
@@ -626,4 +636,88 @@ export function groupCoolingLines(graph: WorldGraph, closures: readonly CoolingC
     });
   }
   return out;
+}
+
+
+// ─── Moods (THR-2285) ─────────────────────────────────────────────
+
+/** Is this edge a minted want carried as a mood? */
+export function isMoodEdge(edge: GraphEdge): boolean {
+  return edge.properties.mood === true;
+}
+
+/**
+ * Can this edge be a mood? A minted want (`mintedByEventId`) whose template has an
+ * ending row — the nine event-born templates. An everyday want the holder chose for
+ * themselves is never a mood.
+ */
+export function canBeMood(graph: WorldGraph, edge: GraphEdge): boolean {
+  return edge.properties.status === 'active'
+    && typeof edge.properties.mintedByEventId === 'string'
+    && getWantEndingRow(edgeTemplateId(graph, edge)) !== undefined;
+}
+
+/** Mark an active minted want as a mood (THR-2285). Returns whether it changed. */
+export function markWantAsMood(graph: WorldGraph, edgeId: string): boolean {
+  const edge = graph.getEdge(edgeId);
+  if (!edge || !canBeMood(graph, edge) || isMoodEdge(edge)) return false;
+  graph.updateEdge(edge.id, { properties: { ...edge.properties, mood: true } });
+  return true;
+}
+
+/**
+ * Kindle a mood into a want (THR-2285): the flag comes off and heat rises to at least
+ * `WANT_KINDLE_HEAT_FLOOR`. Returns whether it changed. The caller raises the toast,
+ * one per mortal per pass (`kindleToast`).
+ */
+export function kindleMood(graph: WorldGraph, edgeId: string, tick: number): boolean {
+  const edge = graph.getEdge(edgeId);
+  if (!edge || edge.properties.status !== 'active' || !isMoodEdge(edge)) return false;
+  // Only a warm mood kindles. One at or under the floor is the cooling pass's to end; an
+  // unset heat reads as warm (the cooling pass would seed it, never close it).
+  const raw = edge.properties.heat;
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw <= GRIEVANCE_COOL_THRESHOLD) return false;
+  const heat = typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
+  // `updateEdge` merges properties, so the flag is cleared by writing `undefined` —
+  // every reader asks `mood === true`.
+  graph.updateEdge(edge.id, {
+    properties: { mood: undefined, heat: Math.max(heat, WANT_KINDLE_HEAT_FLOOR), kindledTick: tick },
+  });
+  return true;
+}
+
+/**
+ * The one toast for a mortal whose moods kindled this pass (THR-2285): names the hottest
+ * as heat stood before kindling (ties by edge id), and counts the rest in words.
+ * Undefined for an empty list.
+ */
+export function kindleToast(
+  graph: WorldGraph,
+  holderId: string,
+  tick: number,
+  kindled: ReadonlyArray<{ edgeId: string; heatBefore: number }>,
+): TickEvent | undefined {
+  if (kindled.length === 0) return undefined;
+  const ordered = [...kindled].sort((a, b) => b.heatBefore - a.heatBefore || a.edgeId.localeCompare(b.edgeId));
+  const first = graph.getEdge(ordered[0].edgeId);
+  if (!first) return undefined;
+  const templateId = edgeTemplateId(graph, first);
+  const template = templateId ? findAmbitionTemplateById(templateId) : undefined;
+  const want = template?.displayName ?? nodeName(graph, first.target) ?? 'what they carried';
+  const more = ordered.length - 1;
+  const text = more > 0 ? WANT_KINDLE_LINE_MANY : WANT_KINDLE_LINE;
+  const message = renderLine(graph, holderId, text, {
+    name: graph.getNode(holderId)?.name || undefined,
+    want,
+    more: WANT_ENDING_MORE_WORDS[more] ?? 'more things',
+  });
+  return {
+    id: `want_kindle_${holderId}_${tick}`,
+    tick,
+    type: 'ambition_assigned',
+    message,
+    significance: WANT_KINDLE_SIGNIFICANCE,
+    actorId: holderId,
+    notification: { channel: 'toast' },
+  };
 }

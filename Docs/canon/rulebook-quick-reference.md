@@ -127,6 +127,8 @@ A drive minted from a harm is a **grievance**: it names its culprit and carries 
 
 Every want the world mints from an event — guarding the home, flight, rebuilding, founding, chasing a wonder — carries the same heat and cools on the same curve, and pauses while its holder is at work on it. It ends by a named ending with its own line: a watch stood down with the home still standing counts as kept; a home razed on the watch does not. Skill alone never closes one.
 
+A mortal who does not make their own choices carries such a want as a **mood** — shown on their sheet as *carried, not pursued*, cooling and ending like a want, but with no chronicle line. If they come to choose while it is warm, it **kindles** into a want with one toast.
+
 A heavy enough harm may take a full mortal's **secondary** want — the vendetta sets it aside, and the chronicle says so; the primary is never displaced, and a lesser harm offers a full mortal nothing. A harm done to a **faction** reaches its leader, with the faction's name in the provenance. Every harm is offered to exactly one mint pass; none falls between.
 
 ## Where You Stand With People

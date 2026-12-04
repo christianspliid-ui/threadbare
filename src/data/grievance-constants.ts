@@ -250,6 +250,30 @@ export const WANT_ENDING_OTHERS_WORDS: readonly string[] = [
 /** Past the end of `WANT_ENDING_OTHERS_WORDS`. */
 export const WANT_ENDING_MANY_OTHERS = 'many others';
 
+// ─── Moods (THR-2285, slice 3 of THR-2281) ─────────────────────────
+//
+// A mortal who does not decide carries a minted want as a mood: shown on their sheet,
+// cooling like any want, ending with no chronicle line. If they come to decide while it
+// is still warm, it kindles into a want.
+
+/**
+ * The least heat a kindled mood restarts at. A mood that cooled most of the way while
+ * its holder could not act gets a fair run as a want: (0.5 - 0.15) / 0.06 ≈ 6 passes
+ * (about 90 ticks) before it can go cold.
+ */
+export const WANT_KINDLE_HEAT_FLOOR = 0.5;
+
+/**
+ * The kindle toast: one per mortal per pass, naming the hottest kindled want. Tokens:
+ * `{name}`, `{want}` (the template's display name), `{more}` (`WANT_ENDING_MORE_WORDS`),
+ * and the pronoun tokens `resolveAmbitionProseFor` fills.
+ */
+export const WANT_KINDLE_LINE = '{name} takes up what {they} had only carried: {want}.';
+export const WANT_KINDLE_LINE_MANY = '{name} takes up what {they} had only carried: {want}, and {more}.';
+
+/** Significance of the kindle toast — a new drive's, as `ambition_assigned` uses. */
+export const WANT_KINDLE_SIGNIFICANCE = 0.5;
+
 // ─── Prose bands (THR-1298 slice 7) ───────────────────────────────
 //
 // Heat reaches the player as one of three words, never as a numeral. The bands are
