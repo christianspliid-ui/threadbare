@@ -34,7 +34,7 @@ import {
   WANT_AIM_PERSON_PULL,
   WANT_AIM_PULL_MAX,
   WANT_AIM_SET_OUT_COOLDOWN_TICKS,
-  WANT_AIM_MAX_JOURNEY_TICKS,
+  WANT_AIM_MAX_JOURNEY_HEXES,
 } from '../../data/want-aims';
 import { findAmbitionTemplateById } from '../../data/ambition-templates';
 import type { ScoredCandidate } from '../encounterScoring';
@@ -219,9 +219,10 @@ describe('setting out', () => {
 
   it('an enemy past the longest journey is not chased at all', () => {
     const near = world();
-    expect(planAimJourney(near, readWantAim(near, HOLDER)!, HALL, 0)?.travelTicks).toBe(12);
+    near.updateNode(FAR, { properties: { hexCol: 2 + WANT_AIM_MAX_JOURNEY_HEXES, hexRow: 2 } });
+    expect(planAimJourney(near, readWantAim(near, HOLDER)!, HALL, 0)?.travelTicks).toBe(WANT_AIM_MAX_JOURNEY_HEXES);
     const far = world();
-    far.updateNode(FAR, { properties: { hexCol: 2 + WANT_AIM_MAX_JOURNEY_TICKS + 5, hexRow: 2 } });
+    far.updateNode(FAR, { properties: { hexCol: 2 + WANT_AIM_MAX_JOURNEY_HEXES + 1, hexRow: 2 } });
     expect(planAimJourney(far, readWantAim(far, HOLDER)!, HALL, 0)).toBeNull();
   });
 });

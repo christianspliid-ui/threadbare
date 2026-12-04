@@ -126,13 +126,15 @@ export const WANT_AIM_JOURNEY_PULL = 4.0;
 export const WANT_AIM_JOURNEY_DECAY = 0.03;
 
 /**
- * Longest journey a holder will set out on, in ticks of travel. Past it the enemy is
- * too far to chase and the holder keeps living where they are; the pull on scenes
- * with the person still holds if the person comes near. Christian's call on the
- * THR-2291 census (2026-12-04, "chase only nearer enemies"): on two of three worlds
- * the road ate most of a short-lived vow and the holder's other scenes.
+ * Farthest a holder will set out after the person, in hexes as the crow flies (about
+ * three days a hex on the road, `APPOINTMENT_HEX_TICKS_PER_HEX`). Past it the enemy is
+ * too far to chase and the holder keeps living where they are; the pull on scenes with
+ * the person still holds if the person comes near. Christian's call on the THR-2291
+ * census (2026-12-04, "chase only nearer enemies"): on two of three worlds the road ate
+ * most of a short-lived vow and the holder's other scenes. Hexes, not the path's cost:
+ * the path cost read 10 where the walk took about 25 ticks.
  */
-export const WANT_AIM_MAX_JOURNEY_TICKS = 20;
+export const WANT_AIM_MAX_JOURNEY_HEXES = 8;
 
 /** Rest after arriving before setting out again. */
 export const WANT_AIM_SET_OUT_COOLDOWN_TICKS = 30;

@@ -54,7 +54,7 @@ import {
   type WantAimPosture,
   type WantAimRow,
   type WantAimSense,
-  WANT_AIM_MAX_JOURNEY_TICKS,
+  WANT_AIM_MAX_JOURNEY_HEXES,
 } from '../data/want-aims';
 
 // ─── Types ──────────────────────────────────────────────────────────
@@ -327,6 +327,9 @@ export function planAimJourney(
 ): AimJourneyPlan | null {
   const destinationId = aim.person?.locationId;
   if (!destinationId || destinationId === fromLocationId) return null;
+  // Too far to chase: no journey at all, rather than one the decay merely discounts.
+  const crowHexes = wantAimDistance(graph, aim);
+  if (crowHexes !== null && crowHexes > WANT_AIM_MAX_JOURNEY_HEXES) return null;
   const path = findShortestPath(graph, aim.holderId, fromLocationId, destinationId);
   let travelTicks: number;
   if (path && path.path.length > 0 && Number.isFinite(path.totalCost)) {
@@ -336,8 +339,6 @@ export function planAimJourney(
     if (distance === null) return null;
     travelTicks = distance;
   }
-  // Too far to chase: no journey at all, rather than one the decay merely discounts.
-  if (travelTicks > WANT_AIM_MAX_JOURNEY_TICKS) return null;
   const threat = computeHexThreatRating(graph, destinationId);
   const threatModifier = computeThreatModifier(
     Number.isFinite(threat) ? threat : 0,
