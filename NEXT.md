@@ -7,7 +7,7 @@ Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's wo
 ## Goals
 
 1. **The First stays a person after the opening.** What the opening said about her, and what you chose for her, comes back in her scenes. Her story has a thread a player could retell.
-2. **A story is never told twice in one run.** Today 3 of 8 stories repeated word for word. The cause is a local pool of six or seven stories and a cap of two tellings (`PAUSED_STORY_MAX_TELLINGS`).
+2. **A story is never told twice in one run.** In the second build each story is told once (`PAUSED_STORY_MAX_TELLINGS`), and a played age went from 8 stories with 4 repeats to 13 stories with none. Still open: after a long drought the cap relaxes and a repeat can return, and it is measured on one seed only. `npm run play:run` fails on any repeat.
 3. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening. In flight: the dark map (pull request 2894), then the river redraw.
 4. **Year one is quiet enough to hear the story.** Done in the first build: news about places you hold no thread to no longer pops up. Still open: ten new panels in the first year, and the chronicle's volume.
 5. **There is something to do between scenes.** The cards in hand are asked for, and using them changes what happens next.
@@ -21,9 +21,9 @@ Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's wo
 
 The first full run took the director two hours, most of it fighting the browser. Fix that before the third build.
 
-- **A player script in the repo.** `npm run play:run` clicks through the front door, the opening and every scene with the real buttons, and writes a readable transcript (every scene, card, result, notice and the ending) plus a screenshot per season. A first version exists outside the repo from the first run.
-- **Fast enough to use.** A full age in a few minutes: find why a tick costs half a second in the headless browser by year two.
-- **Checks that read the transcript.** Repeated stories, leaked name keys, the two ending screens disagreeing: each becomes a failing check, so Christian never has to report one.
+- **Done: a player script in the repo.** `npm run play:run` plays an age from the front door with the real buttons in about 13 minutes, writes `.cache/play-run/transcript.md` and a screenshot per season, and fails on repeated scenes, leaked name keys, stops it cannot pass and page errors. Read the transcript before every build goes to Christian.
+- **Still open on the script.** The second ending screen is not captured well. A tick costs 0.3 to 0.5 seconds from the first season: find out why.
+- **Add a check when a played build shows a new kind of problem.** They live in `scripts/lib/play-transcript-checks.mjs`.
 - **The test suite earns its keep or goes.** About 1,800 test files were green while a full run met repeated stories, a leaked name key and two ending screens that disagree. Measure what the suite costs (run time, tests that only pin a constant or a sentence) and what it catches, then tell Christian what would be cut before cutting anything.
 - **Seeing the map.** Confirm screenshots of the Three.js map are faithful in the headless browser, or find a setup that is.
 
