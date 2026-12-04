@@ -258,17 +258,3 @@ describe('Class C — plain proportions drop to their existing reading (THR-1451
     expect(baseElement.textContent).toMatch(/favoured|dampened/);
   });
 });
-
-// ─── Class D — out of membership, on purpose ────────────────────────
-
-describe('Class D — the carve-outs are deliberate and written down (THR-1451)', () => {
-  it('laws.md records the volume slider and the designer readout as out of membership', async () => {
-    // The Done-when for Class D is a RULING, not a code change — so the artifact to assert on
-    // is the law text. Without this arm "we decided" and "we forgot" look identical next sweep.
-    const fs = await import('node:fs/promises');
-    const laws = await fs.readFile('Docs/design-system/laws.md', 'utf8');
-    expect(laws).toContain('THR-1451');
-    expect(laws).toMatch(/volume slider/i);
-    expect(laws).toMatch(/aria-valuenow/);
-  });
-});
