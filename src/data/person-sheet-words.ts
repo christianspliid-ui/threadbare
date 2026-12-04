@@ -84,6 +84,8 @@ export const PERSON_FACT_WORDS = {
   balanced: 'Balanced',
   primaryAmbition: 'Leading ambition',
   secondaryAmbition: 'Ambition',
+  /** THR-2285: a minted want its holder carries but does not decide on — a mood. */
+  moodAmbition: 'Carried, not pursued',
   reach: 'Reach',
   work: 'Work',
   control: 'Holds',
@@ -100,6 +102,15 @@ export const PERSON_COUNTED_LABEL = '{label} · {n}';
 export const PERSON_HEAT_HOVER = {
   label: 'How fresh this is',
   desc: 'Burning, then hot, then cooling; when it cools with nothing done, it ends.',
+} as const;
+
+/**
+ * THR-2285: the hover on a mood's kind word ("Carried, not pursued"). `{name}` is the
+ * holder's name, filled by `personLine`.
+ */
+export const PERSON_MOOD_HOVER = {
+  label: 'Carried, not pursued',
+  desc: '{name} feels this but does not act on it. A mortal who makes their own choices would.',
 } as const;
 
 /**

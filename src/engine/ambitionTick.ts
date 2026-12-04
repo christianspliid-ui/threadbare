@@ -14,7 +14,10 @@ import type { SphereName } from '../types/index';
 import type { AxiologicalProfile } from '../types/agent';
 import type { WorldGraph } from './graph';
 import { evaluateAmbitionProgress, checkMilestones } from './ambitionLifecycle';
-import { closeWant, closeWantsOfTheDead, coolWant, evaluateWantEndings, groupCoolingLines, type CoolingClosure } from './wantEndings';
+import {
+  canBeMood, closeWant, closeWantsOfTheDead, coolWant, evaluateWantEndings, groupCoolingLines, isMoodEdge,
+  kindleMood, kindleToast, markWantAsMood, type CoolingClosure,
+} from './wantEndings';
 import { hasWantEndings } from '../data/want-endings';
 import { computeReachShare, computeReachShares } from './domainCapability';
 import { assignInitialAmbitions, assignAmbitionToActor, spentSpotlightPull, MAX_ACTIVE_AMBITIONS } from './ambitionAssignment';
@@ -52,7 +55,7 @@ import {
   WANT_HEAT_WITNESS_SCALE,
 } from '../data/grievance-constants';
 import { emitTrace } from './traceBuffer';
-import type { AmbitionMintedTrace, AmbitionDisplacedTrace, GrievanceTransitionTrace } from '../types/trace';
+import type { AmbitionMintedTrace, AmbitionDisplacedTrace, GrievanceTransitionTrace, WantMoodTrace } from '../types/trace';
 import { selectAmbitions, type AmbitionAgentSnapshot } from './ambitionSelection';
 import { collectGrantedTraits, GRANTED_TRAIT_EFFECTIVE_LEVEL } from './effects/effectQueries';
 import { collectBearerTraitRefs } from './traitRefIndex';
@@ -707,9 +710,12 @@ function progressWantWithEndings(
   if (ended.closed || fresh.length === 0) return ended;
 
   graph.updateEdge(edgeId, { properties: { ...edge.properties, completedMilestones: all } });
+  // THR-2285: a mood's beats are recorded and traced, never toasted — the world was
+  // never told of it.
+  const mood = isMoodEdge(edge);
   for (const milestoneId of fresh) {
     const milestone = template.milestones.find(m => m.id === milestoneId);
-    newEvents.push({
+    if (!mood) newEvents.push({
       id: nextAmbitionEventId(tick),
       tick,
       type: 'ambition_milestone',
@@ -788,6 +794,15 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
   // Wants that went cold this pass, for the grouped cooling line (THR-2284).
   const coolingClosures: CoolingClosure[] = [];
 
+  // Mood accumulators — ONE aggregate `want_mood` trace per pass (THR-2285).
+  let mintedAsMoodCount = 0;
+  let quietedCount = 0;
+  let kindledCount = 0;
+  const moodSampleAgentIds: string[] = [];
+  const noteMoodAgent = (id: string): void => {
+    if (moodSampleAgentIds.length < MINT_TRACE_SAMPLE_CAP && !moodSampleAgentIds.includes(id)) moodSampleAgentIds.push(id);
+  };
+
   // ── The dead end their wants (THR-2283, decision 8) ──
   //
   // The walk below skips the gone, which left a dead holder's vendetta `active` for
@@ -810,6 +825,34 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
     // position, not last interval's. `actor` is a stale handle afterwards — the loop
     // re-reads through `graph`/`actor.id`, never through `actor.properties`.
     residenceCounts[observeResidence(graph, actor.id, tick)]++;
+
+    // ── Moods follow who decides (THR-2285) ──
+    //
+    // A minted want is a promise only to a mortal who makes their own choices. Before
+    // the edges are read: a mood whose holder now decides is kindled (one toast per
+    // mortal per pass); a want whose holder no longer decides is carried as a mood from
+    // here on, silently. Rides this walk — no new traversal (NFP #7).
+    {
+      const liveNode = graph.getNode(actor.id);
+      const decides = !!liveNode && isAutonomousDecisionActor(liveNode);
+      const kindled: Array<{ edgeId: string; heatBefore: number }> = [];
+      for (const e of graph.getOutgoingEdges(actor.id, 'pursues')) {
+        if (!canBeMood(graph, e)) continue;
+        if (decides && isMoodEdge(e)) {
+          const heatBefore = typeof e.properties.heat === 'number' ? e.properties.heat : 0;
+          if (kindleMood(graph, e.id, tick)) kindled.push({ edgeId: e.id, heatBefore });
+        } else if (!decides && !isMoodEdge(e) && markWantAsMood(graph, e.id)) {
+          quietedCount++;
+          noteMoodAgent(actor.id);
+        }
+      }
+      if (kindled.length > 0) {
+        kindledCount += kindled.length;
+        noteMoodAgent(actor.id);
+        const toast = kindleToast(graph, actor.id, tick, kindled);
+        if (toast) newEvents.push(toast);
+      }
+    }
 
     // Get active pursues edges
     const pursuesEdges = graph.getOutgoingEdges(actor.id, 'pursues');
@@ -1204,6 +1247,19 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
           });
           if (!mintAssignment.assigned) continue;
           if (mintAssignment.pull?.pulled) newEvents.push(mintAssignment.pull.event);
+          // THR-2285: read after the assignment, which may have pulled the holder into
+          // the spotlight. A holder who still does not decide carries it as a mood.
+          {
+            const holderNode = graph.getNode(holderId);
+            if (!holderNode || !isAutonomousDecisionActor(holderNode)) {
+              const ambitionNodeId = mintAssignment.ambitionNodeId ?? `ambition.${minted.templateId}`;
+              const mintedEdge = graph.getOutgoingEdges(holderId, 'pursues').find(e => e.target === ambitionNodeId);
+              if (mintedEdge && markWantAsMood(graph, mintedEdge.id)) {
+                mintedAsMoodCount++;
+                noteMoodAgent(holderId);
+              }
+            }
+          }
           if (holderId === actor.id && spentSpotlightPull(mintAssignment)) actorPullSpent = true;
 
           // Minting is silent (desire is interior) — no tickEvent; aggregate trace only.
@@ -1334,6 +1390,20 @@ export function phaseAmbitionProgress(state: GameState): Partial<GameState> {
       displacedCount,
     };
     emitTrace(mintTrace);
+  }
+
+  // ── Aggregate mood trace — ONE per pass, never per agent (THR-2285) ──
+  if (mintedAsMoodCount + quietedCount + kindledCount > 0) {
+    const moodTrace: Omit<WantMoodTrace, 'id' | 'timestamp'> = {
+      tick,
+      category: 'want_mood',
+      summary: `Moods this pass: ${mintedAsMoodCount} minted as moods, ${quietedCount} quieted, ${kindledCount} kindled`,
+      mintedAsMood: mintedAsMoodCount,
+      quieted: quietedCount,
+      kindled: kindledCount,
+      sampleAgentIds: moodSampleAgentIds,
+    };
+    emitTrace(moodTrace);
   }
 
   // ── Aggregate spotlight-pull trace — ONE per tick (THR-1348) ──

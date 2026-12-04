@@ -222,6 +222,7 @@ export type TraceCategory =
   | 'ambition_displaced'
   // A want has an end (THR-2283)
   | 'want_ended'
+  | 'want_mood'
   // Attention follows ambition (THR-1348)
   | 'spotlight_pull'
   | 'covet_rivalry_seeded'
@@ -896,6 +897,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'grievance_transition',
   'ambition_displaced',
   'want_ended',
+  'want_mood',
   'spotlight_pull',
   'covet_rivalry_seeded',
   'undertaking_cell_unreachable',
@@ -3902,8 +3904,24 @@ export interface WantEndedTrace extends TraceBase {
   heat?: number;
   /** Summed harm on the culprit, when the door read it. */
   answered?: number;
-  /** Always `false` in slice 1; moods arrive with slice 3 (THR-2285). */
+  /** THR-2285: the want was carried as a mood — it closed with no chronicle line. */
   mood: boolean;
+}
+
+/**
+ * Trace: moods on one milestone pass (THR-2285, slice 3 of THR-2281).
+ *
+ * ONE aggregate per pass, never per agent. `mintedAsMood`: wants minted this pass on a
+ * holder who does not decide. `quieted`: wants already held that became moods because
+ * their holder no longer decides. `kindled`: moods whose holder now decides, taken up
+ * as wants. `sampleAgentIds` is capped at the mint trace's sample cap.
+ */
+export interface WantMoodTrace extends TraceBase {
+  category: 'want_mood';
+  mintedAsMood: number;
+  quieted: number;
+  kindled: number;
+  sampleAgentIds: string[];
 }
 
 /**
@@ -5971,6 +5989,7 @@ export type TraceEntry =
   | UndertakingOutcomeEventTrace
   | GrievanceTransitionTrace
   | WantEndedTrace
+  | WantMoodTrace
   | AmbitionDisplacedTrace
   | SpotlightPullTrace
   | CovetRivalrySeededTrace

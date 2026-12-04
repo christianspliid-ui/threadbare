@@ -389,6 +389,11 @@ export interface CardTile {
    * when `wordHover` is set.
    */
   lineHover?: { line: number; label: string; desc: string };
+  /**
+   * THR-2285 (additive): a hover on the kind word with its own text — a mood's
+   * "Carried, not pursued" names its holder. Ignored when `kindWordTooltipId` is set.
+   */
+  kindWordHover?: { label: string; desc: string };
   /** THR-2182 (additive): a registry hover on the title (ignored when the tile has a `ref`). */
   titleTooltipId?: string;
   /**
