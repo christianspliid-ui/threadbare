@@ -9,6 +9,8 @@ import { noteFirstThread } from '../firstThread';
 import { FIRST_THREAD_DELAY_TICKS, FIRST_THREAD_STORIES } from '../../data/first-thread-stories';
 import { CANDIDATE_VIGNETTES } from '../../data/candidate-vignettes';
 import { getUnifiedTemplateById } from '../../data/unified-action-templates';
+import { FIRST_THREAD_SENTINEL } from '../../data/encounters/first-thread-sentinel';
+import { openingColorationReach } from '../openingColoration';
 
 const TICK = 20;
 
@@ -59,5 +61,13 @@ describe("the First's own thread", () => {
       expect(template, story.templateId).toBeDefined();
       expect(template?.drawable, story.templateId).toBe(false);
     }
+  });
+
+  it('a scene about somewhere else never asks for a line about the ground underfoot', () => {
+    for (const template of FIRST_THREAD_SENTINEL) {
+      expect(template.aboutElsewhere, template.id).toBe(true);
+      expect(openingColorationReach(template), template.id).toBeUndefined();
+    }
+    expect(openingColorationReach({ reach: 'iron' })).toBe('iron');
   });
 });

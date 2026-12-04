@@ -207,3 +207,12 @@ export function buildColorationCensus(graph: WorldGraph): ColorationCensus {
     sharedStamps,
   };
 }
+
+/**
+ * The reach an encounter threads to ask for an opening coloration line, or undefined
+ * for a scene that is about somewhere else (`aboutElsewhere`): a line about the ground
+ * under the actor's feet would read as part of a story set far away.
+ */
+export function openingColorationReach<R>(template: { readonly reach: R; readonly aboutElsewhere?: boolean }): R | undefined {
+  return template.aboutElsewhere ? undefined : template.reach;
+}

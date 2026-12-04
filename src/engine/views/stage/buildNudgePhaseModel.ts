@@ -28,6 +28,7 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
+import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import { formatEssenceLabel } from '../../../data/essence-format';
 import type { GameState } from '../../../types/gameState';
@@ -683,7 +684,7 @@ export function buildNudgePhaseModel(
         contextFragments: template.contextFragments,
         contextFragmentTemplateId: template.id,
         bindsFaction: template.bindsFaction,
-        templateReach: template.reach, // THR-1635 — the {frag:place_fact} line
+        templateReach: openingColorationReach(template), // THR-1635 — the {frag:place_fact} line
       },
     );
   const enrich = (text: string): string => enrichProse(text, ctx, { runtime: args.runtime });

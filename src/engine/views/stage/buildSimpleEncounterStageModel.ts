@@ -8,6 +8,7 @@
  * Prose enrichment logic ported from TieredEncounterModal lines 699-722.
  */
 
+import { openingColorationReach } from '../../openingColoration';
 import type { ActionStep, UnifiedAction, UnifiedActionTemplate } from '../../../types/unifiedAction';
 import { isActionStepBranch, isStepSuccess } from '../../../types/unifiedAction';
 import type { EncounterNotification } from '../../../types/encounterVisibility';
@@ -305,7 +306,7 @@ export function buildSimpleEncounterStageModel(
       contextFragments: template.contextFragments,
       contextFragmentTemplateId: template.id,
       bindsFaction: template.bindsFaction,
-      templateReach: template.reach, // THR-1635 — the {frag:place_fact} line
+      templateReach: openingColorationReach(template), // THR-1635 — the {frag:place_fact} line
     },
   );
   const depth = proseDepthForTier(threadTier);

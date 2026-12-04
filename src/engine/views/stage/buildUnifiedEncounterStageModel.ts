@@ -9,6 +9,7 @@
  * are left empty — those are gate-duty-specific features for now.
  */
 
+import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
 import type { SphereName } from '../../../types/index';
@@ -1031,7 +1032,7 @@ export function buildUnifiedEncounterStageModel(
       contextFragments: args.template.contextFragments,
       contextFragmentTemplateId: args.template.id,
       bindsFaction: args.template.bindsFaction,
-      templateReach: args.template.reach, // THR-1635 — the {frag:place_fact} line
+      templateReach: openingColorationReach(args.template), // THR-1635 — the {frag:place_fact} line
     },
   );
 

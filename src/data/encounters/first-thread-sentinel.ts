@@ -44,6 +44,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
   },
   // Seed-only: planted once after the bond for a First with the sentinel vignette.
   drawable: false,
+  aboutElsewhere: true,
   name: 'Word from the Wall',
   description: 'A runner from the wall {name} used to watch has found her. What she heard on the night watch was real.',
   rarityTier: 2,
@@ -153,6 +154,7 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
   },
   // Seed-only: Word from the Wall (found branch) is its only planter.
   drawable: false,
+  aboutElsewhere: true,
   name: 'The Drain Sealed',
   description: 'The watch dug where {name} marked the tablet. They have sent her what they found.',
   rarityTier: 2,
@@ -240,6 +242,7 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
   },
   // Seed-only: Word from the Wall (missed branch) is its only planter.
   drawable: false,
+  aboutElsewhere: true,
   name: 'The Wrong Stones',
   description: 'The watch dug where {name} marked the tablet and found nothing. The wall was breached again.',
   rarityTier: 2,
