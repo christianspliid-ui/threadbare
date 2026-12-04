@@ -47,7 +47,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
   name: 'Word from the Wall',
   description: 'A runner from the wall {name} used to watch has found her. What she heard on the night watch was real.',
   rarityTier: 2,
-  intrinsicTier: 'background',
+  intrinsicTier: 'shaping',
   reach: 'iron',
   crudType: 'read',
   scale: 'local',
@@ -57,7 +57,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
   steps: [
     {
       reach: 'iron',
-      duration: { min: 1, max: 1 },
+      duration: { min: 1, max: 2 },
       difficulty: WORD_FROM_THE_WALL_DIFFICULTY,
       failBehavior: 'fail_action',
       onSuccess: [],
@@ -72,6 +72,38 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
         '{name} marked the tablet a spear-length left of the third post, at the old drain, and the runner left with it before dark.',
       failureAfterimage:
         '{name} marked the tablet at the foot of the third post. She was not sure, and the runner saw that she was not sure.',
+      deal: {
+        count: 3,
+        tags: ['insight', 'peril'],
+      },
+      nudges: [
+        {
+          id: 'sentinel.the_third_night',
+          name: 'Recall The Third Night',
+          sphere: 'time',
+          essenceCost: 2,
+          forecastDelta: 0.12,
+          imageTag: 'generic.memory',
+          effectLine: 'Give her back the third night as it was: the cold, the post at her shoulder, and where the sound was.',
+          bandProse: {
+            success: 'She was on the wall again for a breath, and the sound was to her left, low, at the drain.',
+            failure: 'She was on the wall again for a breath, but the sound came from everywhere at once.',
+          },
+        },
+        {
+          id: 'sentinel.steady_the_stylus',
+          name: 'Steady The Stylus',
+          sphere: 'mind',
+          essenceCost: 1,
+          forecastDelta: 0.08,
+          imageTag: 'generic.focus',
+          effectLine: 'Quiet the voice of the sergeant in her head, the one that said rats, so that she marks what she heard and not what she was told.',
+          bandProse: {
+            success: 'She stopped hearing the sergeant and marked the tablet without looking up.',
+            failure: 'She heard the sergeant say rats, and her hand moved toward the foot of the post.',
+          },
+        },
+      ],
       successMetadata: {
         effects: [
           {
@@ -124,7 +156,7 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
   name: 'The Drain Sealed',
   description: 'The watch dug where {name} marked the tablet. They have sent her what they found.',
   rarityTier: 2,
-  intrinsicTier: 'background',
+  intrinsicTier: 'shaping',
   reach: 'iron',
   crudType: 'read',
   scale: 'local',
@@ -134,7 +166,7 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
   steps: [
     {
       reach: 'iron',
-      duration: { min: 1, max: 1 },
+      duration: { min: 1, max: 2 },
       difficulty: DRAIN_SEALED_DIFFICULTY,
       failBehavior: 'fail_action',
       onSuccess: [],
@@ -149,6 +181,25 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
         '{name} turned the claw over and named the thing it came from, and the runner wrote the name down to carry back to the wall.',
       failureAfterimage:
         '{name} turned the claw over and could not name the thing it came from. She kept the lantern and the claw both.',
+      deal: {
+        count: 3,
+        tags: ['insight', 'peril'],
+      },
+      nudges: [
+        {
+          id: 'sentinel.lamp_on_the_claw',
+          name: 'Light The Claw',
+          sphere: 'light',
+          essenceCost: 1,
+          forecastDelta: 0.1,
+          imageTag: 'generic.light',
+          effectLine: 'Light the lantern in her hand, so she sees the wear on the claw and what kind of ground it dug.',
+          bandProse: {
+            success: 'The lantern caught, and she saw the claw was worn flat on one side from stone.',
+            failure: 'The lantern caught and went out again before she had turned the claw over.',
+          },
+        },
+      ],
       successMetadata: {
         effects: [
           {
@@ -192,7 +243,7 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
   name: 'The Wrong Stones',
   description: 'The watch dug where {name} marked the tablet and found nothing. The wall was breached again.',
   rarityTier: 2,
-  intrinsicTier: 'background',
+  intrinsicTier: 'shaping',
   reach: 'iron',
   crudType: 'read',
   scale: 'local',
@@ -202,7 +253,7 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
   steps: [
     {
       reach: 'iron',
-      duration: { min: 1, max: 1 },
+      duration: { min: 1, max: 2 },
       difficulty: WRONG_STONES_DIFFICULTY,
       failBehavior: 'fail_action',
       onSuccess: [],
@@ -216,6 +267,25 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
         '{name} knelt, rubbed out the old mark and made a new one at the drain, a spear-length to the left. The runner picked the tablet up without thanking her.',
       failureAfterimage:
         '{name} looked at the tablet for a long time and made the same mark again. The runner left it lying there and walked back the way she came.',
+      deal: {
+        count: 3,
+        tags: ['insight', 'peril'],
+      },
+      nudges: [
+        {
+          id: 'sentinel.what_she_knows',
+          name: 'Show What She Heard',
+          sphere: 'mind',
+          essenceCost: 2,
+          forecastDelta: 0.12,
+          imageTag: 'generic.focus',
+          effectLine: 'Put the difference in front of her: what she was told she heard, and what she heard.',
+          bandProse: {
+            success: 'She saw the two marks side by side in her mind, and only one of them was hers.',
+            failure: 'She saw the two marks side by side in her mind and could not tell which was hers.',
+          },
+        },
+      ],
       successMetadata: {
         effects: [
           {

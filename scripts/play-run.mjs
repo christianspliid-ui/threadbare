@@ -29,7 +29,7 @@ const MAX_TICKS = Number(process.env.PLAY_RUN_TICKS ?? 1000);
 /** A short run asked for by hand is not expected to reach the ending. */
 const EXPECT_ENDING = process.env.PLAY_RUN_TICKS === undefined;
 /** Ticks per clock advance. Small enough that a scene is met close to when it opened. */
-const TICKS_PER_STEP = 18;
+const TICKS_PER_STEP = process.env.PLAY_RUN_TRACES ? 2 : 18;
 /** Stay silent on every Nth scene step, so both "played" and "silent" results are read. */
 const SILENT_EVERY = 3;
 /** Looks at a held clock this many times before trying the fallbacks, then gives up. */
@@ -106,6 +106,21 @@ const clickButton = (page, label) =>
     hits[hits.length - 1].click();
     return true;
   }, label);
+
+/**
+ * `PLAY_RUN_TRACES=encounter_seed_planted,encounter_seed_triggered` saves those engine
+ * traces to `.cache/play-run/traces.json`. The engine keeps traces in a short ring, so
+ * the run then advances two ticks at a time and reads the ring after each step.
+ */
+const TRACE_CATEGORIES = (process.env.PLAY_RUN_TRACES ?? '').split(',').filter(Boolean);
+const collectedTraces = new Map();
+async function collectTraces(page) {
+  if (TRACE_CATEGORIES.length === 0) return;
+  const traces = await page
+    .evaluate(async (categories) => (await window.__DEBUG.getTraces()).filter((t) => categories.includes(t.category)), TRACE_CATEGORIES)
+    .catch(() => []);
+  for (const t of traces) collectedTraces.set(`${t.tick}|${t.category}|${t.summary}`, t);
+}
 
 async function waitForServer() {
   const deadline = Date.now() + BOOT_TIMEOUT_MS;
@@ -320,6 +335,7 @@ async function play(page) {
       }
     }, TICKS_PER_STEP);
     if (error) record('error', { date, text: `tick threw: ${error}` });
+    await collectTraces(page);
     ticks += TICKS_PER_STEP;
     record('pace', { date, text: String(Math.round((Date.now() - tickStarted) / TICKS_PER_STEP)), tick: ticks });
     await page.waitForTimeout(150);
@@ -372,12 +388,15 @@ async function main() {
       await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT_MS });
       await page.getByText('New World').first().waitFor({ timeout: BOOT_TIMEOUT_MS });
       await walkOpening(page);
+      if (process.env.PLAY_RUN_TRACES) await page.evaluate(() => window.__DEBUG.enableTracing());
     } else {
       await page.goto(`${BASE}/?view=game&seeded&size=medium`, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT_MS });
       await page.getByText('Your First is').first().waitFor({ timeout: BOOT_TIMEOUT_MS });
+      if (process.env.PLAY_RUN_TRACES) await page.evaluate(() => window.__DEBUG.enableTracing());
     }
     await page.waitForFunction(() => typeof window.__DEBUG?.tick === 'function', null, { timeout: BOOT_TIMEOUT_MS });
     await play(page);
+    if (TRACE_CATEGORIES.length > 0) writeFileSync(path.join(OUT_DIR, 'traces.json'), JSON.stringify([...collectedTraces.values()], null, 1));
   } catch (error) {
     record('error', { date: '', text: error instanceof Error ? error.message : String(error) });
   } finally {
