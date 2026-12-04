@@ -17,6 +17,7 @@ import {
   paintedGroundBakeSize,
   createPaintedGroundMesh,
 } from '../PaintedGroundMesh';
+import { createRiverFieldMesh } from '../RiverMesh';
 import { DUSK } from '../../palette/paletteTheme';
 import { setActivePalette } from '../../palette/activePalette';
 import { hexToThreeColor } from '../../palette/colorUtils';
@@ -209,6 +210,54 @@ describe('the one-time bake', () => {
     expect(bakePaintedGround(third, renderer, cache)).toBe(true);
     expect(renders).toBe(2);
     third.dispose();
+  });
+
+  it('rivers painted into the ground are part of the picture, and a changed river paints again', () => {
+    const tiles = [tile(0, 0, 'grassland'), tile(1, 0, 'grassland'), tile(2, 0, 'ocean', 0.1)];
+    let renders = 0;
+    const renderer = {
+      capabilities: { maxTextureSize: 4096, getMaxAnisotropy: () => 1 },
+      getRenderTarget: () => null,
+      getClearColor: () => undefined,
+      getClearAlpha: () => 1,
+      setRenderTarget: () => undefined,
+      setClearColor: () => undefined,
+      clear: () => undefined,
+      render: () => { renders++; },
+      readRenderTargetPixels: (_t: unknown, _x: number, _y: number, _w: number, _h: number, buf: Uint8Array) => { buf.fill(7); },
+      getContext: () => ({ isContextLost: () => false }),
+    } as unknown as THREE.WebGLRenderer;
+    const cache = { current: null as null | { key: string; width: number; height: number; pixels: Uint8Array } };
+    const river = (hexes: Array<{ col: number; row: number }>) =>
+      createRiverFieldMesh([{ id: 'r', hexes }], tiles, 42)!;
+
+    const first = createPaintedGroundMesh(tiles, 3, 1, 42, look);
+    expect(first.riversPainted).toBe(false);
+    const fieldA = river([{ col: 0, row: 0 }, { col: 1, row: 0 }, { col: 2, row: 0 }]);
+    expect(bakePaintedGround(first, renderer, cache, fieldA)).toBe(true);
+    expect(first.riversPainted).toBe(true);
+    expect(renders).toBe(2); // the river field, then the ground
+    expect(cache.current?.key).not.toBe(first.key);
+    first.dispose();
+
+    // Same land and same river in a new scene: the kept picture is reused.
+    const second = createPaintedGroundMesh(tiles, 3, 1, 42, look);
+    expect(bakePaintedGround(second, renderer, cache, river([{ col: 0, row: 0 }, { col: 1, row: 0 }, { col: 2, row: 0 }]))).toBe(true);
+    expect(renders).toBe(2);
+    expect(second.riversPainted).toBe(true);
+    second.dispose();
+
+    // A different river: painted again.
+    const third = createPaintedGroundMesh(tiles, 3, 1, 42, look);
+    expect(bakePaintedGround(third, renderer, cache, river([{ col: 1, row: 0 }, { col: 2, row: 0 }]))).toBe(true);
+    expect(renders).toBe(4);
+    third.dispose();
+
+    // No river field: the ground alone, and the caller keeps the overlay.
+    const fourth = createPaintedGroundMesh(tiles, 3, 1, 42, look);
+    expect(bakePaintedGround(fourth, renderer, cache)).toBe(true);
+    expect(fourth.riversPainted).toBe(false);
+    fourth.dispose();
   });
 
   it('a context lost during the bake is not kept as the picture (fail-soft)', () => {

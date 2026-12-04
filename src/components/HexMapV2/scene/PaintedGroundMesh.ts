@@ -221,6 +221,9 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uShoreWander;
   uniform vec3  uWaterDeep;
   uniform vec3  uWaterShallow;
+  uniform sampler2D uRiver;       // r = river field: 0.5 at a river's edge, 1 in mid-channel
+  uniform vec2  uGroundOrigin;    // world position of the plane's lower-left corner
+  uniform vec2  uGroundSize;      // world size of the plane
 
   varying vec2 vWorld;
 
@@ -400,6 +403,9 @@ const FRAGMENT_SHADER = /* glsl */ `
     // Soft water share, nudged by noise so a straight run of coast still wanders.
     float waterFrac = shoreWater / max(shoreW, 1e-5);
     waterFrac += (fbm(p * 0.045 + 201.7 + uSeed * 0.01) - 0.5) * uShoreWander * step(0.001, waterFrac) * step(waterFrac, 0.999);
+    // A river is the same water as the sea: it joins the field, so its banks get the same
+    // shore and the two meet without a seam.
+    waterFrac = max(waterFrac, texture2D(uRiver, (p - uGroundOrigin) / uGroundSize).r);
     elev /= max(elevW, 1e-5);
     vec3 land = landColW > 0.0 ? landCol / landColW : vec3(0.0);
     feat = landColW > 0.0 ? feat / landColW : vec3(0.0);
@@ -571,12 +577,28 @@ export function paintedGroundKey(
   return `${data.cols}x${data.rows}:${(h >>> 0).toString(16)}`;
 }
 
+/** Identifies a set of rivers by their ribbon's vertices (FNV-1a over rounded positions). */
+function riverFieldKey(riverField: THREE.Mesh): string {
+  const pos = riverField.geometry.getAttribute('position');
+  let h = 0x811c9dc5;
+  if (pos) {
+    const values = pos.array as ArrayLike<number>;
+    for (let i = 0; i < values.length; i++) {
+      h ^= Math.round(values[i] * 100) & 0xffff;
+      h = Math.imul(h, 0x01000193);
+    }
+  }
+  return `r${pos ? pos.count : 0}-${(h >>> 0).toString(16)}`;
+}
+
 export interface PaintedGroundResult {
   mesh: THREE.Mesh;
   /** Identifies the picture this ground paints (see `paintedGroundKey`). */
   key: string;
   /** True once `bakePaintedGround` has replaced the per-pixel shader with a painted picture. */
   baked: boolean;
+  /** True when the rivers were painted into the picture, so no river overlay is needed. */
+  riversPainted: boolean;
   dispose: () => void;
 }
 
@@ -617,10 +639,15 @@ export function bakePaintedGround(
   result: PaintedGroundResult,
   renderer: THREE.WebGLRenderer,
   cache?: PaintedGroundPictureCache,
+  riverField?: THREE.Mesh | null,
 ): boolean {
   const { mesh } = result;
   if (result.baked || !mesh.visible) return false;
+  // The rivers are part of what is painted, so they are part of the picture's identity.
+  const pictureKey = riverField ? `${result.key}:${riverFieldKey(riverField)}` : result.key;
+  let riverTarget: THREE.WebGLRenderTarget | null = null;
   const shaderMaterial = mesh.material as THREE.ShaderMaterial;
+  const noRiverTex = shaderMaterial.uniforms.uRiver?.value as THREE.Texture | undefined;
   let target: THREE.WebGLRenderTarget | null = null;
   let pictureTex: THREE.DataTexture | null = null;
   const previousTarget = renderer.getRenderTarget();
@@ -635,7 +662,7 @@ export function bakePaintedGround(
     const height = box.max.y - box.min.y;
     const size = paintedGroundBakeSize(width, height, renderer.capabilities.maxTextureSize);
     let picture = cache?.current ?? null;
-    if (!picture || picture.key !== result.key || picture.width !== size.width || picture.height !== size.height) {
+    if (!picture || picture.key !== pictureKey || picture.width !== size.width || picture.height !== size.height) {
       target = new THREE.WebGLRenderTarget(size.width, size.height, { depthBuffer: false, stencilBuffer: false });
       // Stored sRGB-encoded: a dark world kept as 8-bit linear values would band.
       target.texture.colorSpace = THREE.SRGBColorSpace;
@@ -644,6 +671,18 @@ export function bakePaintedGround(
       const bakeCamera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 10);
       bakeCamera.position.set(mesh.position.x, mesh.position.y, mesh.position.z + 5);
       bakeCamera.lookAt(mesh.position.x, mesh.position.y, mesh.position.z);
+      // Rivers first, into their own field; the ground painter then reads it as water.
+      if (riverField) {
+        riverTarget = new THREE.WebGLRenderTarget(size.width, size.height, { depthBuffer: false, stencilBuffer: false });
+        const riverScene = new THREE.Scene();
+        riverScene.add(riverField);
+        renderer.setRenderTarget(riverTarget);
+        renderer.setClearColor(0x000000, 1);
+        renderer.clear();
+        renderer.render(riverScene, bakeCamera);
+        riverScene.remove(riverField);
+        shaderMaterial.uniforms.uRiver.value = riverTarget.texture;
+      }
       const parent = mesh.parent;
       bakeScene.add(mesh);
       renderer.setRenderTarget(target);
@@ -659,7 +698,7 @@ export function bakePaintedGround(
       if (renderer.getContext().isContextLost()) throw new Error('graphics context lost during the bake');
       target.dispose();
       target = null;
-      picture = { key: result.key, width: size.width, height: size.height, pixels };
+      picture = { key: pictureKey, width: size.width, height: size.height, pixels };
       if (cache) cache.current = picture;
     }
     pictureTex = new THREE.DataTexture(
@@ -688,9 +727,11 @@ export function bakePaintedGround(
     const uniforms = shaderMaterial.uniforms;
     (uniforms.uColorElev.value as THREE.Texture).dispose();
     (uniforms.uFeatures.value as THREE.Texture).dispose();
+    noRiverTex?.dispose();
     shaderMaterial.dispose();
     const bakedPicture = pictureTex;
     result.baked = true;
+    result.riversPainted = !!riverField;
     result.dispose = () => {
       mesh.geometry.dispose();
       (mesh.material as THREE.Material).dispose();
@@ -703,8 +744,11 @@ export function bakePaintedGround(
     target?.dispose();
     pictureTex?.dispose();
     mesh.material = shaderMaterial;
+    // The river field is thrown away below; the live shader must not keep reading it.
+    if (noRiverTex) shaderMaterial.uniforms.uRiver.value = noRiverTex;
     return false;
   } finally {
+    riverTarget?.dispose();
     // Restoring must not throw either: a lost context fails here too.
     try {
       renderer.setRenderTarget(previousTarget);
@@ -750,6 +794,9 @@ export function createPaintedGroundMesh(
   const height = maxPy - minPy;
 
   const geometry = new THREE.PlaneGeometry(width, height);
+  // Until rivers are baked in, the river field is empty.
+  const noRiverTex = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType);
+  noRiverTex.needsUpdate = true;
   const water = getActivePalette().waterOverrides;
   const [dr, dg, db] = hexToThreeColor(water['deep_ocean'] ?? WATER_PALETTE['deep_ocean']);
   const [sr, sg, sb] = hexToThreeColor(water['shallows'] ?? WATER_PALETTE['shallows']);
@@ -779,6 +826,9 @@ export function createPaintedGroundMesh(
       uShoreWander: { value: PAINTED_GROUND_CONSTANTS.SHORE_WANDER },
       uWaterDeep: { value: new THREE.Vector3(dr, dg, db) },
       uWaterShallow: { value: new THREE.Vector3(sr, sg, sb) },
+      uRiver: { value: noRiverTex },
+      uGroundOrigin: { value: new THREE.Vector2(minX, -(minPy + height)) },
+      uGroundSize: { value: new THREE.Vector2(width, height) },
     },
   });
 
@@ -797,7 +847,9 @@ export function createPaintedGroundMesh(
       water['shallows'] ?? WATER_PALETTE['shallows'],
     ]),
     baked: false,
+    riversPainted: false,
     dispose: () => {
+      noRiverTex.dispose();
       geometry.dispose();
       material.dispose();
       colorElevTex.dispose();

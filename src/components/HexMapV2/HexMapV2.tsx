@@ -21,7 +21,7 @@ import { createHexFillMesh, HEX_CONSTANTS } from './scene/HexFillMesh';
 import type { HexFillMeshResult } from './scene/HexFillMesh';
 import { createHexGridLines } from './scene/HexGridLines';
 import { createCoastlineMesh } from './scene/CoastlineMesh';
-import { createRiverMesh } from './scene/RiverMesh';
+import { createRiverMesh, createRiverFieldMesh } from './scene/RiverMesh';
 import { createElevationTicks } from './scene/ElevationTicks';
 import { createBorderMesh } from './scene/BorderMesh';
 import { createGeoBorderMesh } from './scene/GeoBorderMesh';
@@ -1221,7 +1221,15 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         paintedGroundActiveRef.current = paintedGround !== null;
         if (paintedGround && paintedLook) {
           // Paint it once into a picture; the frame loop then draws one textured quad.
-          bakePaintedGround(paintedGround, renderer, paintedPictureRef.current);
+          // Rivers are painted into the ground, so they share the sea's shore and colour.
+          const riverField = riverPathsRef.current.length > 0
+            ? createRiverFieldMesh(riverPathsRef.current, tiles, seed, lakeIdsArg)
+            : null;
+          bakePaintedGround(paintedGround, renderer, paintedPictureRef.current, riverField);
+          if (riverField) {
+            riverField.geometry.dispose();
+            (riverField.material as THREE.Material).dispose();
+          }
           paintedGroundBakedRef.current = paintedGround.baked;
           scene.add(paintedGround.mesh);
           fillResult.landMesh.visible = false;
@@ -1251,7 +1259,8 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         // Build river overlay — curved blue quad strips above terrain (Plan 03-02)
         // Renders at RENDER_ORDER.RIVERS (4), above grid lines, overlaying terrain without changing hex color
         let riverMesh: THREE.Group | null = null;
-        if (riverPathsRef.current.length > 0) {
+        // On the painted ground the rivers are already in the picture; the overlay is the fallback.
+        if (riverPathsRef.current.length > 0 && !paintedGround?.riversPainted) {
           riverMesh = createRiverMesh(riverPathsRef.current, tiles, seed, lakeIdsArg);
           scene.add(riverMesh);
         }

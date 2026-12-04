@@ -61,6 +61,12 @@ const RIVER_EDGE_LIGHT = 0.22;
 const RIVER_ROUTE_SMOOTH_PASSES = 1;
 /** Length, in world units, over which a river fades as it slips under the sea or a lake. */
 const RIVER_WATER_FADE_LENGTH = 9;
+/** How much wider a river gets where it opens into the sea or a lake (0 = no flare). */
+const RIVER_MOUTH_FLARE = 0.9;
+/** Share of the river's length over which the mouth flares open. */
+const RIVER_MOUTH_FLARE_SPAN = 0.1;
+/** Share of the length over which a river that ends on land tapers away. */
+const RIVER_LAND_END_FADE = 0.06;
 /** Width growth along the river: below 1 the river widens early, above 1 it widens late. */
 const RIVER_WIDTH_CURVE = 0.8;
 
@@ -296,6 +302,7 @@ function buildRibbon(
   mouthHalfWidth: number,
   noise: SimplexNoise,
   isWaterAt: (p: Point2D) => boolean = () => false,
+  endsInWater = false,
 ): { positions: number[]; across: number[]; along: number[]; dist: number[]; land: number[]; indices: number[] } {
   const n = points.length;
   const positions: number[] = [];
@@ -326,7 +333,10 @@ function buildRibbon(
     const t = n > 1 ? i / (n - 1) : 0;
     const grown = sourceHalfWidth + (mouthHalfWidth - sourceHalfWidth) * Math.pow(t, RIVER_WIDTH_CURVE);
     const wobble = 1 + noise.noise2D(points[i].x * RIVER_WIDTH_WOBBLE_SCALE + 31.7, points[i].y * RIVER_WIDTH_WOBBLE_SCALE) * RIVER_WIDTH_WOBBLE;
-    const halfWidth = grown * wobble;
+    // An estuary: the river opens out where it meets the sea or a lake.
+    const flareT = Math.min(1, Math.max(0, (t - (1 - RIVER_MOUTH_FLARE_SPAN)) / RIVER_MOUTH_FLARE_SPAN));
+    const flare = endsInWater ? 1 + RIVER_MOUTH_FLARE * flareT * flareT * (3 - 2 * flareT) : 1;
+    const halfWidth = grown * wobble * flare;
     // The ribbon reaches past the water for the bank; thin streams keep a minimum bank.
     const reach = Math.max(RIVER_BANK_REACH, (halfWidth + RIVER_BANK_MIN_WIDTH) / Math.max(halfWidth, 1e-4));
     const ribbonHalf = halfWidth * reach;
@@ -447,17 +457,14 @@ const RIVER_FRAGMENT_SHADER = /* glsl */ `
  * @param lakeIds - Lake id per tile (-1 = none), so a river joins a lake as it joins the sea
  * @param seed - World seed for deterministic meander noise
  */
-export function createRiverMesh(
+function buildRiverGeometry(
   riverPaths: RiverPath[],
   tiles: HexTile[],
   seed: number,
   lakeIds?: Int16Array,
-): THREE.Group {
-  const group = new THREE.Group();
-  group.renderOrder = RENDER_ORDER.RIVERS;
-
+): THREE.BufferGeometry | null {
   // Fail-soft: empty paths array
-  if (!riverPaths || riverPaths.length === 0) return group;
+  if (!riverPaths || riverPaths.length === 0) return null;
 
   // Which hexes are water, so a river knows whether it ends in the sea or a lake.
   const waterHexes = new Set<string>();
@@ -494,7 +501,7 @@ export function createRiverMesh(
     const points = riverPathToWorldPoints(riverPath.hexes, seed, endsInWater);
     if (points.length < 2) continue;
 
-    const ribbon = buildRibbon(points, RIVER_WIDTH_SOURCE, RIVER_WIDTH_MOUTH, noise, isWaterAt);
+    const ribbon = buildRibbon(points, RIVER_WIDTH_SOURCE, RIVER_WIDTH_MOUTH, noise, isWaterAt, endsInWater);
     const count = ribbon.positions.length / 3;
     for (const v of ribbon.positions) allPositions.push(v);
     for (const v of ribbon.across) allAcross.push(v);
@@ -507,7 +514,7 @@ export function createRiverMesh(
   }
 
   // If no valid paths produced geometry, return empty group
-  if (allPositions.length === 0) return group;
+  if (allPositions.length === 0) return null;
 
   const mergedGeo = new THREE.BufferGeometry();
   mergedGeo.setAttribute('position', new THREE.Float32BufferAttribute(allPositions, 3));
@@ -517,6 +524,77 @@ export function createRiverMesh(
   mergedGeo.setAttribute('aMouth', new THREE.Float32BufferAttribute(allMouth, 1));
   mergedGeo.setAttribute('aLand', new THREE.Float32BufferAttribute(allLand, 1));
   mergedGeo.setIndex(allIndices);
+  return mergedGeo;
+}
+
+// ─── The river as part of the painted ground ────────────────────────────────
+
+/**
+ * Writes how much "river" each pixel is: 1 on the centreline, 0.5 at the water's edge,
+ * 0 one more half-width out. The painted ground reads this as water, so a river gets the
+ * same shore as the sea and the two join without a seam.
+ */
+const RIVER_FIELD_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+  varying float vAcross;
+  varying float vAlong;
+  varying float vDist;
+  varying float vMouth;
+  varying float vLand;
+  void main() {
+    float field = clamp(1.0 - abs(vAcross) * 0.5, 0.0, 1.0);
+    // A stream grows out of nothing at its source; a river that ends on land tapers away.
+    field *= smoothstep(0.0, ${glsl(RIVER_SOURCE_FADE)}, vAlong);
+    field *= mix(1.0 - smoothstep(1.0 - ${glsl(RIVER_LAND_END_FADE)}, 1.0, vAlong), 1.0, vMouth);
+    gl_FragColor = vec4(field, field, field, 1.0);
+  }
+`;
+
+/**
+ * The rivers as a mesh that draws their water field (see RIVER_FIELD_FRAGMENT_SHADER), for
+ * the painted ground to bake in. Overlapping rivers keep the larger value. Returns null
+ * when there is no river. The caller disposes `geometry` and `material`.
+ */
+export function createRiverFieldMesh(
+  riverPaths: RiverPath[],
+  tiles: HexTile[],
+  seed: number,
+  lakeIds?: Int16Array,
+): THREE.Mesh | null {
+  const geometry = buildRiverGeometry(riverPaths, tiles, seed, lakeIds);
+  if (!geometry) return null;
+  const material = new THREE.ShaderMaterial({
+    vertexShader: RIVER_VERTEX_SHADER,
+    fragmentShader: RIVER_FIELD_FRAGMENT_SHADER,
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.MaxEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneFactor,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/**
+ * Creates a THREE.Group containing a single merged mesh for all river paths: the river as
+ * an overlay. Used where the ground is not painted (the flat themes, or a failed bake);
+ * on the painted ground the river is baked into the ground instead (createRiverFieldMesh).
+ */
+export function createRiverMesh(
+  riverPaths: RiverPath[],
+  tiles: HexTile[],
+  seed: number,
+  lakeIds?: Int16Array,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.renderOrder = RENDER_ORDER.RIVERS;
+  const mergedGeo = buildRiverGeometry(riverPaths, tiles, seed, lakeIds);
+  if (!mergedGeo) return group;
 
   // The river is the same water as the sea it runs to, lifted a little so it reads on land.
   const palette = getActivePalette();
