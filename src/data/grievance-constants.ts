@@ -186,14 +186,38 @@ export const WANT_ENDING_SIGNIFICANCE = {
 
 /**
  * Opening heat of an encounter-born want that has an ending row and no grievance block
- * (THR-2283). Slice 1 needs it for one template only — Avenge the Wrong, whose old
- * N-of-M close is gone and which would otherwise never end — so only the two classes
- * that mint it carry a value. Slice 2 (THR-2284) widens it to every class and template.
+ * (THR-2283 for the two classes that mint Avenge the Wrong; THR-2284 widened it to every
+ * encounter class). A harm-born soft want opens at its harm's magnitude instead
+ * (`HARM_MAGNITUDE_BY_CLASS`), as a grievance always has.
+ *
+ * Idle lives on the one cooling curve: 0.6 → about 120 ticks, 0.8 → about 165.
  */
 export const WANT_HEAT_BY_MINT_CLASS: Readonly<Record<string, number>> = {
   violence: 0.8,
   severance: 0.7,
+  upheaval: 0.6,
+  hardship: 0.6,
+  wonder: 0.6,
 };
+
+/**
+ * THR-2284: a witness opens cooler than the victim of the same event. Multiplies the
+ * opening heat of every soft want minted from the `witness` relation, encounter- or
+ * harm-born. A grievance is never a witness's (the rules table flags victims only).
+ */
+export const WANT_HEAT_WITNESS_SCALE = 0.75;
+
+/**
+ * THR-2284: when this many wants minted by the same event go cold on one milestone
+ * pass, they share a single chronicle line ("The bloodshed at Thornhaven has gone
+ * quiet. Lirik, Mara and three others have let it lie.") — wants minted by one event
+ * open at the same heat and reach the floor together. Each holder still gets their own
+ * Story row; only the line is shared.
+ */
+export const WANT_ENDING_GROUP_MIN = 3;
+
+/** How many holders a grouped cooling line names before it counts the rest in words. */
+export const WANT_ENDING_GROUP_NAMED = 2;
 
 /**
  * Decision 5 of the THR-2281 design as a switch: `false` means a want does not cool on
@@ -216,6 +240,39 @@ export const WANT_HEAT_WHEN_UNSET = 0.5;
 export const WANT_ENDING_MORE_WORDS: readonly string[] = [
   '', 'one thing more', 'two things more', 'three things more',
 ];
+
+/** THR-2284: the worded count of the holders a grouped cooling line does not name. */
+export const WANT_ENDING_OTHERS_WORDS: readonly string[] = [
+  '', 'one other', 'two others', 'three others', 'four others', 'five others',
+  'six others', 'seven others', 'eight others', 'nine others', 'ten others',
+];
+
+/** Past the end of `WANT_ENDING_OTHERS_WORDS`. */
+export const WANT_ENDING_MANY_OTHERS = 'many others';
+
+// ─── Moods (THR-2285, slice 3 of THR-2281) ─────────────────────────
+//
+// A mortal who does not decide carries a minted want as a mood: shown on their sheet,
+// cooling like any want, ending with no chronicle line. If they come to decide while it
+// is still warm, it kindles into a want.
+
+/**
+ * The least heat a kindled mood restarts at. A mood that cooled most of the way while
+ * its holder could not act gets a fair run as a want: (0.5 - 0.15) / 0.06 ≈ 6 passes
+ * (about 90 ticks) before it can go cold.
+ */
+export const WANT_KINDLE_HEAT_FLOOR = 0.5;
+
+/**
+ * The kindle toast: one per mortal per pass, naming the hottest kindled want. Tokens:
+ * `{name}`, `{want}` (the template's display name), `{more}` (`WANT_ENDING_MORE_WORDS`),
+ * and the pronoun tokens `resolveAmbitionProseFor` fills.
+ */
+export const WANT_KINDLE_LINE = '{name} takes up what {they} had only carried: {want}.';
+export const WANT_KINDLE_LINE_MANY = '{name} takes up what {they} had only carried: {want}, and {more}.';
+
+/** Significance of the kindle toast — a new drive's, as `ambition_assigned` uses. */
+export const WANT_KINDLE_SIGNIFICANCE = 0.5;
 
 // ─── Prose bands (THR-1298 slice 7) ───────────────────────────────
 //

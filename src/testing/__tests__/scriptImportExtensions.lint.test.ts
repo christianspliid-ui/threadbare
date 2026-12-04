@@ -38,7 +38,7 @@ const STRIP_TYPES_INVOCATION = /node\s+--experimental-strip-types\s+([^\s"']+\.t
  * Entrypoints invoked by humans/agents from documentation rather than from
  * package.json or a workflow, so they are not otherwise discoverable.
  */
-const EXTRA_ENTRYPOINTS = ['scripts/session-precheck.ts'];
+const EXTRA_ENTRYPOINTS: string[] = [];
 
 /** Extensions Node's ESM resolver accepts on an explicit relative specifier. */
 const EXPLICIT_EXTENSION = /\.(ts|mts|cts|js|mjs|cjs|json)$/;
@@ -142,8 +142,7 @@ describe('scripts run under --experimental-strip-types', () => {
   it('discovers a non-empty set of entrypoints', () => {
     // Guards against the whole suite passing because the discovery regex rotted.
     expect(entrypoints.length).toBeGreaterThan(0);
-    expect(entrypoints).toContain('scripts/stale-claim-sweep/index.ts');
-    expect(entrypoints).toContain('scripts/drift-scan/index.ts');
+    expect(entrypoints).toContain('scripts/check-typecheck-ratchet.ts');
   });
 
   it('every entrypoint exists on disk', () => {

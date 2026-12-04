@@ -9,6 +9,7 @@
  */
 
 import { describeWantEnding } from './wantEndings';
+import { hasWantEndings } from '../data/want-endings';
 import { readTrade } from './firstTrade';
 import { buildDeadPastLine, type PastLine } from './worldPastWords';
 import type { WorldGraph } from './graph';
@@ -233,6 +234,17 @@ export interface ActiveIntent {
   mintedByLabel?: string;
   /** Set when this drive is a vendetta rather than a want (THR-1298). */
   grievance?: IntentGrievance;
+  /**
+   * THR-2284: `burning` · `hot` · `cooling` on a soft event-born want — one born of an
+   * event, with an ending row, that is not a vendetta. A vendetta carries its own on
+   * `grievance.heatWord`. Absent on a want that does not cool.
+   */
+  heatWord?: GrievanceHeatWord;
+  /**
+   * THR-2285: the holder carries this minted want as a mood — felt, shown, never
+   * promised. The sheet words it "Carried, not pursued" in place of the priority word.
+   */
+  mood?: boolean;
   /**
    * The ambition's own authored flavor line (THR-1299 slice 4, THR-1279 verdict
    * 2: `AMBITION: name` + flavor). The template's first `selectionProse` line —
@@ -1381,6 +1393,9 @@ function getAgentIntents(graph: WorldGraph, agentId: string): ActiveIntent[] {
       reachAffinity: { ...template.reachAffinity },
       ...(mintedByLabel && { mintedByLabel }),
       ...(grievance && { grievance }),
+      ...(!grievance && mintedByLabel && hasWantEndings(templateId) && typeof props.heat === 'number'
+        && { heatWord: getGrievanceHeatWord(props.heat) }),
+      ...(props.mood === true && { mood: true }),
       // THR-1779 — the line authors pronoun tokens; fill them for this mortal.
       ...(template.selectionProse?.[0] && {
         flavorText: resolveAmbitionProseFor(template.selectionProse[0], graph, agentId),

@@ -1454,6 +1454,26 @@ export interface DebugBridge {
   } | null>;
 
   /**
+   * THR-2285: every event-born (minted) want, open or ended, with whether its holder
+   * carries it as a mood and whether the holder makes their own choices now. Scoped by
+   * the same selector rules as `getGrievances`. Async — `await` it.
+   */
+  getEventBornWants: (agentIdOrName?: string) => Promise<Array<{
+    agentId: string;
+    agentName: string;
+    templateId: string;
+    status: string | null;
+    /** THR-2285: the holder carries it as a mood — shown, never told in the chronicle. */
+    mood: boolean;
+    /** Whether the holder makes their own choices now (`isAutonomousDecisionActor`). */
+    holderDecides: boolean;
+    heat: number | null;
+    /** The tick a mood was kindled into a want, or `null`. */
+    kindledTick: number | null;
+    endedBy: string | null;
+  }>>;
+
+  /**
    * THR-1298: the reactive loop's readout — active vendettas and the standing grudges
    * cooled ones left behind.
    *
@@ -1495,6 +1515,8 @@ export interface DebugBridge {
       endedBy: string | null;
       /** The deed's outcome node when a deed closed it (THR-2283). */
       endedByEventId: string | null;
+      /** THR-2285: the holder carries this vendetta as a mood (they do not decide). */
+      mood: boolean;
     }>;
     grudges: Array<{
       agentId: string;

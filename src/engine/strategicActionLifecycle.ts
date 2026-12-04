@@ -1191,7 +1191,16 @@ export function advanceStrategicProjects(
       // without one keeps the old door.
       const endingEdge = payoffDeferred ? undefined : findWantWithEndingsForTemplate(graph, checked.actorId, checked.ambitionId);
       if (endingEdge) {
-        const ended = evaluateWantEndings(graph, endingEdge, checked.actorId, tick, { door: 'work_completion' });
+        // THR-2284: a soft want's "work" ending names what the work raised or reached —
+        // the christened work, else a node an op created, else the work's target.
+        const createdNodeId = ops.find(o => o.success && o.createdId && graph.getNode(o.createdId))?.createdId;
+        const workNodeId = christened?.nodeId ?? createdNodeId
+          ?? (checked.targetNodeId && graph.getNode(checked.targetNodeId) ? checked.targetNodeId : undefined);
+        const ended = evaluateWantEndings(graph, endingEdge, checked.actorId, tick, {
+          door: 'work_completion',
+          workDone: !(ops.length > 0 && ops.every(o => !o.success)),
+          ...(workNodeId ? { workNodeId } : {}),
+        });
         if (ended.event) events.push(ended.event);
       } else if (grievanceAnswered) {
         satisfyGrievance(

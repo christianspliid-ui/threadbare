@@ -22,7 +22,13 @@
  *     share of ended grievances that ended on a deed against the culprit or on the
  *     culprit's death (`by_own_hand`, `answered`, `outlived`); the ends and open wants
  *     split by event-born (`mintedByEventId`) and everyday; and vendettas as a share of
- *     active wants beside `GRIEVANCE_SHARE_CEILING`.
+ *     active wants beside `GRIEVANCE_SHARE_CEILING`. THR-2284 adds, for event-born
+ *     wants: completed with no ending id, ended with no ending id on a template that has
+ *     an ending row, and open on a deciding mortal past `COHERENCE_STALE_WANT_TICKS`
+ *     with no work in progress in the want's name.
+ *  8. **Moods** (THR-2285) — minted wants held by mortals who do not decide at the end
+ *     of the run, split into moods (`mood: true`) and full wants, all statuses and
+ *     still active; and how many moods were kindled into wants (`kindledTick`).
  *
  * Offline measure. It is not a gate and not a CI job.
  *
@@ -76,6 +82,8 @@ import { ENCOUNTER_TEMPLATES } from '../src/data/encounter-content';
 import type { AmbitionTemplate } from '../src/types/ambition';
 import type { WorldGraph } from '../src/engine/graph';
 import { GRIEVANCE_SHARE_CEILING } from '../src/data/grievance-constants';
+import { hasWantEndings } from '../src/data/want-endings';
+import { isAutonomousDecisionActor } from '../src/engine/decisionTier';
 
 // ─── Constants ────────────────────────────────────────────────────
 
@@ -104,6 +112,13 @@ const SKILL_OR_TRAIT_CONDITION_TYPES: ReadonlySet<string> = new Set([
 
 /** The one condition that closes a grievance by the culprit's end. */
 const GRIEVANCE_END_CONDITION = 'grievance_culprit_eliminated';
+
+/**
+ * THR-2284: an event-born want on a deciding mortal older than this, open, with no work
+ * in progress in its name, is one the cooling curve should already have ended (the
+ * longest idle life on the curve is about 225 ticks).
+ */
+const COHERENCE_STALE_WANT_TICKS = 240;
 
 /** Named endings that close a grievance on a deed against the culprit, or on their death (THR-2283). */
 const GRIEVANCE_DEED_OR_DEATH_ENDINGS: ReadonlySet<string> = new Set(['by_own_hand', 'answered', 'outlived']);
@@ -148,10 +163,24 @@ interface SeedCoherence {
   };
   openWants: Share;
   mintedWants: { total: number; onSpotlight: number; byTier: Record<string, number> };
+  /** THR-2285: minted wants on holders who do not decide, as moods and as full wants. */
+  moods: {
+    onNonDeciders: number; asMood: number; asFullWant: number;
+    activeAsMood: number; activeAsFullWant: number; kindled: number;
+  };
   endings: {
     byEndedBy: Record<string, number>;
     grievancesOnDeedOrDeath: Share;
-    eventBorn: { resolved: number; completed: number; abandoned: number; withEnding: number; openNoMilestone: Share };
+    eventBorn: {
+      resolved: number; completed: number; abandoned: number; withEnding: number; openNoMilestone: Share;
+      /** THR-2284: completed with no ending id — closed on skill or trait conditions alone. */
+      completedWithoutEnding: number;
+      /** THR-2284: ended with no ending id, on a template that has an ending row. */
+      tabledEndedWithoutEnding: number;
+      /** THR-2284: open on a deciding mortal, older than the stale age, no work in progress. */
+      staleOnDeciders: number;
+      openOnDeciders: number;
+    };
     everyday: { resolved: number; completed: number; abandoned: number; openNoMilestone: Share };
     vendettaShareOfActive: Share;
   };
@@ -215,6 +244,8 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
   const projects = new Map<string, { actorId: string; ambitionId: string; victimAgentId?: string; startedTick: number }>();
 
   let finalGraph: WorldGraph;
+  let finalTick = 0;
+  let activeWork = new Set<string>();
   try {
     const runtime = createSimulationRuntime();
     const preset = MAP_SIZE_PRESETS[map];
@@ -278,6 +309,10 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
       }
     }
     finalGraph = state.graph;
+    finalTick = state.tick;
+    activeWork = new Set((state.strategicState?.projects ?? [])
+      .filter(p => p.status === 'active')
+      .map(p => `${p.actorId}|${p.ambitionId}`));
   } finally {
     disableTracing();
   }
@@ -313,13 +348,20 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
   let active = 0;
   let activeNoMilestone = 0;
   let minted = 0;
+  const moods = { onNonDeciders: 0, asMood: 0, asFullWant: 0, activeAsMood: 0, activeAsFullWant: 0, kindled: 0 };
   const byTier: Record<string, number> = {};
   const byEndedBy: Record<string, number> = {};
   let grievanceDeedOrDeath = 0;
   let activeGrievances = 0;
   const split = {
-    eventBorn: { resolved: 0, completed: 0, abandoned: 0, withEnding: 0, active: 0, activeNoMilestone: 0 },
-    everyday: { resolved: 0, completed: 0, abandoned: 0, withEnding: 0, active: 0, activeNoMilestone: 0 },
+    eventBorn: {
+      resolved: 0, completed: 0, abandoned: 0, withEnding: 0, active: 0, activeNoMilestone: 0,
+      completedWithoutEnding: 0, tabledEndedWithoutEnding: 0, staleOnDeciders: 0, openOnDeciders: 0,
+    },
+    everyday: {
+      resolved: 0, completed: 0, abandoned: 0, withEnding: 0, active: 0, activeNoMilestone: 0,
+      completedWithoutEnding: 0, tabledEndedWithoutEnding: 0, staleOnDeciders: 0, openOnDeciders: 0,
+    },
   };
 
   for (const edge of edges) {
@@ -346,9 +388,24 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
       lane.active++;
       if (p.grievance === true) activeGrievances++;
       if (!p.completedMilestones || p.completedMilestones.length === 0) lane.activeNoMilestone++;
+      const holder = finalGraph.getNode(edge.source);
+      if (holder && isAutonomousDecisionActor(holder)) {
+        lane.openOnDeciders++;
+        const age = finalTick - ((p.assignedTick as number | undefined) ?? 0);
+        if (age > COHERENCE_STALE_WANT_TICKS && !activeWork.has(`${edge.source}|${templateId}`)) {
+          lane.staleOnDeciders++;
+          if (lane === split.eventBorn) {
+            console.error(`[census] stale event-born want: ${edge.source} ${templateId} age ${age} heat ${String(p.heat)} grievance ${String(p.grievance === true)}`);
+          }
+        }
+      }
     } else {
       lane.resolved++;
       if (p.status === 'completed') lane.completed++; else lane.abandoned++;
+      if (typeof p.endedBy !== 'string') {
+        if (p.status === 'completed') lane.completedWithoutEnding++;
+        if (hasWantEndings(templateId)) lane.tabledEndedWithoutEnding++;
+      }
       if (typeof p.endedBy === 'string') {
         lane.withEnding++;
         byEndedBy[p.endedBy] = (byEndedBy[p.endedBy] ?? 0) + 1;
@@ -377,6 +434,15 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
     }
 
     if (typeof p.mintedByEventId === 'string') {
+      const holderNode = finalGraph.getNode(edge.source);
+      if (typeof p.kindledTick === 'number') moods.kindled++;
+      if (holderNode && !isAutonomousDecisionActor(holderNode)) {
+        moods.onNonDeciders++;
+        if (p.mood === true) moods.asMood++; else moods.asFullWant++;
+        if (p.status === 'active') {
+          if (p.mood === true) moods.activeAsMood++; else moods.activeAsFullWant++;
+        }
+      }
       minted++;
       const tier = (finalGraph.getNode(edge.source)?.properties as Record<string, unknown> | undefined)?.spotlightTier;
       const key = typeof tier === 'string' ? tier : COHERENCE_DEFAULT_TIER;
@@ -412,6 +478,7 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
     },
     openWants: share(activeNoMilestone, edges.length > 0 ? active : 0),
     mintedWants: { total: minted, onSpotlight: byTier[COHERENCE_DEFAULT_TIER] ?? 0, byTier },
+    moods,
     endings: {
       byEndedBy,
       grievancesOnDeedOrDeath: share(grievanceDeedOrDeath, grievancesResolved),
@@ -421,6 +488,10 @@ function censusOneSeed(seed: number, ticks: number, map: MapSizePreset): SeedCoh
         abandoned: split.eventBorn.abandoned,
         withEnding: split.eventBorn.withEnding,
         openNoMilestone: share(split.eventBorn.activeNoMilestone, split.eventBorn.active),
+        completedWithoutEnding: split.eventBorn.completedWithoutEnding,
+        tabledEndedWithoutEnding: split.eventBorn.tabledEndedWithoutEnding,
+        staleOnDeciders: split.eventBorn.staleOnDeciders,
+        openOnDeciders: split.eventBorn.openOnDeciders,
       },
       everyday: {
         resolved: split.everyday.resolved,
@@ -453,10 +524,14 @@ function report(all: SeedCoherence[]): void {
     console.log(`            grievances resolved ${c.ends.grievancesResolved}, ended by culprit eliminated ${c.ends.grievancesEndedByCulpritEliminated}`);
     console.log(`Open wants  ${fmtShare(c.openWants)} of active wants have no milestone`);
     console.log(`Minted      ${c.mintedWants.onSpotlight} of ${c.mintedWants.total} on spotlight mortals (${fmtTally(c.mintedWants.byTier)})`);
+    const m = c.moods;
+    console.log(`Moods       minted wants on mortals who do not decide: ${m.onNonDeciders} (${m.asMood} as moods, ${m.asFullWant} as full wants) · still active: ${m.activeAsMood} moods, ${m.activeAsFullWant} full wants · kindled into wants: ${m.kindled}`);
     const e = c.endings;
     console.log(`Endings     by id: ${fmtTally(e.byEndedBy)}`);
     console.log(`            grievances ended on a deed against the culprit or the culprit's death: ${fmtShare(e.grievancesOnDeedOrDeath)}`);
     console.log(`            event-born: ${e.eventBorn.resolved} ended (${e.eventBorn.completed} completed, ${e.eventBorn.abandoned} abandoned; ${e.eventBorn.withEnding} with an ending id) · open with no milestone ${fmtShare(e.eventBorn.openNoMilestone)}`);
+    console.log(`            event-born completed with no ending id (skill or trait alone): ${e.eventBorn.completedWithoutEnding} · ended with no ending id on a template with endings: ${e.eventBorn.tabledEndedWithoutEnding}`);
+    console.log(`            event-born open on deciding mortals: ${e.eventBorn.openOnDeciders}, of which older than ${COHERENCE_STALE_WANT_TICKS} ticks with no work in progress: ${e.eventBorn.staleOnDeciders}`);
     console.log(`            everyday:   ${e.everyday.resolved} ended (${e.everyday.completed} completed, ${e.everyday.abandoned} abandoned) · open with no milestone ${fmtShare(e.everyday.openNoMilestone)}`);
     console.log(`Vendettas   ${fmtShare(e.vendettaShareOfActive)} of active wants (ceiling ${pct(GRIEVANCE_SHARE_CEILING)})`);
   }

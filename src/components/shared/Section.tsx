@@ -639,7 +639,11 @@ function CardsSectionRenderer({ section, inAside = false }: { section: CardsSect
           >
             <TileArt tile={tile} />
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', fontWeight: 700 }}>
-              {tile.kindWordTooltipId ? <Tooltip id={tile.kindWordTooltipId}><span>{tile.kindWord}</span></Tooltip> : tile.kindWord}
+              {tile.kindWordTooltipId
+                ? <Tooltip id={tile.kindWordTooltipId}><span>{tile.kindWord}</span></Tooltip>
+                : tile.kindWordHover
+                  ? <Tooltip label={tile.kindWordHover.label} desc={tile.kindWordHover.desc}><span data-tile-kind-hover="">{tile.kindWord}</span></Tooltip>
+                  : tile.kindWord}
             </div>
             <div style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)', fontWeight: 700, overflowWrap: 'anywhere' }}>
               {tile.ref
@@ -651,7 +655,9 @@ function CardsSectionRenderer({ section, inAside = false }: { section: CardsSect
                 {/* THR-2182: the rank word's hover lists its ladder; the ▲ mark keeps its own. */}
                 {li === 0 && tile.wordHover
                   ? <Tooltip label={tile.wordHover.label} desc={tile.wordHover.desc}><span data-tile-word-hover="">{line}</span></Tooltip>
-                  : line}
+                  : tile.lineHover?.line === li
+                    ? <Tooltip label={tile.lineHover.label} desc={tile.lineHover.desc}><span data-tile-line-hover="">{line}</span></Tooltip>
+                    : line}
                 {/* THR-2149: a recent gain draws the Aftermath's ▲ cluster after the first line's word,
                     at DeltaCluster's default size — the Law 11 floor, since the count is the reading. */}
                 {li === 0 && tile.mark && (
