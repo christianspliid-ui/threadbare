@@ -1264,7 +1264,7 @@ function buildAftermathConfig(templateId: string, templateName: string): BranchA
       id: `${templateId}.standing`,
       kind: 'reputation' as const,
       title: 'Guild Standing',
-      detail: 'Results from this contract reshape how the Adventuring Guild reads the agent.',
+      detail: 'Results from this contract reshape how the Adventuring Guild reads them.',
       polarity: 'mixed' as const,
     },
   ];
