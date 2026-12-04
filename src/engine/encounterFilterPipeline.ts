@@ -36,6 +36,7 @@
  * None — deterministic pipeline, no randomness.
  */
 
+import { WANT_AIM_CAP_RESERVE } from '../data/want-aims';
 import type { EncounterCacheEntry } from './encounterCache';
 import type { WorldGraph } from './graph';
 import type { FilterPipelineTrace } from '../types/trace';
@@ -1000,6 +1001,26 @@ export function capWithDiversity(
     break;
   }
 
+  // Phase 1e-quater: preserve the scenes with the person a fresh want is aimed at
+  // (THR-2291). A scene with the culprit was generated whenever the avenger stood
+  // within reach, and the cap cut it by position on every board measured (0 of 148
+  // near boards on seed 99), so the aim's pull had nothing to pull. At most
+  // WANT_AIM_CAP_RESERVE entries, walked in list order; scoring still decides.
+  {
+    let needed = WANT_AIM_CAP_RESERVE;
+    for (const entry of entries) {
+      if (needed <= 0) break;
+      if (!entry.aimedPerson) continue;
+      // By identity, not by `template:location`: a social scene with the person shares
+      // that key with the same scene offered with anyone else at the same place, which
+      // an earlier phase may already hold.
+      if (reserved.includes(entry)) continue;
+      reserved.push(entry);
+      reservedKeys.add(`${entry.templateId}:${entry.locationId}`);
+      needed--;
+    }
+  }
+
   // Phase 1f: preserve up to ANOMALY_SITE_CAP_RESERVE anomaly-place entries (THR-1641).
   //
   // An anomaly place stands on an otherwise-empty wilderness hex, so its encounter is
@@ -1032,7 +1053,12 @@ export function capWithDiversity(
   // Phase 2: fill remaining slots from all entries
   const remaining = MAX_SCORED_CANDIDATES - reserved.length;
   if (remaining <= 0) {
-    return reserved.slice(0, MAX_SCORED_CANDIDATES);
+    // THR-2291: the reserves above can outrun the cap, and a plain slice cuts the last
+    // phase's slots first. The aimed-person scenes (Phase 1e-quater, at most
+    // WANT_AIM_CAP_RESERVE) are kept whole; the earlier phases share the rest in order.
+    const aimKept = reserved.filter(e => e.aimedPerson);
+    if (aimKept.length === 0) return reserved.slice(0, MAX_SCORED_CANDIDATES);
+    return [...reserved.filter(e => !e.aimedPerson).slice(0, MAX_SCORED_CANDIDATES - aimKept.length), ...aimKept];
   }
 
   // THR-1633 S1: the fill used to walk from index 0, and the list arrives in cache

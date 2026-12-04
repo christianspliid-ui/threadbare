@@ -8,6 +8,7 @@
  * - getAgentFullProfile: Tier 3 UI (detailed profile, knowledge level filtered)
  */
 
+import { wantAimSheetLine } from './wantAim';
 import { describeWantEnding } from './wantEndings';
 import { hasWantEndings } from '../data/want-endings';
 import { readTrade } from './firstTrade';
@@ -234,6 +235,11 @@ export interface ActiveIntent {
   mintedByLabel?: string;
   /** Set when this drive is a vendetta rather than a want (THR-1298). */
   grievance?: IntentGrievance;
+  /**
+   * THR-2291 — what the holder is doing about this want's aim now ("On the road after
+   * them."). Present only on the holder's one live aim; never on a mood.
+   */
+  aimLine?: string;
   /**
    * THR-2284: `burning` · `hot` · `cooling` on a soft event-born want — one born of an
    * event, with an ending row, that is not a vendetta. A vendetta carries its own on
@@ -1393,6 +1399,10 @@ function getAgentIntents(graph: WorldGraph, agentId: string): ActiveIntent[] {
       reachAffinity: { ...template.reachAffinity },
       ...(mintedByLabel && { mintedByLabel }),
       ...(grievance && { grievance }),
+      ...((): { aimLine?: string } => {
+        const aimLine = wantAimSheetLine(graph, agentId, entry.edge.id);
+        return aimLine ? { aimLine } : {};
+      })(),
       ...(!grievance && mintedByLabel && hasWantEndings(templateId) && typeof props.heat === 'number'
         && { heatWord: getGrievanceHeatWord(props.heat) }),
       ...(props.mood === true && { mood: true }),

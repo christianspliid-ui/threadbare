@@ -1508,6 +1508,20 @@ export interface DebugBridge {
       endedBy: string | null;
       /** The deed's outcome node when a deed closed it (THR-2283). */
       endedByEventId: string | null;
+      /**
+       * THR-2291 — the want's aim, when this edge is the holder's one live aim (the
+       * hottest); `null` otherwise. `grip` is the heat the aim pulls with; `posture`
+       * is the sheet's phrase (`far` · `travelling` · `near`); `journey` is the set-out
+       * memo while it names this edge.
+       */
+      aim: {
+        personId: string | null;
+        personName: string | null;
+        sense: 'toward' | 'away' | 'stay';
+        grip: number;
+        posture: 'far' | 'travelling' | 'near';
+        journey: { edgeId: string; destinationId: string; personId?: string; startedTick: number; arrivedTick?: number } | null;
+      } | null;
       /** THR-2285: the holder carries this vendetta as a mood (they do not decide). */
       mood: boolean;
     }>;

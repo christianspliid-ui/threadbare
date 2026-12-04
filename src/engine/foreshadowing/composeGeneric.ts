@@ -22,6 +22,7 @@ import {
   DEFAULT_PULL_CLAUSES,
   MATTER_NO_PLACE,
   DEED_UNKNOWN,
+  AIM_PERSON_UNKNOWN,
   matterAtPlace,
 } from '../../data/foreshadowing-content';
 
@@ -106,6 +107,8 @@ export function composeGenericForeshadowing(
     // The generic path has no receipt and so no deed; bound anyway so every slot a
     // clause may name is bound by both composers (THR-1432).
     deed: DEED_UNKNOWN,
+    // Likewise no aimed person on the generic path (THR-2291).
+    person: AIM_PERSON_UNKNOWN,
   };
   const ctx = { number, slots };
 

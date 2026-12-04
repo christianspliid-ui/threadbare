@@ -159,6 +159,7 @@ export type TraceCategory =
   | 'agent.restless_road' // THR-1959
   | 'first_path_recalled' // THR-1988
   | 'first_path_road' // THR-2214
+  | 'want_aim_set_out' // THR-2291
   | 'encounter_scoring' | 'road_hex_transition' | 'agent_reroute'
   | 'return_resolution' | 'ripple_consequence' | 'control_effect'
   | 'doom_card' | 'mandate_checkpoint' | 'mandate_milestone_prose'
@@ -853,6 +854,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'agent.restless_road',
   'first_path_recalled',
   'first_path_road',
+  'want_aim_set_out',
   'encounter_scoring', 'road_hex_transition', 'agent_reroute',
   'return_resolution', 'ripple_consequence', 'control_effect',
   'doom_card', 'mandate_checkpoint', 'mandate_milestone_prose',
@@ -3110,6 +3112,29 @@ export interface FirstPathRoadTrace extends TraceBase {
 }
 
 /**
+ * Trace: a holder sets out for their want's aim (THR-2291), or is re-routed after a
+ * person who has moved (`rerouted: true`). Carries both scores of the comparison, so
+ * the journey constants can be read against what they beat.
+ */
+export interface WantAimSetOutTrace extends TraceBase {
+  category: 'want_aim_set_out';
+  agentId: string;
+  /** The `pursues` edge. */
+  edgeId: string;
+  templateId: string;
+  sense: 'toward' | 'away' | 'stay';
+  personId?: string;
+  destinationId: string;
+  grip: number;
+  travelTicks: number;
+  threatModifier: number;
+  journeyScore: number;
+  /** The best remaining candidate's `finalScore` it beat (`-Infinity` reads as none). */
+  beatScore: number;
+  rerouted?: true;
+}
+
+/**
  * Trace: routine (daily-life) actions kept off the player's screen this tick
  * (THR-1715). Aggregated: at most one per tick.
  */
@@ -4600,6 +4625,8 @@ export interface DecisionBoardComparisonTrace extends TraceBase {
     roleAffinityPull?: number;
     /** THR-2068 — The First's chosen path's lean on an encounter of its two Reaches (already in `score`). */
     firstPathPull?: number;
+    /** THR-2291 — a fresh want's pull on a scene with the person it is aimed at (already in `score`). */
+    aimPull?: number;
     /** THR-2071 — the scorer's context lean on an encounter (already in `score`); absent when 1. */
     contextPull?: number;
     /** THR-2071 — the non-zero context terms behind `contextPull`, by name; present even at weight 0. */
@@ -5938,6 +5965,7 @@ export type TraceEntry =
   | RestlessRoadTrace
   | FirstPathRecalledTrace
   | FirstPathRoadTrace
+  | WantAimSetOutTrace
   | RoutineSuppressedTrace
   | ScoringTrace
   | MovementTrace

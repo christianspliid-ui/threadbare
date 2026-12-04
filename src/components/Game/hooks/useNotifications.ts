@@ -6,6 +6,7 @@ import type { VisibilityMap } from '../../../types/visibility';
 import type { WorldGraph } from '../../../engine/graph';
 import { routeNotifications, selectUnroutedEvents } from '../../../engine/notificationRouter';
 import { filterEventsByVisibility } from '../../../engine/notificationVisibilityFilter';
+import { groupWantAimSetOuts } from '../../../engine/wantAim';
 import { buildThreadingGate } from '../../../engine/notificationThreadingGate';
 
 // ─── Pure Helpers (exported for testing) ────────────────────────
@@ -145,7 +146,9 @@ export function useNotifications({
     prevTickEventsRef.current = tickEvents;
     if (unrouted.length === 0) return;
     const now = Date.now();
-    const filtered = filterEventsByVisibility(unrouted, visibilityMap);
+    // THR-2291 — set-out rows are grouped after the fog filter, so a grouped row never
+    // names or counts a mortal the player cannot see.
+    const filtered = groupWantAimSetOuts(filterEventsByVisibility(unrouted, visibilityMap));
     const currentGraph = graphRef.current;
     const currentAscendantId = ascendantIdRef.current;
     const gate = currentGraph && currentAscendantId

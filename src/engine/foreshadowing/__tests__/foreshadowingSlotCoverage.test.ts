@@ -46,6 +46,8 @@ const BOUND_SLOTS = new Set([
   // The deed behind an `undertaking` pull (THR-1432) — the receipt composer fills it
   // from provenance, the generic composer binds the fallback.
   'deed',
+  // The person an `aim` pull names (THR-2291).
+  'person',
 ]);
 
 const NOUN_SLOT = /\{([A-Za-z]+)\}/g;

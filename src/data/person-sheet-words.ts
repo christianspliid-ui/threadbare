@@ -101,7 +101,8 @@ export const PERSON_COUNTED_LABEL = '{label} · {n}';
  */
 export const PERSON_HEAT_HOVER = {
   label: 'How fresh this is',
-  desc: 'Burning, then hot, then cooling; when it cools with nothing done, it ends.',
+  // THR-2291 adds the last sentence: the one place the aim's grip is explained.
+  desc: 'Burning, then hot, then cooling; when it cools with nothing done, it ends. While it burns or runs hot, it decides where they go.',
 } as const;
 
 /**

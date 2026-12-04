@@ -119,11 +119,15 @@ export function phaseMovement(state: GameState): Partial<GameState> {
         });
       }
 
-      // Emit event on movement transition (skip for avatar — player controls avatar)
+      // Emit event on movement transition (skip for avatar — player controls avatar).
+      // THR-2291 — a holder who set out for their want's aim this tick already has the
+      // set-out line for this departure; one journey is one row, never two.
+      const aimSetOutThisTick = (actor.properties?.aimJourney as { startedTick?: number } | undefined)?.startedTick === state.tick;
       if (result.moved && !isAvatar) {
         const destNode = state.graph.getNode(result.newLocationId!);
         const finalDestNode = state.graph.getNode(result.updatedState.destinationId);
-        events.push({
+        // Only the News row is skipped; the trace, arrival and triggers below still run.
+        if (!aimSetOutThisTick) events.push({
           id: nextEventId(state.tick),
           tick: state.tick,
           type: 'agent_movement',

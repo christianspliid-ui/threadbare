@@ -24,9 +24,16 @@ import { computeHexThreatRating } from './threatRating';
 
 /**
  * Score a movement candidate: motivationPull × distanceDecay.
+ *
+ * `decayFactor` defaults to `DISTANCE_DECAY_FACTOR`, so every existing caller prices
+ * travel as before; a want's aim journey (THR-2291) passes its own, gentler decay.
  */
-export function scoreMovementCandidate(motivationPull: number, tickDistance: number): number {
-  const distanceDecay = 1 / (1 + DISTANCE_DECAY_FACTOR * tickDistance);
+export function scoreMovementCandidate(
+  motivationPull: number,
+  tickDistance: number,
+  decayFactor: number = DISTANCE_DECAY_FACTOR,
+): number {
+  const distanceDecay = 1 / (1 + decayFactor * tickDistance);
   return motivationPull * distanceDecay;
 }
 
