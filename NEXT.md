@@ -21,8 +21,8 @@ Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's wo
 
 The first full run took the director two hours, most of it fighting the browser. Fix that before the third build.
 
-- **Done: a player script in the repo.** `npm run play:run` plays a seeded age with the real buttons in about 13 minutes, writes `.cache/play-run/transcript.md` and a screenshot per season, and fails on repeated scenes, leaked name keys, stops it cannot pass and page errors. Read the transcript before every build goes to Christian.
-- **Still open on the script.** It starts from the seeded game, not the front door and the opening. The second ending screen is not captured well. A tick costs 0.3 to 0.5 seconds from the first season: find out why.
+- **Done: a player script in the repo.** `npm run play:run` plays an age from the front door with the real buttons in about 13 minutes, writes `.cache/play-run/transcript.md` and a screenshot per season, and fails on repeated scenes, leaked name keys, stops it cannot pass and page errors. Read the transcript before every build goes to Christian.
+- **Still open on the script.** The second ending screen is not captured well. A tick costs 0.3 to 0.5 seconds from the first season: find out why.
 - **Add a check when a played build shows a new kind of problem.** They live in `scripts/lib/play-transcript-checks.mjs`.
 - **The test suite earns its keep or goes.** About 1,800 test files were green while a full run met repeated stories, a leaked name key and two ending screens that disagree. Measure what the suite costs (run time, tests that only pin a constant or a sentence) and what it catches, then tell Christian what would be cut before cutting anything.
 - **Seeing the map.** Confirm screenshots of the Three.js map are faithful in the headless browser, or find a setup that is.

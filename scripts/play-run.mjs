@@ -1,9 +1,10 @@
 // Plays a whole age with the real buttons and writes down what a player would read.
 //
-//   npm run play:run                 play until the age ends
+//   npm run play:run                 from the front door until the age ends
+//   PLAY_RUN_SEEDED=1 npm run play:run    skip the opening: the same seeded world every time
 //   PLAY_RUN_TICKS=200 npm run play:run   stop after 200 ticks
 //
-// It starts the dev server, opens a seeded game, lets the clock run, and every
+// It starts the dev server, walks the opening, lets the clock run, and every
 // time the game stops for the player it presses a real button: a card and Commit
 // in a scene, a line in a dream, Acknowledge on a moment. Everything it read goes
 // into `.cache/play-run/transcript.md`, with a screenshot per season.
@@ -36,6 +37,13 @@ const HOLD_TRIES_BEFORE_FALLBACK = 3;
 const HOLD_TRIES_BEFORE_STOP = 8;
 const BOOT_TIMEOUT_MS = 120_000;
 const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
+/** Enters through the title screen and the opening, as a player does. `PLAY_RUN_SEEDED=1` starts in a seeded game instead. */
+const FRONT_DOOR = process.env.PLAY_RUN_SEEDED !== '1';
+const OPENING_MAX_STEPS = 20;
+const OPENING_OPTION = /^(origin-origin|drive-drive|hunger-)/;
+const OPENING_ADVANCE = /(-continue|-confirm|^ascend-button)$/;
+/** Tried in order while the clock is held by the meeting. */
+const MEETING_PRESSES = ['^sensing-candidate-0$', '^dilemma-choice-', '^spark-vision-0$', '^formative-fate-continue$', '^bond-reveal-continue$'];
 const BASE = `http://127.0.0.1:${PORT}`;
 const OUT_DIR = path.resolve('.cache/play-run');
 
@@ -112,6 +120,34 @@ async function waitForServer() {
   throw new Error(`dev server did not answer on ${BASE}`);
 }
 
+/**
+ * The opening, from New World to Ascend: at each step take the first offered
+ * memory, then the step's own Continue. Stops when the map's clock appears.
+ */
+async function walkOpening(page) {
+  await clickButton(page, 'New World');
+  let lastOptions = '';
+  for (let step = 0; step < OPENING_MAX_STEPS; step += 1) {
+    await page.waitForTimeout(3000);
+    const seen = await page.evaluate(() => ({
+      onMap: Boolean(document.querySelector('[data-testid="time-date"]')?.offsetParent),
+      text: document.body.innerText,
+      ids: [...document.querySelectorAll('button[data-testid]')]
+        .filter((b) => b.offsetParent && !b.disabled)
+        .map((b) => b.getAttribute('data-testid')),
+    }));
+    if (seen.onMap) return;
+    const options = seen.ids.filter((id) => OPENING_OPTION.test(id));
+    const advance = seen.ids.find((id) => OPENING_ADVANCE.test(id));
+    const pick = options.length > 0 && options.join('|') !== lastOptions ? options[0] : (advance ?? options[0]);
+    record('opening', { date: 'the opening', text: oneLine(seen.text, 1200), played: pick ?? null });
+    if (!pick) break;
+    lastOptions = options.join('|');
+    await clickTestId(page, pick);
+  }
+  record('stuck', { date: 'the opening', text: 'the opening did not reach the map' });
+}
+
 async function play(page) {
   const startedAt = Date.now();
   let ticks = 0;
@@ -123,6 +159,7 @@ async function play(page) {
   let lastChoiceKey = '';
   let lastChoice = '';
   let choiceTries = 0;
+  let lastMeetingPress = '';
 
   while (ticks < MAX_TICKS) {
     if (Date.now() - startedAt > WALL_CLOCK_LIMIT_MS) {
@@ -185,6 +222,28 @@ async function play(page) {
         result: oneLine(after.content ?? after.tail, 600),
       });
       continue;
+    }
+
+    // Meeting the First: choose the first of three, answer the dilemma, choose what they become.
+    if (held && /meeting The First/i.test(screen.held)) {
+      const pressed = await page.evaluate((patterns) => {
+        const nodes = [...document.querySelectorAll('[data-testid]')].filter((n) => n.offsetParent && !n.disabled);
+        for (const source of patterns) {
+          const hit = nodes.find((n) => new RegExp(source).test(n.getAttribute('data-testid')));
+          if (hit) {
+            const text = (hit.closest('[data-testid$="-stage"], [data-testid$="-beat"]') ?? hit).innerText;
+            hit.click();
+            return { id: hit.getAttribute('data-testid'), text };
+          }
+        }
+        return null;
+      }, MEETING_PRESSES);
+      if (pressed && pressed.id !== lastMeetingPress) {
+        lastMeetingPress = pressed.id;
+        record('opening', { date, text: oneLine(pressed.text, 1200), played: pressed.id });
+        await page.waitForTimeout(2500);
+        continue;
+      }
     }
 
     const passAlong = PASS_ALONG.find((label) => screen.buttons.some((b) => b.toLowerCase().startsWith(label.toLowerCase())));
@@ -309,9 +368,15 @@ async function main() {
       if (IGNORED_CONSOLE.some((pattern) => pattern.test(text))) return;
       record('error', { date: '', text: `console error: ${text.slice(0, 300)}` });
     });
-    await page.goto(`${BASE}/?view=game&seeded&size=medium`, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT_MS });
+    if (FRONT_DOOR) {
+      await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT_MS });
+      await page.getByText('New World').first().waitFor({ timeout: BOOT_TIMEOUT_MS });
+      await walkOpening(page);
+    } else {
+      await page.goto(`${BASE}/?view=game&seeded&size=medium`, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT_MS });
+      await page.getByText('Your First is').first().waitFor({ timeout: BOOT_TIMEOUT_MS });
+    }
     await page.waitForFunction(() => typeof window.__DEBUG?.tick === 'function', null, { timeout: BOOT_TIMEOUT_MS });
-    await page.getByText('Your First is').first().waitFor({ timeout: BOOT_TIMEOUT_MS });
     await play(page);
   } catch (error) {
     record('error', { date: '', text: error instanceof Error ? error.message : String(error) });

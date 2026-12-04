@@ -5,7 +5,7 @@
 
 /**
  * @typedef {{
- *   kind: 'season' | 'scene' | 'choice' | 'moment' | 'aftermath' | 'notice' | 'ending' | 'stuck' | 'error' | 'pace' | 'dead-button',
+ *   kind: 'season' | 'scene' | 'choice' | 'moment' | 'aftermath' | 'notice' | 'ending' | 'stuck' | 'error' | 'pace' | 'dead-button' | 'opening',
  *   date?: string, title?: string, text: string,
  *   cards?: string[], played?: string | null, result?: string, tick?: number,
  * }} PlayEvent
