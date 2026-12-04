@@ -73,7 +73,7 @@ import type { SimulationRuntime } from './simulationRuntime';
 import { touchWorld, applyEncounterCacheUpdate, ensureRealmProjection } from './simulationRuntime';
 import { createHoldReader } from './holdStanding';
 import { buildEncounterBinderContext } from './binding/encounterBinderContext';
-import { resolveRelocationIntentForAgent } from './relocationIntent';
+import { resolveRelocationIntentForAgent, resolveAgentHex } from './relocationIntent';
 import { observeResidence } from './agentResidence';
 import {
   agentAppointmentSeeds,
@@ -118,6 +118,8 @@ import {
 import {
   WANT_AIM_JOURNEY_PULL,
   WANT_AIM_NEAR_HEXES,
+  WANT_AIM_MAX_JOURNEY_HEXES,
+  WANT_AIM_SET_OUT_MIN_GRIP,
   WANT_AIM_REROUTE_INTERVAL_TICKS,
 } from '../data/want-aims';
 import { getDivineInfluences } from './interventionEffects';
@@ -521,6 +523,12 @@ function pursueAimedPerson(
   const destHex = resolveLocationToHex(graph, memo.destinationId);
   if (!newDestId || !personHex || newDestId === memo.destinationId) return false;
   if (destHex && hexDistance(destHex, personHex) <= WANT_AIM_NEAR_HEXES) return false;
+  // The chase limit binds a pursuit as it binds a departure: a person who has gone too
+  // far is not followed, and the walk in progress finishes as it was (review-gate).
+  const holderHex = resolveAgentHex(graph, agentId);
+  if (holderHex && hexDistance(holderHex, personHex) > WANT_AIM_MAX_JOURNEY_HEXES) return false;
+  // Nor is one the vow no longer grips hard enough to set out for.
+  if (aim.grip < WANT_AIM_SET_OUT_MIN_GRIP) return false;
   const rerouteFromId = movementState.movementQueue[0];
   if (!rerouteFromId) return false;
   const graphPath = findShortestPath(graph, agentId, rerouteFromId, newDestId);
@@ -2374,8 +2382,10 @@ export function phaseAgentDecision(
         try {
           const aim = wantAim;
           const memo = readAimJourney(graph.getNode(agentId) ?? actor);
-          const workChosenForWant = decisionFamily === 'strategic_action'
-            && strategicWinner?.ambitionId === aim.templateId;
+          // Any work the board chose this decision holds the holder: the journey is
+          // weighed only against scenes, so it never overrides an undertaking the board
+          // picked, in this want's name or another's (review-gate, THR-2291).
+          const workChosenForWant = decisionFamily === 'strategic_action';
           const workInProgressForWant = (accumulatedStrategicState?.projects ?? []).some(
             p => p.actorId === agentId && p.ambitionId === aim.templateId
               && (p.status === 'active' || p.status === 'stalled'),

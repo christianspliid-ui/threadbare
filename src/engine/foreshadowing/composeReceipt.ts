@@ -104,7 +104,11 @@ export function composeReceiptForeshadowing(
   const forecast = receipt.expectation in EXPECTATION_BY_FORECAST ? receipt.expectation : 'uncertain';
 
   // Optional S4: the second contribution, only if it clears the stake floor.
-  const second = receipt.contributions[1];
+  // THR-2291 — when the aim took the pull sentence, the stake is the largest other
+  // term, so the term that held most of the score is still named.
+  const second = aimTerm
+    ? receipt.contributions.find(c => c !== aimTerm)
+    : receipt.contributions[1];
   const hasStake = !!second && second.weight >= STAKE_CLAUSE_MIN_WEIGHT;
 
   // Seed on (agent, encounter) XOR the decision tick — stable per decision,
