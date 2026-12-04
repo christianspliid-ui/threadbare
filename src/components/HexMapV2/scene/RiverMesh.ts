@@ -347,7 +347,9 @@ export function createRiverMesh(
   mergedGeo.setIndex(allIndices);
 
   const mat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(getActivePalette().waterOverrides['deep_ocean'] ?? WATER_PALETTE['deep_ocean']),
+    color: new THREE.Color(
+      getActivePalette().riverColor ?? getActivePalette().waterOverrides['deep_ocean'] ?? WATER_PALETTE['deep_ocean'],
+    ),
     side: THREE.DoubleSide,
     depthTest: true,
   });
