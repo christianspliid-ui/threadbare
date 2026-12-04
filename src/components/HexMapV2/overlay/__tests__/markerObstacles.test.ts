@@ -134,12 +134,20 @@ describe('labels step aside for markers', () => {
 describe('label type (THR-1833 § 5)', () => {
   it('place names step by band; small places only from k 10', () => {
     expect(locationLabelFontSize('capital', 4)).toBeNull();
-    expect(locationLabelFontSize('capital', 6)).toBe(16);
+    expect(locationLabelFontSize('capital', 6)).toBe(18);
     expect(locationLabelFontSize('small', 6)).toBeNull();
-    expect(locationLabelFontSize('small', 12)).toBe(12);
-    expect(locationLabelFontSize('city', 12)).toBe(16);
+    expect(locationLabelFontSize('small', 12)).toBe(13);
+    expect(locationLabelFontSize('city', 12)).toBe(17);
     expect(locationLabelFontSize('capital', 20)).toBe(22);
     expect(locationLabelFontSize('town', 20)).toBe(16);
+  });
+
+  it('the painted map names capitals and cities from far away, and nothing smaller', () => {
+    expect(locationLabelFontSize('capital', 3, true)).toBe(15);
+    expect(locationLabelFontSize('city', 3, true)).toBe(13);
+    expect(locationLabelFontSize('town', 3, true)).toBeNull();
+    expect(locationLabelFontSize('capital', 1, true)).toBeNull();
+    expect(locationLabelFontSize('capital', 3, false)).toBeNull();
   });
 
   it('realm names are Cinzel 600 at 22 px and up, Alegreya Sans 700 below', () => {

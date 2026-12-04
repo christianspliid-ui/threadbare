@@ -28,7 +28,8 @@ import { createGeoBorderMesh } from './scene/GeoBorderMesh';
 import { createCapitalMarkers } from './scene/CapitalMarkers';
 import { createSignifierMesh } from './scene/SignifierMesh';
 import { createPaintedGroundMesh, bakePaintedGround, type PaintedGroundPicture } from './scene/PaintedGroundMesh';
-import { createLocationIconMesh, LOCATION_ICON_THRESHOLD } from './scene/LocationIconMesh';
+import { createLocationIconMesh, scaleFarLandmarks, LOCATION_ICON_THRESHOLD } from './scene/LocationIconMesh';
+import { createLandmarkCanvasCache, farLandmarkBoost } from './scene/LandmarkMarks';
 import { createSettlementModelMesh, disposeSettlementModelMesh } from './scene/SettlementModelMesh';
 import type { LocationNode } from './scene/LocationIconMesh';
 import { createAgentSpriteMesh, loadAgentPortraits, tickAvatarPulse, updateZoomVisibility } from './scene/AgentSpriteMesh';
@@ -101,6 +102,7 @@ import type { MapCameraJumpReason } from '../../types/traces/ui-traces';
 import { createRoadMesh } from './scene/RoadMesh';
 import {
   getZoomTier,
+  ZOOM_VISIBILITY_MATRIX,
 } from './scene/ZoomVisibilityMatrix';
 import type { ZoomTier } from './scene/ZoomVisibilityMatrix';
 import {
@@ -816,6 +818,10 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     const signifierGroupRef  = useRef<THREE.Group | null>(null);
     const locationGroupRef   = useRef<THREE.Group | null>(null);
     const settlementModelGroupRef  = useRef<THREE.Group | null>(null);
+    /** The painted landmarks drawn from far away (capitals, cities, keeps, wonders). */
+    const farLandmarkGroupRef = useRef<THREE.Group | null>(null);
+    /** Painted landmark canvases, kept across scene rebuilds so each is painted once. */
+    const landmarkCacheRef = useRef(createLandmarkCanvasCache());
     const roadGroupRef       = useRef<THREE.Group | null>(null);
     const riverGroupRef      = useRef<THREE.Group | null>(null);
     const gridLinesRef       = useRef<THREE.Mesh | null>(null);
@@ -1334,9 +1340,21 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
                 return realmId ? capitalInk(realmHolderIndex?.get(realmId) ?? -1, unheldInk) : null;
               }
             : undefined;
-          locationGroup = createLocationIconMesh(locations, capitalInkAt);
+          // On the painted map the named places are painted landmarks; the big ones go
+          // into their own group so they can be drawn from far away too.
+          const farLandmarks = getActivePalette().paintedGround ? new THREE.Group() : null;
+          locationGroup = createLocationIconMesh(
+            locations,
+            capitalInkAt,
+            farLandmarks ? { cache: landmarkCacheRef.current, farGroup: farLandmarks } : undefined,
+          );
           scene.add(locationGroup);
           locationGroup.visible = false; // Hidden until zoom reaches regional tier
+          if (farLandmarks) {
+            scene.add(farLandmarks);
+            farLandmarks.visible = false; // Shown by the zoom effect below
+          }
+          farLandmarkGroupRef.current = farLandmarks;
 
           const rarityLayer = createLocationRaritySignifierLayer(locations);
           scene.add(rarityLayer.signifierGroup);
@@ -1365,7 +1383,8 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         // Build 3D city models — for city/capital locations (asynchronous, fail-soft)
         // Renders at same zoom tier as location icons (regional+).
         // Group is added to scene immediately; GLTF instances appear once loaded.
-        if (locations && locations.length > 0) {
+        // The painted map draws settlements as landmarks instead (see above).
+        if (locations && locations.length > 0 && !farLandmarkGroupRef.current) {
           const settlementModelGroup = createSettlementModelMesh(locations, scene);
           settlementModelGroup.visible = false; // Hidden until zoom reaches regional tier
           settlementModelGroupRef.current = settlementModelGroup;
@@ -1707,6 +1726,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           tileIndexByKeyRef.current = null;
           signifierGroupRef.current = null;
           locationGroupRef.current = null;
+          farLandmarkGroupRef.current = null;
           if (settlementModelGroupRef.current) {
             disposeSettlementModelMesh(settlementModelGroupRef.current);
             settlementModelGroupRef.current = null;
@@ -1993,6 +2013,26 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
       agentSpriteGroup: agentSpriteGroupRef,
       trailGroup: trailGroupRef,
     });
+
+    // ── Far landmarks: shown at every zoom, grown a little when zoomed out ──
+    useEffect(() => {
+      const far = farLandmarkGroupRef.current;
+      if (!far) return;
+      far.visible = ZOOM_VISIBILITY_MATRIX.landmarks[zoomTier];
+      scaleFarLandmarks(far, farLandmarkBoost(zoomK));
+    }, [zoomTier, zoomK, sceneEpoch]);
+
+    // ── Far landmarks under the uncharted cover: a place nobody has seen is not drawn ──
+    useEffect(() => {
+      const far = farLandmarkGroupRef.current;
+      if (!far) return;
+      for (const child of far.children) {
+        const hexKey = (child.userData as { hexKey?: string }).hexKey;
+        if (!hexKey) continue;
+        child.visible = !fogEnabled || !visibilityMap
+          || (visibilityMap.get(hexKey)?.state ?? 'unexplored') !== 'unexplored';
+      }
+    }, [visibilityMap, fogEnabled, sceneEpoch]);
 
     // ── Anomaly shimmer/halo zoom sync — same visibility tier as locations ──
     useEffect(() => {
@@ -2457,6 +2497,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
             getMarkerObstacles={getMarkerObstacles}
             labelPassStatsRef={labelPassStatsRef}
             onLabelClick={onPlaceLabelClick}
+            landmarks={!!getActivePalette().paintedGround}
           />
         )}
         {/* THR-1878 — Threads lens name tags under each threaded medallion */}

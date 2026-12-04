@@ -42,6 +42,15 @@ import {
 import { getActivePalette } from '../palette/activePalette';
 import { ANOMALY_SPHERE_MAP, ANOMALY_LOCATION_TYPES } from './anomalyConstants';
 import {
+  LANDMARK_CONSTANTS,
+  LANDMARK_SPECS,
+  landmarkCanvas,
+  landmarkKindFor,
+  landmarkVariant,
+  pennantCanvas,
+  type LandmarkCanvasCache,
+} from './LandmarkMarks';
+import {
   SLOT_RING_RADIUS,
   VERTEX_ANGLES_DEG,
   LOCATION_RING_SCALE_FACTOR,
@@ -76,6 +85,28 @@ const SEAT_MARKER_SIZE = 128;
  * (gold ring + crown) sits slightly larger than the icon so it reads as a halo.
  */
 const SEAT_MARKER_SCALE = 1.15;
+
+/**
+ * Tint laid over a painted landmark so its pale stone sits inside the dusk world's
+ * brightness instead of glowing on top of it. White leaves the paint as drawn.
+ */
+export const LANDMARK_TINT = '#d9cdb8';
+
+/** Room under a landmark's ground line before its name, as a share of its size. */
+export const LANDMARK_LABEL_CLEARANCE = 0.05;
+
+/** How far below the hex centre a landmark's ground line sits, as a share of its size. */
+export const LANDMARK_GROUND_DROP = 0.24;
+
+/**
+ * Painted landmarks for the places that have one (see LandmarkMarks.ts). `cache` keeps
+ * the painted canvases across scene rebuilds. `farGroup` receives the marks that are
+ * also drawn from far away, so the caller can show them at a wider zoom than the rest.
+ */
+export interface LandmarkOptions {
+  cache: LandmarkCanvasCache;
+  farGroup: THREE.Group;
+}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -217,9 +248,12 @@ function buildSeatMarkerTexture(): THREE.CanvasTexture {
 export function createLocationIconMesh(
   locations: LocationNode[],
   capitalInkAt?: (col: number, row: number) => string | null,
+  landmarks?: LandmarkOptions,
 ): THREE.Group {
   const group = new THREE.Group();
   group.renderOrder = RENDER_ORDER.LOCATIONS;
+  if (landmarks) landmarks.farGroup.renderOrder = RENDER_ORDER.LOCATIONS;
+  const landmarkTextures = new Map<string, THREE.CanvasTexture>();
   beginPlaceIconPass();
 
   if (locations.length === 0) return group;
@@ -298,6 +332,13 @@ export function createLocationIconMesh(
 
     // ── Render centered locations (at hex center, full registry scale) ──
     for (const loc of centered) {
+      if (landmarks && addLandmarkSprite(group, loc, landmarks, landmarkTextures, 0, 0, capitalInkAt)) {
+        if (loc.isHomeSeat) {
+          if (!seatMarkerTexture) seatMarkerTexture = buildSeatMarkerTexture();
+          addSeatMarker(landmarks.farGroup, loc, seatMarkerTexture, 0, 0, 1.0);
+        }
+        continue;
+      }
       addLocationSprite(group, loc, textureCache, 0, 0, 1.0);
 
       if (loc.isCapital) {
@@ -316,6 +357,13 @@ export function createLocationIconMesh(
       const loc = visible[i];
       const offset = getFixedSlotOffset(i, visible.length, VERTEX_ANGLES_DEG, SLOT_RING_RADIUS);
 
+      if (landmarks && addLandmarkSprite(group, loc, landmarks, landmarkTextures, offset.x, offset.y, capitalInkAt)) {
+        if (loc.isHomeSeat) {
+          if (!seatMarkerTexture) seatMarkerTexture = buildSeatMarkerTexture();
+          addSeatMarker(group, loc, seatMarkerTexture, offset.x, offset.y, LOCATION_RING_SCALE_FACTOR);
+        }
+        continue;
+      }
       addLocationSprite(group, loc, textureCache, offset.x, offset.y, LOCATION_RING_SCALE_FACTOR);
 
       if (loc.isCapital) {
@@ -333,6 +381,128 @@ export function createLocationIconMesh(
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
+
+/**
+ * Draws a place as its painted landmark, when its type has one and a canvas can be
+ * painted. Returns false when the place keeps its carved icon (no landmark for the type,
+ * an anomaly, or no 2D canvas), so the caller draws that instead.
+ *
+ * A mark at the hex centre whose kind is drawn from far away goes into
+ * `landmarks.farGroup`; every other mark goes into `group`.
+ */
+function addLandmarkSprite(
+  group: THREE.Group,
+  loc: LocationNode,
+  landmarks: LandmarkOptions,
+  textures: Map<string, THREE.CanvasTexture>,
+  offsetX: number,
+  offsetY: number,
+  capitalInkAt?: (col: number, row: number) => string | null,
+): boolean {
+  // Anomalies keep their own hidden, shimmer and sphere-tint rules.
+  if (loc.isAnomalyLocation) return false;
+  const kind = landmarkKindFor(loc.isCapital && loc.locationType === 'city' ? 'capital' : loc.locationType);
+  if (!kind) return false;
+  const variant = landmarkVariant(loc.name);
+  const key = `${kind}:${variant}`;
+  let texture = textures.get(key);
+  if (!texture) {
+    const canvas = landmarkCanvas(kind, variant, landmarks.cache);
+    if (!canvas) return false;
+    texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    textures.set(key, texture);
+  }
+
+  const spec = LANDMARK_SPECS[kind];
+  const size = HEX_CONSTANTS.HEX_SIZE * 2 * spec.span;
+  const { x: wx, y: wy } = hexToWorld({ col: loc.hexCol, row: loc.hexRow }, HEX_CONSTANTS.HEX_SIZE);
+  const centred = offsetX === 0 && offsetY === 0;
+  const target = spec.far && centred ? landmarks.farGroup : group;
+  // The sprite hangs from its ground line, so growing it at far zoom keeps its feet in place.
+  const anchorX = wx + offsetX;
+  const anchorY = wy - offsetY - size * LANDMARK_GROUND_DROP;
+
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: texture,
+    color: new THREE.Color(LANDMARK_TINT),
+    transparent: true,
+    depthWrite: false,
+  }));
+  sprite.center.set(0.5, LANDMARK_CONSTANTS.ANCHOR_Y);
+  sprite.position.set(anchorX, anchorY, LOCATION_ICON_Z);
+  sprite.scale.set(size, size, 1);
+  sprite.userData = { landmarkKind: kind, baseSize: size, hexKey: hexKeyFn(loc.hexCol, loc.hexRow) };
+  target.add(sprite);
+
+  if (kind === 'capital') {
+    const pennant = pennantCanvas(landmarks.cache);
+    if (pennant) {
+      let pennantTexture = textures.get('pennant');
+      if (!pennantTexture) {
+        pennantTexture = new THREE.CanvasTexture(pennant);
+        pennantTexture.needsUpdate = true;
+        textures.set('pennant', pennantTexture);
+      }
+      const ink = capitalInkAt?.(loc.hexCol, loc.hexRow) ?? getActivePalette().capitalRingColor;
+      const flag = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: pennantTexture,
+        color: new THREE.Color(ink),
+        transparent: true,
+        depthWrite: false,
+      }));
+      // The pennant flies from the pole top: its own anchor is the hoist, and it is placed
+      // relative to the mark's ground line so both grow together.
+      const pole = LANDMARK_CONSTANTS.PENNANT_POLE_TOP;
+      const poleUp = (1 - pole.y) - LANDMARK_CONSTANTS.ANCHOR_Y;
+      flag.center.set(0.1, 0.65);
+      const flagSize = size * LANDMARK_CONSTANTS.PENNANT_SIZE;
+      flag.scale.set(flagSize, flagSize, 1);
+      flag.userData = {
+        landmarkKind: 'pennant', baseSize: flagSize,
+        anchor: { x: anchorX, y: anchorY }, rise: { x: (pole.x - 0.5) * size, y: poleUp * size },
+        hexKey: hexKeyFn(loc.hexCol, loc.hexRow),
+      };
+      flag.position.set(anchorX + (pole.x - 0.5) * size, anchorY + poleUp * size, LOCATION_ICON_Z + 0.001);
+      target.add(flag);
+    }
+  }
+  return true;
+}
+
+/**
+ * How far below a place's anchor its name hangs when the place is drawn as a landmark,
+ * in world units, or null when the place keeps its carved icon. `boost` is the far-zoom
+ * growth of a centred, far-drawn mark (1 elsewhere).
+ */
+export function landmarkLabelDrop(locationType: string, centred: boolean, boost: number): number | null {
+  const kind = landmarkKindFor(locationType);
+  if (!kind) return null;
+  const spec = LANDMARK_SPECS[kind];
+  const size = HEX_CONSTANTS.HEX_SIZE * 2 * spec.span;
+  const grown = spec.far && centred ? boost : 1;
+  // Ground line, plus the little the contact shadow reaches below it.
+  return size * LANDMARK_GROUND_DROP + size * grown * LANDMARK_LABEL_CLEARANCE;
+}
+
+/**
+ * Sizes the far-drawn landmarks for the current zoom: `boost` multiplies each mark's
+ * painted size around its ground line (1 = as painted). Called on zoom changes only.
+ */
+export function scaleFarLandmarks(farGroup: THREE.Group, boost: number): void {
+  for (const child of farGroup.children) {
+    const data = child.userData as {
+      baseSize?: number; anchor?: { x: number; y: number }; rise?: { x: number; y: number };
+    };
+    if (typeof data.baseSize !== 'number') continue;
+    child.scale.set(data.baseSize * boost, data.baseSize * boost, 1);
+    if (data.anchor && data.rise) {
+      child.position.x = data.anchor.x + data.rise.x * boost;
+      child.position.y = data.anchor.y + data.rise.y * boost;
+    }
+  }
+}
 
 /**
  * Adds a location icon sprite to the group at the given offset from hex center.

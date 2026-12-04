@@ -63,7 +63,7 @@ export function getZoomTier(k: number): ZoomTier {
 export const LAYER_NAMES = [
   'hex_fill', 'coastline', 'grid_lines', 'elev_ticks',
   'rivers', 'roads', 'geo_borders', 'borders_realm',
-  'signifiers', 'locations', 'agents_portrait', 'agents_dot',
+  'signifiers', 'locations', 'landmarks', 'agents_portrait', 'agents_dot',
   'agents_retinue', 'events', 'labels', 'fog',
   'armies', 'battle_indicator', 'siege_ring',
   'dominion_lens',
@@ -149,6 +149,13 @@ export const ZOOM_VISIBILITY_MATRIX: Record<LayerName, Record<ZoomTier, boolean>
   },
   /** Terrain signifiers (landscape art) — always visible */
   signifiers: {
+    'hero-local': true,
+    'regional': true,
+    'continental': true,
+    'full-world': true,
+  },
+  /** Painted landmarks of the big places (capitals, cities, keeps, wonders): every zoom */
+  landmarks: {
     'hero-local': true,
     'regional': true,
     'continental': true,
