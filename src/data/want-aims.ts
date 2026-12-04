@@ -134,7 +134,7 @@ export const WANT_AIM_JOURNEY_DECAY = 0.03;
  * most of a short-lived vow and the holder's other scenes. Hexes, not the path's cost:
  * the path cost read 10 where the walk took about 25 ticks.
  */
-export const WANT_AIM_MAX_JOURNEY_HEXES = 8;
+export const WANT_AIM_MAX_JOURNEY_HEXES = 12;
 
 /** Rest after arriving before setting out again. */
 export const WANT_AIM_SET_OUT_COOLDOWN_TICKS = 30;
