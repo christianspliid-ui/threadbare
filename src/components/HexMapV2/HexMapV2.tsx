@@ -75,6 +75,8 @@ import { plainLine } from '../../engine/views/lenses/lensTypes';
 import type { MapLensLayerKind } from '../../data/map-lenses';
 import { isWaterTerrain } from '../../engine/coastline';
 import { LensNameTags } from './overlay/LensNameTags';
+import { StoryMarksOverlay, type StoryFirstMark } from './overlay/StoryMarksOverlay';
+import type { MapStorySceneVM } from '../../engine/views/map/storyMarkers';
 import { createDominionDropLayer, DOMINION_DROP_LAYER_NAME } from './scene/DominionDropBadge';
 import type { DominionDropLayer } from './scene/DominionDropBadge';
 import type { DominionLensVM } from '../../engine/dominionViewModels';
@@ -389,6 +391,14 @@ export interface HexMapV2Props {
    * THR-1900 — the First's hex, for the opening view and Centre on my First. Null before
    * the bond (`?firstunmet`) or with no god.
    */
+  /** Story marks — the First to ring and name on the map; null before the bond. */
+  storyFirst?: StoryFirstMark | null;
+  /** Story marks — the First's hex even when the map draws no portrait for them (inside a town). */
+  storyFirstHex?: HexCoord | null;
+  /** Story marks — open and just-resolved scenes, from `buildStoryScenes`. */
+  storyScenes?: readonly MapStorySceneVM[];
+  /** Opens an open scene from its map tag. */
+  onStorySceneClick?: (notificationId: string) => void;
   firstHex?: HexCoord | null;
   /** THR-1900 — the god's seat hex: the fallback when there is no First. */
   seatHex?: HexCoord | null;
@@ -530,6 +540,9 @@ export interface HexMapV2Handle {
   settlePanClamp: (options: { instant: boolean }) => Promise<'eased' | 'cut' | 'stayed'>;
 }
 
+/** One empty list for every render with no story scenes, so the overlay's effect does not restart. */
+const EMPTY_STORY_SCENES: readonly MapStorySceneVM[] = [];
+
 // ─── Selected hex ring geometry ──────────────────────────────────────────────
 
 /**
@@ -651,7 +664,7 @@ export const LENS_LAYER_FACTORIES = {
 
 const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
   function HexMapV2(
-    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, tick = 0 },
+    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, onStorySceneClick, tick = 0 },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -2509,6 +2522,20 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
             canvasWidth={canvasDimensions.w}
             canvasHeight={canvasDimensions.h}
             zoomTier={zoomTier}
+            zoomK={zoomK}
+          />
+        )}
+        {/* Story marks — the First's ring and name, open and just-resolved scenes */}
+        {!overlayOpen && !stageFocus && (storyFirst || storyScenes.length > 0) && (
+          <StoryMarksOverlay
+            first={hexLens ? null : storyFirst}
+            firstHex={storyFirstHex ?? firstHex}
+            scenes={storyScenes}
+            onSceneClick={onStorySceneClick}
+            agentSpriteGroupRef={agentSpriteGroupRef}
+            cameraRef={cameraRef}
+            canvasWidth={canvasDimensions.w}
+            canvasHeight={canvasDimensions.h}
             zoomK={zoomK}
           />
         )}
