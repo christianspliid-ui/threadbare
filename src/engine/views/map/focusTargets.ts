@@ -42,6 +42,21 @@ export function resolveFirstHex(
   return marker ? { col: marker.hexCol, row: marker.hexRow } : null;
 }
 
+/**
+ * A mortal's hex whether or not the map draws them: their own hex, else the hex of the
+ * place they stand in (climbing a sublocation to its settlement). Null when neither has one.
+ */
+export function resolveMortalHex(graph: WorldGraph, mortalId: string): HexCoord | null {
+  const node = graph.getNode(mortalId);
+  if (!node) return null;
+  const props = (node.properties ?? {}) as Record<string, unknown>;
+  if (typeof props.hexCol === 'number' && typeof props.hexRow === 'number') {
+    return { col: props.hexCol, row: props.hexRow };
+  }
+  const placeId = graph.getOutgoingEdges(mortalId, 'located_at')[0]?.target;
+  return placeId ? resolvePlaceHex(graph, placeId) : null;
+}
+
 /** The god's seat hex, or null before the Seat beat / with no god. */
 export function resolveSeatHex(graph: WorldGraph, ascendantId: string | null | undefined): HexCoord | null {
   if (!ascendantId) return null;

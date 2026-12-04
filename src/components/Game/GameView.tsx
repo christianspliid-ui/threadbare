@@ -4913,6 +4913,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
               handleThreadNodeSelect={handleMapNodeClick}
               handleOpenProfileModal={handleMapNodeClick}
               onPlaceLabelClick={handleMapPlaceLabelClick}
+              onStorySceneClick={handleOpenChapterAnswer}
               hexStrategicOverlays={hexStrategicOverlays}
               locationActivityByHex={locationActivityByHex}
               spotlightThreadColor={spotlightThreadColor}

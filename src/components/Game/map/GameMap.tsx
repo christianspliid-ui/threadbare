@@ -25,7 +25,7 @@
  * overlays and corner controls hide — the map holds still, so they would do nothing (Law 25).
  * The lens bar stays, under the panel, with its lens pressed.
  */
-import { useCallback, useMemo, type RefObject } from 'react';
+import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import type { GameState } from '../../../types/gameState';
 import type { HexCoord } from '../../../types';
 import type { VisibilityMap } from '../../../types/visibility';
@@ -42,7 +42,9 @@ import { mapMinimapSelector } from '../../../engine/views/map/minimap';
 import { readView } from '../../../engine/views/readView';
 import { hexKey } from '../../../lib/hexKey';
 import { MAP_PAN_DIRECTIONS, type MapCommandId } from '../../../data/map-commands';
-import { resolveFirstHex, resolveSeatHex } from '../../../engine/views/map/focusTargets';
+import { resolveFirstHex, resolveMortalHex, resolveSeatHex } from '../../../engine/views/map/focusTargets';
+import { buildStoryScenes, storyScenesSignature, type MapStorySceneVM } from '../../../engine/views/map/storyMarkers';
+import { getFirstId } from '../../../engine/meetingEncounter';
 import { useMapHotkeys } from './useMapHotkeys';
 import { MapLensSwitch } from '../../HexMapV2/chrome/MapLensSwitch';
 import type { MapLensSwitchProps } from '../../HexMapV2/chrome/MapLensSwitch';
@@ -94,6 +96,8 @@ export interface GameMapProps extends MapAnchoredDialogsProps {
   handleOpenProfileModal: (nodeId: string, category: ThreadCategory) => void;
   /** THR-1911 (§ D10): a place label opens the place in the Inspector. */
   onPlaceLabelClick?: (locationId: string) => void;
+  /** Opens an open scene from its tag on the map. */
+  onStorySceneClick?: (notificationId: string) => void;
   hexStrategicOverlays: HexMapV2Props['strategicOverlays'];
   locationActivityByHex: HexMapV2Props['locationActivityMap'];
   spotlightThreadColor: HexMapV2Props['spotlightThreadColor'];
@@ -153,6 +157,7 @@ export function GameMap({
   handleThreadNodeSelect,
   handleOpenProfileModal,
   onPlaceLabelClick,
+  onStorySceneClick,
   hexStrategicOverlays,
   locationActivityByHex,
   spotlightThreadColor,
@@ -188,6 +193,33 @@ export function GameMap({
     // The graph is mutated in place, so the tick is what re-reads the seat once a beat sets it.
     [gameState.graph, gameState.ascendantId, gameState.tick],
   );
+
+  // Story marks — the First to ring and name, and the scenes open or just resolved.
+  // The graph is mutated in place, so the bond is read each render (two lookups) and the
+  // mark is rebuilt only when the First or their name changes.
+  const storyFirstId = gameState.ascendantId ? getFirstId(gameState.graph, gameState.ascendantId) : null;
+  const storyFirstName = storyFirstId ? gameState.graph.getNode(storyFirstId)?.name ?? null : null;
+  const storyFirst = useMemo(
+    () => (storyFirstId && storyFirstName ? { agentId: storyFirstId, name: storyFirstName } : null),
+    [storyFirstId, storyFirstName],
+  );
+  // Inside a town the First has no portrait on the map, so `firstHex` is null: their name
+  // stands on the town's hex instead.
+  const storyFirstPlace = !firstHex && storyFirstId ? resolveMortalHex(gameState.graph, storyFirstId) : null;
+  const storyFirstCol = firstHex?.col ?? storyFirstPlace?.col ?? null;
+  const storyFirstRow = firstHex?.row ?? storyFirstPlace?.row ?? null;
+  const storyFirstHex = useMemo(
+    () => (storyFirstCol != null && storyFirstRow != null ? { col: storyFirstCol, row: storyFirstRow } : null),
+    [storyFirstCol, storyFirstRow],
+  );
+  // A tick alone hands the map the same list: it changes only when a scene does.
+  const storyScenesRef = useRef<{ signature: string; scenes: MapStorySceneVM[] }>({ signature: '', scenes: [] });
+  const storyScenes = useMemo(() => {
+    const next = buildStoryScenes(gameState.encounterNotifications, gameState.tick);
+    const signature = storyScenesSignature(next);
+    if (signature !== storyScenesRef.current.signature) storyScenesRef.current = { signature, scenes: next };
+    return storyScenesRef.current.scenes;
+  }, [gameState.encounterNotifications, gameState.tick]);
 
   // THR-1901 — the minimap: open or folded (the player's choice kept), and its world in small.
   const { open: minimapOpen, toggle: toggleMinimap } = useMinimapOpen(hexMapRef);
@@ -279,6 +311,10 @@ export function GameMap({
         hexLens={lensSuppressed ? null : hexLens}
         armedHighlight={armedHighlight}
         firstHex={firstHex}
+        storyFirst={storyFirst}
+        storyFirstHex={storyFirstHex}
+        storyScenes={storyScenes}
+        onStorySceneClick={onStorySceneClick}
         seatHex={seatHex}
         tick={gameState.tick}
       />
