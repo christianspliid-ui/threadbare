@@ -82,12 +82,12 @@ const step0TheHall: ActionStep = {
     'The warlord\'s hall smelled of tallow smoke and old iron. Banners hung from the ' +
     'rafters — war-bands that had bled for him, factions that owed their survival to his ' +
     'blade — and the men on the benches had the stillness of soldiers who have ' +
-    'learned to read a room before they move. When the agent entered, the stillness deepened. ' +
+    'learned to read a room before they move. When {actor} entered, the stillness deepened. ' +
     'Not from fear. From recognition.\n\n' +
     'The warlord himself sat on a raised chair at the hall\'s far end, not a throne but close ' +
     'enough — a statement made of carved oak and elevation rather than jewels. He was watching ' +
     'with the careful, professional attention of a man who had survived his profession long ' +
-    'enough to develop a taxonomy of dangerous people. He had clearly placed the agent in a ' +
+    'enough to develop a taxonomy of dangerous people. He had clearly placed {actor} in a ' +
     'specific category of that taxonomy. The placement, from his expression, was not unflattering.\n\n' +
     '{title}. The guards at the door had parted without being asked. That was how it started ' +
     'with the ones who carried that weight. The warlord set down the cup he was ' +
@@ -96,7 +96,7 @@ const step0TheHall: ActionStep = {
   failureAfterimage: 'The hall fell quiet, but the recognition felt different — calculation rather than respect.',
   successAtCostAfterimage: 'The hall fell quiet, and a lieutenant\'s hand stayed on his hilt.',
   criticalSuccessAfterimage: 'Every man on the benches, and what each wanted, stood clear at once.',
-  criticalFailureAfterimage: 'The hall closed in, all smoke and stares, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The hall closed in, all smoke and stares, and {actor} chose half-blind.',
   purposeLine: 'Read the hall',
   // THR-2159 — the fork's argument. Two specials naming two of the three routes;
   // the restraint route is argued by its axis (`courage_prudence`) through the
@@ -151,7 +151,7 @@ const step1AcceptTribute: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent chose to receive it, and stood with the gravity that choice asked for — not ' +
+    '{actor} chose to receive it, and stood with the gravity that choice asked for — not ' +
     'heat, not force, but the weight of someone who has earned the right to receive what is being ' +
     'offered. The warlord rose from his chair, which he would not have done for most people ' +
     'in that room. He crossed to a locked chest behind the dais and unlocked it with a key ' +
@@ -161,12 +161,12 @@ const step1AcceptTribute: ActionStep = {
     'placed it on the table between them with both hands and stepped back. The men on the ' +
     'benches watched without watching. Everyone understood what was happening. The {title} ' +
     'had walked into their hall and their leader had acknowledged the weight.\n\n' +
-    'The agent accepted. Not eagerly — that would have been wrong — but with the ' +
+    '{actor} accepted. Not eagerly — that would have been wrong — but with the ' +
     'economy of someone for whom this kind of recognition is not new, and for whom the blade ' +
     'means what the warlord intended it to mean.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: -0.05 },
-  successAfterimage: 'The tribute accepted, the alliance acknowledged. The warlord\'s blade rests in the agent\'s keeping.',
+  successAfterimage: 'The tribute accepted, the alliance acknowledged. The warlord\'s blade rests in {actor}\'s keeping.',
   failureAfterimage: 'The tribute felt awkward in its acceptance — something in the weight of the moment failed to land.',
 };
 
@@ -191,16 +191,16 @@ const step1DemandOath: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    'The agent let the demand show — iron-edged, precise, the kind of force that does not ' +
-    'ask permission to reshape what it touches. The tribute was not enough. The agent ' +
+    '{actor} let the demand show — iron-edged, precise, the kind of force that does not ' +
+    'ask permission to reshape what it touches. The tribute was not enough. {actor} ' +
     'wanted the man\'s oath, which was a different thing entirely: not gold, ' +
     'not a blade, but a binding. The room understood this immediately. The men on the benches ' +
     'shifted their weight.\n\n' +
     'The warlord did not sit back down. That was the tell — a man who sits back down is buying ' +
-    'time, and this one\'s time had run out. He looked at the agent with the expression of someone ' +
+    'time, and this one\'s time had run out. He looked at {actor} with the expression of someone ' +
     'who has fought enough battles to know which ones he cannot win before the first blow is struck. ' +
     'The calculation was visible and it was honest. Then he placed his right fist against his chest.\n\n' +
-    'He named three conditions. The agent accepted one and rejected two. That was not the speech he ' +
+    'He named three conditions. {actor} accepted one and rejected two. That was not the speech he ' +
     'had prepared — the rejection of the other two was clearly not in the script — but the warlord ' +
     'incorporated the revision without stumbling. Professional. The oath was given in the old form, ' +
     'witnessed by his own commanders, and the room smelled different when it was done: like something ' +
@@ -219,8 +219,8 @@ const step1WithdrawHand: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent pressed nothing and let the moment find its own shape. The warlord ' +
-    'offered what he had prepared — the coin, the blade, the formal words — and the agent ' +
+    '{actor} pressed nothing and let the moment find its own shape. The warlord ' +
+    'offered what he had prepared — the coin, the blade, the formal words — and {actor} ' +
     'received them with the measured courtesy of someone who neither needed the tribute ' +
     'nor wanted to make its inadequacy visible. A clean exchange. Both parties preserved.\n\n' +
     'The warlord\'s men relaxed in stages, the way soldiers do when the kind of ' +
@@ -275,9 +275,9 @@ const ACCEPT_AFTERMATH = {
     success_at_cost: [{ kind: 'economy_shift', quantity: 'means', amount: MEANS_STEP }],
   },
   overview:
-    'The warlord\'s blade was housed in the agent\'s quarters before the evening fires were ' +
+    'The warlord\'s blade was housed in {actor}\'s quarters before the evening fires were ' +
     'lit. In the hall, his commanders had gone back to their conversation, but it was a different ' +
-    'conversation than before — one that had the agent\'s name in it, used in a specific way. ' +
+    'conversation than before — one that had {actor}\'s name in it, used in a specific way. ' +
     'The warlord himself sent three men to the east gate before dawn: an informal honor guard, ' +
     'or something close to it. He would not have done that for a stranger. He was doing it for ' +
     'the {title}, which was a thing he understood even if he would have been hard-pressed to ' +
@@ -287,7 +287,7 @@ const ACCEPT_AFTERMATH = {
       id: 'accept_tribute_alliance',
       kind: 'reputation' as const,
       title: 'The Warlord',
-      detail: 'A professional alliance acknowledged. The warlord\'s hall knows the agent\'s name now.',
+      detail: 'A professional alliance acknowledged. The warlord\'s hall knows {actor}\'s name now.',
       polarity: 'gain' as const,
     },
     {
@@ -340,7 +340,7 @@ const ACCEPT_AFTERMATH = {
     {
       id: 'accept_react_redistribute',
       label: 'Pass the coin to the settlement.',
-      intent: 'The tribute flows through the agent to the people of this place — a different kind of recognition.',
+      intent: 'The tribute flows through {actor} to the people of this place — a different kind of recognition.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -370,7 +370,7 @@ const OATH_AFTERMATH = {
   },
   overview:
     'The oath sat in the warlord\'s chest like a stone he had not chosen to swallow. His ' +
-    'commanders were careful with him for three days after. The agent had gotten what they ' +
+    'commanders were careful with him for three days after. {actor} had gotten what they ' +
     'came for — but the lieutenants had seen the extraction, and a warlord\'s lieutenants ' +
     'have long memories. Whatever future the alliance held, it had been built on a foundation ' +
     'that the warlord would spend years deciding how to interpret. Depending on the world, ' +
@@ -499,7 +499,7 @@ const WITHDRAWN_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The tribute blade rests in the agent\'s keeping. The warlord did not forget he gave it.',
+          message: 'The tribute blade is still carried. The warlord did not forget he gave it.',
           significance: 0.5,
         },
       ],

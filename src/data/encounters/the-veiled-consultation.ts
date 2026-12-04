@@ -81,7 +81,7 @@ const step0TheApproach: ActionStep = {
     'Ink on the table\'s edge. Shelves where the organization made sense only to the person ' +
     'who had made it, which was fine because no one else needed it to make sense. A single ' +
     'oil lamp that cast the room in amber and made the shadows architectural.\n\n' +
-    'The sage had the text open on the table when the agent arrived. Not open casually — ' +
+    'The sage had the text open on the table when {actor} arrived. Not open casually — ' +
     'open in the deliberate way of someone who has arranged a presentation, who knows exactly ' +
     'what they want to show and has positioned themselves so that the showing will proceed as ' +
     'they intend. The parchment was old and the ink on it was older still, and the traceries ' +
@@ -96,9 +96,9 @@ const step0TheApproach: ActionStep = {
     'that made them appear, briefly, to be moving on their own. "{title}. Please sit."',
   successAfterimage: 'The sage\'s careful arrangement found its audience. The text waited between them.',
   failureAfterimage: 'The sage had prepared for this meeting and the preparation showed — which meant the gap between preparation and reality showed too.',
-  successAtCostAfterimage: 'The text waited between them, and the sage watched the agent too closely.',
-  criticalSuccessAfterimage: 'Both layers of the parchment stood clear before the agent sat down.',
-  criticalFailureAfterimage: 'The traceries swam in the lamplight, and the agent chose without seeing them.',
+  successAtCostAfterimage: 'The text waited between them, and the sage watched {actor} too closely.',
+  criticalSuccessAfterimage: 'Both layers of the parchment stood clear before {actor} sat down.',
+  criticalFailureAfterimage: 'The traceries swam in the lamplight, and {actor} chose without seeing them.',
   purposeLine: 'Read the sealed text',
   // THR-2159 — the fork's argument. One special argues `revelation_discretion` +
   // (toward the plain reading, away from refusal); one names the withholding route.
@@ -151,14 +151,14 @@ const step1InterpretPlainly: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent turned their whole perception on the text and let the two kinds of ' +
+    '{actor} turned their whole perception on the text and let the two kinds of ' +
     'knowing open simultaneously — the structural (what the words declared) and the living ' +
     '(what the words would produce if the declaration were acted upon). Most people can hold ' +
     'one kind. Very few can hold both at once without the second kind overwriting the first, ' +
-    'or the first suppressing the second to protect itself. The agent held both.\n\n' +
+    'or the first suppressing the second to protect itself. {actor} held both.\n\n' +
     'The interpretation took time. The sage did not interrupt. They had the patience of ' +
     'someone who has been waiting to hear this reading for a long time and is not going to ' +
-    'compromise it by rushing the last part. When the agent was done, the sage was quiet ' +
+    'compromise it by rushing the last part. When {actor} was done, the sage was quiet ' +
     'for a long moment, and then they reached for a fresh sheet of parchment and a clean pen.\n\n' +
     '"The implication you\'ve named in the third tracery," the sage said, "I could not see. ' +
     'I could feel that something was there but I couldn\'t bring it into focus from inside ' +
@@ -194,7 +194,7 @@ const step1WithholdHalf: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    'The agent chose what to say — not falsifying the reading, but choosing which of ' +
+    '{actor} chose what to say — not falsifying the reading, but choosing which of ' +
     'the two kinds of knowing to make visible. The ' +
     'structural interpretation was offered in full. The living consequence was offered ' +
     'in half. Not a lie: a strategic partial truth, the kind that is technically complete ' +
@@ -203,7 +203,7 @@ const step1WithholdHalf: ActionStep = {
     'quality of attention that involves checking internal notes as you go — running the ' +
     'stated interpretation against what you already know, watching for the places where ' +
     'the surface smooths over something that should have a texture. They found the place ' +
-    'where the living consequence had been withheld. The agent watched them find it.\n\n' +
+    'where the living consequence had been withheld. {actor} watched them find it.\n\n' +
     'The sage did not say anything about what they had found. They were too careful for that. ' +
     'But their posture changed slightly — the careful professional recalibration of someone ' +
     'who has just understood that the person across the table from them is not giving everything ' +
@@ -235,11 +235,11 @@ const step1RefuseReading: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    'The agent held back from the text entirely — not from incapacity but from ' +
-    'refusal. The two kinds of knowing were present and available; the agent simply did ' +
+    '{actor} held back from the text entirely — not from incapacity but from ' +
+    'refusal. The two kinds of knowing were present and available; {actor} simply did ' +
     'not open them toward what was being asked. The sage waited. The silence in the room ' +
     'became the kind that requires interpretation.\n\n' +
-    'The agent said: I see what the text holds. I will not tell you what it holds. This is ' +
+    '{actor} said: I see what the text holds. I will not tell you what it holds. This is ' +
     'not the right question for the right time. The sage received this with the expression ' +
     'of someone who has been given an answer that was not an answer, and who is deciding, ' +
     'in real time, whether the person who refused them is an obstacle or an instruction.\n\n' +
@@ -283,7 +283,7 @@ const PLAIN_AFTERMATH = {
   overview:
     'The sage spent three days with the interpretation before sending word. The message ' +
     'that arrived was longer than expected and carried a second sealed section that was ' +
-    'not addressed to the agent but to a name the agent did not recognize — a scholar at ' +
+    'not addressed to {actor} but to a name {actor} did not recognize — a scholar at ' +
     'a different institution, apparently, who had been working on a related question for years ' +
     'and who the sage judged needed to know what the living consequence actually was. The seal ' +
     'was intact. The sage had not asked for permission to forward what they had received. ' +
@@ -346,7 +346,7 @@ const PLAIN_AFTERMATH = {
     {
       id: 'plain_react_copy_text',
       label: 'Copy the text for your own records.',
-      intent: 'What was read once can be read again. The god moves the agent to make a record.',
+      intent: 'What was read once can be read again. The god moves {actor} to make a record.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -373,10 +373,10 @@ const PLAIN_AFTERMATH = {
 
 const WITHHELD_AFTERMATH = {
   overview:
-    'The sage sent for the agent once, formally, through proper channels, to discuss ' +
+    'The sage sent for {actor} once, formally, through proper channels, to discuss ' +
     '"a matter of scholarly exchange." The language was courteous and the intent was legible: ' +
     'they were going to try again, with a different approach, and they were hoping the context ' +
-    'of formal channels would produce a different result. The agent could respond or not respond. ' +
+    'of formal channels would produce a different result. {actor} could respond or not respond. ' +
     'Either response would tell the sage something. The sage had constructed the invitation to ' +
     'make both outcomes informative, which was the mark of a professional who understood that ' +
     'a closed door is not a dead end if you\'ve learned what kind of lock it has.',
@@ -402,7 +402,7 @@ const WITHHELD_AFTERMATH = {
     {
       id: 'withheld_react_respond',
       label: 'Answer the formal invitation.',
-      intent: 'The god moves the agent toward the follow-up — whatever the sage has prepared, it is worth hearing.',
+      intent: 'The god moves {actor} toward the follow-up — whatever the sage has prepared, it is worth hearing.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -455,7 +455,7 @@ const WITHHELD_AFTERMATH = {
 const REFUSED_AFTERMATH = {
   overview:
     'The Oracle refused the question. That was the version of the story that traveled, ' +
-    'which was not exactly the story that happened — the agent had not refused because ' +
+    'which was not exactly the story that happened — {actor} had not refused because ' +
     'they lacked the reading, but because the reading had a cost the god had decided not ' +
     'to pay yet — but the traveling version was close enough. The sage, for their part, ' +
     'did not correct the version. They had received the refusal as an instruction. They ' +

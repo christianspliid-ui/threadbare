@@ -77,7 +77,7 @@ const step0TheManifests: ActionStep = {
     'boundaries — the specific energy of transit, of cargo that has not yet been ' +
     'declared and may not be declared at all. A barge at the dock. A distant ' +
     'customs house, lit, watching the wrong direction.\n\n' +
-    'The smuggler found the agent at the barrel-top near the barge\'s aft line and ' +
+    'The smuggler found {actor} at the barrel-top near the barge\'s aft line and ' +
     'laid blank manifests and a wax stick on the wood without preamble. The cargo ' +
     'was not named. The wax stick was good quality — the kind you use when the ' +
     'impression matters more than the substance behind it. The smuggler had done ' +
@@ -89,9 +89,9 @@ const step0TheManifests: ActionStep = {
     'wharf by morning.',
   successAfterimage: 'Blank manifests. A wax stick. The barge still at the dock.',
   failureAfterimage: 'The smuggler laid out the offer but something in the approach didn\'t land as they\'d calculated.',
-  successAtCostAfterimage: 'The offer was plain, and the smuggler had marked the agent\'s face.',
+  successAtCostAfterimage: 'The offer was plain, and the smuggler had marked {actor}\'s face.',
   criticalSuccessAfterimage: 'The cargo, the cut and the merchant it would rob all stood clear at once.',
-  criticalFailureAfterimage: 'The wharf blurred into lantern-glare and river noise, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The wharf blurred into lantern-glare and river noise, and {actor} chose half-blind.',
   purposeLine: 'Weigh the manifests',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `asceticism_extravagance`; the Repertoire fills the rest of the hand.
@@ -137,7 +137,7 @@ const step1SignThePapers: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent took up the wax, and felt in their hands the weight ' +
+    '{actor} took up the wax, and felt in their hands the weight ' +
     'of commerce conducted in the space that legitimate commerce leaves behind, ' +
     'the recognition that the {title}\'s seal has value precisely because it is ' +
     'not worth authenticating. The smuggler had understood this correctly.\n\n' +
@@ -145,7 +145,7 @@ const step1SignThePapers: ActionStep = {
     'was handed across the barrel-top in coin that had not been counted in front ' +
     'of any record. The barge\'s lines were cast off before the customs house ' +
     'changed its angle of attention. By the time the lanterns moved on the water, ' +
-    'the manifest was already downriver and the agent was no longer at the wharf.',
+    'the manifest was already downriver and {actor} was no longer at the wharf.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
   successAfterimage: 'The seal pressed. The barge downriver before the customs house looked.',
@@ -165,7 +165,7 @@ const step1TakeToOwner: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent turned their attention from the barrel-top to the cargo, ' +
+    '{actor} turned their attention from the barrel-top to the cargo, ' +
     'and from the cargo to the name of the merchant the smuggler had intended to ' +
     'defraud with blank manifests and a borrowed seal. The {title} did not sign the ' +
     'papers. They carried the blank manifests to the merchant\'s factor before the ' +
@@ -173,7 +173,7 @@ const step1TakeToOwner: ActionStep = {
     'The smuggler, watching the barge from the dock, would realize what had happened ' +
     'when they saw the customs house lanterns change angle. They would not have a ' +
     'name for the person who had turned them in. They would have a description ' +
-    'that matched the agent at the barrel-top, and a very specific grievance ' +
+    'that matched {actor} at the barrel-top, and a very specific grievance ' +
     'they could not file officially.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },

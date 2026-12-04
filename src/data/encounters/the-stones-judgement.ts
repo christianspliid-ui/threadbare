@@ -77,9 +77,9 @@ const step0TheDispute: ActionStep = {
     'not so close that a word could become a blow before anyone intervened.\n\n' +
     'The elder was waiting. They had the posture of someone who had handled many difficult ' +
     'things in their years — not relaxed, not tense, but calibrated to the weight of what ' +
-    'was required of them. When the agent arrived at the edge of the square, the elder looked ' +
+    'was required of them. When {actor} arrived at the edge of the square, the elder looked ' +
     'up and said: "The {title}. I had hoped you would come." Not gratitude — a specific and ' +
-    'considered form of relief. They had sent word three days ago. The fact that the agent ' +
+    'considered form of relief. They had sent word three days ago. The fact that {actor} ' +
     'had come at all was already an answer to the question the elder had not known how to ask.\n\n' +
     'The dispute had been building for two seasons. One party held a deed that predated the ' +
     'settlement\'s second wall. The other had built on the same ground and transformed it into ' +
@@ -88,13 +88,13 @@ const step0TheDispute: ActionStep = {
     'times. The parties would accept a fourth ruling only if the one who ruled was beyond the ' +
     'usual reach of appeal.\n\n' +
     'That was why the elder had sent for the Steadfast Builder. Because only a word from ' +
-    'someone who had built as much as the agent had built would carry enough weight to close ' +
+    'someone who had built as much as {actor} had built would carry enough weight to close ' +
     'this without reopening.',
   successAfterimage: 'The square, the stone slab, the two parties held apart by the distance of twelve feet and a long season of grievance. The elder waited.',
-  failureAfterimage: 'The parties watched the agent arrive — measuring, uncertain whether the Steadfast Builder\'s word would carry the weight this dispute required.',
+  failureAfterimage: 'The parties watched {actor} arrive — measuring, uncertain whether the Steadfast Builder\'s word would carry the weight this dispute required.',
   successAtCostAfterimage: 'The square heard the dispute out, and both parties came away bitter.',
   criticalSuccessAfterimage: 'Every claim in the square, and what each would cost, stood clear at once.',
-  criticalFailureAfterimage: 'The square blurred into shouting and ledgers, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The square blurred into shouting and ledgers, and {actor} chose half-blind.',
   purposeLine: 'Hear the dispute',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `preservation_transformation`; the Repertoire fills the rest of the hand.
@@ -147,11 +147,11 @@ const step1RuleForOlderClaim: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent turned their authority toward what the stone remembered: the first deed, ' +
+    '{actor} turned their authority toward what the stone remembered: the first deed, ' +
     'the older claim, the weight of what had been there before. Not sentiment — a technical ' +
     'reckoning with time. The older claim had been honored by every iteration of this ' +
     'settlement. To dishonor it now would be to say that time itself could be bought out, ' +
-    'that prior commitment had a shelf life after which it became renegotiable. The agent ' +
+    'that prior commitment had a shelf life after which it became renegotiable. {actor} ' +
     'stated this. The square was quiet enough that even the party with the newer claim could ' +
     'hear every word.\n\n' +
     'The {title}\'s ruling was this: the deed holds. The transformation built upon it holds ' +
@@ -167,7 +167,7 @@ const step1RuleForOlderClaim: ActionStep = {
   successMetadata: { reputationDelta: 0.10 },
   failureMetadata: { reputationDelta: -0.05 },
   successAfterimage: 'The older claim affirmed. The square accepted it — not warmly, but correctly. The elder\'s exhale was the only sound.',
-  failureAfterimage: 'The ruling did not land cleanly — one party found the gap in it before the agent finished speaking, and the square felt it.',
+  failureAfterimage: 'The ruling did not land cleanly — one party found the gap in it before {actor} finished speaking, and the square felt it.',
 };
 
 const step1RuleForTransformingClaim: ActionStep = {
@@ -190,7 +190,7 @@ const step1RuleForTransformingClaim: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent read the grain of the world as it was now running — what ' +
+    '{actor} read the grain of the world as it was now running — what ' +
     'the settlement had become in the two seasons since the dispute began, what it needed ' +
     'to become in the two seasons ahead. The deed from before the second wall was a document ' +
     'of what had once been true. The thing the newer party had built was a fact about what ' +
@@ -201,7 +201,7 @@ const step1RuleForTransformingClaim: ActionStep = {
     'what the stone could bear without cracking. The ruling was not about what was right in ' +
     'the absolute sense. It was about what the settlement could carry.\n\n' +
     'The party with the older deed did not accept this. They did not say so — they were too ' +
-    'experienced with the weight of rulings to say so in the square. But the agent had been ' +
+    'experienced with the weight of rulings to say so in the square. But {actor} had been ' +
     'watching people hold things in for a long time, and recognized the specific quality of ' +
     'contained refusal. This dispute was not over. The {title}\'s ruling had moved it — ' +
     'changed its shape, given it a new edge — but something in it was still open, and would ' +
@@ -229,7 +229,7 @@ const OLDER_CLAIM_AFTERMATH = {
   overview:
     'The elder had the ruling written into the settlement\'s record by the following morning — ' +
     'a formal entry in the document ledger, witnessed by three of the council, bearing the ' +
-    'agent\'s title as the issuing authority. The agent\'s name would appear in that ledger ' +
+    'agent\'s title as the issuing authority. {actor}\'s name would appear in that ledger ' +
     'for as long as the ledger lasted. Both parties received formal copies.\n\n' +
     'The older deed\'s holder came to the elder\'s house three days later with a jar of something ' +
     'they had made themselves and a single question: had the Steadfast Builder stayed in the ' +
@@ -292,7 +292,7 @@ const OLDER_CLAIM_AFTERMATH = {
     {
       id: 'older_react_let_fade',
       label: 'Let the ruling stand without ceremony.',
-      intent: 'What was decided is decided — the god holds the agent back from further inscription. The ruling exists in the ledger. Let the settlement carry it forward without additional weight.',
+      intent: 'What was decided is decided — the god holds {actor} back from further inscription. The ruling exists in the ledger. Let the settlement carry it forward without additional weight.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -354,7 +354,7 @@ const TRANSFORMING_CLAIM_AFTERMATH = {
     {
       id: 'transform_react_record',
       label: 'Have the judgement inscribed regardless.',
-      intent: 'The god holds the agent to the ruling without apology — inscription is not arrogance, it is accountability. What was decided should be legible to whoever comes to contest it.',
+      intent: 'The god holds {actor} to the ruling without apology — inscription is not arrogance, it is accountability. What was decided should be legible to whoever comes to contest it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -391,7 +391,7 @@ const TRANSFORMING_CLAIM_AFTERMATH = {
     {
       id: 'transform_react_let_fade',
       label: 'Let the ruling stand without further weight.',
-      intent: 'The god holds the agent back from inscription — what was decided is enough. Adding ceremony to a controversial ruling does not make it more right. Let it exist quietly.',
+      intent: 'The god holds {actor} back from inscription — what was decided is enough. Adding ceremony to a controversial ruling does not make it more right. Let it exist quietly.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -571,7 +571,7 @@ export const THE_STONES_JUDGEMENT_TEMPLATE: UnifiedActionTemplate = withEncounte
     failure:
       'The ruling did not close the dispute — it changed its shape, found a new edge, and left ' +
       'the parties with something harder to argue than what they came in with. The elder did not ' +
-      'look at the agent on the way out.',
+      'look at {actor} on the way out.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

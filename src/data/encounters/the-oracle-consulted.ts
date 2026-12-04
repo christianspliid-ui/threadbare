@@ -94,7 +94,7 @@ const step0TheTablet: ActionStep = {
   failureAfterimage: 'The tablet unwrapped, but the recognition it required arrived at an oblique angle.',
   successAtCostAfterimage: 'The tablet gave up its script, and the scholars crowded too close.',
   criticalSuccessAfterimage: 'The whole inscription, and the grammar beneath it, stood clear at once.',
-  criticalFailureAfterimage: 'The script swam on the stone, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The script swam on the stone, and {actor} chose half-blind.',
   purposeLine: 'Read the tablet',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `revelation_discretion`; the Repertoire fills the rest of the hand.
@@ -139,9 +139,9 @@ const step1ReadOpenly: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent leaned their whole attention into the inscription and let it speak. The ' +
+    '{actor} leaned their whole attention into the inscription and let it speak. The ' +
     'script was a survival-system — designed to be read under duress, by someone who ' +
-    'knew the underlying grammar but not the surface forms. The agent read it aloud: ' +
+    'knew the underlying grammar but not the surface forms. {actor} read it aloud: ' +
     'a land-grant, a disputed border, and a name repeated three times that the scholars ' +
     'would spend the next year understanding the significance of.\n\n' +
     'The first scholar\'s hands moved to their satchel and back without reaching into it. ' +
@@ -169,7 +169,7 @@ const step1GiveRiddle: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent read the tablet and gave back something true but not literal — a frame that ' +
+    '{actor} read the tablet and gave back something true but not literal — a frame that ' +
     'pointed at the meaning without delivering it, so the scholars would have to close the ' +
     'remaining distance themselves. This was not cruelty. It was the difference between ' +
     'being told where the water is and learning to read the land for it.\n\n' +
@@ -178,10 +178,10 @@ const step1GiveRiddle: ActionStep = {
     'which border, and then they were talking to each other faster than they had been ' +
     'talking to the {title}, which meant the answer was arriving through them rather ' +
     'than at them. After three minutes of this the first scholar looked up and said: ' +
-    'the name. What about the name. The agent left them with that.',
+    'the name. What about the name. {actor} left them with that.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The scholars talking faster than they had been. The name, hanging. The agent left.',
+  successAfterimage: 'The scholars talking faster than they had been. The name, hanging. {actor} left.',
   failureAfterimage: 'The frame was offered but did not catch — the scholars looked at each other and then at their hands.',
   criticalSuccessAfterimage: 'The frame lands like a struck flint. The scholars race past the answer the {title} withheld and arrive somewhere better — a whole reading the tablet only hinted at — and when they publish it, the credit runs backward to the oracle who would not simply tell them.',
   criticalFailureAfterimage: 'The frame points the scholars at exactly the wrong meaning, and being clever, they follow it a long way. Months from now they will still be defending a reading built on a wrong turn, and the {title} who meant to teach them the land has taught them to trust a false map.',

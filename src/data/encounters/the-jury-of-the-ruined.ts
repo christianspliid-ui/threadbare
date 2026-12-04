@@ -82,8 +82,8 @@ const step0TheCircle: ActionStep = {
     'and decided against it. The charge was water rights sold that were not theirs ' +
     'to sell — which was a precise kind of theft, the kind that takes from ' +
     'everyone downstream.\n\n' +
-    'The circle looked at {title} when the agent entered. Not at the accused. ' +
-    'At the agent. A circle like this one only calls for a judge whose own name ' +
+    'The circle looked at {title} when {actor} entered. Not at the accused. ' +
+    'At {actor}. A circle like this one only calls for a judge whose own name ' +
     'is broken — they understand, because they live it, that the high seats are ' +
     'not always right, and they want a verdict from someone who has been on the ' +
     'wrong side of one. No record is being kept. The overcast light is impartial.',
@@ -91,7 +91,7 @@ const step0TheCircle: ActionStep = {
   failureAfterimage: 'The circle acknowledged the arrival but something in the atmosphere hadn\'t settled into the shape of a proceeding yet.',
   successAtCostAfterimage: 'The circle heard the case out, and the accused\'s families pressed at the door.',
   criticalSuccessAfterimage: 'The charge, the grief and what the evidence held all stood clear at once.',
-  criticalFailureAfterimage: 'The grange blurred into flat light and raised voices, and the agent chose half-blind.',
+  criticalFailureAfterimage: 'The grange blurred into flat light and raised voices, and {actor} chose half-blind.',
   purposeLine: 'Hear the circle',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `loyalty_ambition`; the Repertoire fills the rest of the hand.
@@ -161,7 +161,7 @@ const step1RuleAgainstCircle: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The agent chose the harder thing: not the verdict the circle wanted, but ' +
+    '{actor} chose the harder thing: not the verdict the circle wanted, but ' +
     'the verdict that the evidence actually supported. The {title} examined what ' +
     'had been brought before the circle — the claims about the water rights, ' +
     'the records of what had been sold, the testimony of the accused themselves — ' +
@@ -284,7 +284,7 @@ const CIRCLE_CENSURE_AFTERMATH = {
     'mode of a court convened by grief: the people in it had been certain enough of ' +
     'their case that calling a judge felt like a formality, not a risk. They had ' +
     'wanted validation, and the {title} had given them the evidence instead. The ' +
-    'circle\'s censure would find its way to the agent through whatever channels ' +
+    'circle\'s censure would find its way to {actor} through whatever channels ' +
     'a circle of the dispossessed used — which was mainly word of mouth and the ' +
     'weight of every conversation in the settlement that began with a ' +
     'reference to what had happened at the ruined grange.',
