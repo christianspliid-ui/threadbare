@@ -227,6 +227,9 @@ async function play(page) {
         lastChoice = choices[choiceTries % choices.length];
         events[events.length - 1].played = oneLine(lastChoice, 200);
         await clickButton(page, lastChoice.split('\n')[0]);
+        await page.waitForTimeout(600);
+        // The Ordeal is armed by a pick and fired by its own button.
+        await clickTestId(page, 'ordeal-commit');
         await page.waitForTimeout(2000);
         holdTries = HOLD_TRIES_BEFORE_FALLBACK - 1;
         continue;
