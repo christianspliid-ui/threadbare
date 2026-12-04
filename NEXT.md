@@ -14,7 +14,7 @@ Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's wo
 6. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead. Each stop can be a scene. Today the avenger always knows where the enemy is and sets out only within 12 hexes, and no vow or hunt reached the player in a full run. The remaining wants builds wait on this.
 7. **Scene cards belong to the scene.** Fewer standing cards, each with its own picture, and more cards written for the moment.
 8. **The ending retells the run.** The scenes, choices and cool failures come back, and the two ending screens agree.
-9. **Generated names keep the tone.** No "Sublocation Type.healing Spring", no "Horsepolis" beside "Wraithwood". Done: scene prose no longer calls a person "the agent". Still open: where the "Sublocation Type." names are built has not been found.
+9. **Generated names keep the tone.** No "Sublocation Type.healing Spring", no "Horsepolis" beside "Wraithwood". Done: scene prose no longer calls a person "the agent". Done too: a building raised during play keeps its plain noun ("smithy", not "Sublocation Type.smithy"). Still open: "Horsepolis" beside "Wraithwood".
 10. **A long run stays smooth.** Measure a full age on a real graphics card first.
 
 ## The director's own loop (Christian, 2026-12-04: "you need an inner loop that runs super effectively")
