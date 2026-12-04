@@ -127,4 +127,51 @@ describe('createRiverMesh', () => {
     expect(pos).toBeTruthy();
     expect(pos.count).toBeGreaterThanOrEqual(4);
   });
+
+  it('a river is hidden where it runs under the sea, and eases in and out at the shore', () => {
+    const tiles: HexTile[] = [];
+    const hexes: Array<{ col: number; row: number }> = [];
+    for (let col = 0; col < 12; col++) {
+      tiles.push(makeTile(col, 0, col >= 5 && col <= 7 ? 'ocean' : 'grassland'));
+      hexes.push({ col, row: 0 });
+    }
+    const mesh = createRiverMesh([makeRiverPath('r1', hexes)], tiles, 42).children[0] as THREE.Mesh;
+    const land = mesh.geometry.getAttribute('aLand');
+    const pos = mesh.geometry.getAttribute('position');
+    let overSea = 1;
+    let onLand = 0;
+    let partial = 0;
+    for (let i = 0; i < land.count; i++) {
+      const x = pos.getX(i);
+      const v = land.getX(i);
+      if (x > 82 && x < 98) overSea = Math.min(overSea, v);   // middle of the sea hexes
+      if (x < 40) onLand = Math.max(onLand, v);
+      if (v > 0.1 && v < 0.9) partial++;
+    }
+    expect(overSea).toBeLessThan(0.05);
+    expect(onLand).toBeGreaterThan(0.95);
+    expect(partial).toBeGreaterThan(4);
+  });
+
+  it('a river that ends in the sea runs on to that hex, one that ends on land stops short', () => {
+    const land = [makeTile(0, 0), makeTile(1, 0), makeTile(2, 0)];
+    const sea = [makeTile(0, 0), makeTile(1, 0), makeTile(2, 0, 'ocean')];
+    const path = [makeRiverPath('r1', [{ col: 0, row: 0 }, { col: 1, row: 0 }, { col: 2, row: 0 }])];
+    const maxX = (tiles: HexTile[]): number => {
+      const pos = (createRiverMesh(path, tiles, 42).children[0] as THREE.Mesh).geometry.getAttribute('position');
+      let m = -Infinity;
+      for (let i = 0; i < pos.count; i++) m = Math.max(m, pos.getX(i));
+      return m;
+    };
+    expect(maxX(sea)).toBeGreaterThan(maxX(land) + 1);
+  });
+
+  it('a lake hex counts as water for the river (lakeIds)', () => {
+    const tiles = [makeTile(0, 0), makeTile(1, 0), makeTile(2, 0)];
+    const path = [makeRiverPath('r1', [{ col: 0, row: 0 }, { col: 1, row: 0 }, { col: 2, row: 0 }])];
+    const mouth = (lakeIds?: Int16Array): number =>
+      ((createRiverMesh(path, tiles, 42, lakeIds).children[0] as THREE.Mesh).geometry.getAttribute('aMouth')).getX(0);
+    expect(mouth()).toBe(0);
+    expect(mouth(new Int16Array([-1, -1, 3]))).toBe(1);
+  });
 });

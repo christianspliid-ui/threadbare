@@ -1252,7 +1252,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         // Renders at RENDER_ORDER.RIVERS (4), above grid lines, overlaying terrain without changing hex color
         let riverMesh: THREE.Group | null = null;
         if (riverPathsRef.current.length > 0) {
-          riverMesh = createRiverMesh(riverPathsRef.current, tiles, seed);
+          riverMesh = createRiverMesh(riverPathsRef.current, tiles, seed, lakeIdsArg);
           scene.add(riverMesh);
         }
         riverGroupRef.current = riverMesh;
