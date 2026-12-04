@@ -770,7 +770,7 @@ export const FIRST_CHAPTER_REPEAT_FLOOR_TICKS = PAUSED_STORY_REPEAT_FLOOR_TICKS;
  * Two, not one: a local pool of 6–7 stories with one telling each droughts
  * within two weeks (natural-firing baseline, 2026-10-16).
  * @range 1–5 */
-export const PAUSED_STORY_MAX_TELLINGS = 2;
+export const PAUSED_STORY_MAX_TELLINGS = 1;
 
 /**
  * THR-1218 D6 — ticks with no story chapter after which a paused mortal takes

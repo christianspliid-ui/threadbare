@@ -8,7 +8,7 @@ One director decides what is built next and is judged by how the game plays. Chr
 
 1. Play the current build from the front door. Write down what a player hits.
 2. Pick the top items in `NEXT.md`, build them, merge when the checks pass.
-3. Before a build goes to Christian, run `npm run play:smoke`. It must pass.
+3. Before a build goes to Christian, run `npm run play:smoke` (it must pass) and `npm run play:run` (read its transcript and its failures).
 4. Send Christian one message: the link to play, three things that changed, what to try, two or three questions.
 5. His reply reorders `NEXT.md`. Update `GAME.md` when the game changes in a way a newcomer would need to know.
 
