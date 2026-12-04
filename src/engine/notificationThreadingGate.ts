@@ -47,7 +47,7 @@ import { collectThreadedAgents } from './encounterVisibility';
  */
 export const ALWAYS_GLOBAL_EVENT_TYPES: ReadonlySet<TickEvent['type']> = new Set([
   // Doom and world pressure
-  'doom_escalation', 'dissolution_event', 'rival_action',
+  'doom_escalation', 'dissolution_event',
   // Omens (THR-19)
   'omen_started', 'omen_expired', 'omen_beat', 'omen_forced_shift',
   // Settlement / economy drift
@@ -96,6 +96,25 @@ export const FACTION_ANCHORED_EVENT_TYPES: ReadonlySet<TickEvent['type']> = new 
 ]);
 
 /**
+ * Event types that toast only when they land on a place the player holds a thread to.
+ *
+ * A rival god pressing a ruin, or a ruler's agenda coming due over a town, is news
+ * about a place. The first full play-through (2026-12-04) counted dozens of these in
+ * year one, every one naming a place the player had never looked at and could not
+ * answer, so they read as noise over the First's story. A place the god has drawn a
+ * thread to (the seat, a Place Thread) is the player's business; any other place's
+ * news still lands in the event log and the chronicle, it just stops shouting.
+ *
+ * An event of one of these types that names no place stays global.
+ *
+ * NFP #1: moving a type between this set and `ALWAYS_GLOBAL_EVENT_TYPES` retunes
+ * what interrupts the player without touching any routing logic.
+ */
+export const PLACE_GATED_EVENT_TYPES: ReadonlySet<TickEvent['type']> = new Set([
+  'rival_action',
+]);
+
+/**
  * Channels the gate diverts to an entity row.
  *
  * Only toasts move to the row. An alert is an escalation the player is meant to
@@ -136,8 +155,8 @@ export interface ThreadingGate {
  * Exported separately from `buildThreadingGate` so tests can drive it with a
  * plain `Set` and no graph.
  *
- * Order matters: world-scale types win outright, then the faction anchor, then
- * the mortal path. A faction-scoped beat whose faction is unthreaded deliberately
+ * Order matters: world-scale types win outright, then place-gated news, then the
+ * faction anchor, then the mortal path. A faction-scoped beat whose faction is unthreaded deliberately
  * falls through to the mortal branch rather than suppressing — the player may
  * hold the member's thread without holding the faction's, and that news is still
  * theirs.
@@ -158,6 +177,13 @@ export function resolveEventRouting(
   isFaction: (id: string) => boolean = () => false,
 ): NotificationRouting {
   if (ALWAYS_GLOBAL_EVENT_TYPES.has(event.type)) return ROUTE_GLOBAL;
+
+  // Place-gated news: loud only over a place the player holds a thread to.
+  if (PLACE_GATED_EVENT_TYPES.has(event.type)) {
+    const placeIds = (event.refs ?? []).filter(ref => ref.kind === 'location').map(ref => ref.id);
+    if (placeIds.length === 0) return ROUTE_GLOBAL;
+    return placeIds.some(id => threadedIds.has(id)) ? ROUTE_GLOBAL : ROUTE_SUPPRESS;
+  }
 
   // THR-667 — faction anchor, tried ahead of the mortal path.
   const factionId = event.factionId;

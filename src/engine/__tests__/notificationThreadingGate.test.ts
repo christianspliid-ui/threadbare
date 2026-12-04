@@ -8,6 +8,7 @@ import {
   isFactionNode,
   ALWAYS_GLOBAL_EVENT_TYPES,
   FACTION_ANCHORED_EVENT_TYPES,
+  PLACE_GATED_EVENT_TYPES,
 } from '../notificationThreadingGate';
 
 const THREADED = new Set(['agent_threaded', 'faction_threaded']);
@@ -319,5 +320,32 @@ describe('FACTION_ANCHORED_EVENT_TYPES', () => {
       expect(FACTION_ANCHORED_EVENT_TYPES.has(type)).toBe(false);
       expect(ALWAYS_GLOBAL_EVENT_TYPES.has(type)).toBe(true);
     }
+  });
+});
+
+describe('place-gated news (rival and ruler moves)', () => {
+  const HELD = new Set(['agent_threaded', 'place_held']);
+  const rivalMove = (placeId?: string) => event({
+    type: 'rival_action',
+    actorId: undefined,
+    message: 'The Hollow Warden pressed Mind on Vault Ruin.',
+    ...(placeId ? { refs: [{ kind: 'location', id: placeId }] } : {}),
+  } as Partial<TickEvent>);
+
+  it('lists rival_action as place-gated, not always global', () => {
+    expect(PLACE_GATED_EVENT_TYPES.has('rival_action')).toBe(true);
+    expect(ALWAYS_GLOBAL_EVENT_TYPES.has('rival_action')).toBe(false);
+  });
+
+  it('toasts a move on a place the player holds a thread to', () => {
+    expect(resolveEventRouting(rivalMove('place_held'), HELD, isMortalAgent, isFaction).kind).toBe('global');
+  });
+
+  it('stays quiet about a move on a place the player holds no thread to', () => {
+    expect(resolveEventRouting(rivalMove('place_stranger'), HELD, isMortalAgent, isFaction).kind).toBe('suppress');
+  });
+
+  it('keeps a move that names no place global', () => {
+    expect(resolveEventRouting(rivalMove(), HELD, isMortalAgent, isFaction).kind).toBe('global');
   });
 });

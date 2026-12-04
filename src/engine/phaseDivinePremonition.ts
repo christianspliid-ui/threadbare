@@ -361,17 +361,26 @@ export function buildWhisperPremonition(
       );
       const selected = candidates.slice(0, count);
 
-      // Build WhisperNudge options
+      // Build WhisperNudge options. Two options in one dream never share a label or a
+      // flavour line: the first full play-through met "An itch at the back of their
+      // mind" on two of three rows. One rng draw per line either way.
+      const usedLines = new Set<string>();
+      const pickFresh = (lines: string[]): string => {
+        const fresh = lines.filter(line => !usedLines.has(line));
+        const line = seededPick(fresh.length > 0 ? fresh : lines, rng);
+        usedLines.add(line);
+        return line;
+      };
       const options: WhisperNudge[] = selected.map(c => {
         const templates = WHISPER_NUDGE_TEMPLATES[c.category];
         const label = resolveNudgeProse(
-          seededPick(templates.labels, rng),
+          pickFresh(templates.labels),
           agent.name,
           c.targetReach ? capitalize(c.targetReach) : undefined,
           c.targetSphere ? capitalize(c.targetSphere) : undefined,
         );
         const flavor = resolveNudgeProse(
-          seededPick(templates.flavors, rng),
+          pickFresh(templates.flavors),
           agent.name,
           c.targetReach ? capitalize(c.targetReach) : undefined,
           c.targetSphere ? capitalize(c.targetSphere) : undefined,

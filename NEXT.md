@@ -2,20 +2,30 @@
 
 At most ten goals, in order, each written as something a player would notice. Christian's feedback reorders this list. Remove a goal when a played build shows it is met.
 
-## Before the first build
-
-Play one full run from the front door to an ending. Write what happened into `GAME.md` and re-order the list below from what you found.
+Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's words on how the game should feel.
 
 ## Goals
 
-1. **A new player knows their first move within a minute.** Today the opening map shows eight pools, four tabs, zero cards and a paused clock.
-2. **The first screen uses few invented words.** The rest arrive when they first matter.
-3. **A scene offers a small, readable hand.** No wall of nine cards sharing one placeholder picture, and no tutorial text mixed into the story.
-4. **The map belongs to the same painted world as the rest of the game.** In flight: the dark map (pull request 2894), then the river redraw.
-5. **The player can tell how the run is going and how it ends.** Doom, Mandate and the length of a run read clearly.
-6. **People met outside scenes feel like someone.** A face and a line worth reading.
-7. **Generated names keep the tone.** No "Horsepolis" beside "Wraithwood".
-8. **Mortals visibly chase what they want.** In flight: wants that take aim (pull request 2901). Three want endings are in. The remaining wants builds (four more on aim, three more on endings) wait until play shows the first ones are felt.
+1. **The First stays a person after the opening.** What the opening said about her, and what you chose for her, comes back in her scenes. Her story has a thread a player could retell.
+2. **A story is never told twice in one run.** Today 3 of 8 stories repeated word for word. The cause is a local pool of six or seven stories and a cap of two tellings (`PAUSED_STORY_MAX_TELLINGS`).
+3. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening. In flight: the dark map (pull request 2894), then the river redraw.
+4. **Year one is quiet enough to hear the story.** Done in the first build: news about places you hold no thread to no longer pops up. Still open: ten new panels in the first year, and the chronicle's volume.
+5. **There is something to do between scenes.** The cards in hand are asked for, and using them changes what happens next.
+6. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead. Each stop can be a scene. Today the avenger always knows where the enemy is and sets out only within 12 hexes, and no vow or hunt reached the player in a full run. The remaining wants builds wait on this.
+7. **Scene cards belong to the scene.** Fewer standing cards, each with its own picture, and more cards written for the moment.
+8. **The ending retells the run.** The scenes, choices and cool failures come back, and the two ending screens agree.
+9. **Generated names keep the tone.** No "Sublocation Type.healing Spring", no "Horsepolis" beside "Wraithwood".
+10. **A long run stays smooth.** Measure a full age on a real graphics card first.
+
+## The director's own loop (Christian, 2026-12-04: "you need an inner loop that runs super effectively")
+
+The first full run took the director two hours, most of it fighting the browser. Fix that before the third build.
+
+- **A player script in the repo.** `npm run play:run` clicks through the front door, the opening and every scene with the real buttons, and writes a readable transcript (every scene, card, result, notice and the ending) plus a screenshot per season. A first version exists outside the repo from the first run.
+- **Fast enough to use.** A full age in a few minutes: find why a tick costs half a second in the headless browser by year two.
+- **Checks that read the transcript.** Repeated stories, leaked name keys, the two ending screens disagreeing: each becomes a failing check, so Christian never has to report one.
+- **The test suite earns its keep or goes.** About 1,800 test files were green while a full run met repeated stories, a leaked name key and two ending screens that disagree. Measure what the suite costs (run time, tests that only pin a constant or a sentence) and what it catches, then tell Christian what would be cut before cutting anything.
+- **Seeing the map.** Confirm screenshots of the Three.js map are faithful in the headless browser, or find a setup that is.
 
 ## Housekeeping (not player-facing, do when cheap)
 
@@ -24,3 +34,4 @@ Play one full run from the front door to an ending. Write what happened into `GA
 - The required check named "Docs gates" is now an empty job in `ci.yml`. Drop it from the branch ruleset, then delete the job.
 - Refresh the ten kept skills on first use; they still point at archived pages.
 - Reference pages under `public/` (interface map, design wiki) are frozen copies.
+- `npm run play:smoke` only boots the seeded game. Teach it to click through the front door and one scene.

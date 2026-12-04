@@ -226,7 +226,7 @@ export const AMBITION_DREAM_IMAGERY: Record<AmbitionProseCategory, string[]> = {
   ],
   generic: [
     'The dream was shapeless — not unpleasant, but without direction. A waiting.',
-    'Something stirred in {possessive} sleep. Not a message, not a warning. Just... possibility.',
+    'It was not a message and not a warning. {Pronoun} woke knowing only that something could still change.',
   ],
 };
 

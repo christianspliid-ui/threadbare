@@ -578,7 +578,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'AX-IRON-05',
     category: 'axiological',
     targetValuePair: 'mercy_ruthlessness',
-    setup: 'The criminal is guilty. Everyone agrees. He killed a family during a robbery — a merchant, his wife, their daughter who was {agent.name}\'s age. The evidence is beyond doubt. The settlement\'s law demands execution, and the task falls to the youngest person of fighting age, as tradition dictates: the one with the least blood on their hands must carry the weight, so they understand what justice costs. {agent.name} is handed the blade.',
+    setup: 'The criminal is guilty. Everyone agrees. He killed a family during a robbery — a merchant, his wife, their daughter. The evidence is beyond doubt. The settlement\'s law demands execution, and tradition gives the blade to someone who has never killed: the one with the least blood on their hands must carry the weight, so they understand what justice costs. {agent.name} is handed the blade.',
     godVoice: '',
     choices: [
       {
