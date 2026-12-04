@@ -23,8 +23,8 @@ import type { AreaProjection } from '../../../../engine/areaProjection';
 
 const WIDTH = 1920;
 const HEIGHT = 1080;
-/** Inside the geographic tier's band (CONTINENTAL_MAX <= zoom < REGION_LABEL_MAX). */
-const GEOGRAPHIC_ZOOM = 8;
+/** Inside the world band, where the land itself is named (see mapTextBands.ts). */
+const GEOGRAPHIC_ZOOM = 2;
 
 /** An orthographic camera centred on the origin, as the map builds one. */
 function camera() {
