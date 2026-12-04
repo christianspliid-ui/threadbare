@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { HexTile } from '../../../../types';
 import type { RiverPath } from '../../../../engine/worldGenData';
 import { RENDER_ORDER } from '../RenderLayers';
-import { createRiverMesh } from '../RiverMesh';
+import { createRiverMesh, createRiverFieldMesh } from '../RiverMesh';
 
 // Helper to build a minimal HexTile
 function makeTile(col: number, row: number, terrain: 'grassland' | 'ocean' = 'grassland'): HexTile {
@@ -173,5 +173,21 @@ describe('createRiverMesh', () => {
       ((createRiverMesh(path, tiles, 42, lakeIds).children[0] as THREE.Mesh).geometry.getAttribute('aMouth')).getX(0);
     expect(mouth()).toBe(0);
     expect(mouth(new Int16Array([-1, -1, 3]))).toBe(1);
+  });
+});
+
+describe('createRiverFieldMesh', () => {
+  it('gives no field when there are no rivers (fail-soft)', () => {
+    expect(createRiverFieldMesh([], [makeTile(0, 0)], 42)).toBeNull();
+  });
+
+  it('shares its shape with the overlay river, so both draw the same water', () => {
+    const tiles = [makeTile(0, 0), makeTile(1, 0), makeTile(2, 0), makeTile(3, 0, 'ocean')];
+    const paths = [makeRiverPath('r', [{ col: 0, row: 0 }, { col: 1, row: 0 }, { col: 2, row: 0 }, { col: 3, row: 0 }])];
+    const field = createRiverFieldMesh(paths, tiles, 42)!;
+    const group = createRiverMesh(paths, tiles, 42);
+    const overlay = group.children[0] as THREE.Mesh;
+    expect(field.geometry.getAttribute('position').count).toBe(overlay.geometry.getAttribute('position').count);
+    expect([...field.geometry.getAttribute('position').array]).toEqual([...overlay.geometry.getAttribute('position').array]);
   });
 });
