@@ -23,9 +23,9 @@ import type { RealmProjection } from '../../../../engine/realmProjection';
 
 const WIDTH = 1920;
 const HEIGHT = 1080;
-/** Inside the realm tier's band (zoom < REGION_LABEL_MAX). */
-const REALM_ZOOM = 8;
-/** Outside it — the realm tier is gated off at and above REGION_LABEL_MAX. */
+/** Inside the realm band (kingdoms, capitals and cities; see mapTextBands.ts). */
+const REALM_ZOOM = 4;
+/** Outside it: the local band names places, not kingdoms. */
 const TOO_CLOSE_ZOOM = 12;
 
 /** An orthographic camera centred on the origin, as the map builds one. */

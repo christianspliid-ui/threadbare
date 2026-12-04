@@ -46,26 +46,30 @@ import {
   type ScreenBBox,
 } from './labelCollision';
 import { MAP_OVERLAY_Z } from './mapOverlayZ';
+import { mapTextBand, isGreatLandmark } from './mapTextBands';
 import { landmarkLabelDrop } from '../scene/LocationIconMesh';
 import { farLandmarkBoost } from '../scene/LandmarkMarks';
 
 // ── NFP #1: Tunable constants ─────────────────────────────────────────────────
 
-/** The zoom steps place names are sized by (THR-1878 plan § D14). */
-export type LocationLabelBand = 'far' | 'regionalOuter' | 'regionalInner' | 'heroLocal';
+/** The zoom steps place names are sized by. */
+export type LocationLabelBand = 'world' | 'realm' | 'local' | 'localInner' | 'heroLocal';
+
+/** What a name is sized by: a place's importance, or its being a great landmark. */
+export type PlaceNameRank = LocationImportance | 'landmark';
 
 /**
- * Screen px per importance and band (THR-1831 § 6). null = no name in that band.
- * regionalOuter is k 5–10 (region names still showing), regionalInner k 10–15,
- * heroLocal k ≥ 15. Map label sizes are screen px and do not take the root type step.
+ * Screen px per rank and band. null = no name in that band. Each band names one kind of
+ * thing (see mapTextBands.ts): the world band the great landmarks, the realm band capitals
+ * and cities, the local bands every settlement and, from k 10, the small places.
+ * Map label sizes are screen px and do not take the root type step.
  */
-export const LOCATION_LABEL_SIZES: Record<LocationLabelBand, Record<LocationImportance, number | null>> = {
-  // Far: the zoom where you see whole regions. Only on the painted map, whose landmarks
-  // are drawn there too (`farNames`); a name with no mark under it would float.
-  far:           { capital: 15, city: 13, town: null, small: null },
-  regionalOuter: { capital: 18, city: 16, town: 14, small: null },
-  regionalInner: { capital: 20, city: 17, town: 15, small: 13 },
-  heroLocal:     { capital: 22, city: 19, town: 16, small: 14 },
+export const LOCATION_LABEL_SIZES: Record<LocationLabelBand, Record<PlaceNameRank, number | null>> = {
+  world:      { landmark: 13, capital: null, city: null, town: null, small: null },
+  realm:      { landmark: null, capital: 16, city: 14, town: null, small: null },
+  local:      { landmark: 15, capital: 18, city: 16, town: 14, small: null },
+  localInner: { landmark: 16, capital: 20, city: 17, town: 15, small: 13 },
+  heroLocal:  { landmark: 17, capital: 22, city: 19, town: 16, small: 14 },
 };
 
 /**
@@ -105,23 +109,40 @@ export const LABEL_HALO: CSSProperties = {
 /** Place-name ink: light on the dark halo, as in THR-1833's specimen. */
 export const PLACE_LABEL_COLOR = 'var(--text-primary)';
 
-/** The zoom from which the painted map names its capitals and cities. */
-export const FAR_NAMES_MIN_ZOOM = ZOOM_THRESHOLDS.FULL_WORLD_MAX;
+/** The zoom where small places get names (inside the local band). */
+export const SMALL_PLACE_NAMES_MIN_ZOOM = ZOOM_THRESHOLDS.REGION_LABEL_MAX;
 
-/** The label band for a zoom, or null below regional (no place names). */
+/**
+ * The label band for a zoom, or null where no place is named. `farNames` is the painted
+ * map, whose landmarks are drawn at every zoom; a flat theme draws no place below the
+ * regional zoom, so it names none there either (a name with no mark under it would float).
+ */
 export function locationLabelBand(zoomLevel: number, farNames = false): LocationLabelBand | null {
-  if (zoomLevel < ZOOM_THRESHOLDS.CONTINENTAL_MAX) {
-    return farNames && zoomLevel >= FAR_NAMES_MIN_ZOOM ? 'far' : null;
-  }
-  if (zoomLevel < ZOOM_THRESHOLDS.REGION_LABEL_MAX) return 'regionalOuter';
-  if (zoomLevel < ZOOM_THRESHOLDS.REGIONAL_MAX) return 'regionalInner';
+  if (!farNames && zoomLevel < ZOOM_THRESHOLDS.CONTINENTAL_MAX) return null;
+  const band = mapTextBand(zoomLevel);
+  if (band !== 'local') return band;
+  if (zoomLevel < SMALL_PLACE_NAMES_MIN_ZOOM) return 'local';
+  if (zoomLevel < ZOOM_THRESHOLDS.REGIONAL_MAX) return 'localInner';
   return 'heroLocal';
 }
 
-/** A place name's px at a zoom, or null when that importance shows no name there. */
-export function locationLabelFontSize(importance: LocationImportance, zoomLevel: number, farNames = false): number | null {
+/** The rank a place's name is sized by. */
+export function placeNameRank(importance: LocationImportance, locationType?: string): PlaceNameRank {
+  return isGreatLandmark(locationType) ? 'landmark' : importance;
+}
+
+/**
+ * A place name's px at a zoom, or null when that kind of place shows no name there.
+ * `locationType` lets a great landmark (a wonder, a temple, a ruined city) take its own row.
+ */
+export function locationLabelFontSize(
+  importance: LocationImportance,
+  zoomLevel: number,
+  farNames = false,
+  locationType?: string,
+): number | null {
   const band = locationLabelBand(zoomLevel, farNames);
-  return band ? LOCATION_LABEL_SIZES[band][importance] : null;
+  return band ? LOCATION_LABEL_SIZES[band][placeNameRank(importance, locationType)] : null;
 }
 
 /** What the last label pass did — read by `__DEBUG.getMapChrome().labels` (THR-1899). */
@@ -259,8 +280,8 @@ const LABEL_BASE: CSSProperties = {
  * - k >= 5 (regional): capital, city, town (not small — region labels still present)
  * - k < 5 (continental/full-world): no text labels (icons only)
  */
-function isLabelVisible(importance: LocationImportance, zoomLevel: number, farNames: boolean): boolean {
-  return locationLabelFontSize(importance, zoomLevel, farNames) !== null;
+function isLabelVisible(importance: LocationImportance, zoomLevel: number, farNames: boolean, locationType?: string): boolean {
+  return locationLabelFontSize(importance, zoomLevel, farNames, locationType) !== null;
 }
 
 // ── Projected label state ─────────────────────────────────────────────────────
@@ -270,6 +291,7 @@ interface ProjectedLocationLabel {
   nodeId?: string;
   name: string;
   importance: LocationImportance;
+  locationType?: string;
   screenX: number;
   screenY: number;
   visible: boolean;
@@ -375,7 +397,7 @@ export function LocationLabelOverlay({
 
       // Filter to zoom-tier-visible locations
       const visibleLocations = locations.filter(
-        loc => isLabelVisible(loc.importance, zoomLevel, landmarks),
+        loc => isLabelVisible(loc.importance, zoomLevel, landmarks, loc.locationType),
       );
 
       // Group by hex to replicate LocationIconMesh ring layout logic
@@ -401,7 +423,7 @@ export function LocationLabelOverlay({
           const iconHalfSize = landmarkDrop ?? (iconDef
             ? HEX_CONSTANTS.HEX_SIZE * LOCATION_SIZE_SCALE[iconDef.sizeClass] / 2
             : HEX_CONSTANTS.HEX_SIZE * 0.3);
-          projectLocationLabel(loc, locationLabelFontSize(loc.importance, zoomLevel, landmarks) ?? 0, 0, 0, iconHalfSize, camera, canvasWidth, canvasHeight, screenLabels, inViewportSet);
+          projectLocationLabel(loc, locationLabelFontSize(loc.importance, zoomLevel, landmarks, loc.locationType) ?? 0, 0, 0, iconHalfSize, camera, canvasWidth, canvasHeight, screenLabels, inViewportSet);
         }
 
         // Process ring locations (icon at ring offset)
@@ -414,7 +436,7 @@ export function LocationLabelOverlay({
           const iconHalfSize = landmarkDrop ?? (iconDef
             ? HEX_CONSTANTS.HEX_SIZE * LOCATION_SIZE_SCALE[iconDef.sizeClass] * LOCATION_RING_SCALE_FACTOR / 2
             : HEX_CONSTANTS.HEX_SIZE * 0.15);
-          projectLocationLabel(loc, locationLabelFontSize(loc.importance, zoomLevel, landmarks) ?? 0, offset.x, offset.y, iconHalfSize, camera, canvasWidth, canvasHeight, screenLabels, inViewportSet);
+          projectLocationLabel(loc, locationLabelFontSize(loc.importance, zoomLevel, landmarks, loc.locationType) ?? 0, offset.x, offset.y, iconHalfSize, camera, canvasWidth, canvasHeight, screenLabels, inViewportSet);
         }
       }
 
@@ -462,6 +484,7 @@ export function LocationLabelOverlay({
           ...(orig?.nodeId ? { nodeId: orig.nodeId } : {}),
           name: sl.text,
           importance: orig?.importance ?? 'small',
+          locationType: orig?.locationType,
           screenX: sl.screenX,
           screenY: sl.screenY,
           visible: sl.visible,
@@ -496,7 +519,7 @@ export function LocationLabelOverlay({
       {projected.map(pl => {
         if (!pl.inViewport) return null;
 
-        const fontSize = locationLabelFontSize(pl.importance, zoomLevel, landmarks) ?? LOCATION_LABEL_FONT_SIZES[pl.importance];
+        const fontSize = locationLabelFontSize(pl.importance, zoomLevel, landmarks, pl.locationType) ?? LOCATION_LABEL_FONT_SIZES[pl.importance];
         const fontWeight = LOCATION_LABEL_FONT_WEIGHTS[pl.importance];
         const opacity = pl.visible ? 1 : 0;
 

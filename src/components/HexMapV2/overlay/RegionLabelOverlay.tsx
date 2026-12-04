@@ -22,6 +22,7 @@ import type { RegionLabel } from '../../../engine/regionTypes';
 import { removeOverlaps, estimateBBox, type ScreenLabel, type ScreenBBox } from './labelCollision';
 import { getActivePalette, buildLandHalo, buildRiverHalo } from '../palette/activePalette';
 import { MAP_OVERLAY_Z } from './mapOverlayZ';
+import { mapTextBand } from './mapTextBands';
 
 // ─── Zoom tier thresholds (NFP #1: Tunability) ───────────────────────────────
 
@@ -80,6 +81,9 @@ export function realmLabelFace(px: number): { fontFamily: string; fontWeight: nu
     : { fontFamily: 'var(--font-body)', fontWeight: 700 };
 }
 
+/** Px of an area (biome) name. */
+export const AREA_LABEL_FONT_PX = 15;
+
 const REALM_STYLE: CSSProperties = {
   ...LABEL_BASE,
   ...realmLabelFace(20),
@@ -93,7 +97,9 @@ const REALM_STYLE: CSSProperties = {
 const AREA_STYLE: CSSProperties = {
   ...LABEL_BASE,
   fontFamily: 'var(--font-display)',
-  fontSize: 'var(--text-xs)',
+  // The biomes are the world band's main text, so they are set a step up from a river's.
+  fontSize: `${AREA_LABEL_FONT_PX}px`,
+  letterSpacing: '0.04em',
   fontWeight: 400,
   fontStyle: 'italic',
   color: palette.labelLandColor,
@@ -129,7 +135,7 @@ const LABEL_CHAR_WIDTH = 0.6;
 /** Base font sizes per tier (px) — used as minimum; scaled up to fill the realm's width */
 const TIER_BASE_FONT_SIZE: Record<RegionLabel['tier'], number> = {
   realm: 20,
-  area: 12,
+  area: AREA_LABEL_FONT_PX,
   river: 12,
 };
 
@@ -174,25 +180,21 @@ function projectLabel(
 }
 
 /**
- * Determines whether a label tier is visible at the given zoom level.
- *
- * Region labels fade out at REGION_LABEL_MAX (k=10) to avoid overlapping
- * with location labels at higher zoom levels. Previously this was REGIONAL_MAX (k=15)
- * but MAX_ZOOM was bumped from 10→15, creating a k=10-15 band where both
- * region and location labels rendered with independent collision detection.
- *
- * Zoom tier mapping (THR-1155 — the province tier retired with the stamps it read):
- * - Realm: continental + lower regional (zoomLevel < 10)
- * - Area: lower regional only (5 <= zoom < 10)
- * - River: lower regional only (5 <= zoom < 10)
+ * Whether a label tier is shown at a zoom. Each band of the map names one kind of thing
+ * (see mapTextBands.ts):
+ * - Area (the biomes and named lands): the world band, where the land itself is the subject.
+ * - Realm (the kingdoms): the realm band.
+ * - River: the local band, until the closest zoom.
  */
-function isTierVisible(tier: RegionLabel['tier'], zoomLevel: number): boolean {
+export function isTierVisible(tier: RegionLabel['tier'], zoomLevel: number): boolean {
+  const band = mapTextBand(zoomLevel);
   switch (tier) {
-    case 'realm':
-      return zoomLevel < ZOOM_THRESHOLDS.REGION_LABEL_MAX;
     case 'area':
+      return band === 'world';
+    case 'realm':
+      return band === 'realm';
     case 'river':
-      return zoomLevel >= ZOOM_THRESHOLDS.CONTINENTAL_MAX && zoomLevel < ZOOM_THRESHOLDS.REGION_LABEL_MAX;
+      return band === 'local' && zoomLevel < ZOOM_THRESHOLDS.REGIONAL_MAX;
   }
 }
 
