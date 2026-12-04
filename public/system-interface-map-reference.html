@@ -768,6 +768,8 @@
         <span class="note"><code>closeWant</code> stamps <code>endedBy</code> on the <code>pursues</code> edge; <code>getCompletedAmbitions</code> reads it through <code>describeWantEnding</code> into <code>storyRow</code>, which <code>personRows</code> and <code>agentArc</code> render. The chronicle line is the closer's own event (icon <code>unkept</code> for a vow not kept). Evidence: <code>wantEndings.test.ts</code>.</span></li>
       <li class="live"><span class="flow">Harm landing on the culprit <span class="arrow">⟶</span> The grievance it answers (<code>harm-on-culprit-answers-grievance</code>)</span><span class="chip live">LIVE · THR-2283</span>
         <span class="note">The completion terminal stamps <code>answersGrievance</code> only when the outcome's victim or target is the culprit; a bystander's harm answers nothing. Evidence: <code>grievanceClosure.test.ts</code>.</span></li>
+      <li class="live"><span class="flow">A world event <span class="arrow">⟶</span> The opening heat of every want it mints, and the shared chronicle line when three or more of them go cold together (<code>world-events-mint-ambitions</code>)</span><span class="chip live">LIVE · THR-2284</span>
+        <span class="note">The mint lane carries the holder's relation and the harm's magnitude: <code>openingWantHeat</code> opens a victim's want at the harm's weight (else <code>WANT_HEAT_BY_MINT_CLASS</code>), a witness's at <code>WANT_HEAT_WITNESS_SCALE</code> of it. Cooled closures from one minting event are buffered and flushed through <code>groupCoolingLines</code> (<code>WANT_ENDING_GROUP_MIN</code>); vendettas keep their own lines. Evidence: <code>wantEndingsSoft.test.ts</code>.</span></li>
     </ul>
   </div>
 

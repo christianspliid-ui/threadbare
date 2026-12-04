@@ -94,6 +94,15 @@ export const PERSON_FACT_WORDS = {
 export const PERSON_COUNTED_LABEL = '{label} · {n}';
 
 /**
+ * THR-2284: the hover on a want's heat word — a vendetta's "Against …" line and a soft
+ * event-born want's "Born of …" line carry the same one, because they cool on one curve.
+ */
+export const PERSON_HEAT_HOVER = {
+  label: 'How fresh this is',
+  desc: 'Burning, then hot, then cooling; when it cools with nothing done, it ends.',
+} as const;
+
+/**
  * THR-2097 (rule R6) — Who they are, told as one or two sentences instead of label-and-value
  * rows. One clause per fact, in this order; a missing fact drops its clause. `{x}` is the
  * fact's own word, drawn as a linked or tooltipped term; `{name}` is the person's name.
