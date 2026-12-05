@@ -15,7 +15,7 @@
 import type { GameState, TickEvent } from '../types/gameState';
 import { MAX_RECENT_EVENTS } from '../types/gameState';
 import type { IntelligenceRecord } from '../types/unifiedAction';
-import { emitTrace } from './traceBuffer';
+import { emitTrace, isTracingEnabled } from './traceBuffer';
 import {
   INTEL_RELIABILITY_DECAY_PER_TICK,
   INTEL_RELIABILITY_FLOOR,
@@ -132,7 +132,8 @@ export function phaseIntelligenceDecay(state: GameState): Partial<GameState> {
       decayEvents.push(buildStalenessEvent(state, record, oldBand, newBand, tick));
     }
 
-    try {
+    // The summary is built per record per tick; skip the work when nobody is tracing.
+    if (isTracingEnabled()) try {
       emitTrace({
         tick,
         category: 'intelligence_decayed',

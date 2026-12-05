@@ -3415,7 +3415,7 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
       const result = tickEffects(s.graph, agent.id, s.tick, updatedEffectStates, {
         // THR-1241: gives `cooldown_multiplier` its owning-site read.
         graph: s.graph, effectStates: updatedEffectStates, persisted: s, tick: s.tick,
-      });
+      }, { inPlace: true }); // `updatedEffectStates` is this phase's own copy
       updatedEffectStates = result.updatedStates;
       // Collect hex mutations from hex_effect primitives — passed to phaseHexState below
       for (const mut of result.hexMutations) effectHexMutations.push(mut);
