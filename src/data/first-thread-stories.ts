@@ -6,7 +6,8 @@
  * its scenes exist under `src/data/encounters/first-thread-*.ts`.
  */
 
-import { SENTINEL_WORD_FROM_THE_WALL_ID } from './encounters/first-thread-sentinel';
+import type { UnifiedActionTemplate } from '../types/unifiedAction';
+import { FIRST_THREAD_SENTINEL, SENTINEL_WORD_FROM_THE_WALL_ID } from './encounters/first-thread-sentinel';
 
 export interface FirstThreadStory {
   /** The seed-only scene that opens the thread. */
@@ -31,3 +32,11 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     seedLabel: 'Something is still moving below the wall she used to watch.',
   },
 };
+
+/** Every scene that belongs to a First's own thread, by id. The ending reads it. */
+export const FIRST_THREAD_TEMPLATES: ReadonlyMap<string, UnifiedActionTemplate> = new Map(
+  [...FIRST_THREAD_SENTINEL].map(template => [template.id, template] as const),
+);
+
+/** The ending retells at most this many of her thread's scenes, the latest ones. @range 1–4 */
+export const FIRST_THREAD_ENDING_MAX_LINES = 2;

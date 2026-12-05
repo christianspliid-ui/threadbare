@@ -19,7 +19,8 @@ import { phaseDoomExpiry, phaseMandate, resetDecisionCache, resetEventCounter } 
 import { getFirstId } from '../meetingEncounter';
 import { markMortalDead } from '../agentLifecycle';
 import { clearTraces, enableTracing, getTraces } from '../traceBuffer';
-import { ageEnding, buildTwilightBeats, captureAgeMemories, openTwilight, rankGodHeldEntities, topGodHeldEntity } from '../twilight';
+import { ageEnding, buildTwilightBeats, captureAgeMemories, firstThreadLines, openTwilight, rankGodHeldEntities, topGodHeldEntity } from '../twilight';
+import { TWILIGHT_WORDS } from '../../data/twilight-content';
 import { ARCHETYPE_STAGE_NAMES } from '../../data/doom-content';
 import {
   DOOM_ENDING_LINES,
@@ -166,7 +167,8 @@ describe('THR-1381 E1 — the beats', () => {
 
     Object.assign(node.properties, { calling: 'Mender', callingTitleKey: 'mender' });
     beats = buildTwilightBeats(state, harvestWith(state, []), 1);
-    expect(beats.first?.line).toBe(`${node.name}, your First, lived to see the age end, a mender to the last.`);
+    expect(beats.first?.line).toBe(`${node.name}, your First, lived to see the age end.`);
+    expect(beats.first?.storyLines?.some(l => l.includes('came to call') && l.endsWith('a mender.'))).toBe(true);
 
     node.properties.deceased = true;
     beats = buildTwilightBeats(state, harvestWith(state, []), 1);
@@ -456,5 +458,36 @@ describe('THR-2250 — a Doom ending says how far the Mandate came', () => {
     const state = startTwilight(doomAt(0.2));
     const beats = buildTwilightBeats(state, computeHarvest(state), 1);
     expect(beats.ending.reckon).toBe('The Hunger for Order had barely begun.');
+  });
+});
+
+describe('the First in the ending: what you chose, what the world called her, how her thread went', () => {
+  const p = { they: 'she', them: 'her', their: 'her' } as never;
+
+  it('says both the chosen path and the earned calling, and either alone', () => {
+    expect(TWILIGHT_WORDS.firstPathAndCalling(p, 'the warlord of the loyal', 'reaver'))
+      .toBe('You chose her to become the warlord of the loyal. The world came to call her a reaver.');
+    expect(TWILIGHT_WORDS.firstPathAndCalling(p, 'the warlord of the loyal')).toBe('You chose her to become the warlord of the loyal.');
+    expect(TWILIGHT_WORDS.firstPathAndCalling(p, undefined, 'oracle')).toBe('The world came to call her an oracle.');
+    expect(TWILIGHT_WORDS.firstPathAndCalling(p)).toBeUndefined();
+  });
+
+  it('retells the latest scenes of her own thread from the chapter archive, by how they went', () => {
+    const chapter = (templateId: string, outcome: string, resolvedTick: number, actorId = 'ind_1') =>
+      ({ templateId, outcome, resolvedTick, actorId, resolved: true }) as never;
+    const state = {
+      chapterArchive: [
+        chapter('first.sentinel.word_from_the_wall', 'success', 50),
+        chapter('first.sentinel.the_third_watch', 'failure', 150),
+        chapter('first.sentinel.the_empty_post', 'critical_success', 780),
+        chapter('first.sentinel.the_drain_sealed', 'success', 400, 'ind_2'),
+        chapter('gather_local_tales', 'success', 800),
+      ],
+    } as never;
+    expect(firstThreadLines(state, 'ind_1', 'Seren')).toEqual([
+      'Seren heard a sound in the night, could not name it, and stood watch until dawn over nothing.',
+      'Seren told the sergeant she keeps a different watch now, and he went back to the wall without her.',
+    ]);
+    expect(firstThreadLines({} as never, 'ind_1', 'Seren')).toEqual([]);
   });
 });
