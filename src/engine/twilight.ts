@@ -46,6 +46,9 @@ import {
 import { getFirstId } from './meetingEncounter';
 import { isAspect } from './aspects';
 import { readStoredCalling } from './calling';
+import { firstPathFromRecord, firstPathInLine } from './firstPath';
+import type { MeetingChoiceRecord } from '../types/meetingEncounter';
+import { FIRST_THREAD_ENDING_MAX_LINES, FIRST_THREAD_TEMPLATES } from '../data/first-thread-stories';
 import { getSpherePoints, rankSpherePoints } from './spherePoints';
 
 /**
@@ -90,6 +93,11 @@ export interface TwilightFirst {
    * only when the thread edge holds its fact. Empty when neither does.
    */
   lines?: string[];
+  /**
+   * What you chose for the First, what the world came to call them, and how their own
+   * thread went. Shown between `line` and `lines`. Absent when there is nothing to say.
+   */
+  storyLines?: string[];
   /** THR-2229 — the Apotheosis fact behind its line. */
   apotheosis?: { band: string; godPaid: boolean; result: ApotheosisResultClass };
   /** THR-2229 — the Ordeal fact behind its line. */
@@ -317,6 +325,26 @@ export function firstEndingLines(story: FirstStory): Pick<TwilightFirst, 'lines'
   return out;
 }
 
+const WON_OUTCOMES: ReadonlySet<string> = new Set(['success', 'critical_success', 'contested_won']);
+
+/**
+ * How the First's own thread went (`first-thread-stories.ts`): the latest scenes of it
+ * she played, each in the template's own closing sentence. Read from the chapter
+ * archive, so the ending says only what happened.
+ */
+export function firstThreadLines(state: GameState, firstId: string, name: string): string[] {
+  return (state.chapterArchive ?? [])
+    .filter(c => c.actorId === firstId && c.resolved && c.outcome && FIRST_THREAD_TEMPLATES.has(c.templateId))
+    .sort((a, b) => a.resolvedTick - b.resolvedTick)
+    .slice(-FIRST_THREAD_ENDING_MAX_LINES)
+    .map(c => {
+      const words = FIRST_THREAD_TEMPLATES.get(c.templateId)?.narrativeTemplates;
+      const sentence = WON_OUTCOMES.has(c.outcome as string) ? words?.success : words?.failure;
+      return (sentence ?? '').replace(/\{name\}|\{actor\}/g, name);
+    })
+    .filter(sentence => sentence.length > 0);
+}
+
 /** The First and their fate (Decided 4), or undefined when no First was bonded. */
 export function firstFate(state: GameState): TwilightFirst | undefined {
   const graph = state.graph;
@@ -347,13 +375,33 @@ export function firstFate(state: GameState): TwilightFirst | undefined {
     : node.properties?.deceased === true || node.properties?.alive === false ? 'died' : 'lived';
   const callingTitle = readStoredCalling(node)?.title?.trim();
   const calling = callingTitle ? callingTitle.toLowerCase() : undefined;
+  // A Return ending took them out of the god's hand: say how, whether or not the node
+  // is also marked dead, so this screen and the Threads row ("Gone") agree.
+  const returned = fate !== 'aspect' && story && story.id === id && story.returnEnding
+    ? TWILIGHT_WORDS.firstReturned[story.returnEnding]
+    : undefined;
   const line = fate === 'aspect'
     ? TWILIGHT_WORDS.firstAspect(name)
+    : returned && story
+    ? returned(name, story.pronouns)
     : fate === 'died'
     ? TWILIGHT_WORDS.firstDied(name)
-    : TWILIGHT_WORDS.firstLived(name, calling);
+    : TWILIGHT_WORDS.firstLived(name);
   const ending = story && story.id === id ? firstEndingLines({ ...story, name }) : { lines: [] };
-  return { id, name, fate, ...(calling ? { calling } : {}), line, present: true, ...ending };
+  let storyLines: string[] = [];
+  if (story && story.id === id) {
+    // Read the record off her own thread edge: the Return clears `courtPosition`, so
+    // the "which thread is the First's" lookup no longer finds a returned First.
+    const record = state.ascendantId
+      ? graph.getOutgoingEdges(state.ascendantId, 'thread').find(e => e.target === id)?.properties.meetingChoiceRecord
+      : undefined;
+    const pathTitle = firstPathFromRecord(record as MeetingChoiceRecord | undefined)?.title?.trim();
+    const pathLine = TWILIGHT_WORDS.firstPathAndCalling(
+      story.pronouns, pathTitle ? firstPathInLine(pathTitle) : undefined, calling,
+    );
+    storyLines = [...(pathLine ? [pathLine] : []), ...firstThreadLines(state, id, name)];
+  }
+  return { id, name, fate, ...(calling ? { calling } : {}), line, present: true, ...(storyLines.length > 0 ? { storyLines } : {}), ...ending };
 }
 
 function capitalize(s: string): string {

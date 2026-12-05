@@ -150,6 +150,13 @@ describe('the story tellings cap (E3 / D5)', () => {
     expect(idsOf(applyStoryTellingsCap(g, AGENT, tick, entries(STORY, CHORE, OTHER_STORY), told))).toEqual([CHORE, OTHER_STORY]);
   });
 
+  it('relaxed with nothing untold in reach, only the least-told stories come back', () => {
+    const g = makeGraph({ attentionMode: 'pause', extra: { lastStoryChapterStartTick: 100 } });
+    const tick = 100 + STORY_DROUGHT_RELAX_TICKS;
+    const counts = { [STORY]: 2, [OTHER_STORY]: 1 };
+    expect(idsOf(applyStoryTellingsCap(g, AGENT, tick, entries(STORY, CHORE, OTHER_STORY), counts))).toEqual([CHORE, OTHER_STORY]);
+  });
+
   it('passes every agent who is not a paused mortal through untouched', () => {
     const auto = makeGraph({ attentionMode: 'auto_resolve' });
     const list = entries(STORY, CHORE);

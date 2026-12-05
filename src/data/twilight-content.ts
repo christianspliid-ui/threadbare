@@ -44,9 +44,28 @@ export const TWILIGHT_WORDS = {
 
   // ─── Beat 2 — the First ───────────────────────────────────────────
   firstAspect: (first: string) => `${first}, your First, stands at the end of the age as your Aspect.`,
-  firstLived: (first: string, calling?: string) => calling
-    ? `${first}, your First, lived to see the age end, ${article(calling)} ${calling} to the last.`
-    : `${first}, your First, lived to see the age end.`,
+  firstLived: (first: string) => `${first}, your First, lived to see the age end.`,
+  /**
+   * What you made of the First and what the world made of them. The path is the one
+   * chosen at the bond ("the warlord of the loyal"); the calling is earned in play and
+   * may not match it, which is the point of saying both.
+   */
+  firstPathAndCalling: (p: FirstPronouns, path?: string, calling?: string): string | undefined => {
+    const called = calling ? `${article(calling)} ${calling}` : undefined;
+    if (path && called) return `You chose ${p.them} to become ${path}. The world came to call ${p.them} ${called}.`;
+    if (path) return `You chose ${p.them} to become ${path}.`;
+    if (called) return `The world came to call ${p.them} ${called}.`;
+    return undefined;
+  },
+  /** A First whose Return ending took them out of the god's hand before the age ended. */
+  firstReturned: {
+    loyal_ascension: (first: string) => `${first}, your First, stands at your side as the age ends.`,
+    sacrifice: (first: string, p: FirstPronouns) => `${first}, your First, gave ${p.their} life for you before the age ended.`,
+    vanishing: (first: string) => `${first}, your First, walked out of your sight before the age ended and was not seen again.`,
+    transcendence: (first: string) => `${first}, your First, became one with the land before the age ended.`,
+    usurper: (first: string) => `${first}, your First, turned against you before the age ended.`,
+    monster: (first: string) => `${first}, your First, became a terror before the age ended.`,
+  } as Readonly<Record<string, (first: string, p: FirstPronouns) => string>>,
   firstDied: (first: string) => `${first}, your First, died before the age ended.`,
 
   // ─── Beat 3 — what the world will remember ────────────────────────

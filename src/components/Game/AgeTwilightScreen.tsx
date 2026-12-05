@@ -190,6 +190,10 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
                   {firstRest !== null ? <><EntityLink id={first.id} name={first.name} entityRef={{ kind: 'agent', id: first.id }} />{firstRest}</> : first.line}
                 </p>
               )}
+              {/* What you chose for them, what the world called them, how their own thread went. */}
+              {(first.storyLines ?? []).map((l, i) => (
+                <p key={`story-${i}`} className="text-sm text-amber-100/80 leading-relaxed" data-testid="age-twilight-first-story">{l}</p>
+              ))}
               {/* THR-2229 — what the god did with its First: the threshold, then the Ordeal. */}
               {(first.lines ?? []).map((l, i) => (
                 <p key={i} className="text-sm text-amber-100/80 leading-relaxed" data-testid="age-twilight-first-line">

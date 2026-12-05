@@ -49,7 +49,9 @@ describe('THR-1381 — AgeTwilightScreen', () => {
     expect(ending.textContent).toContain('From here you watch; you cannot act.');
 
     expect(beats.first).toBeDefined();
-    expect(screen.getByTestId('age-twilight-first').textContent).toBe(beats.first!.line);
+    expect(screen.getByTestId('age-twilight-first').textContent).toBe(
+      [beats.first!.line, ...(beats.first!.storyLines ?? []), ...(beats.first!.lines ?? [])].join(''),
+    );
 
     const memories = screen.getAllByTestId('age-twilight-memory').map(li => li.textContent);
     expect(memories).toEqual(beats.memories.map(m => m.summary));
