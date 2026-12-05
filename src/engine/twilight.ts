@@ -46,7 +46,8 @@ import {
 import { getFirstId } from './meetingEncounter';
 import { isAspect } from './aspects';
 import { readStoredCalling } from './calling';
-import { getFirstPathFor, firstPathInLine } from './firstPath';
+import { firstPathFromRecord, firstPathInLine } from './firstPath';
+import type { MeetingChoiceRecord } from '../types/meetingEncounter';
 import { FIRST_THREAD_ENDING_MAX_LINES, FIRST_THREAD_TEMPLATES } from '../data/first-thread-stories';
 import { getSpherePoints, rankSpherePoints } from './spherePoints';
 
@@ -374,22 +375,27 @@ export function firstFate(state: GameState): TwilightFirst | undefined {
     : node.properties?.deceased === true || node.properties?.alive === false ? 'died' : 'lived';
   const callingTitle = readStoredCalling(node)?.title?.trim();
   const calling = callingTitle ? callingTitle.toLowerCase() : undefined;
-  // A Return ending took them out of the god's hand: say that, never "lived to see the
-  // age end", so this screen and the Threads row ("Gone") agree.
-  const returned = fate === 'lived' && story && story.id === id && story.returnEnding
+  // A Return ending took them out of the god's hand: say how, whether or not the node
+  // is also marked dead, so this screen and the Threads row ("Gone") agree.
+  const returned = fate !== 'aspect' && story && story.id === id && story.returnEnding
     ? TWILIGHT_WORDS.firstReturned[story.returnEnding]
     : undefined;
   const line = fate === 'aspect'
     ? TWILIGHT_WORDS.firstAspect(name)
-    : fate === 'died'
-    ? TWILIGHT_WORDS.firstDied(name)
     : returned && story
     ? returned(name, story.pronouns)
+    : fate === 'died'
+    ? TWILIGHT_WORDS.firstDied(name)
     : TWILIGHT_WORDS.firstLived(name);
   const ending = story && story.id === id ? firstEndingLines({ ...story, name }) : { lines: [] };
   let storyLines: string[] = [];
   if (story && story.id === id) {
-    const pathTitle = getFirstPathFor(graph, state.ascendantId, id)?.title?.trim();
+    // Read the record off her own thread edge: the Return clears `courtPosition`, so
+    // the "which thread is the First's" lookup no longer finds a returned First.
+    const record = state.ascendantId
+      ? graph.getOutgoingEdges(state.ascendantId, 'thread').find(e => e.target === id)?.properties.meetingChoiceRecord
+      : undefined;
+    const pathTitle = firstPathFromRecord(record as MeetingChoiceRecord | undefined)?.title?.trim();
     const pathLine = TWILIGHT_WORDS.firstPathAndCalling(
       story.pronouns, pathTitle ? firstPathInLine(pathTitle) : undefined, calling,
     );

@@ -44,6 +44,7 @@ import {
 } from '../types/unifiedAction';
 import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import { getAnyEncounterById } from '../data/encounter-content';
+import { FIRST_THREAD_TEMPLATES } from '../data/first-thread-stories';
 import { isBranchingTemplate, isFactoryEncounterTemplate } from './kpi/gameplayKpi';
 import { enrichProse, gatherNarrativeContext, resolveEncounterTitle } from './proseEnrichment';
 import { actionGodPaid, resolveStepDefinition } from './unifiedActionLifecycle';
@@ -74,6 +75,9 @@ const DEPARTED_MORTAL = 'a departed mortal';
  */
 export function isEncounterAction(templateId: string): boolean {
   return getAnyEncounterById(templateId) !== undefined
+    // The First's own thread lives in the registry only; its scenes are chapters too,
+    // and the ending retells them from the archive.
+    || FIRST_THREAD_TEMPLATES.has(templateId)
     || isBranchingTemplate(templateId)
     || isFactoryEncounterTemplate(templateId);
 }

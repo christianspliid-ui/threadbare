@@ -132,7 +132,14 @@ export function applyStoryTellingsCap<T extends { templateId: string; journeyGoa
   // the repeat a player notices (played age, 2026-12-04: one story told three times).
   if (isTellingsCapRelaxed(graph, agentId, tick)) {
     const hasUntoldStory = candidates.some(c => !isRoutineTemplate(c.templateId) && !told(c));
-    if (!hasUntoldStory) return candidates;
+    if (!hasUntoldStory) {
+      // Every story in reach is told. Let back only the ones told the fewest times, so
+      // the retellings rotate (played age, 2026-12-05: with the whole list let back,
+      // "Flawed Steel" won three times).
+      const tellings = (c: T): number => attemptCount[c.templateId] ?? 0;
+      const fewest = Math.min(...candidates.filter(told).map(tellings));
+      return candidates.filter(c => !told(c) || tellings(c) === fewest);
+    }
   }
   const dropped = new Set<string>();
   const kept = candidates.filter(c => {
