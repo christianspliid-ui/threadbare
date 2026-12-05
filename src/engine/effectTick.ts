@@ -464,8 +464,15 @@ export function tickEffects(
   tick: number,
   effectStates: Map<string, EffectRuntimeState>,
   overrideCtx?: RuleOverrideContext,
+  /**
+   * `inPlace`: write into `effectStates` instead of a copy. For a caller that already
+   * owns a working copy and ticks many agents against it (the tick loop). Copying the
+   * whole map once per agent made this phase grow with agents × states: 14 ms a tick
+   * at the start of an age, 190 ms by year two (measured 2026-12-05).
+   */
+  options?: { inPlace?: boolean },
 ): EffectTickResult {
-  const updatedStates = new Map(effectStates);
+  const updatedStates = options?.inPlace === true ? effectStates : new Map(effectStates);
 
   // THR-1241: read once per agent per tick, not once per cooldown effect — the
   // value cannot change mid-walk, and the read walks the agent's attachments.
