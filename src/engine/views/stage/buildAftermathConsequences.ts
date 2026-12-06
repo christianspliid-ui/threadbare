@@ -854,7 +854,10 @@ export function buildAftermathConsequences(
       // Incidental drift renders as tag + cluster with no sentence. An author
       // who wrote a cause clause meant it to be read, so it always overrides.
       compact: change.storyWeight === 'incidental' && !causeClause,
-      delta: withReading(deltaClusterFor(change, nounText), reachDomainFor(stateNoun) !== undefined),
+      // Only a change with a scale has a size to say: an item is gained or it is not.
+      delta: change.magnitude
+        ? withReading(deltaClusterFor(change, nounText), reachDomainFor(stateNoun) !== undefined)
+        : deltaClusterFor(change, nounText),
       tone: toneFor(kind, change),
       icon: iconRef && resolveIcon ? resolveIcon(iconRef) : undefined,
     });

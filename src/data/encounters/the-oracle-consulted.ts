@@ -245,7 +245,7 @@ const READ_LOST = {
       effects: [
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'eye.riddle_pursued',
+          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
           delayTicks: 30,
           priority: 0.8,
           seedLabel: 'The tablet read a second time, with the family\'s claim already filed',
@@ -269,7 +269,7 @@ const READ_LOST = {
           category: 'concealed_action' as const,
           severity: 0.5,
           label: 'gave scholars a false reading of an ancestor tablet and let it stand',
-          revealFamilies: ['eye.riddle_pursued', 'scholar', 'archive'],
+          revealFamilies: ['eye.revelation', 'scholar', 'archive'],
         },
         {
           kind: 'recent_event' as const,
@@ -322,7 +322,7 @@ const RIDDLE_LOST = {
       effects: [
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'eye.riddle_pursued',
+          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
           delayTicks: 30,
           priority: 0.8,
           seedLabel: 'The plain reading, offered to two scholars who were made fools of',
@@ -346,7 +346,7 @@ const RIDDLE_LOST = {
           category: 'reputation_note' as const,
           severity: 0.4,
           label: 'known among scholars for a riddle that cost two of them their standing',
-          revealFamilies: ['eye.riddle_pursued', 'scholar', 'archive'],
+          revealFamilies: ['eye.revelation', 'scholar', 'archive'],
         },
         {
           kind: 'recent_event' as const,

@@ -266,7 +266,7 @@ const ACCEPT_LOST = {
       effects: [
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'heart.devotion',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 25,
           priority: 0.8,
           seedLabel: 'The pilgrim, found again on the road south, with the herbs still owed a proper receiving',
@@ -344,7 +344,7 @@ const BLESS_LOST = {
       effects: [
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'heart.devotion',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 25,
           priority: 0.8,
           seedLabel: 'The pilgrim who thinks they were refused, met again before the next shrine',

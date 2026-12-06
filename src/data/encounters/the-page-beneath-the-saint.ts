@@ -494,7 +494,7 @@ const TRUTH_BURIED_ENDINGS: AftermathVariant = {
           effects: [
             {
               kind: 'encounter_seed' as const,
-              encounterFamily: 'veil.kept_secret',
+              query: { kind: 'encounter_template', tags: ['#temple_errand'] },
               delayTicks: 30,
               priority: 0.85,
               seedLabel: 'A second night in the lower stacks, to mend a forgery before it is read',
@@ -517,7 +517,7 @@ const TRUTH_BURIED_ENDINGS: AftermathVariant = {
               category: 'concealed_action' as const,
               severity: 0.6,
               label: 'forged two leaves of a founding chronicle, badly, to hide what was sealed behind them',
-              revealFamilies: ['veil.kept_secret', 'archive', 'scholar'],
+              revealFamilies: ['veil.truth', 'archive', 'scholar'],
             },
             {
               kind: 'recent_event' as const,
@@ -588,7 +588,7 @@ const TRUTH_SURFACED_ENDINGS: AftermathVariant = {
           effects: [
             {
               kind: 'encounter_seed' as const,
-              encounterFamily: 'veil.new_canon',
+              query: { kind: 'encounter_template', tags: ['#temple_errand'] },
               delayTicks: 25,
               priority: 0.85,
               seedLabel: 'The chronicle carried out of the lower stacks, with the order already watching the door',
@@ -611,7 +611,7 @@ const TRUTH_SURFACED_ENDINGS: AftermathVariant = {
               category: 'secret_knowledge' as const,
               severity: 0.55,
               label: 'leaked a leaf of the true founding chronicle and let the order laugh it away',
-              revealFamilies: ['veil.new_canon', 'archive', 'scholar'],
+              revealFamilies: ['veil.truth', 'archive', 'scholar'],
             },
             {
               kind: 'recent_event' as const,
