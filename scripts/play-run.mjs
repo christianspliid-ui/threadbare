@@ -404,6 +404,8 @@ async function play(page) {
       return;
     }
 
+    // World time is about to pass, so any step asked again after this is a new ask.
+    stepAsks.clear();
     const tickStarted = Date.now();
     const error = await page.evaluate(async (n) => {
       try {
