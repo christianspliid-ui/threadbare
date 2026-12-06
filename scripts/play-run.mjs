@@ -36,6 +36,8 @@ const SILENT_EVERY = 3;
 const HOLD_TRIES_BEFORE_FALLBACK = 3;
 const HOLD_TRIES_BEFORE_STOP = 8;
 const BOOT_TIMEOUT_MS = 120_000;
+/** A step that asks for the player this many times is not moving on. */
+const SAME_STEP_ASKS_BEFORE_STOP = 3;
 const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
 /** Enters through the title screen and the opening, as a player does. `PLAY_RUN_SEEDED=1` starts in a seeded game instead. */
 const FRONT_DOOR = process.env.PLAY_RUN_SEEDED !== '1';
@@ -202,6 +204,7 @@ async function play(page) {
   let lastChoice = '';
   let choiceTries = 0;
   let lastMeetingPress = '';
+  const stepAsks = new Map();
 
   while (ticks < MAX_TICKS) {
     if (Date.now() - startedAt > WALL_CLOCK_LIMIT_MS) {
@@ -245,6 +248,26 @@ async function play(page) {
     if (screen.commit) {
       holdTries = 0;
       sceneSteps += 1;
+      // The same step asked for a third time means a commit did not move it on: say
+      // what holds it and stop, instead of pressing the button until time runs out.
+      const stepKey = `${screen.title}|${(screen.prose ?? '').slice(0, 120)}`;
+      stepAsks.set(stepKey, (stepAsks.get(stepKey) ?? 0) + 1);
+      if (stepAsks.get(stepKey) >= SAME_STEP_ASKS_BEFORE_STOP) {
+        const why = await page
+          .evaluate(async () => ({
+            holds: await window.__DEBUG.getPlayerHolds?.(),
+            clock: await window.__DEBUG.getClockHold?.(),
+            interrupts: await window.__DEBUG.getInterruptState?.(),
+          }))
+          .catch((error) => ({ error: String(error) }));
+        record('stuck', {
+          date,
+          title: oneLine(screen.title, 120),
+          text: `the same step asked ${SAME_STEP_ASKS_BEFORE_STOP} times / ${JSON.stringify(why).slice(0, 3000)}`,
+        });
+        await page.screenshot({ path: path.join(OUT_DIR, 'stuck.png'), timeout: 20_000 }).catch(() => {});
+        return;
+      }
       await shot(page, 'scene', oneLine(screen.title, 60).replace(/\s*Waits for you$/, ''));
       let played = null;
       if (sceneSteps % SILENT_EVERY !== 0 && screen.cards.length > 0) {
