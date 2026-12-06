@@ -618,7 +618,7 @@ export interface EncounterStageAftermathModel {
   resultLine?: string;
   /** The ending as a headline ("Won, at a price") and how to colour it. */
   verdict?: { readonly word: string; readonly tone: 'gain' | 'cost' | 'loss' };
-  /** The overview after `resultLine`. Present exactly when `resultLine` is. */
+  /** The overview after `resultLine`. Present exactly when `resultLine` is; empty when nothing follows it. */
   overviewStory?: string;
   /**
    * THR-2178 — the plain opening line on a chapter no step of which offered the god

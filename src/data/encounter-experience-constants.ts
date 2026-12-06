@@ -135,3 +135,15 @@ export const OUTCOME_CRITICAL_SUCCESS_ZONE_FRACTION = 0.3;
 export const OUTCOME_FAIL_FORWARD_ZONE_FRACTION = 0.2;
 // Within the failure zone (roll > p), top CRITICAL_FAIL_ZONE_FRACTION → critical_fail.
 export const OUTCOME_CRITICAL_FAIL_ZONE_FRACTION = 0.15;
+
+/**
+ * 2026-12-06 — a failed final step loses the encounter.
+ *
+ * A step marked `continue_weakened` let the mortal push on after a failure, and
+ * the encounter then always ended "won, at a price", even when every step had
+ * failed. Christian: "just failing with no consequence is boring". With this on,
+ * a failure on the last step ends the encounter as lost; a failure on an earlier
+ * step followed by a final step that holds is still a win at a price. Off
+ * restores the old rule everywhere it is read (the lifecycle and the forecast).
+ */
+export const FINAL_STEP_FAILURE_LOSES = true;

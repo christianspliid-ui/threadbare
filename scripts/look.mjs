@@ -1,5 +1,7 @@
 // A quick look at one screen, for the director's inner loop.
 //   node scripts/look.mjs scene      the first scene with a hand, top and scrolled to the bottom
+//   LOOK_QUERY='spawn=reputation.star.the_star_pilgrim&outcome=failure' node scripts/look.mjs aftermath
+//                                    a lost ending: extra URL flags ride on LOOK_QUERY
 // Needs a dev server: `npx vite --port 5199 --strictPort`. Pictures go to .cache/look/.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -22,7 +24,8 @@ const TARGETS = {
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width, height } });
-await page.goto(`${BASE}/?view=game&seeded&size=medium`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+const extra = process.env.LOOK_QUERY ? `&${process.env.LOOK_QUERY}` : '';
+await page.goto(`${BASE}/?view=game&seeded&size=medium${extra}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
 await page.waitForFunction(() => window.__DEBUG?.tick, null, { timeout: 120_000 });
 const has = (sel) => page.locator(sel).first().isVisible().catch(() => false);
 let found = false;

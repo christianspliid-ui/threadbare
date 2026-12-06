@@ -54,6 +54,7 @@ import {
   outcomeClause,
   outcomeSentence,
   priceRowFor,
+  lossRowFor,
   factionStandingSentence,
   gateStateSentence,
   growthSentence,
@@ -79,6 +80,7 @@ import {
   isStepSuccess,
   isActionStepBranch,
   resolveAftermathVariant,
+  LOSS_OUTCOMES,
 } from '../types/unifiedAction';
 import { applyAgentDecidedBranches } from './encounters/branchDecision';
 import { computeCapability, computeCapabilityWithRawBonus } from './domainCapability';
@@ -1276,6 +1278,9 @@ export function buildEncounterAftermathOverview(
   // THR-1964 — the cause line, when given, *is* the first sentence: it opens with
   // the same outcome sentence and goes on to say what decided it.
   const lead = causeLine ?? outcomeSentence(actorName, templateName, outcome);
+  // 2026-12-06 — a loss ends on its result. "…left one skill shift behind in the
+  // world" under "Lost" read as a consolation tally; the rows say what was left.
+  if (outcome && LOSS_OUTCOMES.has(outcome)) return lead;
   if (!highlightPhrase) {
     return `${lead} The scene moved on quietly, but the world still bent a little around it.`;
   }
@@ -3984,6 +3989,14 @@ function withResolvedAftermathSummary(
       paidAtCostStep: finalAction.stepOutcomes.includes('success_at_cost'),
       steps: resolvedSteps,
     });
+    // 2026-12-06 — a loss always names what it left behind.
+    const lossRow = lossRowFor({
+      outcome: finalAction.outcome,
+      actorId: finalAction.actorId,
+      actorName: currentActorName,
+      templateName: title,
+      changes: summaryChanges,
+    });
     const finalSummary: EncounterAftermathSummary = {
       encounterId: action.templateId,
       outcome: finalAction.outcome,
@@ -3998,7 +4011,7 @@ function withResolvedAftermathSummary(
           causeLine,
         ),
       causeLine,
-      changes: priceRow ? [...summaryChanges, priceRow] : summaryChanges,
+      changes: priceRow ? [...summaryChanges, priceRow] : lossRow ? [...summaryChanges, lossRow] : summaryChanges,
       narrativeTag,
       // THR-1029 §3 — these two defaults are player-facing prose and were written
       // in system register. "Consequence thread" is a schema noun, not a game noun,

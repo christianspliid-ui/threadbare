@@ -22,6 +22,7 @@ import type { EncounterSupportBinding, EncounterChoiceMemory } from '../types/en
 import { SCALE_PRIORITY, isStepSuccess, isStepFailure, isActionStepBranch } from '../types/unifiedAction';
 import { tierScaledDuration } from './targetTierScaling';
 import { FIGHT_RESULT_ACTION_OUTCOME } from '../data/fight-constants';
+import { FINAL_STEP_FAILURE_LOSES } from '../data/encounter-experience-constants';
 
 // ─── Counter for deterministic IDs ──────────────────────────────
 
@@ -405,7 +406,9 @@ function computeStepDuration(
  * Phase 3: Determine the overall action outcome from the full step outcome history.
  *
  * Rules:
- * - Any step failure/critical_failure with continue_weakened → success_at_cost
+ * - The final step failed → failure (`FINAL_STEP_FAILURE_LOSES`): how it ended
+ *   decides it, and a mortal who pushed on only to fail at the end has lost
+ * - An earlier step failure with continue_weakened → success_at_cost
  * - Any success_at_cost step → success_at_cost (costs propagate)
  * - Any critical_success step on an otherwise clean run → critical_success
  *   (THR-571: relaxed from "all-crit OR final-step-crit" so a single fluke of
@@ -414,6 +417,11 @@ function computeStepDuration(
  */
 function computeFinalActionOutcome(stepOutcomes: readonly StepOutcome[]): UnifiedActionOutcome {
   if (stepOutcomes.length === 0) return 'failure';
+
+  const finalStep = stepOutcomes[stepOutcomes.length - 1];
+  if (FINAL_STEP_FAILURE_LOSES && isStepFailure(finalStep)) {
+    return finalStep === 'critical_failure' ? 'critical_failure' : 'failure';
+  }
 
   const hasAnyFailure = stepOutcomes.some(isStepFailure);
   const hasAnyCost = stepOutcomes.includes('success_at_cost') || stepOutcomes.includes('near_miss');
