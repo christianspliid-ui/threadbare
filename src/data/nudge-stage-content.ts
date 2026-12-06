@@ -714,3 +714,18 @@ export const WHISPER_NO_NEXT_STEP_SENTENCE =
  */
 export const WHISPER_UNSETTLED_NEXT_STEP_SENTENCE =
   'What comes after this is not yet settled. It turns on how this goes.';
+
+// ─── Reading the hand (2026-12-06) ─────────────────────────────────
+
+/** Heads the odds on the hand bar, where the choice is made. */
+export const NUDGE_BAR_ODDS_LABEL = 'Odds';
+/** Beside the bar's odds while no card is staged. */
+export const NUDGE_BAR_ODDS_NO_HAND = 'as it stands, with no card played';
+/** Beside the bar's odds when the staged cards leave the odds where they were. */
+export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
+/** Names the pip row on a card: the pips say how far the card moves the odds. */
+export const NUDGE_CARD_ODDS_LABEL = 'Odds';
+/** The line every card in the hand shared, said once on the bar. */
+export function nudgeHandSharedHintLine(hint: string): string {
+  return `Every card here: ${hint.charAt(0).toLowerCase()}${hint.slice(1)}`;
+}

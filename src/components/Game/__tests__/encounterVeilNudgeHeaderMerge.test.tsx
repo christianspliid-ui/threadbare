@@ -345,9 +345,13 @@ describe('THR-1791 — one odds word per chapter step', () => {
 
     // The whole veil, not just the title row: the title row, the context strip,
     // the legend and the hand together carry exactly one odds word.
-    const words = visibleTierWords(document.body);
-    expect(words, `tier words on the header: ${words.join(', ')}`).toHaveLength(1);
+    // Since 2026-12-06 the hand bar repeats the header's word beside the commit,
+    // where the choice is made. It is still one word: never the old tier beside the new.
+    const words = [...new Set(visibleTierWords(document.body))];
+    expect(words, `tier words on the stage: ${words.join(', ')}`).toHaveLength(1);
     expect(words[0]).toBe(screen.getByTestId('nudge-forecast-pill').textContent?.toLowerCase());
+    expect(screen.getByTestId('nudge-bar-odds').getAttribute('data-forecast-tier'))
+      .toBe(screen.getByTestId('nudge-forecast-pill').getAttribute('data-forecast-tier'));
   });
 
   it('a Star tier-2 mortal reads "Charted", and a moved hand still shows one tier word (THR-1790)', () => {

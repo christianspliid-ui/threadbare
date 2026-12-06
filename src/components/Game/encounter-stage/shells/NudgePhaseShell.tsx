@@ -31,10 +31,15 @@ import {
   NUDGE_EMPTY_HAND_LINE,
   nudgeHandMoreLine,
   NUDGE_READING_LEGEND_STORE_KEY,
+  NUDGE_BAR_ODDS_LABEL,
+  NUDGE_BAR_ODDS_NO_HAND,
+  NUDGE_BAR_ODDS_UNMOVED,
+  NUDGE_CARD_ODDS_LABEL,
+  nudgeHandSharedHintLine,
   nudgeHandStepLine,
 } from '../../../../data/nudge-stage-content';
 import { usePrefersReducedMotion } from '../../../../hooks/usePrefersReducedMotion';
-import { NudgeBalance, NudgeReadingMarks } from './NudgeStageHeader';
+import { ForecastPill, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
 import {
   isNudgeDesignerViewEnabled,
   subscribeNudgeDesignerView,
@@ -82,6 +87,31 @@ function retireReadingLegend(): void {
   } catch {
     // Private browsing or quota: the legend stays, which is the designed failure.
   }
+}
+
+/** The art path a nudge card's picture band draws, or undefined for the designed tile. */
+function nudgeCardArtPath(card: Pick<NudgeHandCard, 'imageTag' | 'sphere'>): string | undefined {
+  return resolveEncounterImagePath({ tag: card.imageTag, kind: 'nudge', sphere: card.sphere }) ?? undefined;
+}
+
+/** Ids of the cards whose picture another card in the same hand also wears. */
+export function cardsSharingAPicture(cards: readonly NudgeHandCard[]): ReadonlySet<string> {
+  const byPath = new Map<string, string[]>();
+  for (const card of cards) {
+    const path = nudgeCardArtPath(card) ?? '';
+    byPath.set(path, [...(byPath.get(path) ?? []), card.id]);
+  }
+  const shared = new Set<string>();
+  for (const ids of byPath.values()) if (ids.length > 1) for (const id of ids) shared.add(id);
+  return shared;
+}
+
+/** The Mandate line when every card of a hand of two or more carries the same one, else null. */
+export function sharedHandHint(cards: readonly NudgeHandCard[]): string | null {
+  if (cards.length < 2) return null;
+  const first = cards[0].mandateHint;
+  if (!first) return null;
+  return cards.every((card) => card.mandateHint === first) ? first : null;
 }
 
 /** The hand bar's lit button: the act the bar most wants taken. */
@@ -351,20 +381,22 @@ export function NudgeCard({
   card,
   designerView,
   onToggle,
+  plainFace = false,
+  hintOnBar = false,
 }: {
   card: NudgeHandCard;
   designerView: boolean;
   onToggle: () => void;
+  /** The card's picture is one another card in the hand also wears: draw no picture band. */
+  plainFace?: boolean;
+  /** Every card in the hand carries the same Mandate line, so the bar says it once. */
+  hintOnBar?: boolean;
 }) {
   const dimmed = card.state === 'dimmed' && !card.selected;
   // THR-777: manifest lookup on the authored tag, sphere as a refinement.
   // THR-832 batch 2 generated the 16 nudge concept generics and gave the kind a
   // category generic, so this now resolves for every card in practice.
-  const artPath = resolveEncounterImagePath({
-    tag: card.imageTag,
-    kind: 'nudge',
-    sphere: card.sphere,
-  });
+  const artPath = nudgeCardArtPath(card);
 
   // THR-1002: the zone stack moved to `shared/CardFace` so the action card draws
   // the same face. This adapter is all that remains of the nudge card, and its
@@ -417,7 +449,9 @@ export function NudgeCard({
         // THR-2206 — the price hover says where the price is drawn from.
         ...(card.costNote ? { costNote: card.costNote } : {}),
         // THR-2208 — the spend counts toward the Mandate (only when it will).
-        ...(card.mandateHint ? { costHint: card.mandateHint } : {}),
+        ...(card.mandateHint && !hintOnBar ? { costHint: card.mandateHint } : {}),
+        ...(plainFace ? { hidePicture: true } : {}),
+        oddsLabel: NUDGE_CARD_ODDS_LABEL,
         ...(card.costChannels ? { costChannels: card.costChannels } : {}),
         ...(card.provenance ? { provenance: card.provenance } : {}),
         name: card.name,
@@ -513,6 +547,12 @@ export function NudgePhaseShell({
   const cardsBelow = useCardsBelowBar(shellRef, rowRef, barRef, hand.cards.length);
   // The line never shows while the hand fits (THR-1942).
   const cardsBelowBar = handOverflow ? cardsBelow.below : 0;
+  // 2026-12-06 (Christian: "make the different data easier to read in order to
+  // be able to make choices"). A picture five cards share tells the cards apart
+  // by nothing and pushes what does differ off the screen; a line every card
+  // repeats is said once, on the bar.
+  const sharedPictures = cardsSharingAPicture(hand.cards);
+  const sharedMandateHint = sharedHandHint(hand.cards);
   // Cards wait under the bar and none is staged: the bar's lit button leads to them.
   const handUnseen = cardsBelowBar > 0 && hand.selectedIds.length === 0;
 
@@ -632,6 +672,8 @@ export function NudgePhaseShell({
                   card={card}
                   designerView={designerView}
                   onToggle={() => hand.toggle(card.id)}
+                  plainFace={sharedPictures.has(card.id)}
+                  hintOnBar={sharedMandateHint !== null}
                 />
               </NudgeCardEssencePreview>
             ))}
@@ -739,6 +781,32 @@ export function NudgePhaseShell({
             {nudgeHandMoreLine(cardsBelowBar, hand.cards.length)}
           </Button>
         )}
+        {sharedMandateHint && hand.cards.length > 0 && (
+          <p
+            data-testid="nudge-hand-mandate-hint"
+            style={{ fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic', margin: '0 0 8px' }}
+          >
+            {nudgeHandSharedHintLine(sharedMandateHint)}
+          </p>
+        )}
+        {/* The odds, where the choice is made. The header's pill scrolls away with
+            the story once the god goes down to the hand, and the hand is what moves it. */}
+        <div
+          data-testid="nudge-bar-odds"
+          data-forecast-tier={hand.forecast.tier}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 10px', flexWrap: 'wrap' }}
+        >
+          <span style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            {NUDGE_BAR_ODDS_LABEL}
+          </span>
+          {/* One odds word, the current one (THR-1791): the line beside it says which way the hand moved it. */}
+          <ForecastPill tier={hand.forecast.tier} word={hand.forecast.word} compact />
+          <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
+            {hand.forecastMoved
+              ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
+              : hand.selectedIds.length > 0 ? NUDGE_BAR_ODDS_UNMOVED : NUDGE_BAR_ODDS_NO_HAND}
+          </span>
+        </div>
         {/* THR-2057 — in a narrow column the row wraps (the legend drops to its own
             line) instead of crushing the count and the button to a word per line. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', rowGap: 8 }}>
