@@ -24,6 +24,7 @@
  */
 
 import { useCallback, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Tooltip } from '../../../shared/Tooltip';
 import { ReachIcon } from '../../../icons';
 import { ReachStanding } from '../../../shared/ReachStanding';
@@ -39,6 +40,9 @@ import {
   NUDGE_LEGEND_FORECAST_SAMPLE_WORD,
   FORECAST_TIER_LADDER,
   NUDGE_FACTOR_KIND_TAGS,
+  NUDGE_HEADER_TEST_LABEL,
+  NUDGE_HEADER_ODDS_LABEL,
+  nudgeHeaderActorShortName,
 } from '../../../../data/nudge-stage-content';
 import {
   FORECAST_TIER_DOOMED_MAX,
@@ -106,7 +110,21 @@ export interface NudgeReadingMarksProps {
   baseForecast: EncounterStageForecastModel;
   forecastMoved: boolean;
   designerView: boolean;
+  /** The acting mortal's name, so the skill word says whose it is. */
+  actorName?: string;
 }
+
+/** The small caps label that says what the mark after it is. */
+const READING_LABEL_STYLE: CSSProperties = {
+  fontFamily: 'var(--font-body)',
+  fontSize: 'var(--text-xs)',
+  letterSpacing: '0.12em',
+  textTransform: 'uppercase',
+  color: TEXT_WHISPER,
+  flexShrink: 0,
+};
+/** Space between a reading label and its mark, tighter than between two marks. */
+const READING_LABEL_GAP_PX = 7;
 
 /**
  * Reach, the mortal's standing in it, the forecast — the title row's marks.
@@ -129,9 +147,16 @@ export function NudgeReadingMarks({
   baseForecast,
   forecastMoved,
   designerView,
+  actorName,
 }: NudgeReadingMarksProps) {
+  const skillOwner = nudgeHeaderActorShortName(actorName);
   return (
     <>
+      {/* 2026-12-06 — each mark carries its label: "Tests ★ Star · Kael: Destined"
+          and "Odds Fated". Unlabelled, "Star · Destined" beside "Fated" read as
+          two verdicts on the same thing. */}
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: READING_LABEL_GAP_PX, flexShrink: 0 }}>
+      <span data-testid="nudge-test-label" style={READING_LABEL_STYLE}>{NUDGE_HEADER_TEST_LABEL}</span>
       {/* ── Reach ────────────────────────────────────────────────
           THR-972 directive 2, unchanged: the shared icon set's `ReachIcon` in
           its sphere colour, the name as its accessible name, the `reach.*`
@@ -148,6 +173,7 @@ export function NudgeReadingMarks({
           <ReachIcon reach={testPanel.reach} size={REACH_ICON_PX} />
         </span>
       </Tooltip>
+      </span>
 
       {/* ── The mortal's standing in the reach (THR-1724) ──────── */}
       {/* THR-1814 — the chip says it is this step's test, not a change: "Eye · Seer"
@@ -167,6 +193,7 @@ export function NudgeReadingMarks({
               tier={testPanel.skill.tier}
               layout="inline"
               nameTooltip={false}
+              wordOwner={skillOwner || undefined}
               nameColor="var(--veil-gold-text)"
               wordColor={TEXT_WARM}
             />
@@ -186,7 +213,8 @@ export function NudgeReadingMarks({
           it names its cause in the present tense — "was Perilous" read as the
           roll having already happened. THR-1791: it names the direction, never
           a tier — the pill is the one odds word on the row. */}
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: READING_LABEL_GAP_PX, flexShrink: 0 }}>
+        <span data-testid="nudge-odds-label" style={READING_LABEL_STYLE}>{NUDGE_HEADER_ODDS_LABEL}</span>
         {/* THR-1713 D5 — the pill's hover explains *its* word, then chains the
             ladder; it changes as the hand moves the tier. */}
         <Tooltip id={`ui.forecast.${forecast.tier}`}>
