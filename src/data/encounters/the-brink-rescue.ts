@@ -220,7 +220,147 @@ const step1Branch: ActionStepBranch = {
 
 // ─── Aftermath Config ────────────────────────────────────────────
 
+/**
+ * 2026-12-06 — the endings for a beam that came down first and a rescuer who froze.
+ * Before these, a lost Brink Rescue showed the man at a kitchen table with a ward in
+ * his pocket. A loss here gets him out late and hurt, and leaves someone who saw it.
+ */
+const THREAD_OUT_LOST = {
+  overview:
+    'The beam came down before {cast:survivor} reached the gap the god had opened for him. It did not kill him. It took the way out, and he found another by going through what was burning, which is a way out that a person pays for. They carried him to {cast:bystander}\'s kitchen on a door. He will keep the hands, the bonesetter says, and not much of their use. The settlement counted its dead that morning and found none, and went quiet anyway. A man had been led to an exit by something, everyone agreed, and the exit had closed.',
+  changes: [
+    {
+      id: 'thread_lost_survivor_burned',
+      kind: 'shell_state' as const,
+      title: '{cast:survivor}',
+      detail: 'Alive, and burned getting out the long way. He says something showed him a door and then it was not there.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:survivor',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'thread_lost_settlement_wary',
+      kind: 'future_hook' as const,
+      title: 'A Door That Closed',
+      detail: 'The settlement is telling it as a warning: something reached into the fire for him and let go. They will be slower to follow a sign the next time.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'a sign', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: '{cast:survivor} is alive and maimed, and knows he was led. Choose what the god owes him.',
+  reactions: [
+    {
+      id: 'thread_lost_react_tend',
+      label: 'Stay with him through the healing.',
+      intent: 'The rescue failed by a few seconds. The months after it are still open, and a burned man has needs a god can meet.',
+      effects: [
+        {
+          kind: 'hidden_mark' as const,
+          category: 'debt' as const,
+          severity: 0.5,
+          label: 'owes {cast:survivor} for a rescue that came a few seconds short',
+          revealFamilies: ['liminal.quest', 'star', 'quintessence'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{cast:survivor} came out of the fire the long way, burned. Small mercies have been arriving at his bedside since.',
+          significance: 0.6,
+        },
+      ],
+      closeAfterSelection: true,
+    },
+    {
+      id: 'thread_lost_react_withdraw',
+      label: 'Withdraw, and let him blame the fire.',
+      intent: 'He cannot name what led him. In time the story may settle into ordinary bad luck.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'star.negative', delta: 1 },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{cast:survivor} was pulled from the fire with ruined hands. He tells anyone who sits with him that he was shown a door.',
+          significance: 0.5,
+        },
+      ],
+      closeAfterSelection: true,
+    },
+  ],
+} as const;
+
+const BYSTANDER_LOST = {
+  overview:
+    '{cast:bystander} got as far as the threshold with the rope in her hands, and the courage that had carried her there stopped at the heat like something that had never been hers. She stood. Two dockhands went past her and brought {cast:survivor} out between them, later than he should have come and worse for every breath of it. Nobody said anything to her. She coiled the rope and put it back on its peg and has not been seen at the well since. What she remembers is being certain, and then, in front of everyone, not.',
+  changes: [
+    {
+      id: 'bystander_lost_froze',
+      kind: 'shell_state' as const,
+      title: '{cast:bystander}',
+      detail: 'Was moved to the door of a burning building and left standing there when the push gave out. She knows the nerve was not her own.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:bystander',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'bystander_lost_survivor_late',
+      kind: 'future_hook' as const,
+      title: '{cast:survivor}, Brought Out Late',
+      detail: 'He lived. His lungs took the smoke for longer than they should have, and he has been told who stood at the door.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'who stood at the door', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: '{cast:bystander} was pushed to the threshold and abandoned there. Choose what the god does about her.',
+  reactions: [
+    {
+      id: 'bystander_lost_react_return',
+      label: 'Go back to her.',
+      intent: 'The courage was lent and then it failed. She should not carry that as a verdict on herself.',
+      effects: [
+        {
+          kind: 'hidden_mark' as const,
+          category: 'debt' as const,
+          severity: 0.45,
+          label: 'owes {cast:bystander} for a borrowed courage that failed her in public',
+          revealFamilies: ['liminal.quest', 'iron', 'star'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{cast:bystander} froze at the door of the fire. Something has been keeping her company on the step since.',
+          significance: 0.55,
+        },
+      ],
+      closeAfterSelection: true,
+    },
+    {
+      id: 'bystander_lost_react_leave',
+      label: 'Leave her to it.',
+      intent: 'She went further than she would have alone. What she makes of where she stopped is hers.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'star.negative', delta: 1 },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{cast:bystander} no longer comes to the well. The settlement remembers who stood at the door while {cast:survivor} was still inside.',
+          significance: 0.5,
+        },
+      ],
+      closeAfterSelection: true,
+    },
+  ],
+} as const;
+
 const THREAD_OUT_AFTERMATH = {
+  byOutcome: { failure: THREAD_OUT_LOST },
   overview:
     'The settlement\'s morning resumed around the disaster site the way mornings resume around disasters when the disaster has ended without fatalities: with the efficiency of people who have been frightened and are glad they don\'t have to process grief. The structure was a loss — or the section of dock was, or the warehouse, depending on which specific form the crisis had taken — and the loss was real and material and would require accounting. But {cast:survivor} was sitting in {cast:bystander}\'s kitchen drinking something warm, and no one had died, and that fact reorganized the morning around itself as the primary event.\n\n{cast:bystander} had not gone in. She had held the rope from the outside, which was the position she had been in when the crisis resolved, and when people asked her about it afterward she described her role accurately, without false modesty and without the inflation that witnesses sometimes apply to their own actions in crisis narratives. She had been there. She had had the rope. She had not gone in. What she also did not say — because she did not have language for it — was that at some point during the crisis she had felt certain, with a certainty she could not trace to any specific observation, that the rope was not going to be needed, that whoever was inside was going to find their own way out. This certainty had turned out to be correct, which she experienced as having been right rather than as having been told.',
   changes: [
@@ -288,6 +428,7 @@ const THREAD_OUT_AFTERMATH = {
 } as const;
 
 const BYSTANDER_AFTERMATH = {
+  byOutcome: { failure: BYSTANDER_LOST },
   overview:
     '{cast:bystander} sat on the step outside her kitchen door for an hour after {cast:survivor} had stopped shaking. She was not shaking anymore herself, but she was also not quite ready to go back inside where the cup was and the warmth was and the ordinary texture of the morning before the disaster. What she was doing was processing the fact that she had gone into a burning building — or a collapsing one, or a flooding one — with a rope and come back out with {cast:survivor} and no injury more serious than smoke in her lungs that would clear by tomorrow. She had done this. She knew she had done this. She could not fully account for the certainty she had felt when she crossed the threshold, or where it had come from, or why it had stayed present through the entire route in and the slower route out.\n\n{cast:survivor}, inside at the kitchen table, was holding the glass object he had found in his pocket and not speaking. He was turning it over in his hands, feeling the warmth that persisted in the coal-dark core, and feeling, alongside the warmth, something he would later describe to {cast:bystander} as the sense that someone had been paying attention at the right moment. Not to him specifically — he was not important enough for that, he told her, which she told him was not the right way to think about it, which he did not know how to argue with but felt was correct. Something had been paying attention. Whatever had been paying attention had apparently decided he should keep being alive, which was a decision he was in full agreement with, though he was uncertain what had informed it.',
   changes: [

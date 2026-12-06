@@ -188,7 +188,168 @@ const step1Branch: ActionStepBranch = {
 
 // ─── Aftermath ───────────────────────────────────────────────────
 
+/**
+ * 2026-12-06 — the endings for a list that was bait and a betrayal that traced back.
+ * Before these, a lost Infiltrator's Approach showed an accurate list and a clean
+ * table. A loss here leaves the rival master knowing who sat in the back room.
+ */
+const ACCEPT_LOST = {
+  overview:
+    'The first half of the list arrived on time and the second half never did. {actor} sent ' +
+    'someone to the first three names and found a cooper, a dead man, and a house that had ' +
+    'been empty since spring. The names were real enough to be checked and useless once they ' +
+    'were. The stranger had the shelter by then, and had used it for nine days, which was how ' +
+    'long it took the rival master to learn whose roof they were under. The stranger was gone ' +
+    'on the tenth. What they had learned from inside went with them.',
+  changes: [
+    {
+      id: 'accept_lost_false_list',
+      kind: 'reputation' as const,
+      title: 'The List Was Bait',
+      detail: '{actor} sheltered an operative for a list of dead names. The stranger left knowing the house from the inside.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:hooded_stranger',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'accept_lost_master_knows',
+      kind: 'future_hook' as const,
+      title: 'The Rival Master Knows The House',
+      detail: 'Nine days under {title}\'s roof have been reported to a rival master, room by room.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'a rival master', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: 'The deal was a way in, and it worked. Choose what you do about what the stranger saw.',
+  reactions: [
+    {
+      id: 'accept_lost_react_hunt',
+      label: 'Send {actor} after the stranger.',
+      intent: 'What they carried out is only worth something once it is delivered. There may still be time.',
+      effects: [
+        {
+          kind: 'encounter_seed' as const,
+          encounterFamily: 'shadow.rival_strike',
+          delayTicks: 20,
+          priority: 0.85,
+          seedLabel: 'The hooded stranger, on the road back to their master with what they saw',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} gave shelter to a rival master\'s operative for a worthless list, and has gone after them.',
+          significance: 0.65,
+        },
+      ],
+    },
+    {
+      id: 'accept_lost_react_change_locks',
+      label: 'Change what they saw.',
+      intent: 'Let the report be true on the day it was made and false by the time it is used.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'shadow.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'secret_knowledge' as const,
+          severity: 0.5,
+          label: 'a rival master holds a nine-day account of this house from the inside',
+          revealFamilies: ['shadow.betrayal', 'spy', 'faction'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} was taken in by a rival master\'s operative. The house has been rearranged since.',
+          significance: 0.55,
+        },
+      ],
+    },
+  ],
+} as const;
+
+const REVEAL_LOST = {
+  overview:
+    'The word reached the rival master through three hands, and the third hand talked. The ' +
+    'master recalled the operative, as expected, and then did the thing that had not been ' +
+    'expected, which was to ask where the warning had come from and keep asking until the ' +
+    'chain gave up its first link. The operative was not punished. The operative was shown ' +
+    'the name of the one who had sold them, and sent back out with it. A master who is ' +
+    'warned once about a traitor is grateful. One who learns the warner sat down with the ' +
+    'traitor first is something else.',
+  changes: [
+    {
+      id: 'reveal_lost_traced_back',
+      kind: 'reputation' as const,
+      title: 'The Chain Gave A Name',
+      detail: 'The betrayal was traced back to {title}\'s table. The stranger knows who sold them.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:hooded_stranger',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'reveal_lost_operative_loosed',
+      kind: 'future_hook' as const,
+      title: 'An Operative With A Grievance',
+      detail: 'The stranger was sent back out with {actor}\'s name and a master\'s leave to use it.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'a master\'s leave', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: 'The one you sold knows it was you. Choose how {actor} meets them.',
+  reactions: [
+    {
+      id: 'reveal_lost_react_ready',
+      label: 'Have {actor} wait for them, ready.',
+      intent: 'They will come. Better it is at a time and a door of {actor}\'s choosing.',
+      effects: [
+        {
+          kind: 'encounter_seed' as const,
+          encounterFamily: 'shadow.rival_strike',
+          delayTicks: 20,
+          priority: 0.85,
+          seedLabel: 'The hooded stranger returns, knowing who sold them',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} sold an operative back to their master, and the sale was traced. {name} is watching the door.',
+          significance: 0.65,
+        },
+      ],
+    },
+    {
+      id: 'reveal_lost_react_deny',
+      label: 'Deny the chain.',
+      intent: 'Three hands touched the message. Any of them could have started it.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'shadow.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'betrayal' as const,
+          severity: 0.55,
+          label: 'sold an operative to their master after hearing their offer, and was named for it',
+          revealFamilies: ['shadow.loyalty', 'faction', 'spy'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'A rival master\'s operative is asking after {name} in the back rooms, and is not asking kindly.',
+          significance: 0.55,
+        },
+      ],
+    },
+  ],
+} as const;
+
 const ACCEPT_AFTERMATH = {
+  byOutcome: { failure: ACCEPT_LOST },
   overview:
     'The list was complete when it arrived, which it did in two pieces, three days apart. ' +
     'The delay was deliberate — the stranger was verifying that the shelter they had been ' +
@@ -262,6 +423,7 @@ const ACCEPT_AFTERMATH = {
 } as const;
 
 const REVEAL_AFTERMATH = {
+  byOutcome: { failure: REVEAL_LOST },
   overview:
     'The rival master\'s response was faster than the cut-outs had expected — which meant ' +
     'the master had contingencies for this exact scenario, which said something about how ' +

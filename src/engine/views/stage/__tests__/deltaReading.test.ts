@@ -19,7 +19,7 @@ describe('a row without a sentence says its size in words', () => {
 
   it('puts the reading on the chip the builder returns', () => {
     const chips = buildAftermathConsequences({
-      changes: [{ id: 'c1', kind: 'standing', polarity: 'gain', detail: 'Word spreads.', direction: 'gain', storyWeight: 'incidental' }],
+      changes: [{ id: 'c1', title: 'Word Spreads', kind: 'reputation', polarity: 'gain', detail: 'Word spreads.', direction: 'gain', storyWeight: 'incidental' }],
       enrich: (text) => text,
       link: (_id, text) => ({ segments: [{ text }] }) as never,
     });
