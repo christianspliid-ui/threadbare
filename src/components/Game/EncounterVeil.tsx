@@ -520,6 +520,16 @@ const STAGE_NOW_STYLE: React.CSSProperties = {
  * never left the screen, so the ending simply continues (plan THR-1877 § D10).
  */
 export const AFTERMATH_CONTINUE_LABEL = 'Continue';
+/** The verdict headline's ink: a win, a win that cost something, a loss. */
+const AFTERMATH_VERDICT_COLORS: Record<'gain' | 'cost' | 'loss', string> = {
+  gain: 'rgb(var(--veil-gain-rgb) / 0.9)',
+  cost: 'var(--veil-gold-text)',
+  loss: 'rgb(var(--veil-loss-rgb) / 1)',
+};
+/** Space under the verdict headline. */
+const AFTERMATH_VERDICT_GAP_PX = 10;
+/** Space under the ending's result line, before what changed. */
+const AFTERMATH_RESULT_GAP_PX = 18;
 
 /**
  * Law 44 (THR-1010) — the one duration reduced motion collapses everything to,
@@ -953,6 +963,37 @@ export function EncounterVeil({
             transition: `opacity ${duration}s ease ${delay}s, transform ${duration}s ease ${delay}s`,
           };
 
+    /** The ending's story paragraph, with its drop cap. */
+    const aftermathStory = (text: string | undefined) => text && text.length > 0 && (
+      <p
+        data-testid="aftermath-overview"
+        style={{
+          // 2026-12-06 — how a story ends reads at the size and
+          // brightness it began at; it was small grey italic.
+          font: 'var(--type-body-prose)',
+          color: TEXT_BRIGHT,
+          marginBottom: 24,
+          maxWidth: PROSE_MEASURE,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '3.4em',
+            float: 'left',
+            lineHeight: 0.75,
+            marginRight: '0.06em',
+            marginTop: '0.08em',
+            color: 'var(--veil-text-warm-dim)',
+            fontStyle: 'normal',
+          }}
+        >
+          {text[0]}
+        </span>
+        {text.slice(1)}
+      </p>
+    );
+
     return frame({
       path: 'aftermath',
       onWheel: handleVeilWheel,
@@ -1091,38 +1132,44 @@ export function EncounterVeil({
             </p>
           )}
 
-          {/* Overview prose — drop cap */}
-          <div style={aftermathEntrance(1.0, 1.0)}>
-            {aftermath.overview && aftermath.overview.length > 0 && (
-              <p
-                data-testid="aftermath-overview"
-                style={{
-                  // 2026-12-06 — how a story ends reads at the size and
-                  // brightness it began at; it was small grey italic.
-                  font: 'var(--type-body-prose)',
-                  color: TEXT_BRIGHT,
-                  marginBottom: 24,
-                  maxWidth: PROSE_MEASURE,
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '3.4em',
-                    float: 'left',
-                    lineHeight: 0.75,
-                    marginRight: '0.06em',
-                    marginTop: '0.08em',
-                    color: 'var(--veil-text-warm-dim)',
-                    fontStyle: 'normal',
-                  }}
-                >
-                  {aftermath.overview[0]}
-                </span>
-                {aftermath.overview.slice(1)}
-              </p>
-            )}
-          </div>
+          {/* 2026-12-06 — the result first, on its own: who won or lost and what
+              decided it. What changed follows it, and the story comes after, so
+              the outcome is in view even when a follow-up choice fills the
+              bottom of the screen. An ending without a separate result line
+              shows its overview whole, here, as before. */}
+          {aftermath.verdict && (
+            <div
+              data-testid="aftermath-verdict"
+              data-verdict-tone={aftermath.verdict.tone}
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'var(--text-2xl)',
+                lineHeight: 1.1,
+                letterSpacing: '0.04em',
+                color: AFTERMATH_VERDICT_COLORS[aftermath.verdict.tone],
+                marginBottom: AFTERMATH_VERDICT_GAP_PX,
+                ...aftermathEntrance(0.9, 0.9),
+              }}
+            >
+              {aftermath.verdict.word}
+            </div>
+          )}
+          {aftermath.resultLine ? (
+            <p
+              data-testid="aftermath-result"
+              style={{
+                font: 'var(--type-body-prose)',
+                color: TEXT_BRIGHT,
+                margin: `0 0 ${AFTERMATH_RESULT_GAP_PX}px`,
+                maxWidth: PROSE_MEASURE,
+                ...aftermathEntrance(1.0, 1.0),
+              }}
+            >
+              {aftermath.resultLine}
+            </p>
+          ) : (
+            <div style={aftermathEntrance(1.0, 1.0)}>{aftermathStory(aftermath.overview)}</div>
+          )}
 
           {/* Actor moments */}
           {aftermath.actorMoments && aftermath.actorMoments.length > 0 && (
@@ -1572,6 +1619,11 @@ export function EncounterVeil({
                 </div>
               ))}
             </div>
+          )}
+
+          {/* The story, after the result and what changed (see the result above). */}
+          {aftermath.resultLine && (
+            <div style={aftermathEntrance(1.4, 0.9)}>{aftermathStory(aftermath.overviewStory)}</div>
           )}
 
           {/* THR-1856 — the reaction choice and the exit are pinned to the

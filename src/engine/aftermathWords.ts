@@ -1079,6 +1079,31 @@ export const OUTCOME_SENTENCE_SHAPES: Record<UnifiedActionOutcome, { readonly ve
   critical_failure: { verb: 'lost', tail: ' badly' },
 };
 
+/** How an ending's verdict is coloured: a win, a win that cost something, a loss. */
+export type OutcomeVerdictTone = 'gain' | 'cost' | 'loss';
+
+const OUTCOME_VERDICT_TONES: Record<UnifiedActionOutcome, OutcomeVerdictTone> = {
+  critical_success: 'gain',
+  success: 'gain',
+  success_at_cost: 'cost',
+  contested_won: 'cost',
+  contested_lost: 'loss',
+  failure: 'loss',
+  critical_failure: 'loss',
+};
+
+/**
+ * The ending as a headline: "Won", "Won, at a price", "Lost badly". The same
+ * verb and tail as {@link outcomeSentence}, without the names, so the headline
+ * and the sentence under it cannot disagree.
+ */
+export function outcomeVerdict(outcome: UnifiedActionOutcome | undefined): { readonly word: string; readonly tone: OutcomeVerdictTone } | undefined {
+  const shape = outcome && OUTCOME_SENTENCE_SHAPES[outcome];
+  if (!outcome || !shape) return undefined;
+  const phrase = `${shape.verb}${shape.tail}`;
+  return { word: `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`, tone: OUTCOME_VERDICT_TONES[outcome] };
+}
+
 /** "{actor} won {encounter}, at a price" — the ending clause, without its stop, for a caller that appends. */
 export function outcomeClause(actorName: string, templateName: string, outcome?: UnifiedActionOutcome): string {
   const shape = (outcome && OUTCOME_SENTENCE_SHAPES[outcome]) ?? OUTCOME_SENTENCE_SHAPES.failure;

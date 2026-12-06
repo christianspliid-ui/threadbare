@@ -22,6 +22,8 @@ Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's wo
 Fixed in the fourth build: the scene's lit button leads to the cards, story and ending prose read at one size, Continue is a button, the two legends retire by themselves, "the" is no longer underlined, "Agent Thread" is "Mortal Thread". Fixed in the fifth: journey visions use the mortal's own pronouns, the meeting screen's instruction is readable, the opening says its three pictures are a choice.
 
 - Settled (Christian, 2026-12-06): a scene is the story first with the hand of cards a scroll below, "if we can scroll it is fine". Do not shrink the cards for this alone. "Mortal Thread" is "fine for now".
+- Settled (Christian, 2026-12-06): the encounter's "Aim" and "Risk" lines are "really helpful". The aftermath must land as a payoff, good or bad: a great story with interesting consequences (penalties, changes to the world, rewards). Since the eighth build it opens with a coloured verdict, then the result, then what changed, then the story.
+- The aftermath's rows of what changed are still cryptic: "Bond · Kael Thornweaver's reputation ▲▲" and "Boon · Star ▲▲" do not say what happened in words, and the legend under them takes two lines. This is the next step toward the payoff.
 - The ending's first sentence is machine-made ("Seren won The Third Watch. The work on Iron went well, and your cards held it.").
 - The left rail still stacks two first-use hints with "got it" beside them. Showing one at a time would hide the "how to bind another mortal" hint behind the essence one, so the fix is to order them by what the player is doing, not to lower the cap.
 - One meeting portrait ("The Silent Oracle") has its title painted into the picture, under the caption.

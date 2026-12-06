@@ -1758,6 +1758,12 @@ export interface EncounterAftermathSummary {
   readonly encounterId: string;
   readonly outcome: UnifiedActionOutcome;
   readonly overview: string;
+  /**
+   * The overview's first sentences on their own: who won or lost, and what decided
+   * it. The overview still opens with them; this lets a screen show the result
+   * apart from the story that follows. Absent on summaries stored before it existed.
+   */
+  readonly causeLine?: string;
   readonly changes: readonly EncounterAftermathChange[];
   /** Outcome band tag (e.g. 'fortunate' for near_miss). Propagated into EncounterNotification.narrativeTag for toast styling (THR-462). */
   readonly narrativeTag?: string;

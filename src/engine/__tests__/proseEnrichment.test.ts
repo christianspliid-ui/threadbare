@@ -379,7 +379,18 @@ describe('enrichProse', () => {
 
   it('replaces {title}', () => {
     const ctx = createMinimalContext();
-    expect(enrichProse('{title}', ctx)).toBe('The Unyielding');
+    // 2026-12-06 — a bare title is an epithet after the name, never a name alone.
+    expect(enrichProse('{title}', ctx)).toBe('Kira The Unyielding');
+  });
+
+  it('{title} is an epithet: it keeps a written article, follows the name when bare, and falls back to the name', () => {
+    const renowned = { ...createMinimalContext(), titles: ['Renowned'] };
+    expect(enrichProse('what kind of agent {title} was', renowned)).toBe('what kind of agent Kira the Renowned was');
+    expect(enrichProse("The {title}'s seal", renowned)).toBe("The Renowned's seal");
+    expect(enrichProse('was the {title}.', renowned)).toBe('was the Renowned.');
+    const untitled = { ...createMinimalContext(), titles: [] };
+    expect(enrichProse("The {title}'s seal", untitled)).toBe("Kira's seal");
+    expect(enrichProse('seeks {title}', untitled)).toBe('seeks Kira');
   });
 
   it('resolves {?has_artifact}...{/has_artifact} conditional (true)', () => {
@@ -957,8 +968,10 @@ describe('reputation titles resolve from shipped trait definitions (THR-787)', (
     const ctx = gatherNarrativeContext(g, 'agent_r');
 
     const out = enrichProse('They call {them} {title}.', ctx);
-    expect(out).toBe(`They call them ${shippedReputation.name}.`);
-    expect(out).not.toContain('Sera');
+    // 2026-12-06 — a bare title follows the name as an epithet; the title must
+    // still be there, which is what this test guards (the fallback is the name alone).
+    expect(out).toContain(`the ${shippedReputation.name}.`);
+    expect(out).not.toBe('They call them Sera.');
   });
 
   it('{?has_title} fires for a bearer of a shipped reputation trait', () => {
