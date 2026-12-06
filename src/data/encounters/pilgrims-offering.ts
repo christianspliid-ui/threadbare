@@ -220,7 +220,169 @@ const step1Branch: ActionStepBranch = {
 
 // ─── Aftermath ───────────────────────────────────────────────────
 
+/**
+ * 2026-12-06 — the endings for an offering taken badly and a blessing that did not
+ * land. Before these, a lost Pilgrim's Offering showed the herbs carried and the
+ * family glad. A loss here cools the pilgrim's faith and leaves the bundle or the
+ * doubt somewhere it can be met again.
+ */
+const ACCEPT_LOST = {
+  overview:
+    '{actor} took the bundle one-handed, the way a person takes change at a market stall, ' +
+    'and knew it was wrong before the pilgrim\'s hands had finished emptying. The form asks ' +
+    'for both hands. The pilgrim had walked six years of shrines to make this offering once, ' +
+    'and watched it go into a belt pouch beside a whetstone. They stood, thanked the {title} ' +
+    'in the voice people use for officials, and went back down the road they had come by. ' +
+    'At the next cairn they did not stop. A carter saw them pass it, and asked why, and was told.',
+  changes: [
+    {
+      id: 'accept_lost_faith_cooled',
+      kind: 'reputation' as const,
+      title: 'Taken Like Change',
+      detail: 'The pilgrim gave six years of walking and saw it pocketed. They are saying so on the road south.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:pilgrim',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'accept_lost_bundle_unanswered',
+      kind: 'future_hook' as const,
+      title: 'The Bundle Still Carried',
+      detail: '{actor} still has the herbs, and the question tied into them was never heard. The family that made the bundle will know it by its smell.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'the herbs', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: 'The offering was taken badly and the pilgrim has gone. Choose what becomes of the herbs.',
+  reactions: [
+    {
+      id: 'accept_lost_react_carry_back',
+      label: 'Carry the herbs after the pilgrim.',
+      intent: 'The offering was owed two hands. Let {actor} find the pilgrim and receive it again, properly.',
+      effects: [
+        {
+          kind: 'encounter_seed' as const,
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
+          delayTicks: 25,
+          priority: 0.8,
+          seedLabel: 'The pilgrim, found again on the road south, with the herbs still owed a proper receiving',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} took a pilgrim\'s offering carelessly, and has gone after the pilgrim to take it again with both hands.',
+          significance: 0.6,
+        },
+      ],
+    },
+    {
+      id: 'accept_lost_react_keep_quiet',
+      label: 'Leave the herbs in the pouch.',
+      intent: 'A small thing, clumsily done. Let it lie, and let the road say what it will.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'heart.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'debt' as const,
+          severity: 0.35,
+          label: 'carries a pilgrim\'s offering that was never properly received',
+          revealFamilies: ['heart.devotion', 'pilgrim', 'shrine'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'A pilgrim who walked six years of shrines passed the last cairn without stopping. They say {name} took their offering like change.',
+          significance: 0.5,
+        },
+      ],
+    },
+  ],
+} as const;
+
+const BLESS_LOST = {
+  overview:
+    '{actor} turned the offering back and laid both hands over the pilgrim\'s, and nothing ' +
+    'moved through the contact. The pilgrim waited, palms up, for the length of time a person ' +
+    'waits before understanding they have been refused. From where they knelt it looked like ' +
+    'exactly that: the herbs pushed back at them, a stranger\'s hands, a silence. They tied the ' +
+    'bundle to the lowest branch above the cairn, because it had to be left somewhere, and ' +
+    'walked on without the thing they came to ask. By evening the story in the settlement was ' +
+    'that the {title} does not take offerings from people like them.',
+  changes: [
+    {
+      id: 'bless_lost_read_as_refusal',
+      kind: 'reputation' as const,
+      title: 'Read As Refusal',
+      detail: 'The blessing did not land, and what the pilgrim saw was an offering pushed back. The settlement has the story that way.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:pilgrim',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'bless_lost_question_unasked',
+      kind: 'future_hook' as const,
+      title: 'The Question Still Unasked',
+      detail: 'The pilgrim left the herbs on a branch and took the question with them. Six years of shrines, and the one that answered seemed to say no.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'the herbs', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: 'The blessing read as a refusal. Choose whether the pilgrim hears otherwise.',
+  reactions: [
+    {
+      id: 'bless_lost_react_send_after',
+      label: 'Send {actor} after them to say it plainly.',
+      intent: 'A blessing that needs explaining has failed, but the explanation may still be worth the walk.',
+      effects: [
+        {
+          kind: 'encounter_seed' as const,
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
+          delayTicks: 25,
+          priority: 0.8,
+          seedLabel: 'The pilgrim who thinks they were refused, met again before the next shrine',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} meant to bless a pilgrim and was taken to have refused them. {name} has gone after them to say what was meant.',
+          significance: 0.6,
+        },
+      ],
+    },
+    {
+      id: 'bless_lost_react_let_stand',
+      label: 'Let the story stand.',
+      intent: 'What the pilgrim believes is theirs to believe. The herbs stay on the branch.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'heart.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'reputation_note' as const,
+          severity: 0.4,
+          label: 'said to refuse the offerings of ordinary pilgrims',
+          revealFamilies: ['heart.devotion', 'pilgrim', 'shrine'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'A bundle of herbs hangs from the branch above a roadside cairn. The settlement says {name} would not take it.',
+          significance: 0.5,
+        },
+      ],
+    },
+  ],
+} as const;
+
 const ACCEPT_AFTERMATH = {
+  byOutcome: { failure: ACCEPT_LOST },
   overview:
     'The herbs were small enough to carry in a belt pouch. {actor} carried them. Three ' +
     'days later, a child in a settlement {actor} passed through recognized the bundle by ' +
@@ -303,6 +465,7 @@ const ACCEPT_AFTERMATH = {
 } as const;
 
 const BLESS_AFTERMATH = {
+  byOutcome: { failure: BLESS_LOST },
   overview:
     'The pilgrim carried the herbs all the way to the next settlement and did not leave ' +
     'them at any shrine. They went instead to the elder\'s house and asked to speak privately, ' +

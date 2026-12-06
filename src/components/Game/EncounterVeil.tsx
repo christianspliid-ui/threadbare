@@ -1446,7 +1446,15 @@ export function EncounterVeil({
                         live in `NarrativeSegments.tsx` (Law 27). These chips sit
                         outside any outer click target, so they take the default
                         `nested={false}` and keep real `<button>` links. */}
-                    {chip.compact ? null : (
+                    {chip.compact ? (
+                      // A row without a sentence still says its size in words, so the
+                      // triangles are not the only reading on screen.
+                      chip.delta?.reading ? (
+                        <span data-testid="consequence-reading" style={{ color: TEXT_WHISPER, fontStyle: 'italic' }}>
+                          {chip.delta.reading}
+                        </span>
+                      ) : null
+                    ) : (
                       <NarrativeSegments
                         paragraph={chip.sentence}
                         openEntity={openEntity}

@@ -200,7 +200,167 @@ const step1Branch: ActionStepBranch = {
 
 // ─── Aftermath ───────────────────────────────────────────────────
 
+/**
+ * 2026-12-06 — the endings for a tablet misread and a riddle that set the scholars
+ * wrong. Before these, a lost reading showed the scholars publishing a true one.
+ * A loss here puts a wrong reading into the world with {title}'s name on it.
+ */
+const READ_LOST = {
+  overview:
+    '{actor} read the tablet aloud and the last lines would not come clear, and rather than ' +
+    'say so, {actor} read them anyway. The scholars wrote down every word. The name repeated ' +
+    'three times went into their transcript as a man\'s name, with a grant of land attached to ' +
+    'him. Within the month a family in one of the three settlements had found that name among ' +
+    'its own dead and begun to speak of what was owed them. The scholars cite their source at ' +
+    'the top of the first page.',
+  changes: [
+    {
+      id: 'read_lost_wrong_reading',
+      kind: 'reputation' as const,
+      title: 'The Wrong Reading',
+      detail: 'The scholars published what {actor} read, and the key line is wrong. When someone reads the script properly, it is {title}\'s name on the error.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:scholar_one',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'read_lost_family_claim',
+      kind: 'future_hook' as const,
+      title: 'A Claim On Three Settlements',
+      detail: 'A family is pressing a land claim that rests on the misread name. It will go as far as the reading lets it.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'a land claim', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: 'A wrong reading is in print under your mortal\'s name. Choose what you do before the claim is heard.',
+  reactions: [
+    {
+      id: 'read_lost_react_correct',
+      label: 'Send {actor} back to correct it.',
+      intent: 'It costs standing to say the reading was wrong. It costs more to let a family build on it.',
+      effects: [
+        {
+          kind: 'encounter_seed' as const,
+          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
+          delayTicks: 30,
+          priority: 0.8,
+          seedLabel: 'The tablet read a second time, with the family\'s claim already filed',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} has written to the scholars that the reading of the tablet was wrong, and asked to see it again.',
+          significance: 0.6,
+        },
+      ],
+    },
+    {
+      id: 'read_lost_react_let_stand',
+      label: 'Let the reading stand.',
+      intent: 'No one else alive reads the script. The error is safe for as long as that is true.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'eye.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'concealed_action' as const,
+          severity: 0.5,
+          label: 'gave scholars a false reading of an ancestor tablet and let it stand',
+          revealFamilies: ['eye.revelation', 'scholar', 'archive'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'A family has filed a claim on the land under three settlements, on the strength of a tablet {name} read.',
+          significance: 0.55,
+        },
+      ],
+    },
+  ],
+} as const;
+
+const RIDDLE_LOST = {
+  overview:
+    '{actor} gave the scholars a frame instead of an answer, and the frame pointed the wrong ' +
+    'way. They took it gladly. Four days later they had two interpretations, both built on it, ' +
+    'and a week after that one reconciled version that was wrong with great care. The rival at ' +
+    'the other institution read it in an afternoon and found the fault in the method, and ' +
+    'this time the criticism was simply correct. The two scholars are known now, as the pair ' +
+    'who were led astray, and they have said by whom.',
+  changes: [
+    {
+      id: 'riddle_lost_led_astray',
+      kind: 'reputation' as const,
+      title: 'Led Astray',
+      detail: 'The riddle set the scholars on the wrong meaning, and they spent their names proving it. They no longer speak well of {title}.',
+      polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:scholar_one',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
+    },
+    {
+      id: 'riddle_lost_rival_right',
+      kind: 'future_hook' as const,
+      title: 'The Rival Was Right',
+      detail: 'A rival scholar took the method apart in public, and now wants the tablet for a reading of their own.',
+      polarity: 'loss' as const,
+      concepts: [{ text: 'the tablet', tooltipId: 'ui.knowledge' }],
+    },
+  ],
+  reactionPrompt: 'The riddle misled them and a rival has the floor. Choose who reads the tablet next.',
+  reactions: [
+    {
+      id: 'riddle_lost_react_plain',
+      label: 'Have {actor} give the plain reading now.',
+      intent: 'Late and humbling. The scholars get the truth, and the rival gets nothing to correct.',
+      effects: [
+        {
+          kind: 'encounter_seed' as const,
+          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
+          delayTicks: 30,
+          priority: 0.8,
+          seedLabel: 'The plain reading, offered to two scholars who were made fools of',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} has offered the two scholars a plain reading of the tablet, after the riddle sent them wrong.',
+          significance: 0.6,
+        },
+      ],
+    },
+    {
+      id: 'riddle_lost_react_leave_rival',
+      label: 'Leave the tablet to the rival.',
+      intent: 'Someone will read it. It need not be the one who failed to.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'eye.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'reputation_note' as const,
+          severity: 0.4,
+          label: 'known among scholars for a riddle that cost two of them their standing',
+          revealFamilies: ['eye.revelation', 'scholar', 'archive'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'A rival scholar has taken up the ancestor tablet. The two who brought it to {name} first have left the field.',
+          significance: 0.5,
+        },
+      ],
+    },
+  ],
+} as const;
+
 const READ_AFTERMATH = {
+  byOutcome: { failure: READ_LOST },
   overview:
     'The scholars transcribed the reading that same evening. The land-grant it described ' +
     'was for territory that three current settlements were built on, which the scholars ' +
@@ -283,6 +443,7 @@ const READ_AFTERMATH = {
 } as const;
 
 const RIDDLE_AFTERMATH = {
+  byOutcome: { failure: RIDDLE_LOST },
   overview:
     'The scholars worked out the answer themselves, which took four days and produced two ' +
     'competing interpretations that they then spent a week reconciling into one. The ' +

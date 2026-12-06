@@ -451,6 +451,84 @@ const TRUTH_SURFACED_AFTERMATH = {
 const TRUTH_BURIED_ENDINGS: AftermathVariant = {
   ...TRUTH_BURIED_AFTERMATH,
   byOutcome: {
+    // 2026-12-06 — a failed final step loses the encounter (`FINAL_STEP_FAILURE_LOSES`).
+    // The page is sealed, but the forgeries that cover the gap are bad work.
+    failure: {
+      overview:
+        'The page went back into the wall, and the wall was the easy part. To cover the gap in the stacks the ' +
+        'archivist had to recopy two leaves of the later chronicle, and did it by a guttering lamp with a ' +
+        'shaking hand. The ink is the wrong brown. The ruling is a hair too wide. Any reader who has handled ' +
+        'the other volumes will feel it before they see it. The region goes on lighting its river-lamps, and ' +
+        'in the lower stacks two leaves sit in the founding chronicle that say, to anyone trained to look, ' +
+        'that someone has been here.',
+      changes: [
+        {
+          id: 'page_lost_botched_forgery',
+          kind: 'future_hook' as const,
+          title: 'Two Leaves In The Wrong Ink',
+          detail:
+            'The burial holds, and the patch over it does not. The recopied leaves are plainly newer than the book they sit in.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'the recopied leaves', tooltipId: 'ui.knowledge' }],
+        },
+        {
+          id: 'page_lost_archivist_exposed',
+          kind: 'reputation' as const,
+          title: 'A Hand That Can Be Matched',
+          detail:
+            'The forgery is in the archivist\'s own hand. Whoever notices the leaves will know whose desk to stand at.',
+          polarity: 'loss' as const,
+          stateNoun: {
+            text: 'standing in the library',
+            tooltipId: 'ui.standing',
+          },
+        },
+      ],
+      reactionPrompt:
+        'The lie is sealed and the seal is clumsy. Choose what the god does before a careful reader reaches that shelf.',
+      reactions: [
+        {
+          id: 'page_lost_react_redo',
+          label: 'Send the archivist back to do it properly.',
+          intent: 'One more night in the lower stacks, with better light and a steadier hand. It risks being seen there twice.',
+          effects: [
+            {
+              kind: 'encounter_seed' as const,
+              query: { kind: 'encounter_template', tags: ['#temple_errand'] },
+              delayTicks: 30,
+              priority: 0.85,
+              seedLabel: 'A second night in the lower stacks, to mend a forgery before it is read',
+            },
+            {
+              kind: 'recent_event' as const,
+              eventType: 'narrative' as const,
+              message: '{name} has asked for the key to the lower stacks again, and for good lamp oil.',
+              significance: 0.55,
+            },
+          ],
+        },
+        {
+          id: 'page_lost_react_trust_dust',
+          label: 'Trust the dust.',
+          intent: 'No one has opened that volume in forty years. Let it sit and hope for forty more.',
+          effects: [
+            {
+              kind: 'hidden_mark' as const,
+              category: 'concealed_action' as const,
+              severity: 0.6,
+              label: 'forged two leaves of a founding chronicle, badly, to hide what was sealed behind them',
+              revealFamilies: ['veil.truth', 'archive', 'scholar'],
+            },
+            {
+              kind: 'recent_event' as const,
+              eventType: 'narrative' as const,
+              message: 'The founding chronicle is back on its shelf in the lower stacks. {name} avoids that aisle.',
+              significance: 0.5,
+            },
+          ],
+        },
+      ],
+    },
     critical_failure: {
       overview:
         'The burial did not hold its secret even for a season. A junior reader found the archivist weeping over ' +
@@ -467,6 +545,84 @@ const TRUTH_BURIED_ENDINGS: AftermathVariant = {
 const TRUTH_SURFACED_ENDINGS: AftermathVariant = {
   ...TRUTH_SURFACED_AFTERMATH,
   byOutcome: {
+    // 2026-12-06 — a failed final step loses the encounter (`FINAL_STEP_FAILURE_LOSES`).
+    // The truth gets out as a rumour with no page behind it.
+    failure: {
+      overview:
+        'The archivist meant to bring the chronicle out whole, and lost their nerve at the door with one ' +
+        'copied leaf in a sleeve. That leaf went to a friend, and from the friend to a tavern, and by the end ' +
+        'of the month the region had a rumour: that the saint\'s founding was written over something else. No ' +
+        'one could show the page. The order did not need to deny it. A preacher laughed at it from the pulpit ' +
+        'and the laugh did the work. The original is still in the lower stacks, and the order now knows that ' +
+        'someone has read it.',
+      changes: [
+        {
+          id: 'page_lost_half_proven',
+          kind: 'future_hook' as const,
+          title: 'A Rumour Without A Page',
+          detail:
+            'The truth is abroad as tavern talk, with nothing to show for it. Each telling makes the real page easier to dismiss when it comes.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'the real page', tooltipId: 'ui.knowledge' }],
+        },
+        {
+          id: 'page_lost_order_alerted',
+          kind: 'reputation' as const,
+          title: 'The Order Is Counting Keys',
+          detail:
+            'The order knows the leak began in the library. The archivist is one of four people who hold a key to the lower stacks.',
+          polarity: 'loss' as const,
+          stateNoun: {
+            text: 'standing in the library',
+            tooltipId: 'ui.standing',
+          },
+        },
+      ],
+      reactionPrompt:
+        'The truth leaked half-proven and the order is looking for the hand. Choose what happens to the original.',
+      reactions: [
+        {
+          id: 'page_lost_react_bring_out',
+          label: 'Have the archivist bring the whole chronicle out.',
+          intent: 'A rumour can be laughed at. A page cannot. It must be done before the order changes the locks.',
+          effects: [
+            {
+              kind: 'encounter_seed' as const,
+              query: { kind: 'encounter_template', tags: ['#temple_errand'] },
+              delayTicks: 25,
+              priority: 0.85,
+              seedLabel: 'The chronicle carried out of the lower stacks, with the order already watching the door',
+            },
+            {
+              kind: 'recent_event' as const,
+              eventType: 'narrative' as const,
+              message: 'A rumour says the saint\'s founding was written over an older page. {name} has gone back for the proof.',
+              significance: 0.6,
+            },
+          ],
+        },
+        {
+          id: 'page_lost_react_go_quiet',
+          label: 'Go quiet and let the rumour die.',
+          intent: 'The archivist keeps their place and their key. The page waits for a braver year.',
+          effects: [
+            {
+              kind: 'hidden_mark' as const,
+              category: 'secret_knowledge' as const,
+              severity: 0.55,
+              label: 'leaked a leaf of the true founding chronicle and let the order laugh it away',
+              revealFamilies: ['veil.truth', 'archive', 'scholar'],
+            },
+            {
+              kind: 'recent_event' as const,
+              eventType: 'narrative' as const,
+              message: 'A preacher laughed at a rumour about the saint\'s founding. The order has asked the library who holds keys to the lower stacks.',
+              significance: 0.5,
+            },
+          ],
+        },
+      ],
+    },
     critical_failure: {
       overview:
         'The truth came out too fast and too thinly proven. The order called the chronicle a forgery before the ' +
