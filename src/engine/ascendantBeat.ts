@@ -92,7 +92,7 @@ import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import { playerFacingTemplateName } from './unifiedActionResolution';
 import { applyEncounterAftermathReaction } from './encounterAftermath';
 import { touchWorld, touchStructure, type SimulationRuntime } from './simulationRuntime';
-import { COMPANION_BEAT_DEFINITION, bindRoadCompanion, companionOfferDue, roadCompanionCandidates } from './roadCompanions';
+import { COMPANION_BEAT_DEFINITION, bindRoadCompanion, companionOfferDue, firstAgentIdOf, roadCompanionCandidates } from './roadCompanions';
 import { COMPANION_COPY } from '../data/road-companion-content';
 import type {
   UnifiedAction,
@@ -977,6 +977,11 @@ export function phaseAscendantBeatDirector(
           summary: `offering.passed: expired at turn ${turn} (${(p.offeredActionIds ?? []).join(', ')})`,
         });
         return { ascendantBeats: resolveAscendantBeat(beats, { outcome: 'passed', turn }) };
+      }
+      // An offer of people from the First's road is about the First. If the First is gone
+      // before it was answered (ascended, dead, set dormant), it is withdrawn unanswered.
+      if (p.kind === 'companions' && !firstAgentIdOf(state.graph, state.ascendantId)) {
+        return { ascendantBeats: resolveAscendantBeat(beats, { outcome: 'withdrawn', turn }) };
       }
       emitSkipped(turn, 'pending', p.beatId);
       return {};

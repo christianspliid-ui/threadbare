@@ -54,6 +54,9 @@ const IGNORED_CONSOLE = [/Failed to load resource/i, /net::ERR_/i, /sentry/i];
 
 /** @type {import('./lib/play-transcript-checks.mjs').PlayEvent[]} */
 const events = [];
+/** One line per sample of `__DEBUG.getCompanionOfferStatus()`, written to offer-status.log. */
+const offerStatusLog = [];
+const OFFER_STATUS_EVERY_TICKS = 30;
 const record = (kind, fields) => events.push({ kind, ...fields });
 const oneLine = (text, max = 900) => (text ?? '').replace(/\s*\n+\s*/g, ' / ').trim().slice(0, max);
 
@@ -380,6 +383,11 @@ async function play(page) {
     if (error) record('error', { date, text: `tick threw: ${error}` });
     await collectTraces(page);
     ticks += TICKS_PER_STEP;
+    // Why the offer of new mortals has or has not come, sampled so a late offer can be explained.
+    if (ticks % OFFER_STATUS_EVERY_TICKS < TICKS_PER_STEP) {
+      const status = await page.evaluate(() => window.__DEBUG.getCompanionOfferStatus?.()).catch(() => null);
+      if (status) offerStatusLog.push(JSON.stringify({ at: ticks, ...status }));
+    }
     record('pace', { date, text: String(Math.round((Date.now() - tickStarted) / TICKS_PER_STEP)), tick: ticks });
     await page.waitForTimeout(150);
   }
@@ -398,6 +406,7 @@ function writeTranscript() {
   }
   writeFileSync(path.join(OUT_DIR, 'transcript.md'), `${lines.join('\n')}\n`);
   writeFileSync(path.join(OUT_DIR, 'events.json'), JSON.stringify(events, null, 1));
+  writeFileSync(path.join(OUT_DIR, 'offer-status.log'), `${offerStatusLog.join('\n')}\n`);
 }
 
 async function main() {

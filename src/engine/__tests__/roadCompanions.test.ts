@@ -234,3 +234,17 @@ describe('while opening gifts are still owed', () => {
     expect(next?.pending).toBeTruthy();
   });
 });
+
+describe('when the First is gone before the offer is answered', () => {
+  it('the open offer is withdrawn and binds no one', () => {
+    const g = makeGraph();
+    const base = makeState(g, SCENES);
+    const state = { ...base, ascendantBeats: { ...base.ascendantBeats!, lastBeatTurn: -1000 } } as GameState;
+    const offered = phaseAscendantBeatDirector(state, () => 0.5).ascendantBeats!;
+    g.removeEdge('t1'); // the First ascends
+    const after = phaseAscendantBeatDirector({ ...state, ascendantBeats: offered }, () => 0.5).ascendantBeats!;
+    expect(after.pending).toBeNull();
+    expect(after.history.at(-1)).toMatchObject({ beatId: COMPANION_BEAT_ID, outcome: 'withdrawn' });
+    expect(g.getOutgoingEdges(ASC, 'thread')).toHaveLength(0);
+  });
+});

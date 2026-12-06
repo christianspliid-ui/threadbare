@@ -412,31 +412,50 @@ export function companionPrice(
   }
 }
 
-/**
- * Whether the Director should offer the people on the First's road now, and who.
- * Null says no; the reason is traced by the caller only when it changes play.
- */
-export function companionOfferDue(state: GameState): CompanionCandidate[] | null {
+/** Why the offer is or is not due (inspectable: `__DEBUG.getCompanionOfferStatus()`). */
+export interface CompanionOfferStatus {
+  readonly due: boolean;
+  /** The first rule that said no, or null when due. */
+  readonly blockedBy: 'no_first' | 'court_full' | 'too_soon_after_last' | 'too_few_scenes' | 'too_soon_after_bond' | 'too_few_people' | 'error' | null;
+  readonly boundMortals: number;
+  readonly firstScenes: number;
+  readonly ticksSinceLastOffer: number | null;
+  readonly candidates: readonly CompanionCandidate[];
+}
+
+/** The offer's rules, read in order, with what each one saw. */
+export function companionOfferStatus(state: GameState): CompanionOfferStatus {
+  const base = { boundMortals: 0, firstScenes: 0, ticksSinceLastOffer: null as number | null, candidates: [] as CompanionCandidate[] };
   try {
     const { graph, ascendantId } = state;
     const firstId = firstAgentIdOf(graph, ascendantId);
-    if (!firstId) return null;
-    if (boundMortalCount(graph, ascendantId) >= COMPANION_COURT_MAX) return null;
+    if (!firstId) return { ...base, due: false, blockedBy: 'no_first' };
+    const boundMortals = boundMortalCount(graph, ascendantId);
     const history = state.ascendantBeats?.history ?? [];
     let last = -Infinity;
     for (const h of history) if (h.beatId === COMPANION_BEAT_ID && h.resolvedTurn > last) last = h.resolvedTurn;
-    if (state.tick - last < COMPANION_OFFER_GAP_TICKS) return null;
-    const scenes = (state.chapterArchive ?? [])
+    const ticksSinceLastOffer = Number.isFinite(last) ? state.tick - last : null;
+    const firstScenes = (state.chapterArchive ?? [])
       .filter(r => r.actorId === firstId && !isRoutineChapter(r)).length;
-    if (scenes < COMPANION_FIRST_OFFER_MIN_SCENES) return null;
+    const seen = { boundMortals, firstScenes, ticksSinceLastOffer, candidates: base.candidates };
+    if (boundMortals >= COMPANION_COURT_MAX) return { ...seen, due: false, blockedBy: 'court_full' };
+    if (ticksSinceLastOffer !== null && ticksSinceLastOffer < COMPANION_OFFER_GAP_TICKS) return { ...seen, due: false, blockedBy: 'too_soon_after_last' };
+    if (firstScenes < COMPANION_FIRST_OFFER_MIN_SCENES) return { ...seen, due: false, blockedBy: 'too_few_scenes' };
     const firstThread = graph.getOutgoingEdges(ascendantId, 'thread').find(e => e.target === firstId);
     const boundAt = Number(firstThread?.properties?.establishedTick) || 0;
-    if (state.tick - boundAt < COMPANION_FIRST_OFFER_MIN_BOND_TICKS) return null;
+    if (state.tick - boundAt < COMPANION_FIRST_OFFER_MIN_BOND_TICKS) return { ...seen, due: false, blockedBy: 'too_soon_after_bond' };
     const candidates = roadCompanionCandidates(state);
-    return candidates.length >= COMPANION_OFFER_MIN ? candidates : null;
+    if (candidates.length < COMPANION_OFFER_MIN) return { ...seen, candidates, due: false, blockedBy: 'too_few_people' };
+    return { ...seen, candidates, due: true, blockedBy: null };
   } catch {
-    return null;
+    return { ...base, due: false, blockedBy: 'error' };
   }
+}
+
+/** Whether the Director should offer the people on the First's road now, and who. */
+export function companionOfferDue(state: GameState): CompanionCandidate[] | null {
+  const status = companionOfferStatus(state);
+  return status.due ? [...status.candidates] : null;
 }
 
 export type CompanionBindRefusal = 'not_offered' | 'unaffordable' | 'gone' | 'write_failed';

@@ -3137,6 +3137,23 @@ if (import.meta.env.DEV) {
       return roadCompanionCandidates(state, max);
     },
 
+    // Why the offer of new mortals is or is not due, and what holds the beat slot.
+    getCompanionOfferStatus: async () => {
+      const state = _gameStateProvider?.();
+      if (!state) return null;
+      const { companionOfferStatus } = await import('./engine/roadCompanions');
+      const status = companionOfferStatus(state);
+      return {
+        ...status,
+        candidates: status.candidates.map(c => c.name),
+        tick: state.tick,
+        pendingBeatId: state.ascendantBeats?.pending?.beatId ?? null,
+        pendingSince: state.ascendantBeats?.pending?.offeredTurn ?? null,
+        spineCursor: state.ascendantBeats?.spineCursor ?? null,
+        lastBeatTurn: state.ascendantBeats?.lastBeatTurn ?? null,
+      };
+    },
+
     // Chapter archive (THR-603) — resolved encounter chapters, always readable.
     // Optional filter matches actor id/name, template id, or a participant id/name.
     getChapterArchive: (filter?: string) => {
