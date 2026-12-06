@@ -206,7 +206,157 @@ const step1Branch: ActionStepBranch = {
 
 // ─── Aftermath ───────────────────────────────────────────────────
 
+/**
+ * 2026-12-06 — the endings for a touch that did nothing and a direction that led
+ * to a barred door. Before these, a lost Star Pilgrim showed the healed child.
+ * A loss here costs standing and sets the father on the road with a grievance,
+ * so it opens the same errand thread a win does, from the other side.
+ */
+const RADIANCE_LOST = {
+  overview:
+    '{name} laid a hand on the child\'s chest and asked, and nothing answered. The father ' +
+    'watched the hand, then the child\'s face, then the hand again, for longer than was kind ' +
+    'to anyone. When the hand came away the breathing was as it had been: shallow, busy, ' +
+    'private. The father wrapped the blanket back around the small shoulders with the care ' +
+    'of a man folding a flag. He said nothing on the road. He said it at the next well, and ' +
+    'the one after: that he had carried the child seven days to someone the valleys called ' +
+    'blessed, and had carried the child away again.',
+  changes: [
+    {
+      id: 'radiance_lost_hand_that_did_nothing',
+      kind: 'reputation' as const,
+      title: 'The Hand That Did Nothing',
+      detail: 'A father walked seven days to {name} and left with the child still sick. He is telling it at every well on the road.',
+      polarity: 'loss' as const,
+    },
+    {
+      id: 'radiance_lost_child_still_sick',
+      kind: 'future_hook' as const,
+      title: 'The Child Still Sick',
+      detail: 'The father is walking on toward the sister shrine with less time than he had. If the child dies on that road, the valley will know whose door it left from.',
+      polarity: 'loss' as const,
+    },
+  ],
+  reactionPrompt: 'The touch failed and the father has gone. Choose what you do about the road he is on.',
+  reactions: [
+    {
+      id: 'radiance_lost_react_send_word',
+      label: 'Send word ahead to the shrine keeper.',
+      intent: 'The touch failed. The keeper may still have what the child needs, if she is ready when they arrive.',
+      effects: [
+        {
+          kind: 'encounter_seed' as const,
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
+          delayTicks: 25,
+          priority: 0.7,
+          seedLabel: 'The father\'s road to the sister shrine, the child still sick',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} could not ease the pilgrim child\'s breathing. Word went ahead of the father to the sister shrine.',
+          significance: 0.6,
+        },
+      ],
+    },
+    {
+      id: 'radiance_lost_react_let_road_decide',
+      label: 'Let the road decide.',
+      intent: 'It failed. What the father says about it at the wells is his to say.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'star.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'reputation_note' as const,
+          severity: 0.5,
+          label: 'the pilgrim child the blessed hand could not help, told by the father at every well',
+          revealFamilies: ['star.miracle', 'pilgrim', 'divine'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} could not ease the pilgrim child\'s breathing. The father is telling it on the road.',
+          significance: 0.6,
+        },
+      ],
+    },
+  ],
+} as const;
+
+const BLESS_LOST = {
+  overview:
+    'The father took the road {name} pointed to, because there was no other road to take. ' +
+    'The sister shrine was three hours on. The keeper was away at a burial in the hill ' +
+    'villages, and the door was barred, and the father sat down on the step with the child ' +
+    'across his knees to wait for a woman who would not be back before the new moon. A ' +
+    'carter found them at dusk and took them on to the next town, where there was a healer ' +
+    'of the ordinary kind and a slow, costly, uncertain mending. The father did not write ' +
+    'to anyone.',
+  changes: [
+    {
+      id: 'bless_lost_barred_door',
+      kind: 'reputation' as const,
+      title: 'The Barred Door',
+      detail: '{name} sent a sick child three hours down the road to a shrine with no one in it. The father knows who gave the direction.',
+      polarity: 'loss' as const,
+    },
+    {
+      id: 'bless_lost_debt_in_next_town',
+      kind: 'future_hook' as const,
+      title: 'A Debt In The Next Town',
+      detail: 'The healer in the next town is mending the child for coin the father does not have. He will remember who could have spared him that.',
+      polarity: 'loss' as const,
+    },
+  ],
+  reactionPrompt: 'The direction led to a barred door. Choose what you do about the father\'s debt.',
+  reactions: [
+    {
+      id: 'bless_lost_react_ease_debt',
+      label: 'See that the healer is paid.',
+      intent: 'The direction was wrong. The cost of it should not fall on the father.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'heart.positive', delta: 1 },
+        {
+          kind: 'encounter_seed' as const,
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
+          delayTicks: 25,
+          priority: 0.7,
+          seedLabel: 'The father\'s road after the barred shrine',
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} sent a father to a barred shrine. Someone has since paid the healer who took the child in.',
+          significance: 0.55,
+        },
+      ],
+    },
+    {
+      id: 'bless_lost_react_leave',
+      label: 'Leave it where it fell.',
+      intent: 'The direction was given in good faith. What came of it is the road\'s doing.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'star.negative', delta: 1 },
+        {
+          kind: 'hidden_mark' as const,
+          category: 'debt' as const,
+          severity: 0.45,
+          label: 'a father in debt to a town healer after being sent to a barred shrine',
+          revealFamilies: ['pilgrim', 'divine'],
+        },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: '{name} sent a father and a sick child to a barred shrine. The father is in debt to a town healer.',
+          significance: 0.5,
+        },
+      ],
+    },
+  ],
+} as const;
+
 const RADIANCE_AFTERMATH = {
+  byOutcome: { failure: RADIANCE_LOST },
   overview:
     'The father carried the child the rest of the way to the nearest settlement — ' +
     'not because the child could not walk, but because the child was asleep, which was ' +
@@ -280,6 +430,7 @@ const RADIANCE_AFTERMATH = {
 } as const;
 
 const BLESS_AFTERMATH = {
+  byOutcome: { failure: BLESS_LOST },
   overview:
     'The father reached the sister shrine before evening. The keeper there — an old woman ' +
     'who had been tending that shrine for thirty years and had seen people arrive in many ' +
