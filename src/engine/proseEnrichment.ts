@@ -1006,8 +1006,17 @@ export function enrichProse(
     ctx.boundGroupName ?? 'a people you have not yet named');
 
   // Title
-  result = result.replace(/{title}/g,
-    ctx.titles[0] ?? ctx.agentName);
+  // 2026-12-06 — a title is an epithet ("Renowned"), not a name. After an
+  // article it stands as written ("the Renowned"); bare, it used to print as
+  // a name ("what kind of agent Renowned was"), so a bare token now reads
+  // "{name} the {title}". With no title the name stands alone, without the
+  // article that was written for the title.
+  result = result.replace(/(\b(?:[Tt]he|[Aa]n?) )?\{title\}/g, (_match, article: string | undefined) => {
+    const title = ctx.titles[0];
+    if (!title) return ctx.agentName;
+    if (article) return `${article}${title}`;
+    return /^the\b/i.test(title) ? `${ctx.agentName} ${title}` : `${ctx.agentName} the ${title}`;
+  });
 
   // Omen vocabulary (THR-19) — resolve silently to empty string when no omen active
   result = result.replace(/{omen_adj}/g, ctx.omenAdj ?? '');

@@ -9,6 +9,7 @@
  * are left empty — those are gate-duty-specific features for now.
  */
 
+import { outcomeVerdict } from '../../aftermathWords';
 import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
@@ -787,6 +788,16 @@ function buildAftermath(
     ? authoredVariant.overview
     : summary.overview;
   const displayOverview = enrichProse(rawOverview, ctx);
+  // The result apart from the story: only when the stored cause line really opens
+  // this overview and a story follows it. Otherwise the overview shows whole.
+  const causeLine = summary.causeLine;
+  const storyAfterCause = causeLine && rawOverview.startsWith(`${causeLine} `)
+    ? rawOverview.slice(causeLine.length + 1).trim()
+    : '';
+  const verdict = outcomeVerdict(summary.outcome);
+  const resultSplit = causeLine && storyAfterCause
+    ? { resultLine: enrichProse(causeLine, ctx), overviewStory: enrichProse(storyAfterCause, ctx) }
+    : undefined;
 
   // Build actor name → support binding lookup from support bundle
   const bindings = activeAction.supportBindings ?? [];
@@ -960,6 +971,8 @@ function buildAftermath(
   return {
     title: 'Aftermath',
     overview: displayOverview,
+    ...(resultSplit ?? {}),
+    ...(verdict ? { verdict } : {}),
     ...(aloneLine ? { aloneLine } : {}),
     // Use actorMoments + highlights instead of raw changes — suppresses mechanical deltas
     actorMoments: actorMomentArray.length > 0 ? actorMomentArray : undefined,

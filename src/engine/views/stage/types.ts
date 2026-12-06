@@ -611,6 +611,16 @@ export interface EncounterStageAftermathModel {
   title: string;
   overview: string;
   /**
+   * The result on its own: who won or lost and what decided it. When present the
+   * screen shows it first, then what changed, then `overviewStory`. `overview`
+   * always holds the two together.
+   */
+  resultLine?: string;
+  /** The ending as a headline ("Won, at a price") and how to colour it. */
+  verdict?: { readonly word: string; readonly tone: 'gain' | 'cost' | 'loss' };
+  /** The overview after `resultLine`. Present exactly when `resultLine` is. */
+  overviewStory?: string;
+  /**
    * THR-2178 — the plain opening line on a chapter no step of which offered the god
    * a move ("This chapter was {name}'s alone…"). Rendered above the overview.
    */

@@ -3997,6 +3997,7 @@ function withResolvedAftermathSummary(
           godTouchedEncounter(finalAction),
           causeLine,
         ),
+      causeLine,
       changes: priceRow ? [...summaryChanges, priceRow] : summaryChanges,
       narrativeTag,
       // THR-1029 §3 — these two defaults are player-facing prose and were written
