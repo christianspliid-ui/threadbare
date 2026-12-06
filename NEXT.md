@@ -17,11 +17,23 @@ Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's wo
 9. **Generated names keep the tone.** No "Sublocation Type.healing Spring", no "Horsepolis" beside "Wraithwood". Done: scene prose no longer calls a person "the agent". Done too: a building raised during play keeps its plain noun ("smithy", not "Sublocation Type.smithy"). Still open: "Horsepolis" beside "Wraithwood".
 10. **A long run stays smooth.** Measure a full age on a real graphics card first. Measured in the headless engine on 2026-12-05 (`npm run cli -- --seed 42 --map medium`, then `tick 500` and `profile 30`): a tick costs about 0.45 s at the start and about 0.95 s by tick 530, with spikes to 1.5 s. The number of people grows from 575 to 1,236 in that time. Two phases grow far faster than the population: `effect_tick` (14 ms to 190 ms) and `intelligence_decay` (near 0 to 87 ms). `agent_decision` (139 to 190 ms) and `unified_action_progress` (83 to 127 ms) are the other large ones. Done: `effect_tick` no longer copies its whole state table once per person (190 ms to 99 ms). Still open: `intelligence_decay` rebuilds every record every tick, `agent_decision` and `unified_action_progress` are the two largest, and nobody has asked whether the world should hold twice as many people by year two at all.
 
+## Seen in the pictures, not yet fixed (fourth build, 2026-12-06)
+
+Fixed in the fourth build: the scene's lit button leads to the cards, story and ending prose read at one size, Continue is a button, the two legends retire by themselves, "the" is no longer underlined, "Agent Thread" is "Mortal Thread".
+
+- A scene is two screens: the story, then a hand of cards 440 pixels tall under it. The cards should fit beside or under the story without scrolling (goal 7 would shrink them).
+- Journey scenes ("Seren's Journey") call a named woman "they" and "their"; `src/data/journey-content.ts` is written with fixed pronouns and needs the `{they}` tokens.
+- The ending's first sentence is machine-made ("Seren won The Third Watch. The work on Iron went well, and your cards held it.").
+- On the meeting screen the instruction line overlaps the top of the portrait frame.
+- The left rail still stacks first-use hints with "got it" beside them.
+- The opening's three choices fade in slowly and dim; check that a new player sees they are choices.
+
 ## The director's own loop (Christian, 2026-12-04: "you need an inner loop that runs super effectively")
 
 The first full run took the director two hours, most of it fighting the browser. Fix that before the third build.
 
 - **Done: a player script in the repo.** `npm run play:run` plays an age from the front door with the real buttons in about 13 minutes, writes `.cache/play-run/transcript.md` and a screenshot per season, and fails on repeated scenes, leaked name keys, stops it cannot pass and page errors. Read the transcript before every build goes to Christian.
+- **Done: a picture of every screen.** `npm run play:run` saves each new screen to `.cache/play-run/screens/`, and `node scripts/look.mjs scene` (or `aftermath`) shoots one screen in seconds against `npx vite --port 5199 --strictPort`. Look at the pictures before every build; the fourth build's list came from them.
 - **Still open on the script.** The second ending screen is not captured well. A tick costs 0.3 to 0.5 seconds from the first season: find out why.
 - **Add a check when a played build shows a new kind of problem.** They live in `scripts/lib/play-transcript-checks.mjs`.
 - **The test suite earns its keep or goes.** About 1,800 test files were green while a full run met repeated stories, a leaked name key and two ending screens that disagree. Measure what the suite costs (run time, tests that only pin a constant or a sentence) and what it catches, then tell Christian what would be cut before cutting anything.

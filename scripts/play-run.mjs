@@ -18,7 +18,7 @@
 // The checks live in `scripts/lib/play-transcript-checks.mjs` so they can be unit tested.
 
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { checkTranscript } from './lib/play-transcript-checks.mjs';
@@ -394,6 +394,8 @@ async function main() {
     process.exit(2);
   }
   mkdirSync(OUT_DIR, { recursive: true });
+  // Last run's pictures would sit beside this run's under the same numbers.
+  rmSync(path.join(OUT_DIR, 'screens'), { recursive: true, force: true });
   const server = spawn('npx', ['vite', '--port', String(PORT), '--host', '127.0.0.1', '--strictPort'], {
     stdio: 'ignore',
     shell: process.platform === 'win32',
