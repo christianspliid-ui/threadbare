@@ -297,7 +297,7 @@ const VERDICT_DELIVERED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'eye.reckoning_echo',
+          query: { kind: 'encounter_template', tags: ['#watch_errand'] },
           delayTicks: 18,
           priority: 1.1,
           seedLabel: 'The law that reached the top becomes founding principle',
@@ -328,7 +328,7 @@ const VERDICT_DELIVERED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'eye.aftermath_mercy',
+          query: { kind: 'encounter_template', tags: ['#watch_errand'] },
           delayTicks: 14,
           priority: 1.15,
           seedLabel: 'The region that burned for justice',
@@ -440,7 +440,7 @@ const HAMMER_WITHHELD_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'eye.slow_reckoning',
+          templateId: 'encounter.debt_collection',
           delayTicks: 20,
           priority: 1.05,
           seedLabel: 'The patient collection of the fords debt',

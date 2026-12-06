@@ -226,8 +226,9 @@ describe('evaluateEncounterSeeds', () => {
     expect(spawnEvent!.message).toContain('bears fruit');
   });
 
-  // THR-697 (Slice D): the v1 withered narrative fallback is preserved byte-identical when
-  // the family resolves to zero eligible templates.
+  // THR-697 (Slice D): a family that resolves to zero eligible templates takes the
+  // withered narrative fallback. Since 2026-12-06 its sentence tells the premise and
+  // never prints the family id, which is not a word the player knows.
   it('falls back to the withered narrative event when the family has no eligible template', () => {
     const seed = makeSeed({
       templateId: undefined,
@@ -241,11 +242,10 @@ describe('evaluateEncounterSeeds', () => {
     expect(result.pendingEncounterSeeds).toHaveLength(0);
     expect(result.unifiedActions).toHaveLength(0);
 
-    // v1 "stirring" family-ready event, unchanged
     const familyEvent = result.tickEvents.find(e => e.id.includes('_family_ready'));
     expect(familyEvent).toBeDefined();
-    expect(familyEvent!.message).toContain('zzz.no_such_family');
-    expect(familyEvent!.message).toContain('stirring');
+    expect(familyEvent!.message).not.toContain('zzz.no_such_family');
+    expect(familyEvent!.message).toBe(`Out of sight, it went on: ${seed.seedLabel}.`);
     expect(familyEvent!.significance).toBe(0.55);
     expect(familyEvent!.actorId).toBe('actor-1');
   });

@@ -333,7 +333,7 @@ const TURN_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.smuggler_reprisal',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 20,
           priority: 0.7,
           seedLabel: 'The smuggler\'s people look for the one who turned them in',

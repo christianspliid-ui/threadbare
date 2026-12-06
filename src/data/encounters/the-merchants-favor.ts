@@ -244,7 +244,7 @@ const INTERCEDE_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.patronage',
+          query: { kind: 'encounter_template', tags: ['#consortium_errand'] },
           delayTicks: 30,
           priority: 0.8,
           seedLabel: 'The merchant\'s repayment',
@@ -310,7 +310,7 @@ const MARK_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'shadow.retribution',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 20,
           priority: 0.75,
           seedLabel: 'The bandits discover someone noticed',

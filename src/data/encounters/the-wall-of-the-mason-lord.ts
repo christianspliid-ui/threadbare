@@ -270,7 +270,7 @@ const WALL_RAISED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'stone.circle_censure',
+          query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
           delayTicks: 14,
           priority: 1.15,
           seedLabel: 'The walled-out lands reckon with the god',
@@ -359,7 +359,7 @@ const WALL_UNFINISHED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'stone.circle_censure',
+          query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
           delayTicks: 20,
           priority: 1.0,
           seedLabel: 'The unmaking of the wall draws notice',

@@ -324,7 +324,7 @@ const CIRCLE_CENSURE_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'stone.circle_censure',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 25,
           priority: 0.75,
           seedLabel: 'The ruined circle passes their own judgement on the {title}',

@@ -247,7 +247,7 @@ const READ_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'veil.guild_investigation',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 35,
           priority: 0.8,
           seedLabel: 'The remnant guild learns someone opened the chamber',
@@ -333,7 +333,7 @@ const DESTROY_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'veil.rehabilitation_overture',
+          query: { kind: 'encounter_template', tags: ['#guild_errand'] },
           delayTicks: 40,
           priority: 0.7,
           seedLabel: 'A cautious voice offers a path back to standing',

@@ -83,6 +83,7 @@ const readScreen = (page) =>
       needsYou: seen('needs-you-pill'),
       commit: seen('nudge-commit'),
       title: seen('veil-title'),
+      followsFrom: seen('veil-follows-from'),
       prose: seen('veil-scene-prose'),
       content: seen('veil-content-column'),
       toast: seen('toast-stack'),
@@ -283,6 +284,7 @@ async function play(page) {
         date,
         title: oneLine(screen.title, 200).replace(/\s*Waits for you$/, ''),
         text: oneLine(screen.prose ?? screen.content, 1500),
+        followsFrom: screen.followsFrom ? oneLine(screen.followsFrom, 300) : undefined,
         cards: screen.cards.map((c) => oneLine(c.text, 90)),
         played,
         result: oneLine(after.content ?? after.tail, 600),
@@ -435,7 +437,7 @@ function writeTranscript() {
     if (e.kind === 'pace') continue;
     if (e.kind === 'season') lines.push('', `## ${e.date} (${e.text})`, '');
     else if (e.kind === 'scene') {
-      lines.push(`### Scene: ${e.title}`, '', e.text, '', `- Cards: ${e.cards.join(' || ')}`, `- Played: ${e.played ?? 'stayed silent'}`, `- Then: ${e.result}`, '');
+      lines.push(`### Scene: ${e.title}`, '', ...(e.followsFrom ? [`- Follows from: ${e.followsFrom}`, ''] : []), e.text, '', `- Cards: ${e.cards.join(' || ')}`, `- Played: ${e.played ?? 'stayed silent'}`, `- Then: ${e.result}`, '');
     } else if (e.kind === 'ending') lines.push('', `## Ending: ${e.title}`, '', e.text, '');
     else lines.push(`- **${e.kind}**${e.title ? ` (${e.title})` : ''}: ${e.text}${e.played ? ` → chose: ${e.played}` : ''}`);
   }

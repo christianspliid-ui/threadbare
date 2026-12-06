@@ -8,6 +8,7 @@
  * Prose enrichment logic ported from TieredEncounterModal lines 699-722.
  */
 
+import { followsFromHeader } from './followsFromHeader';
 import { openingColorationReach } from '../../openingColoration';
 import type { ActionStep, UnifiedAction, UnifiedActionTemplate } from '../../../types/unifiedAction';
 import { isActionStepBranch, isStepSuccess } from '../../../types/unifiedAction';
@@ -399,6 +400,7 @@ export function buildSimpleEncounterStageModel(
   return {
     header: {
       title: resolveEncounterTitle(template, narrativeCtx), // THR-2096
+      ...followsFromHeader(args.activeAction, focalName),
       locationLabel: resolveAgentLocationLabel(graph, agentId),
       ...(onFightStep
         ? {}

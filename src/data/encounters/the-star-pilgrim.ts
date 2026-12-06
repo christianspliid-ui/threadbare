@@ -419,7 +419,7 @@ const RADIANCE_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'star.wider_pilgrimage',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 40,
           priority: 0.85,
           seedLabel: 'Word of the healing reaches the next valley',

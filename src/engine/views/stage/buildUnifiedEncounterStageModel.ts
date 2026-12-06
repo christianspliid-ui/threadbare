@@ -15,6 +15,7 @@ import type { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
 import type { SphereName } from '../../../types/index';
 import { enrichProse, gatherNarrativeContext, resolveEncounterTitle } from '../../proseEnrichment';
+import { followsFromHeader } from './followsFromHeader';
 import type { NarrativeContext } from '../../proseEnrichment';
 import type { SimulationRuntime } from '../../simulationRuntime';
 import { stepOutcomeToOutcomeBand, stepOutcomeWord } from '../../../data/outcome-band-content';
@@ -289,6 +290,7 @@ function buildHeader(
   return {
     // THR-2096 — a faction set-piece names its faction ("The Merchant Consortium's Bounty").
     title: resolveEncounterTitle(template, ctx),
+    ...followsFromHeader(activeAction, agentName),
     ...(stakesLine ? { stakesLine } : { subtitle: enrichProse(rawSubtitle, ctx) }),
     locationLabel: resolveLocationLabel(graph, activeAction.targetId),
     // THR-1551 (fight on screen F2) — a fight step states how hard it is once, in

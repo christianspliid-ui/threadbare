@@ -24,6 +24,12 @@ export interface DetectionPressurePhaseResult {
   updatedRegions: number;
 }
 
+/**
+ * The premise the sequel scene opens with. Player-facing since the scene header
+ * prints it, so it is a sentence and names no region id.
+ */
+const RIVAL_DETECTION_SEED_LABEL = 'Your hand was seen at work here once too often, and a rival has paid to answer it';
+
 function buildDetectionSeed(
   tick: number,
   regionId: string,
@@ -38,7 +44,7 @@ function buildDetectionSeed(
     targetAgentId,
     eligibleAfterTick: tick,
     priority: RIVAL_DETECTION_SEED_PRIORITY,
-    seedLabel: `Rival detection pressure peaks in ${regionId}`,
+    seedLabel: RIVAL_DETECTION_SEED_LABEL,
     plantedTick: tick,
   };
 }

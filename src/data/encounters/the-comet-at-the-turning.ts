@@ -283,7 +283,7 @@ const TURNING_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'star.wider_pilgrimage',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 16,
           priority: 1.2,
           seedLabel: 'The wandering after the turning',
@@ -419,7 +419,7 @@ const ANCHORED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'star.wider_pilgrimage',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 24,
           priority: 1.0,
           seedLabel: 'The turning comes around again',
