@@ -9,7 +9,11 @@
  * sorts the ending into one of:
  *
  *   own      the loss has its own authored ending with at least one change
- *   borrowed no loss ending is authored, so a loss shows the same changes as a win
+ *   neutral  no loss ending is authored, and the one ending is written to hold either
+ *            way ("the deal is done or it isn't"): it hands out no gain
+ *   borrowed no loss ending is authored, and the one ending hands out a gain: it is
+ *            the win's ending. The game no longer shows it on a loss, so a loss here
+ *            falls back to the engine's own result line and derived rows
  *   empty    the loss ending leaves no change at all
  *
  * It also counts loss endings that open no thread forward (no `future_hook` or
@@ -21,7 +25,7 @@
  */
 
 import { UNIFIED_ACTION_TEMPLATES, LOCATION_BRANCHING_ENCOUNTER_TEMPLATES } from '../src/data/unified-action-templates';
-import { applyAftermathOutcomeBand } from '../src/types/unifiedAction';
+import { applyAftermathOutcomeBand, isWinShapedVariant } from '../src/types/unifiedAction';
 import type { AftermathVariant, UnifiedActionTemplate, UnifiedActionOutcome } from '../src/types/unifiedAction';
 
 /** The outcome a plain lost encounter carries. */
@@ -31,7 +35,7 @@ const FORWARD_KINDS: ReadonlySet<string> = new Set(['future_hook', 'shell_state'
 /** How many of the worst templates the short report lists. */
 const WORST_LISTED = 25;
 
-type Verdict = 'own' | 'borrowed' | 'empty';
+type Verdict = 'own' | 'neutral' | 'borrowed' | 'empty';
 
 interface PathRow {
   readonly templateId: string;
@@ -47,7 +51,9 @@ function judge(template: UnifiedActionTemplate, path: string, variant: Aftermath
   const effects = (variant.outcomeEffects ?? template.outcomeEffects)?.[LOSS_OUTCOME] ?? [];
   const changes = resolved.changes.length + effects.length;
   const opensThread = resolved.changes.some(c => FORWARD_KINDS.has(c.kind));
-  const verdict: Verdict = changes === 0 ? 'empty' : band?.changes || effects.length > 0 ? 'own' : 'borrowed';
+  const verdict: Verdict = changes === 0 ? 'empty'
+    : band?.changes || effects.length > 0 ? 'own'
+    : isWinShapedVariant(variant) ? 'borrowed' : 'neutral';
   return { templateId: template.id, path, verdict, changes, opensThread };
 }
 
@@ -74,6 +80,7 @@ const noThread = rows.filter(r => !r.opensThread).length;
 
 console.log(`Loss consequence census: ${withEnding.length} encounters with an authored ending (of ${templates.length} templates), ${rows.length} paths.`);
 console.log(`  own loss ending:       ${count('own')} (${pct(count('own'))})`);
+console.log(`  written to hold either way: ${count('neutral')} (${pct(count('neutral'))})`);
 console.log(`  borrowed from the win: ${count('borrowed')} (${pct(count('borrowed'))})`);
 console.log(`  empty:                 ${count('empty')} (${pct(count('empty'))})`);
 console.log(`  loss opens no thread forward: ${noThread} (${pct(noThread)})`);
@@ -87,10 +94,10 @@ if (process.argv.includes('--all')) {
   for (const row of rows) console.log(`${row.verdict.padEnd(9)} ${String(row.changes).padStart(2)} ${row.opensThread ? 'thread' : '      '} ${row.templateId} · ${row.path}`);
 } else {
   const worst = [...byTemplate.entries()]
-    .map(([id, paths]) => ({ id, bad: paths.filter(p => p.verdict !== 'own').length, total: paths.length }))
+    .map(([id, paths]) => ({ id, bad: paths.filter(p => p.verdict === 'borrowed' || p.verdict === 'empty').length, total: paths.length }))
     .filter(t => t.bad > 0)
     .sort((a, b) => b.bad / b.total - a.bad / a.total || b.total - a.total)
     .slice(0, WORST_LISTED);
-  console.log(`\nWorst ${worst.length} (paths without their own loss ending / paths):`);
+  console.log(`\nWorst ${worst.length} (paths whose loss is borrowed or empty / paths):`);
   for (const t of worst) console.log(`  ${t.bad}/${t.total}  ${t.id}`);
 }

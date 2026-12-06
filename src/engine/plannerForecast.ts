@@ -200,7 +200,13 @@ export function forecastStepProbabilities(
  * THR-1579 — the probability one step does **not** end the action, mirroring the
  * runtime rule (`advanceUnifiedAction`, `unifiedActionLifecycle.ts`): a critical
  * failure ends it at any step; a plain failure ends it only on a `fail_action`
- * step. A `continue_weakened` failure pushes on to `success_at_cost`.
+ * step. A `continue_weakened` failure pushes on.
+ *
+ * 2026-12-06 — with `FINAL_STEP_FAILURE_LOSES` a plain failure on the last step
+ * now loses the action, but this figure deliberately still counts it as seen
+ * through: it feeds the engagement window, which decides what a mortal dares to
+ * attempt, and that window was tuned on "does the action reach its end". Folding
+ * final-step losses in zeroed the scores of ordinary encounters.
  *
  * Fail-soft: an unknown or missing fail behaviour reads as `continue_weakened`,
  * so only the critical failure counts.

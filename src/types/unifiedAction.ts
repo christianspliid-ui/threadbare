@@ -2615,8 +2615,31 @@ export function resolveAftermathVariant(
   const base = branchChoice
     ? config.variants[branchChoice.choiceId] ?? config.fallback
     : config.fallback;
+  if (base && outcome && LOSS_OUTCOMES.has(outcome) && !base.byOutcome?.[outcome] && isWinShapedVariant(base)) {
+    // 2026-12-06 — a lost encounter never wears the win's ending. An un-banded
+    // variant that hands out a gain is written for the encounter going well
+    // ("the child walked"), so a loss with no band of its own first borrows the
+    // nearest authored loss band, and failing that shows no authored ending at
+    // all: the engine's own result line and derived consequences then stand
+    // alone, which is thin but true. A variant with no gain in it is written to
+    // hold either way ("the deal is done or it isn't") and stays.
+    const sibling = LOSS_OUTCOME_ORDER.find(o => base.byOutcome?.[o]);
+    return sibling ? applyAftermathOutcomeBand(base, sibling) : { ...EMPTY_AFTERMATH_VARIANT, byOutcome: base.byOutcome };
+  }
   return applyAftermathOutcomeBand(base ?? EMPTY_AFTERMATH_VARIANT, outcome);
 }
+
+/** A variant that hands out a gain is an ending for the encounter going well. */
+export function isWinShapedVariant(variant: AftermathVariant): boolean {
+  return variant.changes.some(change => change.polarity === 'gain');
+}
+
+/** The outcomes that mean the mortal lost. */
+export const LOSS_OUTCOMES: ReadonlySet<UnifiedActionOutcome> = new Set<UnifiedActionOutcome>([
+  'failure', 'critical_failure', 'contested_lost',
+]);
+/** Which authored loss band a loss without its own borrows first. */
+const LOSS_OUTCOME_ORDER: readonly UnifiedActionOutcome[] = ['failure', 'contested_lost', 'critical_failure'];
 
 /**
  * The variant substituted when a config carries no reachable base (THR-1038).

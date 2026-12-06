@@ -1421,6 +1421,66 @@ export function priceRowFor(args: {
   };
 }
 
+/** The loss row's id — stable, so a re-render never duplicates it. */
+export const LOSS_ROW_ID = 'aftermath.loss_remembered';
+/** The loss row's title, by how badly it went. */
+export const LOSS_ROW_TITLES: Record<'failure' | 'critical_failure', string> = {
+  failure: 'The failure is remembered',
+  critical_failure: 'A failure to bury',
+};
+
+/**
+ * 2026-12-06 — what a lost encounter always leaves, named.
+ *
+ * Every failure plants something the world can pick up later (a complication,
+ * a hook, or the hidden mark `failureStoryArtifact.ts` guarantees), but the
+ * ending showed none of it, so a loss read as nothing happening. When the
+ * change set names no loss and opens no thread, this one derived row says what
+ * the failure left behind. Returns null for a win, and for a loss whose own
+ * changes already say it.
+ */
+export function lossRowFor(args: {
+  readonly outcome?: UnifiedActionOutcome;
+  readonly actorId: string;
+  readonly actorName: string;
+  readonly templateName: string;
+  readonly changes: readonly { readonly polarity: string; readonly kind: string }[];
+}): {
+  readonly id: string;
+  readonly kind: 'future_hook';
+  readonly title: string;
+  readonly polarity: 'loss';
+  readonly actorId: string;
+  readonly actorName: string;
+} & DerivedChange | null {
+  const lost = args.outcome === 'failure' || args.outcome === 'critical_failure' || args.outcome === 'contested_lost';
+  if (!lost) return null;
+  if (args.changes.some(c => c.polarity === 'loss' || c.polarity === 'mixed' || c.kind === 'future_hook')) return null;
+  const grave = args.outcome === 'critical_failure';
+  const detail = grave
+    ? `${args.actorName} would rather no one learned how ${args.templateName} ended. It is the kind of thing that surfaces at the worst moment.`
+    : `How ${args.templateName} ended did not go unseen. Someone who deals with ${args.actorName} later may know of it, and use it.`;
+  const noun: EncounterAftermathConceptRef = {
+    text: args.actorName,
+    entityId: args.actorId,
+    visualKind: 'agent',
+    visualName: args.actorName,
+  };
+  return {
+    id: LOSS_ROW_ID,
+    kind: 'future_hook',
+    title: LOSS_ROW_TITLES[grave ? 'critical_failure' : 'failure'],
+    polarity: 'loss',
+    actorId: args.actorId,
+    actorName: args.actorName,
+    detail,
+    concepts: [noun],
+    stateNoun: noun,
+    direction: 'loss',
+    storyWeight: 'beat',
+  };
+}
+
 // ─── The rule, as a predicate ────────────────────────────────────────
 
 /**

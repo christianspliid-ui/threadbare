@@ -791,12 +791,12 @@ function buildAftermath(
   // The result apart from the story: only when the stored cause line really opens
   // this overview and a story follows it. Otherwise the overview shows whole.
   const causeLine = summary.causeLine;
-  const storyAfterCause = causeLine && rawOverview.startsWith(`${causeLine} `)
-    ? rawOverview.slice(causeLine.length + 1).trim()
-    : '';
+  const opensWithCause = Boolean(causeLine) && (rawOverview === causeLine || rawOverview.startsWith(`${causeLine} `));
+  const storyAfterCause = causeLine && opensWithCause ? rawOverview.slice(causeLine.length).trim() : '';
   const verdict = outcomeVerdict(summary.outcome);
-  const resultSplit = causeLine && storyAfterCause
-    ? { resultLine: enrichProse(causeLine, ctx), overviewStory: enrichProse(storyAfterCause, ctx) }
+  // A loss with no written ending is its result line alone: the story is empty.
+  const resultSplit = causeLine && opensWithCause
+    ? { resultLine: enrichProse(causeLine, ctx), overviewStory: storyAfterCause ? enrichProse(storyAfterCause, ctx) : '' }
     : undefined;
 
   // Build actor name → support binding lookup from support bundle

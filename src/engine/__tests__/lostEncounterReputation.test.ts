@@ -181,7 +181,9 @@ describe('THR-2257 — a lost two-step encounter never nets a rise', () => {
   it('a chapter won at a price keeps what its steps earned — it is a win, not a loss', () => {
     const state = createMinimalGameState();
     const { action } = run(
-      makeTemplate([step('continue_weakened'), step('continue_weakened')]), state, ['success', 'failure'],
+      // 2026-12-06 — the failed step comes first and the final step holds. A
+      // failed final step now loses the chapter (FINAL_STEP_FAILURE_LOSES).
+      makeTemplate([step('continue_weakened'), step('continue_weakened')]), state, ['failure', 'success'],
     );
     expect(action.outcome).toBe('success_at_cost');
     expect(scoreOf(state) - START_SCORE).toBeCloseTo(0.01, 6);
@@ -260,8 +262,9 @@ describe('THR-2257 — a lost two-step encounter never nets a rise', () => {
     action = executeStepResult(
       action, template, 'failure', [], state, fixedRng, 10, undefined, undefined, { contestLost: true },
     ).updatedAction;
-    // The step's own band is a win at a price; the contest loop stamps contested_lost after.
-    expect(action.outcome).toBe('success_at_cost');
+    // 2026-12-06 — a failed final step now reads lost by itself
+    // (FINAL_STEP_FAILURE_LOSES); the contest loop still stamps contested_lost after.
+    expect(action.outcome).toBe('failure');
     expect(scoreOf(state) - START_SCORE).toBeCloseTo(-0.01, 6);
     expect(reputationRows(action)[0].polarity).toBe('loss');
     const settled = getTraces().filter(t => t.category === 'reputation_lost_encounter_settled');
