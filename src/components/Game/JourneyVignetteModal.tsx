@@ -108,6 +108,9 @@ export function visionPriceLine(essenceCost: number, payingSphere: string | unde
     .replace('{sphere}', payingSphere ? sphereWord(payingSphere) : 'essence');
 }
 
+/** A god-voice line that is only an ellipsis: silence, not speech. */
+const SILENT_VOICE = /^\s*(…|\.{3})\s*$/;
+
 function ChoiceButton({
   choice,
   onSelect,
@@ -130,6 +133,8 @@ function ChoiceButton({
   const [hovered, setHovered] = useState(false);
 
   const essenceCost = choice.effects.essenceCost ?? 0;
+  // A god who says nothing is written as "…"; quoted, it read as a missing line.
+  const spokenVoice = choice.godVoice && !SILENT_VOICE.test(choice.godVoice) ? choice.godVoice : null;
   // THR-2226 — an Ordeal choice no longer names an outcome, so no polarity colour.
   const borderColor = 'var(--accent-gold)';
   const showMeta = essenceCost > 0 || forecast !== undefined;
@@ -161,18 +166,18 @@ function ChoiceButton({
         fontFamily: 'var(--font-body)',
         fontWeight: 700,
         fontSize: 'var(--text-xs)',
-        marginBottom: choice.godVoice ? '4px' : 0,
+        marginBottom: spokenVoice ? '4px' : 0,
       }}>
         {choice.text}
       </div>
-      {choice.godVoice && (
+      {spokenVoice && (
         <div style={{
           color: 'var(--accent-gold)',
           fontStyle: 'italic',
           fontSize: 'var(--text-xs)',
           opacity: 0.9,
         }}>
-          "{choice.godVoice}"
+          "{spokenVoice}"
         </div>
       )}
       {showMeta && (
@@ -300,6 +305,14 @@ export const JourneyVignetteModal = memo(function JourneyVignetteModal({
 
   if (!open) return null;
   const vm = stageVM ?? fallbackStageView({ kind: 'journey-vignette', subjectAgentId: vignette.agentId, hasArt: false, hasCast: false });
+  // The setup names the place the mortal stood when the vision was built. Played
+  // 2026-12-06: it opened "at Golden Meridian Fields" under a header and a lit hex
+  // that said Hourglasstown. The place the screen shows wins.
+  const builtAt = vignette.scene?.placeName;
+  const shownAt = vm.place?.name;
+  const setupProse = builtAt && shownAt && builtAt !== shownAt
+    ? vignette.setupProse.replace(builtAt, shownAt)
+    : vignette.setupProse;
   const title = vignette.isOrdeal ? 'The Ordeal' : `${vignette.agentName}'s Journey`;
 
   return (
@@ -339,7 +352,7 @@ export const JourneyVignetteModal = memo(function JourneyVignetteModal({
           maxWidth: 'var(--measure-prose)',
           marginBottom: 'var(--space-4)',
         }}>
-          {vignette.setupProse}
+          {setupProse}
         </div>
 
         {/* Tension prose */}
