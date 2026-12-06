@@ -394,7 +394,7 @@ export function useAgentInteraction({
             ? null
             : targetNode?.name;
           const toastMessage = buildCastReceipt(template, receiptTargetName).message;
-          // THR-1754 — an Agent Thread on a mortal opens the Rite of the Thread, which
+          // THR-1754 — an Mortal Thread on a mortal opens the Rite of the Thread, which
           // tells the fact itself (and writes its own chronicle line). The generic
           // receipt would tell it twice (PC-5: one fact told once).
           const opensRite = castOpensRite(gameState.graph, gameState.ascendantId, templateId, capturedAgentId);

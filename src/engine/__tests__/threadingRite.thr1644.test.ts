@@ -81,7 +81,7 @@ function makeState(graph: WorldGraph, tick = 5): GameState {
   } as unknown as GameState;
 }
 
-/** Thread `target` through the real Agent Thread template ops and executor. */
+/** Thread `target` through the real Mortal Thread template ops and executor. */
 function threadWithCard(graph: WorldGraph, target: string, tick: number, templateId = 'bind_thread_agent'): void {
   const template = THREAD_CREATION_TEMPLATES.find(t => t.id === templateId)!;
   const step = template.steps[0];

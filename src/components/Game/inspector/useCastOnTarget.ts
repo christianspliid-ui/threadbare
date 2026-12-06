@@ -113,7 +113,7 @@ export function useCastOnTarget(deps: CastOnTargetDeps): CastOnTarget {
         runtime: runtime ?? undefined,
       });
 
-      // The receipt names the card and the target (THR-1603). An Agent Thread on a mortal
+      // The receipt names the card and the target (THR-1603). An Mortal Thread on a mortal
       // opens the Rite of the Thread, which tells the fact itself (PC-5).
       const targetName = targetId === gameState.ascendantId ? null : read.ctx.displayName;
       const message = buildCastReceipt(template, targetName).message;

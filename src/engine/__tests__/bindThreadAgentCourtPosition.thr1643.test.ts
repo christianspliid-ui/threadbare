@@ -1,5 +1,5 @@
 /**
- * THR-1643 — the Agent Thread cards write a thread the attention system can see.
+ * THR-1643 — the Mortal Thread cards write a thread the attention system can see.
  *
  * `bind_thread_agent` and `bind_thread_agent_strong` used to write the `thread`
  * edge with `courtPosition: null`. `resolveEffectiveTier` and `phaseAttention`
@@ -52,7 +52,7 @@ function threadMortalWith(templateId: string): CourtPosition | null {
   return (edge!.properties.courtPosition as CourtPosition | null) ?? null;
 }
 
-describe('THR-1643 — Agent Thread stamps a court position', () => {
+describe('THR-1643 — Mortal Thread stamps a court position', () => {
   it.each(['bind_thread_agent', 'bind_thread_agent_strong'])(
     '%s writes courtPosition "watched" and is visible to attention',
     (templateId) => {

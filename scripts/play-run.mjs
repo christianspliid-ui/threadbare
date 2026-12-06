@@ -114,6 +114,29 @@ const clickButton = (page, label) =>
  */
 const TRACE_CATEGORIES = (process.env.PLAY_RUN_TRACES ?? '').split(',').filter(Boolean);
 const collectedTraces = new Map();
+/** At most this many screen pictures per run, one per distinct screen. */
+const MAX_SCREEN_SHOTS = 60;
+const shotKeys = new Set();
+
+/**
+ * A picture of a screen the player meets, the first time each one is met:
+ * `.cache/play-run/screens/NN-kind-title.png`. Looking at these is how the director
+ * judges the interface without playing by hand.
+ */
+const SCREEN_SHOT_SETTLE_MS = 900;
+async function shot(page, kind, title) {
+  const slug = String(title ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  const key = `${kind}-${slug}`;
+  if (shotKeys.has(key) || shotKeys.size >= MAX_SCREEN_SHOTS) return;
+  shotKeys.add(key);
+  const dir = path.join(OUT_DIR, 'screens');
+  mkdirSync(dir, { recursive: true });
+  const file = `${String(shotKeys.size).padStart(2, '0')}-${key}.png`;
+  // Let entrance fades finish, so the picture shows what the player reads, not a half-drawn screen.
+  await page.waitForTimeout(SCREEN_SHOT_SETTLE_MS);
+  await page.screenshot({ path: path.join(dir, file), timeout: 20_000, animations: 'disabled' }).catch(() => {});
+}
+
 async function collectTraces(page) {
   if (TRACE_CATEGORIES.length === 0) return;
   const traces = await page
@@ -155,6 +178,7 @@ async function walkOpening(page) {
     const options = seen.ids.filter((id) => OPENING_OPTION.test(id));
     const advance = seen.ids.find((id) => OPENING_ADVANCE.test(id));
     const pick = options.length > 0 && options.join('|') !== lastOptions ? options[0] : (advance ?? options[0]);
+    await shot(page, 'opening', (options[0] ?? advance ?? `step-${step}`).replace(/-?\d+$/, ''));
     record('opening', { date: 'the opening', text: oneLine(seen.text, 1200), played: pick ?? null });
     if (!pick) break;
     lastOptions = options.join('|');
@@ -218,6 +242,7 @@ async function play(page) {
     if (screen.commit) {
       holdTries = 0;
       sceneSteps += 1;
+      await shot(page, 'scene', oneLine(screen.title, 60).replace(/\s*Waits for you$/, ''));
       let played = null;
       if (sceneSteps % SILENT_EVERY !== 0 && screen.cards.length > 0) {
         const pick = screen.cards.find((c) => /Leans/.test(c.text)) ?? screen.cards[sceneSteps % screen.cards.length];
@@ -241,6 +266,7 @@ async function play(page) {
 
     // Meeting the First: choose the first of three, answer the dilemma, choose what they become.
     if (held && /meeting The First/i.test(screen.held)) {
+      await shot(page, 'meeting', `after-${lastMeetingPress ?? 'start'}`);
       const pressed = await page.evaluate((patterns) => {
         const nodes = [...document.querySelectorAll('[data-testid]')].filter((n) => n.offsetParent && !n.disabled);
         for (const source of patterns) {
@@ -263,6 +289,7 @@ async function play(page) {
 
     const passAlong = PASS_ALONG.find((label) => screen.buttons.some((b) => b.toLowerCase().startsWith(label.toLowerCase())));
     if (passAlong) {
+      await shot(page, passAlong === 'Continue' ? 'aftermath' : 'moment', oneLine(screen.content ?? screen.tail.slice(-80), 50));
       if (passAlong === 'Acknowledge') record('moment', { date, text: oneLine(screen.tail.slice(-500)) });
       if (passAlong === 'Continue' && screen.content) record('aftermath', { date, text: oneLine(screen.content, 600) });
       await clickButton(page, passAlong);
@@ -296,6 +323,7 @@ async function play(page) {
         } else {
           lastChoiceKey = key;
           choiceTries = 0;
+          await shot(page, 'choice', oneLine(screen.held, 60));
           record('choice', { date, title: oneLine(screen.held, 120), text: oneLine(screen.tail.slice(-900)) });
         }
         lastChoice = choices[choiceTries % choices.length];

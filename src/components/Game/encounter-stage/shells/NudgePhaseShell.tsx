@@ -13,7 +13,7 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { EntityVisual } from '../../../shared/EntityVisual';
 import { Tooltip } from '../../../shared/Tooltip';
 import { Button } from '../../../shared/Button';
@@ -30,6 +30,7 @@ import {
   NUDGE_COMMIT_LABEL_SILENT,
   NUDGE_EMPTY_HAND_LINE,
   nudgeHandMoreLine,
+  NUDGE_READING_LEGEND_STORE_KEY,
   nudgeHandStepLine,
 } from '../../../../data/nudge-stage-content';
 import { usePrefersReducedMotion } from '../../../../hooks/usePrefersReducedMotion';
@@ -67,6 +68,46 @@ const FONT_PROSE = 'var(--font-prose)';
  * amended 2026-10-04), replacing the sideways-scrolling single row.
  */
 export const CARDS_PER_ROW = 4;
+
+/**
+ * The first-contact reading legend retires once a hand has been committed under
+ * it (2026-12-06): it has been on screen for a whole step by then, and from the
+ * front door it stacked with two other hints above every story until "got it"
+ * was pressed. Each word it names keeps its own hover. Fail-soft: a browser that
+ * refuses storage simply keeps showing the legend.
+ */
+function retireReadingLegend(): void {
+  try {
+    localStorage.setItem(NUDGE_READING_LEGEND_STORE_KEY, 'true');
+  } catch {
+    // Private browsing or quota: the legend stays, which is the designed failure.
+  }
+}
+
+/** The hand bar's lit button: the act the bar most wants taken. */
+const PRIMARY_BAR_BUTTON_STYLE: CSSProperties = {
+  padding: '10px 22px',
+  borderRadius: 8,
+  border: `1px solid ${GOLD}`,
+  background: 'rgb(var(--veil-gold-rgb) / 0.1)',
+  color: GOLD,
+  fontFamily: 'var(--font-body)',
+  fontSize: 'var(--text-base)',
+  letterSpacing: '0.06em',
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
+};
+
+/** The same button stepped back, while another act leads the bar. */
+const QUIET_BAR_BUTTON_STYLE: CSSProperties = {
+  ...PRIMARY_BAR_BUTTON_STYLE,
+  padding: '10px 8px',
+  border: '1px solid transparent',
+  background: 'transparent',
+  color: TEXT_WARM,
+  fontSize: 'var(--text-sm)',
+};
 
 /** Gap between cards, both axes. */
 const CARD_GAP_PX = 12;
@@ -472,6 +513,8 @@ export function NudgePhaseShell({
   const cardsBelow = useCardsBelowBar(shellRef, rowRef, barRef, hand.cards.length);
   // The line never shows while the hand fits (THR-1942).
   const cardsBelowBar = handOverflow ? cardsBelow.below : 0;
+  // Cards wait under the bar and none is staged: the bar's lit button leads to them.
+  const handUnseen = cardsBelowBar > 0 && hand.selectedIds.length === 0;
 
   return (
     <div ref={shellRef} data-testid="nudge-phase-shell" style={{ marginTop: 24 }}>
@@ -669,8 +712,9 @@ export function NudgePhaseShell({
         )}
         {/* THR-1942 — a two-row hand scrolls under this bar; the bar says how
             many cards are hidden, and one click scrolls them into view. Quiet,
-            where the miss line sits, after it when both show. */}
-        {cardsBelowBar > 0 && (
+            where the miss line sits, after it when both show. While nothing is
+            staged the same line is the bar's first button instead (below). */}
+        {cardsBelowBar > 0 && !handUnseen && (
           <Button
             type="button"
             variant="ghost"
@@ -692,7 +736,7 @@ export function NudgePhaseShell({
               fontStyle: 'italic',
             }}
           >
-            {nudgeHandMoreLine(cardsBelowBar)}
+            {nudgeHandMoreLine(cardsBelowBar, hand.cards.length)}
           </Button>
         )}
         {/* THR-2057 — in a narrow column the row wraps (the legend drops to its own
@@ -723,24 +767,32 @@ export function NudgePhaseShell({
             </span>
           </Tooltip>
 
+          {/* 2026-12-06 — played from the front door, the story filled the screen,
+              the cards sat under this bar, and the one lit button was silence. While
+              cards are hidden and none is staged, the lit button leads to the hand
+              and silence steps back to a quiet one beside it. */}
+          {handUnseen && (
+            <button
+              type="button"
+              className="focus-ring"
+              data-testid="nudge-hand-more"
+              data-hand-more-primary="true"
+              onClick={cardsBelow.reveal}
+              style={PRIMARY_BAR_BUTTON_STYLE}
+            >
+              {nudgeHandMoreLine(cardsBelowBar, hand.cards.length)}
+            </button>
+          )}
           <button
             type="button"
             className="focus-ring"
             data-testid="nudge-commit"
-            onClick={() => onCommit(hand.selectedIds, hand.selectedCost)}
-            style={{
-              padding: '10px 22px',
-              borderRadius: 8,
-              border: `1px solid ${GOLD}`,
-              background: 'rgb(var(--veil-gold-rgb) / 0.1)',
-              color: GOLD,
-              fontFamily: 'var(--font-body)',
-              fontSize: 'var(--text-base)',
-              letterSpacing: '0.06em',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
+            data-commit-quiet={handUnseen ? 'true' : 'false'}
+            onClick={() => {
+              retireReadingLegend();
+              onCommit(hand.selectedIds, hand.selectedCost);
             }}
+            style={handUnseen ? QUIET_BAR_BUTTON_STYLE : PRIMARY_BAR_BUTTON_STYLE}
           >
             {/* THR-1714 — the button names the act. With a hand staged it is
                 playing that hand; with none it is silence, which is a choice with

@@ -487,7 +487,7 @@ export function CardFace({
             span below carries `min-width: 0`, so it absorbed the whole deficit and
             shrank below its contents, while its chips are `nowrap` with visible
             overflow and so kept drawing past its edge — straight through the price.
-            Measured on the deployed build at 1920×1080: `Agent Thread` needed 315px
+            Measured on the deployed build at 1920×1080: `Mortal Thread` needed 315px
             of content in a 184px row, the group shrank to 44px, and the 77px
             `COSMIC` chip landed entirely inside the price badge.
             Wrapping is the fix rather than truncation because every one of the three
