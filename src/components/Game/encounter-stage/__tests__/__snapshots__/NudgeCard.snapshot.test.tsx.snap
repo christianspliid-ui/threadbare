@@ -76,6 +76,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a chipless on
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -99,9 +112,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a chipless on
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
   </div>
 </button>
 `;
@@ -204,6 +214,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a dimmed card
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -227,9 +250,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a dimmed card
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
     <span
       data-testid="nudge-card-reason-nudge.steady_hand"
       style="font-size: var(--text-xs); color: rgb(var(--veil-loss-rgb) / var(--veil-loss-text-alpha));"
@@ -337,6 +357,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a selected ca
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -360,9 +393,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a selected ca
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
   </div>
 </button>
 `;
@@ -504,6 +534,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders alternate cos
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -527,9 +570,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders alternate cos
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
   </div>
 </button>
 `;
@@ -654,6 +694,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -677,9 +730,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
   </div>
 </button>
 `;
@@ -788,6 +838,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -811,9 +874,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
   </div>
 </button>
 `;
@@ -915,6 +975,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the designer 
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -938,9 +1011,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the designer 
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
     <span
       style="font-size: var(--text-xs); color: var(--veil-text-whisper); font-variant-numeric: var(--figures-tabular);"
     >
@@ -1050,6 +1120,19 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the ordinary 
       >
         His grip stops shaking.
       </span>
+    </div>
+    <div
+      style="margin-top: auto;"
+    />
+    <div
+      data-testid="nudge-card-odds-row-nudge.steady_hand"
+      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+    >
+      <span
+        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
+      >
+        Odds
+      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -1073,9 +1156,6 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the ordinary 
         </span>
       </span>
     </div>
-    <div
-      style="margin-top: auto;"
-    />
   </div>
 </button>
 `;

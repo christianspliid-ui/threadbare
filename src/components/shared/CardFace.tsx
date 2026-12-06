@@ -291,6 +291,17 @@ export interface CardFaceModel {
    */
   readonly costHint?: string;
   /**
+   * 2026-12-06 — draw no picture band. Set by a hand whose cards share one
+   * picture: five identical pictures tell the cards apart by nothing.
+   */
+  readonly hidePicture?: boolean;
+  /**
+   * 2026-12-06 — names the odds pips ("Odds") and seats them at the card's foot,
+   * so the row reads at one height across a hand. Absent ⇒ the pips sit unnamed
+   * under the effect line, as before.
+   */
+  readonly oddsLabel?: string;
+  /**
    * THR-1750 — the target's Dominion band against par. Set only when the band
    * changes the price (never on Foreign ground, never on a free card — Law 56):
    * a chip after the pips, ghost pips when cheaper, red pips when dearer. The
@@ -464,6 +475,7 @@ export function CardFace({
           right kind of thing rather than a generic lozenge. The glyph also stays
           populated on the art tier because EntityVisual uses it as the `<img>`
           onError swap target. */}
+      {!model.hidePicture && (
       <EntityVisual
         size="hero"
         shape="rounded"
@@ -479,6 +491,7 @@ export function CardFace({
           borderWidth: '0 0 1px 0',
         }}
       />
+      )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 12px 12px', flex: 1 }}>
         {/* ── Kind chips + reach + sphere + price ──────────────── */}
@@ -794,7 +807,7 @@ export function CardFace({
               {model.leanLabel}
             </span>
           )}
-          {model.odds?.kind === 'delta' && (
+          {model.odds?.kind === 'delta' && !model.oddsLabel && (
             <OddsPips
               value={model.odds.value}
               size={CARD_ODDS_PIP_PX}
@@ -855,6 +868,34 @@ export function CardFace({
             lives on the spacer below, so cards of different body lengths still
             align their footers across a row. */}
         <div style={{ marginTop: 'auto' }} />
+
+        {/* ── Named odds, at the foot (2026-12-06) ─────────────────
+            The pips said how far a card moves the odds, but nothing on the card
+            said they were odds, and they sat at a different height on every card. */}
+        {model.odds?.kind === 'delta' && model.oddsLabel && (
+          <div
+            data-testid={`${p}-odds-row-${id}`}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              paddingTop: 6,
+              borderTop: '1px solid rgb(var(--veil-gold-rgb) / 0.12)',
+            }}
+          >
+            <span style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              {model.oddsLabel}
+            </span>
+            <OddsPips
+              value={model.odds.value}
+              size={CARD_ODDS_PIP_PX}
+              muted={dimmed}
+              tierTooltip={model.markTooltips ?? false}
+              data-testid={`${p}-odds-${id}`}
+            />
+          </div>
+        )}
 
         {/* ── Rarity ───────────────────────────────────────────
             Its own vocabulary (Law 9), seated in the footer so it annotates the
