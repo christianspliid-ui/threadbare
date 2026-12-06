@@ -886,6 +886,14 @@ function noteSpineDeferral(
   return { ...beats, lastSpineDeferralKey: key };
 }
 
+/** Offer the people on the First's road (`roadCompanions.ts`). */
+function offerCompanions(beats: AscendantBeatState, agentIds: readonly string[], turn: number): AscendantBeatState {
+  return offer(
+    beats, COMPANION_BEAT_DEFINITION, COMPANION_BEAT_DEFINITION.trigger, turn, agentIds.length,
+    agentIds, /*advanceSpine*/ false,
+  );
+}
+
 /**
  * Offer the world's offering (THR-1811): draw up to OFFERING_SIZE cards from
  * `offerable` weighted by `offeringWeight` (the Director's identity bias through an
@@ -990,6 +998,13 @@ export function phaseAscendantBeatDirector(
         // route through `bindBeatSubject` for one offer path (THR-522).
         return { ascendantBeats: offer(beats, def, def.trigger, turn, 0, bindBeatSubject(def, state), /*advanceSpine*/ true) };
       }
+      // The people on the First's road do not wait for the spine to run out: a played
+      // age can end with gifts still owed, and then nobody was ever offered. The offer
+      // has its own gate (the First's finished scenes), so the opening stays clean.
+      if (turn - beats.lastBeatTurn >= BEAT_MIN_GAP) {
+        const duringSpine = companionOfferDue(state);
+        if (duringSpine) return { ascendantBeats: offerCompanions(beats, duringSpine.map(c => c.agentId), turn) };
+      }
       // Spine waiting — keep the opening clean, do not interleave pool beats. A gift
       // that is due but held for the player (THR-1647 S4) says why, once per reason.
       if (blockedBy !== 'min_turn') {
@@ -1009,14 +1024,7 @@ export function phaseAscendantBeatDirector(
     // The people on the First's road come before the pool: when an offer is due it
     // takes this slot, so the question "who else?" is asked on a schedule and not by luck.
     const companions = companionOfferDue(state);
-    if (companions) {
-      return {
-        ascendantBeats: offer(
-          beats, COMPANION_BEAT_DEFINITION, { kind: 'first_bonded' }, turn, companions.length,
-          companions.map(c => c.agentId), /*advanceSpine*/ false,
-        ),
-      };
-    }
+    if (companions) return { ascendantBeats: offerCompanions(beats, companions.map(c => c.agentId), turn) };
     // Merge the static base pool (intro/invest/select) with the delivery beats that
     // are still eligible — branching encounters not yet delivered this run (THR-506).
     // The base pool stays delivery-free; delivery dedup against history happens in the

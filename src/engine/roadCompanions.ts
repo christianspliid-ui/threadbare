@@ -42,6 +42,7 @@ import {
   COMPANION_COURT_MAX,
   COMPANION_COST_PER_BOUND,
   COMPANION_FIRST_OFFER_MIN_SCENES,
+  COMPANION_FIRST_OFFER_MIN_BOND_TICKS,
   COMPANION_OFFER_GAP_TICKS,
   COMPANION_OFFER_MIN,
   COMPANION_DESCRIBE_SCAN,
@@ -428,6 +429,9 @@ export function companionOfferDue(state: GameState): CompanionCandidate[] | null
     const scenes = (state.chapterArchive ?? [])
       .filter(r => r.actorId === firstId && !isRoutineChapter(r)).length;
     if (scenes < COMPANION_FIRST_OFFER_MIN_SCENES) return null;
+    const firstThread = graph.getOutgoingEdges(ascendantId, 'thread').find(e => e.target === firstId);
+    const boundAt = Number(firstThread?.properties?.establishedTick) || 0;
+    if (state.tick - boundAt < COMPANION_FIRST_OFFER_MIN_BOND_TICKS) return null;
     const candidates = roadCompanionCandidates(state);
     return candidates.length >= COMPANION_OFFER_MIN ? candidates : null;
   } catch {

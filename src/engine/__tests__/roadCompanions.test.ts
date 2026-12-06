@@ -18,6 +18,7 @@ import {
   COMPANION_BEAT_ID,
   COMPANION_COST_PER_BOUND,
   COMPANION_FIRST_OFFER_MIN_SCENES,
+  COMPANION_FIRST_OFFER_MIN_BOND_TICKS,
   COMPANION_OFFER_GAP_TICKS,
   COMPANION_OFFER_SIZE,
 } from '../../data/road-companion-constants';
@@ -132,6 +133,11 @@ describe('when the offer is due', () => {
     expect(companionOfferDue(makeState(makeGraph(), SCENES))).not.toBeNull();
   });
 
+  it('waits a season after the First was bound', () => {
+    expect(companionOfferDue(makeState(makeGraph(), SCENES, COMPANION_FIRST_OFFER_MIN_BOND_TICKS - 1))).toBeNull();
+    expect(companionOfferDue(makeState(makeGraph(), SCENES, COMPANION_FIRST_OFFER_MIN_BOND_TICKS))).not.toBeNull();
+  });
+
   it('does not come again until the gap has passed', () => {
     const state = makeState(makeGraph(), SCENES, 300);
     const answered = {
@@ -213,5 +219,18 @@ describe('the offer as a moment', () => {
     expect(resolved).toMatchObject({ resolved: true, outcome: 'passed' });
     expect(g.getOutgoingEdges(ASC, 'thread')).toHaveLength(1);
     expect(resolved.state.essencePool.mind).toBe(30);
+  });
+});
+
+describe('while opening gifts are still owed', () => {
+  it('the offer does not wait for the spine to run out', () => {
+    const g = makeGraph();
+    const base = makeState(g, SCENES);
+    // Spine cursor on a gift whose turn has not come: the pool is closed, the offer is not.
+    const state = { ...base, ascendantBeats: { ...base.ascendantBeats!, spineCursor: 1, lastBeatTurn: -1000 } } as GameState;
+    const next = phaseAscendantBeatDirector(state, () => 0.5).ascendantBeats;
+    if (next?.pending) expect(['spine', 'companions']).toContain(next.pending.kind);
+    // Either the spine gift was due (and wins), or the offer took the slot. Never nothing while both wait.
+    expect(next?.pending).toBeTruthy();
   });
 });

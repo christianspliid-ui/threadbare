@@ -59,3 +59,6 @@ export const COMPANION_OFFER_GAP_TICKS = 135;
 
 /** How deep the ranked list is read when an open offer's people are described again. */
 export const COMPANION_DESCRIBE_SCAN = 60;
+
+/** Ticks the First must have been bound before the first offer (a little over one season). */
+export const COMPANION_FIRST_OFFER_MIN_BOND_TICKS = 100;
