@@ -228,6 +228,12 @@ const RADIANCE_LOST = {
       title: 'The Hand That Did Nothing',
       detail: 'A father walked seven days to {name} and left with the child still sick. He is telling it at every well on the road.',
       polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:father',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
     },
     {
       id: 'radiance_lost_child_still_sick',
@@ -235,6 +241,7 @@ const RADIANCE_LOST = {
       title: 'The Child Still Sick',
       detail: 'The father is walking on toward the sister shrine with less time than he had. If the child dies on that road, the valley will know whose door it left from.',
       polarity: 'loss' as const,
+      concepts: [{ text: 'the sister shrine', tooltipId: 'ui.knowledge' }],
     },
   ],
   reactionPrompt: 'The touch failed and the father has gone. Choose what you do about the road he is on.',
@@ -299,6 +306,12 @@ const BLESS_LOST = {
       title: 'The Barred Door',
       detail: '{name} sent a sick child three hours down the road to a shrine with no one in it. The father knows who gave the direction.',
       polarity: 'loss' as const,
+      stateNoun: {
+        text: 'reputation with {target}',
+        entityId: '$cast:father',
+        visualKind: 'agent' as const,
+        tooltipId: 'ui.reputation_with',
+      },
     },
     {
       id: 'bless_lost_debt_in_next_town',
@@ -306,6 +319,7 @@ const BLESS_LOST = {
       title: 'A Debt In The Next Town',
       detail: 'The healer in the next town is mending the child for coin the father does not have. He will remember who could have spared him that.',
       polarity: 'loss' as const,
+      concepts: [{ text: 'The healer in the next town', tooltipId: 'ui.knowledge' }],
     },
   ],
   reactionPrompt: 'The direction led to a barred door. Choose what you do about the father\'s debt.',
