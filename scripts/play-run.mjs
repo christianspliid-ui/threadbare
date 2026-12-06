@@ -48,7 +48,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const OUT_DIR = path.resolve('.cache/play-run');
 
 /** Buttons that only move things along. First match wins. */
-const PASS_ALONG = ['Acknowledge', 'Let the world turn', 'Go on', 'Continue', 'Take the Seat', 'Reach Down', 'Let them walk'];
+const PASS_ALONG = ['Acknowledge', 'Let the world turn', 'Go on', 'Continue', 'Take the Seat', 'Reach Down', 'Let them walk', 'Reach for them', 'Return to the world'];
 const SOFT_EXITS = /^(Let it be|Let the dream fade|Walk away|Close|Later|Not now|Decline|Leave|Done|Begin|Accept|Yes|Ok)/i;
 const IGNORED_CONSOLE = [/Failed to load resource/i, /net::ERR_/i, /sentry/i];
 
@@ -285,6 +285,21 @@ async function play(page) {
         await page.waitForTimeout(2500);
         continue;
       }
+    }
+
+    // The offer of new mortals: read who is offered, bind the first the god can pay for.
+    const offerCards = page.locator('[data-testid="companion-cards"]').first();
+    if (await offerCards.isVisible().catch(() => false)) {
+      const text = oneLine(await offerCards.innerText().catch(() => ''), 1800);
+      await shot(page, 'moment', 'who-else-will-you-bind');
+      const bind = page.locator('[data-testid="companion-bind"]:not([disabled])').first();
+      const canBind = await bind.isVisible().catch(() => false);
+      const played = canBind ? oneLine(await bind.innerText().catch(() => 'Bind'), 60) : 'Let them go their own way';
+      record('moment', { date, title: 'Who else will you bind?', text, played });
+      if (canBind) await bind.click().catch(() => {});
+      else await clickTestId(page, 'companion-let-go');
+      await page.waitForTimeout(2000);
+      continue;
     }
 
     const passAlong = PASS_ALONG.find((label) => screen.buttons.some((b) => b.toLowerCase().startsWith(label.toLowerCase())));

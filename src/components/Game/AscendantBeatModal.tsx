@@ -50,6 +50,26 @@ import {
   RUNG_GIFT_UNNAMED_CARD,
 } from '../../data/god-progression-content';
 import { isRungOpeningGift, parseRungGiftBeatId, type OfferedCardView } from '../../engine/godProgression';
+import { COMPANION_COPY, type CompanionLines } from '../../data/road-companion-content';
+
+/** One person of a `companions` offer, worded and ready to draw. */
+export interface CompanionOfferView {
+  readonly agentId: string;
+  readonly name: string;
+  readonly portraitUrl: string | null;
+  readonly lines: CompanionLines;
+}
+
+/** A `companions` offer as the modal draws it (built by `DialogHost` from live state). */
+export interface CompanionOffer {
+  readonly firstName: string;
+  readonly people: readonly CompanionOfferView[];
+  /** "20 Mind essence", or null when no price could be read. */
+  readonly priceWords: string | null;
+  readonly affordable: boolean;
+  /** Shown on the disabled button when the god cannot pay. */
+  readonly cannotPayWords: string;
+}
 
 // ─── Props ──────────────────────────────────────────────────────────
 
@@ -100,6 +120,8 @@ interface AscendantBeatModalProps {
    * {place}" on the Rebuke gift). Absent → the authored / kind CTA.
    */
   ctaOverride?: string;
+  /** The people a `companions` beat offers, with the price of binding one now. */
+  companions?: CompanionOffer;
 }
 
 // ─── Kind-derived presentation (placeholder until THR-514 prose) ─────
@@ -155,6 +177,11 @@ const KIND_PRESENTATION: Record<BeatKind, BeatPresentation> = {
     eyebrow: RUNG_LATER_KEY_PRESENTATION.eyebrow,
     prose: RUNG_LATER_KEY_PRESENTATION.prose,
     cta: RUNG_LATER_KEY_PRESENTATION.cta,
+  },
+  companions: {
+    eyebrow: COMPANION_COPY.title,
+    prose: COMPANION_COPY.prose,
+    cta: COMPANION_COPY.letGo,
   },
 };
 
@@ -456,6 +483,116 @@ function OfferingRow({
   );
 }
 
+// ─── The people on the First's road ─────────────────────────────────
+
+const COMPANION_CARD_MIN_WIDTH_PX = 260;
+const COMPANION_PORTRAIT_PX = 64;
+
+/** A labelled line of a companion card: the label in small caps, the fact beside it. */
+function CompanionFact({ label, text, tone, testId }: { label: string; text: string | null; tone?: 'trouble'; testId: string }) {
+  if (!text) return null;
+  return (
+    <div data-testid={testId} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <span style={{
+        fontSize: 'var(--text-xs)', letterSpacing: '0.12em', textTransform: 'uppercase',
+        color: tone === 'trouble' ? 'var(--color-danger, #c96a5a)' : 'var(--text-muted)',
+      }}>
+        {label}
+      </span>
+      <span style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', lineHeight: 1.4, color: 'var(--text-primary)' }}>{text}</span>
+    </div>
+  );
+}
+
+/**
+ * Two or three people side by side, each with why they are worth binding and what
+ * comes with them, and a bind button under each. Every card answers the same four
+ * questions in the same order so the three can be compared at a glance.
+ */
+function CompanionRow({ offer, onBind }: { offer: CompanionOffer; onBind: (agentId: string) => void }) {
+  const L = COMPANION_COPY.labels;
+  return (
+    <div
+      data-testid="companion-cards"
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4)', alignItems: 'stretch' }}
+    >
+      {offer.people.map(person => (
+        <div
+          key={person.agentId}
+          data-testid="companion-card"
+          style={{
+            flex: `1 1 ${COMPANION_CARD_MIN_WIDTH_PX}px`,
+            minWidth: COMPANION_CARD_MIN_WIDTH_PX,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--space-2)',
+            padding: 'var(--space-3)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-md, 6px)',
+            background: 'var(--surface-raised, rgba(255,255,255,0.02))',
+          }}
+        >
+          <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
+            {person.portraitUrl ? (
+              <img
+                src={person.portraitUrl}
+                alt=""
+                width={COMPANION_PORTRAIT_PX}
+                height={COMPANION_PORTRAIT_PX}
+                style={{ borderRadius: 'var(--radius-md, 6px)', objectFit: 'cover', flexShrink: 0 }}
+              />
+            ) : (
+              <div
+                aria-hidden
+                style={{
+                  width: COMPANION_PORTRAIT_PX, height: COMPANION_PORTRAIT_PX, flexShrink: 0,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  borderRadius: 'var(--radius-md, 6px)', border: '1px solid var(--border-subtle)',
+                  font: 'var(--type-title)', color: 'var(--text-muted)',
+                }}
+              >
+                {person.name.slice(0, 1)}
+              </div>
+            )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+              <span data-testid="companion-name" style={{ font: 'var(--type-title)', color: 'var(--text-primary)' }}>{person.name}</span>
+              {person.lines.who && (
+                <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>{person.lines.who}</span>
+              )}
+            </div>
+          </div>
+          <CompanionFact label={L.tie} text={person.lines.tie} testId="companion-tie" />
+          <CompanionFact label={L.strength} text={person.lines.strength} testId="companion-strength" />
+          <CompanionFact label={L.want} text={person.lines.want} testId="companion-want" />
+          <CompanionFact label={L.knownFor} text={person.lines.knownFor} testId="companion-known-for" />
+          <CompanionFact label={L.trouble} text={person.lines.trouble} tone="trouble" testId="companion-trouble" />
+          <div style={{ marginTop: 'auto', paddingTop: 'var(--space-2)', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }}>
+            <button
+              type="button"
+              disabled={!offer.affordable}
+              aria-disabled={!offer.affordable}
+              title={offer.affordable ? undefined : offer.cannotPayWords}
+              onClick={() => { if (offer.affordable) onBind(person.agentId); }}
+              data-testid="companion-bind"
+              style={{
+                ...PRIMARY_BUTTON_STYLE,
+                padding: 'var(--space-1) var(--space-4)',
+                opacity: offer.affordable ? 1 : 0.45,
+                cursor: offer.affordable ? 'pointer' : 'not-allowed',
+              }}
+            >
+              {COMPANION_COPY.bind.replace('{name}', person.name)}
+            </button>
+            <span data-testid="companion-price" style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
+              {offer.affordable ? offer.priceWords : offer.cannotPayWords}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── Component ──────────────────────────────────────────────────────
 
 export const AscendantBeatModal = memo(function AscendantBeatModal({
@@ -471,10 +608,12 @@ export const AscendantBeatModal = memo(function AscendantBeatModal({
   signatureGrantId,
   subjectRef,
   ctaOverride,
+  companions,
 }: AscendantBeatModalProps) {
   const router = useRefRouterContext();
   const def = useMemo(() => getBeatDefinitionById(pending.beatId), [pending.beatId]);
   const isOffering = pending.kind === 'offering';
+  const isCompanions = pending.kind === 'companions';
   // Presentation precedence: authored per-beat copy (spine THR-504 / Deepening / Milestone /
   // rung gifts THR-1811) → enriched template prose for pool beats (THR-514, supplied by
   // GameView) → kind-derived placeholder. Eyebrow + CTA always come from the authored/kind
@@ -490,10 +629,15 @@ export const AscendantBeatModal = memo(function AscendantBeatModal({
     ?? undefined;
   const kindPresentation = KIND_PRESENTATION[pending.kind] ?? KIND_PRESENTATION.spine;
   const presentation = authored ?? kindPresentation;
+  const firstName = companions?.firstName ?? '';
   const title = isOffering
     ? OFFERING_COPY.title
+    : isCompanions ? COMPANION_COPY.title
     : proseOverride?.title ?? authored?.title ?? humanizeBeatId(pending.beatId);
-  const prose = proseOverride?.prose ?? fillSpineSeatLine(fillSpineAvatarName(presentation.prose, avatarName), seatPreview);
+  const prose = isCompanions
+    ? COMPANION_COPY.prose.split('{first}').join(firstName)
+    : proseOverride?.prose ?? fillSpineSeatLine(fillSpineAvatarName(presentation.prose, avatarName), seatPreview);
+  const eyebrow = isCompanions ? COMPANION_COPY.eyebrow.split('{first}').join(firstName) : presentation.eyebrow;
 
   // Backdrop / Esc → dismiss for optional beats; for spine (no onClose) it stays put.
   const handleClose = onClose ?? (() => { /* spine beats are not dismissable */ });
@@ -501,7 +645,7 @@ export const AscendantBeatModal = memo(function AscendantBeatModal({
   // The tier follows the card row (THR-1820): S below three cards, M from three,
   // so a row of up to four focused ActionCards fits without clipping.
   const offered = isOffering ? (offering ?? []) : [];
-  const size = beatModalSize(isOffering ? offered.length : grants.length);
+  const size = beatModalSize(isOffering ? offered.length : isCompanions ? (companions?.people.length ?? 0) : grants.length);
 
   return (
     // THR-2124 (decision 6): a dialog, read in the panel order — Who (`Modal.Header`,
@@ -516,7 +660,7 @@ export const AscendantBeatModal = memo(function AscendantBeatModal({
       context="story"
       panelClassName="frame-ceremonial"
     >
-      <Modal.Header kind={presentation.eyebrow}>{title}</Modal.Header>
+      <Modal.Header kind={eyebrow}>{title}</Modal.Header>
       {/* Zones scroll; the resolve button is pinned below so a tall card row can
           never push it past the panel edge. */}
       <div style={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
@@ -538,7 +682,9 @@ export const AscendantBeatModal = memo(function AscendantBeatModal({
             {prose}
           </p>
 
-          {isOffering ? (
+          {isCompanions ? (
+            companions && <CompanionRow offer={companions} onBind={id => onResolve(id)} />
+          ) : isOffering ? (
             <OfferingRow cards={offered} onTakeUp={id => onResolve(id)} />
           ) : isSelection ? (
             // Selection beat: real focused cards, clickable — choosing a card resolves it.
@@ -574,7 +720,32 @@ export const AscendantBeatModal = memo(function AscendantBeatModal({
           </span>
         </div>
       )}
-      {!isSelection && !isOffering && (
+      {isCompanions && (
+        <div
+          style={{
+            flexShrink: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 'var(--space-2)',
+            padding: 'var(--space-ceremonial)',
+            paddingTop: 0,
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => onResolve()}
+            style={SECONDARY_BUTTON_STYLE}
+            data-testid="companion-let-go"
+          >
+            {COMPANION_COPY.letGo}
+          </button>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }} data-testid="companion-footer">
+            {COMPANION_COPY.footer}
+          </span>
+        </div>
+      )}
+      {!isSelection && !isOffering && !isCompanions && (
         <div
           style={{
             flexShrink: 0,

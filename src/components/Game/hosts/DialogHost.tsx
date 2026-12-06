@@ -68,6 +68,7 @@ import { ChapterLedger, countThreadedChapters } from '../ChapterLedger';
 import { ReadTheThreadsPanel } from '../ReadTheThreadsPanel';
 import { DivineReceiptModal } from '../DivineReceiptModal';
 import { AscendantBeatModal } from '../AscendantBeatModal';
+import { companionOfferView } from '../companionOfferView';
 import { DoomClockDetail } from '../DoomClockDetail';
 import { MandateDetail } from '../MandateDetail';
 import { EventPopup } from '../EventPopup';
@@ -312,6 +313,7 @@ export function DialogHost({
           offering={pendingBeat.kind === 'offering'
             ? describeOffering(gameState, pendingBeat.offeredActionIds ?? [])
             : undefined}
+          companions={pendingBeat.kind === 'companions' ? companionOfferView(gameState, pendingBeat.boundNodeIds) : undefined}
           rungOpening={pendingBeat.kind === 'rung_gift' ? isRungOpeningOffer(gameState, pendingBeat.beatId) : undefined}
           // THR-1855: the reach-signature card this gift grants, resolved for this god.
           signatureGrantId={previewReachSignatureGrant(gameState, pendingBeat.beatId)}

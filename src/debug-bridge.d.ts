@@ -3570,6 +3570,8 @@ export interface DebugBridge {
    * route). **Async** (`await` it).
    */
   getFirstPath: () => Promise<import('./engine/firstPath').FirstPath | null>;
+  /** The people the First's scenes cast who could be bound next, best first (`roadCompanions.ts`). */
+  getRoadCompanions: (max?: number) => Promise<import('./engine/roadCompanions').CompanionCandidate[]>;
   /**
    * THR-2068 — dev-only: stamp a spark vision onto The First's thread (`meetingChoiceRecord
    * .sparkVisionId`), so the `?seeded` route can show the path lean and God's Will's

@@ -3129,6 +3129,14 @@ if (import.meta.env.DEV) {
       return exportFn(runtime);
     },
 
+    // The people on the First's road who could be bound next, best first.
+    getRoadCompanions: async (max?: number) => {
+      const state = _gameStateProvider?.();
+      if (!state) return [];
+      const { roadCompanionCandidates } = await import('./engine/roadCompanions');
+      return roadCompanionCandidates(state, max);
+    },
+
     // Chapter archive (THR-603) — resolved encounter chapters, always readable.
     // Optional filter matches actor id/name, template id, or a participant id/name.
     getChapterArchive: (filter?: string) => {
