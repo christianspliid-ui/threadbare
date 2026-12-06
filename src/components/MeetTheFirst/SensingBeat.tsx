@@ -72,6 +72,8 @@ export function focusedVignetteBottomPx(viewportW: number, viewportH: number): n
 }
 const CONFIRM_DELAY_MS = 1200;
 const SCENE_BG = '#0a0a0f';
+/** The beat's opening line at rest: readable on the void, quieter than the instruction that replaces it. */
+const MEETING_PROSE_COLOR = 'rgba(160,140,180,0.78)';
 
 /** THR-1815 — "{name}, {epithet}", or whichever exists; undefined when neither does. */
 export function candidateLabel(name: string | undefined, epithet: string | undefined): string | undefined {
@@ -185,12 +187,14 @@ export function SensingBeat({ candidates, openingProse, onSelect }: SensingBeatP
         className="absolute left-0 right-0 text-center transition-all duration-700"
         style={{
           top: '7vh',
-          color: 'rgba(160,140,180,0.5)',
+          // 2026-12-06 — "Click again to choose" is the one instruction on the
+          // focused screen; it was the dimmest thing on it.
+          color: focusedIdx !== null ? 'rgb(var(--meeting-caption-rgb) / 0.9)' : MEETING_PROSE_COLOR,
           fontStyle: 'italic',
           fontFamily: 'var(--font-prose)',
           fontSize: '1.3rem',
           letterSpacing: '0.06em',
-          opacity: confirmedIdx !== null ? 0 : focusedIdx !== null ? 0.4 : 1,
+          opacity: confirmedIdx !== null ? 0 : 1,
           zIndex: 20,
           pointerEvents: 'none',
         }}
@@ -225,7 +229,9 @@ export function SensingBeat({ candidates, openingProse, onSelect }: SensingBeatP
         data-testid="sensing-passed-over"
         className="absolute left-0 right-0 text-center transition-opacity duration-700"
         style={{
-          top: 'calc(7vh + 4.4rem)',
+          // With a portrait focused the hint above is gone and the portrait's
+          // frame begins lower down: the line moves up into the hint's place.
+          top: focusedIdx !== null ? 'calc(7vh + 2.4rem)' : 'calc(7vh + 4.4rem)',
           color: 'rgb(var(--meeting-caption-rgb) / 0.65)',
           fontFamily: 'var(--font-body)',
           fontSize: 'var(--text-xs)',

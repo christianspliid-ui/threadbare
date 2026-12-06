@@ -29,6 +29,8 @@ const FOCUS_SCALE = 1.1;
 const CONFIRM_SCALE = 1.8;
 const CONFIRM_DELAY_MS = 1200;
 const SCENE_BG = '#0a0a0f';
+/** The beat's opening line at rest: readable on the void, quieter than the instruction that replaces it. */
+const MEETING_PROSE_COLOR = 'rgba(160,140,180,0.78)';
 
 export function SparkBeat({ visions, primarySphere, onSelect }: SparkBeatProps) {
   const [phase, setPhase] = useState<'transition' | 'choosing'>('transition');
@@ -140,8 +142,8 @@ export function SparkBeat({ visions, primarySphere, onSelect }: SparkBeatProps) 
           fontStyle: 'italic',
           fontSize: '1.3rem',
           letterSpacing: '0.06em',
-          color: 'rgba(160,140,180,0.5)',
-          opacity: phase === 'transition' ? 1 : confirmedIdx !== null ? 0 : focusedIdx !== null ? 0.4 : 0.7,
+          color: focusedIdx !== null && phase !== 'transition' ? 'rgb(var(--meeting-caption-rgb) / 0.9)' : MEETING_PROSE_COLOR,
+          opacity: confirmedIdx !== null && phase !== 'transition' ? 0 : 1,
           zIndex: 20,
           pointerEvents: 'none',
         }}

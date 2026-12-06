@@ -30,19 +30,21 @@ interface AmbitionPronouns {
   readonly s: string;
   /** Copula after the subject pronoun. */
   readonly is: string;
+  /** "have" after the subject pronoun. */
+  readonly have: string;
 }
 
 /** The default — a mortal whose gender the graph does not record reads they/them. */
 export const AMBITION_DEFAULT_PRONOUNS: AmbitionPronouns = {
-  they: 'they', them: 'them', their: 'their', theirs: 'theirs', themselves: 'themselves', s: '', is: 'are',
+  they: 'they', them: 'them', their: 'their', theirs: 'theirs', themselves: 'themselves', s: '', is: 'are', have: 'have',
 };
 
 const MALE_PRONOUNS: AmbitionPronouns = {
-  they: 'he', them: 'him', their: 'his', theirs: 'his', themselves: 'himself', s: 's', is: 'is',
+  they: 'he', them: 'him', their: 'his', theirs: 'his', themselves: 'himself', s: 's', is: 'is', have: 'has',
 };
 
 const FEMALE_PRONOUNS: AmbitionPronouns = {
-  they: 'she', them: 'her', their: 'her', theirs: 'hers', themselves: 'herself', s: 's', is: 'is',
+  they: 'she', them: 'her', their: 'her', theirs: 'hers', themselves: 'herself', s: 's', is: 'is', have: 'has',
 };
 
 /** Pronoun set for a gender property value (`male`/`m`, `female`/`f`, else they/them). */
@@ -75,6 +77,7 @@ export function resolveAmbitionPronouns(text: string, pronouns: AmbitionPronouns
     .replace(/\{they\}/g, pronouns.they)
     .replace(/\{They\}/g, capitalize(pronouns.they))
     .replace(/\{is\}/g, pronouns.is)
+    .replace(/\{have\}/g, pronouns.have)
     .replace(/\{s\}/g, pronouns.s);
 }
 
