@@ -466,7 +466,7 @@ const REVEAL_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'shadow.faction_turmoil',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 20,
           priority: 0.8,
           seedLabel: 'The rival faction\'s purge begins',

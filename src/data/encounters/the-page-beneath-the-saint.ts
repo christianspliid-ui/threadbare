@@ -320,7 +320,7 @@ const TRUTH_BURIED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'veil.kept_secret',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 15,
           priority: 1.15,
           seedLabel: 'The keeper of the buried page',
@@ -430,7 +430,7 @@ const TRUTH_SURFACED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'veil.new_canon',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 20,
           priority: 1.1,
           seedLabel: 'The honest faith rising from the rubble',

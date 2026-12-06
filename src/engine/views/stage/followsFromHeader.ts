@@ -1,0 +1,30 @@
+/** Tokens a seed label may carry that this view can fill with the mortal's name. */
+const SEED_LABEL_NAME_TOKENS = /\{(?:actor|name)\}/gu;
+
+/**
+ * Seed-id prefixes whose label is a premise written for the player: a reaction chosen
+ * in an aftermath (and the First's own chain), and a rival answering the god's hand.
+ * Seeds the engine plants for its own bookkeeping (a granary, a catalyst's wake, the
+ * apotheosis offer) carry working labels and get no line.
+ */
+const PLAYER_PREMISE_SEED_PREFIXES = ['seed_', 'detection.escalation'] as const;
+
+/** A premise reads as a sentence: it opens on a capital and has more than one word. */
+const PREMISE_SHAPE = /^\p{Lu}.*\s/u;
+
+/**
+ * The header's "an earlier choice comes due" line for a seed-spawned scene. A label
+ * with a token left unfilled is dropped rather than shown with braces in it.
+ */
+export function followsFromHeader(
+  seed: { spawnedFromSeedId?: string; spawnedFromSeedLabel?: string } | undefined,
+  focalName: string | undefined,
+): { followsFrom?: string } {
+  const seedId = seed?.spawnedFromSeedId;
+  const seedLabel = seed?.spawnedFromSeedLabel;
+  if (!seedId || !seedLabel) return {};
+  if (!PLAYER_PREMISE_SEED_PREFIXES.some(prefix => seedId.startsWith(prefix))) return {};
+  const filled = seedLabel.replace(SEED_LABEL_NAME_TOKENS, focalName ?? 'them').trim();
+  if (filled.includes('{') || !PREMISE_SHAPE.test(filled)) return {};
+  return { followsFrom: /[.!?]$/u.test(filled) ? filled : `${filled}.` };
+}

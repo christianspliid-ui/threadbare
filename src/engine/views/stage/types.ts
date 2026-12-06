@@ -57,6 +57,12 @@ export interface EncounterStageStakesLineModel {
 export interface EncounterStageHeaderModel {
   title: string;
   /**
+   * The premise of the sequel this scene is, when a seed planted by an earlier
+   * ending spawned it (`spawnedFromSeedLabel`). Absent on every scene that arrived
+   * by itself, and when the label carries a token this view cannot fill.
+   */
+  followsFrom?: string;
+  /**
    * The template's hand-written summary. THR-1727: rendered only when the
    * template authors no `stakes` — `stakesLine` takes the slot otherwise.
    */

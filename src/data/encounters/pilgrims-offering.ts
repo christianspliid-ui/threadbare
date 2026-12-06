@@ -511,7 +511,7 @@ const BLESS_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'heart.devotion',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 25,
           priority: 0.9,
           seedLabel: 'The pilgrim arrives somewhere with the blessing still in their hands',

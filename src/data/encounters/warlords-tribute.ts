@@ -330,7 +330,7 @@ const ACCEPT_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'iron.alliance',
+          query: { kind: 'encounter_template', tags: ['#company_errand'] },
           delayTicks: 20,
           priority: 1.0,
           seedLabel: 'Warlord calls on the alliance',
@@ -437,7 +437,7 @@ const OATH_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'iron.alliance',
+          query: { kind: 'encounter_template', tags: ['#company_errand'] },
           delayTicks: 15,
           priority: 1.1,
           seedLabel: 'Warlord tests the oath he was made to give',
@@ -491,7 +491,7 @@ const WITHDRAWN_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'iron.alliance',
+          query: { kind: 'encounter_template', tags: ['#company_errand'] },
           delayTicks: 25,
           priority: 0.9,
           seedLabel: 'Warlord remembers the blade he gave and what it meant',

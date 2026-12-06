@@ -58,8 +58,10 @@ const CORPUS = [...UNIFIED_ACTION_TEMPLATES, ...LOCATION_BRANCHING_ENCOUNTER_TEM
  *
  * THR-1613 drained the six families that actually wither in a live run (50 sites) —
  * 168 → 118. THR-1703 seated `shadow.rival_strike` (four sites) — 118 → 114.
+ * 2026-12-06: the endings whose label an existing errand or the rival strike can honestly
+ * answer were repointed — 114 → 16. The sixteen left promise a story no scene tells yet.
  */
-const DEAD_FAMILY_SITE_CEILING = 114;
+const DEAD_FAMILY_SITE_CEILING = 16;
 
 describe('encounter seeds name something that can arrive', () => {
   it('the corpus is large and seed-bearing, so the sweeps below are not vacuous', () => {

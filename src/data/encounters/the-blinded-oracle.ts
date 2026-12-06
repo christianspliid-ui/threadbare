@@ -268,7 +268,7 @@ const PROPHECY_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'eye.prophecy_reckoning',
+          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 45,
           priority: 0.85,
           seedLabel: 'The prophecy\'s first condition is fully resolved; the second begins',
@@ -354,7 +354,7 @@ const STORY_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'eye.order_investigates',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 30,
           priority: 0.7,
           seedLabel: 'The order that blinded her notices an outsider asked',

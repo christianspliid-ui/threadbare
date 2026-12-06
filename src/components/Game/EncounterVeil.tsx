@@ -2534,6 +2534,20 @@ export function EncounterVeil({
           </div>
         )}
 
+        {/* A sequel says what it follows from: the premise the earlier ending
+            planted, so a consequence reads as one and not as a new errand. */}
+        {model.header.followsFrom && !replayEntry && (
+          <div
+            data-testid="veil-follows-from"
+            style={{ ...STAGE_NOW_STYLE, fontStyle: 'italic', color: TEXT_WARM }}
+          >
+            <span style={{ fontStyle: 'normal', letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: 'var(--text-xs)', marginRight: 8 }}>
+              An earlier choice comes due
+            </span>
+            {model.header.followsFrom}
+          </div>
+        )}
+
         {/* Gold divider */}
         <div
           style={{

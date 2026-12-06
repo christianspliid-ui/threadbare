@@ -6160,6 +6160,9 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
   },
   {
     id: 'encounter.debt_collection',
+    // Named by a sequel seed (The Verdict That Burns) and also met on the board: it
+    // stands alone as a scene, so it stays drawable.
+    drawable: true,
     stakes: {
       goal: 'collect the overdue debt in full',
       risk: 'see the debtor hide the coin and the debt go uncollectable',

@@ -252,7 +252,7 @@ const CARRY_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'iron.kin_of_the_condemned',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 30,
           priority: 0.8,
           seedLabel: 'The family of the executed seeks the hand that fell',
@@ -339,7 +339,7 @@ const WARN_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'iron.magistrate_vengeance',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 25,
           priority: 0.75,
           seedLabel: 'The magistrate moves against the {title} in quieter chambers',

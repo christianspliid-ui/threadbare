@@ -328,6 +328,9 @@ function describeSeedQuery(query: ContentQuery | undefined): string {
   return query ? describeContentQuery(query) : 'none';
 }
 
+/** How a sequel with no scene to play is told: it happened, and nobody was shown it. */
+const WITHERED_SEQUEL_LEAD = 'Out of sight, it went on:';
+
 /**
  * The family tag's own word, for the one player-facing sentence a withered query-only
  * seed produces — `#circle_errand` → `circle errand`.
@@ -1010,12 +1013,16 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
       // A prefix seed keeps its existing sentence verbatim; a query-only seed borrows
       // the family tag's own word, which is a game word by construction (that is the
       // rule the tags were named under) rather than an id spelling.
-      const familyNoun = seed.encounterFamily ?? seedQueryPhrase(query) ?? 'kindred';
+      // A query-only family is named by its tag's own word, which is a game word. A
+      // prefix family is an id (`gold.patronage`) and is never printed to the player.
+      const familyNoun = seed.encounterFamily ? undefined : seedQueryPhrase(query);
       const familyEvent: TickEvent = {
         id: familyEventId,
         tick,
         type: 'narrative',
-        message: `The consequences of ${seed.seedLabel} are stirring — a ${familyNoun} encounter may surface soon.`,
+        message: familyNoun
+          ? `The consequences of ${seed.seedLabel} are stirring — a ${familyNoun} encounter may surface soon.`
+          : `${WITHERED_SEQUEL_LEAD} ${seed.seedLabel}.`,
         significance: 0.55,
         actorId: seed.targetAgentId,
       };

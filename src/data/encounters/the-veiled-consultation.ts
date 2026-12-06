@@ -330,7 +330,7 @@ const PLAIN_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'veil.knowledge',
+          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
           delayTicks: 30,
           priority: 1.0,
           seedLabel: 'The sage returns with a larger question shaped by the first interpretation',
@@ -417,7 +417,7 @@ const WITHHELD_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'veil.knowledge',
+          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
           delayTicks: 40,
           priority: 1.1,
           seedLabel: 'The sage calls in the favor created by the withheld interpretation',
@@ -517,7 +517,7 @@ const REFUSED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'veil.knowledge',
+          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
           delayTicks: 25,
           priority: 0.9,
           seedLabel: 'The sage returns having followed the partial direction',

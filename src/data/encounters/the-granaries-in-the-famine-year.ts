@@ -286,7 +286,7 @@ const GRANARIES_OPENED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.patron_house',
+          query: { kind: 'encounter_template', tags: ['#consortium_errand'] },
           delayTicks: 18,
           priority: 1.1,
           seedLabel: 'The open-handed house becomes an institution',
@@ -325,7 +325,7 @@ const GRANARIES_OPENED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.circling_rivals',
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 14,
           priority: 1.15,
           seedLabel: 'The rivals who circle the generous house',
@@ -410,7 +410,7 @@ const MARKET_CLOSED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.bonded_generation',
+          query: { kind: 'encounter_template', tags: ['#consortium_errand'] },
           delayTicks: 16,
           priority: 1.1,
           seedLabel: 'The generation bonded into the merchant\'s ledger',
@@ -449,7 +449,7 @@ const MARKET_CLOSED_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.debt_revolt',
+          query: { kind: 'encounter_template', tags: ['#watch_errand'] },
           delayTicks: 20,
           priority: 1.05,
           seedLabel: 'The region rising against the famine-ledger',

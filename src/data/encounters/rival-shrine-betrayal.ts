@@ -481,7 +481,7 @@ const REFUSE_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'shadow.quest',
+          query: { kind: 'encounter_template', tags: ['#thieves_errand'] },
           delayTicks: 20,
           priority: 1.0,
           seedLabel: 'Independent shrine intelligence gathering',
@@ -506,7 +506,7 @@ const REFUSE_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'shadow.quest',
+          query: { kind: 'encounter_template', tags: ['#thieves_errand'] },
           delayTicks: 12,
           priority: 1.1,
           seedLabel: '{cast:tessaly} surveillance',
