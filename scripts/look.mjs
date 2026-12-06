@@ -1,0 +1,49 @@
+// A quick look at one screen, for the director's inner loop.
+//   node scripts/look.mjs scene      the first scene with a hand, top and scrolled to the bottom
+// Needs a dev server: `npx vite --port 5199 --strictPort`. Pictures go to .cache/look/.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { mkdirSync } from 'node:fs';
+
+const BASE = process.env.LOOK_BASE ?? 'http://127.0.0.1:5199';
+const OUT = '.cache/look';
+const MAX_STEPS = 60;
+const TICKS_PER_STEP = 6;
+const SETTLE_MS = 1200;
+const want = process.argv[2] ?? 'scene';
+const width = Number(process.env.LOOK_W ?? 1920);
+const height = Number(process.env.LOOK_H ?? 1080);
+
+const TARGETS = {
+  scene: '[data-testid="nudge-commit"]',
+  aftermath: '[data-testid="aftermath-pinned-exit"]',
+};
+
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width, height } });
+await page.goto(`${BASE}/?view=game&seeded&size=medium`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+await page.waitForFunction(() => window.__DEBUG?.tick, null, { timeout: 120_000 });
+const has = (sel) => page.locator(sel).first().isVisible().catch(() => false);
+let found = false;
+for (let i = 0; i < MAX_STEPS && !found; i += 1) {
+  if (await has(TARGETS[want])) { found = true; break; }
+  if (want === 'aftermath' && (await has(TARGETS.scene))) {
+    await page.locator(TARGETS.scene).click();
+    await page.waitForTimeout(2500);
+    continue;
+  }
+  const pass = page.locator('[data-testid="veil-let-world-turn"], button:has-text("Let the world turn")').first();
+  if (await pass.isVisible().catch(() => false)) await pass.click().catch(() => {});
+  await page.evaluate(async (n) => { await window.__DEBUG.dismissBeats?.(); await window.__DEBUG.tick(n); }, TICKS_PER_STEP).catch(() => {});
+  await page.waitForTimeout(400);
+}
+if (!found) { console.log(`look: never reached "${want}"`); await browser.close(); process.exit(1); }
+await page.waitForTimeout(SETTLE_MS);
+const tag = `${want}-${width}`;
+await page.screenshot({ path: `${OUT}/${tag}-top.png`, animations: 'disabled' });
+await page.evaluate(() => { const c = document.querySelector('[data-testid="veil-content-column"], [data-testid="aftermath-content-column"]'); if (c) c.scrollTop = c.scrollHeight; });
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${OUT}/${tag}-bottom.png`, animations: 'disabled' });
+console.log(`look: ${OUT}/${tag}-top.png and -bottom.png`);
+await browser.close();

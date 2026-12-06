@@ -332,11 +332,12 @@ export const JourneyVignetteModal = memo(function JourneyVignetteModal({
 
         {/* Setup prose — the scene takes focus on open, not the first choice (THR-1854) */}
         <div tabIndex={0} aria-label="The scene" style={{
-          color: 'var(--text-secondary)',
-          fontSize: 'var(--text-xs)',
-          lineHeight: 1.7,
+          // 2026-12-06 — a turn in the mortal's journey reads at the Story size,
+          // as a scene's story does; it was the smallest text on the screen.
+          font: 'var(--type-body-prose)',
+          color: 'var(--text-primary)',
+          maxWidth: 'var(--measure-prose)',
           marginBottom: 'var(--space-4)',
-          fontStyle: 'italic',
         }}>
           {vignette.setupProse}
         </div>
@@ -344,8 +345,9 @@ export const JourneyVignetteModal = memo(function JourneyVignetteModal({
         {/* Tension prose */}
         <div style={{
           color: 'var(--text-primary)',
-          fontSize: 'var(--text-xs)',
+          fontSize: 'var(--text-sm)',
           lineHeight: 1.7,
+          maxWidth: 'var(--measure-prose)',
           marginBottom: 'var(--space-4)',
           paddingLeft: 'var(--space-3)',
           borderLeft: '2px solid var(--accent-gold)',

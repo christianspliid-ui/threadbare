@@ -60,6 +60,9 @@ const HARVEST_STYLES: Record<HarvestType, { title: string; color: string; bg: st
 /** THR-2102 — a picture's tier for the debug read: art, the designed tile, or nothing drawn. */
 const tierOf = (v: EntityVisualDescriptor | null | undefined): 'art' | 'fallback' | 'none' => v?.tier ?? 'none';
 
+/** The line `buildEchoDefinition` writes when no one authored a summary. */
+const STOCK_ECHO_SUMMARY = /^Echo of .+ from cycle \d+\.$/;
+
 function EchoCard({ candidate, visual }: { candidate: HarvestEchoCandidate; visual?: EntityVisualDescriptor }) {
   const def = candidate.echoDefinition;
   // THR-2102 decision 4 — one name per echo, the one the line under the cards uses (PC-6).
@@ -77,9 +80,11 @@ function EchoCard({ candidate, visual }: { candidate: HarvestEchoCandidate; visu
             button below the fold at 1920×1080 (measured 2026-11-01, panel 1145px). */}
         <div className="flex items-center gap-2 mb-1 min-w-0">
           {visual && <EntityVisual size="chip" shape="rounded" descriptor={{ ...visual, alt: name }} />}
-          <span className="block text-xs font-bold text-amber-100/90 truncate" data-testid="harvest-echo-name">{name}</span>
+          {/* The name wraps: "the line of Nes…" told the player nothing. */}
+          <span className="block text-xs font-bold text-amber-100/90 leading-snug" data-testid="harvest-echo-name">{name}</span>
         </div>
-        <p className="text-xs text-amber-200/70 leading-relaxed mb-2">{def.summary}</p>
+        <p className="text-xs text-amber-200/70 leading-relaxed mb-2">{/* The engine's stock line ("Echo of X from cycle 1.") gives way to what the echo becomes; an authored summary stays. */}
+          {(STOCK_ECHO_SUMMARY.test(def.summary) ? ACCOUNT_WORDS.harvestEchoStory[def.echoType] : undefined) ?? def.summary}</p>
         <div className="flex flex-wrap gap-1">
           {/* Decision 4 — the sphere's word and tint, with its tooltip (Law 14). */}
           {def.sphereAffinities.map(s => (
@@ -187,7 +192,7 @@ export function HarvestScreen({
           <div className="mb-6">
             <Tooltip id="ui.harvest_echo">
               <h3 className="text-xs font-bold text-amber-100/80 mb-3 cursor-help" style={{ fontFamily: 'var(--font-body)', letterSpacing: 0 }}>
-                Echoes preserved — {countWord(harvest.cosmicEchoCandidates.length)} cosmic
+                {ACCOUNT_WORDS.harvestEchoesHeading(countWord(harvest.cosmicEchoCandidates.length))}
               </h3>
             </Tooltip>
             {/* Law 57: the echo row wraps instead of scrolling sideways, so every

@@ -8,7 +8,7 @@
  * promotion, the chronicle line each path writes, the sheet's rite line, the
  * cast-receipt suppression predicate, and the `riteText` content check.
  *
- * Threads are written through the real Agent Thread template ops and executor
+ * Threads are written through the real Mortal Thread template ops and executor
  * and drained through the orchestrator's real drain, as in S1's suite.
  */
 
@@ -85,7 +85,7 @@ function makeState(graph: WorldGraph, tick = 5): GameState {
   return { tick, seed: 42, graph, ascendantId: ASC, tickEvents: [], recentEvents: [] } as unknown as GameState;
 }
 
-/** Thread `target` through the real Agent Thread template ops and executor. */
+/** Thread `target` through the real Mortal Thread template ops and executor. */
 function threadWithCard(graph: WorldGraph, target: string, tick: number): void {
   const template = THREAD_CREATION_TEMPLATES.find(t => t.id === 'bind_thread_agent')!;
   const step = template.steps[0];
@@ -290,7 +290,7 @@ describe('THR-1754 S2 — the chronicle at the drain', () => {
 });
 
 describe('THR-1754 S2 — the cast receipt and the sheet', () => {
-  it('castOpensRite is true for an Agent Thread on an unthreaded living mortal only', () => {
+  it('castOpensRite is true for an Mortal Thread on an unthreaded living mortal only', () => {
     const s = seededWorld();
     expect(castOpensRite(s.graph, ASC, 'bind_thread_agent', 'hadrel')).toBe(true);
     expect(castOpensRite(s.graph, ASC, 'bind_thread_agent_strong', 'hadrel')).toBe(true);

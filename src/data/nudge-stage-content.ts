@@ -549,8 +549,21 @@ export const NUDGE_EMPTY_HAND_LINE = 'Nothing here answers to you. Let it play o
 export const NUDGE_HAND_MORE_ONE = '1 more card below';
 export const NUDGE_HAND_MORE_MANY = '{n} more cards below';
 
-/** The hand bar's "more cards below" line for `n` hidden cards (`n` ≥ 1). */
-export function nudgeHandMoreLine(n: number): string {
+/**
+ * The same line while the whole hand still sits under the story (2026-12-06):
+ * the story fills the first screen, so the bar's first button leads to the cards.
+ */
+export const NUDGE_HAND_SEE_ONE = 'See your card';
+export const NUDGE_HAND_SEE_MANY = 'See your {n} cards';
+
+/**
+ * The hand bar's "more cards below" line for `n` hidden cards (`n` ≥ 1) of a
+ * hand of `total`. With every card hidden it invites the god down to the hand.
+ */
+export function nudgeHandMoreLine(n: number, total?: number): string {
+  if (total !== undefined && n >= total) {
+    return n === 1 ? NUDGE_HAND_SEE_ONE : NUDGE_HAND_SEE_MANY.replace('{n}', String(n));
+  }
   return n === 1 ? NUDGE_HAND_MORE_ONE : NUDGE_HAND_MORE_MANY.replace('{n}', String(n));
 }
 

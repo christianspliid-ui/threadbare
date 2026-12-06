@@ -55,7 +55,7 @@ export const FIRST_USE_CAPTIONS: readonly FirstUseCaptionEntry[] = [
   // one mortal thread (ThreadsPanel); the words match the targeting rule in
   // `view-content.ts` (only what stands in your sight or a threaded mortal's).
   // The ticket's 19-word line was cut to fit the 15-word caption rule.
-  { id: 'threads_next', text: 'To bind another, play Agent Thread on a mortal you or {name} can see.' },
+  { id: 'threads_next', text: 'To bind another, play Mortal Thread on a mortal you or {name} can see.' },
   { id: 'asks_you', text: "{name}'s chapters keep happening either way. This only decides if they pause the world." },
   { id: 'chapter_ledger', text: 'Every chapter The First has closed, kept to read again.' },
   { id: 'attention', text: 'Your free notice. Looking in on a mortal who lives on spends it; it refills.' },

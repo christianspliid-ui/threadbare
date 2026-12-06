@@ -354,6 +354,24 @@ export interface CollectedEntities {
   references: EncounterStageNarrativeReference[];
 }
 
+
+/** The shortest first word that may stand for a whole name as a link. */
+const FIRST_NAME_LINK_MIN_LENGTH = 3;
+
+/** Leading words that are never a name: "the Father" must not link every "the". */
+const FIRST_NAME_LINK_ARTICLES: ReadonlySet<string> = new Set(['the', 'a', 'an', 'old', 'young']);
+
+/**
+ * Whether a name's first word may be linked on its own. Played 2026-12-06: a
+ * cast member called "the Father" underlined the word "the" all through the
+ * ending. A first name is capitalised and is not an article.
+ */
+export function isLinkableFirstName(firstName: string): boolean {
+  if (firstName.length < FIRST_NAME_LINK_MIN_LENGTH) return false;
+  if (FIRST_NAME_LINK_ARTICLES.has(firstName.toLowerCase())) return false;
+  return firstName[0] !== firstName[0].toLowerCase();
+}
+
 /**
  * Collect all linkable entities from a support bundle's resolved bindings.
  * Returns both the link entries (for prose scanning) and the reference
@@ -406,7 +424,7 @@ export function collectSupportBundleEntities(
       // Add first-name entry for multi-word names so "Maren" matches
       // even when the full name is "Maren Ironhewn"
       const firstName = resolvedName.split(' ')[0];
-      if (firstName && firstName !== resolvedName && firstName.length >= 3) {
+      if (firstName && firstName !== resolvedName && isLinkableFirstName(firstName)) {
         linkEntries.push({
           name: firstName,
           referenceId: ref.id,
@@ -471,7 +489,7 @@ export function collectSupportBundleEntities(
       // A place's name is not a person's: "Sacred Grove" has no first name, and
       // splitting it would link the bare word "Sacred". People only.
       const firstName = targetRef.label.split(' ')[0];
-      if (!targetIsPlace && firstName && firstName !== targetRef.label && firstName.length >= 3) {
+      if (!targetIsPlace && firstName && firstName !== targetRef.label && isLinkableFirstName(firstName)) {
         linkEntries.push({
           name: firstName,
           referenceId: targetRef.id,

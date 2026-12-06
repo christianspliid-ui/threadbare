@@ -72,7 +72,7 @@ describe('buildRitePendingReceipt (THR-1977)', () => {
   });
 
   it('falls back to the unnamed-target word', () => {
-    const r = buildRitePendingReceipt({ name: 'Agent Thread', narrativeTemplates: { initiation: '', success: '', failure: '' } }, undefined);
+    const r = buildRitePendingReceipt({ name: 'Mortal Thread', narrativeTemplates: { initiation: '', success: '', failure: '' } }, undefined);
     expect(r.body).toContain(CAST_RECEIPT_UNNAMED_TARGET);
   });
 });

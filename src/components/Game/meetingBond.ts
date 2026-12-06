@@ -4,7 +4,7 @@
  * `createAgentFromMeeting` writes The First's node, its `located_at` edge and the
  * ascendant's `the_first` thread into the live graph **in place**. The graph object
  * keeps its identity, so every memo that keys on `gameState.graph` — the Threads
- * panel, the retinue, the Agent Thread prompt — goes on serving the pre-bond
+ * panel, the retinue, the Mortal Thread prompt — goes on serving the pre-bond
  * (empty) result. The clock comes back paused after the beat, so no tick bumps
  * `worldVersion` for them either: the player bonds a mortal and is told "No
  * Threads" until they press Play.

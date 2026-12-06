@@ -324,7 +324,7 @@ describe('ActionCard — rarity', () => {
 describe('ActionCard — THR-1464: the chip row wraps instead of overlapping', () => {
   /**
    * The defect, measured on the deployed build at 1920×1080 before the fix:
-   * `Agent Thread`'s chip row needed 315px of content in a 184px row (keyword 94 +
+   * `Mortal Thread`'s chip row needed 315px of content in a 184px row (keyword 94 +
    * gap 4 + scale 77 + gap 6 + right group 134). The grouping span holding the two
    * chips carries `min-width: 0`, so it absorbed the whole 131px deficit and shrank
    * to 44px — and because its chips are `inline-flex` + `white-space: nowrap` with

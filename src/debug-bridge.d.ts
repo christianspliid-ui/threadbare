@@ -3764,7 +3764,7 @@ export interface DebugBridge {
    */
   getThreadingRite: () => Promise<import('./engine/threadingRiteQueue').ThreadingRiteSnapshot | null>;
   /**
-   * THR-1754 — thread `agentId` through the real Agent Thread card path and tick
+   * THR-1754 — thread `agentId` through the real Mortal Thread card path and tick
    * (one at a time, at most `maxTicks`, default 8) until its rite is pending, so
    * the `ThreadingRite` surface opens. `opened: false` when the card failed or no
    * rite came due; `snapshot` is `getThreadingRite()` at the end.

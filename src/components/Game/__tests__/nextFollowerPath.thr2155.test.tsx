@@ -70,7 +70,7 @@ describe('THR-2155 — the Threads panel says how to bind another', () => {
   it('shows with one thread, naming The First', () => {
     render(panel([agent('f', 'Elara', 'the_first')]));
     const line = screen.getByTestId('first-use-caption-threads_next');
-    expect(line.textContent).toContain('To bind another, play Agent Thread on a mortal you or Elara can see.');
+    expect(line.textContent).toContain('To bind another, play Mortal Thread on a mortal you or Elara can see.');
   });
 
   it('does not show with two threads, and binding the second retires it for good', () => {
@@ -86,7 +86,7 @@ describe('THR-2155 — the Threads panel says how to bind another', () => {
 
   it('a bare {name} with no name reads The First, never a raw token', () => {
     expect(getFirstUseCaptionText('threads_next')).toBe(
-      'To bind another, play Agent Thread on a mortal you or The First can see.',
+      'To bind another, play Mortal Thread on a mortal you or The First can see.',
     );
     // The possessive fallback is unchanged.
     expect(getFirstUseCaptionText('asks_you')).toMatch(/^Their chapters/);

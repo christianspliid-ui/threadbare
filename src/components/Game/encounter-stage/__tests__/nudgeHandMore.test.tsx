@@ -43,6 +43,12 @@ describe('the more-cards line words (THR-1942)', () => {
     expect(nudgeHandMoreLine(2)).toBe('2 more cards below');
     expect(nudgeHandMoreLine(4)).toBe('4 more cards below');
   });
+
+  it('invites the god down to the hand while every card is hidden', () => {
+    expect(nudgeHandMoreLine(5, 5)).toBe('See your 5 cards');
+    expect(nudgeHandMoreLine(1, 1)).toBe('See your card');
+    expect(nudgeHandMoreLine(2, 5)).toBe('2 more cards below');
+  });
 });
 
 // ─── The hidden test ──────────────────────────────────────────────

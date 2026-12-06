@@ -192,7 +192,7 @@ describe('HarvestScreen', () => {
       cosmicEchoCandidates: [],
     };
     render(<HarvestScreen harvest={harvestWithNoEchoes} cycle={1} onWakeNewWorld={vi.fn()} />);
-    expect(screen.queryByText(/echoes preserved/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/what the next world will remember/i)).not.toBeInTheDocument();
     expect(screen.queryByText('The Fallen King')).not.toBeInTheDocument();
   });
 
@@ -208,6 +208,6 @@ describe('HarvestScreen', () => {
 
   it('renders cosmic echo count in heading as a word (Law 13)', () => {
     render(<HarvestScreen harvest={mockBitterSweetHarvest} cycle={1} onWakeNewWorld={vi.fn()} />);
-    expect(screen.getByText(/echoes preserved — two cosmic/i)).toBeInTheDocument();
+    expect(screen.getByText(/what the next world will remember — two/i)).toBeInTheDocument();
   });
 });

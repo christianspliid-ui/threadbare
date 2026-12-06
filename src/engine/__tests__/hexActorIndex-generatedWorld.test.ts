@@ -2,7 +2,7 @@
  * THR-2137 — every living individual with a `located_at` edge lands in the hex index
  * on a world worldgen actually mints. Ambient NPCs (`seedNpcsAtLocations`) carry only
  * the edge, no `properties.locationId`; before the fallback they were all unresolved,
- * so Agent Thread had no townsfolk to land on.
+ * so Mortal Thread had no townsfolk to land on.
  */
 import { describe, it, expect } from 'vitest';
 import { initializeGameState, MAP_SIZE_PRESETS } from '../gameInit';

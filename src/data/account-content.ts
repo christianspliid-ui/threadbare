@@ -143,6 +143,14 @@ export const ACCOUNT_WORDS = {
   /** Leads the list of divine echoes; names follow from `echoDisplayName`. */
   harvestLeavesBehind: (names: readonly string[]) => `Your age leaves behind: ${joinNames(names)}.`,
   harvestLeavesLittle: 'Your age leaves little the next world will remember.',
+  /** Heads the echo cards on the harvest: what the count is a count of. */
+  harvestEchoesHeading: (count: string) => `What the next world will remember — ${count}`,
+  /** What each kind of echo becomes in the next world, in place of a stored key line. */
+  harvestEchoStory: {
+    monument: 'It will still stand when the next world wakes.',
+    legacy: 'Their descendants will walk the next world.',
+    relic: 'It will lie somewhere in the next world, waiting for a hand.',
+  } as Readonly<Record<string, string>>,
   /** The Advanced path: its world was not shaped by the record, so its run is not carried. */
   harvestNotCarried: 'This world was set up by hand, so the next world will not remember it.',
   harvestSaveFailed:

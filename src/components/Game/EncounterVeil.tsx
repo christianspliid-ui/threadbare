@@ -1095,12 +1095,12 @@ export function EncounterVeil({
           <div style={aftermathEntrance(1.0, 1.0)}>
             {aftermath.overview && aftermath.overview.length > 0 && (
               <p
+                data-testid="aftermath-overview"
                 style={{
-                  fontFamily: FONT_PROSE,
-                  fontStyle: 'italic',
-                  fontSize: 'var(--text-xs)',
-                  lineHeight: 1.85,
-                  color: TEXT_WARM,
+                  // 2026-12-06 — how a story ends reads at the size and
+                  // brightness it began at; it was small grey italic.
+                  font: 'var(--type-body-prose)',
+                  color: TEXT_BRIGHT,
                   marginBottom: 24,
                   maxWidth: PROSE_MEASURE,
                 }}
@@ -1293,7 +1293,9 @@ export function EncounterVeil({
                       color: consequenceToneColor(chip.tone),
                       flexShrink: 0,
                       minWidth: CONSEQUENCE_TAG_MIN_PX,
-                      maxWidth: CONSEQUENCE_TAG_MAX_PX,
+                      // A compact chip has no sentence beside it to make room for,
+                      // so its tag runs on one line (2026-12-06).
+                      maxWidth: chip.compact ? undefined : CONSEQUENCE_TAG_MAX_PX,
                     }}
                   >
                     {/* THR-1136 §3a — the category word carries Law 17's hover
@@ -1787,29 +1789,26 @@ export function EncounterVeil({
           >
             <button
               className="focus-ring"
-              onClick={onAcknowledgeAftermath}
+              data-testid="aftermath-continue"
+              onClick={() => {
+                // The outcome key has been on screen for a whole ending by now;
+                // it retires with the first Continue, and each word keeps its hover.
+                if (showConsequenceLegend) dismissConsequenceLegend();
+                onAcknowledgeAftermath();
+              }}
+              // 2026-12-06 — the only way out of an ending was a faint italic word.
+              // It is a button now, the same shape as the scene's own.
               style={{
-                background: 'transparent',
-                border: 'none',
-                fontFamily: FONT_PROSE,
-                fontStyle: 'italic',
-                fontSize: 'var(--text-xs)',
-                letterSpacing: '0.06em',
+                padding: '10px 22px',
+                borderRadius: 8,
+                border: `1px solid ${GOLD}`,
+                background: 'rgb(var(--veil-gold-rgb) / 0.1)',
                 color: GOLD,
-                opacity: 0.6,
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--text-base)',
+                letterSpacing: '0.06em',
                 cursor: 'pointer',
-                // Law 46 — the mark stays small, the hit area does not.
-                padding: '8px 4px',
-                marginLeft: -4,
-                transition: 'opacity 0.4s ease, text-shadow 0.4s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.opacity = '1';
-                e.currentTarget.style.textShadow = '0 0 20px rgb(var(--veil-gold-rgb) / 0.3)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.opacity = '0.6';
-                e.currentTarget.style.textShadow = 'none';
+                whiteSpace: 'nowrap',
               }}
             >
               {AFTERMATH_CONTINUE_LABEL}
@@ -2542,8 +2541,9 @@ export function EncounterVeil({
                 data-stage-scene-line={isFirst ? '' : undefined}
                 style={{
                   // THR-2124 — story text reads at the Story size, upright.
+                  // The story is the brightest text on the screen (2026-12-06).
                   font: 'var(--type-body-prose)',
-                  color: TEXT_WARM,
+                  color: TEXT_BRIGHT,
                   marginBottom: 'var(--space-3)',
                   maxWidth: PROSE_MEASURE,
                 }}

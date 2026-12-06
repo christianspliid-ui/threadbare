@@ -1,7 +1,7 @@
 /**
  * THR-1977 — a priced card is charged from the pool it names.
  *
- * Observe (5) and Agent Thread (10) have no `sphereAffinity`. The hand and the
+ * Observe (5) and Mortal Thread (10) have no `sphereAffinity`. The hand and the
  * drawer priced them from the god's primary sphere, but the drawer slot carried
  * `sphere: null`, and `commitPlayerCast` charges nothing for a null sphere — so
  * both cast for free. These tests pin the one invariant over every castable
@@ -100,7 +100,7 @@ describe('THR-1977 — the drawer charges the pool it prices from', () => {
     accessibleSpheres: [PRIMARY],
   } as Parameters<typeof getTargetActionSlots>[0]));
 
-  it('Observe costs 5 and Agent Thread 10, both from the primary pool', () => {
+  it('Observe costs 5 and Mortal Thread 10, both from the primary pool', () => {
     const all = slots();
     for (const [id, price] of [['observe_agent', 5], ['bind_thread_agent', 10]] as const) {
       const slot = all.find((s) => templateIdFromSlotId(s.id) === id);

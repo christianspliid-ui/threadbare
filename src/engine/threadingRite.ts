@@ -341,7 +341,7 @@ export function completeThreadWrite(
   return marker;
 }
 
-/** The cards whose thread write bears a rite (the Agent Thread pair). */
+/** The cards whose thread write bears a rite (the Mortal Thread pair). */
 export const RITE_BEARING_THREAD_TEMPLATE_IDS: ReadonlySet<string> = new Set([
   'bind_thread_agent',
   'bind_thread_agent_strong',
@@ -349,7 +349,7 @@ export const RITE_BEARING_THREAD_TEMPLATE_IDS: ReadonlySet<string> = new Set([
 
 /**
  * True when casting `templateId` on `targetId` will open a rite (S2): the card is
- * an Agent Thread, the rite surface is on, the target is a rite-bearing mortal
+ * an Mortal Thread, the rite surface is on, the target is a rite-bearing mortal
  * (`resolveThreadWrite`'s own test), and the god does not already hold a thread
  * to them. The cast path reads it to suppress the generic cast receipt — the
  * rite tells the fact once (PC-5).

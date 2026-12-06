@@ -2,7 +2,7 @@
  * ThreadingRite — the Rite of the Thread on screen (THR-1754, threading rite S2).
  *
  * Plan: `Docs/plans/2026-10-06-thr-1644-threading-ceremony.md` § UI pillar.
- * Every mortal the god threads with the Agent Thread card plays a rite, shaped
+ * Every mortal the god threads with the Mortal Thread card plays a rite, shaped
  * by how many it has threaded before (D2):
  *
  * - `full_no_sensing` — a card-route First: tests → spark → bond.
