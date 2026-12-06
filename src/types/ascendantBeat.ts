@@ -25,7 +25,8 @@ export type BeatKind =
   | 'deepening'        // god-side tier-crossing beat — Domain Capability rose in a reach (THR-613)
   | 'milestone'        // god-side breadth beat — holdings crossed a threshold worth naming (THR-613)
   | 'offering'         // the world offers three cards; take up one for earned essence, or let them pass (THR-1811)
-  | 'rung_gift';       // a rung opened (or a later key of it) gives one key card (THR-1811)
+  | 'rung_gift'        // a rung opened (or a later key of it) gives one key card (THR-1811)
+  | 'companions';      // people on the First's road are offered; bind one for essence, or let them go
 
 /** Why a beat became eligible. Structured + serializable for traces + prose. */
 export type BeatTriggerKind =

@@ -36,6 +36,8 @@ const SILENT_EVERY = 3;
 const HOLD_TRIES_BEFORE_FALLBACK = 3;
 const HOLD_TRIES_BEFORE_STOP = 8;
 const BOOT_TIMEOUT_MS = 120_000;
+/** A step that asks for the player this many times is not moving on. */
+const SAME_STEP_ASKS_BEFORE_STOP = 3;
 const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
 /** Enters through the title screen and the opening, as a player does. `PLAY_RUN_SEEDED=1` starts in a seeded game instead. */
 const FRONT_DOOR = process.env.PLAY_RUN_SEEDED !== '1';
@@ -48,12 +50,15 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const OUT_DIR = path.resolve('.cache/play-run');
 
 /** Buttons that only move things along. First match wins. */
-const PASS_ALONG = ['Acknowledge', 'Let the world turn', 'Go on', 'Continue', 'Take the Seat', 'Reach Down', 'Let them walk'];
+const PASS_ALONG = ['Acknowledge', 'Let the world turn', 'Go on', 'Continue', 'Take the Seat', 'Reach Down', 'Let them walk', 'Reach for them', 'Return to the world'];
 const SOFT_EXITS = /^(Let it be|Let the dream fade|Walk away|Close|Later|Not now|Decline|Leave|Done|Begin|Accept|Yes|Ok)/i;
 const IGNORED_CONSOLE = [/Failed to load resource/i, /net::ERR_/i, /sentry/i];
 
 /** @type {import('./lib/play-transcript-checks.mjs').PlayEvent[]} */
 const events = [];
+/** One line per sample of `__DEBUG.getCompanionOfferStatus()`, written to offer-status.log. */
+const offerStatusLog = [];
+const OFFER_STATUS_EVERY_TICKS = 30;
 const record = (kind, fields) => events.push({ kind, ...fields });
 const oneLine = (text, max = 900) => (text ?? '').replace(/\s*\n+\s*/g, ' / ').trim().slice(0, max);
 
@@ -199,6 +204,7 @@ async function play(page) {
   let lastChoice = '';
   let choiceTries = 0;
   let lastMeetingPress = '';
+  const stepAsks = new Map();
 
   while (ticks < MAX_TICKS) {
     if (Date.now() - startedAt > WALL_CLOCK_LIMIT_MS) {
@@ -242,6 +248,26 @@ async function play(page) {
     if (screen.commit) {
       holdTries = 0;
       sceneSteps += 1;
+      // The same step asked for a third time means a commit did not move it on: say
+      // what holds it and stop, instead of pressing the button until time runs out.
+      const stepKey = `${screen.title}|${(screen.prose ?? '').slice(0, 120)}`;
+      stepAsks.set(stepKey, (stepAsks.get(stepKey) ?? 0) + 1);
+      if (stepAsks.get(stepKey) >= SAME_STEP_ASKS_BEFORE_STOP) {
+        const why = await page
+          .evaluate(async () => ({
+            holds: await window.__DEBUG.getPlayerHolds?.(),
+            clock: await window.__DEBUG.getClockHold?.(),
+            interrupts: await window.__DEBUG.getInterruptState?.(),
+          }))
+          .catch((error) => ({ error: String(error) }));
+        record('stuck', {
+          date,
+          title: oneLine(screen.title, 120),
+          text: `the same step asked ${SAME_STEP_ASKS_BEFORE_STOP} times / ${JSON.stringify(why).slice(0, 3000)}`,
+        });
+        await page.screenshot({ path: path.join(OUT_DIR, 'stuck.png'), timeout: 20_000 }).catch(() => {});
+        return;
+      }
       await shot(page, 'scene', oneLine(screen.title, 60).replace(/\s*Waits for you$/, ''));
       let played = null;
       if (sceneSteps % SILENT_EVERY !== 0 && screen.cards.length > 0) {
@@ -287,6 +313,21 @@ async function play(page) {
       }
     }
 
+    // The offer of new mortals: read who is offered, bind the first the god can pay for.
+    const offerCards = page.locator('[data-testid="companion-cards"]').first();
+    if (await offerCards.isVisible().catch(() => false)) {
+      const text = oneLine(await offerCards.innerText().catch(() => ''), 1800);
+      await shot(page, 'moment', 'who-else-will-you-bind');
+      const bind = page.locator('[data-testid="companion-bind"]:not([disabled])').first();
+      const canBind = await bind.isVisible().catch(() => false);
+      const played = canBind ? oneLine(await bind.innerText().catch(() => 'Bind'), 60) : 'Let them go their own way';
+      record('moment', { date, title: 'Who else will you bind?', text, played });
+      if (canBind) await bind.click().catch(() => {});
+      else await clickTestId(page, 'companion-let-go');
+      await page.waitForTimeout(2000);
+      continue;
+    }
+
     const passAlong = PASS_ALONG.find((label) => screen.buttons.some((b) => b.toLowerCase().startsWith(label.toLowerCase())));
     if (passAlong) {
       await shot(page, passAlong === 'Continue' ? 'aftermath' : 'moment', oneLine(screen.content ?? screen.tail.slice(-80), 50));
@@ -297,13 +338,23 @@ async function play(page) {
       continue;
     }
 
-    if (screen.needsYou && /\d/.test(screen.needsYou)) {
-      await clickTestId(page, 'needs-you-pill');
+    if (screen.needsYou) {
+      await page.locator('[data-testid="needs-you-pill"] button').first().click({ timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(600);
+      // A waiting gift or offer is a row of its own; press it as a player would. A row
+      // that reads "after this" waits on another moment and cannot be opened yet.
+      const beatRow = page.locator('[data-needs-you-row="beat_offer"]').first();
+      const rowText = await beatRow.innerText({ timeout: 1000 }).catch(() => '');
+      if (rowText && !/after this/i.test(rowText)) {
+        await beatRow.click({ timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(2000);
+        continue;
+      }
       if (await clickButton(page, 'Open')) {
         await page.waitForTimeout(2000);
         continue;
       }
+      await page.keyboard.press('Escape').catch(() => {});
     }
 
     if (held) {
@@ -353,6 +404,8 @@ async function play(page) {
       return;
     }
 
+    // World time is about to pass, so any step asked again after this is a new ask.
+    stepAsks.clear();
     const tickStarted = Date.now();
     const error = await page.evaluate(async (n) => {
       try {
@@ -365,6 +418,11 @@ async function play(page) {
     if (error) record('error', { date, text: `tick threw: ${error}` });
     await collectTraces(page);
     ticks += TICKS_PER_STEP;
+    // Why the offer of new mortals has or has not come, sampled so a late offer can be explained.
+    if (ticks % OFFER_STATUS_EVERY_TICKS < TICKS_PER_STEP) {
+      const status = await page.evaluate(() => window.__DEBUG.getCompanionOfferStatus?.()).catch(() => null);
+      if (status) offerStatusLog.push(JSON.stringify({ at: ticks, ...status }));
+    }
     record('pace', { date, text: String(Math.round((Date.now() - tickStarted) / TICKS_PER_STEP)), tick: ticks });
     await page.waitForTimeout(150);
   }
@@ -383,6 +441,7 @@ function writeTranscript() {
   }
   writeFileSync(path.join(OUT_DIR, 'transcript.md'), `${lines.join('\n')}\n`);
   writeFileSync(path.join(OUT_DIR, 'events.json'), JSON.stringify(events, null, 1));
+  writeFileSync(path.join(OUT_DIR, 'offer-status.log'), `${offerStatusLog.join('\n')}\n`);
 }
 
 async function main() {

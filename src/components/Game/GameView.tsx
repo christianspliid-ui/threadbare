@@ -3081,7 +3081,13 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
       for (const id of minimised) if (!pending.has(id)) minimised.delete(id);
       for (const id of committed) if (!pending.has(id)) committed.delete(id);
     }
-    const candidates = minimised.size > 0 ? notifications.filter(n => !minimised.has(n.id)) : notifications;
+    // A step whose hand is committed waits for world time, not for the player. One
+    // suppressed id covered that while only the First's scenes paused; with two mortals'
+    // scenes waiting, committing the second un-suppressed the first, and the veil flipped
+    // between two decided steps while the clock stayed held.
+    const candidates = minimised.size > 0 || committed.size > 0
+      ? notifications.filter(n => !minimised.has(n.id) && !committed.has(n.id))
+      : notifications;
     // THR-2053 — the world never opens a chapter under the player's click or over a
     // surface they opened; it looks again when the quiet window ends or the surface closes.
     // A dry run of the scan with the open's own checks: the chapter it would open.
@@ -4102,7 +4108,9 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     const msSinceLastInput = Date.now() - lastInputAtRef.current;
     const delivery = resolveGiftDelivery({
       pendingBeatId: pendingBeat?.beatId ?? null,
-      isSpine: !!pendingBeat && isSpineBeatId(pendingBeat.beatId),
+      // The offer of new mortals enters by itself at a quiet moment, as a gift does: left
+      // behind the pill it held the one beat slot and nothing else could arrive.
+      isSpine: !!pendingBeat && (isSpineBeatId(pendingBeat.beatId) || pendingBeat.kind === 'companions'),
       isArrivalBeat: !!pendingBeat && isGiftHoldExempt(pendingBeat.beatId),
       suppressed: interruptsSuppressed,
       journeyVignettePending,

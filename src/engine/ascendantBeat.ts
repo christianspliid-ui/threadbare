@@ -92,6 +92,8 @@ import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import { playerFacingTemplateName } from './unifiedActionResolution';
 import { applyEncounterAftermathReaction } from './encounterAftermath';
 import { touchWorld, touchStructure, type SimulationRuntime } from './simulationRuntime';
+import { COMPANION_BEAT_DEFINITION, bindRoadCompanion, companionOfferDue, firstAgentIdOf, roadCompanionCandidates } from './roadCompanions';
+import { COMPANION_COPY } from '../data/road-companion-content';
 import type {
   UnifiedAction,
   UnifiedActionTemplate,
@@ -561,6 +563,16 @@ export function forceOfferBeatById(
   // introduction beat names its group exactly as a natural offer would (THR-522). Headless
   // unit callers omit state → no binding, same as before.
   const bound = (def: BeatDefinition) => (state ? bindBeatSubject(def, state) : []);
+  // The people on the First's road: force-offered whatever the schedule says, so the
+  // moment can be looked at (`__DEBUG.fireBeat('beat.companions')`). Needs state to find them.
+  if (beatId === COMPANION_BEAT_DEFINITION.beatId) {
+    const people = state ? roadCompanionCandidates(state) : [];
+    if (people.length === 0) return null;
+    return {
+      next: offer({ ...beats, pending: null }, COMPANION_BEAT_DEFINITION, COMPANION_BEAT_DEFINITION.trigger, turn, people.length, people.map(c => c.agentId), /*advanceSpine*/ false),
+      def: COMPANION_BEAT_DEFINITION,
+    };
+  }
   const spineIdx = ASCENDANT_SPINE.findIndex(b => b.beatId === beatId);
   if (spineIdx >= 0) {
     const def = ASCENDANT_SPINE[spineIdx];
@@ -874,6 +886,14 @@ function noteSpineDeferral(
   return { ...beats, lastSpineDeferralKey: key };
 }
 
+/** Offer the people on the First's road (`roadCompanions.ts`). */
+function offerCompanions(beats: AscendantBeatState, agentIds: readonly string[], turn: number): AscendantBeatState {
+  return offer(
+    beats, COMPANION_BEAT_DEFINITION, COMPANION_BEAT_DEFINITION.trigger, turn, agentIds.length,
+    agentIds, /*advanceSpine*/ false,
+  );
+}
+
 /**
  * Offer the world's offering (THR-1811): draw up to OFFERING_SIZE cards from
  * `offerable` weighted by `offeringWeight` (the Director's identity bias through an
@@ -958,6 +978,11 @@ export function phaseAscendantBeatDirector(
         });
         return { ascendantBeats: resolveAscendantBeat(beats, { outcome: 'passed', turn }) };
       }
+      // An offer of people from the First's road is about the First. If the First is gone
+      // before it was answered (ascended, dead, set dormant), it is withdrawn unanswered.
+      if (p.kind === 'companions' && !firstAgentIdOf(state.graph, state.ascendantId)) {
+        return { ascendantBeats: resolveAscendantBeat(beats, { outcome: 'withdrawn', turn }) };
+      }
       emitSkipped(turn, 'pending', p.beatId);
       return {};
     }
@@ -978,6 +1003,13 @@ export function phaseAscendantBeatDirector(
         // route through `bindBeatSubject` for one offer path (THR-522).
         return { ascendantBeats: offer(beats, def, def.trigger, turn, 0, bindBeatSubject(def, state), /*advanceSpine*/ true) };
       }
+      // The people on the First's road do not wait for the spine to run out: a played
+      // age can end with gifts still owed, and then nobody was ever offered. The offer
+      // has its own gate (the First's finished scenes), so the opening stays clean.
+      if (turn - beats.lastBeatTurn >= BEAT_MIN_GAP) {
+        const duringSpine = companionOfferDue(state);
+        if (duringSpine) return { ascendantBeats: offerCompanions(beats, duringSpine.map(c => c.agentId), turn) };
+      }
       // Spine waiting — keep the opening clean, do not interleave pool beats. A gift
       // that is due but held for the player (THR-1647 S4) says why, once per reason.
       if (blockedBy !== 'min_turn') {
@@ -994,6 +1026,10 @@ export function phaseAscendantBeatDirector(
       emitSkipped(turn, 'cadence');
       return {};
     }
+    // The people on the First's road come before the pool: when an offer is due it
+    // takes this slot, so the question "who else?" is asked on a schedule and not by luck.
+    const companions = companionOfferDue(state);
+    if (companions) return { ascendantBeats: offerCompanions(beats, companions.map(c => c.agentId), turn) };
     // Merge the static base pool (intro/invest/select) with the delivery beats that
     // are still eligible — branching encounters not yet delivered this run (THR-506).
     // The base pool stays delivery-free; delivery dedup against history happens in the
@@ -1099,6 +1135,7 @@ function findBeatDefinition(beatId: string): BeatDefinition | null {
     // THR-1811: the offering, rung gifts, and retired pool beats (old saves' pending/history).
     (beatId === OFFERING_BEAT_DEFINITION.beatId ? OFFERING_BEAT_DEFINITION : null) ??
     rungGiftDefinition(beatId) ??
+    (beatId === COMPANION_BEAT_DEFINITION.beatId ? COMPANION_BEAT_DEFINITION : null) ??
     RETIRED_POOL_BEATS.find(b => b.beatId === beatId) ??
     null
   );
@@ -1286,6 +1323,61 @@ function resolveOffering(
   };
 }
 
+/**
+ * Bind one of the people offered from the First's road, or let them all go.
+ *
+ * `chosenAgentId` is the mortal picked. None, one not offered, or one the god cannot
+ * pay for resolves the offer as passed and writes nothing (never throws). A bind pays
+ * the price, writes the thread through `bindRoadCompanion` and adds one chronicle line.
+ */
+function resolveCompanions(
+  state: GameState,
+  beats: AscendantBeatState,
+  pending: PendingBeat,
+  chosenAgentId: string | undefined,
+  turn: number,
+  runtime: SimulationRuntime | undefined | null,
+): PendingBeatResolution {
+  const passed = (message: string): PendingBeatResolution => ({
+    state: { ...state, ascendantBeats: resolveAscendantBeat(beats, { outcome: 'passed', turn }) },
+    resolved: true,
+    beatId: pending.beatId,
+    grantedActionIds: [],
+    outcome: 'passed',
+    message,
+  });
+  if (!chosenAgentId) return passed('Let them go their own way.');
+  const bind = bindRoadCompanion(state, pending.boundNodeIds, chosenAgentId);
+  if (!bind.bound) return passed(`No one bound (${bind.refusal ?? 'unknown'}).`);
+  if (runtime) { touchWorld(runtime); touchStructure(runtime); }
+  const props = state.graph.getNode(state.ascendantId)?.properties as AscendantProperties | undefined;
+  const chronicle = {
+    id: `companion-bound-${chosenAgentId}-${turn}`,
+    tier: 'chronicle' as const,
+    title: COMPANION_COPY.chronicleTitle,
+    prose: COMPANION_COPY.chronicleBound.replace('{name}', bind.name ?? ''),
+    promptContext: {
+      actors: [state.ascendantId, chosenAgentId],
+      location: '',
+      sphere: props?.sphereAlignment?.primary ?? bind.price!.sphere,
+      mood: 'reverent' as const,
+    },
+    tick: turn,
+  };
+  return {
+    state: {
+      ...bind.state,
+      chronicleEntries: [...(bind.state.chronicleEntries ?? []), chronicle],
+      ascendantBeats: resolveAscendantBeat(beats, { outcome: 'bound', seededNodeIds: [chosenAgentId], turn }),
+    },
+    resolved: true,
+    beatId: pending.beatId,
+    grantedActionIds: [],
+    outcome: 'bound',
+    message: `Bound ${bind.name} for ${bind.price!.amount} ${bind.price!.sphere}.`,
+  };
+}
+
 /** Result of {@link resolvePendingBeat}. `state` is the input state unchanged on no-op. */
 export interface PendingBeatResolution {
   /** Next state: grants applied to `unlockedActionIds`, `pending` cleared. */
@@ -1367,6 +1459,9 @@ export function resolvePendingBeat(
 
     if (pending.kind === 'offering') {
       return resolveOffering(state, beats, pending, opts.chosenActionId, turn);
+    }
+    if (pending.kind === 'companions') {
+      return resolveCompanions(state, beats, pending, opts.chosenActionId, turn, opts.runtime);
     }
 
     const allGrants = def.grantsActionIds ?? [];

@@ -68,6 +68,7 @@ import { ChapterLedger, countThreadedChapters } from '../ChapterLedger';
 import { ReadTheThreadsPanel } from '../ReadTheThreadsPanel';
 import { DivineReceiptModal } from '../DivineReceiptModal';
 import { AscendantBeatModal } from '../AscendantBeatModal';
+import { companionOfferView } from '../companionOfferView';
 import { DoomClockDetail } from '../DoomClockDetail';
 import { MandateDetail } from '../MandateDetail';
 import { EventPopup } from '../EventPopup';
@@ -312,6 +313,7 @@ export function DialogHost({
           offering={pendingBeat.kind === 'offering'
             ? describeOffering(gameState, pendingBeat.offeredActionIds ?? [])
             : undefined}
+          companions={pendingBeat.kind === 'companions' ? companionOfferView(gameState, pendingBeat.boundNodeIds) : undefined}
           rungOpening={pendingBeat.kind === 'rung_gift' ? isRungOpeningOffer(gameState, pendingBeat.beatId) : undefined}
           // THR-1855: the reach-signature card this gift grants, resolved for this god.
           signatureGrantId={previewReachSignatureGrant(gameState, pendingBeat.beatId)}
@@ -319,8 +321,9 @@ export function DialogHost({
           subjectRef={beatSubjectRef}
           // THR-2237: the Rebuke gift's button names the place it opens.
           ctaOverride={beatCtaOverride}
-          // Spine beats are not dismissable (onboarding); pool beats can be deferred.
-          onClose={isSpineBeatId(pendingBeat.beatId) ? undefined : () => setBeatEntered(false)}
+          // Spine beats are not dismissable (onboarding); pool beats can be deferred. The offer
+          // of new mortals closes only by an answer: bind one, or let them go.
+          onClose={isSpineBeatId(pendingBeat.beatId) || pendingBeat.kind === 'companions' ? undefined : () => setBeatEntered(false)}
         />
       );
 
