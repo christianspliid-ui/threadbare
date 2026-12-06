@@ -315,13 +315,23 @@ async function play(page) {
       continue;
     }
 
-    if (screen.needsYou && /\d/.test(screen.needsYou)) {
-      await clickTestId(page, 'needs-you-pill');
+    if (screen.needsYou) {
+      await page.locator('[data-testid="needs-you-pill"] button').first().click({ timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(600);
+      // A waiting gift or offer is a row of its own; press it as a player would. A row
+      // that reads "after this" waits on another moment and cannot be opened yet.
+      const beatRow = page.locator('[data-needs-you-row="beat_offer"]').first();
+      const rowText = await beatRow.innerText({ timeout: 1000 }).catch(() => '');
+      if (rowText && !/after this/i.test(rowText)) {
+        await beatRow.click({ timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(2000);
+        continue;
+      }
       if (await clickButton(page, 'Open')) {
         await page.waitForTimeout(2000);
         continue;
       }
+      await page.keyboard.press('Escape').catch(() => {});
     }
 
     if (held) {
