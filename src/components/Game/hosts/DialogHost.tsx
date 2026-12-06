@@ -321,8 +321,9 @@ export function DialogHost({
           subjectRef={beatSubjectRef}
           // THR-2237: the Rebuke gift's button names the place it opens.
           ctaOverride={beatCtaOverride}
-          // Spine beats are not dismissable (onboarding); pool beats can be deferred.
-          onClose={isSpineBeatId(pendingBeat.beatId) ? undefined : () => setBeatEntered(false)}
+          // Spine beats are not dismissable (onboarding); pool beats can be deferred. The offer
+          // of new mortals closes only by an answer: bind one, or let them go.
+          onClose={isSpineBeatId(pendingBeat.beatId) || pendingBeat.kind === 'companions' ? undefined : () => setBeatEntered(false)}
         />
       );
 

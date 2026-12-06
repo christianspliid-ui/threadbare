@@ -4102,7 +4102,9 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     const msSinceLastInput = Date.now() - lastInputAtRef.current;
     const delivery = resolveGiftDelivery({
       pendingBeatId: pendingBeat?.beatId ?? null,
-      isSpine: !!pendingBeat && isSpineBeatId(pendingBeat.beatId),
+      // The offer of new mortals enters by itself at a quiet moment, as a gift does: left
+      // behind the pill it held the one beat slot and nothing else could arrive.
+      isSpine: !!pendingBeat && (isSpineBeatId(pendingBeat.beatId) || pendingBeat.kind === 'companions'),
       isArrivalBeat: !!pendingBeat && isGiftHoldExempt(pendingBeat.beatId),
       suppressed: interruptsSuppressed,
       journeyVignettePending,
