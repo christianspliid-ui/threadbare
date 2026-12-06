@@ -16,6 +16,22 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { EntityLink } from '../../../shared/EntityLink';
 import type { EncounterStageStakesLineModel } from '../types';
+import { STAKES_AIM_LABEL, STAKES_RISK_LABEL, STAKES_RISK_SEAM } from '../../../../data/nudge-stage-content';
+
+/** Width of the label column, so the aim and the risk start on one edge. */
+const STAKES_LABEL_WIDTH_PX = 44;
+/** Space between the aim row and the risk row. */
+const STAKES_ROW_GAP_PX = 4;
+const STAKES_ROW_STYLE: CSSProperties = { display: 'flex', alignItems: 'baseline' };
+const STAKES_LABEL_STYLE: CSSProperties = {
+  flex: `0 0 ${STAKES_LABEL_WIDTH_PX}px`,
+  fontSize: 'var(--text-xs)',
+  letterSpacing: '0.12em',
+  textTransform: 'uppercase',
+  color: 'var(--veil-text-whisper)',
+};
+/** The risk's label wears the loss colour the aftermath uses for what was lost. */
+const STAKES_RISK_LABEL_COLOR = 'rgb(var(--veil-loss-rgb) / var(--veil-loss-text-alpha))';
 
 export interface EncounterStakesLineProps {
   line: EncounterStageStakesLineModel;
@@ -80,14 +96,42 @@ export function EncounterStakesLine({ line, style, onSelectAgent, onSelectLocati
     });
   }
 
+  // 2026-12-06 — the sentence is one formula, `… must [goal] — or [risk].` Read as
+  // one line the risk hid in its tail. Split at the seam it becomes two labelled
+  // rows, so what is hoped for and what is at risk can be found at a glance. A
+  // line without the seam (a reworded one) stays whole.
+  const seamAt = line.text.indexOf(STAKES_RISK_SEAM);
+  if (seamAt < 0) {
+    return (
+      <div
+        data-testid="encounter-stakes-line"
+        data-stage-now=""
+        data-lead-source={line.leadSource}
+        style={style}
+      >
+        {linkify(line.text, spans)}
+      </div>
+    );
+  }
+  const aim = line.text.slice(0, seamAt);
+  const risk = line.text.slice(seamAt + STAKES_RISK_SEAM.length);
   return (
     <div
       data-testid="encounter-stakes-line"
       data-stage-now=""
       data-lead-source={line.leadSource}
+      data-stakes-split=""
+      aria-label={line.text}
       style={style}
     >
-      {linkify(line.text, spans)}
+      <div data-testid="encounter-stakes-aim" style={STAKES_ROW_STYLE}>
+        <span aria-hidden="true" style={STAKES_LABEL_STYLE}>{STAKES_AIM_LABEL}</span>
+        <span>{linkify(aim, spans)}</span>
+      </div>
+      <div data-testid="encounter-stakes-risk" style={{ ...STAKES_ROW_STYLE, marginTop: STAKES_ROW_GAP_PX }}>
+        <span aria-hidden="true" style={{ ...STAKES_LABEL_STYLE, color: STAKES_RISK_LABEL_COLOR }}>{STAKES_RISK_LABEL}</span>
+        <span>or {linkify(risk, spans)}</span>
+      </div>
     </div>
   );
 }

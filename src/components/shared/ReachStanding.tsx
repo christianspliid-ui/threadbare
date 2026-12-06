@@ -52,6 +52,12 @@ export interface ReachStandingProps {
    * never stacks two tips.
    */
   nameTooltip?: boolean;
+  /**
+   * Who the rank word describes, printed before it ("Star · Kael: Destined").
+   * The encounter title row sets it, because a bare rank word beside the odds
+   * word read as a second odds word. The sheet leaves it off: the sheet is theirs.
+   */
+  wordOwner?: string;
   'data-testid'?: string;
   style?: CSSProperties;
 }
@@ -70,6 +76,7 @@ export function ReachStanding({
   wordColor,
   dotSize = 6,
   nameTooltip = true,
+  wordOwner,
   'data-testid': testId,
   style,
 }: ReachStandingProps) {
@@ -101,7 +108,7 @@ export function ReachStanding({
           letterSpacing: '0.05em',
         }}
       >
-        &middot; {word}
+        &middot; {wordOwner ? `${wordOwner}: ` : ''}{word}
       </span>
     </span>
   );

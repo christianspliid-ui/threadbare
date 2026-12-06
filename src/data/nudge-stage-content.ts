@@ -725,6 +725,26 @@ export const NUDGE_BAR_ODDS_NO_HAND = 'as it stands, with no card played';
 export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
 /** Names the pip row on a card: the pips say how far the card moves the odds. */
 export const NUDGE_CARD_ODDS_LABEL = 'Odds';
+/** Heads the reach mark in the scene's title row: what this step tests. */
+export const NUDGE_HEADER_TEST_LABEL = 'Tests';
+/** Heads the title row's odds word, the same label the hand bar and the cards use. */
+export const NUDGE_HEADER_ODDS_LABEL = 'Odds';
+/** Heads the first half of the stakes sentence: what the mortal is trying to do. */
+export const STAKES_AIM_LABEL = 'Aim';
+/** Heads the second half of the stakes sentence: what happens if it goes wrong. */
+export const STAKES_RISK_LABEL = 'Risk';
+/** The seam the stakes formula puts between the aim and the risk. */
+export const STAKES_RISK_SEAM = ' — or ';
+/**
+ * The short name the title row gives the acting mortal beside their skill word.
+ * A given name when there is one; a role such as "the Father" stays whole.
+ */
+export function nudgeHeaderActorShortName(name: string | undefined): string {
+  const trimmed = (name ?? '').trim();
+  if (!trimmed) return '';
+  const first = trimmed.split(/\s+/)[0];
+  return /^[A-Z]/.test(first) && first.toLowerCase() !== 'the' ? first : trimmed;
+}
 /** The line every card in the hand shared, said once on the bar. */
 export function nudgeHandSharedHintLine(hint: string): string {
   return `Every card here: ${hint.charAt(0).toLowerCase()}${hint.slice(1)}`;
