@@ -16,7 +16,9 @@ export const FRAGMENT_CAPTION_REST_COLOR = 'rgba(206,196,182,0.86)';
 export const FRAGMENT_IMAGE_BRIGHTNESS = {
   selected: 1.15,
   hovered: 1.05,
-  rest: 0.45,
+  // 0.45 until 2026-12-06: on the game's first screen the three choices read as
+  // dim decoration, and nothing said they could be picked.
+  rest: 0.7,
 } as const;
 
 interface FragmentCardProps {

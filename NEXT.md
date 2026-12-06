@@ -19,14 +19,13 @@ Reordered 2026-12-04 after the first full run (see `GAME.md`) and Christian's wo
 
 ## Seen in the pictures, not yet fixed (fourth build, 2026-12-06)
 
-Fixed in the fourth build: the scene's lit button leads to the cards, story and ending prose read at one size, Continue is a button, the two legends retire by themselves, "the" is no longer underlined, "Agent Thread" is "Mortal Thread".
+Fixed in the fourth build: the scene's lit button leads to the cards, story and ending prose read at one size, Continue is a button, the two legends retire by themselves, "the" is no longer underlined, "Agent Thread" is "Mortal Thread". Fixed in the fifth: journey visions use the mortal's own pronouns, the meeting screen's instruction is readable, the opening says its three pictures are a choice.
 
 - A scene is two screens: the story, then a hand of cards 440 pixels tall under it. The cards should fit beside or under the story without scrolling (goal 7 would shrink them).
-- Journey scenes ("Seren's Journey") call a named woman "they" and "their"; `src/data/journey-content.ts` is written with fixed pronouns and needs the `{they}` tokens.
 - The ending's first sentence is machine-made ("Seren won The Third Watch. The work on Iron went well, and your cards held it.").
-- On the meeting screen the instruction line overlaps the top of the portrait frame.
-- The left rail still stacks first-use hints with "got it" beside them.
-- The opening's three choices fade in slowly and dim; check that a new player sees they are choices.
+- The left rail still stacks two first-use hints with "got it" beside them. Showing one at a time would hide the "how to bind another mortal" hint behind the essence one, so the fix is to order them by what the player is doing, not to lower the cap.
+- One meeting portrait ("The Silent Oracle") has its title painted into the picture, under the caption.
+- `engagementWindow.invariant.test.ts` ("masters attempt harder content than experts") fails on `main` in the nightly heavy run. Find out whether the rule or the test is wrong.
 
 ## The director's own loop (Christian, 2026-12-04: "you need an inner loop that runs super effectively")
 

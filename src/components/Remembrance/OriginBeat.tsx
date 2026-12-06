@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import type { RemembranceFragment, StirringImage } from '../../types/remembrance';
 import { STIRRING_PROMPT } from '../../data/stirring-images';
-import { FragmentCard } from './FragmentCard';
+import { FragmentCard, FRAGMENT_CAPTION_REST_COLOR } from './FragmentCard';
 import {
   useRemembranceChoice,
   handleChoiceRowKeyDown,
@@ -26,6 +26,9 @@ const ORIGIN_BACKDROP_OPACITY = 0.3;
 
 /** Lifts the screen's words off the picture behind them. */
 const PROMPT_SHADOW = '0 1px 8px rgba(0,0,0,0.7), 0 0 30px rgba(0,0,0,0.4)';
+
+/** The one instruction on the game's first screen. */
+const ORIGIN_CHOOSE_HINT = 'Three memories. Choose the one that is yours.';
 
 export function OriginBeat({ fragments, onSelect, backdrop, notice }: OriginBeatProps) {
   const opensFlow = backdrop !== undefined;
@@ -120,6 +123,25 @@ export function OriginBeat({ fragments, onSelect, backdrop, notice }: OriginBeat
            pointerEvents: 'none',
          }}>
         You remember...
+      </p>
+
+      {/* 2026-12-06 — the first screen of the game never said its pictures were a
+          choice. One plain line under the prompt, gone once a memory is chosen. */}
+      <p className="absolute left-0 right-0 text-center"
+         data-testid="origin-choose-hint"
+         style={{
+           top: opensFlow ? (notice ? 'calc(5vh + 8.3rem)' : 'calc(5vh + 5.8rem)') : 'calc(5vh + 2.8rem)',
+           fontFamily: 'var(--font-body)',
+           fontSize: 'var(--text-sm)',
+           letterSpacing: '0.04em',
+           color: FRAGMENT_CAPTION_REST_COLOR,
+           textShadow: PROMPT_SHADOW,
+           opacity: cardsVisible && !selectedFragment ? 1 : 0,
+           transition: 'opacity 1s ease',
+           zIndex: 20,
+           pointerEvents: 'none',
+         }}>
+        {ORIGIN_CHOOSE_HINT}
       </p>
 
       {/* ── REST STATE: cards in a row ── */}
