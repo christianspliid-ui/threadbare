@@ -198,6 +198,33 @@ export const DELTA_CLUSTER_WORDS: Record<number, string> = {
 };
 
 /**
+ * The size of a change in plain words, by direction and by triangles drawn. Shown on a
+ * row that has no sentence: "BOND · REPUTATION ▼▼" alone left the player to read the
+ * triangles from a legend (seen in the fourth build's pictures).
+ */
+export const DELTA_READING_WORDS: Record<'gain' | 'loss', Record<number, string>> = {
+  gain: { 1: 'rose a little', 2: 'rose', 3: 'rose greatly' },
+  loss: { 1: 'fell a little', 2: 'fell', 3: 'fell sharply' },
+};
+
+/** The same, for a Reach: a skill grows stronger or weaker, it does not rise or fall. */
+export const DELTA_REACH_READING_WORDS: Record<'gain' | 'loss', Record<number, string>> = {
+  gain: { 1: 'a little stronger', 2: 'stronger', 3: 'much stronger' },
+  loss: { 1: 'a little weaker', 2: 'weaker', 3: 'much weaker' },
+};
+
+/** The plain reading of a drawn cluster; `undefined` for the PATH marker. */
+export function deltaReadingFor(
+  direction: EncounterStageConsequenceDeltaModel['direction'],
+  count: number,
+  isReach: boolean,
+): string | undefined {
+  if (direction === 'opens') return undefined;
+  const words = (isReach ? DELTA_REACH_READING_WORDS : DELTA_READING_WORDS)[direction];
+  return words[count] ?? words[1];
+}
+
+/**
  * THR-1789 — the cluster's size word as the consequence legend teaches it:
  * `slight`, `clear`, `great`. Derived from `DELTA_CLUSTER_WORDS`, so the legend
  * and the cluster's hover read one source (Law 27) rather than two copies.
@@ -295,6 +322,16 @@ export function deltaClusterFor(
     count,
     label: nounText ? `${nounText} ${verb}, ${amount}` : `${verb}, ${amount}`,
   };
+}
+
+/** Adds the plain reading to a drawn cluster. */
+function withReading(
+  delta: EncounterStageConsequenceDeltaModel | undefined,
+  isReach: boolean,
+): EncounterStageConsequenceDeltaModel | undefined {
+  if (!delta) return undefined;
+  const reading = deltaReadingFor(delta.direction, delta.count, isReach);
+  return reading ? { ...delta, reading } : delta;
 }
 
 /** One warning per ladder, not one per chip — a broken map must not flood the console. */
@@ -817,7 +854,7 @@ export function buildAftermathConsequences(
       // Incidental drift renders as tag + cluster with no sentence. An author
       // who wrote a cause clause meant it to be read, so it always overrides.
       compact: change.storyWeight === 'incidental' && !causeClause,
-      delta: deltaClusterFor(change, nounText),
+      delta: withReading(deltaClusterFor(change, nounText), reachDomainFor(stateNoun) !== undefined),
       tone: toneFor(kind, change),
       icon: iconRef && resolveIcon ? resolveIcon(iconRef) : undefined,
     });

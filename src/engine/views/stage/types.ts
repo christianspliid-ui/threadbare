@@ -467,6 +467,12 @@ export interface EncounterStageConsequenceDeltaModel {
    * "cleared", "half-broken"). Absent, the marker draws alone as it always has.
    */
   word?: string;
+  /**
+   * The size in two or three plain words ("fell a little", "much stronger"), drawn on a
+   * row that has no sentence, so the triangles are never the only reading on screen.
+   * Absent for the PATH marker, which carries its own word.
+   */
+  reading?: string;
 }
 
 export interface EncounterStageConsequenceChipModel {
