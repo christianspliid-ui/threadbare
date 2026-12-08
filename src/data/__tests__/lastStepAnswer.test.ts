@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { lastStepAnswer, type LastStepAnswerSource } from '../nudge-stage-content';
+import { CARD_SWING_LINES } from '../nudge-constants';
 
 const resolved = (over: Partial<LastStepAnswerSource> = {}): LastStepAnswerSource => ({
   status: 'resolved',
@@ -22,7 +23,16 @@ describe('THR-2052 — lastStepAnswer', () => {
     expect(answer).toEqual({
       line: 'Step 1 held. You: Cut The Thread.',
       prose: 'The ledger closed on her terms.',
+      swing: null,
     });
+  });
+
+  it('says when the played cards decided the step', () => {
+    const answer = lastStepAnswer([
+      resolved({ cardLines: [CARD_SWING_LINES.turned, 'Cut The Thread — The knot gave.'] }),
+      { status: 'current' },
+    ]);
+    expect(answer?.swing).toBe(CARD_SWING_LINES.turned);
   });
 
   it('reads the immediately previous step, not the first', () => {
@@ -31,7 +41,7 @@ describe('THR-2052 — lastStepAnswer', () => {
       resolved({ outcomeWord: 'broke', afterimage: undefined, replayNarrative: 'It went badly.' }),
       { status: 'current' },
     ]);
-    expect(answer).toEqual({ line: 'Step 2 broke.', prose: 'It went badly.' });
+    expect(answer).toEqual({ line: 'Step 2 broke.', prose: 'It went badly.', swing: null });
   });
 
   it('reads the frozen narrative over the stage model’s bare status fallback', () => {

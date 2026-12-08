@@ -716,9 +716,22 @@ export const CARD_LINES_ENABLED = true;
 /**
  * THR-2187 — at most this many played cards add their band line to a resolved
  * step, in the order the hand was committed. The rest are still counted by the
- * cause clause ("your cards held it").
+ * cause clause ("your cards were behind it").
  */
 export const MAX_CARD_LINES_PER_STEP = 2;
+
+/**
+ * The sentence a resolved step carries when the played cards changed how it
+ * landed (`cardSwingFor`): the same roll, asked again without the cards, went
+ * the other way. It leads the step's card lines, above the cap.
+ */
+export const CARD_SWING_LINES: Record<'turned' | 'cost', string> = {
+  turned: 'Your cards turned this. Without them it was lost.',
+  cost: 'Your cards cost this. Without them it would have held.',
+};
+
+/** The stand-in for every draw after the d100 when the roll is asked again without the cards. */
+export const CARD_SWING_PROBE_DRAW = 0.5;
 
 /**
  * THR-2187 — the nearest band on the same side, for a card that authored no

@@ -2593,6 +2593,14 @@ export function EncounterVeil({
                 >
                   {answer.line}
                 </div>
+                {answer.swing && (
+                  <div
+                    data-testid="veil-last-step-swing"
+                    style={{ font: 'var(--type-body-prose)', color: TEXT_BRIGHT, marginBottom: answer.prose ? 6 : 0 }}
+                  >
+                    {answer.swing}
+                  </div>
+                )}
                 {answer.prose && (
                   <p
                     style={{

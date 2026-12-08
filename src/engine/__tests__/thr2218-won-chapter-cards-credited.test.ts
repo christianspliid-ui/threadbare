@@ -31,7 +31,7 @@ describe('THR-2218 — a band tie on a won chapter goes to the step the cards we
 
   it('the line credits the cards and never says "another step"', () => {
     const text = line('success', tied);
-    expect(text).toBe('Kael won Flawed Steel. The work on Iron went well, and your cards held it.');
+    expect(text).toBe('Kael won Flawed Steel. The work on Iron went well, and your cards were behind it.');
     expect(text).not.toContain('another step');
   });
 
@@ -45,7 +45,7 @@ describe('THR-2218 — a band tie on a won chapter goes to the step the cards we
       { band: 'near_miss', reach: 'gold', godTouched: false },
     ];
     expect(line('success_at_cost', steps))
-      .toBe('Kael won Flawed Steel, at a price. The work on Iron nearly broke, and your cards held it.');
+      .toBe('Kael won Flawed Steel, at a price. The work on Iron nearly broke, and your cards were behind it.');
   });
 });
 

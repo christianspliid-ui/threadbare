@@ -4,6 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  CAUSE_GOD_TURNED,
+  CAUSE_GOD_COST,
+  CAUSE_GOD_HELD,
   CAUSE_GOD_ELSEWHERE,
   CAUSE_STEP_VERBS,
   OUTCOME_PHRASES,
@@ -112,7 +115,7 @@ describe('THR-1964 — the cause line, every band × god-touched / alone × one-
             else if (LOST.has(outcome) || band === 'failure' || band === 'critical_failure') {
               expect(text).toContain('your cards could not save it.');
             }
-            else expect(text).toContain('your cards held it.');
+            else expect(text).toContain('your cards were behind it.');
             expect(text).not.toMatch(/[{}_]/);
             expect(containsNumeral(text)).toBe(false);
           }
@@ -125,7 +128,7 @@ describe('THR-1964 — the cause line, every band × god-touched / alone × one-
     expect(line('success_at_cost', [
       { band: 'success', reach: 'iron', godTouched: false },
       { band: 'near_miss', reach: 'gold', godTouched: true },
-    ])).toBe('Kael won Bridge Toll, at a price. The work on Gold nearly broke, and your cards held it.');
+    ])).toBe('Kael won Bridge Toll, at a price. The work on Gold nearly broke, and your cards were behind it.');
     expect(line('failure', [{ band: 'failure', reach: 'iron', godTouched: false }]))
       .toBe('Kael lost Bridge Toll. The work on Iron failed, and Kael faced it alone.');
   });
@@ -184,7 +187,7 @@ describe('THR-1964 — the price row', () => {
 
 describe('THR-1964 — the overview leads with the cause line', () => {
   it('the cause line replaces the bare outcome sentence and the count sentence stays after it', () => {
-    const cause = 'Kael won Bridge Toll, at a price. The work on Gold nearly broke, and your cards held it.';
+    const cause = 'Kael won Bridge Toll, at a price. The work on Gold nearly broke, and your cards were behind it.';
     const overview = buildEncounterAftermathOverview(
       'Kael', 'Bridge Toll', 'success_at_cost',
       [{ id: 'g', kind: 'growth', title: 'Growth', detail: 'x', polarity: 'gain' }],
@@ -222,5 +225,30 @@ describe('THR-1964 — causeLineSteps reads the action', () => {
   it('a live hand counts on the last resolved step', () => {
     const steps = causeLineSteps({ stepOutcomes: ['success', 'success'], activeNudges: ['n1'] }, template);
     expect(steps.map(s => s.godTouched)).toEqual([false, true]);
+  });
+});
+
+describe('the cause line says when the cards decided the step', () => {
+  it('names a held step the cards turned', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Kael', templateName: 'Bridge Toll', outcome: 'success',
+      steps: [{ band: 'success', reach: 'gold', godTouched: true, cardSwing: 'turned' }],
+    });
+    expect(line).toContain(CAUSE_GOD_TURNED);
+  });
+  it('names a failed step the cards cost', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Kael', templateName: 'Bridge Toll', outcome: 'failure',
+      steps: [{ band: 'failure', reach: 'gold', godTouched: true, cardSwing: 'cost' }],
+    });
+    expect(line).toContain(CAUSE_GOD_COST);
+  });
+  it('claims nothing when the cards changed nothing', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Kael', templateName: 'Bridge Toll', outcome: 'success',
+      steps: [{ band: 'success', reach: 'gold', godTouched: true }],
+    });
+    expect(line).toContain(CAUSE_GOD_HELD);
+    expect(line).not.toContain(CAUSE_GOD_TURNED);
   });
 });

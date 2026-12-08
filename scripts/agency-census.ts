@@ -251,6 +251,7 @@ if (WARM > 0) {
 }
 const firstId: string | null = getFirstId(state.graph, state.ascendantId);
 
+const cardSwings = new Map<string, string>();
 let heldSteps = 0; let heldWithCards = 0; let cardsPlayed = 0; let essenceSpent = 0;
 // THR-2255 — the decisions the world offered the god (a held step with a hand, a vision with
 // choices, a gift beat), the Doom's feedings and absorptions (from the doom.* traces), the
@@ -601,6 +602,11 @@ for (let i = 0; i < TICKS; i++) {
   clearTraces();
   alertedThisTick.clear();
   state = runTick(state, [], runtime);
+  // What the played cards did to each roll (`StepProseRecord.cardSwing`): steps whose record
+  // carries card lines were played into; the swing says whether the cards decided the band.
+  for (const x of (state.unifiedActions ?? []) as any[]) for (const r of (x.stepProseHistory ?? []) as any[]) {
+    if (r.cardSwing || (r.cardLines?.length ?? 0) > 0) cardSwings.set(`${x.actionId}:${r.index}`, r.cardSwing ?? 'same');
+  }
   if (!warming) {
     for (const tr of getTraces() as any[]) {
       if (tr.category === 'doom.fed') { doomPushTicks += tr.magnitude ?? 0; doomPushEvents++; }
@@ -654,6 +660,10 @@ const race = { raceTurns, raceTurnTicks, raceFirstSeenAt, raceAtClimax, raceClim
 const result = { ...race, placeCasts, placeEssence: Math.round(placeEssence), placeAttempts, placeRefused, seed: SEED, arm: ARM, warm: WARM, ranTo: state.tick, seconds: Math.round(ms / 1000), stopReason, heldSteps, heldWithCards, cardsPlayed, essenceSpent: Math.round(essenceSpent), apotheosisSteps, visionsAnswered, visionChoices, ordealRolls, ...clockVerbs, ...doomFeeds, end, snaps };
 const { firstChapterIds, ...endShort } = end;
 console.log(JSON.stringify({ ...result, end: endShort, snaps: undefined }));
+{
+  const n = (k: string) => [...cardSwings.values()].filter((v) => v === k).length;
+  console.log(`  card swings: ${heldWithCards} steps played into · turned ${n('turned')} · cost ${n('cost')} · recorded with card lines and no swing ${n('same')}`);
+}
 console.log(`  first chapters: ${firstChapterIds.join(' · ')}`);
 console.log(`  doom feeds: pushed ${doomFeeds.doomPushTicks} clock ticks in ${doomPushEvents} feedings · absorbed ${doomFeeds.doomPushAbsorbed} in ${doomAbsorbEvents} · doom Rebukes cast ${doomRebukesCast}`);
 console.log(`  ${lastStageLine(SEED, lastStage, lastStageVerdict, LAST_STAGE_DECISION_SHARE)}`);
