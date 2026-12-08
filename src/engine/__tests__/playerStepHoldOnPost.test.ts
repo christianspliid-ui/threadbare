@@ -134,13 +134,20 @@ describe('THR-2052 — holdStepsForPostedBeats', () => {
 });
 
 describe('THR-2140 — a step with no player move is neither held nor auto-opened', () => {
-  it('reads The Merchant\'s Favor: step 1 offers a move, the branch step 2 does not', () => {
+  it('reads Tend the Shrine: step 1 offers a move, step 2 does not', () => {
+    const tpl = getUnifiedTemplateById('ts.quest.tend_shrine');
+    expect(tpl).toBeDefined();
+    expect(stepOffersPlayerMove(tpl, 0, [])).toBe(true);
+    expect(stepOffersPlayerMove(tpl, 1, [])).toBe(false);
+  });
+
+  it('reads The Merchant\'s Favor: the branch step that decides it is dealt a hand (build nineteen)', () => {
     const tpl = getUnifiedTemplateById('reputation.gold.the_merchants_favor');
     expect(tpl).toBeDefined();
     expect(stepOffersPlayerMove(tpl, 0, [])).toBe(true);
     const chose = [{ stepIndex: 0, stepId: 's0', choiceId: 'mark_the_robbers', choiceText: 'Go', tick: 5 }] as unknown as Parameters<typeof stepOffersPlayerMove>[2];
-    expect(stepOffersPlayerMove(tpl, 1, chose)).toBe(false);
-    expect(stepOffersPlayerMove(tpl, 1, [])).toBe(false);
+    expect(stepOffersPlayerMove(tpl, 1, chose)).toBe(true);
+    expect(stepOffersPlayerMove(tpl, 1, [])).toBe(true);
   });
 
   it('is fail-soft true without a template', () => {

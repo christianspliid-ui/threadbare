@@ -30,6 +30,7 @@ import {
 } from './attachment-tier-content';
 import { ACTION_TECHNICAL_EFFECTS } from './action-technical-effects';
 import { withDefaultSupportBundle } from './default-support-bundles';
+import { withOutcomeStepDeal } from './outcome-step-deal';
 import {
   REND_EARTH_AFTERMATH,
   CORRUPT_LAND_AFTERMATH,
@@ -6690,7 +6691,7 @@ function withOpeningColoration(t: UnifiedActionTemplate): UnifiedActionTemplate 
  */
 export function withRegistryOverlays(template: UnifiedActionTemplate): UnifiedActionTemplate {
   return withOpeningColoration(
-    withGroupAffinity(withDefaultSupportBundle(withTechnicalEffectOverlay(template))),
+    withGroupAffinity(withDefaultSupportBundle(withTechnicalEffectOverlay(withOutcomeStepDeal(template)))),
   );
 }
 
