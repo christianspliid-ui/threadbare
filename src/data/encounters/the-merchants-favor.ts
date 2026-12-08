@@ -272,8 +272,8 @@ const MARK_AFTERMATH = {
   overview:
     'Someone went to check on the driver, who had a name: Ossian, which had been in no ' +
     'documents because no one had written him one in some time. The driver was found in ' +
-    'the next settlement, wrist splinted with someone else\'s wood. The robbery pattern the ' +
-    'agent had noticed moved through three people before it reached someone who knew which ' +
+    'the next settlement, wrist splinted with someone else\'s wood. The robbery pattern ' +
+    '{actor} had noticed moved through three people before it reached someone who knew which ' +
     'stretch of road the bandits used as their base. The merchant did not know any of this. ' +
     'The driver eventually got home. None of the people who helped him knew why a road they ' +
     'had never walked had suddenly become visible to them.',

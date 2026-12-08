@@ -228,8 +228,8 @@ const step1Branch: ActionStepBranch = {
 const OLDER_CLAIM_AFTERMATH = {
   overview:
     'The elder had the ruling written into the settlement\'s record by the following morning — ' +
-    'a formal entry in the document ledger, witnessed by three of the council, bearing the ' +
-    'agent\'s title as the issuing authority. {actor}\'s name would appear in that ledger ' +
+    'a formal entry in the document ledger, witnessed by three of the council, bearing ' +
+    '{actor}\'s title as the issuing authority. {actor}\'s name would appear in that ledger ' +
     'for as long as the ledger lasted. Both parties received formal copies.\n\n' +
     'The older deed\'s holder came to the elder\'s house three days later with a jar of something ' +
     'they had made themselves and a single question: had the Steadfast Builder stayed in the ' +
