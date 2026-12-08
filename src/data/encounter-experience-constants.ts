@@ -147,3 +147,10 @@ export const OUTCOME_CRITICAL_FAIL_ZONE_FRACTION = 0.15;
  * restores the old rule everywhere it is read (the lifecycle and the forecast).
  */
 export const FINAL_STEP_FAILURE_LOSES = true;
+
+/**
+ * A scene a planted sequel spawns binds its template's own cast before it opens
+ * (`bindSequelCast`), as a drawn scene does. `false` restores the old opening:
+ * only the cast the seed inherited, which for most sequels was nobody.
+ */
+export const BIND_SEQUEL_CAST = true;

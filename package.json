@@ -94,6 +94,7 @@
     "census:debts": "esbuild scripts/debt-census.ts --bundle --platform=node --format=esm --outfile=.cache/debt-census.mjs --external:fs --external:path && node .cache/debt-census.mjs",
     "census:bounties": "esbuild scripts/bounty-census.ts --bundle --platform=node --format=esm --outfile=.cache/bounty-census.mjs --external:fs --external:path --external:child_process && node .cache/bounty-census.mjs",
     "census:commissions": "esbuild scripts/commission-census.ts --bundle --platform=node --format=esm --outfile=.cache/commission-census.mjs --external:fs --external:path --external:child_process && node .cache/commission-census.mjs",
+    "census:promises": "esbuild scripts/census-promises.ts --bundle --platform=node --format=esm --outfile=.cache/census-promises.mjs --external:fs --external:path && node .cache/census-promises.mjs",
     "census:losses": "esbuild scripts/loss-consequence-census.ts --bundle --platform=node --format=esm --outfile=.cache/loss-consequence-census.mjs --external:fs --external:path && node .cache/loss-consequence-census.mjs",
     "census:firings": "esbuild scripts/firing-census.ts --bundle --platform=node --format=esm --outfile=.cache/firing-census.mjs --external:fs --external:path && node .cache/firing-census.mjs",
     "census:colocation": "esbuild scripts/colocation-census.ts --bundle --platform=node --format=esm --outfile=.cache/colocation-census.mjs --external:fs --external:path && node .cache/colocation-census.mjs",

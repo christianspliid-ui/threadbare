@@ -49,6 +49,9 @@ import type { WorldGraph } from './graph';
 import type { SimulationRuntime } from './simulationRuntime';
 import { getUnifiedTemplateById, UNIFIED_ACTION_TEMPLATES } from '../data/unified-action-templates';
 import { createUnifiedAction } from './unifiedActionLifecycle';
+import { prepareEncounterSupportBundle } from './encounterSupportBundle';
+import { buildEncounterBinderContext } from './binding/encounterBinderContext';
+import { BIND_SEQUEL_CAST } from '../data/encounter-experience-constants';
 import { appendRecentEvent } from './encounterAftermath';
 import { emitTrace } from './traceBuffer';
 import { getAgentLocation } from './graphQueries';
@@ -493,6 +496,40 @@ interface ResolvedInheritance {
 }
 
 /**
+ * The cast a seed-spawned scene opens with. A drawn scene binds its template's
+ * `supportBundle` before it starts (`prepareEncounterSupportBundle`); a sequel
+ * used to open with only what it inherited, so a sequel that inherited nothing
+ * opened with nobody in it (measured: 171 of 190 sequel scenes that cast people,
+ * seed 42, 520 ticks). The template's own cast is bound the same way here, and an
+ * inherited binding keeps its role over a freshly bound one with the same key.
+ *
+ * Fail-soft: a bind that throws leaves the inherited cast as it was.
+ */
+function bindSequelCast(
+  state: GameState,
+  template: UnifiedActionTemplate,
+  actorId: string,
+  inherit: ResolvedInheritance,
+  runtime: SimulationRuntime | undefined,
+): readonly EncounterSupportBinding[] | undefined {
+  const inherited = inherit.bindings ?? [];
+  if (!BIND_SEQUEL_CAST || (template.supportBundle ?? []).length === 0) return inherit.bindings;
+  try {
+    const locationId = getAgentLocation(state.graph, actorId)?.id;
+    const bound = prepareEncounterSupportBundle(
+      state, template, inherit.inheritedTargetId ?? locationId ?? actorId, locationId,
+      buildEncounterBinderContext(runtime, state, actorId),
+    );
+    const inheritedKeys = new Set(inherited.map(b => b.key));
+    const merged = [...inherited, ...bound.filter(b => !inheritedKeys.has(b.key))];
+    if (runtime && bound.length > 0) touchWorld(runtime);
+    return merged.length > 0 ? merged : inherit.bindings;
+  } catch {
+    return inherit.bindings;
+  }
+}
+
+/**
  * THR-697 (Slice D) — re-validate a seed's inherited scene context against the live graph at
  * spawn time. A dead inherited target falls back to self-target; bindings whose node is gone
  * are dropped. Pure; the caller emits the `seed_context_inherited` trace when `applied`.
@@ -914,6 +951,8 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         } as unknown as Parameters<typeof emitTrace>[0]);
       }
 
+      const sequelCast = bindSequelCast(state, template, seed.targetAgentId, inherit, runtime);
+
       // THR-143: set causation fields so executeStepResult can emit the edge once
       // an event node exists for both endpoints. The edge is emitted in
       // unifiedActionResolution.ts when the seeded action's first step resolves.
@@ -922,8 +961,9 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         templateId: resolvedTemplateId,
         // Slice D: inherited target if it survived re-validation, else self-target (v1 fallback).
         targetId: inherit.targetId,
-        // Slice D: inherited cast survivors flow into the normal supportBindings slot.
-        supportBindings: inherit.bindings,
+        // The scene's own cast, bound as a drawn scene's is, with the inherited
+        // survivors (Slice D) kept in the roles they already hold.
+        supportBindings: sequelCast,
         scale: template.scale,
         source: 'system',
         tick,
