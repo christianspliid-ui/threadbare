@@ -264,6 +264,7 @@ import { WELL_SINKING_TEMPLATE } from './encounters/well-sinking';
 import { WELL_SINKING_SEQUELS } from './encounters/well-sinking-sequels';
 import { BELL_TOWER_SEQUELS } from './encounters/bell-tower-sequels';
 import { FIRST_THREAD_SENTINEL } from './encounters/first-thread-sentinel';
+import { PROMISED_SEQUELS } from './encounters/promised-sequels';
 import { TITHE_BARN_RAID_TEMPLATE } from './encounters/tithe-barn-raid';
 import { DROWNED_MANS_TESTIMONY_TEMPLATE } from './encounters/drowned-mans-testimony';
 import { BELL_TOWER_SHORING_TEMPLATE } from './encounters/bell-tower-shoring';
@@ -6587,6 +6588,7 @@ const RAW_UNIFIED_ACTION_TEMPLATES: UnifiedActionTemplate[] = [
   // The First's own thread: seed-only scenes that bring the opening's premise back
   // (planted by `firstThread.ts`), registry-only like the sequels above.
   ...FIRST_THREAD_SENTINEL,
+  ...PROMISED_SEQUELS,
   FEUD_MEDIATION_TEMPLATE,
   DEBT_ARBITRATION_TEMPLATE,
   COMET_DISPUTATION_TEMPLATE,

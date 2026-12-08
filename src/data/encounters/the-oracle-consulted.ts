@@ -22,6 +22,7 @@
  */
 
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
+import { SEED_THE_THIRD_SCHOLAR } from './promised-sequels';
 import type {
   EncounterSupportBundle,
   EncounterSupportActorSpec,
@@ -417,6 +418,8 @@ const READ_AFTERMATH = {
           message: 'The {title} read the lost script aloud. The scholars published it. A third scholar wrote.',
           significance: 0.55,
         },
+        // The held-open row above ("The Letter") is kept here.
+        SEED_THE_THIRD_SCHOLAR,
         {
           kind: 'spawn_clue' as const,
           source: 'library_research' as const,

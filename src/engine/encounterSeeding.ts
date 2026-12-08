@@ -520,6 +520,24 @@ function sequelAlreadyTold(graph: WorldGraph, actorId: string, template: Unified
   return (record?.attemptCount?.[template.id] ?? 0) >= PAUSED_STORY_MAX_TELLINGS;
 }
 
+/**
+ * A staged sequel is a telling. Drawn scenes count theirs when the mortal picks them
+ * (`phaseAgentDecision`); a seeded scene is never picked, so it is counted here, or the
+ * same story could be staged twice and drawn a third time (played age, 2026-12-08).
+ * Watched mortals and stories only, the population the tellings cap reads.
+ */
+function recordSequelTelling(graph: WorldGraph, actorId: string, template: UnifiedActionTemplate): void {
+  if (!SEQUEL_TOLD_ONCE || template.routine === true) return;
+  if (!isPausedThreadActor(graph, actorId)) return;
+  const actor = graph.getNode(actorId);
+  if (!actor) return;
+  const record = actor.properties?.familiarityRecord as { attemptCount?: Record<string, number> } | undefined;
+  const attemptCount = record?.attemptCount ?? {};
+  actor.properties.familiarityRecord = {
+    attemptCount: { ...attemptCount, [template.id]: (attemptCount[template.id] ?? 0) + 1 },
+  };
+}
+
 function bindSequelCast(
   state: GameState,
   template: UnifiedActionTemplate,
@@ -1040,6 +1058,7 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         ...(laneEdgeId ? { laneEdgeId } : {}),
       };
       nextActions = [...nextActions, action];
+      recordSequelTelling(state.graph, seed.targetAgentId, template);
 
       const spawnEvent: TickEvent = {
         id: `${seed.seedId}_spawned`,

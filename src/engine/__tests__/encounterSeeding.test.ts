@@ -1228,3 +1228,47 @@ describe('evaluateEncounterSeeds — a told story is not staged twice', () => {
     expect(result.unifiedActions).toHaveLength(1);
   });
 });
+
+// ─── The sequels an ending promised are scenes that open ───────────
+
+describe('evaluateEncounterSeeds — promised sequels open as scenes', () => {
+  beforeEach(() => { resetUnifiedActionCounter(); });
+
+  it.each([
+    'sequel.pilgrim.the_grandmothers_road',
+    'sequel.oracle.the_third_scholar',
+  ])('%s is staged for the mortal who was promised it', (templateId) => {
+    const seed = makeSeed({ seedId: `seed_${templateId}`, templateId, encounterFamily: undefined, eligibleAfterTick: 20 });
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const result = evaluateEncounterSeeds(state, 25, testRng());
+
+    const spawned = result.unifiedActions[result.unifiedActions.length - 1];
+    expect(spawned?.templateId).toBe(templateId);
+    expect(spawned?.actorId).toBe('actor-1');
+    expect(result.pendingEncounterSeeds).toHaveLength(0);
+  });
+});
+
+describe('evaluateEncounterSeeds — a staged sequel counts as a telling', () => {
+  beforeEach(() => { resetUnifiedActionCounter(); });
+
+  it('two seeds for the same story stage it once for a watched mortal', () => {
+    const first = makeSeed({
+      seedId: 'seed_knives_1', templateId: 'broker.quest.rival_shrine_betrayal', encounterFamily: undefined, eligibleAfterTick: 20,
+    });
+    const second = { ...first, seedId: 'seed_knives_2', eligibleAfterTick: 40 };
+    const state = createMinimalGameState({ pendingEncounterSeeds: [first, second] });
+    state.graph.addNode({ id: 'asc-1', type: 'actor', name: 'The God', properties: { actorType: 'ascendant' } });
+    state.graph.addEdge({
+      id: 'thread_asc_actor', source: 'asc-1', target: 'actor-1', type: 'thread',
+      properties: { courtPosition: 'the_first', attentionMode: 'pause' },
+    });
+
+    const afterFirst = evaluateEncounterSeeds(state, 25, testRng());
+    expect(afterFirst.unifiedActions).toHaveLength(1);
+    // The first telling ends; the second promise comes due a season later.
+    const later = evaluateEncounterSeeds({ ...afterFirst, unifiedActions: [] }, 45, testRng());
+    expect(later.unifiedActions).toHaveLength(0);
+    expect(later.tickEvents.some(e => e.message.startsWith('Out of sight, it went on:'))).toBe(true);
+  });
+});
