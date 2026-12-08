@@ -1126,7 +1126,11 @@ export const CAUSE_STEP_VERBS: Record<StepOutcome, string> = {
 };
 
 /** The god clause when a hand was on the deciding step and the ending was won. */
-export const CAUSE_GOD_HELD = 'your cards held it';
+export const CAUSE_GOD_HELD = 'your cards were behind it';
+/** The god clause when the deciding step held only because of the cards. */
+export const CAUSE_GOD_TURNED = 'your cards turned it: without them it was lost';
+/** The god clause when the deciding step failed only because of the cards. */
+export const CAUSE_GOD_COST = 'your cards cost it: without them it would have held';
 /** The god clause when a hand was on the deciding step and the ending was lost. */
 export const CAUSE_GOD_COULD_NOT_SAVE = 'your cards could not save it';
 /**
@@ -1182,6 +1186,8 @@ export interface CauseLineStep {
   readonly title?: string;
   /** A nudge hand was committed, or essence spent, on this step. */
   readonly godTouched: boolean;
+  /** The played cards changed how this step landed (`StepProseRecord.cardSwing`). */
+  readonly cardSwing?: 'turned' | 'cost';
   /** THR-2180 — "It looked Fated, but fate rolled against it.", when a good-odds step missed. */
   readonly oddsMissedLine?: string;
   /** THR-2180 — that step's odds word ("Fated"), to name the step when it is not the deciding one. */
@@ -1309,7 +1315,11 @@ export function buildAftermathCauseLine(args: {
       return `${lead}${scope} ${noun} ${CAUSE_STEP_VERBS[step.band]}.${credit}${finalOdds(true)}`;
     }
   }
-  const clause = step.godTouched
+  const clause = step.cardSwing === 'turned' && !stepFailed
+    ? CAUSE_GOD_TURNED
+    : step.cardSwing === 'cost' && stepFailed
+    ? CAUSE_GOD_COST
+    : step.godTouched
     ? (oneStepOfSeveral
         ? CAUSE_GOD_COULD_NOT_SAVE_STEP
         : lost || stepFailed ? CAUSE_GOD_COULD_NOT_SAVE : CAUSE_GOD_HELD)

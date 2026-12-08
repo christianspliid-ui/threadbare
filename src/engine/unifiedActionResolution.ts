@@ -78,6 +78,7 @@ import {
 } from './unifiedActionLifecycle';
 import {
   isStepSuccess,
+  isStepFailure,
   isActionStepBranch,
   resolveAftermathVariant,
   LOSS_OUTCOMES,
@@ -117,7 +118,8 @@ import type { MandateCredit } from '../types/sphereAffinity';
 import { progressActionsWithPlayerHolds } from './playerStepHold';
 import { enrichProse, gatherNarrativeContext, resolveEncounterTitle } from './proseEnrichment';
 import { stepOutcomeToOutcomeBand } from '../data/outcome-band-content';
-import { STEP_PROSE_HISTORY_MAX, type StepProseRecord } from '../types/stepProseRecord';
+import { STEP_PROSE_HISTORY_MAX, type CardSwing, type StepProseRecord } from '../types/stepProseRecord';
+import { CARD_SWING_LINES, CARD_SWING_PROBE_DRAW } from '../data/nudge-constants';
 // THR-2180 — the classifier the Stage's forecast uses, so the frozen word is the
 // word the player saw, even at a tier boundary (the encounter-forecast classifier
 // uses `<=` there).
@@ -222,6 +224,8 @@ import { getEffectiveUnifiedActionChoiceMemory, NUDGE_COMMIT_INTERVENTION_TYPE }
 // THR-773 (Nudge Model WS0): named forecast modifiers + pure band riders.
 import {
   cardBandLines,
+  CAST_MODIFIER_SOURCE_PREFIX,
+  NUDGE_MODIFIER_SOURCE_PREFIX,
   collectHeldTraitIds,
   collectNudgeModifiers,
   formatCardLine,
@@ -374,6 +378,8 @@ export interface StepResolutionResult {
    * loop hands it to `executeStepResult`, and only its band is ever stored.
    */
   opponentRoll?: OpponentFightRoll;
+  /** What the god's played cards did to this roll ({@link cardSwingFor}); absent when nothing. */
+  cardSwing?: CardSwing;
 }
 
 /**
@@ -571,6 +577,10 @@ function deriveStepRollInputs(
     action.supportBindings,
   );
   const nudgeModifierTotal = sumModifiers(nudgeModifiers);
+  // The played cards' own share of that total (a Stumble's delta is sourced from
+  // the cast member it works against), so the roll can be asked again without them.
+  const cardModifierTotal = sumModifiers(nudgeModifiers.filter(m =>
+    m.source.startsWith(NUDGE_MODIFIER_SOURCE_PREFIX) || m.source.startsWith(CAST_MODIFIER_SOURCE_PREFIX)));
   // A trait variant may also ease (or steepen) the step itself, before the
   // scale adjustment below reads the difficulty.
   const variantDifficultyDelta = sumVariantDifficultyDelta(nudgeTraitVariants);
@@ -612,6 +622,7 @@ function deriveStepRollInputs(
     pushEvent,
     standingModifierTotal,
     totalActionModifiers,
+    cardModifierTotal,
   };
 }
 
@@ -771,6 +782,47 @@ function freezeCastLine(state: GameState, template: string | undefined, record: 
     .trim() || undefined;
 }
 
+
+/**
+ * Did the god's played cards change how this step landed? The same roll is asked
+ * again with the cards taken out of the hand: no card modifier, no card rider.
+ *
+ * - `'turned'` — the step held, and without the cards it would have failed.
+ * - `'cost'` — the step failed, and without the cards it would have held.
+ *
+ * Undefined when no card was played, when the cards changed nothing, and when the
+ * question cannot be asked (fail-soft). Pure: the core mutates nothing, the push
+ * is not priced twice, and the mortal's own resist is left out of the second
+ * asking, so a `'turned'` step is one the roll alone would have lost.
+ */
+export function cardSwingFor(
+  action: UnifiedAction,
+  step: ActionStep,
+  state: GameState,
+  rollInputs: ReturnType<typeof deriveStepRollInputs>,
+  roll: number,
+  outcome: StepOutcome,
+): CardSwing | undefined {
+  if ((action.activeNudges?.length ?? 0) === 0) return undefined;
+  try {
+    const bareAction = { ...action, activeNudges: [] as string[] };
+    const bareInputs = {
+      ...rollInputs,
+      pushEvent: null,
+      totalActionModifiers: rollInputs.totalActionModifiers - rollInputs.cardModifierTotal,
+    };
+    const bare = resolveStepCore(
+      { ...buildStepCoreInput(bareAction, step, state, bareInputs, undefined), resistEligible: false, luckRoll: roll },
+      () => CARD_SWING_PROBE_DRAW,
+    ).outcome;
+    if (!isStepFailure(outcome) && isStepFailure(bare)) return 'turned';
+    if (isStepFailure(outcome) && !isStepFailure(bare)) return 'cost';
+    return undefined;
+  } catch {
+    return undefined; // NFP #4 — a question that cannot be asked is no claim
+  }
+}
+
 /**
  * THR-1543 (fight block §3b) — the probability the resolver would roll this
  * step's d100 against right now, without rolling: the same derivation and the
@@ -899,6 +951,10 @@ export function resolveUncontestedStep(
 
   const trace = core.tracePayload;
 
+  const cardSwing = pinnedBand
+    ? undefined
+    : cardSwingFor(action, step, state, rollInputs, core.roll, core.outcome);
+
   // THR-451 Phase A: full resolution input telemetry. Emitted here rather than in
   // the library, per the returns-only contract shared with `resolutionService`.
   emitTrace({
@@ -973,6 +1029,7 @@ export function resolveUncontestedStep(
     preResistOutcome: core.preResistOutcome,
     ...(fightInputs ? { reach: fightInputs.reach, difficulty: effectiveDifficulty } : {}),
     ...(opponentRoll ? { opponentRoll } : {}),
+    ...(cardSwing ? { cardSwing } : {}),
     ...(stepCast ? { stepCast } : {}),
   };
 }
@@ -1241,13 +1298,15 @@ export function causeLineSteps(
     ));
     const liveHand = index === lastIndex && (action.activeNudges?.length ?? 0) > 0;
     // THR-2180 — the odds word frozen at the roll; absent on old saves and no-roll steps.
-    const tier = records.find(r => r.index === index)?.forecastTier;
+    const record = records.find(r => r.index === index);
+    const tier = record?.forecastTier;
     const odds = oddsMissedLine(tier, band);
     return {
       band,
       reach,
       title: fightStepLabel(template, index),
       godTouched: handOnStep || liveHand,
+      ...(record?.cardSwing ? { cardSwing: record.cardSwing } : {}),
       ...(odds && tier ? { oddsMissedLine: odds, oddsMissedTierWord: FORECAST_TIER_WORDS[tier] } : {}),
     };
   });
@@ -1944,6 +2003,8 @@ export function executeStepResult(
     noComplications?: boolean;
     /** THR-1670 — the step's cast record (`StepResolutionResult.stepCast`). */
     stepCast?: StepCastRecord;
+    /** What the played cards did to the roll (`StepResolutionResult.cardSwing`). */
+    cardSwing?: CardSwing;
   },
   runtime?: SimulationRuntime,
   /**
@@ -2775,6 +2836,8 @@ export function executeStepResult(
     } catch {
       // narrativeProse already holds the raw template; a malformed step never sinks the tick.
     }
+    // The swing sentence leads the card lines, so the veil and the Ledger both say it.
+    if (resolutionStats?.cardSwing) cardLines = [CARD_SWING_LINES[resolutionStats.cardSwing], ...cardLines];
     const choiceMemory = action.choiceHistory?.find(c => c.stepIndex === resolvedStepIndex);
     const record: StepProseRecord = {
       index: resolvedStepIndex,
@@ -2794,6 +2857,7 @@ export function executeStepResult(
         ? { forecastTier: classifyStepForecastTier(resolutionStats.probability) }
         : {}),
       ...(cardLines.length > 0 ? { cardLines } : {}),
+      ...(resolutionStats?.cardSwing ? { cardSwing: resolutionStats.cardSwing } : {}),
     };
     const priorRecords = (finalAction.stepProseHistory ?? []) as readonly StepProseRecord[];
     const mergedRecords = [...priorRecords, record];
@@ -4600,6 +4664,7 @@ export function phaseUnifiedActionProgress(
         ...(stepResult.opponentRoll ? { opponentRoll: stepResult.opponentRoll } : {}),
         // THR-1670 — and the step's cast record, resolved on this band.
         ...(stepResult.stepCast ? { stepCast: stepResult.stepCast } : {}),
+        ...(stepResult.cardSwing ? { cardSwing: stepResult.cardSwing } : {}),
       },
       runtime,
     );

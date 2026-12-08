@@ -19,6 +19,7 @@ import type { MotiveSource } from '../engine/encounters/motiveClassifier';
 import type { NudgeBlockedCode } from '../engine/encounters/nudges';
 import type { NudgeRider, StepOutcome, UnifiedActionOutcome } from '../types/unifiedAction';
 import { HOMED_SURFACES, type HomedSurfaceEntry } from './homed-surfaces';
+import { CARD_SWING_LINES } from './nudge-constants';
 
 /**
  * Forecast tier → the single word the player reads. This *is* the probability
@@ -462,6 +463,8 @@ export interface LastStepAnswerSource {
   choiceDecided?: boolean;
   /** THR-2180 — "It looked Fated, but fate rolled against it.", when a good-odds step missed. */
   oddsMissedLine?: string;
+  /** The step's frozen card lines; a swing sentence (`CARD_SWING_LINES`) leads them when the cards decided it. */
+  cardLines?: readonly string[];
 }
 
 /**
@@ -471,7 +474,7 @@ export interface LastStepAnswerSource {
  */
 export function lastStepAnswer(
   history: ReadonlyArray<LastStepAnswerSource> | undefined,
-): { line: string; prose: string | null } | null {
+): { line: string; prose: string | null; swing: string | null } | null {
   if (!history) return null;
   const current = history.findIndex(step => step.status === 'current');
   if (current <= 0) return null;
@@ -488,7 +491,9 @@ export function lastStepAnswer(
   const afterimage = previous.afterimage?.trim();
   const authored = afterimage && !LAST_STEP_BARE_STATUS_WORDS.has(afterimage) ? afterimage : undefined;
   const prose = authored || previous.replayNarrative?.trim() || null;
-  return { line, prose };
+  const swingLines: readonly string[] = Object.values(CARD_SWING_LINES);
+  const swing = previous.cardLines?.find(l => swingLines.includes(l)) ?? null;
+  return { line, prose, swing };
 }
 
 /** The stage model's no-prose afterimage fallback (`buildHistory`). Never shown as the answer's prose. */

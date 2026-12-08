@@ -28,6 +28,12 @@ import type { ForecastTier } from './traces/encounter-traces';
  */
 export const STEP_PROSE_HISTORY_MAX = 24;
 
+/**
+ * What the god's played cards did to a step's roll: `'turned'` a step that would
+ * have failed without them, or `'cost'` a step that would have held.
+ */
+export type CardSwing = 'turned' | 'cost';
+
 export interface StepProseRecord {
   /** 0-indexed step position, mirrors `UnifiedAction.currentStep`. */
   readonly index: number;
@@ -63,4 +69,10 @@ export interface StepProseRecord {
    * both render these strings as-is, so a reread says the same thing.
    */
   readonly cardLines?: readonly string[];
+  /**
+   * The played cards changed how the step landed, asked of the same roll with
+   * the cards taken out (`cardSwingFor`). Absent when no card was played, when
+   * the cards changed nothing, and on old saves. Its sentence leads `cardLines`.
+   */
+  readonly cardSwing?: CardSwing;
 }

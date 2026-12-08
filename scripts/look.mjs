@@ -2,6 +2,8 @@
 //   node scripts/look.mjs scene      the first scene with a hand, top and scrolled to the bottom
 //   LOOK_QUERY='spawn=reputation.star.the_star_pilgrim&outcome=failure' node scripts/look.mjs aftermath
 //                                    a lost ending: extra URL flags ride on LOOK_QUERY
+//   node scripts/look.mjs swing      plays every card it can and stops where a step opens on
+//                                    "Your cards turned this" (a matter of luck: it may never come)
 // Needs a dev server: `npx vite --port 5199 --strictPort`. Pictures go to .cache/look/.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -19,7 +21,16 @@ const height = Number(process.env.LOOK_H ?? 1080);
 const TARGETS = {
   scene: '[data-testid="nudge-commit"]',
   aftermath: '[data-testid="aftermath-pinned-exit"]',
+  swing: '[data-testid="veil-last-step-swing"]',
 };
+/** Card buttons in the hand, without their inner parts. */
+const CARD_PARTS = /nudge-card-(art|keyword|cost|provenance|odds|channel|row|lean|title|name|desc)/;
+const playHand = () => page.evaluate((parts) => {
+  const cards = [...document.querySelectorAll('[data-testid^="nudge-card-"]')]
+    .filter((n) => n.offsetParent && !new RegExp(parts).test(n.getAttribute('data-testid')));
+  for (const card of cards) card.click();
+  return cards.length;
+}, CARD_PARTS.source);
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
@@ -31,7 +42,16 @@ const has = (sel) => page.locator(sel).first().isVisible().catch(() => false);
 let found = false;
 for (let i = 0; i < MAX_STEPS && !found; i += 1) {
   if (await has(TARGETS[want])) { found = true; break; }
-  if (want === 'aftermath' && (await has(TARGETS.scene))) {
+  if (want === 'swing' && (await has(TARGETS.scene))) {
+    await playHand();
+    await page.waitForTimeout(300);
+  }
+  if (want === 'swing' && (await has(TARGETS.aftermath))) {
+    await page.locator(TARGETS.aftermath).click().catch(() => {});
+    await page.waitForTimeout(600);
+    continue;
+  }
+  if ((want === 'aftermath' || want === 'swing') && (await has(TARGETS.scene))) {
     await page.locator(TARGETS.scene).click();
     await page.waitForTimeout(2500);
     continue;
