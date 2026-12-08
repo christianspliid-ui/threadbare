@@ -39,7 +39,7 @@ Christian had no time to play and asked for agent players instead. Three played 
 
 Still open, in the order the players felt them:
 
-- **The ending is a ledger before it is a story.** The story player's first scene ended "LOST" over rows of Scar / Bond / Boon, with what happened behind "re-read the steps"; one loss had no ending prose at all. The best moments all three named were sentences of story ("The shelter is ugly and it holds", "Wren Hollis took the cooper's box").
+- Done in build fourteen: an ending shows its story first, then the result line, then what changed; an ending with no written story tells its last step. Before: **The ending is a ledger before it is a story.** The story player's first scene ended "LOST" over rows of Scar / Bond / Boon, with what happened behind "re-read the steps"; one loss had no ending prose at all. The best moments all three named were sentences of story ("The shelter is ugly and it holds", "Wren Hollis took the cooper's box").
 - **A card choice rarely shows in the story.** Staying silent won as often as playing cards. The one time a card visibly caused something ("Someone will notice" led to The Hired Knives) was the skimmer's best moment and the reason they kept playing.
 - **Promises that never return.** The Shadow Court commission, the Infiltrator's list, the family in Pilgrim's Offering. A sequel that did arrive (Tend the Shrine after the refused pilgrim) had no pilgrim in it.
 - **A step can pass without the player.** Steps with no hand play themselves, so a scene opens at "2 of 2" or resolves its last step unseen, and a time-running window (Read the Threads) lets a step go by.

@@ -1154,6 +1154,12 @@ export function EncounterVeil({
               {aftermath.verdict.word}
             </div>
           )}
+          {/* The story first: what happened, in the scene's own words, then the
+              result line and what changed. It sat under the ledger, where the
+              pinned choice covered it (agent play round 1). */}
+          {aftermath.resultLine && (
+            <div style={aftermathEntrance(0.9, 0.9)}>{aftermathStory(aftermath.overviewStory)}</div>
+          )}
           {aftermath.resultLine ? (
             <p
               data-testid="aftermath-result"
@@ -1627,11 +1633,6 @@ export function EncounterVeil({
                 </div>
               ))}
             </div>
-          )}
-
-          {/* The story, after the result and what changed (see the result above). */}
-          {aftermath.resultLine && (
-            <div style={aftermathEntrance(1.4, 0.9)}>{aftermathStory(aftermath.overviewStory)}</div>
           )}
 
           {/* THR-1856 — the reaction choice and the exit are pinned to the

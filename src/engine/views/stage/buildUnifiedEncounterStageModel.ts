@@ -796,9 +796,16 @@ function buildAftermath(
   const opensWithCause = Boolean(causeLine) && (rawOverview === causeLine || rawOverview.startsWith(`${causeLine} `));
   const storyAfterCause = causeLine && opensWithCause ? rawOverview.slice(causeLine.length).trim() : '';
   const verdict = outcomeVerdict(summary.outcome);
-  // A loss with no written ending is its result line alone: the story is empty.
+  // An ending with no written story tells its last step instead: what the mortal
+  // did there is the only account of how it ended, and it used to sit behind
+  // "re-read the steps" (agent play round 1: "the ending read like a spreadsheet").
+  const lastStep = ((activeAction.stepProseHistory ?? []) as readonly import('../../../types/stepProseRecord').StepProseRecord[]).at(-1);
+  const lastStepStory = (lastStep?.afterimageProse || lastStep?.narrativeProse || '').trim();
   const resultSplit = causeLine && opensWithCause
-    ? { resultLine: enrichProse(causeLine, ctx), overviewStory: storyAfterCause ? enrichProse(storyAfterCause, ctx) : '' }
+    ? {
+        resultLine: enrichProse(causeLine, ctx),
+        overviewStory: storyAfterCause ? enrichProse(storyAfterCause, ctx) : lastStepStory,
+      }
     : undefined;
 
   // Build actor name → support binding lookup from support bundle
