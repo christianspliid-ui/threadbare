@@ -82,6 +82,25 @@ export const TIER_MAINTENANCE: Record<InfluenceTier, number> = {
   4: 0.5,
 };
 
+/**
+ * The share of its upkeep each thread after the dearest one pays. A game holds
+ * three to six mortals (Christian, 2026-12-06), and at full price two threads
+ * already left the primary pool with nothing for cards: an agent player who bound
+ * a second mortal sat at zero essence with every card greyed out (2026-12-08).
+ * At a quarter, four tier-3 threads cost 0.61 a tick against about 0.73 of income.
+ * The rising price of each binding is what limits the count, not the upkeep.
+ */
+export const ADDITIONAL_THREAD_UPKEEP_SHARE = 0.25;
+
+/** What each thread pays this tick, in the order given: the dearest in full, the rest a share. */
+export function threadUpkeepCosts(tiers: readonly InfluenceTier[]): number[] {
+  let dearest = -1;
+  tiers.forEach((tier, i) => {
+    if (dearest < 0 || TIER_MAINTENANCE[tier] > TIER_MAINTENANCE[tiers[dearest]]) dearest = i;
+  });
+  return tiers.map((tier, i) => TIER_MAINTENANCE[tier] * (i === dearest ? 1 : ADDITIONAL_THREAD_UPKEEP_SHARE));
+}
+
 /** Ticks of maintained influence needed to promote to each tier. */
 export const TIER_PROMOTION_THRESHOLDS: Record<InfluenceTier, number> = {
   0: 0,    // automatic

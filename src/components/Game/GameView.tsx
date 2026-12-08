@@ -4161,6 +4161,12 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
   // sources (React-held) and passes them to the pure view model; nothing here is new state
   // except the list's open flag, the named pause and the dev fixture.
   const [needsYouOpen, setNeedsYouOpen] = useState(false);
+  // A scene that opens takes the screen: the waiting list folds away so it does
+  // not sit over the scene's title and story (agent play round 1, all three players).
+  const openSceneNotificationId = tieredEncounterState?.notification.id ?? null;
+  useEffect(() => {
+    if (openSceneNotificationId) setNeedsYouOpen(false);
+  }, [openSceneNotificationId]);
   const [needsYouFixtureAlerts, setNeedsYouFixtureAlerts] = useState<AlertItem[]>([]);
   const [needsYouFixtureHeld, setNeedsYouFixtureHeld] = useState(false);
   const [frameFixture, setFrameFixture] = useState<TopBarFrameFixture | null>(null);

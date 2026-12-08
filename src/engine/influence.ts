@@ -14,9 +14,9 @@ import {
   ESSENCE_PER_SEAT,
   BASE_MAX_ESSENCE,
   MAX_ESSENCE_PER_THREAD,
-  TIER_MAINTENANCE,
   TIER_PROMOTION_THRESHOLDS,
 } from '../types/influence';
+import { threadUpkeepCosts } from '../data/influence-content';
 import type { WorldGraph } from './graph';
 import type { ControlEffect } from '../types/controlEffect';
 import { assignTrait } from './traits';
@@ -232,9 +232,9 @@ export function processInfluenceMaintenance(
     totalEssenceSpent: 0,
   };
 
-  for (const edge of threadEdges) {
-    const tier = edge.properties.tier as InfluenceTier;
-    const cost = TIER_MAINTENANCE[tier];
+  const costs = threadUpkeepCosts(threadEdges.map(edge => edge.properties.tier as InfluenceTier));
+  for (const [edgeIndex, edge] of threadEdges.entries()) {
+    const cost = costs[edgeIndex];
 
     if (cost === 0 || canAfford(pool, primarySphere, cost)) {
       if (cost > 0) {

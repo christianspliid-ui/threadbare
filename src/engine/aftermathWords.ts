@@ -1149,7 +1149,7 @@ export const CAUSE_ALONE = (actorName: string): string => `${actorName} faced it
  * THR-2139 — the clause when the god's hand was on another step of the chapter but
  * not the deciding one. "Faced it alone" there contradicted the essence the god paid.
  */
-export const CAUSE_GOD_ELSEWHERE = 'your cards were on another step, not this one';
+export const CAUSE_GOD_ELSEWHERE = 'your cards were on another step, and this one was faced alone';
 /**
  * THR-2218 — on a chapter that was won, the step the god's hand was on, named in
  * its own sentence after the deciding step. "Your cards were on another step"

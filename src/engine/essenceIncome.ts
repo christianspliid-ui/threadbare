@@ -16,6 +16,7 @@ import {
   TIER_MAINTENANCE,
 } from '../types/influence';
 import { ASPECT_ESSENCE_PER_TICK } from '../data/aspect-content';
+import { threadUpkeepCosts } from '../data/influence-content';
 import type { WorldGraph } from './graph';
 import type { ControlEffect } from '../types/controlEffect';
 import { computeSourceIncome, readEssenceSource, upkeepChargedSources } from './essenceSources';
@@ -109,11 +110,10 @@ export function computeEssenceIncomeBreakdown(
   const gross: EssencePool = distributeBySpherePoints(totalRate, getSpherePoints(node.properties));
 
   // Maintenance cost (deducted from primary sphere)
-  let totalMaintenance = 0;
-  for (const edge of threadEdges) {
-    const tier = edge.properties.tier as InfluenceTier | undefined;
-    totalMaintenance += tier !== undefined ? (TIER_MAINTENANCE[tier] ?? 0) : 0;
-  }
+  // The same per-thread costs the maintenance phase charges, so readout and ledger agree.
+  let totalMaintenance = threadUpkeepCosts(
+    threadEdges.map(edge => (edge.properties.tier as InfluenceTier | undefined) ?? 0),
+  ).reduce((sum, cost) => sum + cost, 0);
   // THR-1747: source upkeep, charged by phaseEssenceSources from the primary sphere
   // (the same upkeepChargedSources walk chargeSourceUpkeep uses — the home seat excluded) — so the
   // readout and the ledger agree (THR-1652 lesson). Assumes every source is paid; an

@@ -33,6 +33,21 @@ Fixed in the fourth build: the scene's lit button leads to the cards, story and 
 - One meeting portrait ("The Silent Oracle") has its title painted into the picture, under the caption.
 - `engagementWindow.invariant.test.ts` ("masters attempt harder content than experts") fails on `main` in the nightly heavy run. Find out whether the rule or the test is wrong.
 
+## What three agent players hit (build twelve, 2026-12-08)
+
+Christian had no time to play and asked for agent players instead. Three played from the front door knowing only the store blurb (story lover, strategy veteran, ten-minute skimmer), through `scripts/agent-player/driver.mjs`. Their notes are in `/mnt/project-files/director/agent-play-1/`. All three said "maybe". Fixed in build thirteen: the odds word says how often it wins (`FORECAST_TIER_CHANCE_WORDS`, measured by `npm run census:odds`), the waiting list folds away when a scene opens, a loss no longer says the cards were "on another step, not this one", each mortal after the first pays a quarter of the upkeep (`ADDITIONAL_THREAD_UPKEEP_SHARE`).
+
+Still open, in the order the players felt them:
+
+- **The ending is a ledger before it is a story.** The story player's first scene ended "LOST" over rows of Scar / Bond / Boon, with what happened behind "re-read the steps"; one loss had no ending prose at all. The best moments all three named were sentences of story ("The shelter is ugly and it holds", "Wren Hollis took the cooper's box").
+- **A card choice rarely shows in the story.** Staying silent won as often as playing cards. The one time a card visibly caused something ("Someone will notice" led to The Hired Knives) was the skimmer's best moment and the reason they kept playing.
+- **Promises that never return.** The Shadow Court commission, the Infiltrator's list, the family in Pilgrim's Offering. A sequel that did arrive (Tend the Shrine after the refused pilgrim) had no pilgrim in it.
+- **A step can pass without the player.** Steps with no hand play themselves, so a scene opens at "2 of 2" or resolves its last step unseen, and a time-running window (Read the Threads) lets a step go by.
+- **"Needs you" rows stuck on "after this"** for five scenes or a whole season (a gift, "What your act bought").
+- **Nothing invites a second mortal** (the veteran found the card alone; 25 names with only a job), and the bound mortal stayed "Stranger" with a letter for a face, a recycled dream and no scenes.
+- **Mandate flips to "Doom lands first"** with no reason and no lever. The left rail (twelve pools, Mandate, Doom) reads as noise to the story player; new systems arrive as corner toasts nobody reads.
+- Small: "Seren: Blind" reads as literally blind; the typed god name is never shown; "Lean toward: Offer a Small Prayer" opened "Consecrate the Ground"; "Fits the torch of the uprising." reads as a stray label; three seconds of bare map after pressing Needs you; aftermath rows cut off by the choice section; the fifth gift card hides behind Receive; the Doom popup's title and body disagree; every scene shows the First's portrait.
+
 ## The director's own loop (Christian, 2026-12-04: "you need an inner loop that runs super effectively")
 
 The first full run took the director two hours, most of it fighting the browser. Fix that before the third build.

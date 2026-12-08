@@ -33,6 +33,21 @@ export const FORECAST_TIER_WORDS: Readonly<Record<ForecastTier, string>> = {
 };
 
 /**
+ * How often a step under each word is won, in words, beside the word on the hand
+ * bar. Measured, not chosen: `npm run census:odds` (2026-12-08, 6,600 steps) put
+ * success at Doomed 6%, Perilous 28%, Uncertain 47%, Favorable 62%, Fated 86%.
+ * Three agent players lost trust in "Favorable" and "Fated" because nothing said
+ * that the first misses one time in three and the second still misses.
+ */
+export const FORECAST_TIER_CHANCE_WORDS: Readonly<Record<ForecastTier, string>> = {
+  doomed: 'wins about one time in ten',
+  perilous: 'wins about one time in four',
+  uncertain: 'wins about one time in two',
+  favorable: 'wins about two times in three',
+  fated: 'wins about six times in seven',
+};
+
+/**
  * The forecast ladder, worst to best — the order a hand's move is read against
  * when the moved-forecast note names its direction (THR-1791).
  * Declared beside the words because the legend sentence below is built from it

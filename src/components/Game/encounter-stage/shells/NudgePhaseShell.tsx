@@ -31,6 +31,7 @@ import {
   NUDGE_EMPTY_HAND_LINE,
   nudgeHandMoreLine,
   NUDGE_READING_LEGEND_STORE_KEY,
+  FORECAST_TIER_CHANCE_WORDS,
   NUDGE_BAR_ODDS_LABEL,
   NUDGE_BAR_ODDS_NO_HAND,
   NUDGE_BAR_ODDS_UNMOVED,
@@ -801,6 +802,9 @@ export function NudgePhaseShell({
           </span>
           {/* One odds word, the current one (THR-1791): the line beside it says which way the hand moved it. */}
           <ForecastPill tier={hand.forecast.tier} word={hand.forecast.word} compact />
+          <span data-testid="nudge-bar-chance" style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM }}>
+            {FORECAST_TIER_CHANCE_WORDS[hand.forecast.tier]}
+          </span>
           <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
             {hand.forecastMoved
               ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
