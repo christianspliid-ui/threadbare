@@ -1188,6 +1188,8 @@ export interface CauseLineStep {
   readonly godTouched: boolean;
   /** The played cards changed how this step landed (`StepProseRecord.cardSwing`). */
   readonly cardSwing?: 'turned' | 'cost';
+  /** What the cards did to a choice the mortal made on this step (`EncounterChoiceMemory.cardSway`). */
+  readonly cardSway?: 'swayed' | 'tipped' | 'unmoved';
   /** THR-2180 — "It looked Fated, but fate rolled against it.", when a good-odds step missed. */
   readonly oddsMissedLine?: string;
   /** THR-2180 — that step's odds word ("Fated"), to name the step when it is not the deciding one. */
@@ -1259,6 +1261,29 @@ export function causeStepNoun(step: Pick<CauseLineStep, 'title' | 'reach'>): str
  * Never a raw band or a token (Law 14).
  */
 export function buildAftermathCauseLine(args: {
+  readonly actorName: string;
+  readonly templateName: string;
+  readonly outcome: UnifiedActionOutcome;
+  readonly steps: readonly CauseLineStep[];
+}): string {
+  // A choice the mortal made themselves, with the god's cards in it, says what
+  // the cards did in its own sentence (the first such step). That sentence is
+  // the credit, so the step is not also counted as one the cards were "behind",
+  // unless the cards decided its roll too.
+  const sway = args.steps.find(step => step.cardSway)?.cardSway;
+  if (!sway) return buildCauseLineCore(args);
+  const steps = args.steps.map(step => (step.cardSway && !step.cardSwing ? { ...step, godTouched: false } : step));
+  return `${buildCauseLineCore({ ...args, steps })} ${CAUSE_CARD_SWAY[sway](args.actorName)}`;
+}
+
+/** The ending's sentence for a choice the mortal made with the god's cards in it. */
+export const CAUSE_CARD_SWAY: Record<'swayed' | 'tipped' | 'unmoved', (actorName: string) => string> = {
+  swayed: actorName => `Your cards swayed ${actorName}'s choice: left alone, they would have gone another way.`,
+  tipped: actorName => `${actorName} was undecided at the choice, and your cards tipped it.`,
+  unmoved: actorName => `${actorName} chose as they are: your cards did not move the choice.`,
+};
+
+function buildCauseLineCore(args: {
   readonly actorName: string;
   readonly templateName: string;
   readonly outcome: UnifiedActionOutcome;

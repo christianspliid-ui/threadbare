@@ -252,3 +252,24 @@ describe('the cause line says when the cards decided the step', () => {
     expect(line).not.toContain(CAUSE_GOD_TURNED);
   });
 });
+
+describe('the cause line says what the cards did to a choice the mortal made', () => {
+  it('names the sway once, and does not also count the step as one the cards were behind', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Vara', templateName: 'The Star Pilgrim', outcome: 'failure',
+      steps: [
+        { band: 'success', reach: 'star', godTouched: true, cardSway: 'tipped' },
+        { band: 'failure', reach: 'star', godTouched: false },
+      ],
+    });
+    expect(line).toBe('Vara lost The Star Pilgrim. The work on Star failed, and Vara faced it alone. Vara was undecided at the choice, and your cards tipped it.');
+  });
+  it('says so when the cards did not move the choice', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Vara', templateName: 'The Star Pilgrim', outcome: 'success',
+      steps: [{ band: 'success', reach: 'star', godTouched: true, cardSway: 'unmoved' }],
+    });
+    expect(line).toContain('your cards did not move the choice');
+    expect(line).not.toContain('behind it');
+  });
+});

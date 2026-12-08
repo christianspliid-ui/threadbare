@@ -233,6 +233,19 @@ describe('THR-894 — agent-decided branches reach their variants', () => {
     expect(resolveFork(nearNeutral, [card], ['n1']).pole).toBe('positive');
   });
 
+  it('the choice records what the cards did to it', () => {
+    const sway = (r: { action: UnifiedAction }) => r.action.choiceHistory?.find(c => c.stepIndex === 0)?.cardSway;
+    const card = leaningCard('n1', 'positive');
+    // Alone they go negative; the card carries them over.
+    expect(sway(resolveFork(-0.2, [card], ['n1']))).toBe('swayed');
+    // Alone they already go positive; the card changes nothing.
+    expect(sway(resolveFork(0.8, [card], ['n1']))).toBe('unmoved');
+    // Alone they are undecided; the card settles it.
+    expect(sway(resolveFork(0, [card], ['n1']))).toBe('tipped');
+    // No card played, nothing to say.
+    expect(sway(resolveFork(0.8))).toBeUndefined();
+  });
+
   it('a card the god did NOT commit does not move the decision', () => {
     const card = leaningCard('n1', 'positive');
     // Dealt on the step, absent from `activeNudges` — never played, never counts.
@@ -498,6 +511,13 @@ describe('THR-898 — N-route forks reach their variants', () => {
     // The same mortal, with one committed card arguing for the harder line.
     const card = routeCard('n1', 'intimidate', 1);
     expect(resolveRoute(GOLD_LEADS, { nudges: [card], activeNudges: ['n1'] }).route).toBe('intimidate');
+  });
+
+  it('a route choice records what the cards did to it', () => {
+    const sway = (r: { action: UnifiedAction }) => r.action.choiceHistory?.find(c => c.stepIndex === 0)?.cardSway;
+    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'intimidate', 1)], activeNudges: ['n1'] }))).toBe('swayed');
+    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'bribe', 1)], activeNudges: ['n1'] }))).toBe('unmoved');
+    expect(sway(resolveRoute(GOLD_LEADS))).toBeUndefined();
   });
 
   it('a route card the god did NOT commit does not move the decision', () => {

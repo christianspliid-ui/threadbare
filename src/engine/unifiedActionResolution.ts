@@ -1307,6 +1307,9 @@ export function causeLineSteps(
       title: fightStepLabel(template, index),
       godTouched: handOnStep || liveHand,
       ...(record?.cardSwing ? { cardSwing: record.cardSwing } : {}),
+      ...(history.find(entry => entry.stepIndex === index)?.cardSway
+        ? { cardSway: history.find(entry => entry.stepIndex === index)!.cardSway }
+        : {}),
       ...(odds && tier ? { oddsMissedLine: odds, oddsMissedTierWord: FORECAST_TIER_WORDS[tier] } : {}),
     };
   });

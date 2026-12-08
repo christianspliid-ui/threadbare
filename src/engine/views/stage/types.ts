@@ -337,6 +337,8 @@ export interface EncounterStageHistoryModel {
    * reads the same strings from the chapter archive.
    */
   cardLines?: readonly string[];
+  /** What the god's cards did to a choice the mortal made themselves (`CARD_SWAY_LINES`). */
+  cardSwayLine?: string;
 }
 
 /** THR-1670 — one step's cast, as the step history renders it. */

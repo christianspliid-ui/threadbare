@@ -424,8 +424,15 @@ function applyPoleDecision(
     ? 'The moment found them undecided.'
     : 'They chose as they are.';
 
+  // What the cards did to the decision: the same question, asked without them.
+  let cardSway: EncounterChoiceMemory['cardSway'];
+  if ((action.activeNudges?.length ?? 0) > 0 && decision.decidedBy === 'conviction') {
+    const alone = decideBranchPole(profileLean, 0, () => 0);
+    cardSway = alone.decidedBy === 'coin' ? 'tipped' : alone.pole === decision.pole ? 'unmoved' : 'swayed';
+  }
+
   return {
-    action: recordDecidedChoice(action, stepIdFor(action.currentStep), decision.pole, choiceText, tick),
+    action: recordDecidedChoice(action, stepIdFor(action.currentStep), decision.pole, choiceText, tick, cardSway),
     archetypeDrift: drifted.drift,
     decision,
   };
@@ -475,8 +482,17 @@ function applyRouteDecision(
     ? 'Either way would have suited them.'
     : 'They went the way that was theirs.';
 
+  // What the cards did to the decision: the same routes, scored without them.
+  let cardSway: EncounterChoiceMemory['cardSway'];
+  if ((action.activeNudges?.length ?? 0) > 0 && decision.decidedBy === 'fit') {
+    const alone = decideBranchRoute(
+      scoreRoutes(state, action.actorId, routes, resolvedStep.nudges, undefined), () => 0,
+    );
+    cardSway = alone.decidedBy === 'tiebreak' ? 'tipped' : alone.routeKey === decision.routeKey ? 'unmoved' : 'swayed';
+  }
+
   return {
-    action: recordDecidedChoice(action, stepIdFor(action.currentStep), decision.routeKey, choiceText, tick),
+    action: recordDecidedChoice(action, stepIdFor(action.currentStep), decision.routeKey, choiceText, tick, cardSway),
     archetypeDrift: drifted.drift,
     routeDecision: decision,
   };
@@ -508,6 +524,7 @@ function recordDecidedChoice(
   choiceId: string,
   choiceText: string,
   tick: number,
+  cardSway?: EncounterChoiceMemory['cardSway'],
 ): UnifiedAction {
   const entry: EncounterChoiceMemory = {
     stepIndex: action.currentStep,
@@ -521,6 +538,7 @@ function recordDecidedChoice(
     // THR-1708 — the hand that leaned this decision is otherwise forgotten once
     // the next step commits; keep the fact that the god played here.
     ...((action.activeNudges?.length ?? 0) > 0 ? { handCommitted: true } : {}),
+    ...(cardSway ? { cardSway } : {}),
   };
 
   const history = [
