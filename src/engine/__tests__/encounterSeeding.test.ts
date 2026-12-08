@@ -381,8 +381,10 @@ describe('evaluateEncounterSeeds — context inheritance (THR-697 Slice D)', () 
     const result = evaluateEncounterSeeds(state, 25, testRng());
 
     const spawned = result.unifiedActions[result.unifiedActions.length - 1];
-    expect(spawned.supportBindings).toHaveLength(1);
+    // The survivor leads; the dead one is gone. The scene's own cast may follow.
     expect(spawned.supportBindings![0].key).toBe('ally');
+    expect(spawned.supportBindings!.some(b => b.key === 'ghost')).toBe(false);
+    expect(spawned.supportBindings!.filter(b => b.key === 'ally')).toHaveLength(1);
 
     const trace = getTraces().find(t => t.category === 'seed_context_inherited') as
       | { bindingCount: number; droppedBindingCount: number } | undefined;
@@ -1120,5 +1122,109 @@ describe('a catalyst is judged where the work stands, then where the actor does 
       return evaluateEncounterSeeds(state, 25, testRng()).unifiedActions[0]?.templateId;
     };
     expect(build('town-2')).toBe(build(undefined));
+  });
+});
+
+// ─── A sequel scene brings its own people ────────────────────────
+
+describe('evaluateEncounterSeeds — a sequel scene binds its own cast', () => {
+  beforeEach(() => { resetUnifiedActionCounter(); });
+
+  /** The actor stands in a town with a gatehouse and one guard on duty. */
+  function stateAtTheGate(seed: PendingEncounterSeed): GameState {
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const graph = state.graph;
+    graph.addNode({ id: 'loc_town', type: 'location', name: 'Mock Town', properties: { locationSubtype: 'town' } });
+    graph.addNode({
+      id: 'loc_gatehouse', type: 'location', name: 'North Gatehouse',
+      properties: {
+        locationSubtype: 'encounter_support',
+        sublocationTypeId: 'sublocation-type.gatehouse',
+        parentLocationId: 'loc_town',
+      },
+    });
+    graph.addEdge({ id: 'town_contains_gate', source: 'loc_town', target: 'loc_gatehouse', type: 'contains', properties: {} });
+    graph.addNode({
+      id: 'guard_1', type: 'actor', name: 'Town Guard',
+      properties: { actorType: 'individual', spotlightTier: 'ambient', npcRole: 'guard', importance: 0, sphereAffinity: null },
+    });
+    graph.addEdge({ id: 'guard_at_gate', source: 'guard_1', target: 'loc_gatehouse', type: 'located_at', properties: {} });
+    graph.addNode({ id: 'actor-other', type: 'actor', name: 'Doran', properties: { actorType: 'individual' } });
+    graph.addEdge({ id: 'actor_at_town', source: 'actor-1', target: 'loc_town', type: 'located_at', properties: {} });
+    return state;
+  }
+
+  it('casts the people the scene names, as a drawn scene would', () => {
+    const seed = makeSeed({
+      seedId: 'seed_cast', templateId: 'cg.quest.gate_duty', encounterFamily: undefined, eligibleAfterTick: 20,
+    });
+    const result = evaluateEncounterSeeds(stateAtTheGate(seed), 25, testRng());
+
+    const spawned = result.unifiedActions[result.unifiedActions.length - 1];
+    expect(spawned.templateId).toBe('cg.quest.gate_duty');
+    const byKey = new Map((spawned.supportBindings ?? []).map(b => [b.key, b.nodeId]));
+    expect(byKey.get('gatehouse')).toBe('loc_gatehouse');
+    expect(byKey.get('gate_guard')).toBe('guard_1');
+  });
+
+  it('keeps an inherited person in the role they already hold', () => {
+    const seed = makeSeed({
+      seedId: 'seed_cast_inherit', templateId: 'cg.quest.gate_duty', encounterFamily: undefined, eligibleAfterTick: 20,
+      inheritedBindings: [
+        { key: 'gate_guard', nodeId: 'actor-other', kind: 'actor', delivery: 'pre-seeded', persistence: 'scene-only', reused: true },
+      ],
+    });
+    const result = evaluateEncounterSeeds(stateAtTheGate(seed), 25, testRng());
+
+    const spawned = result.unifiedActions[result.unifiedActions.length - 1];
+    const guards = (spawned.supportBindings ?? []).filter(b => b.key === 'gate_guard');
+    expect(guards).toHaveLength(1);
+    expect(guards[0].nodeId).toBe('actor-other');
+    expect((spawned.supportBindings ?? []).some(b => b.key === 'gatehouse')).toBe(true);
+  });
+});
+
+// ─── A sequel never restages a story a watched mortal already told ──
+
+describe('evaluateEncounterSeeds — a told story is not staged twice', () => {
+  beforeEach(() => { resetUnifiedActionCounter(); clearTraces(); enableTracing(); });
+  afterEach(() => { clearTraces(); disableTracing(); });
+
+  function watchedState(seed: PendingEncounterSeed, told: number, watched = true): GameState {
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const actor = state.graph.getNode('actor-1')!;
+    actor.properties = { ...actor.properties, familiarityRecord: { attemptCount: { [seed.templateId!]: told } } };
+    if (watched) {
+      state.graph.addNode({ id: 'asc-1', type: 'actor', name: 'The God', properties: { actorType: 'ascendant' } });
+      state.graph.addEdge({
+        id: 'thread_asc_actor', source: 'asc-1', target: 'actor-1', type: 'thread',
+        properties: { courtPosition: 'the_first', attentionMode: 'pause' },
+      });
+    }
+    return state;
+  }
+  const sequel = () => makeSeed({
+    seedId: 'seed_again', templateId: 'broker.quest.rival_shrine_betrayal', encounterFamily: undefined,
+    eligibleAfterTick: 20, seedLabel: 'A rival has paid to answer it',
+  });
+
+  it('tells it out of sight when the watched mortal has been through it', () => {
+    const result = evaluateEncounterSeeds(watchedState(sequel(), 1), 25, testRng());
+
+    expect(result.unifiedActions).toHaveLength(0);
+    expect(result.pendingEncounterSeeds).toHaveLength(0);
+    expect(result.tickEvents.some(e => e.message === 'Out of sight, it went on: A rival has paid to answer it.')).toBe(true);
+    const trace = getTraces().find(t => t.category === 'encounter_seed_triggered') as { discardReason?: string } | undefined;
+    expect(trace?.discardReason).toBe('already_told');
+  });
+
+  it('stages it the first time', () => {
+    const result = evaluateEncounterSeeds(watchedState(sequel(), 0), 25, testRng());
+    expect(result.unifiedActions).toHaveLength(1);
+  });
+
+  it('leaves a mortal nobody watches alone', () => {
+    const result = evaluateEncounterSeeds(watchedState(sequel(), 1, false), 25, testRng());
+    expect(result.unifiedActions).toHaveLength(1);
   });
 });

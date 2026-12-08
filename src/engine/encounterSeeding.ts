@@ -49,6 +49,11 @@ import type { WorldGraph } from './graph';
 import type { SimulationRuntime } from './simulationRuntime';
 import { getUnifiedTemplateById, UNIFIED_ACTION_TEMPLATES } from '../data/unified-action-templates';
 import { createUnifiedAction } from './unifiedActionLifecycle';
+import { isPausedThreadActor } from './attentionCadence';
+import { PAUSED_STORY_MAX_TELLINGS } from '../data/agent-behavior-constants';
+import { prepareEncounterSupportBundle } from './encounterSupportBundle';
+import { buildEncounterBinderContext } from './binding/encounterBinderContext';
+import { BIND_SEQUEL_CAST, SEQUEL_TOLD_ONCE } from '../data/encounter-experience-constants';
 import { appendRecentEvent } from './encounterAftermath';
 import { emitTrace } from './traceBuffer';
 import { getAgentLocation } from './graphQueries';
@@ -493,6 +498,53 @@ interface ResolvedInheritance {
 }
 
 /**
+ * The cast a seed-spawned scene opens with. A drawn scene binds its template's
+ * `supportBundle` before it starts (`prepareEncounterSupportBundle`); a sequel
+ * used to open with only what it inherited, so a sequel that inherited nothing
+ * opened with nobody in it (measured: 171 of 190 sequel scenes that cast people,
+ * seed 42, 520 ticks). The template's own cast is bound the same way here, and an
+ * inherited binding keeps its role over a freshly bound one with the same key.
+ *
+ * Fail-soft: a bind that throws leaves the inherited cast as it was.
+ */
+/**
+ * Has this watched mortal already been through this story? The same count the drawn
+ * scenes' tellings cap reads (`attemptCount`, so a failed telling counts). Daily life
+ * repeats freely, and a mortal nobody watches is left alone.
+ */
+function sequelAlreadyTold(graph: WorldGraph, actorId: string, template: UnifiedActionTemplate): boolean {
+  if (!SEQUEL_TOLD_ONCE || template.routine === true) return false;
+  if (!isPausedThreadActor(graph, actorId)) return false;
+  const record = graph.getNode(actorId)?.properties?.familiarityRecord as
+    | { attemptCount?: Record<string, number> } | undefined;
+  return (record?.attemptCount?.[template.id] ?? 0) >= PAUSED_STORY_MAX_TELLINGS;
+}
+
+function bindSequelCast(
+  state: GameState,
+  template: UnifiedActionTemplate,
+  actorId: string,
+  inherit: ResolvedInheritance,
+  runtime: SimulationRuntime | undefined,
+): readonly EncounterSupportBinding[] | undefined {
+  const inherited = inherit.bindings ?? [];
+  if (!BIND_SEQUEL_CAST || (template.supportBundle ?? []).length === 0) return inherit.bindings;
+  try {
+    const locationId = getAgentLocation(state.graph, actorId)?.id;
+    const bound = prepareEncounterSupportBundle(
+      state, template, inherit.inheritedTargetId ?? locationId ?? actorId, locationId,
+      buildEncounterBinderContext(runtime, state, actorId),
+    );
+    const inheritedKeys = new Set(inherited.map(b => b.key));
+    const merged = [...inherited, ...bound.filter(b => !inheritedKeys.has(b.key))];
+    if (runtime && bound.length > 0) touchWorld(runtime);
+    return merged.length > 0 ? merged : inherit.bindings;
+  } catch {
+    return inherit.bindings;
+  }
+}
+
+/**
  * THR-697 (Slice D) — re-validate a seed's inherited scene context against the live graph at
  * spawn time. A dead inherited target falls back to self-target; bindings whose node is gone
  * are dropped. Pure; the caller emits the `seed_context_inherited` trace when `applied`.
@@ -874,6 +926,34 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
       }
     }
 
+    // A story a watched mortal has already been through is not staged a second time
+    // (played age, 2026-12-08: two retributions each opened "The Hired Knives" one
+    // season apart). It still comes due, told as having gone on out of sight.
+    if (template && resolvedTemplateId && sequelAlreadyTold(state.graph, seed.targetAgentId, template)) {
+      const toldEvent: TickEvent = {
+        id: `${seed.seedId}_already_told`,
+        tick,
+        type: 'narrative',
+        message: `${WITHERED_SEQUEL_LEAD} ${seed.seedLabel}.`,
+        significance: 0.55,
+        actorId: seed.targetAgentId,
+      };
+      nextTickEvents = [...nextTickEvents, toldEvent];
+      nextRecentEvents = appendRecentEvent(nextRecentEvents, toldEvent);
+      emitTrace({
+        tick, category: 'encounter_seed_triggered',
+        agentId: seed.targetAgentId,
+        seedId: seed.seedId,
+        targetAgentId: seed.targetAgentId,
+        ticksBetweenPlantAndTrigger: ticksSincePlant,
+        resolvedTemplateId,
+        outcome: 'discarded',
+        discardReason: 'already_told',
+        summary: `Seed told out of sight (scene already told): "${seed.seedLabel}" → ${resolvedTemplateId}`,
+      });
+      continue;
+    }
+
     if (template && resolvedTemplateId) {
       // Check if target agent is not already in an active action
       const agentBusy = nextActions.some(
@@ -914,6 +994,8 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         } as unknown as Parameters<typeof emitTrace>[0]);
       }
 
+      const sequelCast = bindSequelCast(state, template, seed.targetAgentId, inherit, runtime);
+
       // THR-143: set causation fields so executeStepResult can emit the edge once
       // an event node exists for both endpoints. The edge is emitted in
       // unifiedActionResolution.ts when the seeded action's first step resolves.
@@ -922,8 +1004,9 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         templateId: resolvedTemplateId,
         // Slice D: inherited target if it survived re-validation, else self-target (v1 fallback).
         targetId: inherit.targetId,
-        // Slice D: inherited cast survivors flow into the normal supportBindings slot.
-        supportBindings: inherit.bindings,
+        // The scene's own cast, bound as a drawn scene's is, with the inherited
+        // survivors (Slice D) kept in the roles they already hold.
+        supportBindings: sequelCast,
         scale: template.scale,
         source: 'system',
         tick,

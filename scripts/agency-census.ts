@@ -188,6 +188,7 @@ const [
   { addMandateSphereSpend },
   { DOOM_FEED_ALERT_FROM_STAGE, LAST_STAGE_DECISION_SHARE, DOOM_CLIMAX_START },
   { TICKS_PER_DAY },
+  { resolveAftermathContextForAgent, applyEncounterAftermathReaction },
 ] = await Promise.all([
   import('../src/engine/gameInit'),
   import('../src/engine/orchestrator'),
@@ -224,6 +225,7 @@ const [
   import('../src/engine/mandateLedger'),
   import('../src/data/game-config'),
   import('../src/data/attention-constants'),
+  import('../src/engine/encounterAftermath'),
 ]);
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -252,6 +254,31 @@ if (WARM > 0) {
 const firstId: string | null = getFirstId(state.graph, state.ascendantId);
 
 const cardSwings = new Map<string, string>();
+// Promises: every follow-up the First's endings offer is taken (the reaction that plants a
+// sequel when one does, else the first), and each planted sequel is followed to its end.
+const sequelCasts = new Map<string, { wants: number; has: number; templateId: string }>();
+const drawnCasts = new Map<string, { wants: number; has: number; templateId: string }>();
+const reactedActions = new Set<string>();
+let reactionsTaken = 0;
+const promises = new Map<string, { label: string; planted: number; byPlayer: boolean; end?: string; endTick?: number }>();
+const plantsSequel = (r: any) => (r.effects ?? []).some((e: any) => e.kind === 'encounter_seed');
+function takeOfferedFollowUps(): void {
+  if (!firstId) return;
+  for (const a of [...(state.unifiedActions ?? [])] as any[]) {
+    const reactions = a.aftermathSummary?.reactions ?? [];
+    if (a.actorId !== firstId || reactions.length === 0 || reactedActions.has(a.actionId)) continue;
+    reactedActions.add(a.actionId);
+    const pick = reactions.find(plantsSequel) ?? reactions[0];
+    const ctx: any = resolveAftermathContextForAgent(state, firstId, pick.id, { actionId: a.actionId });
+    if ('error' in ctx) continue;
+    const before = new Set((state.pendingEncounterSeeds ?? []).map((x: any) => x.seedId));
+    state = applyEncounterAftermathReaction(state, ctx.action, ctx.reaction, state.tick, runtime).state;
+    reactionsTaken++;
+    for (const seed of (state.pendingEncounterSeeds ?? []) as any[]) {
+      if (!before.has(seed.seedId)) promises.set(seed.seedId, { label: seed.seedLabel, planted: state.tick, byPlayer: true });
+    }
+  }
+}
 let heldSteps = 0; let heldWithCards = 0; let cardsPlayed = 0; let essenceSpent = 0;
 // THR-2255 — the decisions the world offered the god (a held step with a hand, a vision with
 // choices, a gift beat), the Doom's feedings and absorptions (from the doom.* traces), the
@@ -607,7 +634,24 @@ for (let i = 0; i < TICKS; i++) {
   for (const x of (state.unifiedActions ?? []) as any[]) for (const r of (x.stepProseHistory ?? []) as any[]) {
     if (r.cardSwing || (r.cardLines?.length ?? 0) > 0) cardSwings.set(`${x.actionId}:${r.index}`, r.cardSwing ?? 'same');
   }
+  // A scene a planted sequel spawned: how many of the people its template casts did it arrive with?
+  for (const x of (state.unifiedActions ?? []) as any[]) {
+    const casts = x.spawnedFromSeedId ? sequelCasts : drawnCasts;
+    if ((casts.get(x.actionId)?.has ?? -1) >= (x.supportBindings ?? []).length) continue;
+    const wants = (getUnifiedTemplateById(x.templateId)?.supportBundle ?? []).filter((spec: any) => spec.delivery !== 'blocked-primitive').length;
+    casts.set(x.actionId, { wants, has: (x.supportBindings ?? []).length, templateId: x.templateId });
+  }
+  for (const seed of (state.pendingEncounterSeeds ?? []) as any[]) {
+    if (!promises.has(seed.seedId)) promises.set(seed.seedId, { label: seed.seedLabel, planted: seed.plantedTick ?? state.tick, byPlayer: false });
+  }
   if (!warming) {
+    for (const tr of getTraces() as any[]) {
+      if (tr.category === 'encounter_seed_triggered') {
+        const p = promises.get(tr.seedId);
+        if (p) { p.end = tr.outcome === 'fired' || (tr.resolvedTemplateId && tr.resolvedTemplateId !== 'none' && !tr.outcome) ? `scene ${tr.resolvedTemplateId}` : `${tr.outcome ?? 'ended'}${tr.discardReason ? ` (${tr.discardReason})` : ''} ${tr.resolvedTemplateId ?? ''}`.trim(); p.endTick = state.tick; }
+      }
+    }
+    if (PLAYS) takeOfferedFollowUps();
     for (const tr of getTraces() as any[]) {
       if (tr.category === 'doom.fed') { doomPushTicks += tr.magnitude ?? 0; doomPushEvents++; }
       else if (tr.category === 'doom.feed_absorbed') { doomPushAbsorbed += tr.magnitude ?? 0; doomAbsorbEvents++; }
@@ -663,6 +707,24 @@ console.log(JSON.stringify({ ...result, end: endShort, snaps: undefined }));
 {
   const n = (k: string) => [...cardSwings.values()].filter((v) => v === k).length;
   console.log(`  card swings: ${heldWithCards} steps played into · turned ${n('turned')} · cost ${n('cost')} · recorded with card lines and no swing ${n('same')}`);
+}
+{
+  const mine = [...promises.values()].filter((p) => p.byPlayer);
+  const rest = [...promises.values()].filter((p) => !p.byPlayer);
+  const tally = (list: typeof mine) => {
+    const by = new Map<string, number>();
+    for (const p of list) { const k = p.end ? (p.end.startsWith('scene ') ? 'came back as a scene' : p.end.split(' ')[0]) : 'still waiting'; by.set(k, (by.get(k) ?? 0) + 1); }
+    return [...by.entries()].map(([k, n]) => `${k} ${n}`).join(' · ') || 'none';
+  };
+  console.log(`  promises: ${reactionsTaken} follow-ups taken on the First's endings · sequels they planted ${mine.length}: ${tally(mine)}`);
+  console.log(`  other planted sequels ${rest.length}: ${tally(rest)}`);
+  const casts = [...sequelCasts.values()].filter((c) => c.wants > 0);
+  const empty = casts.filter((c) => c.has === 0);
+  console.log(`  sequel scenes that cast people: ${casts.length} · arrived with nobody bound ${empty.length} · partly bound ${casts.filter((c) => c.has > 0 && c.has < c.wants).length}`);
+  const drawn = [...drawnCasts.values()].filter((c) => c.wants > 0);
+  console.log(`  for comparison, drawn scenes that cast people: ${drawn.length} · nobody bound ${drawn.filter((c) => c.has === 0).length} · partly bound ${drawn.filter((c) => c.has > 0 && c.has < c.wants).length}`);
+  console.log(`    nobody bound, e.g.: ${[...new Set(empty.map((c) => c.templateId))].slice(0, 8).join(' · ')}`);
+  for (const p of mine) console.log(`    t${p.planted} "${p.label}" -> ${p.end ? `${p.end} (t${p.endTick}, ${p.endTick! - p.planted} ticks)` : 'still waiting'}`);
 }
 console.log(`  first chapters: ${firstChapterIds.join(' · ')}`);
 console.log(`  doom feeds: pushed ${doomFeeds.doomPushTicks} clock ticks in ${doomPushEvents} feedings · absorbed ${doomFeeds.doomPushAbsorbed} in ${doomAbsorbEvents} · doom Rebukes cast ${doomRebukesCast}`);
