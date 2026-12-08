@@ -25,6 +25,7 @@
  */
 
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
+import { SEED_THE_GRANDMOTHERS_ROAD } from './promised-sequels';
 import type {
   EncounterSupportBundle,
   EncounterSupportActorSpec,
@@ -436,6 +437,8 @@ const ACCEPT_AFTERMATH = {
           label: 'Carries a pilgrim\'s offering — the family knows, and the pilgrim will eventually learn',
           revealFamilies: ['heart.devotion', 'pilgrim', 'shrine'],
         },
+        // The held-open row above ("The Grandmother's Recognition") is kept here.
+        SEED_THE_GRANDMOTHERS_ROAD,
       ],
     },
     {
@@ -459,6 +462,8 @@ const ACCEPT_AFTERMATH = {
           message: 'The pilgrim\'s herbs reach a shrine at last. The offering completes its arc — carried by the {title} to its destination.',
           significance: 0.6,
         },
+        // The family has still learned who carried it, wherever it was left.
+        SEED_THE_GRANDMOTHERS_ROAD,
       ],
     },
   ],

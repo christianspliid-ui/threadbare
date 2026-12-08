@@ -191,6 +191,9 @@ export const CONTENT_OBJECT_KINDS: readonly ContentObjectKind[] = [
       // The First's own thread (`first.sentinel.*`): seed-only scenes planted by
       // `firstThread.ts`, registry-only like the sequels above.
       'first.',
+      // Sequels an ending promised (`sequel.pilgrim.*`, `sequel.oracle.*`): seed-only
+      // scenes planted by the ending that held the row open, registry-only as above.
+      'sequel.',
       // The faction quest families, two-letter by convention (THR-1481 names these
       // `encounterFamily` prefixes as the literal-id rot slice 4 replaces with tags).
       'ag.', 'mc.', 'tg.', 'ac.', 'bf.', 'cg.', 'hod.', 'uk.', 'rb.', 'mct.', 'lk.', 'ts.', 'fa.',

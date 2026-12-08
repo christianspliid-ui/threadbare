@@ -1228,3 +1228,23 @@ describe('evaluateEncounterSeeds — a told story is not staged twice', () => {
     expect(result.unifiedActions).toHaveLength(1);
   });
 });
+
+// ─── The sequels an ending promised are scenes that open ───────────
+
+describe('evaluateEncounterSeeds — promised sequels open as scenes', () => {
+  beforeEach(() => { resetUnifiedActionCounter(); });
+
+  it.each([
+    'sequel.pilgrim.the_grandmothers_road',
+    'sequel.oracle.the_third_scholar',
+  ])('%s is staged for the mortal who was promised it', (templateId) => {
+    const seed = makeSeed({ seedId: `seed_${templateId}`, templateId, encounterFamily: undefined, eligibleAfterTick: 20 });
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const result = evaluateEncounterSeeds(state, 25, testRng());
+
+    const spawned = result.unifiedActions[result.unifiedActions.length - 1];
+    expect(spawned?.templateId).toBe(templateId);
+    expect(spawned?.actorId).toBe('actor-1');
+    expect(result.pendingEncounterSeeds).toHaveLength(0);
+  });
+});
