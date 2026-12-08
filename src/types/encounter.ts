@@ -285,6 +285,14 @@ export interface EncounterChoiceMemory {
    * bit for retrospective surfaces such as the aftermath overview.
    */
   readonly handCommitted?: boolean;
+  /**
+   * On a mortal-decided branch the god played cards into: what the cards did to
+   * the decision, asked again without them. `'swayed'` — alone, the mortal would
+   * have gone another way; `'tipped'` — alone, they were undecided; `'unmoved'` —
+   * they chose what they would have chosen anyway. Absent when no card was
+   * played, when a coin or tiebreak settled it, and on old saves.
+   */
+  readonly cardSway?: 'swayed' | 'tipped' | 'unmoved';
 }
 
 /** Stored legacy encounter resolution snapshot for inspectable UI/debug rendering. */

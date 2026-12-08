@@ -465,6 +465,8 @@ export interface LastStepAnswerSource {
   oddsMissedLine?: string;
   /** The step's frozen card lines; a swing sentence (`CARD_SWING_LINES`) leads them when the cards decided it. */
   cardLines?: readonly string[];
+  /** What the cards did to a choice the mortal made themselves (`CARD_SWAY_LINES`). */
+  cardSwayLine?: string;
 }
 
 /**
@@ -492,7 +494,7 @@ export function lastStepAnswer(
   const authored = afterimage && !LAST_STEP_BARE_STATUS_WORDS.has(afterimage) ? afterimage : undefined;
   const prose = authored || previous.replayNarrative?.trim() || null;
   const swingLines: readonly string[] = Object.values(CARD_SWING_LINES);
-  const swing = previous.cardLines?.find(l => swingLines.includes(l)) ?? null;
+  const swing = previous.cardLines?.find(l => swingLines.includes(l)) ?? previous.cardSwayLine ?? null;
   return { line, prose, swing };
 }
 

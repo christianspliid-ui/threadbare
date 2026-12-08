@@ -730,6 +730,16 @@ export const CARD_SWING_LINES: Record<'turned' | 'cost', string> = {
   cost: 'Your cards cost this. Without them it would have held.',
 };
 
+/**
+ * The sentence the next step opens on when the god played cards into a choice
+ * the mortal made themselves (`EncounterChoiceMemory.cardSway`).
+ */
+export const CARD_SWAY_LINES: Record<'swayed' | 'tipped' | 'unmoved', string> = {
+  swayed: 'Your cards swayed them. Left alone, they would have gone another way.',
+  tipped: 'They were undecided, and your cards tipped them.',
+  unmoved: 'They chose as they are. Your cards did not move them.',
+};
+
 /** The stand-in for every draw after the d100 when the roll is asked again without the cards. */
 export const CARD_SWING_PROBE_DRAW = 0.5;
 
