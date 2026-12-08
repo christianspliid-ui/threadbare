@@ -49,9 +49,11 @@ import type { WorldGraph } from './graph';
 import type { SimulationRuntime } from './simulationRuntime';
 import { getUnifiedTemplateById, UNIFIED_ACTION_TEMPLATES } from '../data/unified-action-templates';
 import { createUnifiedAction } from './unifiedActionLifecycle';
+import { isPausedThreadActor } from './attentionCadence';
+import { PAUSED_STORY_MAX_TELLINGS } from '../data/agent-behavior-constants';
 import { prepareEncounterSupportBundle } from './encounterSupportBundle';
 import { buildEncounterBinderContext } from './binding/encounterBinderContext';
-import { BIND_SEQUEL_CAST } from '../data/encounter-experience-constants';
+import { BIND_SEQUEL_CAST, SEQUEL_TOLD_ONCE } from '../data/encounter-experience-constants';
 import { appendRecentEvent } from './encounterAftermath';
 import { emitTrace } from './traceBuffer';
 import { getAgentLocation } from './graphQueries';
@@ -505,6 +507,19 @@ interface ResolvedInheritance {
  *
  * Fail-soft: a bind that throws leaves the inherited cast as it was.
  */
+/**
+ * Has this watched mortal already been through this story? The same count the drawn
+ * scenes' tellings cap reads (`attemptCount`, so a failed telling counts). Daily life
+ * repeats freely, and a mortal nobody watches is left alone.
+ */
+function sequelAlreadyTold(graph: WorldGraph, actorId: string, template: UnifiedActionTemplate): boolean {
+  if (!SEQUEL_TOLD_ONCE || template.routine === true) return false;
+  if (!isPausedThreadActor(graph, actorId)) return false;
+  const record = graph.getNode(actorId)?.properties?.familiarityRecord as
+    | { attemptCount?: Record<string, number> } | undefined;
+  return (record?.attemptCount?.[template.id] ?? 0) >= PAUSED_STORY_MAX_TELLINGS;
+}
+
 function bindSequelCast(
   state: GameState,
   template: UnifiedActionTemplate,
@@ -909,6 +924,34 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         template = familyMatch.template;
         resolvedTemplateId = familyMatch.templateId;
       }
+    }
+
+    // A story a watched mortal has already been through is not staged a second time
+    // (played age, 2026-12-08: two retributions each opened "The Hired Knives" one
+    // season apart). It still comes due, told as having gone on out of sight.
+    if (template && resolvedTemplateId && sequelAlreadyTold(state.graph, seed.targetAgentId, template)) {
+      const toldEvent: TickEvent = {
+        id: `${seed.seedId}_already_told`,
+        tick,
+        type: 'narrative',
+        message: `${WITHERED_SEQUEL_LEAD} ${seed.seedLabel}.`,
+        significance: 0.55,
+        actorId: seed.targetAgentId,
+      };
+      nextTickEvents = [...nextTickEvents, toldEvent];
+      nextRecentEvents = appendRecentEvent(nextRecentEvents, toldEvent);
+      emitTrace({
+        tick, category: 'encounter_seed_triggered',
+        agentId: seed.targetAgentId,
+        seedId: seed.seedId,
+        targetAgentId: seed.targetAgentId,
+        ticksBetweenPlantAndTrigger: ticksSincePlant,
+        resolvedTemplateId,
+        outcome: 'discarded',
+        discardReason: 'already_told',
+        summary: `Seed told out of sight (scene already told): "${seed.seedLabel}" → ${resolvedTemplateId}`,
+      });
+      continue;
     }
 
     if (template && resolvedTemplateId) {

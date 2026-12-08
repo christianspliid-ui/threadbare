@@ -1183,3 +1183,48 @@ describe('evaluateEncounterSeeds — a sequel scene binds its own cast', () => {
     expect((spawned.supportBindings ?? []).some(b => b.key === 'gatehouse')).toBe(true);
   });
 });
+
+// ─── A sequel never restages a story a watched mortal already told ──
+
+describe('evaluateEncounterSeeds — a told story is not staged twice', () => {
+  beforeEach(() => { resetUnifiedActionCounter(); clearTraces(); enableTracing(); });
+  afterEach(() => { clearTraces(); disableTracing(); });
+
+  function watchedState(seed: PendingEncounterSeed, told: number, watched = true): GameState {
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const actor = state.graph.getNode('actor-1')!;
+    actor.properties = { ...actor.properties, familiarityRecord: { attemptCount: { [seed.templateId!]: told } } };
+    if (watched) {
+      state.graph.addNode({ id: 'asc-1', type: 'actor', name: 'The God', properties: { actorType: 'ascendant' } });
+      state.graph.addEdge({
+        id: 'thread_asc_actor', source: 'asc-1', target: 'actor-1', type: 'thread',
+        properties: { courtPosition: 'the_first', attentionMode: 'pause' },
+      });
+    }
+    return state;
+  }
+  const sequel = () => makeSeed({
+    seedId: 'seed_again', templateId: 'broker.quest.rival_shrine_betrayal', encounterFamily: undefined,
+    eligibleAfterTick: 20, seedLabel: 'A rival has paid to answer it',
+  });
+
+  it('tells it out of sight when the watched mortal has been through it', () => {
+    const result = evaluateEncounterSeeds(watchedState(sequel(), 1), 25, testRng());
+
+    expect(result.unifiedActions).toHaveLength(0);
+    expect(result.pendingEncounterSeeds).toHaveLength(0);
+    expect(result.tickEvents.some(e => e.message === 'Out of sight, it went on: A rival has paid to answer it.')).toBe(true);
+    const trace = getTraces().find(t => t.category === 'encounter_seed_triggered') as { discardReason?: string } | undefined;
+    expect(trace?.discardReason).toBe('already_told');
+  });
+
+  it('stages it the first time', () => {
+    const result = evaluateEncounterSeeds(watchedState(sequel(), 0), 25, testRng());
+    expect(result.unifiedActions).toHaveLength(1);
+  });
+
+  it('leaves a mortal nobody watches alone', () => {
+    const result = evaluateEncounterSeeds(watchedState(sequel(), 1, false), 25, testRng());
+    expect(result.unifiedActions).toHaveLength(1);
+  });
+});

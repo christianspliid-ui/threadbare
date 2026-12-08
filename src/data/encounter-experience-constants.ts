@@ -154,3 +154,6 @@ export const FINAL_STEP_FAILURE_LOSES = true;
  * only the cast the seed inherited, which for most sequels was nobody.
  */
 export const BIND_SEQUEL_CAST = true;
+
+/** A sequel that would restage a story a watched mortal already told is told out of sight instead. */
+export const SEQUEL_TOLD_ONCE = true;

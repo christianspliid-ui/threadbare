@@ -387,8 +387,8 @@ const ACCEPT_AFTERMATH = {
     'The herbs were small enough to carry in a belt pouch. {actor} carried them. Three ' +
     'days later, a child in a settlement {actor} passed through recognized the bundle by ' +
     'its smell — her grandmother had made the same preparation, had tied it the same way — ' +
-    'and asked, with the complete lack of social filtration that children have, where the ' +
-    'agent had gotten it. {actor} told the truth. The child went to find her grandmother. ' +
+    'and asked, with the complete lack of social filtration that children have, where ' +
+    '{actor} had gotten it. {actor} told the truth. The child went to find her grandmother. ' +
     'The grandmother, when the story was relayed to her, sat down heavily in her chair and ' +
     'was quiet for a time and then said: that pilgrim is my brother\'s youngest, who has ' +
     'been walking to every shrine on the road south for six years, looking for the answer ' +
