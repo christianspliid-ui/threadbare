@@ -191,14 +191,14 @@ describe('THR-1747 divine economy ledger (1,080 ticks, no casts)', () => {
     expect(r.finalTiers).toEqual([4, 4]);
   });
 
-  it('Arm C — Arm B without the source (THR-2216 purse): two tier-4 threads outrun base and seat income on Foreign ground; Hostile ground drains faster', () => {
+  it('Arm C — Arm B without the source (THR-2216 purse): two tier-4 threads stay paid on Foreign ground; Hostile ground drains faster', () => {
     const foreign = runArm({ threads: 2, source: false });
     expect(foreign.allTier4At).not.toBeNull();
-    // THR-2216 cut base and seat income to 0.5 a tick each. Two Enthralled threads
-    // (1.0 upkeep from the primary) now outrun what a god with no ground and no
-    // source earns, so one goes unpaid after both reach tier 4: ground is needed
-    // again, as THR-1747 first pinned. Measured: the primary runs dry near tick 600.
-    expect(foreign.unpaidAfterAllTier4).toBe(true);
+    // 2026-12-08: a game holds three to six mortals, so each thread after the dearest
+    // pays a quarter (`ADDITIONAL_THREAD_UPKEEP_SHARE`). Two Enthralled threads now
+    // cost 0.625 a tick, which base and seat income covers without held ground.
+    // Before, they cost 1.0 and one went unpaid near tick 600 (THR-2216, THR-1747).
+    expect(foreign.unpaidAfterAllTier4).toBe(false);
     const hostileState = buildState({ threads: 2, source: false, hostileMortals: true });
     expect(dominionOf(hostileState.graph, ASC, 'agent.0').band).toBe('hostile');
     const hostile = runArm({ threads: 2, source: false, hostileMortals: true });

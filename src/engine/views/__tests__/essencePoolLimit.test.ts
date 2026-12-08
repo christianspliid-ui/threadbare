@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { WorldGraph } from '../../graph';
 import type { SphereAlignment } from '../../../types/influence';
 import { SPHERE_NAMES } from '../../../types/index';
-import { BASE_MAX_ESSENCE, MAX_ESSENCE_PER_THREAD, TIER_MAINTENANCE } from '../../../data/influence-content';
+import { BASE_MAX_ESSENCE, MAX_ESSENCE_PER_THREAD, TIER_MAINTENANCE, ADDITIONAL_THREAD_UPKEEP_SHARE } from '../../../data/influence-content';
 import { SOURCE_CONTROL_SUSTAIN } from '../../../data/essence-sources';
 import { computeEssenceIncomeBreakdown, upkeepPayers } from '../../essenceIncome';
 import { upkeepChargedSources } from '../../essenceSources';
@@ -143,7 +143,7 @@ describe('upkeepPayers — the same walk the ledger charges', () => {
     const payers = upkeepPayers(graph, ASC);
     expect(payers).toEqual({ threads: 2, sources: upkeepChargedSources(graph, ASC).length });
     const drawn = computeEssenceIncomeBreakdown(graph, ASC).drawnPerTick?.life ?? 0;
-    expect(drawn).toBeCloseTo(TIER_MAINTENANCE[1] + TIER_MAINTENANCE[2] + payers.sources * SOURCE_CONTROL_SUSTAIN);
+    expect(drawn).toBeCloseTo(TIER_MAINTENANCE[1] * ADDITIONAL_THREAD_UPKEEP_SHARE + TIER_MAINTENANCE[2] + payers.sources * SOURCE_CONTROL_SUSTAIN);
   });
 
   it('the rows carry cap = 35 + 5 × threads and read it in the hover', () => {
