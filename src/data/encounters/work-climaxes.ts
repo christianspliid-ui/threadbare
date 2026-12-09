@@ -31,7 +31,10 @@ interface ClimaxProse {
   readonly secondReach: UnifiedActionTemplate['reach'];
   readonly crudType: UnifiedActionTemplate['crudType'];
   readonly motivation: UnifiedActionTemplate['motivations'][number];
+  /** The stakes line on the veil: no tokens (the validator forbids them). */
   readonly stakes: { goal: string; risk: string; won: string; lost: string };
+  /** The same outcome with the work named, for chronicles and the ending. */
+  readonly told: { won: string; lost: string };
   readonly description: string;
   readonly approach: { purpose: string; text: string; won: string; lost: string; tags: readonly DealContextTag[] };
   readonly deciding: { purpose: string; text: string; won: string; lost: string; tags: readonly DealContextTag[] };
@@ -84,8 +87,8 @@ function climax(p: ClimaxProse): UnifiedActionTemplate {
     ],
     narrativeTemplates: {
       initiation: p.description,
-      success: `{actor} ${p.stakes.won}.`,
-      failure: `{actor} ${p.stakes.lost}.`,
+      success: `{actor} ${p.told.won}.`,
+      failure: `{actor} ${p.told.lost}.`,
     },
     aftermathConfig: {
       branchOnStep: 1,
@@ -101,16 +104,17 @@ function climax(p: ClimaxProse): UnifiedActionTemplate {
 
 export const WORK_CLIMAX_DESTROY = climax({
   id: 'work.climax.destroy',
+  told: { won: 'broke {target} for good', lost: 'was thrown back from {target}' },
   name: 'The Breaking',
   reach: 'iron',
   secondReach: 'iron',
   crudType: 'delete',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'break {target} for good',
-    risk: 'be thrown back from {target}, with everyone watching',
-    won: 'broke {target} for good',
-    lost: 'was thrown back from {target}',
+    goal: 'break it for good',
+    risk: 'be thrown back, with everyone watching',
+    won: 'broke it for good',
+    lost: 'was thrown back, with everyone watching',
   },
   description: 'Seasons of work have brought {actor} to {target}. One push is left, and it has to be the one that breaks it.',
   approach: {
@@ -143,16 +147,17 @@ export const WORK_CLIMAX_DESTROY = climax({
 
 export const WORK_CLIMAX_SEIZE = climax({
   id: 'work.climax.seize',
+  told: { won: 'took {target} from the hands that held it', lost: 'was caught with a hand on {target}' },
   name: 'The Taking',
   reach: 'shadow',
   secondReach: 'heart',
   crudType: 'update',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'take {target} from the hands that hold it',
-    risk: 'be caught with a hand on {target}',
-    won: 'took {target} from the hands that held it',
-    lost: 'was caught with a hand on {target}',
+    goal: 'take it from the hands that hold it',
+    risk: 'be caught with a hand on it',
+    won: 'took it from the hands that held it',
+    lost: 'was caught with a hand on it',
   },
   description: '{target} belongs to someone else. {actor} has spent a long while arranging for that to stop being true, and tonight it either does or it does not.',
   approach: {
@@ -185,16 +190,17 @@ export const WORK_CLIMAX_SEIZE = climax({
 
 export const WORK_CLIMAX_CLAIM = climax({
   id: 'work.climax.claim',
+  told: { won: 'had {target} recognised as theirs', lost: 'had the claim on {target} laughed out of the room' },
   name: 'The Claim Made Good',
   reach: 'heart',
   secondReach: 'gold',
   crudType: 'update',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'have {target} recognised as {actor}\'s',
-    risk: 'have the claim on {target} laughed out of the room',
-    won: 'had {target} recognised as {actor}\'s',
-    lost: 'had the claim on {target} laughed out of the room',
+    goal: 'have the claim recognised',
+    risk: 'have the claim laughed out of the room',
+    won: 'had the claim recognised',
+    lost: 'had the claim laughed out of the room',
   },
   description: 'Nobody holds {target}, or nobody holds it well. {actor} has been making a case for a season. Now the people who matter have to hear it.',
   approach: {
@@ -226,16 +232,17 @@ export const WORK_CLIMAX_CLAIM = climax({
 
 export const WORK_CLIMAX_LOWER = climax({
   id: 'work.climax.lower',
+  told: { won: 'brought {target} low without being seen to do it', lost: 'was seen with a hand in the ruin of {target}' },
   name: 'The Bringing Low',
   reach: 'shadow',
   secondReach: 'gold',
   crudType: 'update',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'bring {target} low without being seen to do it',
-    risk: 'be seen with a hand in the ruin of {target}',
-    won: 'brought {target} low without being seen to do it',
-    lost: 'was seen with a hand in the ruin of {target}',
+    goal: 'bring it low without being seen to do it',
+    risk: 'be seen with a hand in the ruin',
+    won: 'brought it low without being seen to do it',
+    lost: 'was seen with a hand in the ruin',
   },
   description: '{actor} has been loosening {target} for a long while, one thread at a time. One pull is left.',
   approach: {
@@ -268,16 +275,17 @@ export const WORK_CLIMAX_LOWER = climax({
 
 export const WORK_CLIMAX_OBSERVE = climax({
   id: 'work.climax.observe',
+  told: { won: 'learned the truth of {target} at last', lost: 'came too close to {target} and was seen first' },
   name: 'The Trail Ends',
   reach: 'eye',
   secondReach: 'iron',
   crudType: 'read',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'learn the truth of {target} at last',
-    risk: 'come too close to {target} and be seen first',
-    won: 'learned the truth of {target} at last',
-    lost: 'came too close to {target} and was seen first',
+    goal: 'learn the truth of it at last',
+    risk: 'come too close and be seen first',
+    won: 'learned the truth of it at last',
+    lost: 'came too close and was seen first',
   },
   description: '{actor} has followed the signs of {target} for a long while: tracks, rumours, a thing left behind. The trail ends here.',
   approach: {
@@ -310,16 +318,17 @@ export const WORK_CLIMAX_OBSERVE = climax({
 
 export const WORK_CLIMAX_CREATE = climax({
   id: 'work.climax.create',
+  told: { won: 'saw the new work at {target} stand on its own', lost: 'watched the new work at {target} fail on its first day' },
   name: 'The Raising',
   reach: 'stone',
   secondReach: 'heart',
   crudType: 'create',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'see the new work at {target} stand on its own',
-    risk: 'watch the new work at {target} fail on the day it was meant to stand',
-    won: 'saw the new work at {target} stand on its own',
-    lost: 'watched the new work at {target} fail on the day it was meant to stand',
+    goal: 'see the new work stand on its own',
+    risk: 'watch the new work fail on its first day',
+    won: 'saw the new work stand on its own',
+    lost: 'watched the new work fail on its first day',
   },
   description: '{actor} has been building something new at {target} out of very little. Today it has to stand without {actor} holding it up.',
   approach: {
@@ -353,16 +362,17 @@ export const WORK_CLIMAX_CREATE = climax({
 
 export const WORK_CLIMAX_SEIZE_NIGHT_ROAD = climax({
   id: 'work.climax.seize.night_road',
+  told: { won: 'had {target} change hands before morning', lost: 'was still bargaining for {target} when the sun came up' },
   name: 'The Night It Changed Hands',
   reach: 'heart',
   secondReach: 'shadow',
   crudType: 'update',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'have {target} change hands before morning',
-    risk: 'still be bargaining for {target} when the sun comes up',
-    won: 'had {target} change hands before morning',
-    lost: 'was still bargaining for {target} when the sun came up',
+    goal: 'have it change hands before morning',
+    risk: 'still be bargaining when the sun comes up',
+    won: 'had it change hands before morning',
+    lost: 'was still bargaining when the sun came up',
   },
   description: 'This time {actor} has not come to steal {target}. The people who hold it have been offered a way to give it up, and tonight they decide.',
   approach: {
@@ -394,16 +404,17 @@ export const WORK_CLIMAX_SEIZE_NIGHT_ROAD = climax({
 
 export const WORK_CLIMAX_CREATE_FIRST_WINTER = climax({
   id: 'work.climax.create.first_winter',
+  told: { won: 'carried the new work at {target} through its first winter', lost: 'watched the new work at {target} come apart in the first frost' },
   name: 'The First Winter',
   reach: 'stone',
   secondReach: 'heart',
   crudType: 'create',
   motivation: 'mercy_ruthlessness',
   stakes: {
-    goal: 'carry the new work at {target} through its first winter',
-    risk: 'watch the new work at {target} come apart in its first hard frost',
-    won: 'carried the new work at {target} through its first winter',
-    lost: 'watched the new work at {target} come apart in its first hard frost',
+    goal: 'carry the new work through its first winter',
+    risk: 'watch the new work come apart in the first frost',
+    won: 'carried the new work through its first winter',
+    lost: 'watched the new work come apart in the first frost',
   },
   description: 'What {actor} built at {target} is new, and new things are tested by the first hard season. That season has come early.',
   approach: {
