@@ -155,6 +155,7 @@ export type TraceCategory =
   | 'economic_chronicle' | 'encounter_awareness' | 'faction_awareness'
   | 'encounter_cache' | 'encounter_filter' | 'idle_decision'
   | 'attention.story_breath_start' | 'attention.routine_suppressed' // THR-1715
+  | 'attention.story_waits_its_turn' // build twenty-three
   | 'encounter.tellings_capped' // THR-1218
   | 'agent.restless_road' // THR-1959
   | 'first_path_recalled' // THR-1988
@@ -852,6 +853,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'economic_chronicle', 'encounter_awareness', 'faction_awareness',
   'encounter_cache', 'encounter_filter', 'idle_decision',
   'attention.story_breath_start', 'attention.routine_suppressed',
+  'attention.story_waits_its_turn',
   'encounter.tellings_capped',
   'agent.restless_road',
   'first_path_recalled',
@@ -3033,6 +3035,16 @@ export interface FilterPipelineTrace extends TraceBase {
    * (THR-2188). Absent otherwise, and on traces from before THR-2188.
    */
   leanReserved?: boolean;
+}
+
+/** Trace: a paused mortal's story candidates wait while another mortal's watched story is open (build twenty-three). */
+export interface StoryWaitsItsTurnTrace extends TraceBase {
+  category: 'attention.story_waits_its_turn';
+  agentId: string;
+  /** The mortal whose story is open. */
+  waitingFor: string;
+  /** Story candidates held back this decision. */
+  heldBack: number;
 }
 
 /** Trace: a pause-mode mortal's story chapter ended and the story breath began (THR-1715). */
@@ -5974,6 +5986,7 @@ export type TraceEntry =
   | BinderMintTrace
   | FilterPipelineTrace
   | StoryBreathStartTrace
+  | StoryWaitsItsTurnTrace
   | TellingsCappedTrace
   | RestlessRoadTrace
   | FirstPathRecalledTrace

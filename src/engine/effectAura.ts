@@ -185,48 +185,88 @@ export function collectAuraEffectsNear(
 ): AuraEntry[] {
   const entries: AuraEntry[] = [];
 
-  const agents = graph.getNodesByType('actor')
-    .filter(n => n.properties.actorType === 'individual');
+  for (const emitter of auraEmitters(graph)) {
+    if (emitter.agentId === targetPos.agentId) continue;
 
-  for (const agent of agents) {
-    if (agent.id === targetPos.agentId) continue;
-
-    const pos = resolveAgentPosition(graph, agent.id);
+    const pos = resolveAgentPosition(graph, emitter.agentId);
     if (!pos) continue;
 
     const dist = hexDistance(pos.hexCol, pos.hexRow, targetPos.hexCol, targetPos.hexRow);
     if (dist > maxRadius) continue;
 
-    for (const edgeType of ['possesses', 'bonded_to', 'has_trait'] as const) {
-      const edges = graph.getOutgoingEdges(agent.id, edgeType);
-      for (const edge of edges) {
-        const node = graph.getNode(edge.target);
-        if (!node) continue;
-
-        const effects = node.properties.effects as AttachmentEffect[] | undefined;
-        if (!effects) continue;
-
-        for (const effect of effects) {
-          if (effect.type !== 'aura') continue;
-          const aura = effect as AuraEffect;
-
-          entries.push({
-            sourceAgentId: agent.id,
-            sourceAttachmentId: node.id,
-            sourceFactionId: pos.factionId,
-            radius: Math.min(aura.radius, AURA_MAX_RADIUS),
-            targetFilter: aura.target,
-            reach: aura.reach,
-            value: aura.value,
-            sourceHexCol: pos.hexCol,
-            sourceHexRow: pos.hexRow,
-          });
-        }
-      }
+    for (const aura of emitter.auras) {
+      entries.push({
+        sourceAgentId: emitter.agentId,
+        sourceAttachmentId: aura.attachmentId,
+        sourceFactionId: pos.factionId,
+        radius: aura.radius,
+        targetFilter: aura.targetFilter,
+        reach: aura.reach,
+        value: aura.value,
+        sourceHexCol: pos.hexCol,
+        sourceHexRow: pos.hexRow,
+      });
     }
   }
 
   return entries;
+}
+
+interface AuraEmitter {
+  agentId: string;
+  auras: Array<Pick<AuraEntry, 'radius' | 'targetFilter' | 'reach' | 'value'> & { attachmentId: string }>;
+}
+
+/**
+ * The individuals that carry at least one aura, each with its auras in walk order.
+ *
+ * Almost nobody carries an aura, yet {@link collectAuraEffectsNear} is asked once
+ * per scene a mortal weighs, and used to resolve the position of every individual
+ * on the map each time (about a tenth of a long game's tick time at seed 42). Who
+ * carries what changes only when a `possesses` / `bonded_to` / `has_trait` edge is
+ * added or removed, when a node changes type, or when `effects` / `actorType` are
+ * rewritten (a removed node takes its edges with it), so the list is memoised on the graph
+ * against exactly those counters. Positions and factions stay live reads in the
+ * caller, so a mortal who moves is measured where they stand now. The order is the
+ * order the full walk visited, so the entries come out identical (NFP #3).
+ */
+function auraEmitters(graph: WorldGraph): AuraEmitter[] {
+  const key = [
+    graph.edgeTypeVersion('possesses'),
+    graph.edgeTypeVersion('bonded_to'),
+    graph.edgeTypeVersion('has_trait'),
+    graph.typeChangeVersion,
+    graph.propertyVersion('effects'),
+    graph.propertyVersion('actorType'),
+  ].join(':');
+  return graph.memoize('effectAura.emitters', key, () => {
+    const emitters: AuraEmitter[] = [];
+    for (const agent of graph.getNodesByType('actor')) {
+      if (agent.properties.actorType !== 'individual') continue;
+      const auras: AuraEmitter['auras'] = [];
+      for (const edgeType of ['possesses', 'bonded_to', 'has_trait'] as const) {
+        for (const edge of graph.getOutgoingEdges(agent.id, edgeType)) {
+          const node = graph.getNode(edge.target);
+          if (!node) continue;
+          const effects = node.properties.effects as AttachmentEffect[] | undefined;
+          if (!effects) continue;
+          for (const effect of effects) {
+            if (effect.type !== 'aura') continue;
+            const aura = effect as AuraEffect;
+            auras.push({
+              attachmentId: node.id,
+              radius: Math.min(aura.radius, AURA_MAX_RADIUS),
+              targetFilter: aura.target,
+              reach: aura.reach,
+              value: aura.value,
+            });
+          }
+        }
+      }
+      if (auras.length > 0) emitters.push({ agentId: agent.id, auras });
+    }
+    return emitters;
+  });
 }
 
 /**

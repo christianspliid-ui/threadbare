@@ -138,7 +138,8 @@
     "icons:vendor": "node --experimental-strip-types scripts/vendor-game-icons.ts",
     "measure:realm-membership": "esbuild scripts/measure-realm-membership.ts --bundle --platform=node --format=esm --outfile=.cache/measure-realm-membership.mjs --external:fs --external:path && node .cache/measure-realm-membership.mjs",
     "play:run": "node scripts/play-run.mjs",
-    "play:smoke": "node scripts/play-smoke.mjs"
+    "play:smoke": "node scripts/play-smoke.mjs",
+    "census:story-overlap": "esbuild scripts/census-story-overlap.ts --bundle --platform=node --format=esm --outfile=.cache/census-story-overlap.mjs --external:fs --external:path && node .cache/census-story-overlap.mjs"
   },
   "dependencies": {
     "@sentry/react": "^10.49.0",

@@ -30,6 +30,7 @@ import {
   type ApotheosisResultClass,
   type OrdealHand,
   type OrdealOutcomeWord,
+  TWILIGHT_COMPANIONS_SHOWN,
   TWILIGHT_GOD_FALLBACK,
   TWILIGHT_WORDS,
 } from '../data/twilight-content';
@@ -50,6 +51,9 @@ import { firstPathFromRecord, firstPathInLine } from './firstPath';
 import type { MeetingChoiceRecord } from '../types/meetingEncounter';
 import { FIRST_THREAD_ENDING_MAX_LINES, FIRST_THREAD_TEMPLATES } from '../data/first-thread-stories';
 import { getSpherePoints, rankSpherePoints } from './spherePoints';
+import { isRoutineChapter } from './chapterArchive';
+import { getUnifiedTemplateById } from '../data/unified-action-templates';
+import { LOSS_MARK_GRUDGE_CAUSE } from './lossMark';
 
 /**
  * THR-2250 — the entity a Mandate ending's `reckon` names: the one holding the largest
@@ -104,10 +108,25 @@ export interface TwilightFirst {
   ordeal?: { outcome: OrdealOutcomeWord; godPaid: boolean; hand: OrdealHand; band?: string };
 }
 
+/** One of the god's other bound mortals, as the ending retells them. */
+export interface TwilightCompanion {
+  id: string;
+  name: string;
+  died: boolean;
+  /** "X lived to see the age end." / "X died before the age ended." */
+  line: string;
+  /** Their latest story, in its template's own closing sentence. */
+  storyLine?: string;
+  /** The enemy a lost scene left them, when one did. */
+  enemyLine?: string;
+}
+
 export interface TwilightBeats {
   godName: string;
   ending: AgeEnding;
   first?: TwilightFirst;
+  /** The god's other bound mortals, at most `TWILIGHT_COMPANIONS_SHOWN`. */
+  companions?: TwilightCompanion[];
   /** This age's memories, in capture order, at most `TWILIGHT_MEMORIES_SHOWN`. */
   memories: ResonanceMemory[];
   /** Fail-soft rows that applied (`twilight.beats_built.fallbacks`). */
@@ -404,6 +423,75 @@ export function firstFate(state: GameState): TwilightFirst | undefined {
   return { id, name, fate, ...(calling ? { calling } : {}), line, present: true, ...(storyLines.length > 0 ? { storyLines } : {}), ...ending };
 }
 
+/** The latest non-routine scene this mortal finished, told in its own closing sentence. */
+export function companionStoryLine(state: GameState, id: string, name: string): string | undefined {
+  const latest = (state.chapterArchive ?? [])
+    .filter(c => c.actorId === id && c.resolved && c.outcome && !isRoutineChapter(c))
+    .sort((a, b) => b.resolvedTick - a.resolvedTick);
+  for (const c of latest) {
+    const words = getUnifiedTemplateById(c.templateId)?.narrativeTemplates;
+    const raw = WON_OUTCOMES.has(c.outcome as string) ? words?.success : words?.failure;
+    if (!raw) continue;
+    const sentence = raw
+      .replace(/\{name\}|\{actor\}/g, name)
+      .replace(/\{target\}/g, c.targetName?.trim() || '');
+    // A sentence with a slot we cannot fill, or a hole where the target was, is not said.
+    if (sentence.includes('{') || /\s[.,]|\s\s/.test(sentence)) continue;
+    return sentence;
+  }
+  return undefined;
+}
+
+/** The first living enemy a lost scene left this mortal (`writeGrudge` cause `scene_lost`). */
+function companionEnemy(state: GameState, id: string): string | undefined {
+  try {
+    for (const e of state.graph.getOutgoingEdges(id, 'hostile_to')) {
+      if (e.properties?.cause !== LOSS_MARK_GRUDGE_CAUSE) continue;
+      const enemy = state.graph.getNode(e.target);
+      const name = enemy?.name?.trim();
+      if (enemy && name && enemy.properties?.deceased !== true) return name;
+    }
+  } catch {
+    // fail-soft: no enemy line
+  }
+  return undefined;
+}
+
+/**
+ * The god's other bound mortals (NEXT.md item 4): everyone the god holds a thread to
+ * besides the First, newest bond last, each with their fate, their latest story and
+ * the enemy a loss left them.
+ */
+export function companionFates(state: GameState, firstId: string | undefined): TwilightCompanion[] {
+  let edges: ReturnType<typeof state.graph.getOutgoingEdges> = [];
+  try {
+    edges = state.ascendantId ? state.graph.getOutgoingEdges(state.ascendantId, 'thread') : [];
+  } catch {
+    return [];
+  }
+  const out: TwilightCompanion[] = [];
+  for (const e of edges) {
+    if (e.target === firstId) continue;
+    const node = state.graph.getNode(e.target);
+    if (!node || node.type !== 'actor' || node.properties?.actorType !== 'individual') continue;
+    const name = node.name?.trim();
+    if (!name) continue;
+    const died = node.properties?.deceased === true || node.properties?.alive === false;
+    const storyLine = companionStoryLine(state, node.id, name);
+    const enemy = died ? undefined : companionEnemy(state, node.id);
+    out.push({
+      id: node.id,
+      name,
+      died,
+      line: died ? TWILIGHT_WORDS.companionDied(name) : TWILIGHT_WORDS.companionLived(name),
+      ...(storyLine ? { storyLine } : {}),
+      ...(enemy ? { enemyLine: TWILIGHT_WORDS.companionEnemy(name, enemy) } : {}),
+    });
+    if (out.length >= TWILIGHT_COMPANIONS_SHOWN) break;
+  }
+  return out;
+}
+
 function capitalize(s: string): string {
   return s.length > 0 ? s[0].toUpperCase() + s.slice(1) : s;
 }
@@ -471,11 +559,13 @@ export function buildTwilightBeats(state: GameState, harvest: HarvestResult, cyc
   const fallbacks: string[] = [];
   const ending = ageEnding(state, fallbacks);
   const first = firstFate(state);
+  const companions = companionFates(state, first?.id);
   const memories = captureAgeMemories(state, harvest, cycle).slice(0, TWILIGHT_MEMORIES_SHOWN);
   return {
     godName: godName(state),
     ending,
     ...(first ? { first } : {}),
+    ...(companions.length > 0 ? { companions } : {}),
     memories,
     fallbacks,
   };

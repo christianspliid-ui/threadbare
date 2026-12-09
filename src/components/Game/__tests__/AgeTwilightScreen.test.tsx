@@ -73,6 +73,21 @@ describe('THR-1381 — AgeTwilightScreen', () => {
     expect(screen.getByTestId('age-twilight-memory-subline').textContent).toBe("This world's memory will not be kept.");
   });
 
+  it('lists the other mortals the god held, each a link, and leaves the section out when there are none', () => {
+    const { state, beats } = twilightWorld();
+    const { unmount } = render(<AgeTwilightScreen beats={beats} gameState={state} primarySphere="life" remembered onContinue={() => {}} />);
+    expect(screen.queryByTestId('age-twilight-companions')).toBeNull();
+    unmount();
+    const withOthers = {
+      ...beats,
+      companions: [{ id: 'ind_x', name: 'Vara', died: false, line: 'Vara lived to see the age end.', storyLine: 'Vara broke the Iron Hold for good.' }],
+    };
+    render(<AgeTwilightScreen beats={withOthers} gameState={state} primarySphere="life" remembered onContinue={() => {}} />);
+    const row = screen.getByTestId('age-twilight-companion');
+    expect(row.textContent).toContain('Vara lived to see the age end.');
+    expect(row.textContent).toContain('Vara broke the Iron Hold for good.');
+  });
+
   it('hides the First beat when there is no First', () => {
     const { state, beats } = twilightWorld();
     const { first: _first, ...rest } = beats;

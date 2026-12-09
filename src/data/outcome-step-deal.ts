@@ -62,6 +62,14 @@ export const REACH_DEAL_TAGS: Readonly<Record<ReachDomain, readonly DealContextT
  */
 export const DEAL_EVERY_ROLLING_STEP = true;
 
+/**
+ * Build twenty-three — a scene that authors no move anywhere ("Theirs alone") is
+ * dealt too: each rolling step gets a hand fitted to its reach. Spliid, 2026-12-09:
+ * scenes are "the meat and potatoes of the game"; over three played ages 83 of 155
+ * stories of bound mortals gave the god no move. `false` leaves them as written.
+ */
+export const DEAL_THEIRS_ALONE_SCENES = true;
+
 /** The deal a moveless step borrows: the nearest dealt step before it, else the first after it. */
 function borrowedDeal(
   steps: readonly (ActionStep | ActionStepBranch)[],
@@ -83,12 +91,13 @@ function borrowedDeal(
  * a branch step's variants get the deal of the step they branch on (build nineteen);
  * any other such step, and a branch whose source deals nothing, borrows the nearest
  * deal in the scene, or a hand fitted to its reach. A scene that offers no move at all
- * ("Theirs alone") is left as written. Returns the same object when nothing changes.
+ * ("Theirs alone") is dealt the same way unless `DEAL_THEIRS_ALONE_SCENES` is off.
+ * Returns the same object when nothing changes.
  */
 export function withOutcomeStepDeal(template: UnifiedActionTemplate): UnifiedActionTemplate {
   if (!DEAL_OUTCOME_STEPS || template.routine === true) return template;
   const steps = template.steps ?? [];
-  if (DEAL_EVERY_ROLLING_STEP) {
+  if (DEAL_EVERY_ROLLING_STEP && !DEAL_THEIRS_ALONE_SCENES) {
     const anyMove = steps.some((s) => (isBranch(s) ? [...Object.values(s.variants), s.fallback] : [s]).some(offersMove));
     if (!anyMove) return template;
   }

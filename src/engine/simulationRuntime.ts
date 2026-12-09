@@ -24,7 +24,7 @@
  * world-visible.
  */
 
-import { EncounterCacheManager, buildDangerMap } from './encounterCache';
+import { EncounterCacheManager, buildDangerMap, encounterCacheInputKey } from './encounterCache';
 import { buildDistanceMatrix } from './distanceMatrix';
 import { buildTraitRefIndex } from './traitRefIndex';
 import type { TraitRefIndex } from './traitRefIndex';
@@ -83,6 +83,14 @@ export interface SimulationRuntime {
   distanceMatrixBuiltAt: number;
   /** Total full-rebuild count this session. Exposed via debug bridge for profiling. */
   encounterCacheRebuildCount: number;
+  /**
+   * What the last full build read (see `encounterCacheInputKey`), and from which graph.
+   * Cleared by any incremental update, so a rebuild after one always runs for real.
+   */
+  encounterCacheInputKey?: string;
+  encounterCacheInputGraph?: WorldGraph;
+  /** Invalidations that found the cache's inputs unchanged and kept it. For profiling. */
+  encounterCacheRebuildSkips?: number;
   /** Total distance-matrix full-rebuild count this session. Exposed for profiling (THR-580). */
   distanceMatrixRebuildCount: number;
 
@@ -509,6 +517,9 @@ export function applyEncounterCacheUpdate(
   update: (cache: EncounterCacheManager) => void,
 ): void {
   const cache = runtime.encounterCache;
+  // The cache is now the last full build plus an incremental change, which need not
+  // equal a fresh build of the same world (THR-2277 skip below must not keep it).
+  runtime.encounterCacheInputKey = undefined;
   if (cache) {
     try {
       update(cache);
@@ -542,12 +553,30 @@ export function ensureEncounterCache(
     !runtime.encounterCache ||
     runtime.encounterCacheBuiltAt < runtime.structuralCacheVersion
   ) {
+    const dangerMap = buildDangerMap(tiles);
+    // Most structural touches come from scene outcomes (an edge between two mortals,
+    // an item changing hands) and leave every place exactly as it was. The cache reads
+    // only places, their sublocations and routes, the danger map and the difficulty
+    // tier, so when all of those are unchanged since the last full build the rebuild
+    // would produce the same cache: keep it. At seed 42 this skips most of the
+    // rebuilds a long game used to pay for.
+    const inputKey = encounterCacheInputKey(graph, tick, dangerMap);
+    if (
+      runtime.encounterCache &&
+      runtime.encounterCacheInputGraph === graph &&
+      runtime.encounterCacheInputKey === inputKey
+    ) {
+      runtime.encounterCacheBuiltAt = runtime.structuralCacheVersion;
+      runtime.encounterCacheRebuildSkips = (runtime.encounterCacheRebuildSkips ?? 0) + 1;
+      return runtime.encounterCache;
+    }
     const reason = !runtime.encounterCache ? 'initial' : 'structural_invalidation';
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     runtime.encounterCache = new EncounterCacheManager();
-    const dangerMap = buildDangerMap(tiles);
     runtime.encounterCache.buildFullCache(graph, tick, dangerMap);
     runtime.encounterCacheBuiltAt = runtime.structuralCacheVersion;
+    runtime.encounterCacheInputKey = inputKey;
+    runtime.encounterCacheInputGraph = graph;
     runtime.encounterCacheRebuildCount++;
     const durationMs = typeof performance !== 'undefined' ? performance.now() - t0 : undefined;
     emitTrace({
@@ -853,6 +882,8 @@ export function updateDominionDrops(
  */
 export function resetRuntimeCaches(runtime: SimulationRuntime): void {
   runtime.encounterCache = null;
+  runtime.encounterCacheInputKey = undefined;
+  runtime.encounterCacheInputGraph = undefined;
   // THR-2291 — a new world restarts the tick and reuses ids; last world's aims must go.
   runtime.wantAimCache = undefined;
   // THR-1750 — a new cycle restarts the tick at 0, so tick-stamped lens state goes too:
