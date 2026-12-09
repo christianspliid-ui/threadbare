@@ -140,7 +140,7 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
       surfaceClassName="flex items-center justify-center"
     >
       <div
-        className="max-w-2xl w-full mx-4 bg-gradient-to-b to-stone-900 border rounded-panel p-8"
+        className="max-w-2xl w-full mx-4 max-h-[calc(100vh-2rem)] overflow-y-auto bg-gradient-to-b to-stone-900 border rounded-panel p-8"
         style={{ borderColor: faint(tint, 33), backgroundColor: 'var(--bg-surface)' }}
         data-testid="age-twilight"
         data-ending={ending.kind}
@@ -211,7 +211,7 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
 
         {/* 2b — the others the god held */}
         {companions && companions.length > 0 && (
-          <section className="py-4" style={sectionStyle} data-testid="age-twilight-companions">
+          <section className="py-3" style={sectionStyle} data-testid="age-twilight-companions">
             <h3 className="text-sm font-bold text-amber-100/85 mb-2" style={{ fontFamily: 'var(--font-body)', letterSpacing: 0 }}>
               {TWILIGHT_WORDS.companionsHeading}
             </h3>
@@ -222,7 +222,7 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
                   <li key={c.id} className="text-sm text-amber-100/85 leading-snug" data-testid="age-twilight-companion" data-died={c.died ? 'true' : 'false'}>
                     {rest !== null ? <><EntityLink id={c.id} name={c.name} entityRef={{ kind: 'agent', id: c.id }} />{rest}</> : c.line}
                     {c.storyLine && <> <span className="text-amber-100/70">{c.storyLine}</span></>}
-                    {c.enemyLine && <> <span className="text-amber-100/70">{c.enemyLine}</span></>}
+                    {!c.storyLine && c.enemyLine && <> <span className="text-amber-100/70">{c.enemyLine}</span></>}
                   </li>
                 );
               })}

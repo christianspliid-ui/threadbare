@@ -237,4 +237,4 @@ function article(word: string): 'a' | 'an' {
 }
 
 /** How many of the god's other mortals the ending names, after the First. */
-export const TWILIGHT_COMPANIONS_SHOWN = 4;
+export const TWILIGHT_COMPANIONS_SHOWN = 3;
