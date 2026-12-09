@@ -89,7 +89,15 @@ describe('Mutation Observability — Cache Invalidation Contracts', () => {
     const cache2 = ensureEncounterCache(runtime, state.graph, state.tick, state.tiles);
     expect(cache2).toBe(cache1);
 
-    // Bump structural version → should rebuild
+    // Bump structural version with no place changed → the cache's inputs are the
+    // same, so it is kept (a full build would equal it), and marked current.
+    touchStructure(runtime);
+    const kept = ensureEncounterCache(runtime, state.graph, state.tick, state.tiles);
+    expect(kept).toBe(cache1);
+    expect(runtime.encounterCacheBuiltAt).toBe(runtime.structuralCacheVersion);
+
+    // A new place, then a bump → should rebuild
+    state.graph.addNode({ id: 'loc_new_contract', type: 'location', name: 'New', properties: { locationSubtype: 'town', hexCol: 0, hexRow: 0 } });
     touchStructure(runtime);
     const cache3 = ensureEncounterCache(runtime, state.graph, state.tick, state.tiles);
     expect(cache3).not.toBe(cache1);
