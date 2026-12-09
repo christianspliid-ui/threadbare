@@ -25,7 +25,7 @@
  * Plan: `Docs/plans/2026-07-30-nudge-card-repertoire.md`
  */
 
-import { FOUNDATION_SPHERE_NAMES } from '../types/index';
+import { CREATION_SPHERE_NAMES, FOUNDATION_SPHERE_NAMES } from '../types/index';
 import type { SphereName } from '../types/index';
 import type { HungerId } from '../types/hunger';
 import type { EchoDefinition } from '../types/echo';
@@ -173,8 +173,25 @@ export function memberAccess(
   if (member.sphere === spheres.primary) return 'full';
   if (member.sphere === spheres.secondary) return 'discounted';
   if (spheres.discovered?.includes(member.sphere)) return 'discounted';
+  // Build twenty-one — every god holds a pool in each of the eight creation
+  // spheres, and an agent player found seven of them sitting full because no card
+  // spent them; another saw the same few cards scene after scene. A creation
+  // sphere's signatures are now held at full price. The dealer still scores them
+  // below the god's own (`sphereTermFor`), so they reach a hand when the scene's
+  // tags call for them. Foundation spheres still open only when found.
+  if (OPEN_CREATION_SIGNATURES && spheres.primary !== undefined && (CREATION_SPHERE_NAMES as readonly string[]).includes(member.sphere)) return 'full';
   return 'locked';
 }
+
+/** Held only through {@link OPEN_CREATION_SIGNATURES}: a sphere the god neither chose nor found. */
+function openedOffIdentity(member: NudgeCardMember, spheres: AscendantSpheres): boolean {
+  if (member.sphere === undefined || member.hunger !== undefined) return false;
+  if (member.sphere === spheres.primary || member.sphere === spheres.secondary) return false;
+  return !(spheres.discovered ?? []).includes(member.sphere);
+}
+
+/** Build twenty-one — `false` locks off-identity creation signatures again. */
+export const OPEN_CREATION_SIGNATURES = true;
 
 /**
  * Price of a library card at the repertoire layer.
@@ -356,7 +373,11 @@ export function buildRepertoire(context: RepertoireContext): readonly Repertoire
       warnOnce(`echo:${carry.cardId}`, `echo card '${carry.cardId}' no longer exists — dropped`);
       continue;
     }
-    if (entries.some((e) => e.member.id === member.id)) continue;
+    // An echo outranks a card held only because its creation sphere is open
+    // (build twenty-one): the carried card keeps its echo terms.
+    const held = entries.findIndex((e) => e.member.id === member.id);
+    if (held >= 0 && !openedOffIdentity(entries[held].member, spheres)) continue;
+    if (held >= 0) entries.splice(held, 1);
     entries.push({
       member,
       access: carry.scarred ? 'discounted' : 'full',

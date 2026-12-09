@@ -447,8 +447,10 @@ describe('unlock resolution', () => {
     expect(ids).toContain('card.boost.core');
     expect(ids).toContain('card.gambit.signature.chaos');
     expect(ids).toContain(HUNGER_UNIQUE_CARDS.witness);
-    // `force` signs heavy_hand and this god holds neither sphere.
-    expect(ids).not.toContain('card.heavy_hand.signature.force');
+    // `darkness` signs veil: a foundation sphere this god neither holds nor found.
+    expect(ids).not.toContain('card.veil.signature.darkness');
+    // Build twenty-one — a creation sphere's signatures are open to every god.
+    expect(ids).toContain('card.heavy_hand.signature.force');
     // Another god's hunger unique is never dealt.
     expect(ids).not.toContain(HUNGER_UNIQUE_CARDS.sever);
   });
@@ -466,7 +468,7 @@ describe('repertoire gates the dealt hand', () => {
   const step = {
     nudges: [
       { id: 'n1', libraryCardId: 'card.boost.core', name: 'Held', essenceCost: 0, forecastDelta: 5, effectLine: '' },
-      { id: 'n2', libraryCardId: 'card.heavy_hand.signature.force', name: 'Not held', essenceCost: 0, forecastDelta: 5, effectLine: '' },
+      { id: 'n2', libraryCardId: 'card.veil.signature.darkness', name: 'Not held', essenceCost: 0, forecastDelta: 5, effectLine: '' },
       { id: 'n3', name: 'One-off', essenceCost: 0, forecastDelta: 5, effectLine: '' },
     ],
   } as Parameters<typeof buildNudgeHand>[0];
@@ -484,7 +486,7 @@ describe('repertoire gates the dealt hand', () => {
     );
     // Guard: the fixture only means something if the god really lacks n2's card.
     expect(repertoireCardIds.has('card.boost.core')).toBe(true);
-    expect(repertoireCardIds.has('card.heavy_hand.signature.force')).toBe(false);
+    expect(repertoireCardIds.has('card.veil.signature.darkness')).toBe(false);
 
     const hand = buildNudgeHand(step, template, { ...base, repertoireCardIds });
     expect(hand.playable.map((e) => e.nudge.id)).toEqual(['n1', 'n3']);
@@ -502,7 +504,7 @@ describe('repertoire gates the dealt hand', () => {
     const repertoireCardIds = new Set(
       buildRepertoire({
         primary: 'chaos',
-        echoCards: [{ cardId: 'card.heavy_hand.signature.force', scarred: false }],
+        echoCards: [{ cardId: 'card.veil.signature.darkness', scarred: false }],
       }).map((e) => e.member.id),
     );
     const hand = buildNudgeHand(step, template, { ...base, repertoireCardIds });
@@ -677,9 +679,11 @@ describe('Foundation discovery — elder magic is found, not chosen (THR-1753)',
     expect(held.has('whisper')).toBe(false);
   });
 
-  it('a Creation name in the found list opens nothing', () => {
-    const held = heldTypes(buildRepertoire({ ...CREATION_GOD, discovered: ['force'] }));
-    expect(held.has('heavy_hand')).toBe(false);
+  it('a Creation name in the found list opens nothing by discovery', () => {
+    // Build twenty-one — force's card is held anyway (every creation sphere is
+    // open), but never as a find.
+    const entries = buildRepertoire({ ...CREATION_GOD, discovered: ['force'] });
+    expect(entries.find((e) => e.member.id === 'card.heavy_hand.signature.force')?.source).not.toBe('discovery');
   });
 
   it('does not hand out order’s signature Insurance through the universal core type', () => {
