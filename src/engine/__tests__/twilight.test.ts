@@ -491,3 +491,34 @@ describe('the First in the ending: what you chose, what the world called her, ho
     expect(firstThreadLines({} as never, 'ind_1', 'Seren')).toEqual([]);
   });
 });
+
+describe('the ending retells the other mortals the god held (NEXT.md item 4)', () => {
+  it('names each bound mortal after the First, with their latest story and the enemy a loss left them', () => {
+    const state = newWorld();
+    const firstId = getFirstId(state.graph, state.ascendantId)!;
+    const others = state.graph.getNodesByType('actor')
+      .filter(n => n.properties?.actorType === 'individual' && n.id !== firstId && n.name);
+    const [held, enemy] = others;
+    state.graph.addEdge({ id: 'thread_companion_test', source: state.ascendantId, target: held.id, type: 'thread', properties: {} });
+    state.graph.addEdge({ id: 'grudge_companion_test', source: held.id, target: enemy.id, type: 'hostile_to', properties: { cause: 'scene_lost' } });
+    const withStory = {
+      ...state,
+      chapterArchive: [
+        ...(state.chapterArchive ?? []),
+        { templateId: 'work.climax.destroy', outcome: 'success', resolvedTick: 300, actorId: held.id, targetName: 'the Iron Hold', resolved: true },
+      ],
+    } as GameState;
+    const beats = buildTwilightBeats(withStory, computeHarvest(withStory), 1);
+    const c = beats.companions?.find(x => x.id === held.id);
+    expect(c).toBeDefined();
+    expect(c!.line).toBe(TWILIGHT_WORDS.companionLived(held.name));
+    expect(c!.storyLine).toBe(`${held.name} broke the Iron Hold for good.`);
+    expect(c!.enemyLine).toBe(TWILIGHT_WORDS.companionEnemy(held.name, enemy.name));
+    expect(beats.companions?.some(x => x.id === firstId)).toBe(false);
+  });
+
+  it('says nothing about others when the god held only the First', () => {
+    const state = newWorld();
+    expect(buildTwilightBeats(state, computeHarvest(state), 1).companions).toBeUndefined();
+  });
+});
