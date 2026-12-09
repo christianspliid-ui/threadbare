@@ -89,3 +89,16 @@ describe('a paused mortal\'s stories surface (build twenty-three)', () => {
     expect(surfaceForPausedMortal(g, 'b', 'background')).toBe('background');
   });
 });
+
+describe('a seeded story waits its turn (build twenty-three)', () => {
+  it('waits while another paused mortal\'s story is open, inside the cap', async () => {
+    const { seedWaitsForWatchedStory } = await import('../watchedStory');
+    const g = graph({ a: 'pause', b: 'pause', c: 'auto_resolve' });
+    const acts = [action('a', STORY, { startTick: 0 })];
+    expect(seedWaitsForWatchedStory(g, acts, 'b', STORY, 5)).toBe(true);
+    expect(seedWaitsForWatchedStory(g, acts, 'b', ROUTINE, 5)).toBe(false);
+    expect(seedWaitsForWatchedStory(g, acts, 'c', STORY, 5)).toBe(false);
+    expect(seedWaitsForWatchedStory(g, acts, 'a', STORY, 5)).toBe(false);
+    expect(seedWaitsForWatchedStory(g, acts, 'b', STORY, 30)).toBe(false);
+  });
+});

@@ -139,3 +139,25 @@ export function orderPausedActorsByDrought<T extends { id: string }>(actors: rea
     return actors;
   }
 }
+
+/**
+ * Should a seeded story for `targetId` wait? Yes when the gate is on, the target is a
+ * paused mortal, the template is a story (not routine), and another mortal's watched
+ * story is open and inside the hold cap. Fail-soft `false`.
+ */
+export function seedWaitsForWatchedStory(
+  graph: WorldGraph,
+  actions: readonly UnifiedAction[],
+  targetId: string,
+  templateId: string,
+  tick: number,
+): boolean {
+  if (!ONE_WATCHED_STORY_AT_A_TIME) return false;
+  try {
+    if (isRoutineTemplate(templateId) || !isPausedThreadActor(graph, targetId)) return false;
+    const owner = watchedStoryOwner(graph, actions, tick);
+    return owner !== null && owner !== targetId;
+  } catch {
+    return false;
+  }
+}
