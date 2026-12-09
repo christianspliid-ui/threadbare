@@ -101,6 +101,8 @@ import {
   satisfyGrievance,
   grievanceClosesOnCompletion,
 } from './grievance/grievanceLifecycle';
+import { buildClimaxSeed, climaxTargetFor, shouldStageClimax } from './undertakingClimax';
+import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import {
   resolveUndertakingCheckpoint,
   buildResidueEvent,
@@ -915,6 +917,28 @@ export function advanceStrategicProjects(
     // Progress is no longer a function of elapsed ticks. The checkpoint decides
     // whether this undertaking advances at all, and the record it returns carries
     // the halts, the deferrals and the fork state.
+    // ─── A big work's deciding checkpoint is a scene (2026-12-09) ─────
+    // For a threaded mortal, the checkpoint that would finish a big work is staged
+    // as a `work.climax.*` scene; the checkpoint waits for it and takes its outcome.
+    const climaxTemplateId = shouldStageClimax(
+      state, graph, boundProject, getStrategicTemplate(boundProject.templateId), tick,
+    );
+    if (climaxTemplateId && getUnifiedTemplateById(climaxTemplateId)) {
+      const objectId = climaxTargetFor(boundProject);
+      const seed = buildClimaxSeed({
+        project: boundProject,
+        climaxTemplateId,
+        actorName: graph.getNode(boundProject.actorId)?.name ?? 'They',
+        workName: (objectId ? graph.getNode(objectId)?.name : undefined)
+          ?? getStrategicTemplate(boundProject.templateId)?.displayName
+          ?? 'the work',
+        tick,
+      });
+      pendingEncounterSeeds.push(seed);
+      updatedProjects.push({ ...boundProject, climaxSeedId: seed.seedId, climaxStagedTick: tick, nextCheckpointTick: tick + 1 });
+      continue;
+    }
+
     const checkpoint = resolveUndertakingCheckpoint(state, graph, boundProject, tick, bindingInput);
     events.push(...checkpoint.events);
     const checked = checkpoint.project;
