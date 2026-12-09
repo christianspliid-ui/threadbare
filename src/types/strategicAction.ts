@@ -990,6 +990,14 @@ export interface StrategicProjectRuntime {
    * name the god's hand in it. Absent until a rider lands.
    */
   divineInfluence?: UndertakingDivineInfluence;
+  /**
+   * 2026-12-09 (`undertakingClimax.ts`) — the seed that staged this work's deciding
+   * checkpoint as a scene, when it was staged, and whether that scene's outcome has
+   * already been spent on a checkpoint. All optional: absent is "rolls as before".
+   */
+  climaxSeedId?: string;
+  climaxStagedTick?: number;
+  climaxSettled?: boolean;
 }
 
 /** What a checkpoint band does to an undertaking (THR-1292 §2). */

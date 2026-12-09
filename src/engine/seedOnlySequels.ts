@@ -48,6 +48,15 @@ import { ENCOUNTER_TEMPLATES } from '../data/encounter-content';
 export const ENGINE_PLANTED_SEED_ONLY_IDS: readonly string[] = [
   // Planted by `firstThread.ts` once after the bond (`first-thread-stories.ts`).
   'first.sentinel.word_from_the_wall',
+  // Staged by `undertakingClimax.ts` at a threaded mortal's big work's deciding checkpoint.
+  'work.climax.destroy',
+  'work.climax.seize',
+  'work.climax.claim',
+  'work.climax.lower',
+  'work.climax.observe',
+  'work.climax.create',
+  'work.climax.seize.night_road',
+  'work.climax.create.first_winter',
 ];
 
 /** One place the corpus names an encounter template. */
