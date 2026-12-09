@@ -210,6 +210,8 @@ export interface TargetActionParams {
    * — a gate that silently empties a catalog is worse than one that does not run.
    */
   graph?: WorldGraph;
+  /** Build twenty — the god's own avatar(s): never offered a thread-binding card. */
+  selfAvatarIds?: readonly string[];
   /** The agent whose reputation with the target is checked. See {@link graph}. */
   viewerAgentId?: string;
   /**
@@ -400,6 +402,13 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
 
     // THR-1748: Claim and Shift Dominion hold a place, never a bare hex.
     if (!nodeTypeMatches || (isHexTarget && DOMINION_PLACE_ONLY_TEMPLATE_IDS.has(template.id))) {
+      counts.byNodeType++;
+      continue;
+    }
+
+    // 1a. Build twenty — the god's own avatar is not a mortal to bind. An agent player
+    // armed Mortal Thread and was offered their own god, walking the world, as a target.
+    if (template.id.startsWith('bind_thread') && params.selfAvatarIds?.includes(target.nodeId)) {
       counts.byNodeType++;
       continue;
     }

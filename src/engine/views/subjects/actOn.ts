@@ -10,6 +10,7 @@
  * Range is unchanged (§ D9): person and place contexts carry no position, so only cards
  * cast on bare land are bound by `DEFAULT_LOCAL_RANGE`.
  */
+import { getAvatarsOf } from '../../graphQueries';
 import type { GameState } from '../../../types/gameState';
 import type { TargetCategory, TargetContext } from '../../../types/targetContext';
 import type { WorldRef } from '../../../types/worldRef';
@@ -164,6 +165,7 @@ export function actOnSlots(
     observeNothingLeft: observeHasNothingLeft(state.agentKnowledge, ctx.nodeId),
     // THR-2209 — Rebuke is offered only on a place a rival just pressed.
     rebukeTargets: rebukablePlaceIds(state),
+    selfAvatarIds: getAvatarsOf(graph, state.ascendantId).map(n => n.id),
   });
   return { ctx, slots };
 }

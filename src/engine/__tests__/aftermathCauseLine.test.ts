@@ -186,14 +186,14 @@ describe('THR-1964 — the price row', () => {
 });
 
 describe('THR-1964 — the overview leads with the cause line', () => {
-  it('the cause line replaces the bare outcome sentence and the count sentence stays after it', () => {
+  it('the cause line replaces the bare outcome sentence and the line ends there', () => {
     const cause = 'Kael won Bridge Toll, at a price. The work on Gold nearly broke, and your cards were behind it.';
     const overview = buildEncounterAftermathOverview(
       'Kael', 'Bridge Toll', 'success_at_cost',
       [{ id: 'g', kind: 'growth', title: 'Growth', detail: 'x', polarity: 'gain' }],
       true, cause,
     );
-    expect(overview).toBe(`${cause} Your nudge left one skill shift behind in the world.`);
+    expect(overview).toBe(cause);
   });
 
   it('without a cause line the first sentence is the outcome sentence', () => {

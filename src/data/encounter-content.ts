@@ -39,6 +39,7 @@ import {
   resolveWordPoolTokens,
 } from './encounter-words';
 import { getSocialEncounterById } from './social-encounter-content';
+import { withOutcomeStepDeal } from './outcome-step-deal';
 import { getFactionEncounterById } from './faction-encounter-content';
 import { ROUTINE_THREAT_RATING } from '../types/encounterVisibility';
 import { getMercenaryEncounterById } from './mercenary-encounter-content';
@@ -16443,7 +16444,8 @@ const coloredPoolEncounters = new WeakMap<UnifiedActionTemplate, UnifiedActionTe
 function colorPoolEncounter(template: UnifiedActionTemplate): UnifiedActionTemplate {
   const cached = coloredPoolEncounters.get(template);
   if (cached) return cached;
-  const compiled = compileOpeningColoration(template);
+  // Build twenty — every pool's scenes deal their rolling steps a hand, as the registry does.
+  const compiled = compileOpeningColoration(withOutcomeStepDeal(template));
   coloredPoolEncounters.set(template, compiled);
   return compiled;
 }

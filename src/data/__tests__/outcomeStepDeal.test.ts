@@ -53,3 +53,30 @@ describe('withOutcomeStepDeal', () => {
     expect(stepOffersPlayerMove(pilgrim, 1)).toBe(true);
   });
 });
+
+describe('build twenty: every rolling step of a dealt scene answers to the player', () => {
+  it('a plain rolling step with no move borrows the nearest deal in the scene', () => {
+    const t = { id: 't', name: 'T', steps: [step({ deal: DEAL }), step(), step({ reach: 'iron' })] } as unknown as UnifiedActionTemplate;
+    const out = withOutcomeStepDeal(t).steps as ActionStep[];
+    expect(out[1].deal).toEqual(DEALT);
+    expect(out[2].deal).toEqual(DEALT);
+  });
+
+  it('a scene whose moves are all authored specials deals by the step reach', () => {
+    const t = { id: 't', name: 'T', steps: [step({ nudges: [{} as never] }), step({ reach: 'iron' })] } as unknown as UnifiedActionTemplate;
+    const out = withOutcomeStepDeal(t).steps as ActionStep[];
+    expect(out[1].deal).toEqual({ count: 4, tags: ['might', 'peril'] });
+  });
+
+  it.each(['ts.quest.consecrate_ground', 'ts.quest.tend_shrine', 'encounter.the_haggle', 'encounter.slice.swindler_found'])(
+    '%s stops for the player on every rolling step',
+    (id) => {
+      const t = getUnifiedTemplateById(id);
+      expect(t).toBeDefined();
+      t!.steps.forEach((s, i) => {
+        const rolls = 'variants' in s ? true : (s.difficulty ?? 0) > 0;
+        if (rolls) expect(stepOffersPlayerMove(t, i)).toBe(true);
+      });
+    },
+  );
+});

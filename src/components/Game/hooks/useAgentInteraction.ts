@@ -1,3 +1,4 @@
+import { getAvatarsOf } from '../../../engine/graphQueries';
 import { useState, useCallback, useMemo } from 'react';
 import { mulberry32, hashString } from '../../../lib/prng';
 import type { GameState } from '../../../types/gameState';
@@ -213,6 +214,7 @@ export function useAgentInteraction({
           pool: gameState.essencePool,
           primarySphere: archetype.sphereAlignment.primary,
           avatarPos: getAvatarHexPosition(gameState.graph, gameState.ascendantId) ?? undefined,
+          selfAvatarIds: getAvatarsOf(gameState.graph, gameState.ascendantId).map(n => n.id),
           accessibleSpheres: [
             archetype.sphereAlignment.primary,
             archetype.sphereAlignment.secondary,

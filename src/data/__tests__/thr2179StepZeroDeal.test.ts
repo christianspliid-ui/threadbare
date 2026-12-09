@@ -35,12 +35,15 @@ describe('THR-2179 — step-0 dealt hand on the five alone chapters', () => {
     expect(step0.nudges ?? []).toHaveLength(0);
   });
 
-  it.each(STEP_ZERO_DEAL_TEMPLATES)('%s keeps steps 1+ the mortal\'s own', (id) => {
+  // Build twenty — the later steps were the mortal's own, and agent players lost
+  // Consecrate the Ground on a step they never saw. They now borrow step 0's deal,
+  // raised to a whole hand (`withOutcomeStepDeal`).
+  it.each(STEP_ZERO_DEAL_TEMPLATES)('%s deals its later rolling steps the same hand', (id, tag) => {
     const template = getUnifiedTemplateById(id)!;
-    const later = template.steps!.slice(1);
+    const later = template.steps!.slice(1).map(plainStep).filter((s) => (s.difficulty ?? 0) > 0);
     expect(later.length).toBeGreaterThan(0);
     for (const step of later) {
-      expect(plainStep(step).deal).toBeUndefined();
+      expect(step.deal?.tags).toEqual([tag]);
     }
   });
 
