@@ -54,6 +54,9 @@ const GRUDGE_PROVENANCE = new Set([
   // would read the edge as a rivalry and the one who was struck down would hold no
   // licence to answer it.
   'blood_drawn',
+  // 2026-12-09: a threaded mortal lost a scene to a named opponent (`lossMark.ts`).
+  // Either of them may answer it.
+  'scene_lost',
 ]);
 
 const HOSTILE_PROVENANCE_KEYS = ['cause', 'reason', 'basis'] as const;

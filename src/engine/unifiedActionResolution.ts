@@ -84,6 +84,7 @@ import {
   LOSS_OUTCOMES,
 } from '../types/unifiedAction';
 import { applyAgentDecidedBranches } from './encounters/branchDecision';
+import { applyLossMark, planLossMark } from './lossMark';
 import { computeCapability, computeCapabilityWithRawBonus } from './domainCapability';
 import { getAscendantDomainAffinities } from './ascendant';
 import { getGroupOf } from './groups/groupQueries';
@@ -3424,6 +3425,7 @@ export function executeStepResult(
   finalAction = withResolvedAftermathSummary(
     finalAction, action, template, currentActorName, consequence.narrativeTag,
     playerFacingEncounterTitle(state.graph, template, action.actorId),
+    { state, tick },
   );
   if (finalAction.resolved) {
     // Phase 3: outcome-differentiated event messages
@@ -3697,7 +3699,7 @@ function executeFightNoRollEnd(
 
   const actorName = state.graph.getNode(action.actorId)?.name ?? 'An agent';
   finalAction = withResolvedAftermathSummary(finalAction, action, template, actorName, undefined,
-    playerFacingEncounterTitle(state.graph, template, action.actorId));
+    playerFacingEncounterTitle(state.graph, template, action.actorId), { state, tick });
 
   events.push({
     id: `ua_${action.actionId}_resolved`,
@@ -4022,6 +4024,8 @@ function withResolvedAftermathSummary(
   narrativeTag: EncounterAftermathSummary['narrativeTag'],
   /** THR-2096 — the encounter's player-facing title (`playerFacingEncounterTitle`). */
   title: string = playerFacingTemplateName(template),
+  /** 2026-12-09 — the world, so a loss that names nothing can leave a visible mark (`lossMark.ts`). */
+  world?: { readonly state: GameState; readonly tick: number },
 ): UnifiedAction {
   if (finalAction.resolved && finalAction.outcome) {
     const changes = finalAction.aftermathChanges ?? [];
@@ -4068,13 +4072,19 @@ function withResolvedAftermathSummary(
       steps: resolvedSteps,
     });
     // 2026-12-06 — a loss always names what it left behind.
-    const lossRow = lossRowFor({
+    const vagueLossRow = lossRowFor({
       outcome: finalAction.outcome,
       actorId: finalAction.actorId,
       actorName: currentActorName,
       templateName: title,
       changes: summaryChanges,
     });
+    // 2026-12-09 — a threaded mortal's loss that names nothing leaves a visible
+    // mark (a wound, a weight, an enemy) and the row says which.
+    const markPlan = vagueLossRow && world ? planLossMark(world.state, finalAction, template.reach) : null;
+    const lossRow = (markPlan && world
+      ? applyLossMark(world.state, finalAction, markPlan, { actorName: currentActorName, sceneName: title, tick: world.tick })
+      : null) ?? vagueLossRow;
     const finalSummary: EncounterAftermathSummary = {
       encounterId: action.templateId,
       outcome: finalAction.outcome,
