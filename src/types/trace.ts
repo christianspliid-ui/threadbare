@@ -284,6 +284,8 @@ export type TraceCategory =
   /** Auto-resolve deadline retiring an unattended notification (THR-1068). */
   | 'encounter_notification'
   | 'hidden_mark_placed'
+  /** 2026-12-09 — a threaded mortal's lost scene left a visible mark (`lossMark.ts`). */
+  | 'loss_mark'
   | 'hidden_mark_revealed'
   | 'intelligence_granted'
   | 'intelligence_referenced'
@@ -950,6 +952,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'encounter_seed_triggered',
   'encounter_notification',
   'hidden_mark_placed',
+  'loss_mark',
   'hidden_mark_revealed',
   'intelligence_granted',
   'intelligence_referenced',
@@ -4871,6 +4874,16 @@ export interface EncounterSeedTriggeredTrace extends TraceBase {
 }
 
 /** Trace: hidden mark placed on an agent by aftermath reaction */
+/** 2026-12-09 — a threaded mortal's lost scene left a visible mark (`lossMark.ts`). */
+export interface LossMarkTrace extends TraceBase {
+  category: 'loss_mark';
+  actorId: string;
+  actionId: string;
+  markKind: 'condition' | 'enemy';
+  conditionId?: string;
+  enemyId?: string;
+}
+
 export interface HiddenMarkPlacedTrace extends TraceBase {
   category: 'hidden_mark_placed';
   markId: string;
@@ -6065,6 +6078,7 @@ export type TraceEntry =
   | EncounterSeedPlantedTrace
   | EncounterSeedTriggeredTrace
   | HiddenMarkPlacedTrace
+  | LossMarkTrace
   | HiddenMarkRevealedTrace
   // Cool-failure story-artifact guarantee (THR-571 C1)
   | OutcomeStoryArtifactTrace
