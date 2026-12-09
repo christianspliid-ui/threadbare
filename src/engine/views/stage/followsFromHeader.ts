@@ -1,3 +1,8 @@
+/** The seed-id prefix `undertakingClimax.ts` stamps on a work's deciding hour. */
+const WORK_CLIMAX_SEED_PREFIX = 'seed_climax_';
+/** The lead a work's deciding hour shows instead of "An earlier choice comes due". */
+export const WORK_CLIMAX_FOLLOWS_LEAD = 'A long work comes to its hour';
+
 /** Tokens a seed label may carry that this view can fill with the mortal's name. */
 const SEED_LABEL_NAME_TOKENS = /\{(?:actor|name)\}/gu;
 
@@ -19,12 +24,16 @@ const PREMISE_SHAPE = /^\p{Lu}.*\s/u;
 export function followsFromHeader(
   seed: { spawnedFromSeedId?: string; spawnedFromSeedLabel?: string } | undefined,
   focalName: string | undefined,
-): { followsFrom?: string } {
+): { followsFrom?: string; followsFromLead?: string } {
   const seedId = seed?.spawnedFromSeedId;
   const seedLabel = seed?.spawnedFromSeedLabel;
   if (!seedId || !seedLabel) return {};
   if (!PLAYER_PREMISE_SEED_PREFIXES.some(prefix => seedId.startsWith(prefix))) return {};
   const filled = seedLabel.replace(SEED_LABEL_NAME_TOKENS, focalName ?? 'them').trim();
   if (filled.includes('{') || !PREMISE_SHAPE.test(filled)) return {};
-  return { followsFrom: /[.!?]$/u.test(filled) ? filled : `${filled}.` };
+  const followsFrom = /[.!?]$/u.test(filled) ? filled : `${filled}.`;
+  // A work's deciding hour follows from the work, not from a choice in an ending.
+  return seedId.startsWith(WORK_CLIMAX_SEED_PREFIX)
+    ? { followsFrom, followsFromLead: WORK_CLIMAX_FOLLOWS_LEAD }
+    : { followsFrom };
 }

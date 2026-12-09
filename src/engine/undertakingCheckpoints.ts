@@ -68,6 +68,7 @@ import { getStrategicTemplate } from './strategicActionCandidates';
 import { ambitionNodeIdCandidates } from './ambitionShape';
 import { emitTrace } from './traceBuffer';
 import { isFollowed } from './followedAgents';
+import { climaxStateFor } from './undertakingClimax';
 import { isForceMomentsOn, recordUndertakingPinLanding, undertakingBandPinFor } from './undertakingReviewLevers';
 import {
   UNDERTAKING_CHECKPOINT_INTERVAL_TICKS,
@@ -449,6 +450,25 @@ export function resolveUndertakingCheckpoint(
     return resolveFork(state, graph, project, tick, halts, events);
   }
 
+  // ─── A staged scene decides it (2026-12-09, `undertakingClimax.ts`) ──
+  // While the work's deciding scene is pending or open, the checkpoint waits and
+  // looks again next tick (a resolved scene is pruned after a few ticks). Once it
+  // resolved, its outcome is the band, through the same seam the review pin uses.
+  const climax = climaxStateFor(state, project, tick);
+  if (climax.status === 'waiting') {
+    const deferredProject: StrategicProjectRuntime = { ...project, nextCheckpointTick: tick + 1 };
+    emitCheckpointTrace({
+      project: deferredProject, tick, reach, checkpointIndex,
+      deferred: 'actor_busy', presentation: 'none', halts,
+    });
+    return { verdict: 'deferred', project: deferredProject, events };
+  }
+  if (project.climaxSeedId && !project.climaxSettled) {
+    // Settled, or the scene never came: either way this is the one checkpoint it decides.
+    project = { ...project, climaxSettled: true };
+  }
+  const climaxBand = climax.status === 'settled' ? climax.band : undefined;
+
   // ─── Gates ────────────────────────────────────────────────────────
   // Authored per template (THR-1294); an absent flag reads as `false`, fail-soft.
   const requiresLocation = template?.requiresLocation === true;
@@ -458,7 +478,7 @@ export function resolveUndertakingCheckpoint(
   // (THR-1280 addendum; slice 2's contract test pins it).
   const actorIsBusy = state.unifiedActions.some(a => !a.resolved && a.actorId === project.actorId);
 
-  if (!canRunBeside && actorIsBusy) {
+  if (climaxBand === undefined && !canRunBeside && actorIsBusy) {
     // Busy deferrals do NOT feed the absence counter: being mid-encounter is the
     // actor doing something, which is the opposite of the neglect that counter measures.
     const deferredProject: StrategicProjectRuntime = {
@@ -472,7 +492,7 @@ export function resolveUndertakingCheckpoint(
     return { verdict: 'deferred', project: deferredProject, events };
   }
 
-  if (requiresLocation && !isActorAtStage(graph, project)) {
+  if (climaxBand === undefined && requiresLocation && !isActorAtStage(graph, project)) {
     const deferrals = (project.deferrals ?? 0) + 1;
     const converts = deferrals >= UNDERTAKING_ABSENCE_DEFERRAL_LIMIT;
     const deferredProject: StrategicProjectRuntime = {
@@ -552,7 +572,7 @@ export function resolveUndertakingCheckpoint(
       luckRoll: drawLuckRoll(graph, state.seed, state.ascendantId, project.actorId, tick),
       tick,
       sourceLabel: 'undertaking',
-      bandOverride: bandPinned,
+      bandOverride: bandPinned ?? climaxBand,
     },
     rng,
   );
@@ -599,9 +619,12 @@ export function resolveUndertakingCheckpoint(
         : atCost ? 'at_cost'
           : null;
 
-  const presentation: UndertakingMomentPresentation = momentClass
-    ? resolveMomentPresentation(state, graph, project.actorId, momentClass, project)
-    : 'none';
+  // A work its own scene decided was told there: its moment badges, never interrupts.
+  const presentation: UndertakingMomentPresentation = !momentClass
+    ? 'none'
+    : climaxBand !== undefined
+      ? 'badge'
+      : resolveMomentPresentation(state, graph, project.actorId, momentClass, project);
 
   // ── The peril grant (THR-1430) ──
   //
