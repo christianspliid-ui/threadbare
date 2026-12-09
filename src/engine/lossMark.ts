@@ -183,6 +183,9 @@ export interface LossMarkRow {
   readonly category?: 'scar';
 }
 
+/** A condition row reads as a scar (what the trial cost them). */
+const SCAR_ROW_CATEGORY = 'scar' as const;
+
 /** The row's stable id, so a re-render never duplicates it. */
 export const LOSS_MARK_ROW_ID = 'aftermath.loss_mark';
 
@@ -225,7 +228,7 @@ export function applyLossMark(
           markKind: 'enemy',
           enemyId: enemy.id,
           summary: `Loss mark: ${action.actorId} and ${enemy.id} are enemies after ${action.templateId}`,
-        } as never);
+        });
         return {
           id: LOSS_MARK_ROW_ID,
           kind: 'future_hook',
@@ -263,7 +266,7 @@ export function applyLossMark(
       markKind: 'condition',
       conditionId: plan.conditionId,
       summary: `Loss mark: ${action.actorId} is ${condition.name} after ${action.templateId}`,
-    } as never);
+    });
     const conditionChip: EncounterAftermathConceptRef = {
       text: condition.name, entityId: condition.id,
     };
@@ -279,7 +282,7 @@ export function applyLossMark(
       stateNoun: conditionChip,
       direction: 'loss',
       storyWeight: 'beat',
-      category: 'scar',
+      category: SCAR_ROW_CATEGORY,
     };
   } catch {
     return null;
