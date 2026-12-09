@@ -164,7 +164,9 @@ describe('phaseAutonomousAftermath', () => {
     const base = makeState({ threaded: true });
     const state = {
       ...base,
-      ascendantIdentity: { sphereAlignment: { primary: 'mind', secondary: 'spirit' }, hungerId: 'hunger.witness' },
+      // Build twenty-one — spirit primary, so its signature is in every hand it deals
+      // (off-identity creation cards can now outscore a secondary signature).
+      ascendantIdentity: { sphereAlignment: { primary: 'spirit', secondary: 'mind' }, hungerId: 'hunger.witness' },
       unifiedActions: [{
         ...makeAction([]),
         templateId: 'encounter.town.assize_letter',
@@ -190,7 +192,9 @@ describe('phaseAutonomousAftermath', () => {
     const base = makeState({ threaded: true });
     const state = {
       ...base,
-      ascendantIdentity: { sphereAlignment: { primary: 'mind', secondary: 'spirit' }, hungerId: 'hunger.witness' },
+      // Build twenty-one — spirit primary, so its signature is in every hand it deals
+      // (off-identity creation cards can now outscore a secondary signature).
+      ascendantIdentity: { sphereAlignment: { primary: 'spirit', secondary: 'mind' }, hungerId: 'hunger.witness' },
       unifiedActions: [{
         ...makeAction([HEART_VICE, HEART_VIRTUE]),
         templateId: 'encounter.town.assize_letter',
