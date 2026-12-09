@@ -62,6 +62,8 @@ export interface EncounterStageHeaderModel {
    * by itself, and when the label carries a token this view cannot fill.
    */
   followsFrom?: string;
+  /** The lead before `followsFrom`; absent reads "An earlier choice comes due". */
+  followsFromLead?: string;
   /**
    * The template's hand-written summary. THR-1727: rendered only when the
    * template authors no `stakes` — `stakesLine` takes the slot otherwise.

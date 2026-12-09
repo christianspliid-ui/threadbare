@@ -2543,7 +2543,7 @@ export function EncounterVeil({
             style={{ ...STAGE_NOW_STYLE, fontStyle: 'italic', color: TEXT_WARM }}
           >
             <span style={{ fontStyle: 'normal', letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: 'var(--text-xs)', marginRight: 8 }}>
-              An earlier choice comes due
+              {model.header.followsFromLead ?? 'An earlier choice comes due'}
             </span>
             {model.header.followsFrom}
           </div>

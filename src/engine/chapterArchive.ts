@@ -24,6 +24,7 @@
  * placeholder prose rather than throwing. Resolution is never blocked.
  */
 
+import { isWorkClimaxTemplate } from './undertakingClimax';
 import { openingColorationReach } from './openingColoration';
 import type { WorldGraph } from './graph';
 import { isRoutineTemplate } from './attentionCadence';
@@ -78,6 +79,8 @@ export function isEncounterAction(templateId: string): boolean {
     // The First's own thread lives in the registry only; its scenes are chapters too,
     // and the ending retells them from the archive.
     || FIRST_THREAD_TEMPLATES.has(templateId)
+    // A big work's deciding hour is a chapter too (`undertakingClimax.ts`).
+    || isWorkClimaxTemplate(templateId)
     || isBranchingTemplate(templateId)
     || isFactoryEncounterTemplate(templateId);
 }

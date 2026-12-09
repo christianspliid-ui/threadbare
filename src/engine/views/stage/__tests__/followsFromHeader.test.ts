@@ -14,6 +14,17 @@ describe('a sequel scene says what it follows from', () => {
     expect(followsFromHeader(chosen('The watch comes asking.'), 'Kael')).toEqual({ followsFrom: 'The watch comes asking.' });
   });
 
+  it('a work\'s deciding hour leads with the work, not with an earlier choice', () => {
+    const header = followsFromHeader(
+      { spawnedFromSeedId: 'seed_climax_p1', spawnedFromSeedLabel: 'Kael has spent a long while working to take the Hawkgate Road.' },
+      'Kael',
+    );
+    expect(header).toEqual({
+      followsFrom: 'Kael has spent a long while working to take the Hawkgate Road.',
+      followsFromLead: 'A long work comes to its hour',
+    });
+  });
+
   it("fills the mortal's name and drops a label it cannot fill", () => {
     expect(followsFromHeader(chosen('Whoever paid knows {actor} lived'), 'Kael').followsFrom).toBe('Whoever paid knows Kael lived.');
     expect(followsFromHeader(chosen('{cast:tessaly} surveillance'), 'Kael')).toEqual({});

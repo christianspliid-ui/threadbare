@@ -196,6 +196,9 @@ export const CONTENT_OBJECT_KINDS: readonly ContentObjectKind[] = [
       'sequel.',
       // More answers to a grudge (`rival.strike.*`, #rival_strike): seed-only, registry-only as above.
       'rival.strike.',
+      // A big work's deciding hour (`work.climax.*`): seed-only scenes staged by
+      // `undertakingClimax.ts`, registry-only as above.
+      'work.',
       // The faction quest families, two-letter by convention (THR-1481 names these
       // `encounterFamily` prefixes as the literal-id rot slice 4 replaces with tags).
       'ag.', 'mc.', 'tg.', 'ac.', 'bf.', 'cg.', 'hod.', 'uk.', 'rb.', 'mct.', 'lk.', 'ts.', 'fa.',
