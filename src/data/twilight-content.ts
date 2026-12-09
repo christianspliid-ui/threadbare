@@ -45,6 +45,11 @@ export const TWILIGHT_WORDS = {
   // ─── Beat 2 — the First ───────────────────────────────────────────
   firstAspect: (first: string) => `${first}, your First, stands at the end of the age as your Aspect.`,
   firstLived: (first: string) => `${first}, your First, lived to see the age end.`,
+  // ─── Beat 2b — the others the god held (NEXT.md item 4) ───────────
+  companionsHeading: 'The others you held',
+  companionLived: (name: string) => `${name} lived to see the age end.`,
+  companionDied: (name: string) => `${name} died before the age ended.`,
+  companionEnemy: (name: string, enemy: string) => `${name} never forgave ${enemy} for what was lost.`,
   /**
    * What you made of the First and what the world made of them. The path is the one
    * chosen at the bond ("the warlord of the loyal"); the calling is earned in play and
@@ -230,3 +235,6 @@ function capitalizeFirst(s: string): string {
 function article(word: string): 'a' | 'an' {
   return /^[aeiou]/i.test(word) ? 'an' : 'a';
 }
+
+/** How many of the god's other mortals the ending names, after the First. */
+export const TWILIGHT_COMPANIONS_SHOWN = 4;

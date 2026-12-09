@@ -101,7 +101,7 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
     const id = requestAnimationFrame(() => continueRef.current?.focus());
     return () => cancelAnimationFrame(id);
   }, []);
-  const { ending, first, memories } = beats;
+  const { ending, first, companions, memories } = beats;
   const sectionStyle: CSSProperties = { borderTop: `1px solid ${faint(tint, 20)}` };
   // THR-2102 (S6.3) — the ending heading draws its idea's shape: a fulfilled mandate, or the
   // doom clock (the doom-kind shapes wait on THR-1908).
@@ -206,6 +206,27 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
                 </p>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* 2b — the others the god held */}
+        {companions && companions.length > 0 && (
+          <section className="py-4" style={sectionStyle} data-testid="age-twilight-companions">
+            <h3 className="text-sm font-bold text-amber-100/85 mb-2" style={{ fontFamily: 'var(--font-body)', letterSpacing: 0 }}>
+              {TWILIGHT_WORDS.companionsHeading}
+            </h3>
+            <ul className="space-y-1.5">
+              {companions.map(c => {
+                const rest = c.line.startsWith(c.name) ? c.line.slice(c.name.length) : null;
+                return (
+                  <li key={c.id} className="text-sm text-amber-100/85 leading-snug" data-testid="age-twilight-companion" data-died={c.died ? 'true' : 'false'}>
+                    {rest !== null ? <><EntityLink id={c.id} name={c.name} entityRef={{ kind: 'agent', id: c.id }} />{rest}</> : c.line}
+                    {c.storyLine && <> <span className="text-amber-100/70">{c.storyLine}</span></>}
+                    {c.enemyLine && <> <span className="text-amber-100/70">{c.enemyLine}</span></>}
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         )}
 
