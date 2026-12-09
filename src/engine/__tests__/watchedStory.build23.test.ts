@@ -51,6 +51,14 @@ describe('watched story (build twenty-three)', () => {
     expect(watchedStoryOwner(g, [action('b', STORY, { startTick: 5 }), action('a', STORY, { startTick: 3 })])).toBe('a');
   });
 
+  it('a story open past the hold cap no longer holds the others back', () => {
+    const g = graph({ a: 'pause', b: 'pause' });
+    const acts = [action('a', STORY, { startTick: 0 }), action('b', STORY, { startTick: 10 })];
+    expect(watchedStoryOwner(g, acts, 14)).toBe('a');
+    expect(watchedStoryOwner(g, acts, 15)).toBe('b');
+    expect(watchedStoryOwner(g, acts, 40)).toBeNull();
+  });
+
   it('another paused mortal keeps only daily life, her journey goal and a compelled story', () => {
     const g = graph({ a: 'pause', b: 'pause', c: 'auto_resolve' });
     const entries = [

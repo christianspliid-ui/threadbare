@@ -37,6 +37,14 @@ import { emitTrace } from './traceBuffer';
 export const ONE_WATCHED_STORY_AT_A_TIME = true;
 
 /**
+ * A story open longer than this no longer holds the others back. Unattended, the
+ * longest story stayed open 11 ticks (census:story-overlap, seed 42); a story the
+ * player set aside can wait for them forever, and without this cap it starved
+ * every other mortal (a played age went quiet for its last year).
+ */
+export const WATCHED_STORY_MAX_HOLD_TICKS = 14;
+
+/**
  * A story of a mortal on "Asks you" is never a background story: its tier rises
  * to `shaping`, as The First's always did, so it posts its scenes and stops for
  * the god. Measured on build twenty-two: about a third of a retinue mortal's
@@ -64,12 +72,13 @@ export function isWatchedStory(graph: WorldGraph, action: UnifiedAction): boolea
   return isPausedThreadActor(graph, action.actorId);
 }
 
-/** The actor whose watched story is open, or null. The earliest-started one when (from an old save) several are. */
-export function watchedStoryOwner(graph: WorldGraph, actions: readonly UnifiedAction[]): string | null {
+/** The actor whose watched story is open (and, given `tick`, not past the hold cap), or null. The earliest-started one when several are. */
+export function watchedStoryOwner(graph: WorldGraph, actions: readonly UnifiedAction[], tick?: number): string | null {
   try {
     let best: UnifiedAction | null = null;
     for (const a of actions) {
       if (!isWatchedStory(graph, a)) continue;
+      if (tick !== undefined && tick - a.startTick > WATCHED_STORY_MAX_HOLD_TICKS) continue;
       if (!best || a.startTick < best.startTick) best = a;
     }
     return best ? best.actorId : null;

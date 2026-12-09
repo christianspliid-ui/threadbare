@@ -761,7 +761,7 @@ export function phaseAgentDecision(
   // Build twenty-three — one watched story at a time. The mortal whose story is
   // open now; updated below when a paused mortal starts one this tick. The paused
   // mortals decide longest-drought first, so the next turn goes to who waited.
-  let storyOwner = watchedStoryOwner(graph, state.unifiedActions);
+  let storyOwner = watchedStoryOwner(graph, state.unifiedActions, state.tick);
 
   for (const actor of orderPausedActorsByDrought(actors, graph, state.tick)) {
     const agentId = actor.id;
