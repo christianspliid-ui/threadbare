@@ -25,6 +25,7 @@
  * NFP #3 (Determinism): rng passed explicitly; the family draw is one seeded rng() call.
  */
 
+import { seedWaitsForWatchedStory } from './watchedStory';
 import type { GameState, TickEvent } from '../types/gameState';
 import type { AppointmentMissReason, PendingEncounterSeed, PlantedAppointment, UnifiedActionTemplate } from '../types/unifiedAction';
 import {
@@ -979,6 +980,12 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
       );
       if (agentBusy) {
         // Agent busy — keep seed for next tick (not triggered yet, no trace)
+        remaining.push(seed);
+        continue;
+      }
+      // Build twenty-three — one watched story at a time: a seeded story for a paused
+      // mortal waits while another mortal's story is open (bounded by the hold cap).
+      if (seedWaitsForWatchedStory(state.graph, nextActions, seed.targetAgentId, resolvedTemplateId, tick)) {
         remaining.push(seed);
         continue;
       }

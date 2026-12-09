@@ -17,8 +17,9 @@ import type { GameState } from '../../types/gameState';
 import { buildLedgerRows } from '../threadedChapters';
 import { buildLedgerRail } from '../views/ledgerRail';
 
-// THR-2179: Heal the Sick now deals a step-0 hand; Meditate on the Spheres is still alone.
-const ALONE_CHAPTER = 'ts.quest.meditate_on_spheres';
+// Build twenty-three: every registered scene now deals a hand on its rolling steps,
+// so "Theirs alone" is pinned on a scene built here, with no move at any step.
+const ALONE_CHAPTER = 'test.alone_chapter';
 const GALLOWS_PARDON = 'encounter.town.gallows_pardon';
 const ORACLE_CONSULTED = 'reputation.eye.the_oracle_consulted';
 /** A Ledger-eligible (`isEncounterAction`) chapter shaped like Heal the Sick: no step offers a move. */
@@ -46,14 +47,21 @@ function makeGraph(attentionMode: 'pause' | 'auto_resolve' | null, courtPosition
   return g;
 }
 
+const ALONE: UnifiedActionTemplate = {
+  ...getUnifiedTemplateById('encounter.town.gallows_pardon')!,
+  id: ALONE_CHAPTER,
+  steps: getUnifiedTemplateById('encounter.town.gallows_pardon')!.steps.map(s => ({ ...s, nudges: undefined, deal: undefined, variants: undefined, fallback: undefined }) as never),
+} as UnifiedActionTemplate;
+
 function template(id: string): UnifiedActionTemplate {
+  if (id === ALONE_CHAPTER) return ALONE;
   const t = getUnifiedTemplateById(id);
   if (!t) throw new Error(`template ${id} is not registered`);
   return t;
 }
 
 describe('chapterOffersPlayerMove (THR-2178)', () => {
-  it('Meditate on the Spheres offers no move at any step: false', () => {
+  it('a scene with no move at any step: false', () => {
     expect(chapterOffersPlayerMove(template(ALONE_CHAPTER))).toBe(false);
   });
 
@@ -142,7 +150,11 @@ describe('the Ledger rows carry the word (THR-2178)', () => {
   }
 
   it('a live chapter on an "Asks you" thread reads its word on both Ledger rows', () => {
-    const alone = stateWith(HEALERS_OATH, 'pause');
+    // Build twenty-three: Heal the Sick now deals a hand on every rolling step, so it
+    // waits; a background-tier chapter is the one that is still theirs alone.
+    const healers = stateWith(HEALERS_OATH, 'pause');
+    expect(buildLedgerRows(healers)[0]?.waitWord).toBe('waits');
+    const alone = { ...healers, unifiedActions: healers.unifiedActions.map(a => ({ ...a, effectiveTier: 'background' })) } as GameState;
     expect(buildLedgerRows(alone)[0]?.waitWord).toBe('theirs_alone');
     expect(buildLedgerRail(alone, { seenChronicle: 0, seenLedger: 0, threadsWaiting: 0 }).ledger.rows[0]?.waitWord).toBe('theirs_alone');
     expect(buildLedgerRows(stateWith(GALLOWS_PARDON, 'pause'))[0]?.waitWord).toBe('waits');

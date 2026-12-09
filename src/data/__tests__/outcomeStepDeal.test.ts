@@ -41,7 +41,10 @@ describe('withOutcomeStepDeal', () => {
   });
 
   it('returns the same template when there is nothing to deal', () => {
-    const noDeal = template(step(), { branchOnStep: 0, variants: { positive: step() }, fallback: step() });
+    // Build twenty-three: a scene with no move anywhere is dealt too, so "nothing to
+    // deal" is a scene whose steps do not roll.
+    const calm = step({ difficulty: 0 });
+    const noDeal = template(calm, { branchOnStep: 0, variants: { positive: calm }, fallback: calm });
     expect(withOutcomeStepDeal(noDeal)).toBe(noDeal);
     const routine = { ...template(step({ deal: DEAL }), { branchOnStep: 0, variants: {}, fallback: step() }), routine: true } as UnifiedActionTemplate;
     expect(withOutcomeStepDeal(routine)).toBe(routine);
@@ -79,4 +82,14 @@ describe('build twenty: every rolling step of a dealt scene answers to the playe
       });
     },
   );
+});
+
+describe('build twenty-three: a scene with no move anywhere is dealt by its reach', () => {
+  it('every rolling step of a once "Theirs alone" scene gets a hand', () => {
+    const t = { id: 't', name: 'T', steps: [step(), step({ reach: 'iron', difficulty: 0 }), step({ reach: 'iron' })] } as unknown as UnifiedActionTemplate;
+    const out = withOutcomeStepDeal(t).steps as ActionStep[];
+    expect(out[0].deal?.tags).toEqual(['social', 'presence']);
+    expect(out[1].deal).toBeUndefined();
+    expect(out[2].deal?.tags).toEqual(['might', 'peril']);
+  });
 });
