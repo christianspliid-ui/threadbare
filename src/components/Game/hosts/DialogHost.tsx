@@ -71,6 +71,7 @@ import { AscendantBeatModal } from '../AscendantBeatModal';
 import { companionOfferView } from '../companionOfferView';
 import { DoomClockDetail } from '../DoomClockDetail';
 import { MandateDetail } from '../MandateDetail';
+import { selectWinPaths } from '../../../engine/views/subjects/godSheet';
 import { EventPopup } from '../EventPopup';
 import { doomStayNotice, DOOM_STAY_NOTICE_EVENT_TYPE, type DoomStayNotice } from '../../../engine/views/doomStayNotice';
 import { selectRaceLever, selectRaceView } from '../../../engine/views/subjects/godSheet';
@@ -474,6 +475,7 @@ export function DialogHost({
           lever={raceLeverView}
           // THR-2252: the Stay lever reuses the Doom dialog's handler (close, open the god's page).
           onStay={() => { setMandateDetailOpen(false); openAgentSheetForId(gameState.ascendantId); }}
+          paths={mandateDetailOpen ? selectWinPaths(gameState, gameState.mandateState.progress ?? 0) : undefined}
         />
       )}
 
