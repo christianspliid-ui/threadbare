@@ -20,7 +20,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import type { ReachDomain } from '../../types/traits';
-import { DOMAIN_WORD_SCALES } from '../../data/domain-words';
+import { DOMAIN_WORD_SCALES, REACH_RUNG_PHRASES } from '../../data/domain-words';
 import { MAGNITUDE_DOTS_TOTAL } from '../../data/item-stat-bands';
 import { StepDots } from './StepDots';
 import { Tooltip } from './Tooltip';
@@ -109,6 +109,13 @@ export function ReachStanding({
         }}
       >
         &middot; {wordOwner ? `${wordOwner}: ` : ''}{word}
+        {/* Build twenty-two — the title row says where the word sits on its
+            ladder; the sheet's dots already do. */}
+        {wordOwner && revealed && layout === 'inline' && (
+          <span data-testid="reach-rung-phrase" style={{ fontVariant: 'normal', letterSpacing: 0, opacity: 0.75 }}>
+            , {REACH_RUNG_PHRASES[clampedTier]}
+          </span>
+        )}
       </span>
     </span>
   );

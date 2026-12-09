@@ -48,6 +48,16 @@ export const DOMAIN_WORD_SCALES: Record<ReachDomain, [string, string, string, st
 };
 
 /**
+ * Build twenty-two — where a rank word sits on its ladder, said beside it on the
+ * scene's title row ("Seren: Blind, lowest of five"). Agent players read "Blind"
+ * as literally blind and "Unseen" as untrained: a bare rank word does not say it
+ * is a rung, or which one. Index = tier (0–4).
+ */
+export const REACH_RUNG_PHRASES: readonly [string, string, string, string, string] = [
+  'lowest of five', 'second of five', 'middle of five', 'fourth of five', 'highest of five',
+];
+
+/**
  * Convert a numeric domain value (0–10) to a word.
  * Tier = Math.min(4, Math.floor(clamped / 2))
  * Examples:
