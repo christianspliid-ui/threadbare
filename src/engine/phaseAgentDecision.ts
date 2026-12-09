@@ -46,6 +46,7 @@ import { emitTrace, emitPhaseTiming, isProfilingEnabled, isTracingEnabled } from
 import { countConsecutiveFailures, isFailedOutcome, computeSetbackShift, computeEngagementFit } from './engagementWindow';
 import { createStandingModifierReader, forecastEncounterExpectedUtility } from './plannerForecast';
 import { isEncounterAction } from './chapterArchive';
+import { filterForWatchedStory, isWatchedStory, orderPausedActorsByDrought, surfaceForPausedMortal, watchedStoryOwner } from './watchedStory';
 import { isPausedThreadActor, applyStoryTellingsCap, recordStoryChapterStart, isRoutineTemplate, isTellingsCapRelaxed } from './attentionCadence';
 import { restlessRoadDue, findRestlessRoadDestination, recordRestlessRoad, emitRestlessRoadTrace, buildRestlessRoadEvent } from './restlessRoad';
 import { firstPathRoadDue, firstPathChapters, fittingEntries, recordFirstPathRoad, emitFirstPathRoadTrace, buildFirstPathRoadEvent } from './firstPathRoad';
@@ -757,7 +758,12 @@ export function phaseAgentDecision(
   // holds its opponent before `fightState` exists (plan doc 2026-09-23-mortal-duels §6).
   for (const id of fightParticipantIds(state.unifiedActions)) busyAgentIds.add(id);
 
-  for (const actor of actors) {
+  // Build twenty-three — one watched story at a time. The mortal whose story is
+  // open now; updated below when a paused mortal starts one this tick. The paused
+  // mortals decide longest-drought first, so the next turn goes to who waited.
+  let storyOwner = watchedStoryOwner(graph, state.unifiedActions);
+
+  for (const actor of orderPausedActorsByDrought(actors, graph, state.tick)) {
     const agentId = actor.id;
 
     try {
@@ -1253,7 +1259,7 @@ export function phaseAgentDecision(
 
       // Filter out encounters on cooldown (abandoned/completed recently)
       // Pool size for dynamic cooldown = raw candidates after filter pipeline
-      const candidates = filterByCooldown(
+      let candidates = filterByCooldown(
         cappedCandidates,
         agentId,
         state.encounterProgress,
@@ -1395,6 +1401,9 @@ export function phaseAgentDecision(
       // THR-1582 — the window's setback shift reads the mortal's run of failed
       // engagements since its last success (trap 2 — the stuck spiral).
       const consecutiveFailures = countConsecutiveFailures(state.unifiedActions, agentId, isEncounterAction);
+      // Build twenty-three — after the restless road (which reads her own stories in
+      // reach), so waiting her turn never sends her walking away for a story.
+      candidates = filterForWatchedStory(candidates, agentId, graph, storyOwner, state.tick);
       const decision = scoreAndSelect(
         candidates,
         agentId,
@@ -2666,10 +2675,10 @@ export function phaseAgentDecision(
                 const uaTargetRank = uaTargetPos ? (UA_COURT_RANK[uaTargetPos] ?? -1) : -1;
                 if (uaTargetRank > uaPrimaryRank) uaCourtPos = uaTargetPos;
               }
-              const uaEffectiveTier = resolveEffectiveTier(
+              const uaEffectiveTier = surfaceForPausedMortal(graph, agentId, resolveEffectiveTier(
                 unifiedTemplate.intrinsicTier ?? 'background',
                 uaCourtPos,
-              );
+              ));
 
               const action = {
                 ...createUnifiedAction({
@@ -2693,6 +2702,7 @@ export function phaseAgentDecision(
                 ...(compulsionOverrode ? { compelledByGod: true as const } : {}),
               };
               newUnifiedActions.push(action);
+              if (storyOwner === null && isWatchedStory(graph, action)) storyOwner = agentId;
               // THR-1578: stamp what the mortal knew at commit — its proficiency on
               // the primary reach, the difficulty the steps demand after the scale
               // offset, and the planner's forecast — for the engagement gauge.

@@ -7,6 +7,7 @@
  * literal, because a field the converter drops type-checks and does nothing
  * (THR-838).
  */
+import { REACH_DEAL_TAGS } from '../outcome-step-deal';
 import { describe, expect, it } from 'vitest';
 import { getUnifiedTemplateById } from '../unified-action-templates';
 import { FIRED_TEMPLATE_COMPLETION } from '../content-eval/firedTemplateCompletion';
@@ -42,8 +43,14 @@ describe('THR-1634 E1 — a raw entry\'s deal reaches the shipped template', () 
     // political_intrigue is a sibling entry in the same file with no `deal`
     // (mend_equipment was, until S3 completed it; master_craftsman_challenge, until
     // THR-2128 did).
+    // Build twenty-three: the completion pass adds no deal of its own, but the shipped
+    // scene now deals each rolling step a hand fitted to its reach (DEAL_THEIRS_ALONE_SCENES).
     for (const site of runnableStepSites(shipped('encounter.political_intrigue').steps)) {
-      expect(site.step.deal).toBeUndefined();
+      if ((site.step.difficulty ?? 0) > 0) {
+        expect(site.step.deal?.tags).toEqual(REACH_DEAL_TAGS[site.step.reach as keyof typeof REACH_DEAL_TAGS]);
+      } else {
+        expect(site.step.deal).toBeUndefined();
+      }
     }
   });
 });

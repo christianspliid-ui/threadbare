@@ -35,6 +35,8 @@ const SILENT_EVERY = 3;
 /** Looks at a held clock this many times before trying the fallbacks, then gives up. */
 const HOLD_TRIES_BEFORE_FALLBACK = 3;
 const HOLD_TRIES_BEFORE_STOP = 8;
+/** Tick batches in a row that leave the world tick where it was before the run stops and names the holder. */
+const STALLS_BEFORE_STOP = 5;
 const BOOT_TIMEOUT_MS = 120_000;
 /** Waits of three seconds each a blank opening screen gets before the run calls it stuck. */
 const OPENING_BLANK_WAITS = 40;
@@ -202,6 +204,8 @@ async function walkOpening(page) {
 async function play(page) {
   const startedAt = Date.now();
   let ticks = 0;
+  let lastWorldTick = null;
+  let stalls = 0;
   let sceneSteps = 0;
   let holdTries = 0;
   let lastDate = '';
@@ -415,15 +419,31 @@ async function play(page) {
     // World time is about to pass, so any step asked again after this is a new ask.
     stepAsks.clear();
     const tickStarted = Date.now();
-    const error = await page.evaluate(async (n) => {
+    const { error, worldTick } = await page.evaluate(async (n) => {
       try {
-        await window.__DEBUG.tick(n);
-        return null;
+        const r = await window.__DEBUG.tick(n);
+        return { error: r?.error ?? null, worldTick: r?.tick ?? null };
       } catch (e) {
-        return e instanceof Error ? e.message : String(e);
+        return { error: e instanceof Error ? e.message : String(e), worldTick: null };
       }
     }, TICKS_PER_STEP);
     if (error) record('error', { date, text: `tick threw: ${error}` });
+    // A world that no longer moves: say who holds it, then stop rather than spin.
+    if (worldTick !== null && worldTick === lastWorldTick) {
+      stalls += 1;
+      if (stalls >= STALLS_BEFORE_STOP) {
+        const why = await page.evaluate(async () => ({
+          clock: await window.__DEBUG.getClockHold?.(),
+          interrupts: await window.__DEBUG.getInterruptState?.(),
+        })).catch((e) => ({ failed: String(e) }));
+        record('stuck', { date, title: 'the world stopped moving', text: `tick ${worldTick}: ${JSON.stringify(why).slice(0, 3000)}` });
+        await page.screenshot({ path: path.join(OUT_DIR, 'stuck.png'), timeout: 20_000 }).catch(() => {});
+        return;
+      }
+    } else {
+      stalls = 0;
+    }
+    lastWorldTick = worldTick;
     await collectTraces(page);
     ticks += TICKS_PER_STEP;
     // Why the offer of new mortals has or has not come, sampled so a late offer can be explained.
