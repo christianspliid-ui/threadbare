@@ -43,7 +43,10 @@ export type GrudgeCause =
   // THR-1548 — a fight that struck one of them down and left them alive (the mauled
   // face). An injury with a name on it, like the ownership band's two: it licenses
   // the plot in return, so the scarred may one day plot back.
-  | 'blood_drawn';
+  | 'blood_drawn'
+  // 2026-12-09 — a threaded mortal lost a scene of people to a named opponent
+  // (`lossMark.ts`). An injury with a name on it: it licenses a plot either way.
+  | 'scene_lost';
 
 export interface WriteGrudgeOptions {
   /** The event node the grudge traces back to, when one exists. */
@@ -74,7 +77,7 @@ export interface WriteGrudgeOptions {
  * (`mentorship_break`, `attempted_killing`) that never pass through here.
  */
 const INJURY_CAUSES: ReadonlySet<string> = new Set<GrudgeCause>([
-  'group_engagement', 'grievance_cooled', 'command_seized', 'usurpation_failed', 'blood_drawn',
+  'group_engagement', 'grievance_cooled', 'command_seized', 'usurpation_failed', 'blood_drawn', 'scene_lost',
 ]);
 
 /**
