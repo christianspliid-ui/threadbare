@@ -525,6 +525,32 @@ function locationDangerLevel(graph: WorldGraph, locationId: string, dangerMap?: 
   return dangerMap.get(hexKey(col, row)) ?? 0;
 }
 
+/**
+ * Everything {@link EncounterCacheManager.buildFullCache} reads, as one string: the
+ * difficulty tier, the danger map, and for every location node (both tiers) the
+ * properties the build consults, its `contains` children and whether a sacred route
+ * ends there. Two equal keys on the same graph mean a full build would produce the
+ * same cache, so `ensureEncounterCache` may keep the one it has. A new input to the
+ * build must be added here too, or the cache goes stale after a change to it; the
+ * contract test `encounterCacheSkip` builds both ways and compares.
+ */
+export function encounterCacheInputKey(
+  graph: WorldGraph,
+  tick: number,
+  dangerMap?: Map<string, number>,
+): string {
+  const parts: string[] = [selectDifficultyTier(tick)];
+  if (dangerMap) for (const [k, v] of dangerMap) parts.push(`${k}=${v}`);
+  parts.push('|');
+  for (const loc of graph.getNodesByType('location')) {
+    const p = loc.properties as Record<string, unknown>;
+    const children = graph.getOutgoingEdges(loc.id, 'contains').map(e => e.target).join(',');
+    const routed = graph.getIncomingEdges(loc.id, 'sacred_route').length > 0 ? 1 : 0;
+    parts.push(`${loc.id};${String(p.locationType)};${String(p.locationSubtype)};${String(p.hexCol)};${String(p.hexRow)};${String(p.parentLocationId)};${String(p.sublocationTypeId)};${children};${routed}`);
+  }
+  return parts.join('\n');
+}
+
 // ─── Cache Manager ──────────────────────────────────────────────
 
 /**

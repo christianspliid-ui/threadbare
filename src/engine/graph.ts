@@ -36,6 +36,51 @@ export class WorldGraph {
   private outgoingByType = new Map<string, Map<string, Set<string>>>(); // nodeId → EdgeType → Set<edgeId>
   private incomingByType = new Map<string, Map<string, Set<string>>>(); // nodeId → EdgeType → Set<edgeId>
 
+  /**
+   * Change counters for derived reads that are costly to recompute and rarely change
+   * (first user: the aura emitter list in effectAura.ts). `edgeTypeVersion(t)` moves
+   * whenever an edge of type `t` is added, removed or retargeted, so a cache that reads
+   * `possesses` edges survives the constant `located_at` churn of mortals walking.
+   * `typeChangeVersion` moves when a node or edge changes type. `propertyVersions`
+   * moves per property key written through `updateNode`, so a cache that depends on one
+   * property (say `effects`) is not thrown away every time an unrelated one (say
+   * `hunger`) is written. Writes that bypass `updateNode` by mutating `node.properties`
+   * in place are invisible here; a cache keyed on these must only read properties that
+   * are written through `updateNode`.
+   */
+  private edgeTypeVersions = new Map<string, number>();
+  private _typeChangeVersion = 0;
+  private propertyVersions = new Map<string, number>();
+  private memo = new Map<string, { key: string; value: unknown }>();
+
+  edgeTypeVersion(type: string): number {
+    return this.edgeTypeVersions.get(type) ?? 0;
+  }
+
+  get typeChangeVersion(): number {
+    return this._typeChangeVersion;
+  }
+
+  private bumpEdgeType(type: string): void {
+    this.edgeTypeVersions.set(type, (this.edgeTypeVersions.get(type) ?? 0) + 1);
+  }
+
+  propertyVersion(key: string): number {
+    return this.propertyVersions.get(key) ?? 0;
+  }
+
+  /**
+   * Graph-scoped memo: returns the cached value for `slot` while `key` is unchanged,
+   * else recomputes. Lives on the graph instance, so it is per session by construction.
+   */
+  memoize<T>(slot: string, key: string, compute: () => T): T {
+    const hit = this.memo.get(slot);
+    if (hit && hit.key === key) return hit.value as T;
+    const value = compute();
+    this.memo.set(slot, { key, value });
+    return value;
+  }
+
   private static addToIndex(index: Map<string, Set<string>>, key: string, id: string): void {
     let set = index.get(key);
     if (!set) {
@@ -166,10 +211,16 @@ export class WorldGraph {
         : existing.properties,
     };
     this.nodes.set(id, next);
+    if (updates.properties) {
+      for (const key of Object.keys(updates.properties)) {
+        this.propertyVersions.set(key, (this.propertyVersions.get(key) ?? 0) + 1);
+      }
+    }
     if (next.type !== existing.type) {
       // Keeps its position in `nodes`, so rebuild both type sets in that order.
       this.rebuildNodeTypeIndex(existing.type);
       this.rebuildNodeTypeIndex(next.type);
+      this._typeChangeVersion++;
     }
   }
 
@@ -251,6 +302,7 @@ export class WorldGraph {
     WorldGraph.addToIndex(this.edgesByType, edge.type, edge.id);
     WorldGraph.addToAdjacencyIndex(this.outgoingByType, edge.source, edge.type, edge.id);
     WorldGraph.addToAdjacencyIndex(this.incomingByType, edge.target, edge.type, edge.id);
+    this.bumpEdgeType(edge.type);
   }
 
   getEdge(id: string): GraphEdge | undefined {
@@ -266,6 +318,7 @@ export class WorldGraph {
     this.incomingByType.get(edge.target)?.get(edge.type)?.delete(id);
     this.edgesByType.get(edge.type)?.delete(id);
     this.edges.delete(id);
+    this.bumpEdgeType(edge.type);
   }
 
   /**
@@ -298,6 +351,7 @@ export class WorldGraph {
     this.outgoingByType.get(existing.source)?.get(existing.type)?.delete(id);
     WorldGraph.addToAdjacencyIndex(this.outgoingByType, newSource, existing.type, id);
     this.edges.set(id, { ...existing, source: newSource });
+    this.bumpEdgeType(existing.type);
   }
 
   updateEdge(id: string, updates: Partial<GraphEdge>): void {
@@ -320,6 +374,7 @@ export class WorldGraph {
       // `retargetEdgeSource`), so look it up where it actually sits.
       this.rebuildEdgeTypeIndex(existing.type);
       this.rebuildEdgeTypeIndex(next.type);
+      this._typeChangeVersion++;
       for (const [nodeId, set] of this.outgoing) {
         if (set.has(id)) this.rebuildAdjacencyIndex(this.outgoing, this.outgoingByType, nodeId);
       }

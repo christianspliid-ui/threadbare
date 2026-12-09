@@ -211,6 +211,45 @@ describe('collectAuraEffectsNear', () => {
     expect(() => collectAuraEffectsNear(graph, tgtPos('tgt', 0, 0, 'faction-a'))).not.toThrow();
     expect(collectAuraEffectsNear(graph, tgtPos('tgt', 0, 0, 'faction-a'))).toEqual([]);
   });
+
+  // The emitter list is remembered on the graph between calls; these pin that it
+  // never answers from a world that has since changed.
+  it('sees an aura picked up after an earlier call', () => {
+    const graph = makeGraph();
+    addAgentAtHex(graph, 'src', 0, 0, 'faction-a');
+    addAgentAtHex(graph, 'tgt', 1, 0, 'faction-a');
+    expect(collectAuraEffectsNear(graph, tgtPos('tgt', 1, 0, 'faction-a'))).toEqual([]);
+
+    addAuraAttachment(graph, 'src', 'attach-1', 'all', 5);
+    expect(collectAuraEffectsNear(graph, tgtPos('tgt', 1, 0, 'faction-a')).map(e => e.sourceAgentId)).toEqual(['src']);
+
+    graph.removeEdge('edge-attach-src-attach-1');
+    expect(collectAuraEffectsNear(graph, tgtPos('tgt', 1, 0, 'faction-a'))).toEqual([]);
+  });
+
+  it('sees an aura rewritten on an item the emitter already holds', () => {
+    const graph = makeGraph();
+    addAgentAtHex(graph, 'src', 0, 0, 'faction-a');
+    addAgentAtHex(graph, 'tgt', 1, 0, 'faction-a');
+    addAuraAttachment(graph, 'src', 'attach-1', 'all', 5);
+    expect(collectAuraEffectsNear(graph, tgtPos('tgt', 1, 0, 'faction-a'))[0].value).toBe(5);
+
+    graph.updateNode('attach-1', { properties: { effects: [{ type: 'aura', radius: 2, target: 'all', reach: 'combat', value: 9 }] } });
+    expect(collectAuraEffectsNear(graph, tgtPos('tgt', 1, 0, 'faction-a'))[0].value).toBe(9);
+  });
+
+  it('measures an emitter where it stands now, not where it stood at the last call', () => {
+    const graph = makeGraph();
+    addAgentAtHex(graph, 'src', AURA_MAX_RADIUS + 5, 0, 'faction-a');
+    addAgentAtHex(graph, 'tgt', 0, 0, 'faction-a');
+    addAuraAttachment(graph, 'src', 'attach-1', 'all', 5);
+    expect(collectAuraEffectsNear(graph, tgtPos('tgt', 0, 0, 'faction-a'))).toEqual([]);
+
+    // Walk the emitter next to the target.
+    graph.removeEdge('edge-loc-src');
+    graph.addEdge({ id: 'edge-loc-src-2', source: 'src', target: 'loc-tgt', type: 'located_at', properties: {} });
+    expect(collectAuraEffectsNear(graph, tgtPos('tgt', 0, 0, 'faction-a')).map(e => e.sourceAgentId)).toEqual(['src']);
+  });
 });
 
 describe('selectAuraEmitters', () => {
