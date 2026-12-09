@@ -36,6 +36,8 @@ const SILENT_EVERY = 3;
 const HOLD_TRIES_BEFORE_FALLBACK = 3;
 const HOLD_TRIES_BEFORE_STOP = 8;
 const BOOT_TIMEOUT_MS = 120_000;
+/** Waits of three seconds each a blank opening screen gets before the run calls it stuck. */
+const OPENING_BLANK_WAITS = 40;
 /** A step that asks for the player this many times is not moving on. */
 const SAME_STEP_ASKS_BEFORE_STOP = 3;
 const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
@@ -171,6 +173,7 @@ async function waitForServer() {
 async function walkOpening(page) {
   await clickButton(page, 'New World');
   let lastOptions = '';
+  let blankWaits = 0;
   for (let step = 0; step < OPENING_MAX_STEPS; step += 1) {
     await page.waitForTimeout(3000);
     const seen = await page.evaluate(() => ({
@@ -186,6 +189,9 @@ async function walkOpening(page) {
     const pick = options.length > 0 && options.join('|') !== lastOptions ? options[0] : (advance ?? options[0]);
     await shot(page, 'opening', (options[0] ?? advance ?? `step-${step}`).replace(/-?\d+$/, ''));
     record('opening', { date: 'the opening', text: oneLine(seen.text, 1200), played: pick ?? null });
+    // A cold dev server can take a minute to compile the opening's first screen:
+    // a blank page is waited out, not read as a dead end.
+    if (!pick && blankWaits < OPENING_BLANK_WAITS) { blankWaits += 1; step -= 1; continue; }
     if (!pick) break;
     lastOptions = options.join('|');
     await clickTestId(page, pick);

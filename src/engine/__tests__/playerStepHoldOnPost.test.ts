@@ -134,11 +134,13 @@ describe('THR-2052 — holdStepsForPostedBeats', () => {
 });
 
 describe('THR-2140 — a step with no player move is neither held nor auto-opened', () => {
-  it('reads Tend the Shrine: step 1 offers a move, step 2 does not', () => {
+  it('reads Tend the Shrine: both steps offer a move (build twenty), a step with none does not', () => {
     const tpl = getUnifiedTemplateById('ts.quest.tend_shrine');
     expect(tpl).toBeDefined();
     expect(stepOffersPlayerMove(tpl, 0, [])).toBe(true);
-    expect(stepOffersPlayerMove(tpl, 1, [])).toBe(false);
+    expect(stepOffersPlayerMove(tpl, 1, [])).toBe(true);
+    const bare = { ...tpl!, steps: [{ ...(tpl!.steps[1] as object), deal: undefined, nudges: undefined }] } as unknown as typeof tpl;
+    expect(stepOffersPlayerMove(bare, 0, [])).toBe(false);
   });
 
   it('reads The Merchant\'s Favor: the branch step that decides it is dealt a hand (build nineteen)', () => {

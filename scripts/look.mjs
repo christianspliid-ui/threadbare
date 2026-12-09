@@ -40,6 +40,7 @@ await page.goto(`${BASE}/?view=game&seeded&size=medium${extra}`, { waitUntil: 'd
 await page.waitForFunction(() => window.__DEBUG?.tick, null, { timeout: 120_000 });
 const has = (sel) => page.locator(sel).first().isVisible().catch(() => false);
 let found = false;
+let stops = 0;
 for (let i = 0; i < MAX_STEPS && !found; i += 1) {
   if (await has(TARGETS[want])) { found = true; break; }
   if (want === 'swing' && (await has(TARGETS.scene))) {
@@ -52,7 +53,10 @@ for (let i = 0; i < MAX_STEPS && !found; i += 1) {
     continue;
   }
   if ((want === 'aftermath' || want === 'swing') && (await has(TARGETS.scene))) {
-    await page.locator(TARGETS.scene).click();
+    stops += 1;
+    // A covering layer (a first-use hint, a gift) can sit over the button: press it anyway.
+    await page.locator(TARGETS.scene).first().click({ timeout: 5000 })
+      .catch(() => page.locator(TARGETS.scene).first().evaluate((el) => el.click()));
     await page.waitForTimeout(2500);
     continue;
   }
@@ -68,5 +72,5 @@ await page.screenshot({ path: `${OUT}/${tag}-top.png`, animations: 'disabled' })
 await page.evaluate(() => { const c = document.querySelector('[data-testid="veil-content-column"], [data-testid="aftermath-content-column"]'); if (c) c.scrollTop = c.scrollHeight; });
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${OUT}/${tag}-bottom.png`, animations: 'disabled' });
-console.log(`look: ${OUT}/${tag}-top.png and -bottom.png`);
+console.log(`look: ${OUT}/${tag}-top.png and -bottom.png${want === 'aftermath' ? ` (the scene stopped for the player ${stops} time${stops === 1 ? '' : 's'})` : ''}`);
 await browser.close();

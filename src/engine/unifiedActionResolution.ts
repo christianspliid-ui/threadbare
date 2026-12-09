@@ -1342,7 +1342,11 @@ export function buildEncounterAftermathOverview(
   const lead = causeLine ?? outcomeSentence(actorName, templateName, outcome);
   // 2026-12-06 — a loss ends on its result. "…left one skill shift behind in the
   // world" under "Lost" read as a consolation tally; the rows say what was left.
-  if (outcome && LOSS_OUTCOMES.has(outcome)) return lead;
+  // Build twenty — a win ends on its result too (`OVERVIEW_TALLY_ON_WIN`). Agent
+  // players read "left one reward, two skill shifts behind in the world" as
+  // machine-made, and "one lasting consequence" as a promise the line never named;
+  // the rows under it name every one of them.
+  if (!OVERVIEW_TALLY_ON_WIN || (outcome && LOSS_OUTCOMES.has(outcome))) return lead;
   if (!highlightPhrase) {
     return `${lead} The scene moved on quietly, but the world still bent a little around it.`;
   }
@@ -1352,6 +1356,13 @@ export function buildEncounterAftermathOverview(
   const author = godTouched ? 'Your nudge' : `${actorName}'s choices`;
   return `${lead} ${author} left ${highlightPhrase} behind in the world.`;
 }
+
+/**
+ * Build twenty — whether a won ending's first line ends on a tally of what it left
+ * ("Your nudge left one reward, two skill shifts behind in the world"). `false`: the
+ * line ends on its result and the rows below say what changed.
+ */
+export const OVERVIEW_TALLY_ON_WIN = false;
 
 function buildEncounterAftermathReactions(
   template: UnifiedActionTemplate,

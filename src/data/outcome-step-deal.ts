@@ -18,7 +18,8 @@
  * keeps them; a step that rolls nothing (`difficulty` 0) stays moveless.
  */
 
-import type { ActionStep, ActionStepBranch, UnifiedActionTemplate } from '../types/unifiedAction';
+import type { ActionStep, ActionStepBranch, DealContextTag, UnifiedActionTemplate } from '../types/unifiedAction';
+import type { ReachDomain } from '../types/traits';
 import { NUDGE_HAND_MIN } from './content-eval/nudgeAuthoringConstants';
 
 /** Kill switch. `false` restores the unseen deciding step. */
@@ -38,28 +39,82 @@ function dealt(step: ActionStep, deal: NonNullable<ActionStep['deal']>): ActionS
 }
 
 /**
- * Give each moveless, rolling variant of a branch step the deal of the step it
- * branches on. Returns the same object when nothing changes.
+ * Build twenty — what a step's reach is about, for the dealer's context term, when the
+ * scene declares no deal anywhere (its moves are all authored specials). Two tags each,
+ * the pair the authored deals of that reach use most.
+ */
+export const REACH_DEAL_TAGS: Readonly<Record<ReachDomain, readonly DealContextTag[]>> = {
+  iron: ['might', 'peril'],
+  gold: ['social', 'craft'],
+  shadow: ['shadow', 'finesse'],
+  veil: ['lore', 'insight'],
+  heart: ['social', 'presence'],
+  eye: ['insight', 'lore'],
+  stone: ['craft', 'labor'],
+  star: ['lore', 'wild'],
+};
+
+/**
+ * Build twenty — a scene's other rolling steps answer to the player too. Agent players
+ * on build nineteen still met "your cards were on another step, and this one was faced
+ * alone" (Consecrate the Ground) and haggles whose last two steps played themselves.
+ * `false` keeps build nineteen's rule: only the deciding branch step of a dealt scene.
+ */
+export const DEAL_EVERY_ROLLING_STEP = true;
+
+/** The deal a moveless step borrows: the nearest dealt step before it, else the first after it. */
+function borrowedDeal(
+  steps: readonly (ActionStep | ActionStepBranch)[],
+  index: number,
+  reach: ReachDomain,
+): NonNullable<ActionStep['deal']> {
+  const plain = (s: ActionStep | ActionStepBranch | undefined) => (s && !isBranch(s) ? s.deal : undefined);
+  let found: ActionStep['deal'];
+  for (let i = index - 1; i >= 0 && !found; i--) found = plain(steps[i]);
+  for (let i = index + 1; i < steps.length && !found; i++) found = plain(steps[i]);
+  const deal = found ?? { count: NUDGE_HAND_MIN, tags: REACH_DEAL_TAGS[reach] };
+  // A borrowed deal stands alone (the step authors no specials), so the fill alone
+  // must make a whole hand.
+  return { ...deal, count: Math.max(deal.count, NUDGE_HAND_MIN) };
+}
+
+/**
+ * Give each moveless, rolling step of a scene that offers the player any move a hand:
+ * a branch step's variants get the deal of the step they branch on (build nineteen);
+ * any other such step, and a branch whose source deals nothing, borrows the nearest
+ * deal in the scene, or a hand fitted to its reach. A scene that offers no move at all
+ * ("Theirs alone") is left as written. Returns the same object when nothing changes.
  */
 export function withOutcomeStepDeal(template: UnifiedActionTemplate): UnifiedActionTemplate {
   if (!DEAL_OUTCOME_STEPS || template.routine === true) return template;
   const steps = template.steps ?? [];
+  if (DEAL_EVERY_ROLLING_STEP) {
+    const anyMove = steps.some((s) => (isBranch(s) ? [...Object.values(s.variants), s.fallback] : [s]).some(offersMove));
+    if (!anyMove) return template;
+  }
   let changed = false;
-  const next = steps.map((step) => {
-    if (!isBranch(step)) return step;
+  const next = steps.map((step, index) => {
+    if (!isBranch(step)) {
+      if (!DEAL_EVERY_ROLLING_STEP || offersMove(step) || !((step.difficulty ?? 0) > 0)) return step;
+      changed = true;
+      return { ...step, deal: borrowedDeal(steps, index, step.reach) };
+    }
     const source = steps[step.branchOnStep];
-    if (!source || isBranch(source) || source.deal === undefined) return step;
+    const sourceDeal = source && !isBranch(source) ? source.deal : undefined;
+    if (!sourceDeal && !DEAL_EVERY_ROLLING_STEP) return step;
     // The deciding step authors no cards of its own, so the fill alone must make a
     // whole hand (`NUDGE_HAND_MIN`); the step it branches on had its specials too.
-    const deal = { ...source.deal, count: Math.max(source.deal.count, NUDGE_HAND_MIN) };
+    const dealFor = (v: ActionStep) => (sourceDeal
+      ? { ...sourceDeal, count: Math.max(sourceDeal.count, NUDGE_HAND_MIN) }
+      : borrowedDeal(steps, index, v.reach));
     const variants: Record<string, ActionStep> = {};
     let stepChanged = false;
     for (const [key, variant] of Object.entries(step.variants)) {
-      const out = dealt(variant, deal);
+      const out = dealt(variant, dealFor(variant));
       if (out !== variant) stepChanged = true;
       variants[key] = out;
     }
-    const fallback = dealt(step.fallback, deal);
+    const fallback = dealt(step.fallback, dealFor(step.fallback));
     if (fallback !== step.fallback) stepChanged = true;
     if (!stepChanged) return step;
     changed = true;

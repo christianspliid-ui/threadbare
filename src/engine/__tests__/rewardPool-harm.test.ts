@@ -170,9 +170,8 @@ describe('THR-2095 — a harmful change is never a boon', () => {
   it('the overview line counts a harmful draw as a trait change, never as a reward', () => {
     const overview = buildEncounterAftermathOverview('Hesper', 'Faction Bounty', 'success', [harmfulRewardChange()], false);
     expect(overview).not.toMatch(/reward/);
-    expect(overview).toMatch(/trait change/);
-    const unflagged = buildEncounterAftermathOverview('Hesper', 'Faction Bounty', 'success', [harmfulRewardChange({ harmful: undefined })], false);
-    expect(unflagged).toMatch(/one reward/);
+    // Build twenty — the line ends on its result (OVERVIEW_TALLY_ON_WIN); the rows count.
+    expect(overview).toBe('Hesper won Faction Bounty.');
   });
 
   it('falsifying arm: the same change without the flag still reads BOON (the reported bug)', () => {

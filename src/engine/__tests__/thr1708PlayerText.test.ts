@@ -73,7 +73,8 @@ describe('THR-1708 (3) — "Your nudge" only when the god played into the encoun
     expect(godTouchedEncounter({ choiceHistory: [entry({})] })).toBe(false);
     const line = buildEncounterAftermathOverview('Thessa', 'Mend Equipment', 'success', changes, false);
     expect(line).not.toMatch(/your nudge/i);
-    expect(line).toContain("Thessa's choices left");
+    // Build twenty — the line ends on its result; nothing on it credits the god.
+    expect(line).toBe('Thessa won Mend Equipment.');
   });
 
   it('a committed nudge (recorded or live) earns "Your nudge"', () => {
@@ -81,6 +82,8 @@ describe('THR-1708 (3) — "Your nudge" only when the god played into the encoun
     expect(godTouchedEncounter({ activeNudges: ['nudge.steady'] })).toBe(true);
     expect(godTouchedEncounter({ choiceHistory: [entry({ interventionType: 'supportive', essenceSpent: 1 })] })).toBe(true);
     const line = buildEncounterAftermathOverview('Thessa', 'The Bridge', 'success', changes, true);
-    expect(line).toContain('Your nudge left');
+    // Build twenty — the won line ends on its result (OVERVIEW_TALLY_ON_WIN); the
+    // cause line, not a tally, says what the cards did.
+    expect(line).toBe('Thessa won The Bridge.');
   });
 });
