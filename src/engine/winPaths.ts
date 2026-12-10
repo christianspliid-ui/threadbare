@@ -1,0 +1,105 @@
+/**
+ * Ways to win (build twenty-four).
+ *
+ * Spliid, 2026-12-09: "mandate should be a great, flexible set of win conditions to
+ * make the game interesting and allow for varied ways of playing".
+ *
+ * The Mandate's sphere growth stays one way. Beside it, three more are open all game,
+ * each judged by what the god's bound mortals actually do:
+ *
+ * | id         | what counts                                                     |
+ * |------------|-----------------------------------------------------------------|
+ * | legend     | story chapters won by a bound mortal (not daily life)            |
+ * | dominion   | places, holdings and roads a bound mortal owns or controls       |
+ * | apotheosis | a bound mortal becomes an aspect of the god                     |
+ *
+ * The first path to reach its target completes the Mandate (`phaseMandate`). Targets
+ * sit above what an age with nobody playing reaches (`npm run census:win-paths`:
+ * seed 42, two bound mortals, 19 stories won and 19 places held by tick 700), so a
+ * win takes the god's hand.
+ *
+ * Pure, zero PRNG. Fail-soft: an unreadable graph reads every path at 0.
+ */
+
+import type { GameState } from '../types/gameState';
+import { isRoutineChapter } from './chapterArchive';
+import { isAspect } from './aspects';
+
+export type WinPathId = 'spheres' | 'legend' | 'dominion' | 'apotheosis';
+
+/** Story chapters a bound mortal must win for the legend path. */
+export const WIN_LEGEND_TARGET = 30;
+/** Places, holdings and roads bound mortals must hold for the dominion path. */
+export const WIN_DOMINION_TARGET = 28;
+/** Bound mortals who must become aspects for the apotheosis path. */
+export const WIN_APOTHEOSIS_TARGET = 1;
+/** Kill switch: `false` leaves sphere growth the only way to win. */
+export const WIN_PATHS_ENABLED = true;
+
+/** Chapter outcomes that count as won. */
+const WON_OUTCOMES = new Set(['success', 'critical_success', 'contested_won', 'success_at_cost']);
+
+/** Edge types by which a bound mortal holds a place. */
+const HOLD_EDGES = new Set(['owns', 'controls']);
+/** Node types a holding can be. */
+const HELD_NODE_TYPES = new Set(['location', 'resource', 'route']);
+
+export interface WinPathReading {
+  readonly id: WinPathId;
+  readonly current: number;
+  readonly target: number;
+  /** current / target, clamped to 0..1. */
+  readonly progress: number;
+}
+
+function reading(id: WinPathId, current: number, target: number): WinPathReading {
+  return { id, current, target, progress: target > 0 ? Math.max(0, Math.min(1, current / target)) : 0 };
+}
+
+/** The bound mortals: targets of the god's thread edges (dormant included; a held place stays held). */
+function boundMortalIds(state: Pick<GameState, 'graph' | 'ascendantId'>): Set<string> {
+  return new Set(state.graph.getOutgoingEdges(state.ascendantId, 'thread').map(e => e.target));
+}
+
+/**
+ * The three mortal-judged paths. Sphere growth is read by `phaseMandate` itself and
+ * joined there, so it is not measured here.
+ */
+export function measureWinPaths(
+  state: Pick<GameState, 'graph' | 'ascendantId' | 'chapterArchive'>,
+): WinPathReading[] {
+  let legend = 0;
+  let dominion = 0;
+  let aspects = 0;
+  try {
+    const bound = boundMortalIds(state);
+    for (const r of state.chapterArchive ?? []) {
+      if (!bound.has(r.actorId) || isRoutineChapter(r)) continue;
+      if (WON_OUTCOMES.has(r.outcome ?? '')) legend++;
+    }
+    const held = new Set<string>();
+    for (const id of bound) {
+      for (const e of state.graph.getOutgoingEdges(id)) {
+        if (!HOLD_EDGES.has(e.type)) continue;
+        const t = state.graph.getNode(e.target);
+        if (t && HELD_NODE_TYPES.has(t.type)) held.add(e.target);
+      }
+      if (isAspect(state.graph, id)) aspects++;
+    }
+    dominion = held.size;
+  } catch {
+    // NFP #4 — every path reads 0.
+  }
+  return [
+    reading('legend', legend, WIN_LEGEND_TARGET),
+    reading('dominion', dominion, WIN_DOMINION_TARGET),
+    reading('apotheosis', aspects, WIN_APOTHEOSIS_TARGET),
+  ];
+}
+
+/** The first mortal-judged path that has reached its target, in table order; null when none. */
+export function completedWinPath(paths: readonly WinPathReading[]): Exclude<WinPathId, 'spheres'> | null {
+  if (!WIN_PATHS_ENABLED) return null;
+  const hit = paths.find(p => p.progress >= 1 && p.id !== 'spheres');
+  return hit ? (hit.id as Exclude<WinPathId, 'spheres'>) : null;
+}

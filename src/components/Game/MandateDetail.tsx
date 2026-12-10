@@ -1,3 +1,5 @@
+import type { WinPathView } from '../../engine/views/subjects/godSheet';
+import { WIN_PATH_WORDS } from '../../data/win-path-content';
 import type { ReactNode } from 'react';
 import type { MandateDeedRecord, MandateDefinition, MandateStage, MandateState } from '../../types/mandate';
 import { EntityLink } from '../shared/EntityLink';
@@ -34,6 +36,8 @@ interface MandateDetailProps {
   lever?: RaceLeverView | null;
   /** THR-2252 — the Stay lever's button: the same handler as the Doom dialog's "Stay it". */
   onStay?: () => void;
+  /** Build twenty-four — every way to win; the Mandate is won by whichever fills first. */
+  paths?: readonly WinPathView[];
 }
 
 const STAGE_ORDER: MandateStage[] = ['setup', 'escalation', 'culmination'];
@@ -281,7 +285,7 @@ function CheckpointRow({
   );
 }
 
-export function MandateDetail({ open, onClose, definition, state, currentTick, race, lever, onStay }: MandateDetailProps) {
+export function MandateDetail({ open, onClose, definition, state, currentTick, race, lever, onStay, paths }: MandateDetailProps) {
   const color = MANDATE_TYPE_COLORS[definition.type] ?? MANDATE_TYPE_COLORS.graph_state;
   const typeLabel = MANDATE_TYPE_LABELS[definition.type] ?? 'Unknown';
   const isSphereGrowth = definition.runtimeKind === 'sphere_growth';
@@ -427,6 +431,42 @@ export function MandateDetail({ open, onClose, definition, state, currentTick, r
                 <DeedLine deed={deed} />
               </div>
             ))}
+          </div>
+        )}
+
+        {paths && paths.length > 1 && (
+          <div data-testid="mandate-win-paths" style={{ marginBottom: '18px' }}>
+            <div style={{
+              fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 'var(--text-xs)',
+              color: 'var(--text-tertiary)', marginBottom: '8px',
+            }}>
+              {WIN_PATH_WORDS.heading}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px 24px' }}>
+              {paths.map((p) => (
+                <div key={p.id} data-testid={`win-path-${p.id}`}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                    <span style={{
+                      fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)',
+                      color: p.won ? 'var(--accent-gold, #d4a94a)' : 'var(--text-primary)',
+                    }}>{p.name}</span>
+                    {p.won && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-gold, #d4a94a)' }}>{WIN_PATH_WORDS.wonTag}</span>}
+                  </div>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', lineHeight: 1.4, marginBottom: 4 }}>
+                    {p.counts}
+                  </div>
+                  <div style={{ height: 4, background: 'rgba(255,255,255,0.08)', borderRadius: 2, overflow: 'hidden' }}>
+                    <div style={{
+                      height: '100%', width: `${Math.round(p.progress * 100)}%`,
+                      background: p.won ? 'var(--accent-gold, #d4a94a)' : 'var(--text-secondary)',
+                    }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: 8, fontStyle: 'italic' }}>
+              {WIN_PATH_WORDS.footer}
+            </div>
           </div>
         )}
 

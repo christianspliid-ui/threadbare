@@ -112,6 +112,10 @@ export interface MandateState {
   assignedTick?: number;
   /** Per-stage completion ticks */
   stageCompletedTicks?: Partial<Record<MandateStage, number>>;
+  /** Build twenty-four — the mortal-judged ways to win, read each evaluation (`winPaths.ts`). */
+  winPaths?: ReadonlyArray<{ id: 'spheres' | 'legend' | 'dominion' | 'apotheosis'; current: number; target: number; progress: number }>;
+  /** The way the Mandate was won, when it was won by one of `winPaths` rather than sphere growth. */
+  wonByPath?: 'legend' | 'dominion' | 'apotheosis';
   /** Current aggregate totals for remembrance-driven mandates. */
   primaryCurrent?: number;
   secondaryCurrent?: number;
