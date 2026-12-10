@@ -280,6 +280,8 @@ function takeOfferedFollowUps(): void {
   }
 }
 let heldSteps = 0; let heldWithCards = 0; let cardsPlayed = 0; let essenceSpent = 0;
+// Dashboards: which cards a held step offered and which were played, and which place cards were cast, by id.
+const cardsOfferedById: Record<string, number> = {}; const cardsPlayedById: Record<string, number> = {}; const castsById: Record<string, number> = {};
 // THR-2255 — the decisions the world offered the god (a held step with a hand, a vision with
 // choices, a gift beat), the Doom's feedings and absorptions (from the doom.* traces), the
 // last-stage alert days, and the doom Rebukes the answer arm cast.
@@ -307,6 +309,7 @@ function handleHeldSteps(): void {
       let phase: any;
       try { phase = buildNudgePhaseModel({ template, activeAction: live, step, graph: state.graph, gameState: state, allowEmptyHand: true } as any); } catch { phase = undefined; }
       const cards: any[] = phase?.cards ?? [];
+      for (const c of cards) { const k = String(c.id); cardsOfferedById[k] = (cardsOfferedById[k] ?? 0) + 1; }
       if (cards.length) { heldWithCards++; decisionTicks.push(state.tick); } // THR-2255: a held step with a hand is a decision
       // THR-2227 — each held Apotheosis step: its hand size and the bare chance it opens on.
       if (/apotheosis/.test(String(live.templateId))) {
@@ -327,6 +330,7 @@ function handleHeldSteps(): void {
       }
     }
     cardsPlayed += played.length;
+    for (const k of played) cardsPlayedById[k] = (cardsPlayedById[k] ?? 0) + 1;
     const spendPatch = played.length ? withEssenceSpend(state, pool, 'spend_nudge' as any) : {};
     state = {
       ...state, ...spendPatch,
@@ -515,7 +519,7 @@ function castPlaces(): void {
     const target = legal[(state.tick * 7919 + placeCasts) % legal.length];
     try {
       const cast: any = preparePlayerCast({ graph: state.graph, ascendantId: state.ascendantId, template: t, templateId: t.id, targetId: target.id, tick: state.tick, seed: AGENCY_PLACE_CAST_SEED_BASE + placeCasts * 13, sphere: sp, runtime });
-      state = commitPlayerCast(state, { cast }); placeCasts++; placeEssence += cast.essenceCost ?? 0;
+      state = commitPlayerCast(state, { cast }); placeCasts++; castsById[t.id] = (castsById[t.id] ?? 0) + 1; placeEssence += cast.essenceCost ?? 0;
       if (sp === d.primarySphere) placeEssP += cast.essenceCost ?? 0; else placeEssS += cast.essenceCost ?? 0;
     } catch { /* a refused cast costs this tick's attempt only */ }
   }
@@ -703,7 +707,7 @@ const doomFeeds = {
   doomRebukesCast, ...lastStage, lastStageVerdict,
 };
 const race = { raceTurns, raceTurnTicks, raceFirstSeenAt, raceAtClimax, raceClimaxTick, raceShownAtEnd: shownRace() };
-const result = { ...race, placeCasts, placeEssence: Math.round(placeEssence), placeAttempts, placeRefused, seed: SEED, arm: ARM, warm: WARM, ranTo: state.tick, seconds: Math.round(ms / 1000), stopReason, heldSteps, heldWithCards, cardsPlayed, essenceSpent: Math.round(essenceSpent), apotheosisSteps, visionsAnswered, visionChoices, ordealRolls, ...clockVerbs, ...doomFeeds, end, snaps,
+const result = { ...race, cardsOfferedById, cardsPlayedById, castsById, placeCasts, placeEssence: Math.round(placeEssence), placeAttempts, placeRefused, seed: SEED, arm: ARM, warm: WARM, ranTo: state.tick, seconds: Math.round(ms / 1000), stopReason, heldSteps, heldWithCards, cardsPlayed, essenceSpent: Math.round(essenceSpent), apotheosisSteps, visionsAnswered, visionChoices, ordealRolls, ...clockVerbs, ...doomFeeds, end, snaps,
   // Read by the dashboards (scripts/dashboard/collect.mjs): what the log lines below print.
   cardSwingCounts: { turned: [...cardSwings.values()].filter((v) => v === 'turned').length, cost: [...cardSwings.values()].filter((v) => v === 'cost').length, same: [...cardSwings.values()].filter((v) => v === 'same').length },
   reactionsTaken,

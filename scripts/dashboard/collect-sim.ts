@@ -44,6 +44,12 @@ const DEFAULT_MAP: MapSizePreset = 'medium';
 const DEFAULT_BOUND = 2;
 /** World numbers are sampled every this many ticks. */
 const SERIES_EVERY = 10;
+/** How often the whole graph is walked for catalogue ids (possessions, conditions, kinds). */
+const CATALOGUE_EVERY = 50;
+/** Node properties that name the catalogue entry a thing was made from. */
+const CATALOGUE_KEYS = ['templateId', 'ambitionTemplateId', 'kindId', 'kind', 'resourceId', 'resourceType', 'resourceClass', 'classId', 'definitionId', 'companionKind', 'agreementTemplateId'];
+/** Instances of a reward are named `reward_<bearer>_<tick>_<catalogue id>`. */
+const REWARD_INSTANCE = /^reward_.+?_\d+_(.+)$/;
 /** Tick cost and phase cost are averaged over windows this long. */
 const PERF_WINDOW = 50;
 /** Buckets of the forecast chance, for the said-versus-happened chart. */
@@ -166,6 +172,22 @@ let difficultyFloorHits = 0;
 let resolutions = 0;
 
 const tmpl = (id: string) => (templateStats[id] ??= { started: 0, resolved: 0, won: 0, lost: 0, held: 0, seeded: 0 });
+
+/** Every catalogue id anything in the world was made from, by any tick sampled. */
+const catalogueSeen = new Set<string>();
+function harvestCatalogue(): void {
+  try {
+    for (const n of state.graph.getAllNodes() as any[]) {
+      const made = REWARD_INSTANCE.exec(String(n.id));
+      if (made) catalogueSeen.add(made[1]);
+      for (const key of CATALOGUE_KEYS) {
+        const v = n.properties?.[key];
+        if (typeof v === 'string' && v.length < 90) catalogueSeen.add(v);
+      }
+    }
+    for (const p of (state.strategicState?.projects ?? []) as any[]) if (typeof p.templateId === 'string') catalogueSeen.add(p.templateId);
+  } catch { /* fail-soft: a reading without this part is still a reading */ }
+}
 
 function harvestActions(): void {
   for (const a of (state.unifiedActions ?? []) as any[]) {
@@ -303,6 +325,7 @@ for (let i = 1; i <= ticks; i++) {
     windowTicks = [];
   }
   if (i % SERIES_EVERY === 0 || i === ticks) sample();
+  if (i % CATALOGUE_EVERY === 0 || i === ticks) harvestCatalogue();
   if (state.phase && state.phase !== 'playing') { endPhase = state.phase; break; }
 }
 const runMs = performance.now() - runStart;
@@ -418,6 +441,7 @@ const result = {
     reachMean: Object.fromEntries(Object.entries(reachMean).map(([k, v]) => [k, round(v.sum / Math.max(1, v.n), 1)])),
     undertakingStatus, undertakingKinds,
     ambitions,
+    catalogueSeen: (harvestCatalogue(), [...catalogueSeen].sort()),
     essencePool: state.essencePool ?? {},
     mandate: state.mandateState ? {
       name: state.mandateDefinition?.name, progress: state.mandateState.progress, completed: state.mandateState.completed,

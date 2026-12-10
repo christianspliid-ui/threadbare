@@ -13,7 +13,7 @@
 // to the `dashboard-data` branch, which the page reads.
 
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,6 +36,9 @@ const HISTORY_MAX_ROWS = 400;
 const LARGEST_FILES_LISTED = 15;
 const CI_RUNS_READ = 50;
 const REPO = 'christianspliid-ui/threadbare';
+const AGENT_ROUNDS_FILE = 'scripts/agent-player/rounds.json';
+/** Verdicts on one scale, so a round can be averaged and trended. */
+const VERDICT_SCORE = { no: 0, 'maybe-no': 1, maybe: 2, 'maybe-yes': 3, yes: 4 };
 const CODE_AREAS = [
   ['Engine', 'src/engine/'], ['Content tables', 'src/data/'], ['Interface', 'src/components/'],
   ['Types', 'src/types/'], ['Other game code', 'src/'], ['Scripts and tools', 'scripts/'], ['Tests outside src', 'tests/'],
@@ -188,6 +191,15 @@ const content = await tryPart('content', async () => {
   return readJson(`${work}/static.json`);
 });
 
+// The Codex and CMS registries pull in interface modules, so they get their own bundle:
+// if one stops loading headless, the content read above still stands.
+const catalogue = await tryPart('catalogue', async () => {
+  bundle('scripts/dashboard/collect-catalogue.ts', `${work}/collect-catalogue.mjs`, ['--loader:.png=empty', '--loader:.jpg=empty', '--loader:.webp=empty', '--loader:.svg=empty', '--loader:.css=empty']);
+  const r = await run('node', [`${work}/collect-catalogue.mjs`, '--out', `${work}/catalogue.json`]);
+  if (r.code !== 0) throw new Error(r.err);
+  return readJson(`${work}/catalogue.json`);
+});
+
 const worldTicks = quick ? QUICK_WORLD_TICKS : WORLD_TICKS;
 const repeatTicks = quick ? QUICK_REPEAT_TICKS : REPEAT_TICKS;
 const playedTicks = quick ? QUICK_PLAYED_TICKS : PLAYED_TICKS;
@@ -238,6 +250,7 @@ const played = await tryPart('played', async () => {
       heldSteps: r.heldSteps, heldWithCards: r.heldWithCards, cardsPlayed: r.cardsPlayed, essenceSpent: r.essenceSpent,
       placeCasts: r.placeCasts, placeRefused: r.placeRefused, castsRefused: r.castsRefused,
       visionsAnswered: r.visionsAnswered, beatsReceived: (r.beatsReceived ?? []).length,
+      cardsOfferedById: r.cardsOfferedById ?? {}, cardsPlayedById: r.cardsPlayedById ?? {}, castsById: r.castsById ?? {},
       cardSwingCounts: r.cardSwingCounts ?? null, reactionsTaken: r.reactionsTaken ?? null, sequels: r.sequels ?? null, castScenes: r.castScenes ?? null,
       decisionTicks: r.decisionTicks ?? [],
       end, firstChapters: firstChapterIds,
@@ -249,6 +262,37 @@ const played = await tryPart('played', async () => {
 const build = await tryPart('build', collectBuild);
 const ci = await tryPart('ci', collectCi);
 
+// The first ten minutes: a real browser walks the front door. Needs Playwright, so it
+// is skipped in a quick reading and fails soft where no browser is installed.
+const first = quick ? null : await tryPart('first', async () => {
+  const out = path.join(work, 'first.json');
+  rmSync(out, { force: true });
+  await run('node', ['scripts/dashboard/collect-first.mjs', '--out', out]);
+  const read = readJson(out);
+  if (!read) throw new Error('the first ten minutes wrote nothing');
+  if (read.problem) throw new Error(read.problem);
+  return read;
+});
+
+// Agent-player rounds are written down by hand after each round.
+const agents = await tryPart('agents', () => readJson(AGENT_ROUNDS_FILE)?.rounds ?? []);
+
+/**
+ * Reserved for play data from real people. Nothing collects it yet (Spliid, 2026-12-10:
+ * "make space for real player data, but lets wait with the instrumentation"). When it is
+ * collected, fill `sessions` with rows of this shape and the Real players tab draws them.
+ */
+const players = {
+  collected: false,
+  sessionShape: {
+    id: 'anonymous session id', build: 'commit the player ran', startedAt: 'ISO time', minutesPlayed: 0,
+    reachedTick: 0, ended: 'won | doom | left', leftAt: 'screen or scene the player was on when they left',
+    scenesMet: 0, cardsPlayed: 0, mortalsBound: 0, mortalsLost: 0, wonBy: 'win path or null',
+    stops: [{ atS: 0, kind: 'scene | choice | moment', id: 'template id', picked: 'card or option id or null', waitedS: 0 }],
+  },
+  sessions: [],
+};
+
 // ─── Write ────────────────────────────────────────────────────────
 const latest = {
   version: 1,
@@ -258,6 +302,7 @@ const latest = {
   settings: { seeds, worldTicks, repeatTicks, playedTicks },
   timings, problems,
   repo, content, worlds: worlds ?? [], repeat, played: played ?? [], build, ci,
+  first, agents: agents ?? [], players, catalogue,
 };
 writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify(latest));
 
@@ -269,6 +314,7 @@ const outcomeTotals = ws.reduce((m, w) => { for (const [k, v] of Object.entries(
 const outcomeN = Object.values(outcomeTotals).reduce((a, b) => a + b, 0);
 const lostN = (outcomeTotals.failure ?? 0) + (outcomeTotals.critical_failure ?? 0);
 const fullArms = (played ?? []).filter(p => p.arm === 'full');
+const lastRound = (agents ?? []).at(-1) ?? null;
 const row = {
   at: latest.generatedAt, commit: commit.slice(0, 9), title: commitTitle.slice(0, 80), quick,
   tickMs: r2(repeat ? mean(repeat.avgMs) : null),
@@ -290,6 +336,13 @@ const row = {
   buildMb: build ? r2(build.totalBytes / 1048576) : null,
   ciPassShare: ci?.checks?.runs ? r2(ci.checks.passed / ci.checks.runs) : null,
   ciMinutes: ci?.checks?.medianMinutes ?? null,
+  firstSceneS: first?.firstSceneS ?? null,
+  firstTenStops: first?.stops ?? null,
+  firstTenWords: first?.wordsRead ?? null,
+  firstTenLongestWaitS: first?.longestWaitS ?? null,
+  firstTenProblems: first?.checks?.problems?.length ?? null,
+  agentVerdict: lastRound ? r2(mean(lastRound.players.map(p => VERDICT_SCORE[p.verdict]).filter(Number.isFinite))) : null,
+  agentRound: lastRound?.round ?? null,
   problems: problems.length,
 };
 const historyFile = path.join(outDir, 'history.json');
