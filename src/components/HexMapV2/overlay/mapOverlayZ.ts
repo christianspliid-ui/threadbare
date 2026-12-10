@@ -24,5 +24,7 @@ export const MAP_OVERLAY_Z = {
   STORY_MARKS: 14,
   /** Held mortals' rings, names and the roads ahead of them: the story marks' band. */
   MORTAL_ROADS: 14,
+  /** The numbered roads a held mortal weighs: the story marks' band (they are pressed, so they sit with the scene tags). */
+  CROSSROADS_MARKS: 14,
   HEX_TOOLTIP: 15,
 } as const;

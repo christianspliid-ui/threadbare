@@ -77,6 +77,7 @@ import { isWaterTerrain } from '../../engine/coastline';
 import { LensNameTags } from './overlay/LensNameTags';
 import { StoryMarksOverlay, type StoryFirstMark } from './overlay/StoryMarksOverlay';
 import { MortalRoadsOverlay } from './overlay/MortalRoadsOverlay';
+import { CrossroadsMarksOverlay, type CrossroadsMapMarks } from './overlay/CrossroadsMarksOverlay';
 import type { MapHeldMortalVM } from '../../engine/views/map/heldMortals';
 import type { MapStorySceneVM } from '../../engine/views/map/storyMarkers';
 import { createDominionDropLayer, DOMINION_DROP_LAYER_NAME } from './scene/DominionDropBadge';
@@ -399,6 +400,11 @@ export interface HexMapV2Props {
   storyFirstHex?: HexCoord | null;
   /** The mortals the god holds a thread to, each with the road ahead of them (`map.heldMortals`). */
   heldMortals?: readonly MapHeldMortalVM[];
+  /** The roads a held mortal weighs, numbered on their hexes (`map.crossroadsRoads`), or null. */
+  crossroadsMarks?: CrossroadsMapMarks | null;
+  crossroadsHoveredRank?: number | null;
+  onCrossroadsHover?: (rank: number | null) => void;
+  onCrossroadsPress?: (rank: number) => void;
   /** True while the next click on the map chooses a hex (the god's own move): the pointer becomes a crosshair. */
   pickingHex?: boolean;
   /** Story marks — open and just-resolved scenes, from `buildStoryScenes`. */
@@ -671,7 +677,7 @@ export const LENS_LAYER_FACTORIES = {
 
 const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
   function HexMapV2(
-    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, pickingHex = false, onStorySceneClick, tick = 0 },
+    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -2558,6 +2564,20 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           <MortalRoadsOverlay
             mortals={heldMortals}
             showNames={!hexLens}
+            agentSpriteGroupRef={agentSpriteGroupRef}
+            cameraRef={cameraRef}
+            canvasWidth={canvasDimensions.w}
+            canvasHeight={canvasDimensions.h}
+            zoomK={zoomK}
+          />
+        )}
+        {/* The Crossroads — the roads a held mortal weighs, numbered where they lead */}
+        {!overlayOpen && !stageFocus && !pickingHex && crossroadsMarks && crossroadsMarks.roads.length > 0 && (
+          <CrossroadsMarksOverlay
+            marks={crossroadsMarks}
+            hoveredRank={crossroadsHoveredRank}
+            onHoverRank={onCrossroadsHover}
+            onPressRank={onCrossroadsPress}
             agentSpriteGroupRef={agentSpriteGroupRef}
             cameraRef={cameraRef}
             canvasWidth={canvasDimensions.w}

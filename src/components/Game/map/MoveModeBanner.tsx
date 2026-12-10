@@ -32,7 +32,7 @@ export function MoveModeBanner({ onCancel }: { onCancel?: () => void }) {
         alignItems: 'center',
         gap: 14,
         padding: '10px 14px 10px 16px',
-        background: 'var(--bg-secondary)',
+        background: 'var(--bg-surface)',
         border: '1px solid var(--text-primary)',
         borderRadius: 6,
         boxShadow: '0 4px 18px var(--bg-abyss)',
@@ -42,10 +42,10 @@ export function MoveModeBanner({ onCancel }: { onCancel?: () => void }) {
     >
       <Icon name="move" size="floor" decorative />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <div style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 15, color: 'var(--text-primary)' }}>
+        <div style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>
           {MOVE_MODE_BANNER.title}
         </div>
-        <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--text-secondary)' }}>
+        <div style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
           {MOVE_MODE_BANNER.hint}
         </div>
       </div>

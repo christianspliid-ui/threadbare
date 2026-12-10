@@ -4922,6 +4922,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
               avatarTargetHex={avatarTargetHex}
               moveMode={moveMode}
               onCancelMove={cancelMoveMode}
+              crossroadsActs={crossroadsActs}
               setCameraCenter={setCameraCenter}
               handleHexClickFull={handleMapHexClick}
               setHoveredHex={setHoveredHex}

@@ -25,7 +25,7 @@
  * overlays and corner controls hide — the map holds still, so they would do nothing (Law 25).
  * The lens bar stays, under the panel, with its lens pressed.
  */
-import { useCallback, useMemo, useRef, type RefObject } from 'react';
+import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import type { GameState } from '../../../types/gameState';
 import type { HexCoord } from '../../../types';
 import type { VisibilityMap } from '../../../types/visibility';
@@ -46,6 +46,9 @@ import { resolveFirstHex, resolveMortalHex, resolveSeatHex } from '../../../engi
 import { buildStoryScenes, storyScenesSignature, type MapStorySceneVM } from '../../../engine/views/map/storyMarkers';
 import { buildHeldMortals, heldMortalsSignature, type MapHeldMortalVM } from '../../../engine/views/map/heldMortals';
 import { MoveModeBanner } from './MoveModeBanner';
+import { buildMapCrossroads, mapCrossroadsSignature, type MapCrossroadsVM } from '../../../engine/views/map/crossroadsRoads';
+import { CrossroadsMapPanel } from './CrossroadsMapPanel';
+import type { CardActHandlers } from '../../shared/CardActStrip';
 import { getFirstId } from '../../../engine/meetingEncounter';
 import { useMapHotkeys } from './useMapHotkeys';
 import { MapLensSwitch } from '../../HexMapV2/chrome/MapLensSwitch';
@@ -94,6 +97,8 @@ export interface GameMapProps extends MapAnchoredDialogsProps {
   /** True while the next map click sends the god's own presence to a hex. */
   moveMode?: boolean;
   onCancelMove?: () => void;
+  /** The Crossroads' lean and lift (the Inspector's own handlers), so the map's panel pays through the same path. */
+  crossroadsActs?: CardActHandlers | null;
   setCameraCenter: HexMapV2Props['onCameraCenterHex'];
   handleHexClickFull: HexMapV2Props['onHexClick'];
   setHoveredHex: HexMapV2Props['onHexHover'];
@@ -175,6 +180,7 @@ export function GameMap({
   armedHighlight = null,
   moveMode = false,
   onCancelMove,
+  crossroadsActs = null,
   setMapLensFromBar,
   shownLenses,
   dominionBandColors,
@@ -245,6 +251,28 @@ export function GameMap({
     if (signature !== heldMortalsRef.current.signature) heldMortalsRef.current = { signature, mortals: next };
     return heldMortalsRef.current.mortals;
   }, [gameState.graph, gameState.ascendantId, gameState.tick]);
+
+  // The Crossroads on the map — the roads of the held mortal whose page is open, else the
+  // First's. Built from the page's own row, and handed on only when what it shows changed.
+  const { state: screenForRoads } = useGameScreenState();
+  const openSubject = screenForRoads.inspector.index >= 0 ? screenForRoads.inspector.history[screenForRoads.inspector.index]?.subject : null;
+  const openMortalId = openSubject && heldMortals.some(m => m.agentId === openSubject.id) ? openSubject.id : null;
+  const crossroadsSubjectId = openMortalId ?? storyFirstId;
+  const crossroadsRef = useRef<{ signature: string; vm: MapCrossroadsVM | null }>({ signature: '', vm: null });
+  const crossroadsNext = buildMapCrossroads(gameState, crossroadsSubjectId, runtime);
+  const crossroadsSignature = mapCrossroadsSignature(crossroadsNext);
+  if (crossroadsSignature !== crossroadsRef.current.signature) crossroadsRef.current = { signature: crossroadsSignature, vm: crossroadsNext };
+  const crossroads = crossroadsRef.current.vm;
+  const crossroadsMarks = useMemo(() => (crossroads ? {
+    agentId: crossroads.agentId,
+    mortalHex: crossroads.mortalHex,
+    roads: crossroads.roads.flatMap(r => (r.hex && r.hexesAway !== 0 ? [{ rank: r.rank, hex: r.hex, title: r.tile.title, marked: !!r.tile.marked }] : [])),
+  } : null), [crossroads]);
+  const [crossroadsHover, setCrossroadsHover] = useState<number | null>(null);
+  const [crossroadsArm, setCrossroadsArm] = useState<{ rank: number; seq: number } | null>(null);
+  const pressCrossroadsMark = useCallback((rank: number) => {
+    setCrossroadsArm(prev => ({ rank, seq: (prev?.seq ?? 0) + 1 }));
+  }, []);
 
   // THR-1901 — the minimap: open or folded (the player's choice kept), and its world in small.
   const { open: minimapOpen, toggle: toggleMinimap } = useMinimapOpen(hexMapRef);
@@ -341,12 +369,28 @@ export function GameMap({
         storyScenes={storyScenes}
         heldMortals={heldMortals}
         pickingHex={moveMode}
+        crossroadsMarks={armedHighlight ? null : crossroadsMarks}
+        crossroadsHoveredRank={crossroadsHover}
+        onCrossroadsHover={setCrossroadsHover}
+        onCrossroadsPress={pressCrossroadsMark}
         onStorySceneClick={onStorySceneClick}
         seatHex={seatHex}
         tick={gameState.tick}
       />
 
       {moveMode && !stageOpen && <MoveModeBanner onCancel={onCancelMove} />}
+
+      {/* The Crossroads beside the map: the roads a held mortal weighs, and the lean */}
+      {crossroads && !stageOpen && !moveMode && !armedHighlight && (
+        <CrossroadsMapPanel
+          key={crossroads.agentId}
+          vm={crossroads}
+          handlers={crossroadsActs}
+          hoveredRank={crossroadsHover}
+          onHoverRank={setCrossroadsHover}
+          armRequest={crossroadsArm}
+        />
+      )}
 
       {/* THR-1900 / THR-1901 — the bottom-right corner: the minimap above the control cluster */}
       {!stageOpen && (
