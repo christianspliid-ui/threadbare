@@ -57,6 +57,9 @@ export const ENGINE_PLANTED_SEED_ONLY_IDS: readonly string[] = [
   'work.climax.create',
   'work.climax.seize.night_road',
   'work.climax.create.first_winter',
+  // An enemy made by a loss comes back (`enemyReturns.ts`).
+  'enemy.returns.comes_for',
+  'enemy.returns.vow',
 ];
 
 /** One place the corpus names an encounter template. */

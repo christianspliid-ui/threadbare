@@ -41,7 +41,10 @@ interface ClimaxProse {
   readonly ending: { won: string; lost: string };
 }
 
-function climax(p: ClimaxProse): UnifiedActionTemplate {
+export type SeedSceneProse = ClimaxProse;
+
+/** Build a two-step, seed-only scene (also used by `enemy-returns.ts`). */
+export function climax(p: ClimaxProse): UnifiedActionTemplate {
   return {
     id: p.id,
     stakes: p.stakes,

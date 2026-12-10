@@ -15,6 +15,8 @@ import type {
 import type { SpherePressureEvent } from '../types/sphereAffinity';
 import { MANDATE_PRESSURE_MILESTONE, MANDATE_PRESSURE_COMPLETION } from '../types/sphereAffinity';
 import { evaluateMandate, advanceMandateStage } from './mandate';
+import { completedWinPath, measureWinPaths } from './winPaths';
+import { WIN_PATH_WORDS } from '../data/win-path-content';
 import { emitTrace } from './traceBuffer';
 import { TWILIGHT_WORDS } from '../data/twilight-content';
 import {
@@ -551,9 +553,11 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
     ? secondaryObjectiveCurrent >= definition.secondaryObjective.target
     : false;
   const passedCount = checkpointResults.filter((result) => result.passed).length;
-  const completed =
-    primaryDelta >= primaryTargetDelta &&
-    secondaryDelta >= secondaryTargetDelta;
+  // Build twenty-four — the mortal-judged ways to win are open beside sphere growth.
+  const winPaths = measureWinPaths(state);
+  const sphereWon = primaryDelta >= primaryTargetDelta && secondaryDelta >= secondaryTargetDelta;
+  const wonByPath = sphereWon ? null : completedWinPath(winPaths);
+  const completed = sphereWon || wonByPath !== null;
   const failed = !completed && state.doomClock.expired;
 
   let currentStage: MandateStage = 'setup';
@@ -623,7 +627,7 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
         definition,
         'completed',
         // THR-1381 Decided 6 — the age ends on this line; the ceremony says the rest.
-        TWILIGHT_WORDS.chronicleMandate(definition.name),
+        wonByPath ? WIN_PATH_WORDS.wonLine(wonByPath) : TWILIGHT_WORDS.chronicleMandate(definition.name),
         1.0,
         // alert-chronicle: mandate_progress
         { channel: 'alert', icon: 'mandate' },
@@ -656,6 +660,8 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
     progress,
     completed,
     failed,
+    winPaths,
+    ...(wonByPath ? { wonByPath } : {}),
     primaryCurrent,
     secondaryCurrent,
     primaryDelta,
