@@ -54,10 +54,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # No --with-deps: the runner image already has what Chromium needs, and the font
+      # packages that flag asks for no longer exist on ubuntu-latest.
       - name: A browser for the first ten minutes
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Short reading
         run: npm run dashboard:collect -- --quick --skip build,ci
       - name: The reading has every part
@@ -95,10 +97,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # No --with-deps: the runner image already has what Chromium needs, and the font
+      # packages that flag asks for no longer exist on ubuntu-latest.
       - name: A browser for the first ten minutes
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Bring back the history
         run: |
           mkdir -p .cache/dashboard/data
