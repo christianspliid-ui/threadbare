@@ -589,6 +589,8 @@ function snapshot() {
     mandateStage: state.mandateState?.currentStage ?? null,
     mandateProgress: Number((state.mandateState?.progress ?? 0).toFixed(3)),
     mandateCompleted: !!state.mandateState?.completed,
+    wonByPath: (state.mandateState as any)?.wonByPath ?? null,
+    winPaths: ((state.mandateState as any)?.winPaths ?? []).map((w: any) => `${w.id}:${w.current}/${w.target}`).join(' '),
     ledgerP: Number((state.mandateState?.godLedger?.primary ?? 0).toFixed(1)),
     ledgerS: Number((state.mandateState?.godLedger?.secondary ?? 0).toFixed(1)),
     placeEssP: Math.round(placeEssP), placeEssS: Math.round(placeEssS), // THR-2248 — the full arm's place essence per sphere (fit projection input)
