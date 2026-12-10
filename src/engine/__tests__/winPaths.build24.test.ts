@@ -53,6 +53,15 @@ describe('measureWinPaths (build twenty-four)', () => {
     expect(completedWinPath(paths)).toBe('apotheosis');
   });
 
+  it('a mortal who let go of the thread keeps their won stories in the legend', () => {
+    const g = world();
+    g.removeEdge('t_b');
+    g.updateNode('b', { properties: { storyEnded: { kind: 'grief', tick: 9, scene: 's' } } });
+    const archive = [rec('a', STORY, 'success'), rec('b', STORY, 'success'), rec('x', STORY, 'success')];
+    const legend = measureWinPaths({ graph: g, ascendantId: 'asc', chapterArchive: archive }).find(p => p.id === 'legend')!;
+    expect(legend.current).toBe(2);
+  });
+
   it('nothing completes in a fresh world', () => {
     expect(completedWinPath(measureWinPaths({ graph: world(), ascendantId: 'asc', chapterArchive: [] }))).toBeNull();
   });
