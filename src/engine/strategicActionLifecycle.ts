@@ -101,7 +101,7 @@ import {
   satisfyGrievance,
   grievanceClosesOnCompletion,
 } from './grievance/grievanceLifecycle';
-import { buildClimaxSeed, climaxTargetFor, shouldStageClimax } from './undertakingClimax';
+import { buildClimaxSeed, buildOpeningSeed, climaxTargetFor, shouldStageClimax, shouldStageOpening } from './undertakingClimax';
 import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import {
   resolveUndertakingCheckpoint,
@@ -920,6 +920,27 @@ export function advanceStrategicProjects(
     // ─── A big work's deciding checkpoint is a scene (2026-12-09) ─────
     // For a threaded mortal, the checkpoint that would finish a big work is staged
     // as a `work.climax.*` scene; the checkpoint waits for it and takes its outcome.
+    // 2026-12-10 — and its first checkpoint is staged as an opening scene.
+    const openingTemplateId = shouldStageOpening(
+      state, graph, boundProject, getStrategicTemplate(boundProject.templateId), tick,
+    );
+    if (openingTemplateId && getUnifiedTemplateById(openingTemplateId)) {
+      const objectId = climaxTargetFor(boundProject);
+      const seed = buildOpeningSeed({
+        project: boundProject,
+        openingTemplateId,
+        actorName: graph.getNode(boundProject.actorId)?.name ?? 'They',
+        workName: (objectId ? graph.getNode(objectId)?.name : undefined)
+          ?? getStrategicTemplate(boundProject.templateId)?.displayName
+          ?? 'the work',
+        tick,
+      });
+      pendingEncounterSeeds.push(seed);
+      updatedProjects.push({
+        ...boundProject, climaxSeedId: seed.seedId, climaxStagedTick: tick, openingStaged: true, nextCheckpointTick: tick + 1,
+      });
+      continue;
+    }
     const climaxTemplateId = shouldStageClimax(
       state, graph, boundProject, getStrategicTemplate(boundProject.templateId), tick,
     );

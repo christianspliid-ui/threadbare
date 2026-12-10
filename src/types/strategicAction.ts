@@ -998,6 +998,12 @@ export interface StrategicProjectRuntime {
   climaxSeedId?: string;
   climaxStagedTick?: number;
   climaxSettled?: boolean;
+  /**
+   * 2026-12-10 — this work's first checkpoint was staged as an opening scene
+   * (`work.opening.*`). It uses the same seed slot as the climax; once the opening's
+   * outcome is spent the slot is cleared so the climax can stage in its turn.
+   */
+  openingStaged?: boolean;
 }
 
 /** What a checkpoint band does to an undertaking (THR-1292 §2). */
