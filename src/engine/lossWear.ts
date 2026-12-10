@@ -180,11 +180,17 @@ export function applyLossWear(
     // The loss takes its share now, never below the floor (death is the roll's, not the
     // bar's). The First keeps the meeting's higher floor, as every other harm does.
     const floor = max * (isFirst ? MEETING_QUINTESSENCE_FLOOR : QUINTESSENCE_RATIO_FLOOR);
-    const qAfter = Math.max(floor, Math.min(q - max * step, max * (1 - wearAfter)));
+    // Harm already queued this tick (a fight's blows) lands after us: count it, so the
+    // two together never cross the floor.
+    const pending = (state.pendingQuintessenceEvents ?? [])
+      .filter(ev => ev.targetNodeId === node.id)
+      .reduce((sum, ev) => sum + (Number.isFinite(ev.delta) ? ev.delta : 0), 0);
+    const landed = Math.max(floor, Math.min(q + pending - max * step, max * (1 - wearAfter)));
+    const qAfter = Math.min(q, landed - pending);
     state.graph.updateNode(node.id, {
-      properties: { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: Math.min(q, qAfter) },
+      properties: { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: qAfter },
     });
-    const ratioAfter = getQuintessenceRatio(state.graph.getNode(node.id)!);
+    const ratioAfter = clamp01(landed / (max > 0 ? max : 1));
 
     const chance = storyEndingChance(ratioAfter);
     const roll = storyEndingRoll(Number(state.seed ?? 0), action.actionId, args.tick);
