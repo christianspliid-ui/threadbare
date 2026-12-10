@@ -1,0 +1,111 @@
+name: Dashboards
+
+# Keeps https://threadbearer.co/dashboards/ current.
+#
+# After each merge to main, every night, and on demand, this runs
+# `npm run dashboard:collect` (three seeded worlds, nine played ages, the
+# content tables, tick cost, build size) and publishes the reading to the
+# `dashboard-data` branch, which the page fetches. The branch holds one commit,
+# replaced each time; the trend lines live in its `history.json`.
+#
+# Report only. Nothing here is a required check and it must not become one: a
+# number that looks wrong is something to read on the page, not a red build.
+#
+# On a pull request that touches the dashboards it runs a short trial reading
+# and publishes nothing.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'public/dashboards/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dashboards.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/dashboard/**'
+      - 'public/dashboards/**'
+      - '.github/workflows/dashboards.yml'
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: dashboards-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  # A newer merge supersedes an older one's reading.
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    name: Trial reading
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Short reading
+        run: npm run dashboard:collect -- --quick --skip build,ci
+      - name: The reading has every part
+        run: |
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync(".cache/dashboard/data/latest.json", "utf8"));
+            const missing = ["repo", "content", "repeat"].filter(k => !r[k]).concat(r.worlds.length ? [] : ["worlds"], r.played.length ? [] : ["played"]);
+            for (const p of r.problems) console.log(`problem in ${p.part}: ${p.error}`);
+            if (missing.length || r.problems.length) { console.log(`missing: ${missing.join(", ")}`); process.exit(1); }
+            console.log("reading complete");
+          '
+
+  publish:
+    name: Read and publish
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bring back the history
+        run: |
+          mkdir -p .cache/dashboard/data
+          if git fetch -q origin dashboard-data 2>/dev/null; then
+            git show FETCH_HEAD:history.json > .cache/dashboard/data/history.json || rm -f .cache/dashboard/data/history.json
+          fi
+      - name: Read the game
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run dashboard:collect
+      - name: Publish to the dashboard-data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out="$(mktemp -d)"
+          cp .cache/dashboard/data/latest.json .cache/dashboard/data/history.json "$out/"
+          # The branch is data only: tell the host not to try to build it.
+          printf '{\n  "git": { "deploymentEnabled": false },\n  "ignoreCommand": "exit 0"\n}\n' > "$out/vercel.json"
+          printf 'Numbers for https://threadbearer.co/dashboards/, written by the Dashboards workflow. One commit, replaced on every run.\n' > "$out/README.md"
+          cd "$out"
+          git init -q -b dashboard-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Reading for ${GITHUB_SHA::9}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dashboard-data
