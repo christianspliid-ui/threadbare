@@ -62,6 +62,11 @@ Still open, in the order the players felt them:
 - **Jargon after the bond**: Bond / Boon / Scar / Path, the skill rung words ("Unseen", "Blind"; done in build twenty-two: the scene's title row says the rung, "Seren: Blind, lowest of five", `REACH_RUNG_PHRASES`), Doom, Rivals, Trouble and Needs you arriving at once after the Seat.
 - Small: "Fate chose alone, and well" over an outcome that read as a loss; a dream choice opening before the step's result; the name screen's memory text drawn over its buttons; the sphere screen's warning line moves the layout; two "Next, Thessa weighs" options with one description; the same "The Shushia keep no closed doors" sentence in three chapters; a result cut mid-sentence ("The work on Shadow went well, and Thessa"); Place Thread's cost overflows; Piercing Gaze reveals nothing but "Eye grew"; a 40-name hex tooltip; "Your court is a Circle" beside a court screen called the High House.
 
+## What the dashboards read (2026-12-10, PR 2951)
+
+- **The Mandate was won by day 110 and won itself.** Done: the sphere targets were refit from played ages (87 / 23 → 155 / 235; the second sphere had filled in under 100 days), and Legend now counts only stories with the god's hand in them (a card or a compulsion), target 15. Seed 7 after the change: nobody playing never fills a bar; cards alone won by Apotheosis at doom 0.72; full play reached 0.97 of the spheres as the doom landed. Still open: Dominion (28 holdings) is never approached in a played age, so it is uncalibrated; the Legend target comes from bots with few mortals, not a person with 3 to 6.
+- Still open from the same reading: 215 of 551 scenes never played in three worlds; 38% of scene paths have no loss ending of their own; a played card turned the roll on about 1 in 10 held steps; loss wear ends every held mortal's story by tick 200 (the systems thread is softening it).
+
 ## The director's own loop (Christian, 2026-12-04: "you need an inner loop that runs super effectively")
 
 The first full run took the director two hours, most of it fighting the browser. Fix that before the third build.
