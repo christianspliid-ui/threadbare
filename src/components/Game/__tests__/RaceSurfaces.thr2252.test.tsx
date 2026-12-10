@@ -21,7 +21,7 @@ const stay: RaceLeverView = { kind: 'stay', line: RACE_LEVER_STAY, button: 'Stay
 
 const row = (r: RaceView | null): MandateRowView => ({
   name: 'M', flavorLine: 'A hunger for order.', boundCount: 1, fillLine: 'Rises when…', progress: 0.3, stage: 'I',
-  trend: 'steady', recentDeedLines: [], race: r,
+  trend: 'steady', recentDeedLines: [], race: r, paths: [],
 });
 
 const mandateDef = { id: 'm', name: 'Seat of Rule', description: 'A hunger for order.', type: 'graph_state', runtimeKind: 'sphere_growth', stages: [], checkpoints: [] } as unknown as MandateDefinition;

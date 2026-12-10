@@ -39,6 +39,7 @@ import type {
 } from '../types/unifiedAction';
 import { applyConditionToActor } from './effects/conditionApplier';
 import { writeGrudge } from './grievance/grudgeEdge';
+import { plantEnemyReturn } from './enemyReturns';
 import { emitTrace } from './traceBuffer';
 
 // ─── Tunables (NFP #1) ──────────────────────────────────────────────
@@ -217,6 +218,12 @@ export function applyLossMark(
         })
         : false;
       if (enemy && wrote) {
+        // The enemy comes back in a scene of its own, some seasons on (`enemyReturns.ts`).
+        plantEnemyReturn(state, {
+          actorId: action.actorId, actorName: args.actorName,
+          enemyId: enemy.id, enemyName: enemy.name,
+          sourceTemplateId: action.templateId, tick: args.tick,
+        });
         const enemyChip: EncounterAftermathConceptRef = {
           text: enemy.name, entityId: enemy.id, visualKind: 'agent', visualName: enemy.name,
         };

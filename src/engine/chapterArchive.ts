@@ -25,6 +25,7 @@
  */
 
 import { isWorkClimaxTemplate } from './undertakingClimax';
+import { isEnemyReturnTemplate } from './enemyReturns';
 import { openingColorationReach } from './openingColoration';
 import type { WorldGraph } from './graph';
 import { isRoutineTemplate } from './attentionCadence';
@@ -81,6 +82,8 @@ export function isEncounterAction(templateId: string): boolean {
     || FIRST_THREAD_TEMPLATES.has(templateId)
     // A big work's deciding hour is a chapter too (`undertakingClimax.ts`).
     || isWorkClimaxTemplate(templateId)
+    // An old enemy's return is a chapter too (`enemyReturns.ts`).
+    || isEnemyReturnTemplate(templateId)
     || isBranchingTemplate(templateId)
     || isFactoryEncounterTemplate(templateId);
 }

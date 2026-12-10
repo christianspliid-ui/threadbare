@@ -57,6 +57,8 @@ import type { SignaturePathState } from '../../../data/ascendant-bar-content';
 import { mandateDeedLine, mandateFillLine } from '../../../data/ascendant-bar-content';
 import { MANDATE_DEED_STRONG_POINTS } from '../../../data/game-config';
 import { mandateTrendOf } from '../../mandateLedger';
+import { measureWinPaths, WIN_PATHS_ENABLED, type WinPathId } from '../../winPaths';
+import { WIN_PATH_WORDS } from '../../../data/win-path-content';
 import { sphereWord } from '../../../data/essence-format';
 import type { RaceState } from '../../../types/mandate';
 import { raceLever, shownRaceState } from '../../raceForecast';
@@ -440,6 +442,22 @@ export interface MandateRowView {
    * while it is hidden (the surfaces keep today's text). Never a number (Law 13).
    */
   race: RaceView | null;
+  /**
+   * Build twenty-four — every way to win, in table order, the spheres first. The
+   * Mandate is won by whichever fills first. A bar per path; never a number.
+   */
+  paths: WinPathView[];
+}
+
+/** One way to win, as the Mandate block shows it. */
+export interface WinPathView {
+  id: WinPathId;
+  name: string;
+  /** What counts, for the hover. */
+  counts: string;
+  progress: number;
+  /** The path is the one this god's Mandate was won by. */
+  won: boolean;
 }
 
 /** THR-2252 — the shown race reading, in words. */
@@ -587,7 +605,21 @@ export function selectMandateRow(gameState: GameState): MandateRowView | null {
     trend,
     recentDeedLines,
     race: selectRaceView(gameState),
+    paths: selectWinPaths(gameState, progress),
   };
+}
+
+/** Build twenty-four — the ways to win: the spheres (the Mandate's own fill), then the mortal-judged paths. */
+export function selectWinPaths(gameState: GameState, sphereProgress: number): WinPathView[] {
+  if (!WIN_PATHS_ENABLED) return [];
+  const st = gameState.mandateState;
+  const mortal = st?.winPaths ?? measureWinPaths(gameState);
+  const wonBy = st?.wonByPath;
+  const sphereWon = !!st?.completed && !wonBy;
+  return [
+    { id: 'spheres' as WinPathId, progress: sphereProgress, won: sphereWon },
+    ...mortal.map(p => ({ id: p.id, progress: p.progress, won: wonBy === p.id })),
+  ].map(p => ({ ...p, name: WIN_PATH_WORDS.name[p.id], counts: WIN_PATH_WORDS.counts[p.id] }));
 }
 
 // ─── Reaches — the two permanent domains + current depth (THR-613 §5.D) ───────

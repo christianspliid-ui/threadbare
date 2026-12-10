@@ -269,6 +269,7 @@ import { PROMISED_SEQUELS } from './encounters/promised-sequels';
 import { KEPT_PROMISES } from './encounters/kept-promises';
 import { RIVAL_STRIKES } from './encounters/rival-strikes';
 import { WORK_CLIMAXES } from './encounters/work-climaxes';
+import { ENEMY_RETURNS } from './encounters/enemy-returns';
 import { TITHE_BARN_RAID_TEMPLATE } from './encounters/tithe-barn-raid';
 import { DROWNED_MANS_TESTIMONY_TEMPLATE } from './encounters/drowned-mans-testimony';
 import { BELL_TOWER_SHORING_TEMPLATE } from './encounters/bell-tower-shoring';
@@ -6597,6 +6598,7 @@ const RAW_UNIFIED_ACTION_TEMPLATES: UnifiedActionTemplate[] = [
   ...RIVAL_STRIKES,
   // 2026-12-09 — a big work's deciding hour, staged by `undertakingClimax.ts` only.
   ...WORK_CLIMAXES,
+  ...ENEMY_RETURNS,
   FEUD_MEDIATION_TEMPLATE,
   DEBT_ARBITRATION_TEMPLATE,
   COMET_DISPUTATION_TEMPLATE,
