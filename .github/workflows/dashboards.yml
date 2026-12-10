@@ -44,7 +44,7 @@ jobs:
     name: Trial reading
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -54,6 +54,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: A browser for the first ten minutes
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Short reading
         run: npm run dashboard:collect -- --quick --skip build,ci
       - name: The reading has every part
@@ -65,12 +69,20 @@ jobs:
             if (missing.length || r.problems.length) { console.log(`missing: ${missing.join(", ")}`); process.exit(1); }
             console.log("reading complete");
           '
+      - name: The front door can be walked
+        run: |
+          node scripts/dashboard/collect-first.mjs --ticks 36 --out .cache/dashboard/first.json
+          node -e '
+            const f = JSON.parse(require("fs").readFileSync(".cache/dashboard/first.json", "utf8"));
+            console.log(JSON.stringify({ problem: f.problem, stops: f.stops, opening: f.opening, checks: f.checks }, null, 1));
+            if (f.problem || !f.opening || f.opening.steps === 0) process.exit(1);
+          '
 
   publish:
     name: Read and publish
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: write
       actions: read
@@ -83,6 +95,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: A browser for the first ten minutes
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Bring back the history
         run: |
           mkdir -p .cache/dashboard/data

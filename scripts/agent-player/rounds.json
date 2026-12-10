@@ -1,0 +1,73 @@
+{
+  "about": "One entry per round of agent players. Add a round here after each one; the dashboards read this file (Agent players tab). verdict is one of: no, maybe-no, maybe, maybe-yes, yes. Keep each text to one sentence in the player's own terms.",
+  "rounds": [
+    {
+      "round": 1,
+      "date": "2026-12-08",
+      "build": "twelve",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Summer of year 1: five scenes, one Call, took a Seat",
+          "best": "The Comet at the Turning (\"What does the god do with a world it has set loose?\").",
+          "worst": "First scene lost after playing a Mercy card; the ending read as a ledger and the prose was behind \"re-read the steps\".",
+          "wouldQuit": "A scene lost with no ending prose and \"your cards were on another step, not this one\".",
+          "findings": ["Cards offered at step 1 applied to a step never shown", "Odds label FATED has no place on the scale", "Left rail (12 pools, Mandate, Doom, Rivals) ignored and intimidating", "\"Waiting for you\" dropdown covers the scene title"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring to autumn of year 1, about eleven scenes, bound a second mortal",
+          "best": "The Cooper's Pawned Box: cards that were things in the fiction and a loss with a face.",
+          "worst": "\"Road of Trials\" filler beat arriving while broke and Doom winning.",
+          "wouldQuit": "Autumn: Mind 0 of 45, every card unaffordable, \"Doom lands first\" and no lever visible.",
+          "findings": ["Lost four \"Favorable\" rolls in a row and stopped trusting the label; never saw a number", "Only one real consequence seen; other hooks never returned", "Second mortal doubled Mind upkeep with no warning and had no scenes of her own", "World handsome but thin; people pages generic"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Autumn of year 1, ten scenes",
+          "best": "The Hired Knives with \"An earlier choice comes due\": the one time a card choice visibly caused a later scene.",
+          "worst": "The Hostage Exchange, Favorable at both steps, lost badly after staying silent: \"a coin flip I was not part of\".",
+          "wouldQuit": "Third scene in a row with the same panel, portrait and card names; staying silent won as often as playing cards.",
+          "findings": ["Own cards greyed in every scene, never used", "Mandate went to \"Doom lands first\" with no idea why", "A gift waited behind \"after this\" for about five scenes", "Never looked at the map"]
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "date": "2026-12-09",
+      "build": "nineteen",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-no",
+          "reached": "Summer of year 1 with Seren",
+          "best": "Choosing Seren and her first three chapters (the friend's debt, the refugees, the mill loft).",
+          "worst": "Consecrate the Ground lost with \"your cards were on another step\" after paying essence, then an empty Divine Court.",
+          "wouldQuit": "Same as worst, at about the 62nd action.",
+          "findings": ["Two-step scenes still open already at step 2", "\"Won, at a price\" never says what the consequence is", "Same three cards three scenes running; scenes arrive back to back", "Goal asks for followers with no visible way to gain one"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Thessa, took a Seat",
+          "best": "The Spy in the Guildhall aftermath receipt (bond, boons, path); the Doom clock tooltip; the Codex.",
+          "worst": "Every card cost Mind, so seven of eight pools sat full and the sphere screen felt meaningless.",
+          "wouldQuit": null,
+          "findings": ["Wants numbers one hover away: odds, skill rung, boon size, upkeep", "A step resolved without showing a hand; result cut mid-sentence", "Same sentence in three chapters", "Late chapters chain while already Fated with no cards"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Morthane, won four chapters",
+          "best": "The Cooper's Box and the spy hunt; \"Your cards turned it: without them it was lost\".",
+          "worst": "A \"Won\" chapter never played, then jargon, then the map.",
+          "wouldQuit": null,
+          "findings": ["Wants one line on how winning a chapter feeds the god's goal", "A dream choice popped up before the step result", "Doom, Rivals, Trouble and Needs you all appear at once after the Seat", "\"Fate chose alone, and well\" over an outcome that read like a loss"]
+        }
+      ]
+    }
+  ]
+}

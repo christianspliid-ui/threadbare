@@ -20,6 +20,40 @@ const ROLL_CHI2_LIMIT = 21.67;
 const SLOWDOWN_FLAG = 1.5;
 const NEVER_FIRED_FLAG = 0.4;
 const CI_PASS_FLAG = 0.85;
+// Targets for the game evals. Mine (the dashboard's), from what Christian has said the
+// game should be; change a number here and the scorecard follows.
+const EVAL_FIRST_ALIVE_SHARE = 0.5;
+const EVAL_HELD_KEPT_SHARE = 0.5;
+const EVAL_CARDS_TURN_SHARE = 0.15;
+const EVAL_SCENES_PLAYED_SHARE = 0.6;
+const EVAL_OWN_LOSS_SHARE = 0.7;
+const EVAL_FIRST_SCENE_S = 180;
+const EVAL_LONGEST_WAIT_S = 90;
+const EVAL_READING_SHARE = 0.8;
+const EVAL_WORLD_MOVES_S = 300;
+const EVAL_TICK_MS = 250;
+const EVAL_AGENT_VERDICT = 3;
+const VERDICTS = {
+  no: { score: 0, label: 'No', level: 'critical' },
+  'maybe-no': { score: 1, label: 'Maybe, leaning no', level: 'serious' },
+  maybe: { score: 2, label: 'Maybe', level: 'warning' },
+  'maybe-yes': { score: 3, label: 'Maybe, leaning yes', level: 'good' },
+  yes: { score: 4, label: 'Yes', level: 'good' },
+};
+const PERSONAS = { story: 'Story lover', veteran: 'Strategy veteran', skimmer: 'Skimmer' };
+/** Codex categories only the god plays; a world with nobody playing can never show them. */
+const GOD_PLAYED = new Set(['divine', 'hex', 'location', 'artifact', 'company', 'threads', 'cards']);
+/** What the dashboards do with each CMS category beyond counting it. */
+const CMS_COVER = {
+  Encounters: { level: 'good', how: 'Written against played, outcomes, loss endings and promises on Content.' },
+  Actions: { level: 'good', how: 'Every action template: times started, won and lost on Content; god actions under the Codex here.' },
+  Attachments: { level: 'good', how: 'Possessions and conditions: which ones a world handed out, under the Codex here.' },
+  'Agents & Archetypes': { level: 'warning', how: 'Ambitions taken up are counted (Systems). Archetypes, dilemmas and strategy weights are not.' },
+  'Cosmology & Divine': { level: 'warning', how: 'Mandate, doom and win paths are followed (Played ages, Progression). Agendas, interventions and titles are not.' },
+  Configuration: { level: 'info', how: 'Counted. The balance limits on Systems show what the numbers do, not which number did it.' },
+};
+const CMS_COUNTED_ONLY = { level: 'serious', how: 'Counted here and nowhere else. No reading says which entries a game ever shows.' };
+const KIND_NAMES = { opening: 'Opening', scene: 'Scene', choice: 'Choice', moment: 'Moment', aftermath: 'Aftermath', notice: 'Notice', ending: 'Ending', stuck: 'Stuck', error: 'Error', 'dead-button': 'Dead button' };
 const WIN = ['critical_success', 'success', 'success_at_cost', 'partial_success'];
 const OUTCOME_KEYS = [
   { key: 'critical_success', label: 'Great win', color: 'var(--seq-5)' },
@@ -52,6 +86,7 @@ const sum = xs => xs.reduce((a, b) => a + (Number(b) || 0), 0);
 const mean = xs => (xs.length ? sum(xs) / xs.length : 0);
 const num = (n, d = 0) => (n === null || n === undefined || !Number.isFinite(Number(n)) ? 'n/a' : Number(n).toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d }));
 const pct = (n, d = 0) => (n === null || n === undefined || !Number.isFinite(Number(n)) ? 'n/a' : `${(n * 100).toFixed(d)}%`);
+const clock = (sec) => (sec === null || sec === undefined ? 'n/a' : `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`);
 const seasons = t => `${(t / TICKS_PER_SEASON).toFixed(1)} seasons`;
 const niceMax = (v) => { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
 const tip = document.getElementById('tip');
@@ -66,7 +101,7 @@ const tipOn = (node, html) => { node.addEventListener('mousemove', ev => showTip
 const esc = (t) => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const status = (level, text) => h('span', { class: `status ${level}` }, h('i'), text);
 const legend = items => h('div', { class: 'legend' }, items.map(i => h('span', {}, h('i', { style: `background:${i.color}` }), i.label)));
-const card = (title, note, body, cls = '') => h('section', { class: `card ${cls}` }, h('h3', {}, title), note ? h('p', { class: 'note' }, note) : null, body);
+const card = (title, note, body, cls = '') => h('section', { class: `card ${cls}` }, title ? h('h3', {}, title) : null, note ? h('p', { class: 'note' }, note) : null, body);
 const tile = (label, value, hint, extra) => h('div', { class: 'tile' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value), hint ? h('div', { class: 'hint' }, hint) : null, extra ?? null);
 const table = (heads, rows, opts = {}) => h('div', { class: opts.scroll === false ? '' : 'scroll' }, h('table', {},
   h('thead', {}, h('tr', {}, heads.map(x => h('th', { class: x.num ? 'num' : '' }, x.label ?? x)))),
@@ -232,6 +267,13 @@ function findings() {
   const heldAll = sum(worlds().map(w => (w.held?.mortals ?? []).length));
   if (heldAll && heldDead.length / heldAll >= 0.5) add('warning', 'player', `${heldDead.length} of ${heldAll} held mortals lost their story in unattended worlds`, heldDead.slice(0, 6).map(m => `${m.name} (seed ${m.seed}) at tick ${m.ended.tick}: ${m.ended.how}`).join('; '));
 
+  const ft = D.first;
+  if (ft) {
+    for (const p of (ft.checks?.problems ?? []).slice(0, 4)) add('serious', 'first', 'A new player would trip in the first ten minutes', String(p).slice(0, 260));
+    if (ft.firstSceneS === null) add('serious', 'first', 'No scene in the first ten minutes', 'The browser run from the front door met no scene before the ten-minute mark.');
+    if (ft.readingShare > EVAL_READING_SHARE) add('warning', 'first', `The first ten minutes are ${pct(ft.readingShare)} reading`, `${num(ft.wordsRead)} words across ${num(ft.stops)} stops, and the world clock moves ${num(ft.ticksInTenMinutes)} ticks. The world first moves ${clock(ft.worldMovesS)} in.`);
+    if (ft.firstSceneS !== null && ft.longestWaitS > EVAL_LONGEST_WAIT_S) add('warning', 'first', `A ${num(ft.longestWaitS)} second wait in the first ten minutes`, `Nothing asked for the player after "${String(ft.longestWaitAfter).slice(0, 80)}".`);
+  }
   const usage = sceneUsage().filter(r => r.drawable);
   if (usage.length && worlds().length) {
     const never = usage.filter(r => r.worldsFired === 0);
@@ -279,15 +321,212 @@ const histTrend = key => HIST.filter(r => !r.quick).map(r => r[key]);
 // ─── Tabs ─────────────────────────────────────────────────────────
 const TABS = [
   { id: 'overview', label: 'Overview', render: renderOverview },
+  { id: 'first', label: 'First ten minutes', render: renderFirst },
+  { id: 'agents', label: 'Agent players', render: renderAgents },
   { id: 'player', label: 'Played ages', render: renderPlayer },
   { id: 'content', label: 'Content', render: renderContent },
+  { id: 'catalogue', label: 'Codex and CMS', render: renderCatalogue },
   { id: 'systems', label: 'Systems and balance', render: renderSystems },
   { id: 'progress', label: 'Progression', render: renderProgress },
   { id: 'dice', label: 'Dice and chance', render: renderDice },
   { id: 'speed', label: 'Speed', render: renderSpeed },
   { id: 'tech', label: 'Code health', render: renderTech },
+  { id: 'players', label: 'Real players', render: renderPlayers },
   { id: 'about', label: 'What is missing', render: renderAbout },
 ];
+
+/** The few numbers the game is steered by, each against a target. */
+function evals() {
+  const rows = [];
+  const add = (group, name, now, target, ok, tab, trendKey) => rows.push({ group, name, now, target, ok, tab, trendKey });
+  const full = played().filter(p => p.arm === 'full');
+  const none = played().filter(p => p.arm === 'none');
+  const greedy = played().filter(p => p.arm === 'greedy');
+  if (full.length) { const len = mean(full.map(p => p.ranTo)); add('The age', 'A fully played age lasts', `${num(len)} ticks`, `at least ${num(AGE_INTENDED_TICKS * AGE_SHORT_SHARE)} of ${AGE_INTENDED_TICKS}`, len >= AGE_INTENDED_TICKS * AGE_SHORT_SHARE, 'player', 'ageLengthFull'); }
+  if (none.length) { const n = none.filter(p => p.end?.mandateCompleted).length; add('The age', 'Mandate won with no cards played', `${n} of ${none.length} seeds`, 'none', n === 0, 'player'); }
+  if (played().length) { const alive = played().filter(p => p.end?.firstAlive).length; add('Mortals', 'The First is alive when a played age ends', `${alive} of ${played().length} ages`, `at least ${pct(EVAL_FIRST_ALIVE_SHARE)}`, alive / played().length >= EVAL_FIRST_ALIVE_SHARE, 'player'); }
+  const heldAll = worlds().flatMap(w => w.held?.mortals ?? []);
+  if (heldAll.length) { const kept = heldAll.filter(m => !m.ended).length; add('Mortals', 'Held mortals who keep their story, nobody playing', `${kept} of ${heldAll.length}`, `at least ${pct(EVAL_HELD_KEPT_SHARE)}`, kept / heldAll.length >= EVAL_HELD_KEPT_SHARE, 'player'); }
+  const withCards = sum(greedy.map(p => p.heldWithCards ?? 0));
+  if (withCards) { const turned = sum(greedy.map(p => p.cardSwingCounts?.turned ?? 0)); add('The god\'s hand', 'Scene steps where the cards turned the roll', `${turned} of ${withCards} (${pct(turned / withCards)})`, `at least ${pct(EVAL_CARDS_TURN_SHARE)}`, turned / withCards >= EVAL_CARDS_TURN_SHARE, 'player'); }
+  const usage = sceneUsage().filter(r => r.drawable);
+  if (usage.length && worlds().length) { const fired = usage.filter(r => r.worldsFired > 0).length; add('Content', 'Written scenes that played', `${pct(fired / usage.length)}`, `at least ${pct(EVAL_SCENES_PLAYED_SHARE)}`, fired / usage.length >= EVAL_SCENES_PLAYED_SHARE, 'content', 'scenesFiredShare'); }
+  const loss = D.content?.scenes?.loss;
+  if (loss?.paths) { const own = 1 - (loss.empty + loss.borrowed) / loss.paths; add('Content', 'Scene paths where a loss leaves something', pct(own), `at least ${pct(EVAL_OWN_LOSS_SHARE)}`, own >= EVAL_OWN_LOSS_SHARE, 'content'); }
+  const f = D.first;
+  if (f) {
+    add('First ten minutes', 'First scene arrives', f.firstSceneS === null ? 'never' : `${clock(f.firstSceneS)} in`, `within ${clock(EVAL_FIRST_SCENE_S)}`, f.firstSceneS !== null && f.firstSceneS <= EVAL_FIRST_SCENE_S, 'first', 'firstSceneS');
+    if (f.worldMovesS != null) add('First ten minutes', 'The world first moves', `${clock(f.worldMovesS)} in`, `within ${clock(EVAL_WORLD_MOVES_S)}`, f.worldMovesS <= EVAL_WORLD_MOVES_S, 'first');
+    add('First ten minutes', 'Share of the time spent reading', pct(f.readingShare), `at most ${pct(EVAL_READING_SHARE)}`, f.readingShare <= EVAL_READING_SHARE, 'first');
+    add('First ten minutes', 'Longest wait with nothing to do', `${num(f.longestWaitS)} s`, `at most ${EVAL_LONGEST_WAIT_S} s`, f.longestWaitS <= EVAL_LONGEST_WAIT_S, 'first', 'firstTenLongestWaitS');
+    add('First ten minutes', 'Things a player would trip on', `${num(f.checks?.problems?.length ?? 0)}`, 'none', (f.checks?.problems?.length ?? 0) === 0, 'first', 'firstTenProblems');
+  }
+  const round = (D.agents ?? []).at(-1);
+  if (round) { const score = mean(round.players.map(p => VERDICTS[p.verdict]?.score).filter(Number.isFinite)); add('Verdicts', `Agent players, round ${round.round} (build ${round.build})`, `${num(score, 1)} of 4`, `at least ${EVAL_AGENT_VERDICT} (leaning yes)`, score >= EVAL_AGENT_VERDICT, 'agents', 'agentVerdict'); }
+  if (D.repeat) {
+    add('Engine', 'Same seed, same world', D.repeat.same ? 'yes' : 'no', 'yes', D.repeat.same === true, 'dice');
+    add('Engine', 'One tick costs', `${num(mean(D.repeat.avgMs))} ms`, `at most ${EVAL_TICK_MS} ms`, mean(D.repeat.avgMs) <= EVAL_TICK_MS, 'speed', 'tickMs');
+  }
+  return rows;
+}
+
+/** Every catalogue id the readings saw: made in a world, or offered, played or cast in a played age. */
+function catalogueSeen() {
+  const world = new Set();
+  for (const w of worlds()) {
+    for (const x of w.world?.catalogueSeen ?? []) world.add(x);
+    for (const k of Object.keys(w.scenes?.templates ?? {})) world.add(k);
+    for (const k of Object.keys(w.world?.undertakingKinds ?? {})) world.add(`cell.${k}`);
+    for (const k of Object.keys(w.world?.ambitions ?? {})) world.add(k);
+  }
+  const offered = mergeCounts(played().map(p => p.cardsOfferedById));
+  const playedCards = mergeCounts([...played().map(p => p.cardsPlayedById), ...played().map(p => p.castsById)]);
+  const worldList = [...world];
+  const inWorld = id => world.has(id) || worldList.some(x => x.endsWith(`_${id}`));
+  const count = (m, id) => sum(Object.entries(m).filter(([k]) => k === id || k.endsWith(`_${id}`) || k.endsWith(`.${id}`)).map(([, v]) => v));
+  return { inWorld, offered: id => count(offered, id), played: id => count(playedCards, id), hasPlayedData: played().some(p => p.cardsOfferedById) };
+}
+
+function renderCatalogue() {
+  const C = D.catalogue;
+  if (!C) return [h('h2', {}, 'Codex and CMS'), h('p', { class: 'empty' }, 'This reading has no catalogue part.')];
+  const seen = catalogueSeen();
+  const entries = C.codex.entries.map(e => ({ ...e, god: GOD_PLAYED.has(e.category), offered: seen.offered(e.id), played: seen.played(e.id), world: seen.inWorld(e.id) }));
+  for (const e of entries) e.seen = e.god ? e.offered + e.played > 0 : e.world;
+  const cats = C.codex.categories.map((c) => {
+    const mine = entries.filter(e => e.category === c.id);
+    return { ...c, mine, n: mine.length, seen: mine.filter(e => e.seen).length, art: mine.filter(e => e.hasArt).length, flavor: mine.filter(e => e.hasFlavor).length, god: GOD_PLAYED.has(c.id) };
+  });
+  const catRow = (c) => {
+    const blind = c.seen === 0;
+    return [c.label, num(c.n), c.god ? 'the god plays these' : 'the world makes these',
+      blind ? status('info', 'no reading sees these yet') : status(c.seen / c.n >= 0.5 ? 'good' : 'warning', `${num(c.seen)} (${pct(c.seen / c.n)})`),
+      `${num(c.art)} of ${num(c.n)}`, `${num(c.flavor)} of ${num(c.n)}`];
+  };
+  const list = h('div');
+  const pick = h('select', { 'aria-label': 'Codex category' }, cats.map(c => h('option', { value: c.id }, `${c.label} (${c.n})`)));
+  const draw = () => {
+    const c = cats.find(x => x.id === pick.value) ?? cats[0];
+    list.replaceChildren(table(['Entry', 'Group', c.god ? { label: 'Offered', num: true } : 'Made in a world', c.god ? { label: 'Played or cast', num: true } : '', 'Picture', 'Flavour line'],
+      [...c.mine].sort((a, b) => Number(a.seen) - Number(b.seen) || a.name.localeCompare(b.name)).map(e => [e.name, e.subcategory, c.god ? num(e.offered) : (e.world ? status('good', 'yes') : status('warning', 'never')), c.god ? num(e.played) : '', e.hasArt ? 'yes' : 'no', e.hasFlavor ? 'yes' : 'no'])));
+  };
+  pick.addEventListener('change', draw);
+  draw();
+  const cmsCats = [...new Set(C.cms.map(x => x.category))].map((name) => {
+    const mine = C.cms.filter(x => x.category === name);
+    return { name, mine, entries: sum(mine.map(x => x.entries)), words: sum(mine.map(x => x.words)), cover: CMS_COVER[name] ?? CMS_COUNTED_ONLY };
+  }).sort((a, b) => b.entries - a.entries);
+  const measured = cmsCats.filter(c => c.cover.level === 'good');
+  const seenEntries = entries.filter(e => e.seen).length;
+  const label = { good: 'Use measured', warning: 'Partly', info: 'Counted', serious: 'Counted only' };
+  return [
+    h('h2', {}, 'Codex and CMS'),
+    h('p', { class: 'note' }, 'The Codex is the player\'s reference book (the Codex button on the title screen). The CMS is the content browser for whoever builds the game (/?view=cms). Both are read here from the same registries those screens draw from, and set beside what the readings saw in play: three worlds with nobody playing, and nine played ages.'),
+    h('div', { class: 'tiles' },
+      tile('Codex entries', num(entries.length), `in ${cats.length} categories`),
+      tile('Codex entries seen in play', pct(seenEntries / Math.max(1, entries.length)), `${num(seenEntries)} of ${num(entries.length)} made, offered or played`),
+      tile('CMS datasets', num(C.cms.length), `${num(sum(C.cms.map(x => x.entries)))} entries in ${cmsCats.length} categories`),
+      tile('CMS categories with use measured', `${measured.length} of ${cmsCats.length}`, `${num(sum(measured.map(c => c.entries)))} of ${num(sum(cmsCats.map(c => c.entries)))} entries`),
+    ),
+    h('div', { class: 'grid' },
+      card('The Codex, written against seen in play', seen.hasPlayedData ? 'An entry counts as seen when a world made it, or a played age offered, played or cast it.' : 'This reading predates card counting in the played ages, so the god\'s categories show as unseen.', table(['Category', { label: 'Entries', num: true }, 'Who uses them', 'Seen in play', 'With a picture', 'With a flavour line'], cats.map(catRow), { scroll: false }), 'w12'),
+      card('Every Codex entry', 'Unseen entries first.', h('div', {}, h('div', { class: 'controls' }, pick), list), 'w12'),
+      card('The CMS, and what the dashboards do with each part', 'Counting says how much is written. Measuring use says whether a game ever shows it. Most of the CMS is only counted.', table(['Category', { label: 'Datasets', num: true }, { label: 'Entries', num: true }, { label: 'Words', num: true }, 'On the dashboards', 'How'], cmsCats.map(c => [c.name, num(c.mine.length), num(c.entries), num(c.words), status(c.cover.level, label[c.cover.level]), c.cover.how]), { scroll: false }), 'w12'),
+      card('Every CMS dataset', null, table(['Dataset', 'Category', 'Shape', { label: 'Entries', num: true }, { label: 'Words', num: true }, 'File'], [...C.cms].sort((a, b) => a.category.localeCompare(b.category) || b.entries - a.entries).map(x => [x.label, x.category, x.viewer, num(x.entries), num(x.words), x.sourceFile])), 'w12'),
+    ),
+  ];
+}
+
+function renderFirst() {
+  const f = D.first;
+  if (!f) return [h('h2', {}, 'The first ten minutes'), h('p', { class: 'empty' }, 'This reading has no browser run of the opening. It is taken in the full reading (after each merge and nightly), not in a quick one.')];
+  const a = f.assumptions ?? {};
+  const problems = f.checks?.problems ?? [];
+  const kinds = Object.entries(f.byKind ?? {}).sort((x, y) => y[1] - x[1]);
+  const stops = (f.timeline ?? []).filter(r => r.words > 0);
+  const minutes = Array.from({ length: 10 }, (_, m) => stops.filter(r => Math.floor(r.atS / 60) === m));
+  const rowLevel = { stuck: 'critical', error: 'critical', 'dead-button': 'serious' };
+  return [
+    h('h2', {}, 'The first ten minutes'),
+    h('p', { class: 'note' }, `A real browser opens the front door, walks the opening and presses the real buttons (npm run play:run). What it read is laid on the clock a person would feel: the world runs ${a.secondsPerTick} tick a second at normal speed, prose is read at ${a.readingWordsPerMinute} words a minute, and each press costs ${a.secondsPerPress} seconds. One run, one path through the opening, so read it as one new player and not as an average.`),
+    h('div', { class: 'tiles' },
+      tile('Before the world first moves', f.worldMovesS == null ? clock(f.opening?.seconds) : clock(f.worldMovesS), `${num(f.opening?.steps)} screens, ${num(f.opening?.words)} words of opening and meeting`),
+      tile('World time that passes', h('span', {}, num(f.ticksInTenMinutes), h('small', {}, 'ticks')), 'of the game clock, inside the ten minutes'),
+      tile('First scene', f.firstSceneS === null ? 'never' : clock(f.firstSceneS), 'minutes after the front door', spark(histTrend('firstSceneS'))),
+      tile('First card played', f.firstCardPlayedS === null ? 'never' : clock(f.firstCardPlayedS), 'the first time the god acts in a scene'),
+      tile('Times the game stopped', num(f.stops), `${num(f.decisions)} with something to pick`, spark(histTrend('firstTenStops'))),
+      tile('Scenes met', num(f.scenes), `${num(f.differentScenes)} different, ${num(f.scenesPlayedACard)} with a card played`),
+      tile('Words to read', num(f.wordsRead), `${pct(f.readingShare)} of the ten minutes is reading`, spark(histTrend('firstTenWords'))),
+      tile('Longest wait', h('span', {}, num(f.longestWaitS), h('small', {}, 's')), f.longestWaitAfter ? `after "${String(f.longestWaitAfter).slice(0, 40)}"` : 'between two stops', spark(histTrend('firstTenLongestWaitS'), 'var(--series-2)')),
+      tile('Would trip a player', num(problems.length), `${num(f.stuck)} stuck, ${num(f.errors)} errors, ${num(f.deadButtons)} dead buttons`, spark(histTrend('firstTenProblems'), 'var(--series-2)')),
+    ),
+    h('div', { class: 'grid' },
+      card('What fills each minute', 'Words the player is asked to read in each of the ten minutes. An empty minute is a wait; a crowded one is a wall of text.', columns({ values: minutes.map(m => sum(m.map(r => r.words))), labels: minutes.map((_, i) => `${i + 1}`), height: 180 }), 'w8'),
+      card('Kinds of stop', null, barList({ rows: kinds.map(([k, v]) => ({ label: KIND_NAMES[k] ?? k, value: v })), labelWidth: 110 }), 'w4'),
+      card('What the transcript checks found', 'The same checks the play run fails a build on: a scene told twice, a code key or unfilled slot in prose, a stop it could not get past, a page error.', problems.length ? h('ul', { class: 'plain' }, problems.map(p => h('li', {}, p))) : h('p', {}, status('good', 'Nothing a player would trip on in this run.')), 'w12'),
+      card('Everything the player met, in order', 'The minute it would arrive, what kind of stop it was, and what was picked.', table(['At', 'Kind', 'Title', { label: 'Words', num: true }, 'Picked', 'What it said'], (f.timeline ?? []).map(r => [clock(r.atS), rowLevel[r.kind] ? status(rowLevel[r.kind], KIND_NAMES[r.kind]) : (KIND_NAMES[r.kind] ?? r.kind), r.title || r.date, r.words ? num(r.words) : '', r.played ? String(r.played).slice(0, 60) : (r.kind === 'scene' ? 'stayed silent' : ''), h('span', { class: 'said' }, r.text)]), { scroll: false }), 'w12'),
+    ),
+  ];
+}
+
+function renderAgents() {
+  const rounds = D.agents ?? [];
+  if (!rounds.length) return [h('h2', {}, 'Agent players'), h('p', { class: 'empty' }, 'No rounds written down yet (scripts/agent-player/rounds.json).')];
+  const personas = [...new Set(rounds.flatMap(r => r.players.map(p => p.persona)))];
+  const verdict = (p) => { const v = VERDICTS[p?.verdict]; return v ? status(v.level, v.label) : 'n/a'; };
+  const scoreOf = r => mean(r.players.map(p => VERDICTS[p.verdict]?.score).filter(Number.isFinite));
+  const last = rounds.at(-1);
+  const series = personas.map((id, i) => ({ name: PERSONAS[id] ?? id, color: SERIES[i], points: rounds.map(r => [r.round, VERDICTS[r.players.find(p => p.persona === id)?.verdict]?.score]).filter(pt => Number.isFinite(pt[1])) }));
+  return [
+    h('h2', {}, 'Agent players'),
+    h('p', { class: 'note' }, 'Three players who know only the store blurb play the build in a browser and say whether they would keep playing. They stand in when Christian has no time to play; they do not replace his own play. A round is run by hand and written into scripts/agent-player/rounds.json.'),
+    h('div', { class: 'tiles' },
+      tile('Latest round', `Round ${last.round}`, `build ${last.build}, ${last.date}`),
+      tile('Average verdict', h('span', {}, num(scoreOf(last), 1), h('small', {}, 'of 4')), '0 is no, 2 is maybe, 4 is yes', spark(rounds.map(scoreOf))),
+      tile('Would keep playing', `${last.players.filter(p => (VERDICTS[p.verdict]?.score ?? 0) >= 3).length} of ${last.players.length}`, 'leaning yes or better'),
+      tile('Named a quitting moment', `${last.players.filter(p => p.wouldQuit).length} of ${last.players.length}`, 'in the latest round'),
+    ),
+    h('div', { class: 'grid' },
+      card('Verdict per player, per round', null, table(['Round', 'Build', 'Date', ...personas.map(id => PERSONAS[id] ?? id)], rounds.map(r => [`Round ${r.round}`, r.build, r.date, ...personas.map(id => verdict(r.players.find(p => p.persona === id)))]), { scroll: false }), 'w8'),
+      card('Verdicts over rounds', '0 is no, 2 is maybe, 4 is yes.', rounds.length > 1 ? lineChart({ series, yMax: 4, height: 180, xLabel: 'round', xFmt: v => (Number.isInteger(v) ? `${v}` : '') }) : h('p', { class: 'empty' }, 'A line appears from the second round on.'), 'w4'),
+      ...[...rounds].reverse().map(r => card(`Round ${r.round}, build ${r.build} (${r.date})`, null, table(['Player', 'Verdict', 'Got to', 'Best moment', 'Worst moment', 'Would quit at', 'Also said'], r.players.map(p => [PERSONAS[p.persona] ?? p.persona, verdict(p), p.reached ?? '', p.best ?? '', p.worst ?? '', p.wouldQuit ?? 'did not name one', h('ul', { class: 'plain tight' }, (p.findings ?? []).map(x => h('li', {}, x)))]), { scroll: false }), 'w12')),
+    ),
+  ];
+}
+
+function renderPlayers() {
+  const P = D.players ?? {};
+  const sessions = P.sessions ?? [];
+  const shape = P.sessionShape ?? {};
+  const waiting = (title, text) => card(title, text, h('p', { class: 'empty' }, 'Waiting for play data.'), 'w4');
+  if (sessions.length) {
+    const ended = sessions.reduce((m, x) => { m[x.ended ?? 'left'] = (m[x.ended ?? 'left'] ?? 0) + 1; return m; }, {});
+    const leftAt = Object.entries(sessions.filter(x => x.ended === 'left' && x.leftAt).reduce((m, x) => { m[x.leftAt] = (m[x.leftAt] ?? 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 15);
+    return [
+      h('h2', {}, 'Real players'),
+      h('div', { class: 'tiles' },
+        tile('Sessions', num(sessions.length), 'in this reading'),
+        tile('Usual session', h('span', {}, num(mean(sessions.map(x => x.minutesPlayed)), 0), h('small', {}, 'min')), 'average minutes played'),
+        tile('Finished an age', pct(((ended.won ?? 0) + (ended.doom ?? 0)) / sessions.length), `${num(ended.won ?? 0)} won, ${num(ended.doom ?? 0)} doom`),
+        tile('Scenes per session', num(mean(sessions.map(x => x.scenesMet)), 1), 'average'),
+      ),
+      h('div', { class: 'grid' }, card('Where people leave', 'The screen or scene a player was on when they left without finishing.', barList({ rows: leftAt.map(([k, v]) => ({ label: k, value: v })), labelWidth: 240 }), 'w12')),
+    ];
+  }
+  return [
+    h('h2', {}, 'Real players'),
+    h('p', { class: 'note' }, 'Reserved. Nothing records a person playing at threadbearer.co yet, by decision: bot and agent-player evals come first. When play data is collected, it lands in this reading and these panels fill in without a rebuild of the page.'),
+    h('div', { class: 'grid' },
+      waiting('How long people play', 'Minutes per session, and how many come back.'),
+      waiting('Where people leave', 'The screen or scene someone was on when they closed the game.'),
+      waiting('How ages end for people', 'Won, doom or walked away, against the bot numbers on Played ages.'),
+      waiting('Which cards people play', 'Picked, passed over and never offered, per card.'),
+      waiting('Which scenes people meet', 'Against the "never played" list on Content.'),
+      waiting('How long a stop waits', 'Seconds between the game stopping and the player answering.'),
+      card('The shape one session will have', 'Kept in the collector (scripts/dashboard/collect.mjs) so the instrumentation can be written against it later.', h('pre', { class: 'shape' }, JSON.stringify(shape, null, 2)), 'w12'),
+    ),
+  ];
+}
 
 function renderOverview() {
   const f = findings();
@@ -306,7 +545,12 @@ function renderOverview() {
     tile('Game code', D.repo ? h('span', {}, num(sum(D.repo.areas.map(a => a.lines)) / 1000), h('small', {}, 'k lines')) : 'n/a', D.repo ? `${num(sum(D.repo.areas.map(a => a.testFiles)))} test files` : '', spark(histTrend('codeLines'))),
     tile('Type errors tolerated', num(D.repo?.debt?.typeErrorsTolerated), 'the ratchet only lets this fall', spark(histTrend('typeErrors'), 'var(--series-2)')),
   );
+  const ev = evals();
+  const passed = ev.filter(e => e.ok).length;
   return [
+    h('h2', {}, 'Game evals'),
+    h('p', { class: 'note' }, `The numbers the game is steered by, each against a target. ${passed} of ${ev.length} are met in this reading. Bots and agent players only; real players have a reserved tab. The targets are the dashboard's own and are meant to be argued with.`),
+    h('div', { class: 'grid' }, card(null, null, table(['', 'Eval', 'Now', 'Target', '', 'Over readings', ''], ev.map((e, i) => [i === 0 || ev[i - 1].group !== e.group ? h('b', {}, e.group) : '', e.name, e.now, e.target, status(e.ok ? 'good' : 'serious', e.ok ? 'Met' : 'Not met'), e.trendKey ? spark(histTrend(e.trendKey), e.ok ? 'var(--series-1)' : 'var(--series-2)') : '', h('button', { class: 'link', onclick: () => go(e.tab) }, 'Open')]), { scroll: false }), 'w12')),
     h('h2', {}, 'What to look at'),
     h('p', { class: 'note' }, 'Read from this reading by fixed rules, most serious first. Each one opens the dashboard that shows it.'),
     h('ul', { class: 'findings' }, f.map(x => h('li', {}, status(x.level, { critical: 'Broken', serious: 'Serious', warning: 'Look', info: 'Note', good: 'Good' }[x.level]), h('div', {}, h('b', {}, x.title), h('p', {}, x.text)), h('button', { onclick: () => go(x.tab) }, 'Open')))),
@@ -617,12 +861,10 @@ function renderAbout() {
     h('p', { class: 'note' }, 'Every number here comes from the engine run headless or from the files in the repository. That leaves these out, in the order they would help most.'),
     h('div', { class: 'grid' },
       card('Missing, most useful first', null, h('ul', { class: 'plain' },
-        item('What real players do.', 'Nothing records a person playing at threadbearer.co: where they stop, which card they pick, whether they finish an age. Everything here is a bot. This is the largest gap, and it needs a decision about collecting play data.'),
-        item('The first ten minutes.', 'The headless runs start after the opening. How many screens, words and clicks pass before the first real choice is not measured. The browser player (npm run play:run) walks it and could report it.'),
+        item('What real players do.', 'Nothing records a person playing at threadbearer.co: where they stop, which card they pick, whether they finish an age. Everything here is a bot. The Real players tab is reserved for it; collecting waits by decision.'),
         item('What is on the screen.', 'Screens per season, words the player is asked to read, panels open at once, time a "Needs you" row waits. The agent players complain about these and no number tracks them.'),
         item('Frame rate on a real graphics card.', 'Tick cost is measured; drawing the map is not. A headless browser draws in software, so this needs a real machine.'),
         item('Prose quality.', 'Repeated sentences, machine-made lines and names off tone are found by reading. npm run eval:prose and the play transcript checks exist and are not shown here.'),
-        item('Agent player verdicts over builds.', 'Three personas said "maybe" twice. Their verdicts and top complaints per build are in project files, not in a trend.'),
         item('Card play.', 'Which god cards are offered, bought and played, and which never are. The played ages count cards but not which ones.'),
       ), 'w8'),
       card('Where the numbers come from', null, h('div', {},
@@ -632,6 +874,8 @@ function renderAbout() {
           item('Played ages:', `the same seeds, three ways of playing, up to ${D.settings?.playedTicks} ticks (npm run census:agency).`),
           item('Speed:', `seed ${D.repeat?.seed}, ${D.settings?.repeatTicks} ticks, run twice with tracing off.`),
           item('Content:', 'a read of the scene tables, no world run.'),
+          item('First ten minutes:', 'one browser run from the front door (npm run play:run), laid on a felt clock.'),
+          item('Agent players:', 'written by hand after each round into scripts/agent-player/rounds.json.'),
           item('Refreshed:', 'every night and after each merge to main, by the Dashboards workflow. By hand: npm run dashboard:collect.'),
         ),
         h('p', { class: 'note' }, `Time each part took: ${Object.entries(t).map(([k, v]) => `${k} ${v} s`).join(', ')}.`),
