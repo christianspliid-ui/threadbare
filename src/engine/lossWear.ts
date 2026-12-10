@@ -29,6 +29,7 @@ import type { EncounterAftermathConceptRef, UnifiedAction } from '../types/unifi
 import { LOSS_OUTCOMES } from '../types/unifiedAction';
 import { getQuintessenceRatio, QUINTESSENCE_MAX_DEFAULT, QUINTESSENCE_DEFAULT } from '../types/quintessence';
 import { QUINTESSENCE_RATIO_FLOOR } from '../data/nudge-constants';
+import { MEETING_QUINTESSENCE_FLOOR } from '../data/meeting-nudge-constants';
 import { markMortalDead } from './agentLifecycle';
 import { getFirstId } from './meetingEncounter';
 import { emitTrace } from './traceBuffer';
@@ -173,10 +174,13 @@ export function applyLossWear(
       return { wearBefore, wearAfter, ratioAfter: getQuintessenceRatio(node) };
     }
 
+    const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
     const step = action.outcome === 'critical_failure' ? LOSS_WEAR_PER_GRAVE_LOSS : LOSS_WEAR_PER_LOSS;
     const wearAfter = Math.min(LOSS_WEAR_MAX, wearBefore + step);
-    // The loss takes its share now, never below the floor (death is the roll's, not the bar's).
-    const qAfter = Math.max(max * QUINTESSENCE_RATIO_FLOOR, Math.min(q - max * step, max * (1 - wearAfter)));
+    // The loss takes its share now, never below the floor (death is the roll's, not the
+    // bar's). The First keeps the meeting's higher floor, as every other harm does.
+    const floor = max * (isFirst ? MEETING_QUINTESSENCE_FLOOR : QUINTESSENCE_RATIO_FLOOR);
+    const qAfter = Math.max(floor, Math.min(q - max * step, max * (1 - wearAfter)));
     state.graph.updateNode(node.id, {
       properties: { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: Math.min(q, qAfter) },
     });
@@ -194,7 +198,6 @@ export function applyLossWear(
     });
     if (chance <= 0 || roll >= chance) return { wearBefore, wearAfter, ratioAfter };
 
-    const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
     const kind: StoryEndingKind = isFirst ? 'death' : (STORY_ENDING_BY_REACH[reach] ?? 'grief');
     if (kind === 'death') {
       markMortalDead(state.graph, node.id, args.tick, { cause: 'worn_down', mode: 'retain' });
