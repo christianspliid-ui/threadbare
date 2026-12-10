@@ -10,6 +10,8 @@ import {
   applyLossWear,
   LOSS_WEAR_PER_LOSS,
   LOSS_WEAR_HEAL_PER_WIN,
+  LOSS_WEAR_EASE_PER_TICK,
+  STORY_ENDING_FIRST_CHANCE_MULT,
   STORY_ENDED_PROPERTY,
   STORY_ENDING_BELOW_RATIO,
   STORY_ENDING_ROW_ID,
@@ -49,16 +51,41 @@ describe('losses wear a held mortal down', () => {
     expect(applyLossWear(state, scene('failure', 'ilsa'), 'heart', args)).toBeNull();
   });
 
-  it('regen stops short while the losses are carried, and a win lifts some wear', () => {
+  it('regen stops short while the losses are carried, a win lifts wear, and rest eases it away', () => {
     const state = baseState();
     for (let i = 0; i < 3; i++) applyLossWear(state, scene('failure', 'seren', `a${i}`), 'heart', { ...args, tick: 10 + i });
-    const node = state.graph.getNode('seren')!;
-    const wear = lossWearOf(node);
+    const wear = lossWearOf(state.graph.getNode('seren'));
     expect(wear).toBeCloseTo(3 * LOSS_WEAR_PER_LOSS);
-    for (let i = 0; i < 400; i++) phaseQuintessence({ ...state, tick: 20 + i, tickEvents: [], recentEvents: [], pendingQuintessenceEvents: [] } as unknown as GameState);
-    expect(state.graph.getNode('seren')!.properties.quintessence as number).toBeCloseTo(regenCeiling(node, 1), 5);
     applyLossWear(state, scene('success'), 'heart', args);
     expect(lossWearOf(state.graph.getNode('seren'))).toBeCloseTo(wear - LOSS_WEAR_HEAL_PER_WIN);
+    const rest = (n: number, from: number) => {
+      for (let i = 0; i < n; i++) phaseQuintessence({ ...state, tick: from + i, tickEvents: [], recentEvents: [], pendingQuintessenceEvents: [] } as unknown as GameState);
+    };
+    rest(10, 20);
+    const node = state.graph.getNode('seren')!;
+    expect(lossWearOf(node)).toBeCloseTo(wear - LOSS_WEAR_HEAL_PER_WIN - 10 * LOSS_WEAR_EASE_PER_TICK);
+    expect(node.properties.quintessence as number).toBeLessThanOrEqual(regenCeiling(node, 1) + 1e-9);
+    expect(node.properties.quintessence as number).toBeLessThan(1);
+    // Two seasons of rest and the losses are gone: the bar fills again.
+    rest(2 * 90 + 200, 30);
+    expect(lossWearOf(state.graph.getNode('seren'))).toBe(0);
+    expect(state.graph.getNode('seren')!.properties.quintessence as number).toBeCloseTo(1, 5);
+  });
+
+  it('the First is far less likely to fall than anyone else', () => {
+    const seen = { first: 0, other: 0 };
+    for (let i = 0; i < 200; i++) {
+      for (const who of ['first', 'other'] as const) {
+        const state = baseState(0.05);
+        state.graph.updateNode('seren', { properties: { lossWear: 0.9 } });
+        if (who === 'first') state.graph.updateEdge('t_seren', { properties: { courtPosition: 'the_first' } });
+        const r = applyLossWear(state, scene('failure', 'seren', `odds${i}`), 'iron', args);
+        if (r?.ending) seen[who]++;
+      }
+    }
+    expect(STORY_ENDING_FIRST_CHANCE_MULT).toBeLessThan(1);
+    expect(seen.other).toBeGreaterThan(0);
+    expect(seen.first).toBeLessThan(seen.other);
   });
 
   it('the chance of an ending is zero above the line and grows toward the bottom', () => {

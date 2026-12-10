@@ -8,7 +8,7 @@
  * Implemented: Phase 12, Plan 03
  */
 
-import { regenCeiling } from './lossWear';
+import { regenCeiling, lossWearOf, easedWear, LOSS_WEAR_PROPERTY } from './lossWear';
 import type { GameState, TickEvent } from '../types/gameState';
 import {
   QUINTESSENCE_PASSIVE_REGEN,
@@ -186,7 +186,10 @@ export function phaseQuintessence(state: GameState, runtime?: SimulationRuntime)
       const max = (node.properties.quintessenceMax ?? QUINTESSENCE_MAX_DEFAULT) as number;
 
       // Phase 2: Passive regen toward quintessenceMax (not fixed 1.0)
-      // 2026-12-10 — losses a mortal carries hold the refill short (`lossWear.ts`).
+      // 2026-12-10 — losses a mortal carries hold the refill short (`lossWear.ts`),
+      // and that wear eases a little with every tick of rest.
+      const wear = lossWearOf(node);
+      if (wear > 0) graph.updateNode(node.id, { properties: { [LOSS_WEAR_PROPERTY]: easedWear(wear) } });
       const ceiling = regenCeiling(node, max);
       if (q > QUINTESSENCE_THRESHOLDS.DISSOLUTION && q < ceiling) {
         const qBefore = q;

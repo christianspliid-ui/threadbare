@@ -140,6 +140,7 @@
     "play:run": "node scripts/play-run.mjs",
     "play:smoke": "node scripts/play-smoke.mjs",
     "census:story-overlap": "esbuild scripts/census-story-overlap.ts --bundle --platform=node --format=esm --outfile=.cache/census-story-overlap.mjs --external:fs --external:path && node .cache/census-story-overlap.mjs",
+    "census:loss-wear": "esbuild scripts/census-loss-wear.ts --bundle --platform=node --format=esm --outfile=.cache/census-loss-wear.mjs --external:fs --external:path && node .cache/census-loss-wear.mjs",
     "census:win-paths": "esbuild scripts/census-win-paths.ts --bundle --platform=node --format=esm --outfile=.cache/census-win-paths.mjs --external:fs --external:path && node .cache/census-win-paths.mjs",
     "dashboard:collect": "node scripts/dashboard/collect.mjs"
   },

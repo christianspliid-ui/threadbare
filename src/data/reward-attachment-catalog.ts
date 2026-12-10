@@ -2358,13 +2358,13 @@ export const REWARD_POSSESSIONS: GraphNode[] = [
       subcategory: 'relics_talismans',
       tier: 2,
       tags: ['#veil', '#relic', '#arcane'],
-      mechanicalSummary: '+0.06 Veil / -0.03 Star (tradeoff), drains 1 quintessence from other agent per tick',
+      mechanicalSummary: '+0.06 Veil / -0.03 Star (tradeoff), drains a little quintessence (0.001) from another agent per tick',
       censusTag: { scale: 'local' },
       lossCondition: 'stealable',
       flavorText: 'A glass tube bound in tarnished silver. It draws something out of the air near living things. They seem not to notice.',
       effects: [
         { type: 'tradeoff', bonus: { reach: 'veil', value: 0.06 }, penalty: { reach: 'star', value: 0.03 } },
-        { type: 'resource_manipulate', resource: 'quintessence', target: 'other_agent', amount: -1, mode: 'per_tick' },
+        { type: 'resource_manipulate', resource: 'quintessence', target: 'other_agent', amount: -0.001, mode: 'per_tick' },
       ],
     } as PossessionNodeProperties,
   },
@@ -2377,14 +2377,14 @@ export const REWARD_POSSESSIONS: GraphNode[] = [
       subcategory: 'relics_talismans',
       tier: 3,
       tags: ['#veil', '#relic', '#arcane', '#ancient', '#restoration'],
-      mechanicalSummary: 'Veil capability +0.7 / Star −0.3 while borne · Veil roll decays from +0.08 to +0.02 over ~20 ticks, -0.04 Star, restores 2 quintessence per tick',
+      mechanicalSummary: 'Veil capability +0.7 / Star −0.3 while borne · Veil roll decays from +0.08 to +0.02 over ~20 ticks, -0.04 Star, restores a little quintessence (0.002) per tick',
       censusTag: { scale: 'regional' },
       lossCondition: 'cursed',
       flavorText: 'A vessel of fused obsidian, warm to the touch. It sweats a clear liquid that smells of lightning. The priests who made it did not survive the process.',
       effects: [
         { type: 'decay', reach: 'veil', startValue: 0.08, changePerTick: -0.003, limitValue: 0.02, destroyAtLimit: false },
         { type: 'passive', reach: 'star', value: -0.04 },
-        { type: 'resource_manipulate', resource: 'quintessence', target: 'self', amount: 2, mode: 'per_tick' },
+        { type: 'resource_manipulate', resource: 'quintessence', target: 'self', amount: 0.002, mode: 'per_tick' },
         // THR-1169: ITEM, not a primitive proof — a named T3 cursed relic with authored
         // history (the priests who made it did not survive). Low end of the notable band:
         // its Veil *roll* wastes away, so competence outlives the bonus but should not
@@ -3051,12 +3051,12 @@ export const REWARD_CONDITIONS: GraphNode[] = [
       description: 'A supernatural debt that drains material fortune.',
       maxLevel: 1,
       visibility: 'discoverable',
-      mechanicalSummary: '-0.08 Gold, -0.03 Veil, drains quintessence (-1 per tick), Gold penalty deepens on social successes (max -0.03 extra)',
+      mechanicalSummary: '-0.08 Gold, -0.03 Veil, drains quintessence (-0.001 per tick), Gold penalty deepens on social successes (max -0.03 extra)',
       flavorText: 'A scar on the palm in the shape of a coin. Wealth slips through your fingers like water.',
       effects: [
         { type: 'passive', reach: 'gold', value: -0.08 },
         { type: 'passive', reach: 'veil', value: -0.03 },
-        { type: 'resource_manipulate', resource: 'quintessence', target: 'self', amount: -1, mode: 'per_tick' },
+        { type: 'resource_manipulate', resource: 'quintessence', target: 'self', amount: -0.001, mode: 'per_tick' },
         { type: 'stacking', reach: 'gold', valuePerStack: -0.01, maxStacks: 3, stackOn: 'social_success' },
       ],
     } as TraitDefinitionProperties,
