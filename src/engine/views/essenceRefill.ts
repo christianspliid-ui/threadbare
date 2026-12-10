@@ -64,9 +64,10 @@ export function readEssenceRefill(
   graph: WorldGraph,
   ascendantId: string,
   controlEffects?: readonly ControlEffect[],
+  pool?: Partial<Record<SphereName, number>>,
 ): EssenceRefillReading {
   try {
-    const { net: ledgerNet, grossTotal, drawnPerTick } = computeEssenceIncomeBreakdown(graph, ascendantId, controlEffects);
+    const { net: ledgerNet, grossTotal, drawnPerTick } = computeEssenceIncomeBreakdown(graph, ascendantId, controlEffects, pool as never);
     const drawn: Partial<Record<SphereName, number>> = { ...drawnPerTick };
     // A sustained control's per-tick cost is charged from the pool by
     // phaseControlEffects (Step 3b) but is not part of the income mirror; the

@@ -40,7 +40,9 @@ function state(primaryAmount: number): GameState {
   graph.addNode({ id: SRC, type: 'location', name: 'Spring', properties: { locationType: 'location', essenceSource: src } });
   graph.addEdge({ id: 'e.c', source: ASC, target: SRC, type: 'controls', properties: {} });
   const pool = createEmptyEssencePool();
-  for (const s of SPHERE_NAMES) pool[s] = 10;
+  // Upkeep is drawn from the fullest pool (upkeepSphere.ts), so a short pool means every
+  // pool is short; ties go to the first sphere, so a full pool still pays from life.
+  for (const s of SPHERE_NAMES) pool[s] = Math.min(10, primaryAmount);
   pool.life = primaryAmount;
   return { tick: 1, ascendantId: ASC, graph, essencePool: pool, tickEvents: [] } as unknown as GameState;
 }

@@ -211,7 +211,7 @@ export function buildHandCard(
   template: UnifiedActionTemplate,
   primarySphere: SphereName,
 ): HandCardVM {
-  const paySphere = payingSphere(template, primarySphere);
+  const paySphere = payingSphere(template, primarySphere, state.essencePool as Partial<Record<SphereName, number>> | undefined);
   const paySphereWord = sphereWord(paySphere);
   const par = dominionScaledEssenceCost(state.graph, state.ascendantId, template, undefined);
   const sovereign = dominionScaledCost(par.base, 'sovereign');

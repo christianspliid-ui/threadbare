@@ -24,6 +24,7 @@ import { ASPECT_ESSENCE_PER_TICK } from '../data/aspect-content';
 import { computeSourceIncome, readEssenceSource } from './essenceSources';
 import { distributeBySpherePoints, getSpherePoints } from './spherePoints';
 import { computeThreadYield } from './dominion';
+import { upkeepSphere } from './upkeepSphere';
 
 // ─── Pool Operations ─────────────────────────────────────────────────
 
@@ -236,9 +237,11 @@ export function processInfluenceMaintenance(
   for (const [edgeIndex, edge] of threadEdges.entries()) {
     const cost = costs[edgeIndex];
 
-    if (cost === 0 || canAfford(pool, primarySphere, cost)) {
+    // Dashboards 2026-12-10 — drawn from the fullest pool, not always the first sphere.
+    const payFrom = upkeepSphere(pool, primarySphere);
+    if (cost === 0 || canAfford(pool, payFrom, cost)) {
       if (cost > 0) {
-        spendEssence(pool, primarySphere, cost);
+        spendEssence(pool, payFrom, cost);
         result.totalEssenceSpent += cost;
       }
 

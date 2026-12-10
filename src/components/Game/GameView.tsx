@@ -1735,8 +1735,8 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
 
   // ── Essence income (view-layer, pure computation) ──
   const essenceIncome = useMemo(
-    () => computeEssenceIncome(gameState.graph, gameState.ascendantId, gameState.controlEffects),
-    [gameState.graph, gameState.ascendantId, gameState.tick, gameState.controlEffects],
+    () => computeEssenceIncome(gameState.graph, gameState.ascendantId, gameState.controlEffects, gameState.essencePool),
+    [gameState.graph, gameState.ascendantId, gameState.tick, gameState.controlEffects, gameState.essencePool],
   );
 
   const firstJourneyStatus = useMemo(() => {
@@ -2609,7 +2609,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     if (!template) return { success: false, message: 'No such working.' };
     // THR-1977: the same paying sphere the hand prices from — a card with no sphere
     // of its own pays from the god's primary, never from no pool.
-    const sphere = payingSphere(template, archetype.sphereAlignment.primary);
+    const sphere = payingSphere(template, archetype.sphereAlignment.primary, gameState.essencePool);
     // THR-1750: check the price the cast will charge (tier-scaled, then the target's band).
     const essenceCost = dominionScaledEssenceCost(gameState.graph, gameState.ascendantId, template, targetAgentId).cost;
     if (!canAfford(gameState.essencePool, sphere, essenceCost)) {

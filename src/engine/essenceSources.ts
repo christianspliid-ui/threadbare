@@ -26,6 +26,7 @@ import {
   SOURCE_CONTROL_SUSTAIN,
 } from '../data/essence-sources';
 import { sourceIncomeMultiplier } from './dominion';
+import { upkeepSphere } from './upkeepSphere';
 
 /** Read the `essenceSource` bag from a node's properties (or undefined). */
 export function readEssenceSource(
@@ -351,10 +352,12 @@ export function chargeSourceUpkeep(
     out.sources++;
 
     const wasCurrent = src.upkeepCurrent !== false;
-    const available = pool[primary] ?? 0;
+    // Dashboards 2026-12-10 — drawn from the fullest pool, not always the first sphere.
+    const payFrom = upkeepSphere(pool, primary);
+    const available = pool[payFrom] ?? 0;
     const canPay = available >= SOURCE_CONTROL_SUSTAIN;
     if (canPay) {
-      pool[primary] = available - SOURCE_CONTROL_SUSTAIN;
+      pool[payFrom] = available - SOURCE_CONTROL_SUSTAIN;
       out.charged += SOURCE_CONTROL_SUSTAIN;
       out.paid++;
       if (!wasCurrent) out.restoredIds.push(host.id);
