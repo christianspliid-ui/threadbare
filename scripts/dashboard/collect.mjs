@@ -293,6 +293,18 @@ const players = {
   sessions: [],
 };
 
+// A world notes every id it made things from, raw. Keep only the ones that are Codex
+// entries, so the reading carries hundreds of ids per world, not thousands.
+if (catalogue && worlds) {
+  const ids = catalogue.codex.entries.map(e => e.id);
+  for (const w of worlds) {
+    const raw = w.world?.catalogueSeen;
+    if (!Array.isArray(raw)) continue;
+    const exact = new Set(raw);
+    w.world.catalogueSeen = ids.filter(id => exact.has(id) || raw.some(x => x.endsWith(`_${id}`)));
+  }
+}
+
 // ─── Write ────────────────────────────────────────────────────────
 const latest = {
   version: 1,
