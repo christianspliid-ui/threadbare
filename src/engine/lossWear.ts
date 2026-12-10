@@ -1,0 +1,248 @@
+/**
+ * Mounting losses wear a mortal down, and a mortal worn near nothing can lose their
+ * story (2026-12-10, Spliid: "as the losses mount the quintessence stat should fall.
+ * as it falls towards 0 the likelyhood of loosing the agent to death, insanity, grief,
+ * or any other interesting agent story ending condition should increase").
+ *
+ * Before this, a lost scene in the unified path took no quintessence at all, and
+ * passive regen refilled a whole bar in under two seasons, so losses never mounted.
+ *
+ * **Wear.** Each lost scene of a mortal the god holds adds to `lossWear` (a 0–1
+ * property on the mortal) and takes the same share of quintessence now. Passive regen
+ * stops at `max × (1 − lossWear)` (`phaseQuintessence.ts`), so the bar stays low while
+ * the losses are carried. A won scene lifts some wear off. The existing broken state
+ * (`brokenState.ts`) takes over at the bottom on its own.
+ *
+ * **Endings.** At each lost scene, once the bar is below `STORY_ENDING_BELOW_RATIO`,
+ * a seeded roll decides whether this loss is the last. The chance grows as the bar
+ * falls. How the story ends follows what was lost: a fight or a labour ends in death,
+ * a loss among people in grief (they walk away from the god's thread), a loss of the
+ * mind or the hidden world in madness (the thread breaks in their hands). The First
+ * can only die, since the game's whole spine leans on the First's thread.
+ *
+ * Deterministic (hash of seed, action and tick), fail-soft (never throws).
+ */
+
+import type { GameState } from '../types/gameState';
+import type { ReachDomain } from '../types/traits';
+import type { EncounterAftermathConceptRef, UnifiedAction } from '../types/unifiedAction';
+import { LOSS_OUTCOMES } from '../types/unifiedAction';
+import { getQuintessenceRatio, QUINTESSENCE_MAX_DEFAULT, QUINTESSENCE_DEFAULT } from '../types/quintessence';
+import { QUINTESSENCE_RATIO_FLOOR } from '../data/nudge-constants';
+import { MEETING_QUINTESSENCE_FLOOR } from '../data/meeting-nudge-constants';
+import { markMortalDead } from './agentLifecycle';
+import { getFirstId } from './meetingEncounter';
+import { emitTrace } from './traceBuffer';
+
+/** Master switch. Off: losses cost no quintessence and never end a story. */
+export const LOSS_WEARS_MORTALS = true;
+
+/** Wear one lost scene adds (and quintessence share it takes now). */
+export const LOSS_WEAR_PER_LOSS = 0.15;
+/** Wear a critical loss adds. */
+export const LOSS_WEAR_PER_GRAVE_LOSS = 0.25;
+/** Wear a won scene lifts. */
+export const LOSS_WEAR_HEAL_PER_WIN = 0.05;
+/** Wear never quite reaches 1, so the regen ceiling is never zero. */
+export const LOSS_WEAR_MAX = 0.95;
+/** The property that carries wear on the mortal. */
+export const LOSS_WEAR_PROPERTY = 'lossWear';
+
+/** Below this share of their quintessence, a loss can end a mortal's story. */
+export const STORY_ENDING_BELOW_RATIO = 0.35;
+/** The chance at the very bottom. It falls to zero at `STORY_ENDING_BELOW_RATIO`. */
+export const STORY_ENDING_MAX_CHANCE = 0.6;
+
+export type StoryEndingKind = 'death' | 'grief' | 'madness';
+
+/** How a story ends, by the reach of the scene that ended it. */
+export const STORY_ENDING_BY_REACH: Readonly<Record<ReachDomain, StoryEndingKind>> = {
+  iron: 'death',
+  stone: 'death',
+  heart: 'grief',
+  gold: 'grief',
+  shadow: 'madness',
+  veil: 'madness',
+  eye: 'madness',
+  star: 'madness',
+};
+
+export const STORY_ENDING_TITLES: Readonly<Record<StoryEndingKind, string>> = {
+  death: 'Their story ends',
+  grief: 'Their story ends',
+  madness: 'Their story ends',
+};
+
+export const STORY_ENDING_LINES: Readonly<Record<StoryEndingKind, string>> = {
+  death: '{actor} had lost too often to survive losing again. {scene} was the last of it: {actor} is dead.',
+  grief: '{actor} had lost too much to carry any more. After {scene}, {actor} let go of your thread and walked away from all of it.',
+  madness: '{actor} had lost too often to stay whole. After {scene}, something in {actor} broke, and your thread slipped through hands that no longer knew it.',
+};
+
+/** Stamped on a mortal whose story ended this way (read by the ending and the sheet). */
+export const STORY_ENDED_PROPERTY = 'storyEnded';
+
+export const STORY_ENDING_ROW_ID = 'aftermath.story_ending';
+
+function clamp01(x: number): number {
+  return Math.max(0, Math.min(1, x));
+}
+
+/** A stable [0,1) roll from the world seed and the action, so a seed replays the same. */
+export function storyEndingRoll(seed: number, actionId: string, tick: number): number {
+  let h = 0x811c9dc5 ^ (seed >>> 0);
+  const s = `${actionId}|${tick}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return (h >>> 0) / 0x100000000;
+}
+
+/** The chance that a loss at this ratio ends the story. Pure. */
+export function storyEndingChance(ratio: number): number {
+  if (ratio >= STORY_ENDING_BELOW_RATIO) return 0;
+  return STORY_ENDING_MAX_CHANCE * (1 - clamp01(ratio) / STORY_ENDING_BELOW_RATIO);
+}
+
+/** The wear this mortal carries, 0–1. */
+export function lossWearOf(node: { properties: Record<string, unknown> } | undefined): number {
+  const w = node?.properties?.[LOSS_WEAR_PROPERTY];
+  return typeof w === 'number' && Number.isFinite(w) ? clamp01(w) : 0;
+}
+
+/** Where passive regen stops for this node: its max, less what its losses wear away. */
+export function regenCeiling(node: { properties: Record<string, unknown> }, max: number): number {
+  return max * (1 - lossWearOf(node));
+}
+
+function isHeldMortal(state: GameState, id: string): boolean {
+  const node = state.graph.getNode(id);
+  if (!node || node.type !== 'actor' || node.properties.actorType !== 'individual') return false;
+  if (node.properties.deceased === true) return false;
+  if (!state.ascendantId) return false;
+  return state.graph.getOutgoingEdges(state.ascendantId, 'thread').some(e => e.target === id);
+}
+
+export interface StoryEndingRow {
+  readonly id: string;
+  readonly kind: 'future_hook';
+  readonly title: string;
+  readonly detail: string;
+  readonly polarity: 'loss';
+  readonly actorId: string;
+  readonly actorName: string;
+  readonly concepts: readonly EncounterAftermathConceptRef[];
+  readonly stateNoun: EncounterAftermathConceptRef;
+  readonly direction: 'loss';
+  readonly storyWeight: 'beat';
+}
+
+export interface LossWearResult {
+  readonly wearBefore: number;
+  readonly wearAfter: number;
+  readonly ratioAfter: number;
+  readonly ending?: StoryEndingKind;
+  readonly row?: StoryEndingRow;
+}
+
+/**
+ * Wear a held mortal by this resolved scene (a loss adds wear and takes quintessence;
+ * a win lifts some), then, on a loss, roll whether their story ends. Null when the
+ * actor is not a held mortal or nothing changed.
+ */
+export function applyLossWear(
+  state: GameState,
+  action: UnifiedAction,
+  reach: ReachDomain,
+  args: { readonly actorName: string; readonly sceneName: string; readonly tick: number },
+): LossWearResult | null {
+  if (!LOSS_WEARS_MORTALS) return null;
+  try {
+    if (!action.resolved || !action.outcome) return null;
+    if (!isHeldMortal(state, action.actorId)) return null;
+    const node = state.graph.getNode(action.actorId)!;
+    const lost = (LOSS_OUTCOMES as ReadonlySet<string>).has(action.outcome);
+    const wearBefore = lossWearOf(node);
+    const max = (node.properties.quintessenceMax ?? QUINTESSENCE_MAX_DEFAULT) as number;
+    const q = (node.properties.quintessence ?? QUINTESSENCE_DEFAULT) as number;
+
+    if (!lost) {
+      if (wearBefore <= 0) return null;
+      const wearAfter = Math.max(0, wearBefore - LOSS_WEAR_HEAL_PER_WIN);
+      state.graph.updateNode(node.id, { properties: { [LOSS_WEAR_PROPERTY]: wearAfter } });
+      return { wearBefore, wearAfter, ratioAfter: getQuintessenceRatio(node) };
+    }
+
+    const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
+    const step = action.outcome === 'critical_failure' ? LOSS_WEAR_PER_GRAVE_LOSS : LOSS_WEAR_PER_LOSS;
+    const wearAfter = Math.min(LOSS_WEAR_MAX, wearBefore + step);
+    // The loss takes its share now, never below the floor (death is the roll's, not the
+    // bar's). The First keeps the meeting's higher floor, as every other harm does.
+    const floor = max * (isFirst ? MEETING_QUINTESSENCE_FLOOR : QUINTESSENCE_RATIO_FLOOR);
+    // Harm already queued this tick (a fight's blows) lands after us: count it, so the
+    // two together never cross the floor.
+    const pending = (state.pendingQuintessenceEvents ?? [])
+      .filter(ev => ev.targetNodeId === node.id)
+      .reduce((sum, ev) => sum + (Number.isFinite(ev.delta) ? ev.delta : 0), 0);
+    const landed = Math.max(floor, Math.min(q + pending - max * step, max * (1 - wearAfter)));
+    const qAfter = Math.min(q, landed - pending);
+    state.graph.updateNode(node.id, {
+      properties: { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: qAfter },
+    });
+    const ratioAfter = clamp01(landed / (max > 0 ? max : 1));
+
+    const chance = storyEndingChance(ratioAfter);
+    const roll = storyEndingRoll(Number(state.seed ?? 0), action.actionId, args.tick);
+    emitTrace({
+      tick: args.tick,
+      category: 'loss_mark',
+      actorId: action.actorId,
+      actionId: action.actionId,
+      markKind: 'wear',
+      summary: `Loss wear: ${action.actorId} ${wearBefore.toFixed(2)}→${wearAfter.toFixed(2)}, quintessence ratio ${ratioAfter.toFixed(2)}, ending chance ${chance.toFixed(2)}, roll ${roll.toFixed(2)}`,
+    });
+    if (chance <= 0 || roll >= chance) return { wearBefore, wearAfter, ratioAfter };
+
+    const kind: StoryEndingKind = isFirst ? 'death' : (STORY_ENDING_BY_REACH[reach] ?? 'grief');
+    if (kind === 'death') {
+      markMortalDead(state.graph, node.id, args.tick, { cause: 'worn_down', mode: 'retain' });
+      // A ward or an echo kept them alive: the story goes on.
+      if (state.graph.getNode(node.id)?.properties.deceased !== true) return { wearBefore, wearAfter, ratioAfter };
+    } else if (state.ascendantId) {
+      for (const e of state.graph.getOutgoingEdges(state.ascendantId, 'thread')) {
+        if (e.target === node.id) state.graph.removeEdge(e.id);
+      }
+    }
+    state.graph.updateNode(node.id, {
+      properties: { [STORY_ENDED_PROPERTY]: { kind, tick: args.tick, scene: args.sceneName } },
+    });
+    emitTrace({
+      tick: args.tick,
+      category: 'loss_mark',
+      actorId: action.actorId,
+      actionId: action.actionId,
+      markKind: 'story_ending',
+      summary: `Story ended: ${action.actorId} by ${kind} after ${action.templateId}`,
+    });
+    const chip: EncounterAftermathConceptRef = {
+      text: args.actorName, entityId: node.id, visualKind: 'agent', visualName: args.actorName,
+    };
+    const row: StoryEndingRow = {
+      id: STORY_ENDING_ROW_ID,
+      kind: 'future_hook',
+      title: STORY_ENDING_TITLES[kind],
+      detail: STORY_ENDING_LINES[kind].replace(/\{actor\}/g, args.actorName).replace(/\{scene\}/g, args.sceneName),
+      polarity: 'loss',
+      actorId: node.id,
+      actorName: args.actorName,
+      concepts: [chip],
+      stateNoun: chip,
+      direction: 'loss',
+      storyWeight: 'beat',
+    };
+    return { wearBefore, wearAfter, ratioAfter, ending: kind, row };
+  } catch {
+    return null;
+  }
+}

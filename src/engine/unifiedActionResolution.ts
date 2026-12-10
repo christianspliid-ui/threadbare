@@ -86,6 +86,7 @@ import {
 import { applyAgentDecidedBranches } from './encounters/branchDecision';
 import { applyLossMark, planLossMark } from './lossMark';
 import { settleEnemyReturn } from './enemyReturns';
+import { applyLossWear } from './lossWear';
 import { computeCapability, computeCapabilityWithRawBonus } from './domainCapability';
 import { getAscendantDomainAffinities } from './ascendant';
 import { getGroupOf } from './groups/groupQueries';
@@ -4088,6 +4089,11 @@ function withResolvedAftermathSummary(
       : null) ?? vagueLossRow;
     // 2026-12-09 — a won return of an old enemy ends the feud and says so.
     const settledRow = world ? settleEnemyReturn(world.state, finalAction, currentActorName) : null;
+    // 2026-12-10 — losses wear a held mortal down, and near nothing one can end their story.
+    const wear = world
+      ? applyLossWear(world.state, finalAction, template.reach, { actorName: currentActorName, sceneName: title, tick: world.tick })
+      : null;
+    const endingRows = wear?.row ? [wear.row] : [];
     const finalSummary: EncounterAftermathSummary = {
       encounterId: action.templateId,
       outcome: finalAction.outcome,
@@ -4102,7 +4108,10 @@ function withResolvedAftermathSummary(
           causeLine,
         ),
       causeLine,
-      changes: priceRow ? [...summaryChanges, priceRow] : lossRow ? [...summaryChanges, lossRow] : settledRow ? [...summaryChanges, settledRow] : summaryChanges,
+      changes: [
+        ...(priceRow ? [...summaryChanges, priceRow] : lossRow ? [...summaryChanges, lossRow] : settledRow ? [...summaryChanges, settledRow] : summaryChanges),
+        ...endingRows,
+      ],
       narrativeTag,
       // THR-1029 §3 — these two defaults are player-facing prose and were written
       // in system register. "Consequence thread" is a schema noun, not a game noun,

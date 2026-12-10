@@ -4891,7 +4891,8 @@ export interface LossMarkTrace extends TraceBase {
   category: 'loss_mark';
   actorId: string;
   actionId: string;
-  markKind: 'condition' | 'enemy';
+  /** 2026-12-10 — `wear` and `story_ending` come from `lossWear.ts`. */
+  markKind: 'condition' | 'enemy' | 'wear' | 'story_ending';
   conditionId?: string;
   enemyId?: string;
 }
