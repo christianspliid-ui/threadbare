@@ -2,6 +2,10 @@
 const WORK_CLIMAX_SEED_PREFIX = 'seed_climax_';
 /** The lead a work's deciding hour shows instead of "An earlier choice comes due". */
 export const WORK_CLIMAX_FOLLOWS_LEAD = 'A long work comes to its hour';
+/** The seed-id prefix `enemyReturns.ts` stamps on an old enemy's return. */
+const ENEMY_RETURN_SEED_PREFIX = 'seed_enemy_';
+/** The lead an old enemy's return shows. */
+export const ENEMY_RETURN_FOLLOWS_LEAD = 'An old enemy comes back';
 
 /** Tokens a seed label may carry that this view can fill with the mortal's name. */
 const SEED_LABEL_NAME_TOKENS = /\{(?:actor|name)\}/gu;
@@ -33,7 +37,8 @@ export function followsFromHeader(
   if (filled.includes('{') || !PREMISE_SHAPE.test(filled)) return {};
   const followsFrom = /[.!?]$/u.test(filled) ? filled : `${filled}.`;
   // A work's deciding hour follows from the work, not from a choice in an ending.
-  return seedId.startsWith(WORK_CLIMAX_SEED_PREFIX)
-    ? { followsFrom, followsFromLead: WORK_CLIMAX_FOLLOWS_LEAD }
-    : { followsFrom };
+  if (seedId.startsWith(WORK_CLIMAX_SEED_PREFIX)) return { followsFrom, followsFromLead: WORK_CLIMAX_FOLLOWS_LEAD };
+  // An old enemy's return follows from a loss.
+  if (seedId.startsWith(ENEMY_RETURN_SEED_PREFIX)) return { followsFrom, followsFromLead: ENEMY_RETURN_FOLLOWS_LEAD };
+  return { followsFrom };
 }
