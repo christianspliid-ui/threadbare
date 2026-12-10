@@ -1013,7 +1013,7 @@ export function buildNudgePhaseModel(
   // card greyed for want of essence names its short pool and how fast it
   // refills. `readEssenceRefill` is fail-soft (an empty reading ⇒ bare reasons).
   const refill = budgetSphere && gameState?.ascendantId
-    ? readEssenceRefill(graph, gameState.ascendantId, gameState.controlEffects)
+    ? readEssenceRefill(graph, gameState.ascendantId, gameState.controlEffects, gameState.essencePool)
     : undefined;
   // THR-2208 — a card paid in a Mandate sphere, for a mortal bound to the god, counts
   // toward the Mandate when the chapter closes. Every band credits something, so the

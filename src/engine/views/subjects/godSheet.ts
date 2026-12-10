@@ -310,7 +310,7 @@ export function selectEssenceRows(
   const secondary = archetype.sphereAlignment.secondary;
   const foundation = new Set<SphereName>(FOUNDATION_SPHERE_NAMES);
   // THR-1985 — one ledger read for every row's refill band.
-  const refill = readEssenceRefill(gameState.graph, gameState.ascendantId, gameState.controlEffects).spheres;
+  const refill = readEssenceRefill(gameState.graph, gameState.ascendantId, gameState.controlEffects, gameState.essencePool).spheres;
   // THR-2061 (E3) — the cap the essence phase clamps to; a full pool reads steady.
   let cap = Infinity;
   // THR-2148 (E1/E2) — the cap's parts and the upkeep payers, read once for every row.

@@ -45,6 +45,7 @@ import { DOMINION_PLACE_ONLY_TEMPLATE_IDS } from '../data/dominion-content';
 import { RIVAL_REBUKE_TEMPLATE_ID } from '../data/rival-rebuke-content';
 import type { ControlEffect } from '../types/controlEffect';
 import { findHeldNonStackingEffect, findPendingNonStackingCast, resolvePerTickCost } from './controlEffectSpawn';
+import { upkeepSphere } from './upkeepSphere';
 
 /**
  * The hardest step a template can present, with the reach it is rolled in
@@ -311,9 +312,23 @@ interface FilterCounts {
 export function payingSphere(
   template: Pick<UnifiedActionTemplate, 'sphereAffinity'>,
   primarySphere: SphereName,
+  /**
+   * The god's pool now. Given, a card with no sphere of its own is paid from the
+   * fullest pool (`UNSPHERED_CARDS_PAY_FROM_FULLEST`), ties to the primary.
+   */
+  pool?: Partial<Record<SphereName, number>>,
 ): SphereName {
-  return (template.sphereAffinity ?? primarySphere) as SphereName;
+  if (template.sphereAffinity) return template.sphereAffinity as SphereName;
+  return UNSPHERED_CARDS_PAY_FROM_FULLEST && pool ? upkeepSphere(pool, primarySphere) : primarySphere;
 }
+
+/**
+ * Dashboards 2026-12-10: 105 of the 208 priced god cards have no sphere of their own and
+ * were all paid from the first sphere, the one pool every played age keeps near empty
+ * (about 0.5 a tick in, scene cards and these casts out) while the other pools sat at
+ * 5 to 20 unused. A card with no sphere of its own now takes any essence: the fullest pool.
+ */
+export const UNSPHERED_CARDS_PAY_FROM_FULLEST = true;
 
 /**
  * The reach gate (THR-503) as one predicate (THR-1811): a card requiring a reach
@@ -542,7 +557,7 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
     const dominionBand = castTargetBand(graph, dominionAscendantId, target.nodeId);
     const parEssenceCost = tierScaledEssenceCost(template, target.properties);
     const essenceCost = dominionScaledCost(parEssenceCost, dominionBand);
-    const sphere = payingSphere(template, primarySphere);
+    const sphere = payingSphere(template, primarySphere, pool as Partial<Record<SphereName, number>>);
     const currentEssence = (pool as Record<string, number>)[sphere] ?? 0;
     const canAffordEssence = essenceCost === 0 || currentEssence >= essenceCost;
 

@@ -536,6 +536,7 @@ const AGENCY_WIDE_CAST_SEED_BASE = 2954;
 const wideOfferedById: Record<string, number> = {}; const wideLockedById: Record<string, string> = {};
 let wideCasts = 0; let wideRefused = 0;
 const { actOnSlots } = await import('../src/engine/views/subjects/actOn');
+const { computeEssenceIncome: computeEssenceIncomeForCensus } = await import('../src/engine/essenceIncome');
 const { templateIdFromSlotId, payingSphere } = await import('../src/engine/targetActions');
 function wideSubjects(): any[] {
   const out: any[] = [];
@@ -569,7 +570,7 @@ function castWide(): void {
     open.sort((a, b) => (castsById[a.id] ?? 0) - (castsById[b.id] ?? 0) || (a.slot.essenceCost ?? 0) - (b.slot.essenceCost ?? 0) || a.id.localeCompare(b.id));
     const pick = open[0]; if (!pick) continue;
     const t: any = getUnifiedTemplateById(pick.id); if (!t) continue;
-    const sp = payingSphere(t, primary as any);
+    const sp = payingSphere(t, primary as any, state.essencePool as any);
     try {
       const cast: any = preparePlayerCast({ graph: state.graph, ascendantId: state.ascendantId, template: t, templateId: t.id, targetId: read.ctx.nodeId, tick: state.tick, seed: AGENCY_WIDE_CAST_SEED_BASE + wideCasts * 17, sphere: sp, runtime });
       state = commitPlayerCast(state, { cast }); wideCasts++; castsById[t.id] = (castsById[t.id] ?? 0) + 1;
@@ -667,6 +668,9 @@ function snapshot() {
     firstChapterIds: chapters.map((c: any) => `${c.templateId}:${c.outcome ?? '-'}`),
     bands,
     essenceTotal: Math.round(sum((SPHERE_NAMES as readonly string[]).map((s) => state.essencePool?.[s] ?? 0))),
+    pool: Object.fromEntries((SPHERE_NAMES as readonly string[]).map((s) => [s, Number((state.essencePool?.[s] ?? 0).toFixed(1))]).filter(([, v]) => (v as number) > 0)),
+    primarySphere: primary,
+    income: Object.fromEntries(Object.entries(computeEssenceIncomeForCensus(state.graph, state.ascendantId, state.controlEffects, state.essencePool)).map(([k, v]) => [k, Number((v as number).toFixed(3))]).filter(([, v]) => v !== 0)),
   };
 }
 

@@ -265,7 +265,9 @@ describe('source upkeep (THR-1747 E4)', () => {
   function upkeepState(primaryAmount: number, sourceTier: SourceTier = 'dormant'): GameState {
     const s = makeState(10, { sources: [sourceTier] });
     const pool = createEmptyEssencePool();
-    for (const sp of SPHERE_NAMES) pool[sp] = 10;
+    // Upkeep is drawn from the fullest pool (upkeepSphere.ts), so a short pool means every
+    // pool is short; ties go to the first sphere, so a full pool still pays from life.
+    for (const sp of SPHERE_NAMES) pool[sp] = Math.min(10, primaryAmount);
     pool.life = primaryAmount;
     return { ...s, essencePool: pool, controlEffects: [], tickEvents: [] } as unknown as GameState;
   }

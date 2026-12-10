@@ -653,7 +653,7 @@ if (import.meta.env.DEV) {
       if (!state) return { error: 'no live game state' };
       const { readEssenceRefill, essenceDirection } = await import('./engine/views/essenceRefill');
       const { computeMaxEssence } = await import('./engine/influence');
-      const reading = readEssenceRefill(state.graph, state.ascendantId, state.controlEffects);
+      const reading = readEssenceRefill(state.graph, state.ascendantId, state.controlEffects, state.essencePool);
       const alignment = state.graph.getNode(state.ascendantId)?.properties.sphereAlignment as
         | { primary?: import('./types').SphereName }
         | undefined;

@@ -37,6 +37,7 @@ import type { EssenceSource } from '../../types/essenceSource';
 import { SPHERE_NAMES } from '../../types/index';
 import { createDefaultSphereAffinity } from '../../types/sphereAffinity';
 import { dominionOf } from '../dominion';
+import { computeEssenceIncomeBreakdown } from '../essenceIncome';
 
 const ASC = 'asc.player';
 const SEAT = 'loc.seat';
@@ -62,6 +63,8 @@ interface ArmResult {
   allTier4At: number | null;
   /** True when a thread went unpaid on or after `allTier4At`. */
   unpaidAfterAllTier4: boolean;
+  /** The god's gross income per tick at the end of the run (`computeEssenceIncomeBreakdown`). */
+  finalGross: number;
 }
 
 function hostileBag() {
@@ -140,6 +143,7 @@ function runArm(opts: ArmOpts): ArmResult {
     finalTiers: [],
     allTier4At: null,
     unpaidAfterAllTier4: false,
+    finalGross: 0,
   };
   for (let tick = 1; tick <= RUN_TICKS; tick++) {
     s = { ...s, tick, tickEvents: [] } as GameState;
@@ -168,9 +172,12 @@ function runArm(opts: ArmOpts): ArmResult {
     }
     if (result.allTier4At !== null && unpaid) result.unpaidAfterAllTier4 = true;
 
-    if (tick % SNAPSHOT_EVERY === 0) result.snapshots.push(s.essencePool[PRIMARY]);
+    // 2026-12-10: upkeep is drawn from the fullest pool (upkeepSphere.ts), so what the god
+    // holds is the whole pool, not the primary alone.
+    if (tick % SNAPSHOT_EVERY === 0) result.snapshots.push(SPHERE_NAMES.reduce((a, sp) => a + (s.essencePool[sp] ?? 0), 0));
   }
   result.finalTiers = s.graph.getOutgoingEdges(ASC, 'thread').map(e => e.properties.tier as number);
+  result.finalGross = computeEssenceIncomeBreakdown(s.graph, ASC, []).grossTotal;
   return result;
 }
 
@@ -202,10 +209,10 @@ describe('THR-1747 divine economy ledger (1,080 ticks, no casts)', () => {
     const hostileState = buildState({ threads: 2, source: false, hostileMortals: true });
     expect(dominionOf(hostileState.graph, ASC, 'agent.0').band).toBe('hostile');
     const hostile = runArm({ threads: 2, source: false, hostileMortals: true });
-    // The band still matters: over the run, Hostile threads leave the god holding
-    // less than Foreign ones (both pools reach the floor, so the end value cannot tell).
-    const held = (r: ArmResult) => r.snapshots.reduce((a, b) => a + b, 0);
-    expect(held(hostile)).toBeLessThan(held(foreign) * 0.75);
+    // The band still matters: Hostile threads earn the god less than Foreign ones.
+    // 2026-12-10: upkeep is now drawn from the fullest pool, so both arms hold their pools
+    // near the cap and holdings cannot tell them apart; the income they earn still does.
+    expect(hostile.finalGross).toBeLessThan(foreign.finalGross);
   });
 
   it('Arm D — two threads held at tier 3, no ground: pool above zero at every snapshot, nothing unpaid', () => {
