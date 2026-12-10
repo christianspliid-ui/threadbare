@@ -701,7 +701,14 @@ const doomFeeds = {
   doomRebukesCast, ...lastStage, lastStageVerdict,
 };
 const race = { raceTurns, raceTurnTicks, raceFirstSeenAt, raceAtClimax, raceClimaxTick, raceShownAtEnd: shownRace() };
-const result = { ...race, placeCasts, placeEssence: Math.round(placeEssence), placeAttempts, placeRefused, seed: SEED, arm: ARM, warm: WARM, ranTo: state.tick, seconds: Math.round(ms / 1000), stopReason, heldSteps, heldWithCards, cardsPlayed, essenceSpent: Math.round(essenceSpent), apotheosisSteps, visionsAnswered, visionChoices, ordealRolls, ...clockVerbs, ...doomFeeds, end, snaps };
+const result = { ...race, placeCasts, placeEssence: Math.round(placeEssence), placeAttempts, placeRefused, seed: SEED, arm: ARM, warm: WARM, ranTo: state.tick, seconds: Math.round(ms / 1000), stopReason, heldSteps, heldWithCards, cardsPlayed, essenceSpent: Math.round(essenceSpent), apotheosisSteps, visionsAnswered, visionChoices, ordealRolls, ...clockVerbs, ...doomFeeds, end, snaps,
+  // Read by the dashboards (scripts/dashboard/collect.mjs): what the log lines below print.
+  cardSwingCounts: { turned: [...cardSwings.values()].filter((v) => v === 'turned').length, cost: [...cardSwings.values()].filter((v) => v === 'cost').length, same: [...cardSwings.values()].filter((v) => v === 'same').length },
+  reactionsTaken,
+  sequels: { planted: promises.size, returned: [...promises.values()].filter((p) => p.end?.startsWith('scene ')).length, waiting: [...promises.values()].filter((p) => !p.end).length },
+  castScenes: { drawn: [...drawnCasts.values()].filter((c) => c.wants > 0).length, drawnNobodyBound: [...drawnCasts.values()].filter((c) => c.wants > 0 && c.has === 0).length },
+  decisionTicks,
+};
 const { firstChapterIds, ...endShort } = end;
 console.log(JSON.stringify({ ...result, end: endShort, snaps: undefined }));
 {

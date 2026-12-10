@@ -21,6 +21,7 @@ npm run dev    # start Vite dev server with hot reload
 | `npm run generate-hex` | Generate a hex tile image (requires Python + API key) |
 | `npm run generate-ul-dashboard` | Regenerate UL dashboard JSON snapshot (auto-runs on `npm run build`) |
 | `npm run rebuild-index` | Rebuild Obsidian vault Index.md from all vault pages |
+| `npm run dashboard:collect` | Read the game for the dashboards at `/dashboards/` (three seeded worlds, nine played ages, content tables, tick cost, build size; about 15 minutes). `-- --quick` is a one-minute trial; `-- --out public/dashboards/data` then open `/dashboards/?data=./data/` to see a local reading. The Dashboards workflow runs it after each merge and nightly and publishes to the `dashboard-data` branch. |
 | `npm run cli` | Interactive REPL for headless game testing (see below) |
 | `npm run model:power` | Deterministic 1,080-tick scripted-player power-progression model (THR-1745 economies; `-- --model <key>`, `-- --events`, `-- --check` asserts the plan doc's tables) |
 
