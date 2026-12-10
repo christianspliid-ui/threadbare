@@ -39,6 +39,8 @@ interface UseViewNavigationReturn {
   hexMapRef: React.RefObject<HexMapV2Handle>;
   handleCenterOnAvatar: () => void;
   handleAvatarMoveClick: () => void;
+  /** Leaves move mode without choosing a hex. */
+  cancelMoveMode: () => void;
   handleHexClickMove: (coord: { col: number; row: number }) => void;
 }
 
@@ -111,6 +113,7 @@ export function useViewNavigation({
     hexMapRef,
     handleCenterOnAvatar,
     handleAvatarMoveClick,
+    cancelMoveMode,
     handleHexClickMove,
   };
 }

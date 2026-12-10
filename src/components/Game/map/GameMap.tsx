@@ -44,6 +44,8 @@ import { hexKey } from '../../../lib/hexKey';
 import { MAP_PAN_DIRECTIONS, type MapCommandId } from '../../../data/map-commands';
 import { resolveFirstHex, resolveMortalHex, resolveSeatHex } from '../../../engine/views/map/focusTargets';
 import { buildStoryScenes, storyScenesSignature, type MapStorySceneVM } from '../../../engine/views/map/storyMarkers';
+import { buildHeldMortals, heldMortalsSignature, type MapHeldMortalVM } from '../../../engine/views/map/heldMortals';
+import { MoveModeBanner } from './MoveModeBanner';
 import { getFirstId } from '../../../engine/meetingEncounter';
 import { useMapHotkeys } from './useMapHotkeys';
 import { MapLensSwitch } from '../../HexMapV2/chrome/MapLensSwitch';
@@ -89,6 +91,9 @@ export interface GameMapProps extends MapAnchoredDialogsProps {
   harvestResult: HarvestResult | null;
   sphereColor: HexMapV2Props['selectionColor'];
   avatarTargetHex: HexMapV2Props['moveDestinationHex'];
+  /** True while the next map click sends the god's own presence to a hex. */
+  moveMode?: boolean;
+  onCancelMove?: () => void;
   setCameraCenter: HexMapV2Props['onCameraCenterHex'];
   handleHexClickFull: HexMapV2Props['onHexClick'];
   setHoveredHex: HexMapV2Props['onHexHover'];
@@ -168,6 +173,8 @@ export function GameMap({
   lensSuppressed,
   hexLens,
   armedHighlight = null,
+  moveMode = false,
+  onCancelMove,
   setMapLensFromBar,
   shownLenses,
   dominionBandColors,
@@ -228,6 +235,16 @@ export function GameMap({
     if (signature !== storyScenesRef.current.signature) storyScenesRef.current = { signature, scenes: next };
     return storyScenesRef.current.scenes;
   }, [gameState.encounterNotifications, gameState.tick]);
+
+  // Held mortals — every one named, with the road ahead of them. The graph is mutated in
+  // place, so the tick is what re-reads it; the map gets a new list only when a road changes.
+  const heldMortalsRef = useRef<{ signature: string; mortals: MapHeldMortalVM[] }>({ signature: '', mortals: [] });
+  const heldMortals = useMemo(() => {
+    const next = buildHeldMortals(gameState.graph, gameState.ascendantId, gameState.tick);
+    const signature = heldMortalsSignature(next);
+    if (signature !== heldMortalsRef.current.signature) heldMortalsRef.current = { signature, mortals: next };
+    return heldMortalsRef.current.mortals;
+  }, [gameState.graph, gameState.ascendantId, gameState.tick]);
 
   // THR-1901 — the minimap: open or folded (the player's choice kept), and its world in small.
   const { open: minimapOpen, toggle: toggleMinimap } = useMinimapOpen(hexMapRef);
@@ -322,10 +339,14 @@ export function GameMap({
         storyFirst={storyFirst}
         storyFirstHex={storyFirstHex}
         storyScenes={storyScenes}
+        heldMortals={heldMortals}
+        pickingHex={moveMode}
         onStorySceneClick={onStorySceneClick}
         seatHex={seatHex}
         tick={gameState.tick}
       />
+
+      {moveMode && !stageOpen && <MoveModeBanner onCancel={onCancelMove} />}
 
       {/* THR-1900 / THR-1901 — the bottom-right corner: the minimap above the control cluster */}
       {!stageOpen && (

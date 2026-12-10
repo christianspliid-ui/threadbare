@@ -76,6 +76,8 @@ import type { MapLensLayerKind } from '../../data/map-lenses';
 import { isWaterTerrain } from '../../engine/coastline';
 import { LensNameTags } from './overlay/LensNameTags';
 import { StoryMarksOverlay, type StoryFirstMark } from './overlay/StoryMarksOverlay';
+import { MortalRoadsOverlay } from './overlay/MortalRoadsOverlay';
+import type { MapHeldMortalVM } from '../../engine/views/map/heldMortals';
 import type { MapStorySceneVM } from '../../engine/views/map/storyMarkers';
 import { createDominionDropLayer, DOMINION_DROP_LAYER_NAME } from './scene/DominionDropBadge';
 import type { DominionDropLayer } from './scene/DominionDropBadge';
@@ -395,6 +397,10 @@ export interface HexMapV2Props {
   storyFirst?: StoryFirstMark | null;
   /** Story marks — the First's hex even when the map draws no portrait for them (inside a town). */
   storyFirstHex?: HexCoord | null;
+  /** The mortals the god holds a thread to, each with the road ahead of them (`map.heldMortals`). */
+  heldMortals?: readonly MapHeldMortalVM[];
+  /** True while the next click on the map chooses a hex (the god's own move): the pointer becomes a crosshair. */
+  pickingHex?: boolean;
   /** Story marks — open and just-resolved scenes, from `buildStoryScenes`. */
   storyScenes?: readonly MapStorySceneVM[];
   /** Opens an open scene from its map tag. */
@@ -542,6 +548,7 @@ export interface HexMapV2Handle {
 
 /** One empty list for every render with no story scenes, so the overlay's effect does not restart. */
 const EMPTY_STORY_SCENES: readonly MapStorySceneVM[] = [];
+const EMPTY_HELD_MORTALS: readonly MapHeldMortalVM[] = [];
 
 // ─── Selected hex ring geometry ──────────────────────────────────────────────
 
@@ -664,7 +671,7 @@ export const LENS_LAYER_FACTORIES = {
 
 const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
   function HexMapV2(
-    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, onStorySceneClick, tick = 0 },
+    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, pickingHex = false, onStorySceneClick, tick = 0 },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -2393,13 +2400,15 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         }
       }
 
-      const agentId = pickAgentAtScreen(e.nativeEvent.offsetX, e.nativeEvent.offsetY, camera, canvas, spriteMap, zoomK);
+      // While a hex is being chosen (the god's own move), whoever stands on it is not
+      // the target: the click means the hex. Before, it opened their sheet and the move never happened.
+      const agentId = pickingHex ? null : pickAgentAtScreen(e.nativeEvent.offsetX, e.nativeEvent.offsetY, camera, canvas, spriteMap, zoomK);
       if (agentId) {
         onAgentClick?.(agentId);
         return;
       }
 
-      const armyId = pickArmyAtScreen(e.nativeEvent.offsetX, e.nativeEvent.offsetY, camera, canvas, armyLayerRef.current?.group ?? null);
+      const armyId = pickingHex ? null : pickArmyAtScreen(e.nativeEvent.offsetX, e.nativeEvent.offsetY, camera, canvas, armyLayerRef.current?.group ?? null);
       if (armyId) {
         onArmyClick?.(armyId);
         return;
@@ -2489,7 +2498,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
       >
         <canvas
           ref={canvasRef}
-          style={{ display: 'block', width: '100%', height: '100%' }}
+          style={{ display: 'block', width: '100%', height: '100%', cursor: pickingHex ? 'crosshair' : undefined }}
           onMouseMove={handleMouseMove}
           onClick={handleClick}
           onMouseLeave={handleMouseLeave}
@@ -2537,6 +2546,18 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
             firstHex={storyFirstHex ?? firstHex}
             scenes={storyScenes}
             onSceneClick={onStorySceneClick}
+            agentSpriteGroupRef={agentSpriteGroupRef}
+            cameraRef={cameraRef}
+            canvasWidth={canvasDimensions.w}
+            canvasHeight={canvasDimensions.h}
+            zoomK={zoomK}
+          />
+        )}
+        {/* Held mortals — every one named, and the road ahead of each */}
+        {!overlayOpen && !stageFocus && heldMortals.length > 0 && (
+          <MortalRoadsOverlay
+            mortals={heldMortals}
+            showNames={!hexLens}
             agentSpriteGroupRef={agentSpriteGroupRef}
             cameraRef={cameraRef}
             canvasWidth={canvasDimensions.w}
