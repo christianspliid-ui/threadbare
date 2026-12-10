@@ -525,6 +525,58 @@ function castPlaces(): void {
   }
 }
 
+// Dashboards — `--wide` (with `--arm full`): besides everything the full player does, try the
+// cards it otherwise never touches. Every AGENCY_WIDE_EVERY ticks it opens the same Act row the
+// Inspector shows (`actOnSlots`) on a handful of subjects and casts the available card it has
+// cast least. Same gates as a person meets: unlocks, reaches, range, essence. What the rows
+// offered, and why a card was locked, are counted by card id.
+const WIDE = has('--wide');
+const AGENCY_WIDE_EVERY = 12;
+const AGENCY_WIDE_CAST_SEED_BASE = 2954;
+const wideOfferedById: Record<string, number> = {}; const wideLockedById: Record<string, string> = {};
+let wideCasts = 0; let wideRefused = 0;
+const { actOnSlots } = await import('../src/engine/views/subjects/actOn');
+const { templateIdFromSlotId, payingSphere } = await import('../src/engine/targetActions');
+function wideSubjects(): any[] {
+  const out: any[] = [];
+  const g = state.graph;
+  const people = g.getNodesByType('actor').filter((n: any) => n.properties?.actorType === 'individual' && n.properties?.alive !== false);
+  const pickOf = (xs: any[], salt: number) => (xs.length ? xs[(state.tick * 31 + salt) % xs.length] : undefined);
+  if (firstId && g.getNode(firstId)) out.push({ kind: 'agent', id: firstId });
+  const other = pickOf(people, 1); if (other) out.push({ kind: 'agent', id: other.id });
+  const faction = pickOf(g.getNodesByType('actor').filter((n: any) => n.properties?.actorType === 'faction'), 2); if (faction) out.push({ kind: 'faction', id: faction.id });
+  const place: any = pickOf(getPlaceNodes(g) as any[], 3);
+  if (place) {
+    out.push({ kind: 'location', id: place.id });
+    if (Number.isFinite(place.properties?.hexCol) && Number.isFinite(place.properties?.hexRow)) out.push({ kind: 'hex', col: place.properties.hexCol, row: place.properties.hexRow });
+  }
+  const sub = pickOf(g.getNodesByType('location').filter((n: any) => typeof n.properties?.parentLocationId === 'string'), 4); if (sub) out.push({ kind: 'sublocation', id: sub.id });
+  const thing = pickOf([...g.getNodesByType('artifact'), ...g.getNodesByType('artifact_legendary' as any)].filter((n: any) => /^reward_.+_\d+_/.test(String(n.id)) || n.type !== 'artifact'), 5); if (thing) out.push({ kind: 'artifact', id: thing.id });
+  return out;
+}
+function castWide(): void {
+  if (state.tick % AGENCY_WIDE_EVERY !== 0) return;
+  for (const subject of wideSubjects()) {
+    let read: any;
+    try { read = actOnSlots(state, subject); } catch { read = null; }
+    if (!read) continue;
+    const open: { id: string; slot: any }[] = [];
+    for (const slot of read.slots as any[]) {
+      const id = templateIdFromSlotId(String(slot.id)); if (!id) continue;
+      wideOfferedById[id] = (wideOfferedById[id] ?? 0) + 1;
+      if (slot.available) open.push({ id, slot }); else if (slot.lockedReason) wideLockedById[id] = String(slot.lockedReason).slice(0, 80);
+    }
+    open.sort((a, b) => (castsById[a.id] ?? 0) - (castsById[b.id] ?? 0) || (a.slot.essenceCost ?? 0) - (b.slot.essenceCost ?? 0) || a.id.localeCompare(b.id));
+    const pick = open[0]; if (!pick) continue;
+    const t: any = getUnifiedTemplateById(pick.id); if (!t) continue;
+    const sp = payingSphere(t, primary as any);
+    try {
+      const cast: any = preparePlayerCast({ graph: state.graph, ascendantId: state.ascendantId, template: t, templateId: t.id, targetId: read.ctx.nodeId, tick: state.tick, seed: AGENCY_WIDE_CAST_SEED_BASE + wideCasts * 17, sphere: sp, runtime });
+      state = commitPlayerCast(state, { cast }); wideCasts++; castsById[t.id] = (castsById[t.id] ?? 0) + 1;
+    } catch { wideRefused++; }
+  }
+}
+
 /**
  * Where a gift that never reached the hand was lost: never enqueued (its trigger never held
  * on this route), or enqueued and left pending (no Receive). Null when the card is held.
@@ -672,7 +724,9 @@ for (let i = 0; i < TICKS; i++) {
   else handleHeldSteps();
   answerVisions(PLAYS && !warming);
   if ((ARM === 'answer' || ARM === 'full') && !warming) answerClocks();
-  if (ARM === 'full' && !warming) castPlaces();
+  // The wide player spreads its essence over every card it holds, so it leaves the cheapest-place-card habit out.
+  if (ARM === 'full' && !warming && !WIDE) castPlaces();
+  if (WIDE && ARM === 'full' && !warming) castWide();
   watchRace();
   if (state.tick % SNAP_EVERY === 0) snaps.push(snapshot());
   if (state.tick % AGENCY_PROGRESS_EVERY === 0) console.error(`[agency] t${state.tick} ${((Date.now() - t0) / 1000).toFixed(0)}s held=${heldSteps} played=${cardsPlayed}`);
@@ -707,7 +761,7 @@ const doomFeeds = {
   doomRebukesCast, ...lastStage, lastStageVerdict,
 };
 const race = { raceTurns, raceTurnTicks, raceFirstSeenAt, raceAtClimax, raceClimaxTick, raceShownAtEnd: shownRace() };
-const result = { ...race, cardsOfferedById, cardsPlayedById, castsById, placeCasts, placeEssence: Math.round(placeEssence), placeAttempts, placeRefused, seed: SEED, arm: ARM, warm: WARM, ranTo: state.tick, seconds: Math.round(ms / 1000), stopReason, heldSteps, heldWithCards, cardsPlayed, essenceSpent: Math.round(essenceSpent), apotheosisSteps, visionsAnswered, visionChoices, ordealRolls, ...clockVerbs, ...doomFeeds, end, snaps,
+const result = { ...race, heldCardIds: [...(state.unlockedActionIds ?? [])], wide: WIDE, wideCasts, wideRefused, wideOfferedById, wideLockedById, cardsOfferedById, cardsPlayedById, castsById, placeCasts, placeEssence: Math.round(placeEssence), placeAttempts, placeRefused, seed: SEED, arm: ARM, warm: WARM, ranTo: state.tick, seconds: Math.round(ms / 1000), stopReason, heldSteps, heldWithCards, cardsPlayed, essenceSpent: Math.round(essenceSpent), apotheosisSteps, visionsAnswered, visionChoices, ordealRolls, ...clockVerbs, ...doomFeeds, end, snaps,
   // Read by the dashboards (scripts/dashboard/collect.mjs): what the log lines below print.
   cardSwingCounts: { turned: [...cardSwings.values()].filter((v) => v === 'turned').length, cost: [...cardSwings.values()].filter((v) => v === 'cost').length, same: [...cardSwings.values()].filter((v) => v === 'same').length },
   reactionsTaken,
