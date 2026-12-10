@@ -310,12 +310,18 @@ function deriveFactionLeadership(
   graph: WorldGraph,
   factionId: string,
   definition: FactionDefinition | null,
+  /** False when only the leader is wanted: skips each member's place lookup. */
+  withLocations = true,
 ): { sortedMembers: FactionNetworkMember[]; leaderId: string | null } {
   const members = graph.getIncomingEdges(factionId, 'member_of')
-    .map(edge => buildMemberEntry(graph, edge.source, edge.properties as Partial<MemberOfEdgeProperties>, definition))
+    .map(edge => buildMemberEntry(graph, edge.source, edge.properties as Partial<MemberOfEdgeProperties>, definition, withLocations))
     .filter((entry): entry is FactionNetworkMember => entry != null);
 
-  const sortedMembers = [...members].sort((a, b) => leadershipScore(b) - leadershipScore(a));
+  // Each score computed once, then a stable sort on the numbers: the same order the
+  // comparator that recomputed both scores per comparison produced (it builds a
+  // lower-cased string per call, and this runs several times per faction per tick).
+  const scores = new Map(members.map(member => [member, leadershipScore(member)]));
+  const sortedMembers = [...members].sort((a, b) => scores.get(b)! - scores.get(a)!);
   // THR-432 — `leads` edge is authoritative when present, with score derivation
   // as the untouched fallback. Anointed succession sets this edge.
   const anointedId = getAnointedLeaderId(graph, factionId);
@@ -343,11 +349,12 @@ function buildMemberEntry(
   memberId: string,
   props: Partial<MemberOfEdgeProperties>,
   definition: FactionDefinition | null,
+  withLocation = true,
 ): FactionNetworkMember | null {
   const node = graph.getNode(memberId);
   if (!node || node.type !== 'actor') return null;
 
-  const locationEdge = graph.getOutgoingEdges(memberId, 'located_at')[0];
+  const locationEdge = withLocation ? graph.getOutgoingEdges(memberId, 'located_at')[0] : undefined;
   const locationNode = locationEdge ? graph.getNode(locationEdge.target) : undefined;
   const reputation = props.reputation ?? 0;
   const rank = definition
@@ -622,7 +629,7 @@ export function getFactionLeaderId(
     return null;
   }
   const { sortedMembers, leaderId } = deriveFactionLeadership(
-    graph, factionId, getFactionDefinitionForNode(factionNode),
+    graph, factionId, getFactionDefinitionForNode(factionNode), false,
   );
   if (leaderId === null) return null;
   return sortedMembers.find(member => member.id === leaderId && !member.isArmy)?.id ?? null;
