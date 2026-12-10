@@ -42,6 +42,9 @@ import {
   UNTOUCHED_ENDING_BADGE_ENABLED,
 } from '../data/encounter-experience-constants';
 import { godPresentForEncounter } from './unifiedActionResolution';
+
+/** Build twenty-five — a Fated step of a story the god already sat in stops instead of playing on a fuse. */
+export const FATED_FUSE_SPARES_STORY_IN_HAND = true;
 import { baseStepForecastTier } from './views/stage/baseStepForecast';
 
 // ─── Notification Generation ───────────────────────────────────────
@@ -717,6 +720,10 @@ export function phaseEncounterVisibility(
         && (currentStep.nudges?.length ?? 0) === 0
         && currentStep.deal !== undefined
         && baseStepForecastTier(graph, state, action, resolvedTemplate, stepIndex) === 'fated'
+        // Build twenty-five — a story the god already sat in keeps stopping for them:
+        // one story at a time means its next step is not left to play out alone
+        // (played age, 2026-12-10: The Vow Kept stopped on step one, never on step two).
+        && !(FATED_FUSE_SPARES_STORY_IN_HAND && godPresentForEncounter(action))
       ) {
         // THR-2211 — a Fated step whose whole hand is dealt plays out on a short
         // fuse instead of stopping the world: the non-null deadline keeps it off

@@ -190,6 +190,13 @@ describe('THR-2211 — a Fated step with only dealt cards plays out on a fuse', 
     expect(disarmFatedFuse(plain)).toBe(plain);
   });
 
+  it('build twenty-five: does not fuse a later step of a story the god already sat in', () => {
+    const sat = action(DEALT.id, { choiceHistory: [{ stepIndex: 0, handCommitted: true, essenceSpent: 0 }] as never });
+    const [beat] = phaseEncounterVisibility(stateWith([sat])).notifications.filter((n) => n.kind !== 'aftermath');
+    expect(beat.fatedFuse).toBeUndefined();
+    expect(beat.autoResolveTick).toBeNull();
+  });
+
   it('does not fuse a step with one authored nudge — authored hands always stop', () => {
     const { notifications } = phaseEncounterVisibility(stateWith([action(AUTHORED.id)]));
     const [beat] = notifications;
