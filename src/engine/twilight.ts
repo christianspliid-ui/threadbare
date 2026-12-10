@@ -55,6 +55,8 @@ import { isRoutineChapter } from './chapterArchive';
 import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import { LOSS_MARK_GRUDGE_CAUSE } from './lossMark';
 import { STORY_ENDED_PROPERTY } from './lossWear';
+import { earnedHonours } from './honours';
+import type { HonourDef } from '../data/honours-content';
 
 /**
  * THR-2250 — the entity a Mandate ending's `reckon` names: the one holding the largest
@@ -132,6 +134,8 @@ export interface TwilightBeats {
   memories: ResonanceMemory[];
   /** Fail-soft rows that applied (`twilight.beats_built.fallbacks`). */
   fallbacks: string[];
+  /** Honours this age earned (`honours.ts`); absent when none. */
+  honours?: HonourDef[];
 }
 
 /** The god's name, as every age-end line names it. */
@@ -580,9 +584,11 @@ export function buildTwilightBeats(state: GameState, harvest: HarvestResult, cyc
   const first = firstFate(state);
   const companions = companionFates(state, first?.id);
   const memories = captureAgeMemories(state, harvest, cycle).slice(0, TWILIGHT_MEMORIES_SHOWN);
+  const honours = earnedHonours(state);
   return {
     godName: godName(state),
     ending,
+    ...(honours.length > 0 ? { honours } : {}),
     ...(first ? { first } : {}),
     ...(companions.length > 0 ? { companions } : {}),
     memories,

@@ -12,7 +12,7 @@
  * Mounted by `CeremonyHost` for kind `age-twilight`, on the same Overlay home as
  * `HarvestScreen`. Escape and the backdrop do nothing: the age cannot be resumed.
  */
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { GameState } from '../../types/gameState';
 import type { SphereName } from '../../types/index';
 import type { AgeEnding, TwilightBeats } from '../../engine/twilight';
@@ -27,6 +27,8 @@ import { Icon } from '../shared/Icon';
 import { ceremonyHeadingIcon } from '../../data/view-content';
 import { EntityLink } from '../shared/EntityLink';
 import { surfaceHomeProps } from '../shared/surfaceHomes';
+import { recordHonours } from '../shared/honourStore';
+import { HONOUR_WORDS } from '../../data/honours-content';
 
 /** The ceremony answers no implicit close: only its button leaves it. */
 const STAY_OPEN = () => {};
@@ -101,7 +103,14 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
     const id = requestAnimationFrame(() => continueRef.current?.focus());
     return () => cancelAnimationFrame(id);
   }, []);
-  const { ending, first, companions, memories } = beats;
+  const { ending, first, companions, memories, honours } = beats;
+  // Honours are counted once per age (the store guards a remount).
+  const honourCountsNow = useMemo(
+    () => (honours && honours.length > 0
+      ? recordHonours(`${gameState.seed}:${gameState.tick}`, honours.map(h => h.id))
+      : {}),
+    [honours, gameState.seed, gameState.tick],
+  );
   const sectionStyle: CSSProperties = { borderTop: `1px solid ${faint(tint, 20)}` };
   // THR-2102 (S6.3) — the ending heading draws its idea's shape: a fulfilled mandate, or the
   // doom clock (the doom-kind shapes wait on THR-1908).
@@ -165,6 +174,27 @@ export function AgeTwilightScreen({ beats, gameState, primarySphere, remembered,
             </p>
           )}
           <p className="text-sm text-amber-200/75 italic leading-relaxed">{ending.close}</p>
+          {honours && honours.length > 0 && (
+            <div className="mt-4 flex flex-wrap justify-center gap-3" data-testid="age-twilight-honours" aria-label={HONOUR_WORDS.heading}>
+              {honours.map(h => {
+                const n = honourCountsNow[h.id] ?? 1;
+                return (
+                  <div
+                    key={h.id}
+                    className="px-3 py-1.5 rounded-panel border text-left"
+                    style={{ borderColor: faint(tint, 45) }}
+                    data-testid="age-twilight-honour"
+                    data-honour={h.id}
+                  >
+                    <p className="text-sm font-bold" style={{ color: tint, fontFamily: 'var(--font-display)' }}>
+                      {h.name} <span className="text-xs font-normal text-amber-200/70">· {n <= 1 ? HONOUR_WORDS.firstTime : HONOUR_WORDS.timesEarned(n)}</span>
+                    </p>
+                    <p className="text-xs text-amber-100/80">{h.line}</p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* 2 — your First (hidden when there is none: no empty heading) */}
