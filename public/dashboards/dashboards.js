@@ -62,7 +62,7 @@ const OUTCOME_KEYS = [
   { key: 'failure', label: 'Loss', color: 'var(--series-2)' },
   { key: 'critical_failure', label: 'Bad loss', color: 'var(--series-8)' },
 ];
-const ARM_NAMES = { none: 'Hands off', greedy: 'Cards in scenes', full: 'Plays everything' };
+const ARM_NAMES = { none: 'Hands off', greedy: 'Cards in scenes', full: 'Plays everything', wide: 'Tries every card it holds' };
 const SERIES = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `var(--series-${n})`);
 
 // ─── Small helpers ────────────────────────────────────────────────
@@ -267,6 +267,14 @@ function findings() {
   const heldAll = sum(worlds().map(w => (w.held?.mortals ?? []).length));
   if (heldAll && heldDead.length / heldAll >= 0.5) add('warning', 'player', `${heldDead.length} of ${heldAll} held mortals lost their story in unattended worlds`, heldDead.slice(0, 6).map(m => `${m.name} (seed ${m.seed}) at tick ${m.ended.tick}: ${m.ended.how}`).join('; '));
 
+  if (D.catalogue && played().some(p => p.arm === 'wide')) {
+    const godEntries = D.catalogue.codex.entries.filter(e => GOD_PLAYED.has(e.category) && e.category !== 'cards');
+    const held = new Set(played().flatMap(p => p.heldCardIds ?? []));
+    const cast = new Set(played().flatMap(p => Object.keys(p.castsById ?? {})));
+    const heldN = godEntries.filter(e => held.has(e.id)).length;
+    const castN = godEntries.filter(e => cast.has(e.id)).length;
+    add(heldN / Math.max(1, godEntries.length) < 0.25 ? 'warning' : 'info', 'catalogue', `The god comes to hold ${heldN} of ${godEntries.length} god actions in a played age`, `Across ${played().length} played ages, ${castN} were cast at least once. The rest of the Codex's god actions never reach the hand.`);
+  }
   const ft = D.first;
   if (ft) {
     for (const p of (ft.checks?.problems ?? []).slice(0, 4)) add('serious', 'first', 'A new player would trip in the first ten minutes', String(p).slice(0, 260));
@@ -379,7 +387,7 @@ function catalogueSeen() {
     for (const k of Object.keys(w.world?.undertakingKinds ?? {})) world.add(`cell.${k}`);
     for (const k of Object.keys(w.world?.ambitions ?? {})) world.add(k);
   }
-  const offered = mergeCounts(played().map(p => p.cardsOfferedById));
+  const offered = mergeCounts([...played().map(p => p.cardsOfferedById), ...played().map(p => p.wideOfferedById), ...played().map(p => Object.fromEntries((p.heldCardIds ?? []).map(id => [id, 1])))]);
   const playedCards = mergeCounts([...played().map(p => p.cardsPlayedById), ...played().map(p => p.castsById)]);
   const worldList = [...world];
   const inWorld = id => world.has(id) || worldList.some(x => x.endsWith(`_${id}`));
@@ -407,7 +415,7 @@ function renderCatalogue() {
   const pick = h('select', { 'aria-label': 'Codex category' }, cats.map(c => h('option', { value: c.id }, `${c.label} (${c.n})`)));
   const draw = () => {
     const c = cats.find(x => x.id === pick.value) ?? cats[0];
-    list.replaceChildren(table(['Entry', 'Group', c.god ? { label: 'Offered', num: true } : 'Made in a world', c.god ? { label: 'Played or cast', num: true } : '', 'Picture', 'Flavour line'],
+    list.replaceChildren(table(['Entry', 'Group', c.god ? { label: 'Held or offered', num: true } : 'Made in a world', c.god ? { label: 'Played or cast', num: true } : '', 'Picture', 'Flavour line'],
       [...c.mine].sort((a, b) => Number(a.seen) - Number(b.seen) || a.name.localeCompare(b.name)).map(e => [e.name, e.subcategory, c.god ? num(e.offered) : (e.world ? status('good', 'yes') : status('warning', 'never')), c.god ? num(e.played) : '', e.hasArt ? 'yes' : 'no', e.hasFlavor ? 'yes' : 'no'])));
   };
   pick.addEventListener('change', draw);
@@ -429,7 +437,7 @@ function renderCatalogue() {
       tile('CMS categories with use measured', `${measured.length} of ${cmsCats.length}`, `${num(sum(measured.map(c => c.entries)))} of ${num(sum(cmsCats.map(c => c.entries)))} entries`),
     ),
     h('div', { class: 'grid' },
-      card('The Codex, written against seen in play', seen.hasPlayedData ? 'An entry counts as seen when a world made it, or a played age offered, played or cast it.' : 'This reading predates card counting in the played ages, so the god\'s categories show as unseen.', table(['Category', { label: 'Entries', num: true }, 'Who uses them', 'Seen in play', 'With a picture', 'With a flavour line'], cats.map(catRow), { scroll: false }), 'w12'),
+      card('The Codex, written against seen in play', seen.hasPlayedData ? 'An entry counts as seen when a world made it, or when the god held it, was offered it or cast it in a played age. One of the played ages tries every card the god holds, so a god action that stays unseen is one the god never came to hold.' : 'This reading predates card counting in the played ages, so the god\'s categories show as unseen.', table(['Category', { label: 'Entries', num: true }, 'Who uses them', 'Seen in play', 'With a picture', 'With a flavour line'], cats.map(catRow), { scroll: false }), 'w12'),
       card('Every Codex entry', 'Unseen entries first.', h('div', {}, h('div', { class: 'controls' }, pick), list), 'w12'),
       card('The CMS, and what the dashboards do with each part', 'Counting says how much is written. Measuring use says whether a game ever shows it. Most of the CMS is only counted.', table(['Category', { label: 'Datasets', num: true }, { label: 'Entries', num: true }, { label: 'Words', num: true }, 'On the dashboards', 'How'], cmsCats.map(c => [c.name, num(c.mine.length), num(c.entries), num(c.words), status(c.cover.level, label[c.cover.level]), c.cover.how]), { scroll: false }), 'w12'),
       card('Every CMS dataset', null, table(['Dataset', 'Category', 'Shape', { label: 'Entries', num: true }, { label: 'Words', num: true }, 'File'], [...C.cms].sort((a, b) => a.category.localeCompare(b.category) || b.entries - a.entries).map(x => [x.label, x.category, x.viewer, num(x.entries), num(x.words), x.sourceFile])), 'w12'),
@@ -562,7 +570,7 @@ function renderOverview() {
 
 function renderPlayer() {
   const arms = played();
-  const armColor = { none: SERIES[0], greedy: SERIES[1], full: SERIES[2] };
+  const armColor = { none: SERIES[0], greedy: SERIES[1], full: SERIES[2], wide: SERIES[3] };
   const seedsHere = [...new Set(arms.map(a => a.seed))];
   const rows = arms.map(a => [
     `Seed ${a.seed}`, ARM_NAMES[a.arm] ?? a.arm, num(a.ranTo), seasons(a.ranTo),

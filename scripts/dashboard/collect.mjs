@@ -28,7 +28,9 @@ const REPEAT_SEED = 42;
 const REPEAT_TICKS = 200;
 const QUICK_REPEAT_TICKS = 40;
 /** Played ages: hands-off, cards in scenes only, and everything a player can do. */
-const PLAYED_ARMS = ['none', 'greedy', 'full'];
+/** `wide` is the full player with `--wide`: it also tries every card the god holds (see agency-census). */
+const PLAYED_ARMS = ['none', 'greedy', 'full', 'wide'];
+const armArgs = (arm) => (arm === 'wide' ? ['--arm', 'full', '--wide'] : ['--arm', arm]);
 const PLAYED_TICKS = 900;
 const QUICK_PLAYED_TICKS = 60;
 /** Rows kept in history.json. */
@@ -237,7 +239,7 @@ const played = await tryPart('played', async () => {
   const dir = `${work}/played`;
   mkdirSync(dir, { recursive: true });
   const jobs = seeds.flatMap(seed => PLAYED_ARMS.map(arm => async () => {
-    const r = await run('node', [`${work}/agency-census.mjs`, '--seed', String(seed), '--arm', arm, '--warm', '0', '--ticks', String(playedTicks), '--out', `${dir}/${seed}-${arm}.json`]);
+    const r = await run('node', [`${work}/agency-census.mjs`, '--seed', String(seed), ...armArgs(arm), '--warm', '0', '--ticks', String(playedTicks), '--out', `${dir}/${seed}-${arm}.json`]);
     if (r.code !== 0) problems.push({ part: `played ${seed} ${arm}`, error: r.err.slice(-600) });
   }));
   await pool(jobs);
@@ -250,6 +252,7 @@ const played = await tryPart('played', async () => {
       heldSteps: r.heldSteps, heldWithCards: r.heldWithCards, cardsPlayed: r.cardsPlayed, essenceSpent: r.essenceSpent,
       placeCasts: r.placeCasts, placeRefused: r.placeRefused, castsRefused: r.castsRefused,
       visionsAnswered: r.visionsAnswered, beatsReceived: (r.beatsReceived ?? []).length,
+      heldCardIds: r.heldCardIds ?? [], wideCasts: r.wideCasts ?? 0, wideOfferedById: r.wideOfferedById ?? {}, wideLockedById: r.wideLockedById ?? {},
       cardsOfferedById: r.cardsOfferedById ?? {}, cardsPlayedById: r.cardsPlayedById ?? {}, castsById: r.castsById ?? {},
       cardSwingCounts: r.cardSwingCounts ?? null, reactionsTaken: r.reactionsTaken ?? null, sequels: r.sequels ?? null, castScenes: r.castScenes ?? null,
       decisionTicks: r.decisionTicks ?? [],
@@ -326,6 +329,8 @@ const outcomeTotals = ws.reduce((m, w) => { for (const [k, v] of Object.entries(
 const outcomeN = Object.values(outcomeTotals).reduce((a, b) => a + b, 0);
 const lostN = (outcomeTotals.failure ?? 0) + (outcomeTotals.critical_failure ?? 0);
 const fullArms = (played ?? []).filter(p => p.arm === 'full');
+const cardsHeld = new Set((played ?? []).flatMap(p => p.heldCardIds ?? []));
+const cardsCast = new Set((played ?? []).flatMap(p => Object.keys(p.castsById ?? {})));
 const lastRound = (agents ?? []).at(-1) ?? null;
 const row = {
   at: latest.generatedAt, commit: commit.slice(0, 9), title: commitTitle.slice(0, 80), quick,
@@ -348,6 +353,8 @@ const row = {
   buildMb: build ? r2(build.totalBytes / 1048576) : null,
   ciPassShare: ci?.checks?.runs ? r2(ci.checks.passed / ci.checks.runs) : null,
   ciMinutes: ci?.checks?.medianMinutes ?? null,
+  godCardsHeld: played?.length ? cardsHeld.size : null,
+  godCardsCast: played?.length ? cardsCast.size : null,
   firstSceneS: first?.firstSceneS ?? null,
   firstTenStops: first?.stops ?? null,
   firstTenWords: first?.wordsRead ?? null,
