@@ -185,88 +185,80 @@ export function collectAuraEffectsNear(
 ): AuraEntry[] {
   const entries: AuraEntry[] = [];
 
-  for (const emitter of auraEmitters(graph)) {
-    if (emitter.agentId === targetPos.agentId) continue;
+  // Walk in actor order, as the full scan did, so entries come out identical (NFP #3).
+  for (const agentId of auraEmitterIds(graph)) {
+    const agent = graph.getNode(agentId);
+    if (!agent || agent.type !== 'actor') continue;
+    if (agent.properties.actorType !== 'individual') continue;
+    if (agent.id === targetPos.agentId) continue;
 
-    const pos = resolveAgentPosition(graph, emitter.agentId);
+    const pos = resolveAgentPosition(graph, agent.id);
     if (!pos) continue;
 
     const dist = hexDistance(pos.hexCol, pos.hexRow, targetPos.hexCol, targetPos.hexRow);
     if (dist > maxRadius) continue;
 
-    for (const aura of emitter.auras) {
-      entries.push({
-        sourceAgentId: emitter.agentId,
-        sourceAttachmentId: aura.attachmentId,
-        sourceFactionId: pos.factionId,
-        radius: aura.radius,
-        targetFilter: aura.targetFilter,
-        reach: aura.reach,
-        value: aura.value,
-        sourceHexCol: pos.hexCol,
-        sourceHexRow: pos.hexRow,
-      });
+    for (const edgeType of ['possesses', 'bonded_to', 'has_trait'] as const) {
+      const edges = graph.getOutgoingEdges(agent.id, edgeType);
+      for (const edge of edges) {
+        const node = graph.getNode(edge.target);
+        if (!node) continue;
+
+        const effects = node.properties.effects as AttachmentEffect[] | undefined;
+        if (!effects) continue;
+
+        for (const effect of effects) {
+          if (effect.type !== 'aura') continue;
+          const aura = effect as AuraEffect;
+
+          entries.push({
+            sourceAgentId: agent.id,
+            sourceAttachmentId: node.id,
+            sourceFactionId: pos.factionId,
+            radius: Math.min(aura.radius, AURA_MAX_RADIUS),
+            targetFilter: aura.target,
+            reach: aura.reach,
+            value: aura.value,
+            sourceHexCol: pos.hexCol,
+            sourceHexRow: pos.hexRow,
+          });
+        }
+      }
     }
   }
 
   return entries;
 }
 
-interface AuraEmitter {
-  agentId: string;
-  auras: Array<Pick<AuraEntry, 'radius' | 'targetFilter' | 'reach' | 'value'> & { attachmentId: string }>;
-}
-
 /**
- * The individuals that carry at least one aura, each with its auras in walk order.
+ * Who could be emitting an aura: every node holding, bonded to or bearing a node
+ * whose `effects` carry an aura, in node insertion order.
  *
- * Almost nobody carries an aura, yet {@link collectAuraEffectsNear} is asked once
- * per scene a mortal weighs, and used to resolve the position of every individual
- * on the map each time (about a tenth of a long game's tick time at seed 42). Who
- * carries what changes only when a `possesses` / `bonded_to` / `has_trait` edge is
- * added or removed, when a node changes type, or when `effects` / `actorType` are
- * rewritten (a removed node takes its edges with it), so the list is memoised on the graph
- * against exactly those counters. Positions and factions stay live reads in the
- * caller, so a mortal who moves is measured where they stand now. The order is the
- * order the full walk visited, so the entries come out identical (NFP #3).
+ * {@link collectAuraEffectsNear} is asked once per scene a mortal weighs, and used
+ * to resolve the position of every individual on the map each time (about a tenth
+ * of a long game's tick time at seed 42), though almost nobody carries an aura. So
+ * the search runs the other way: from the few nodes that carry an aura (remembered
+ * on the graph until any node's `effects` change) to their holders, read live
+ * through incoming edges. Sorting by insertion order gives the order
+ * the old scan of every actor met them in.
  */
-function auraEmitters(graph: WorldGraph): AuraEmitter[] {
-  const key = [
-    graph.edgeTypeVersion('possesses'),
-    graph.edgeTypeVersion('bonded_to'),
-    graph.edgeTypeVersion('has_trait'),
-    graph.typeChangeVersion,
-    graph.propertyVersion('effects'),
-    graph.propertyVersion('actorType'),
-  ].join(':');
-  return graph.memoize('effectAura.emitters', key, () => {
-    const emitters: AuraEmitter[] = [];
-    for (const agent of graph.getNodesByType('actor')) {
-      if (agent.properties.actorType !== 'individual') continue;
-      const auras: AuraEmitter['auras'] = [];
-      for (const edgeType of ['possesses', 'bonded_to', 'has_trait'] as const) {
-        for (const edge of graph.getOutgoingEdges(agent.id, edgeType)) {
-          const node = graph.getNode(edge.target);
-          if (!node) continue;
-          const effects = node.properties.effects as AttachmentEffect[] | undefined;
-          if (!effects) continue;
-          for (const effect of effects) {
-            if (effect.type !== 'aura') continue;
-            const aura = effect as AuraEffect;
-            auras.push({
-              attachmentId: node.id,
-              radius: Math.min(aura.radius, AURA_MAX_RADIUS),
-              targetFilter: aura.target,
-              reach: aura.reach,
-              value: aura.value,
-            });
-          }
-        }
-      }
-      if (auras.length > 0) emitters.push({ agentId: agent.id, auras });
+function auraEmitterIds(graph: WorldGraph): string[] {
+  const carriers = graph.memoizeOnEffects('effectAura.carriers', () => {
+    const ids: string[] = [];
+    for (const bearerId of graph.getEffectBearerIds()) {
+      const effects = graph.getNode(bearerId)?.properties.effects as AttachmentEffect[] | undefined;
+      if (Array.isArray(effects) && effects.some(e => e.type === 'aura')) ids.push(bearerId);
     }
-    return emitters;
+    return ids;
   });
+  const emitters = new Set<string>();
+  for (const carrierId of carriers) {
+    for (const edgeType of ['possesses', 'bonded_to', 'has_trait'] as const) {
+      for (const edge of graph.getIncomingEdges(carrierId, edgeType)) emitters.add(edge.source);
+    }
+  }
+  if (emitters.size <= 1) return [...emitters];
+  return [...emitters].sort((a, b) => graph.getNodeInsertionOrder(a) - graph.getNodeInsertionOrder(b));
 }
 
 /**
