@@ -115,6 +115,8 @@ for (const n of state.graph.getNodesByType('actor')
   boundIds.add(n.id);
 }
 touchStructure(runtime);
+/** Names at the start: a dead mortal's node can be pruned before the run ends. */
+const heldNames = new Map<string, string>([...boundIds].map((id) => { const n = state.graph.getNode(id); return [id, String(n?.name ?? n?.properties?.name ?? id)]; }));
 
 const individuals = () => state.graph.getNodesByType('actor').filter((n: any) => n.properties.actorType === 'individual');
 const isDead = (n: any) => n.properties.deceased === true || n.properties.alive === false;
@@ -126,7 +128,7 @@ function watchHeld(): void {
   for (const id of boundIds) {
     if (heldEnds.has(id)) continue;
     const n = state.graph.getNode(id);
-    if (!n || isDead(n)) heldEnds.set(id, { tick: state.tick, how: String(n?.properties?.storyEnded?.kind ?? n?.properties?.storyEnded ?? n?.properties?.deathCause ?? (n ? 'died' : 'gone')) });
+    if (!n || isDead(n)) heldEnds.set(id, { tick: state.tick, how: String(n?.properties?.storyEnded?.kind ?? n?.properties?.storyEnded ?? n?.properties?.deathCause ?? 'death') });
     else if (!threadOf(id)) heldEnds.set(id, { tick: state.tick, how: String(state.graph.getNode(id)?.properties?.storyEnded?.kind ?? state.graph.getNode(id)?.properties?.storyEnded ?? 'let go of the thread') });
   }
 }
@@ -426,7 +428,7 @@ const result = {
   },
   held: {
     mortals: [...boundIds].map(id => { const n = state.graph.getNode(id); return {
-      name: n?.name ?? n?.properties?.name ?? id, first: id === firstId, alive: Boolean(n && !isDead(n)),
+      name: heldNames.get(id) ?? id, first: id === firstId, alive: Boolean(n && !isDead(n)),
       threadTier: threadOf(id)?.properties?.tier ?? null, quintessence: n ? round(quintessenceOf(n), 2) : null,
       lossWear: n ? round(Number(n.properties.lossWear ?? 0), 2) : null,
       ended: heldEnds.get(id) ?? null,

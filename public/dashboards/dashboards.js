@@ -223,6 +223,8 @@ function findings() {
     const wonHandsOff = none.filter(p => p.end?.mandateCompleted).length;
     if (wonHandsOff) add('serious', 'player', `The Mandate is won with no cards played on ${wonHandsOff} of ${none.length} seeds`, 'A god who never plays a card still wins. Winning should need the player.');
   }
+  const wonAlone = worlds().filter(w => w.world?.mandate?.completed);
+  if (wonAlone.length) add('serious', 'progress', `The Mandate was won with nobody playing on ${wonAlone.length} of ${worlds().length} seeds`, wonAlone.map(w => `seed ${w.seed} at tick ${w.ranTo}${w.world.mandate.wonByPath ? ` by the ${w.world.mandate.wonByPath} path` : ''}`).join('; ') + '. Three held mortals, every scene left to them.');
   const deadFirst = played().filter(p => p.end && p.end.firstAlive === false);
   if (deadFirst.length) add('warning', 'player', `The First died in ${deadFirst.length} of ${played().length} played ages`, deadFirst.map(p => `seed ${p.seed}, ${ARM_NAMES[p.arm]}, age ended tick ${p.ranTo}`).join('; '));
 
