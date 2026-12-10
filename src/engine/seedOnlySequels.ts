@@ -57,6 +57,12 @@ export const ENGINE_PLANTED_SEED_ONLY_IDS: readonly string[] = [
   'work.climax.create',
   'work.climax.seize.night_road',
   'work.climax.create.first_winter',
+  // A big work's opening (`undertakingClimax.ts`).
+  'work.opening.destroy',
+  'work.opening.control',
+  'work.opening.lower',
+  'work.opening.observe',
+  'work.opening.create',
   // An enemy made by a loss comes back (`enemyReturns.ts`).
   'enemy.returns.comes_for',
   'enemy.returns.vow',

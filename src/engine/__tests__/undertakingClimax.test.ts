@@ -7,12 +7,17 @@ import { describe, it, expect } from 'vitest';
 import { WorldGraph } from '../graph';
 import {
   buildClimaxSeed,
+  buildOpeningSeed,
   climaxStateFor,
+  shouldStageOpening,
+  WORK_OPENING_SEED_PREFIX,
+  WORK_OPENING_TEMPLATES_BY_VARIANT,
   shouldStageClimax,
   WORK_CLIMAX_MAX_WAIT_TICKS,
   WORK_CLIMAX_TEMPLATES_BY_VARIANT,
 } from '../undertakingClimax';
 import { getUnifiedTemplateById } from '../../data/unified-action-templates';
+import { followsFromHeader, WORK_OPENING_FOLLOWS_LEAD } from '../views/stage/followsFromHeader';
 import { UNDERTAKING_PROGRESS_PER_ADVANCE } from '../../data/strategic-action-constants';
 import type { GameState } from '../../types/gameState';
 import type { StrategicActionTemplate, StrategicProjectRuntime } from '../../types/strategicAction';
@@ -101,5 +106,34 @@ describe('the scene decides the checkpoint', () => {
   it('a scene that never came lets the checkpoint roll, and a settled one is spent once', () => {
     expect(climaxStateFor(world(), staged, 50 + WORK_CLIMAX_MAX_WAIT_TICKS).status).toBe('none');
     expect(climaxStateFor(world(), { ...staged, climaxSettled: true }, 60).status).toBe('none');
+  });
+});
+
+describe('staging a work\'s opening (2026-12-10)', () => {
+  it('every opening template the table names exists, is never drawn, and has two steps', () => {
+    for (const id of new Set(Object.values(WORK_OPENING_TEMPLATES_BY_VARIANT).flat())) {
+      const template = getUnifiedTemplateById(id!);
+      expect(template, id).toBeDefined();
+      expect(template!.drawable).toBe(false);
+      expect(template!.steps).toHaveLength(2);
+    }
+  });
+
+  it('stages the first checkpoint of a threaded mortal\'s big work, once', () => {
+    const s = world();
+    expect(shouldStageOpening(s, s.graph, project({ progress: 0 }), destroy, 50)).toBe('work.opening.destroy');
+    expect(shouldStageOpening(s, s.graph, project({ progress: 0, openingStaged: true }), destroy, 50)).toBeUndefined();
+    expect(shouldStageOpening(s, s.graph, project({ progress: 6 }), destroy, 50)).toBeUndefined();
+    expect(shouldStageOpening(world(false), world(false).graph, project({ progress: 0 }), destroy, 50)).toBeUndefined();
+    // A work that one advance would finish is the climax's, not the opening's.
+    expect(shouldStageOpening(s, s.graph, project({ progress: 0, progressRequired: UNDERTAKING_PROGRESS_PER_ADVANCE }), destroy, 50)).toBeUndefined();
+  });
+
+  it('the opening seed names the work and opens under its own lead', () => {
+    const seed = buildOpeningSeed({ project: project({ progress: 0 }), openingTemplateId: 'work.opening.destroy', actorName: 'Seren', workName: 'the Iron Wolves Host', tick: 50 });
+    expect(seed.seedId.startsWith(WORK_OPENING_SEED_PREFIX)).toBe(true);
+    expect(seed.seedLabel).toBe('Seren has decided to break the Iron Wolves Host.');
+    expect(followsFromHeader({ spawnedFromSeedId: seed.seedId, spawnedFromSeedLabel: seed.seedLabel }, 'Seren').followsFromLead)
+      .toBe(WORK_OPENING_FOLLOWS_LEAD);
   });
 });
