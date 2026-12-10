@@ -54,6 +54,7 @@ import { getSpherePoints, rankSpherePoints } from './spherePoints';
 import { isRoutineChapter } from './chapterArchive';
 import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import { LOSS_MARK_GRUDGE_CAUSE } from './lossMark';
+import { STORY_ENDED_PROPERTY } from './lossWear';
 
 /**
  * THR-2250 — the entity a Mandate ending's `reckon` names: the one holding the largest
@@ -462,6 +463,14 @@ function companionEnemy(state: GameState, id: string): string | undefined {
  * besides the First, newest bond last, each with their fate, their latest story and
  * the enemy a loss left them.
  */
+function companionFateLine(ended: unknown, died: boolean, name: string): string {
+  const kind = (ended as { kind?: string } | undefined)?.kind;
+  if (kind === 'grief') return TWILIGHT_WORDS.companionGrief(name);
+  if (kind === 'madness') return TWILIGHT_WORDS.companionMadness(name);
+  if (kind === 'death') return TWILIGHT_WORDS.companionWornDown(name);
+  return died ? TWILIGHT_WORDS.companionDied(name) : TWILIGHT_WORDS.companionLived(name);
+}
+
 export function companionFates(state: GameState, firstId: string | undefined): TwilightCompanion[] {
   let edges: ReturnType<typeof state.graph.getOutgoingEdges> = [];
   try {
@@ -469,10 +478,20 @@ export function companionFates(state: GameState, firstId: string | undefined): T
   } catch {
     return [];
   }
+  // 2026-12-10 — a mortal whose losses ended their story in grief or madness let go of
+  // the thread (`lossWear.ts`); the ending still names them.
+  const ids = edges.map(e => e.target);
+  try {
+    for (const n of state.graph.getNodesByType('actor')) {
+      if (n.properties?.[STORY_ENDED_PROPERTY] && !ids.includes(n.id)) ids.push(n.id);
+    }
+  } catch {
+    // fail-soft: the threaded ones only
+  }
   const out: TwilightCompanion[] = [];
-  for (const e of edges) {
-    if (e.target === firstId) continue;
-    const node = state.graph.getNode(e.target);
+  for (const targetId of ids) {
+    if (targetId === firstId) continue;
+    const node = state.graph.getNode(targetId);
     if (!node || node.type !== 'actor' || node.properties?.actorType !== 'individual') continue;
     const name = node.name?.trim();
     if (!name) continue;
@@ -483,7 +502,7 @@ export function companionFates(state: GameState, firstId: string | undefined): T
       id: node.id,
       name,
       died,
-      line: died ? TWILIGHT_WORDS.companionDied(name) : TWILIGHT_WORDS.companionLived(name),
+      line: companionFateLine(node.properties?.[STORY_ENDED_PROPERTY], died, name),
       ...(storyLine ? { storyLine } : {}),
       ...(enemy ? { enemyLine: TWILIGHT_WORDS.companionEnemy(name, enemy) } : {}),
     });
