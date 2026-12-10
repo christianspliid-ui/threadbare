@@ -105,3 +105,51 @@ describe('WorldGraph type indexes (THR-2277)', () => {
     expect(graph.getNodesByType('actor')[0].properties.a).toBe(2);
   });
 });
+
+describe('effect-bearer index and insertion order', () => {
+  const item = (id: string, effects?: unknown[]) => ({
+    id, type: 'artifact' as const, name: id, properties: effects ? { effects } : {},
+  });
+
+  it('tracks nodes that carry effects through add, update and remove', () => {
+    const g = new WorldGraph();
+    g.addNode(item('plain'));
+    g.addNode(item('charm', [{ type: 'aura' }]));
+    expect([...g.getEffectBearerIds()]).toEqual(['charm']);
+
+    g.updateNode('plain', { properties: { effects: [] } });
+    expect(new Set(g.getEffectBearerIds())).toEqual(new Set(['charm', 'plain']));
+
+    g.updateNode('charm', { properties: { effects: undefined } });
+    expect([...g.getEffectBearerIds()]).toEqual(['plain']);
+
+    g.removeNode('plain');
+    expect([...g.getEffectBearerIds()]).toEqual([]);
+  });
+
+  it('recomputes an effects memo only when effects change', () => {
+    const g = new WorldGraph();
+    g.addNode(item('charm', [{ type: 'aura' }]));
+    let runs = 0;
+    const read = () => g.memoizeOnEffects('test', () => ++runs);
+    read(); read();
+    expect(runs).toBe(1);
+
+    g.updateNode('charm', { properties: { name: 'renamed' } as never });
+    read();
+    expect(runs).toBe(1);
+
+    g.updateNode('charm', { properties: { effects: [] } });
+    read();
+    expect(runs).toBe(2);
+  });
+
+  it('orders nodes as a type scan meets them', () => {
+    const g = new WorldGraph();
+    for (const id of ['c', 'a', 'b']) g.addNode(item(id));
+    const order = g.getNodesByType('artifact').map(n => n.id);
+    const sorted = ['a', 'b', 'c'].sort((x, y) => g.getNodeInsertionOrder(x) - g.getNodeInsertionOrder(y));
+    expect(sorted).toEqual(order);
+    expect(g.getNodeInsertionOrder('missing')).toBe(Infinity);
+  });
+});

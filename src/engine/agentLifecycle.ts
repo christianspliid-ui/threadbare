@@ -179,7 +179,9 @@ export type MortalDeathCause = 'plot' | 'band' | 'lifecycle' | 'commission'
   | 'fight'
   // THR-1566 — a commander killed in a battle's aftermath. A battle is a public deed,
   // so the sheet names the victor's commander the way it names a fight's victor.
-  | 'battle';
+  | 'battle'
+  // 2026-12-10 — a held mortal worn down by mounting losses (`lossWear.ts`).
+  | 'worn_down';
 
 /**
  * What `markMortalDead` did. `warded` and `echo` are outcomes, not failures — a caller

@@ -49,6 +49,9 @@ export const TWILIGHT_WORDS = {
   companionsHeading: 'The others you held',
   companionLived: (name: string) => `${name} lived to see the age end.`,
   companionDied: (name: string) => `${name} died before the age ended.`,
+  companionWornDown: (name: string) => `${name} lost once too often, and died of it before the age ended.`,
+  companionGrief: (name: string) => `${name} lost too much, let go of your thread, and walked away from all of it.`,
+  companionMadness: (name: string) => `${name} lost too often to stay whole, and your thread slipped from hands that no longer knew it.`,
   companionEnemy: (name: string, enemy: string) => `${name} never forgave ${enemy} for what was lost.`,
   /**
    * What you made of the First and what the world made of them. The path is the one
