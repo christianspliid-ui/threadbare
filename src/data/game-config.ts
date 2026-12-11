@@ -157,11 +157,19 @@ export const MANDATE_GOD_LEDGER_ENABLED = true;
  * god spending every essence on the cheapest place cards holds 82.2 at doom 0.50 and
  * 87.2 at doom 0.60, so it completes near doom 0.6. Refit 80 → 87 by THR-2081's build;
  * the plan's proto census read 84.2 at 0.50 and suggested 80.
+ *
+ * Refit 2026-12-10 (dashboards, PR 2951): with cards in every scene the old 87 / 23 were
+ * met by day 110 of an age that runs to about day 500-870. Census
+ * (`agency-census --arm full|greedy --warm 0`, seeds 42 and 99, targets lifted out of
+ * reach): the full player holds P 156-221 and S 245-336 at doom 0.7 (seed 7: P 164, S 234 at
+ * doom 0.93, which missed 170 / 260 at 0.97); cards alone end the
+ * age at P 34-55, S 82-96. 155 / 235 fills the full player's Mandate between doom 0.45
+ * and 0.9, and leaves cards alone short, so spheres take tending places as well.
  */
-export const MANDATE_PRIMARY_TARGET_POINTS = 87;
+export const MANDATE_PRIMARY_TARGET_POINTS = 155;
 
-/** The same for the second sphere (20.2 at doom 0.50, 23.2 at 0.60 on the same run). */
-export const MANDATE_SECONDARY_TARGET_POINTS = 23;
+/** The second sphere's target, from the same census (it filled in under 100 days at 23). */
+export const MANDATE_SECONDARY_TARGET_POINTS = 235;
 
 /** How far ahead of a checkpoint target the player must be to earn a counter-omen. */
 export const MANDATE_COUNTER_OMEN_MARGIN = 0.02;

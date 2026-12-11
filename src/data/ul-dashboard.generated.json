@@ -6,7 +6,7 @@
       "filename": "Cosmology.md",
       "title": "Cosmology",
       "contentAdjacent": true,
-      "termCount": 22,
+      "termCount": 26,
       "blurb": "Content-adjacent shard. Terms covering the cosmic system: Reaches, Spheres, domain capability, prerequisites."
     },
     {
@@ -14,7 +14,7 @@
       "filename": "Agents.md",
       "title": "Agents",
       "contentAdjacent": true,
-      "termCount": 65,
+      "termCount": 68,
       "blurb": "Content-adjacent shard. Terms covering entities in the simulation: agents, actors, Ascendant, factions, and their relationships."
     },
     {
@@ -50,19 +50,11 @@
       "blurb": "Not content-adjacent. Terms covering the world graph data model: nodes, edges, versioning, position, and cache architecture."
     },
     {
-      "id": "coordination",
-      "filename": "Coordination.md",
-      "title": "Coordination",
-      "contentAdjacent": false,
-      "termCount": 14,
-      "blurb": "Not content-adjacent. Terms covering the multi-agent coordination protocol: roles, Linear states, claim discipline, and handoff structure."
-    },
-    {
       "id": "process",
       "filename": "Process.md",
       "title": "Process",
       "contentAdjacent": false,
-      "termCount": 17,
+      "termCount": 20,
       "blurb": "Not content-adjacent. Terms covering the development process: NFPs, design governance, definitions, and continuous improvement tooling — plus the project's identity terms."
     }
   ],
@@ -698,6 +690,134 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Cosmology.md#world-tilt",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "mandate",
+      "name": "Mandate",
+      "aliases": [
+        "the god's goal; *mandate* in code (`GameState.mandateState`)"
+      ],
+      "status": "canonical",
+      "statusNote": "seated 2026-12-11; Christian, 2026-12-09: \"a great, flexible set of win conditions\"",
+      "oneLiner": "what the god is trying to do in an age and the game's win condition; fulfilled by the first way to win to reach its target; races the Doom",
+      "body": "What the god is trying to do in an age, and the game's win condition. It is fulfilled by the first `[[Way to Win]]` to reach its target, and it races the `[[Doom]]`: the age ends when one of them is full. The Mandate window shows one bar for each way. Code anchor: `src/engine/mandate.ts`, `phaseMandate.ts`. Measured on the dashboards by the scorecard rows `age-length`, `win-paths` and `mandate-hands-off`.",
+      "seeAlso": [
+        {
+          "raw": "Way to Win",
+          "termName": "Way to Win",
+          "resolvedSlug": "cosmology#way-to-win"
+        },
+        {
+          "raw": "Doom",
+          "termName": "Doom",
+          "resolvedSlug": "cosmology#doom"
+        },
+        {
+          "raw": "Honour",
+          "termName": "Honour",
+          "resolvedSlug": "cosmology#honour"
+        },
+        {
+          "raw": "Run",
+          "termName": "Run",
+          "resolvedSlug": "cosmology#run"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#mandate",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "way-to-win",
+      "name": "Way to Win",
+      "aliases": [
+        "win path (code: `WinPathId`); the four are *Remembrance* (`spheres`)",
+        "*Legend*",
+        "*Dominion*",
+        "*Apotheosis*"
+      ],
+      "status": "canonical",
+      "statusNote": "seated 2026-12-11",
+      "oneLiner": "one of four ways to fulfil the Mandate, open all age: Remembrance, Legend, Dominion, Apotheosis (`WinPathId`)",
+      "body": "One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (they hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.\n\n**Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* only in the Mandate window.",
+      "seeAlso": [
+        {
+          "raw": "Mandate",
+          "termName": "Mandate",
+          "resolvedSlug": "cosmology#mandate"
+        },
+        {
+          "raw": "Honour",
+          "termName": "Honour",
+          "resolvedSlug": "cosmology#honour"
+        },
+        {
+          "raw": "Dominion",
+          "termName": "Dominion",
+          "resolvedSlug": "cosmology#dominion"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#way-to-win",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "doom",
+      "name": "Doom",
+      "aliases": [
+        "the doom clock",
+        "the Doom bar"
+      ],
+      "status": "canonical",
+      "statusNote": "seated 2026-12-11",
+      "oneLiner": "the age's timer and threat: a bar that fills in named stages and ends the age unless the Mandate is fulfilled first",
+      "body": "The age's timer and its threat: a bar that fills in named stages, each stage changing the world, and ends the age when full unless the `[[Mandate]]` is fulfilled first. Each age draws one doom from the authored set (`src/data/doom-content`). Code anchor: `src/engine/doomClock.ts`, `phaseDoom.ts`.",
+      "seeAlso": [
+        {
+          "raw": "Mandate",
+          "termName": "Mandate",
+          "resolvedSlug": "cosmology#mandate"
+        },
+        {
+          "raw": "Honour",
+          "termName": "Honour",
+          "resolvedSlug": "cosmology#honour"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#doom",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "honour",
+      "name": "Honour",
+      "aliases": [
+        "achievement"
+      ],
+      "status": "canonical",
+      "statusNote": "seated 2026-12-11; Christian, 2026-12-10: a narrow loss \"is a fine ending, and should probably get an achievement\"",
+      "oneLiner": "a mark an age earns when it ends, kept across games: By a Hair, and one for each way to win",
+      "body": "A mark an age earns when it ends, kept across games: **By a Hair** when the doom lands with the fullest way to win at `HONOUR_BY_A_HAIR_PROGRESS` or more, and one for each `[[Way to Win]]` (Remembered, Sung, Sovereign, Made Flesh). Code anchor: `src/engine/honours.ts`, `src/data/honours-content.ts`.",
+      "seeAlso": [
+        {
+          "raw": "Mandate",
+          "termName": "Mandate",
+          "resolvedSlug": "cosmology#mandate"
+        },
+        {
+          "raw": "Way to Win",
+          "termName": "Way to Win",
+          "resolvedSlug": "cosmology#way-to-win"
+        },
+        {
+          "raw": "Account Record",
+          "termName": "Account Record",
+          "resolvedSlug": "cosmology#account-record"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#honour",
       "contentAdjacent": true
     },
     {
@@ -3061,6 +3181,86 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Agents.md#motive-gate",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "crossroads",
+      "name": "Crossroads",
+      "aliases": [
+        "the roads a mortal weighs next"
+      ],
+      "status": "canonical",
+      "statusNote": "seated 2026-12-11",
+      "oneLiner": "a held mortal's next few choices, shown to the god on the map and on the mortal's page; the mortal decides",
+      "body": "A held mortal's next few choices, read off their own decision board and shown to the god: as numbered marks on the map with a panel at its lower left, and on the mortal's page. The mortal decides; the god can only `[[Lean]]`. Code anchor: `src/engine/crossroads.ts`, `map.crossroadsRoads`.",
+      "seeAlso": [
+        {
+          "raw": "Lean",
+          "termName": "Lean",
+          "resolvedSlug": "agents#lean"
+        },
+        {
+          "raw": "Thread",
+          "termName": "Thread",
+          "resolvedSlug": "agents#thread"
+        },
+        {
+          "raw": "The First",
+          "termName": "The First",
+          "resolvedSlug": "agents#the-first"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#crossroads",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "lean",
+      "name": "Lean",
+      "aliases": [
+        "tip (prose)",
+        "`crossroadsLean` (node property)"
+      ],
+      "status": "canonical",
+      "statusNote": "seated 2026-12-11",
+      "oneLiner": "the god pays essence to make one road at the Crossroads more or less likely; never *move* or *send*",
+      "body": "The god's one way to steer where a held mortal goes: pay essence to make one road at the `[[Crossroads]]` more likely (toward) or less (away). It is one more multiplier on the mortal's board, held until their next full decision; the mortal may still keep to their own road. Never *move* or *send*: the god cannot walk a mortal anywhere. Code anchor: `crossroadsLeanMultiplier` in `src/engine/crossroads.ts`.",
+      "seeAlso": [
+        {
+          "raw": "Crossroads",
+          "termName": "Crossroads",
+          "resolvedSlug": "agents#crossroads"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#lean",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "loss-wear",
+      "name": "Loss Wear",
+      "aliases": [
+        "wear; `lossWear` (0 to 1",
+        "node property)"
+      ],
+      "status": "canonical",
+      "statusNote": "seated 2026-12-11; Christian, 2026-12-10: \"as the losses mount the quintessence stat should fall\"",
+      "oneLiner": "what mounting losses do to a held mortal: quintessence falls and stays low, and a worn mortal can lose their story to death, grief or madness",
+      "body": "What mounting losses do to a held mortal. Each lost scene adds wear and takes the same share of `[[Quintessence]]`, and the bar refills only as far as the wear allows; a won scene lifts some. Below `STORY_ENDING_BELOW_RATIO` a loss can end the mortal's story, more likely the lower they are: a lost fight or labour in death, a loss among people in grief, a loss of the mind in madness. The First can only die. Code anchor: `src/engine/lossWear.ts`. Measured on the dashboards by the scorecard rows `held-keep-story` and `first-alive`.",
+      "seeAlso": [
+        {
+          "raw": "Quintessence",
+          "termName": "Quintessence",
+          "resolvedSlug": "cosmology#quintessence"
+        },
+        {
+          "raw": "Thread",
+          "termName": "Thread",
+          "resolvedSlug": "agents#thread"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#loss-wear",
       "contentAdjacent": true
     },
     {
@@ -7378,393 +7578,6 @@
       "contentAdjacent": false
     },
     {
-      "shardId": "coordination",
-      "slug": "cowork",
-      "name": "Cowork",
-      "aliases": [
-        "Cowork Agent",
-        "Design Agent"
-      ],
-      "status": "deprecated",
-      "statusNote": null,
-      "oneLiner": "*deprecated* (retired 2026-07-21, THR-654) — the design/planning agent of the two-runtime model; replaced by the CC design session",
-      "body": "*Retired 2026-07-21 (THR-654).* Cowork was the design-and-planning agent of the two-runtime model: it produced plans, managed Linear issues, and posted Handoff Comments, and never wrote code. The lane was retired with the consolidation to a single Claude Code runtime; its role is carried by the **design session** (`/design-session`) — a CC session type, not a separate agent. The term is preserved here so it resolves in historical plan docs, retros, and changelog entries.",
-      "seeAlso": [
-        {
-          "raw": "Claude Code",
-          "termName": "Claude Code",
-          "resolvedSlug": "coordination#claude-code-cc"
-        },
-        {
-          "raw": "Handoff Comment",
-          "termName": "Handoff Comment",
-          "resolvedSlug": "coordination#handoff-comment"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#cowork",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "claude-code-cc",
-      "name": "Claude Code (CC)",
-      "aliases": [
-        "CC",
-        "Claude Code Agent"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "the single runtime; executor sessions claim Ready for Dev; WIP limit 1",
-      "body": "The single executor agent. CC claims Ready for Dev issues, implements them, commits with `Fixes THR-XX`, and follows the full Definition of Done. CC's queue is Ready for Dev — the only executor queue. WIP limit: 1 In Dev issue per session.",
-      "seeAlso": [
-        {
-          "raw": "Cowork",
-          "termName": "Cowork",
-          "resolvedSlug": "coordination#cowork"
-        },
-        {
-          "raw": "Ready for Dev",
-          "termName": "Ready for Dev",
-          "resolvedSlug": "coordination#ready-for-dev"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#claude-code-cc",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "codex",
-      "name": "Codex",
-      "aliases": [
-        "Codex Agent",
-        "Codex Executor"
-      ],
-      "status": "deprecated",
-      "statusNote": null,
-      "oneLiner": "*deprecated* (retired 2026-06-23, THR-486) — secondary executor on the Ready for Codex queue",
-      "body": "*Retired 2026-06-23 (THR-486).* Codex was a secondary executor agent that pulled mechanical, pattern-following work from the `Ready for Codex` queue. The two-executor / two-queue model was collapsed to a single Claude Code executor; the queue and the agent were retired. The term is preserved here so it resolves when it appears in historical plan docs, retros, and changelog entries.\n\nNote: The `/codex:*` code-review skill integration is a separate tool — distinct from Codex-the-executor — and is not part of the coordination workflow.",
-      "seeAlso": [
-        {
-          "raw": "Claude Code",
-          "termName": "Claude Code",
-          "resolvedSlug": "coordination#claude-code-cc"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#codex",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "linear",
-      "name": "Linear",
-      "aliases": [
-        "Linear App",
-        "Issue Tracker"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "single source of truth for all issues, states, and dependencies",
-      "body": "The single source of truth for all issues, states, and dependencies in the Threadbare team workspace. All issue tracking, state transitions, and coordination happens through Linear. The backlog file (BACKLOG.md) and Notion were deprecated when Linear was adopted on 2026-04-13.",
-      "seeAlso": [
-        {
-          "raw": "Ready for Dev",
-          "termName": "Ready for Dev",
-          "resolvedSlug": "coordination#ready-for-dev"
-        },
-        {
-          "raw": "In Dev",
-          "termName": "In Dev",
-          "resolvedSlug": "coordination#in-dev"
-        },
-        {
-          "raw": "Coordination Block",
-          "termName": "Coordination Block",
-          "resolvedSlug": "coordination#coordination-block"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#linear",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "claim-before-read",
-      "name": "Claim-before-read",
-      "aliases": [
-        "Claim First",
-        "Atomic Claim"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "`save_issue(In Dev, me)` before reading any plan doc; verified with `get_issue` immediately after",
-      "body": "The protocol requiring `save_issue(state: \"In Dev\", assignee: \"me\")` as the first mutating action after selecting an issue — before reading the plan doc or any other implementation detail. Immediately followed by `get_issue(id)` to verify the write stuck. This prevents two sessions from working the same issue concurrently. Silent state drops (impediment #48) make the verify step mandatory.",
-      "seeAlso": [
-        {
-          "raw": "Claude Code",
-          "termName": "Claude Code",
-          "resolvedSlug": "coordination#claude-code-cc"
-        },
-        {
-          "raw": "In Dev",
-          "termName": "In Dev",
-          "resolvedSlug": "coordination#in-dev"
-        },
-        {
-          "raw": "WIP Limit",
-          "termName": "WIP Limit",
-          "resolvedSlug": "coordination#wip-limit"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#claim-before-read",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "wip-limit",
-      "name": "WIP Limit",
-      "aliases": [
-        "Work In Progress Limit",
-        "Single WIP"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "1 In Dev issue per executor at a time, across all sessions and worktrees",
-      "body": "Maximum 1 In Dev issue at a time, across all sessions and worktrees. Parallel work happens on different issues — never two sessions on the same issue. Before claiming, verify no other In Dev issue is already assigned to you.",
-      "seeAlso": [
-        {
-          "raw": "Claim-before-read",
-          "termName": "Claim-before-read",
-          "resolvedSlug": "coordination#claim-before-read"
-        },
-        {
-          "raw": "In Dev",
-          "termName": "In Dev",
-          "resolvedSlug": "coordination#in-dev"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#wip-limit",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "handoff-comment",
-      "name": "Handoff Comment",
-      "aliases": [
-        "Coordination Comment",
-        "Handover Comment"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "the design session's final comment moving an issue to Ready for Dev; supersedes original description when it diverges",
-      "body": "The final comment posted by the design session when moving an issue to Ready for Dev. The Handoff Comment is the authoritative statement of what to build — it supersedes the original description when it diverges. Must contain the full Coordination Block. For reopened issues, read ALL comments back to the original handoff before acting.",
-      "seeAlso": [
-        {
-          "raw": "Cowork",
-          "termName": "Cowork",
-          "resolvedSlug": "coordination#cowork"
-        },
-        {
-          "raw": "Coordination Block",
-          "termName": "Coordination Block",
-          "resolvedSlug": "coordination#coordination-block"
-        },
-        {
-          "raw": "Ready for Dev",
-          "termName": "Ready for Dev",
-          "resolvedSlug": "coordination#ready-for-dev"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#handoff-comment",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "ready-for-dev",
-      "name": "Ready for Dev",
-      "aliases": [
-        "RFD"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "Linear state: CC pickup queue; filter `assignee: null`",
-      "body": "The Linear state indicating an issue is designed, planned, and ready for Claude Code to claim. CC polls for `state: \"Ready for Dev\", assignee: null` as its pickup queue. It is the only executor queue.",
-      "seeAlso": [
-        {
-          "raw": "Claude Code",
-          "termName": "Claude Code",
-          "resolvedSlug": "coordination#claude-code-cc"
-        },
-        {
-          "raw": "Handoff Comment",
-          "termName": "Handoff Comment",
-          "resolvedSlug": "coordination#handoff-comment"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#ready-for-dev",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "ready-for-codex",
-      "name": "Ready for Codex",
-      "aliases": [
-        "RFC"
-      ],
-      "status": "deprecated",
-      "statusNote": null,
-      "oneLiner": "*deprecated* (retired 2026-06-23, THR-486) — the Linear state that fed the Codex queue",
-      "body": "*Retired 2026-06-23 (THR-486).* The Linear state that fed the Codex executor queue. Retired with the single-executor consolidation — confirm the queue is empty, then archive the state in Linear team settings. The term is preserved here so it resolves when it appears in historical records.",
-      "seeAlso": [
-        {
-          "raw": "Codex",
-          "termName": "Codex",
-          "resolvedSlug": "coordination#codex"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#ready-for-codex",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "in-dev",
-      "name": "In Dev",
-      "aliases": [
-        "In Progress",
-        "Active"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "Linear state: active implementation; never close manually; use `Fixes THR-XX` auto-close",
-      "body": "The Linear state indicating an issue has been claimed and is being implemented. Set by the executor via `save_issue(state: \"In Dev\")` as part of Claim-before-read. Issues stay In Dev until the merge commit fires the auto-close via `Fixes THR-XX`. Never call `save_issue(state: \"Done\")` manually — the merge-to-main auto-close is the only valid Done transition.",
-      "seeAlso": [
-        {
-          "raw": "Claim-before-read",
-          "termName": "Claim-before-read",
-          "resolvedSlug": "coordination#claim-before-read"
-        },
-        {
-          "raw": "WIP Limit",
-          "termName": "WIP Limit",
-          "resolvedSlug": "coordination#wip-limit"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#in-dev",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "coordination-block",
-      "name": "Coordination Block",
-      "aliases": [
-        "Coordination Lines",
-        "Handoff Block"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "mandatory handoff fields: Suggested model, Parallel-safe with, Mutex with",
-      "body": "The mandatory fields in every Handoff Comment: `Suggested model`, `Parallel-safe with`, `Mutex with`. The `Suggested model` line (and its matching `model:*` label) is advisory — the single CC automation runs Opus regardless. Missing coordination block = don't claim; post a bounce note and stop.",
-      "seeAlso": [
-        {
-          "raw": "Handoff Comment",
-          "termName": "Handoff Comment",
-          "resolvedSlug": "coordination#handoff-comment"
-        },
-        {
-          "raw": "Parallel-safe",
-          "termName": "Parallel-safe",
-          "resolvedSlug": "coordination#parallel-safe"
-        },
-        {
-          "raw": "Mutex",
-          "termName": "Mutex",
-          "resolvedSlug": "coordination#mutex"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#coordination-block",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "parallel-safe",
-      "name": "Parallel-safe",
-      "aliases": [
-        "Parallel Safe With",
-        "Safe to Parallelize"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "issues that can be worked concurrently without file conflicts",
-      "body": "Issues that can be worked simultaneously in separate sessions or worktrees without file surface conflicts. Listed in the Coordination Block as `Parallel-safe with: THR-XXX`. Before running a second issue concurrently, verify your candidate appears in the other active issue's Parallel-safe list and does not appear in its Mutex list.",
-      "seeAlso": [
-        {
-          "raw": "Coordination Block",
-          "termName": "Coordination Block",
-          "resolvedSlug": "coordination#coordination-block"
-        },
-        {
-          "raw": "Mutex",
-          "termName": "Mutex",
-          "resolvedSlug": "coordination#mutex"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#parallel-safe",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "mutex",
-      "name": "Mutex",
-      "aliases": [
-        "Mutex With",
-        "Exclusive",
-        "Blocking"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "issues that cannot be worked concurrently due to shared file surfaces",
-      "body": "Issues that cannot be worked simultaneously because they share file surfaces and would produce merge conflicts. Listed in the Coordination Block as `Mutex with: THR-XXX`. If your candidate collides with another active issue's Mutex list, do not run them concurrently — work them serially.",
-      "seeAlso": [
-        {
-          "raw": "Coordination Block",
-          "termName": "Coordination Block",
-          "resolvedSlug": "coordination#coordination-block"
-        },
-        {
-          "raw": "Parallel-safe",
-          "termName": "Parallel-safe",
-          "resolvedSlug": "coordination#parallel-safe"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#mutex",
-      "contentAdjacent": false
-    },
-    {
-      "shardId": "coordination",
-      "slug": "fixes-thr-xx",
-      "name": "Fixes THR-XX",
-      "aliases": [
-        "Auto-close Keyword",
-        "Closing Keyword"
-      ],
-      "status": "canonical",
-      "statusNote": null,
-      "oneLiner": "commit body keyword that triggers Linear auto-close on merge to main; the only valid Done transition",
-      "body": "The keyword (`Fixes THR-XX`, `Closes THR-XX`, or `Resolves THR-XX`) that triggers Linear's auto-close workflow when the PR merges to main. Place it in **both** the commit body and the PR description body (impediment #140 — a squash/merge commit can drop the keyword from the commit body, but the PR body is always read). This is the only valid way to mark an issue Done — never call `save_issue(state: \"Done\")` manually. The merge-to-main auto-close transitions the issue straight to Done — the merge-gated invariant that Done means shipped.",
-      "seeAlso": [
-        {
-          "raw": "In Dev",
-          "termName": "In Dev",
-          "resolvedSlug": "coordination#in-dev"
-        },
-        {
-          "raw": "Definition of Done",
-          "termName": "Definition of Done",
-          "resolvedSlug": "process#definition-of-done"
-        }
-      ],
-      "sourcePath": "Docs/ubiquitous-language/Coordination.md#fixes-thr-xx",
-      "contentAdjacent": false
-    },
-    {
       "shardId": "process",
       "slug": "threadbearer",
       "name": "Threadbearer",
@@ -7860,14 +7673,9 @@
       "body": "The mandatory closeout checklist for every completed issue: commit (with `Fixes THR-XX`), push, merge to main, verify deploy, add the per-ticket `Docs/status/`, `Docs/history/` and `Docs/changelog/` files (the generated `project-status.md` is untracked; `project-history.md` and `changelog.md` are frozen archives since 2026-10-24), update `wiring-checklist.md` if new surfaces added, update systemic wiring guide if new engine capabilities added, log all deferrals as Linear issues, log impediments. Work is not done until all items are checked.",
       "seeAlso": [
         {
-          "raw": "Fixes THR-XX",
-          "termName": "Fixes THR-XX",
-          "resolvedSlug": "coordination#fixes-thr-xx"
-        },
-        {
-          "raw": "Coordination Block",
-          "termName": "Coordination Block",
-          "resolvedSlug": "coordination#coordination-block"
+          "raw": "Steering Tools",
+          "termName": "Steering Tools",
+          "resolvedSlug": "process#steering-tools"
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Process.md#definition-of-done",
@@ -7931,6 +7739,92 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Process.md#ubiquitous-language-ul",
+      "contentAdjacent": false
+    },
+    {
+      "shardId": "process",
+      "slug": "steering-tools",
+      "name": "Steering Tools",
+      "aliases": [
+        "the three views"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "the three views a director reads: this glossary (what a concept is called), the symbol page (how it looks), the dashboards (what it does in play)",
+      "body": "The three views a director reads before deciding what to build, one per question about a concept: what it is **called** (the UL, this glossary), how it **looks** to the player (the symbol page at [threadbearer.co/symbols](https://threadbearer.co/symbols/), `public/symbols/`), and what it **does** in played ages (the dashboards at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/)). They point at each other: each scale on the symbol page names its UL entry and the dashboard that measures it. All three feed one list, `NEXT.md`: its goals name the scorecard rows or the picture that says each is met, and `npm run check:steering` keeps the list, the scorecard and the builds file (`scripts/steering/builds.json`) in agreement. `CLAUDE.md` § Steering tools says when to read each.",
+      "seeAlso": [
+        {
+          "raw": "Ubiquitous Language (UL)",
+          "termName": "Ubiquitous Language (UL)",
+          "resolvedSlug": "process#ubiquitous-language-ul"
+        },
+        {
+          "raw": "Symbol Language",
+          "termName": "Symbol Language",
+          "resolvedSlug": "process#symbol-language"
+        },
+        {
+          "raw": "Game Dashboards",
+          "termName": "Game Dashboards",
+          "resolvedSlug": "process#game-dashboards"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Process.md#steering-tools",
+      "contentAdjacent": false
+    },
+    {
+      "shardId": "process",
+      "slug": "symbol-language",
+      "name": "Symbol Language",
+      "aliases": [
+        "symbols",
+        "iconography",
+        "the marks"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "every mark a player reads instead of a word; the icon on screen, the word in the tooltip (Christian, 2026-12-11); shown at threadbearer.co/symbols",
+      "body": "Every mark a player reads instead of a word: the pictograms for what a thing is (one idea each, `src/data/icons/iconRegistry.ts`) and the scales for how much (odds, price, skill, rarity, change, progress). Christian's rule, 2026-12-11: \"move the concept word to the tooltip, use the icon in the UI is the general rule.\" One mark, one meaning. The page at [threadbearer.co/symbols](https://threadbearer.co/symbols/) shows each one as the game draws it, where it appears, whether it explains itself on hover, and which marks still mean two things. Its pictogram sheet is written from the registry (`npm run symbols:icons`, guarded by `symbolsPageIcons.test.ts`); its pictures are retaken with `npm run symbols:capture`.",
+      "seeAlso": [
+        {
+          "raw": "Steering Tools",
+          "termName": "Steering Tools",
+          "resolvedSlug": "process#steering-tools"
+        },
+        {
+          "raw": "Forecast tier",
+          "termName": "Forecast tier",
+          "resolvedSlug": "encounters#forecast-tier"
+        },
+        {
+          "raw": "Consequence Chip",
+          "termName": "Consequence Chip",
+          "resolvedSlug": "encounters#consequence-chip"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Process.md#symbol-language",
+      "contentAdjacent": false
+    },
+    {
+      "shardId": "process",
+      "slug": "game-dashboards",
+      "name": "Game Dashboards",
+      "aliases": [
+        "dashboards",
+        "game evals"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "numbers from played ages at threadbearer.co/dashboards, refreshed after each merge and nightly",
+      "body": "The numbers read from played ages at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): played ages, content written against content played, outcomes and balance, progression, dice honesty, tick cost and code health, with a Game evals scorecard on top. The scorecard's rows (`public/dashboards/evals.js`) are grouped by what the game should feel like and each shows the `NEXT.md` goal it stands for; the Goals tab reads the list back with its rows, and the Builds tab shows whether each build sent to Christian moved the rows it aimed at. `npm run dashboard:collect` takes a reading; a GitHub workflow takes one after each merge and nightly. A tab opens by its hash, such as `/dashboards/#dice`.",
+      "seeAlso": [
+        {
+          "raw": "Steering Tools",
+          "termName": "Steering Tools",
+          "resolvedSlug": "process#steering-tools"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Process.md#game-dashboards",
       "contentAdjacent": false
     },
     {
@@ -8132,11 +8026,6 @@
           "raw": "Definition of Done",
           "termName": "Definition of Done",
           "resolvedSlug": "process#definition-of-done"
-        },
-        {
-          "raw": "Coordination Block",
-          "termName": "Coordination Block",
-          "resolvedSlug": "coordination#coordination-block"
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Process.md#implementation-plan",

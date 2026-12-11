@@ -18,12 +18,6 @@
 
 import { DOMINION_GHOST_PIP_OPACITY } from '../../data/dominion-ui-content';
 import { memo } from 'react';
-import {
-  ESSENCE_PIP_GLYPH,
-  COST_OVERFLOW_GLYPH,
-  COST_PIP_ROWS,
-  MAX_COST_PIPS,
-} from '../../data/nudge-card-display';
 import { NUDGE_FREE_COST_LABEL } from '../../data/nudge-stage-content';
 import { oddsPips, pipReadingLabel } from '../../data/nudge-pip-vocabulary';
 import { Tooltip } from './Tooltip';
@@ -156,8 +150,11 @@ export interface CostPipsProps {
   'data-testid'?: string;
 }
 
+/** The price numeral is drawn this much larger than a pip glyph, so it reads at a glance. */
+const COST_NUMERAL_SCALE = 1.25;
+
 /**
- * An essence price as pips. A zero cost reads as the word `Free` rather than an
+ * An essence price as a numeral in its frame (was pips until 2026-12-11). A zero cost reads as the word `Free` rather than an
  * absent row: "this costs nothing" is information, and a blank would read as
  * "cost unknown".
  */
@@ -214,69 +211,41 @@ export const CostPips = memo(function CostPips({
     );
   }
 
-  // THR-2261: a price past the cap wraps onto a second row of pips rather than
-  // collapsing to "⋯", so the player can count it (no numeral — Law 13). Only a
-  // price past both rows still ends in the overflow glyph.
-  const drawn = Math.min(rounded, MAX_COST_PIPS * COST_PIP_ROWS);
-  const shown = Math.min(rounded, MAX_COST_PIPS);
-  const wrapped = drawn - shown;
-  const overflowed = rounded > drawn;
+  // 2026-12-11 — Spliid: "since we use numbers for essence, we should go with essence
+  // cost also being numbers. use the magic the gathering standard having numbers top
+  // right corner of card." The price is a numeral in its frame; this overrides the
+  // old no-numeral rule (Law 13) for the price only. Odds stay pips.
   const label = `${rounded} essence`;
-  // THR-1750: the band's change against par, inside the same pip budget.
-  const par = ghostFrom ?? dearFrom;
-  const ghostPips = ghostFrom !== undefined && ghostFrom > rounded
-    ? Math.max(0, Math.min(Math.round(ghostFrom) - rounded, MAX_COST_PIPS - shown))
-    : 0;
-  const dearPips = dearFrom !== undefined && dearFrom < rounded && par !== undefined
-    ? Math.max(0, drawn - Math.min(drawn, Math.round(dearFrom)))
-    : 0;
-  // Pip i (0-based over every drawn pip) is dear when it sits in the last dearPips.
-  const pipRun = (from: number, to: number) => {
-    const dearStart = Math.max(from, drawn - dearPips);
-    const plain = Math.max(0, Math.min(to, dearStart) - from);
-    const dear = Math.max(0, to - Math.max(from, dearStart));
-    return (
-      <>
-        {ESSENCE_PIP_GLYPH.repeat(plain)}
-        {dear > 0 && (
-          <span data-cost-dear={dear} style={{ color: 'var(--negative)' }}>{ESSENCE_PIP_GLYPH.repeat(dear)}</span>
-        )}
-      </>
-    );
-  };
-
+  const ghost = ghostFrom !== undefined && ghostFrom > rounded ? Math.round(ghostFrom) : undefined;
+  const dear = dearFrom !== undefined && dearFrom < rounded;
   return wrap(
     <span
       data-testid={dataTestId}
       data-cost-pips={rounded}
       data-cost-framed={framed || undefined}
+      {...(dear ? { 'data-cost-dear': rounded - Math.round(dearFrom!) } : {})}
       role="img"
       aria-label={label}
       title={tooltipId ? undefined : label}
       style={{
-        fontSize: size,
+        fontSize: Math.round(size * COST_NUMERAL_SCALE),
+        fontFamily: 'var(--font-display)',
+        fontWeight: 700,
+        fontVariantNumeric: 'var(--figures-tabular)',
         lineHeight: 1,
-        letterSpacing: PIP_LETTER_SPACING,
-        color: ESSENCE_COLOR,
+        color: dear ? 'var(--negative)' : ESSENCE_COLOR,
         textShadow: emphasised ? `0 0 6px ${ESSENCE_COLOR}` : undefined,
         whiteSpace: 'nowrap',
-        ...(wrapped > 0 ? { display: 'inline-block', textAlign: 'center' as const } : {}),
         ...frameStyle,
       }}
     >
       <span aria-hidden="true">
-        {pipRun(0, shown)}
-        {wrapped > 0 && (
-          <span data-cost-wrapped={wrapped} style={{ display: 'block', marginTop: '0.15em' }}>
-            {pipRun(shown, drawn)}
-            {overflowed ? COST_OVERFLOW_GLYPH : ''}
+        {ghost !== undefined && (
+          <span data-cost-ghost={ghost - rounded} style={{ opacity: DOMINION_GHOST_PIP_OPACITY, textDecoration: 'line-through', marginRight: '0.3em', fontWeight: 400 }}>
+            {ghost}
           </span>
         )}
-        {ghostPips > 0 && (
-          <span data-cost-ghost={ghostPips} style={{ opacity: DOMINION_GHOST_PIP_OPACITY, textDecoration: 'line-through' }}>
-            {ESSENCE_PIP_GLYPH.repeat(ghostPips)}
-          </span>
-        )}
+        {rounded}
       </span>
     </span>,
   );

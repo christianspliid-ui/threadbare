@@ -253,3 +253,45 @@ The small versioned record that carries between runs: runs completed, the next w
 **Status:** canonical (seated 2026-10-16, THR-1845 via THR-1813)
 
 How far a new world leans toward the spheres earlier gods drew on. Each run end blends the account's fundament toward the god's bought spheres (`FUNDAMENT_BLEND_PER_RUN`) and back toward even (`FUNDAMENT_REVERT`); the next world's `[[Cosmology Profile]]` is multiplied sphere by sphere by the result (`WORLD_TILT_GAIN`). Read through the cosmology profile because the fundament's own weights are overwritten every tick. Player-facing it is a sentence, never a number: *"This world leans a little toward Life and Spirit."*
+
+---
+
+### Mandate
+
+**Aliases:** the god's goal; *mandate* in code (`GameState.mandateState`)
+**Also see:** `[[Way to Win]]`, `[[Doom]]`, `[[Honour]]`, `[[Run]]`
+**Status:** canonical (seated 2026-12-11; Christian, 2026-12-09: "a great, flexible set of win conditions")
+
+What the god is trying to do in an age, and the game's win condition. It is fulfilled by the first `[[Way to Win]]` to reach its target, and it races the `[[Doom]]`: the age ends when one of them is full. The Mandate window shows one bar for each way. Code anchor: `src/engine/mandate.ts`, `phaseMandate.ts`. Measured on the dashboards by the scorecard rows `age-length`, `win-paths` and `mandate-hands-off`.
+
+---
+
+### Way to Win
+
+**Aliases:** win path (code: `WinPathId`); the four are *Remembrance* (`spheres`), *Legend*, *Dominion*, *Apotheosis*
+**Also see:** `[[Mandate]]`, `[[Honour]]`, `[[Dominion]]`
+**Status:** canonical (seated 2026-12-11)
+
+One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (they hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.
+
+**Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* only in the Mandate window.
+
+---
+
+### Doom
+
+**Aliases:** the doom clock, the Doom bar
+**Also see:** `[[Mandate]]`, `[[Honour]]`
+**Status:** canonical (seated 2026-12-11)
+
+The age's timer and its threat: a bar that fills in named stages, each stage changing the world, and ends the age when full unless the `[[Mandate]]` is fulfilled first. Each age draws one doom from the authored set (`src/data/doom-content`). Code anchor: `src/engine/doomClock.ts`, `phaseDoom.ts`.
+
+---
+
+### Honour
+
+**Aliases:** achievement
+**Also see:** `[[Mandate]]`, `[[Way to Win]]`, `[[Account Record]]`
+**Status:** canonical (seated 2026-12-11; Christian, 2026-12-10: a narrow loss "is a fine ending, and should probably get an achievement")
+
+A mark an age earns when it ends, kept across games: **By a Hair** when the doom lands with the fullest way to win at `HONOUR_BY_A_HAIR_PROGRESS` or more, and one for each `[[Way to Win]]` (Remembered, Sung, Sovereign, Made Flesh). Code anchor: `src/engine/honours.ts`, `src/data/honours-content.ts`.

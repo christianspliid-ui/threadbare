@@ -24,15 +24,33 @@
 import type { GameState } from '../types/gameState';
 import { isRoutineChapter } from './chapterArchive';
 import { isAspect } from './aspects';
+import { STORY_ENDED_PROPERTY } from './lossWear';
 
 export type WinPathId = 'spheres' | 'legend' | 'dominion' | 'apotheosis';
 
-/** Story chapters a bound mortal must win for the legend path. */
-export const WIN_LEGEND_TARGET = 30;
+/**
+ * Story chapters with the god's hand in them that bound mortals must win for the legend
+ * path. Census 2026-12-10 (agency-census, seeds 42 and 99): a bot that plays every card
+ * holds 10-14 such wins when the age ends; a player tending 3-6 mortals should pass 15 in
+ * the last act.
+ */
+export const WIN_LEGEND_TARGET = 15;
 /** Places, holdings and roads bound mortals must hold for the dominion path. */
 export const WIN_DOMINION_TARGET = 28;
 /** Bound mortals who must become aspects for the apotheosis path. */
 export const WIN_APOTHEOSIS_TARGET = 1;
+/**
+ * A mortal whose story ended in grief or madness lets go of the god's thread
+ * (`lossWear.ts`), but the stories they won for the god stay won: the legend bar
+ * never runs backwards. Their holdings leave with them, so dominion can fall.
+ */
+export const LEGEND_KEEPS_ENDED_STORIES = true;
+/**
+ * Dashboards 2026-12-10: with nobody playing, Legend filled itself on 2 of 3 seeds. A
+ * story counts toward Legend only when the god's hand was in it: a card committed
+ * (`godPaid`) or the god's paid compulsion chose it (`compelled`).
+ */
+export const LEGEND_NEEDS_THE_GODS_HAND = true;
 /** Kill switch: `false` leaves sphere growth the only way to win. */
 export const WIN_PATHS_ENABLED = true;
 
@@ -73,8 +91,12 @@ export function measureWinPaths(
   let aspects = 0;
   try {
     const bound = boundMortalIds(state);
+    const ended = (id: string): boolean =>
+      LEGEND_KEEPS_ENDED_STORIES && state.graph.getNode(id)?.properties?.[STORY_ENDED_PROPERTY] != null;
     for (const r of state.chapterArchive ?? []) {
-      if (!bound.has(r.actorId) || isRoutineChapter(r)) continue;
+      if (isRoutineChapter(r)) continue;
+      if (!bound.has(r.actorId) && !ended(r.actorId)) continue;
+      if (LEGEND_NEEDS_THE_GODS_HAND && !r.godPaid && !r.compelled) continue;
       if (WON_OUTCOMES.has(r.outcome ?? '')) legend++;
     }
     const held = new Set<string>();

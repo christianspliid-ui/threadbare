@@ -139,8 +139,13 @@
     "measure:realm-membership": "esbuild scripts/measure-realm-membership.ts --bundle --platform=node --format=esm --outfile=.cache/measure-realm-membership.mjs --external:fs --external:path && node .cache/measure-realm-membership.mjs",
     "play:run": "node scripts/play-run.mjs",
     "play:smoke": "node scripts/play-smoke.mjs",
+    "symbols:icons": "esbuild scripts/symbols/export-icons.ts --bundle --platform=node --format=esm --outfile=.cache/symbols-export-icons.mjs --log-level=warning && node .cache/symbols-export-icons.mjs",
+    "symbols:capture": "node scripts/symbols/capture.mjs",
     "census:story-overlap": "esbuild scripts/census-story-overlap.ts --bundle --platform=node --format=esm --outfile=.cache/census-story-overlap.mjs --external:fs --external:path && node .cache/census-story-overlap.mjs",
-    "census:win-paths": "esbuild scripts/census-win-paths.ts --bundle --platform=node --format=esm --outfile=.cache/census-win-paths.mjs --external:fs --external:path && node .cache/census-win-paths.mjs"
+    "census:loss-wear": "esbuild scripts/census-loss-wear.ts --bundle --platform=node --format=esm --outfile=.cache/census-loss-wear.mjs --external:fs --external:path && node .cache/census-loss-wear.mjs",
+    "census:win-paths": "esbuild scripts/census-win-paths.ts --bundle --platform=node --format=esm --outfile=.cache/census-win-paths.mjs --external:fs --external:path && node .cache/census-win-paths.mjs",
+    "dashboard:collect": "node scripts/dashboard/collect.mjs",
+    "check:steering": "node scripts/steering/check-steering.mjs"
   },
   "dependencies": {
     "@sentry/react": "^10.49.0",

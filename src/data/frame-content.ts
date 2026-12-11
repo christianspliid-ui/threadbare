@@ -119,8 +119,19 @@ export const HAND_GROUP_HEADER = '{sphere} · {n}';
 export const HAND_UNPAYABLE_REASON = 'Not enough {sphere} essence';
 /** The two core verbs that head the hand. */
 export const HAND_CORE_VERBS = {
-  move: { label: 'Move', desc: 'Navigate through the world' },
+  move: { label: 'Move', desc: 'Send your own presence to a hex. Where you stand, the land is uncovered. Mortals choose their own roads.' },
   investiture: { label: 'Investiture', desc: 'Manage your divine court' },
+} as const;
+
+/**
+ * What the map says while the next click chooses where the god's presence goes.
+ * Before this banner the Move button paused the clock and showed nothing.
+ */
+export const MOVE_MODE_BANNER = {
+  title: 'Choose a hex for your presence',
+  hint: 'Where you stand, the land is uncovered. Mortals choose their own roads.',
+  cancel: 'Cancel',
+  cancelKey: 'Esc',
 } as const;
 
 /** The longest folded-row summary; longer falls back to the shorter form. */

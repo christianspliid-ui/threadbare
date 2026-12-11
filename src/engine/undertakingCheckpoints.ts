@@ -68,7 +68,7 @@ import { getStrategicTemplate } from './strategicActionCandidates';
 import { ambitionNodeIdCandidates } from './ambitionShape';
 import { emitTrace } from './traceBuffer';
 import { isFollowed } from './followedAgents';
-import { climaxStateFor } from './undertakingClimax';
+import { climaxStateFor, WORK_OPENING_SEED_PREFIX } from './undertakingClimax';
 import { isForceMomentsOn, recordUndertakingPinLanding, undertakingBandPinFor } from './undertakingReviewLevers';
 import {
   UNDERTAKING_CHECKPOINT_INTERVAL_TICKS,
@@ -465,7 +465,10 @@ export function resolveUndertakingCheckpoint(
   }
   if (project.climaxSeedId && !project.climaxSettled) {
     // Settled, or the scene never came: either way this is the one checkpoint it decides.
-    project = { ...project, climaxSettled: true };
+    // An opening scene frees the slot afterwards, so the climax can stage in its turn.
+    project = project.openingStaged && project.climaxSeedId.startsWith(WORK_OPENING_SEED_PREFIX)
+      ? { ...project, climaxSeedId: undefined, climaxStagedTick: undefined }
+      : { ...project, climaxSettled: true };
   }
   const climaxBand = climax.status === 'settled' ? climax.band : undefined;
 

@@ -17,7 +17,7 @@ export const WIN_PATH_WORDS = {
   /** What counts, one line under the name. */
   counts: {
     spheres: 'Your spheres grow in the world.',
-    legend: 'Stories your mortals win.',
+    legend: 'Stories your mortals win with your hand in them.',
     dominion: 'Places, holdings and roads your mortals hold.',
     apotheosis: 'One of your mortals becomes your aspect.',
   } satisfies Record<WinPathId, string>,

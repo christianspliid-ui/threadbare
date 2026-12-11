@@ -18,8 +18,8 @@ function world() {
   for (const id of ['a', 'b']) g.addEdge({ id: `t_${id}`, source: 'asc', target: id, type: 'thread', properties: {} });
   return g;
 }
-const rec = (actorId: string, templateId: string, outcome: string) =>
-  ({ actorId, templateId, outcome, routine: templateId === ROUTINE }) as unknown as ChapterRecord;
+const rec = (actorId: string, templateId: string, outcome: string, godPaid = true) =>
+  ({ actorId, templateId, outcome, routine: templateId === ROUTINE, ...(godPaid ? { godPaid: true } : {}) }) as unknown as ChapterRecord;
 
 describe('measureWinPaths (build twenty-four)', () => {
   it('legend counts won story chapters of bound mortals only', () => {
@@ -51,6 +51,22 @@ describe('measureWinPaths (build twenty-four)', () => {
     const paths = measureWinPaths({ graph: g, ascendantId: 'asc', chapterArchive: [] });
     expect(paths.find(p => p.id === 'apotheosis')!.progress).toBe(1);
     expect(completedWinPath(paths)).toBe('apotheosis');
+  });
+
+  it('a mortal who let go of the thread keeps their won stories in the legend', () => {
+    const g = world();
+    g.removeEdge('t_b');
+    g.updateNode('b', { properties: { storyEnded: { kind: 'grief', tick: 9, scene: 's' } } });
+    const archive = [rec('a', STORY, 'success'), rec('b', STORY, 'success'), rec('x', STORY, 'success')];
+    const legend = measureWinPaths({ graph: g, ascendantId: 'asc', chapterArchive: archive }).find(p => p.id === 'legend')!;
+    expect(legend.current).toBe(2);
+  });
+
+  it('a story the god never touched does not count toward the legend', () => {
+    const g = world();
+    const archive = [rec('a', STORY, 'success'), rec('a', STORY, 'success', false), rec('b', STORY, 'success', false)];
+    const legend = measureWinPaths({ graph: g, ascendantId: 'asc', chapterArchive: archive }).find(p => p.id === 'legend')!;
+    expect(legend.current).toBe(1);
   });
 
   it('nothing completes in a fresh world', () => {

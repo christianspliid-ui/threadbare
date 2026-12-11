@@ -25,6 +25,7 @@
 
 import type { GameState } from '../types/gameState';
 import type { ReachDomain } from '../types/traits';
+import { TICKS_PER_SEASON } from '../types/temporal';
 import type { EncounterAftermathConceptRef, UnifiedAction } from '../types/unifiedAction';
 import { LOSS_OUTCOMES } from '../types/unifiedAction';
 import { getQuintessenceRatio, QUINTESSENCE_MAX_DEFAULT, QUINTESSENCE_DEFAULT } from '../types/quintessence';
@@ -41,8 +42,10 @@ export const LOSS_WEARS_MORTALS = true;
 export const LOSS_WEAR_PER_LOSS = 0.15;
 /** Wear a critical loss adds. */
 export const LOSS_WEAR_PER_GRAVE_LOSS = 0.25;
-/** Wear a won scene lifts. */
-export const LOSS_WEAR_HEAL_PER_WIN = 0.05;
+/** Wear a won scene lifts: about what an ordinary loss costs, so a win and a loss even out. */
+export const LOSS_WEAR_HEAL_PER_WIN = 0.15;
+/** Wear that eases each tick on its own: one ordinary loss is gone after a season of rest. */
+export const LOSS_WEAR_EASE_PER_TICK = LOSS_WEAR_PER_LOSS / TICKS_PER_SEASON;
 /** Wear never quite reaches 1, so the regen ceiling is never zero. */
 export const LOSS_WEAR_MAX = 0.95;
 /** The property that carries wear on the mortal. */
@@ -52,6 +55,8 @@ export const LOSS_WEAR_PROPERTY = 'lossWear';
 export const STORY_ENDING_BELOW_RATIO = 0.35;
 /** The chance at the very bottom. It falls to zero at `STORY_ENDING_BELOW_RATIO`. */
 export const STORY_ENDING_MAX_CHANCE = 0.6;
+/** The First's chance is this share of anyone else's: the game's spine bends before it breaks. */
+export const STORY_ENDING_FIRST_CHANCE_MULT = 0.35;
 
 export type StoryEndingKind = 'death' | 'grief' | 'madness';
 
@@ -109,6 +114,11 @@ export function storyEndingChance(ratio: number): number {
 export function lossWearOf(node: { properties: Record<string, unknown> } | undefined): number {
   const w = node?.properties?.[LOSS_WEAR_PROPERTY];
   return typeof w === 'number' && Number.isFinite(w) ? clamp01(w) : 0;
+}
+
+/** Wear after one tick of rest. Pure. */
+export function easedWear(wear: number): number {
+  return Math.max(0, wear - LOSS_WEAR_EASE_PER_TICK);
 }
 
 /** Where passive regen stops for this node: its max, less what its losses wear away. */
@@ -192,7 +202,7 @@ export function applyLossWear(
     });
     const ratioAfter = clamp01(landed / (max > 0 ? max : 1));
 
-    const chance = storyEndingChance(ratioAfter);
+    const chance = storyEndingChance(ratioAfter) * (isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1);
     const roll = storyEndingRoll(Number(state.seed ?? 0), action.actionId, args.tick);
     emitTrace({
       tick: args.tick,

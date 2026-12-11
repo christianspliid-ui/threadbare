@@ -78,12 +78,14 @@ function godState(g: WorldGraph, mind: number, spirit: number): GameState {
 afterEach(cleanup);
 
 describe('THR-2206 · the greyed reason words', () => {
-  it('reads the plan\'s exact strings, and the bare form when no refill band is known', () => {
-    expect(essenceShortReason('mind', true, 'slow')).toBe('Not enough Mind — refills slowly');
-    expect(essenceShortReason('mind', false, 'steady')).toBe('Not enough in your spheres — Mind refills steadily');
+  // 2026-12-11 — the refill words left the card face (Spliid: recurring text that fills
+  // a lot should go); the reason names the short pool and nothing else.
+  it('names the short pool, and nothing else', () => {
+    expect(essenceShortReason('mind', true, 'slow')).toBe('Not enough Mind');
+    expect(essenceShortReason('mind', false, 'steady')).toBe('Not enough Mind');
     expect(essenceShortReason('mind', true, undefined)).toBe('Not enough Mind');
-    expect(essenceShortReason('mind', false, undefined)).toBe('Not enough in your spheres — Mind pays first');
-    expect(essenceShortReason('chaos', true, 'drains')).toBe('Not enough Chaos — drains');
+    expect(essenceShortReason('mind', false, undefined)).toBe('Not enough Mind');
+    expect(essenceShortReason('chaos', true, 'drains')).toBe('Not enough Chaos');
   });
 
   it('the price hover lines', () => {
@@ -122,7 +124,7 @@ describe('THR-2206 · a dimmed card\'s reason names the pool `shortSphere` repor
       expect(card.blockedReason).not.toBe(NUDGE_BLOCKED_REASONS.essence_unavailable);
     }
     expect(mind.blockedReason!.startsWith('Not enough Mind')).toBe(true);
-    expect(common.blockedReason!.startsWith('Not enough in your spheres')).toBe(true);
+    expect(common.blockedReason!.startsWith('Not enough Mind')).toBe(true);
     // A lit card carries no shortSphere.
     expect(byId.get(ORDER.id)?.shortSphere).toBeUndefined();
 

@@ -118,11 +118,11 @@ function renderCard(state: GameState): void {
 describe('THR-2265 · the card says "Counts toward your Mandate." only once the row can be on screen', () => {
   it('renders no Mandate line before the Mandate is named', () => {
     renderCard(staged({ tick: 15 }));
-    expect(screen.queryByText(MANDATE_CARD_HINT)).toBeNull();
+    expect(screen.queryByLabelText(MANDATE_CARD_HINT)).toBeNull();
   });
 
   it('renders the line once the Seat has named it', () => {
     renderCard(staged({ tick: 15, beats: ['beat.spine.opening', 'beat.spine.the_seat'] }));
-    expect(screen.getByText(MANDATE_CARD_HINT)).toBeTruthy();
+    expect(screen.getAllByLabelText(MANDATE_CARD_HINT)[0]).toBeTruthy();
   });
 });

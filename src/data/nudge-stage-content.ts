@@ -273,12 +273,13 @@ export const NUDGE_BLOCKED_REASONS: Readonly<Record<NudgeBlockedCode, string>> =
  */
 export const NUDGE_ESSENCE_SHORT_REASONS = {
   /** A card signed by a sphere: its own pool is short. */
-  signed: 'Not enough {sphere} — {refill}',
+  // 2026-12-11 — the refill words left the card (they repeat on every short card and
+  // live on the essence bar); the pool's name is enough.
+  signed: 'Not enough {sphere}',
   signedBare: 'Not enough {sphere}',
   /** A sphere-less card: the god's own spheres are short; `{sphere}` is the primary, which pays first. */
-  common: 'Not enough in your spheres — {sphere} {refill}',
-  // Still names the pool `shortSphere` reports, in the price hover's own words.
-  commonBare: 'Not enough in your spheres — {sphere} pays first',
+  common: 'Not enough {sphere}',
+  commonBare: 'Not enough {sphere}',
 } as const;
 
 /**

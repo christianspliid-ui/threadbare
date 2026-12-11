@@ -49,6 +49,30 @@ export const WORK_CLIMAX_TEMPLATES_BY_VARIANT: Readonly<Partial<Record<Undertaki
   create: ['work.climax.create', 'work.climax.create.first_winter'],
 };
 
+/**
+ * 2026-12-10 — Christian: a big work "should have a cool dialogue, like encounters",
+ * not a pop-up. The work's first checkpoint is staged as an opening scene too: why
+ * the mortal sets out and how. Its outcome is the first checkpoint's band.
+ */
+export const WORK_OPENING_SCENES = true;
+export const WORK_OPENING_PREFIX = 'work.opening.';
+export const WORK_OPENING_SEED_PREFIX = 'seed_opening_';
+export const WORK_OPENING_TEMPLATES_BY_VARIANT: Readonly<Partial<Record<UndertakingVerbVariant, readonly string[]>>> = {
+  destroy: ['work.opening.destroy'],
+  'control:seize': ['work.opening.control'],
+  'control:claim': ['work.opening.control'],
+  'change:lower': ['work.opening.lower'],
+  observe: ['work.opening.observe'],
+  create: ['work.opening.create'],
+};
+export const WORK_OPENING_SEED_LABELS: Readonly<Record<string, string>> = {
+  'work.opening.destroy': '{actor} has decided to break {work}.',
+  'work.opening.control': '{actor} has decided to take {work}.',
+  'work.opening.lower': '{actor} has decided to bring {work} low.',
+  'work.opening.observe': '{actor} has decided to find out the truth of {work}.',
+  'work.opening.create': '{actor} has decided to build something at {work}.',
+};
+
 /** How long a staged climax may wait to become a scene before the checkpoint rolls instead. */
 export const WORK_CLIMAX_MAX_WAIT_TICKS = 45;
 
@@ -82,7 +106,58 @@ const OUTCOME_TO_BAND: Readonly<Record<UnifiedActionOutcome, StepOutcome>> = {
 // ─── Reads ──────────────────────────────────────────────────────────
 
 export function isWorkClimaxTemplate(templateId: string): boolean {
-  return templateId.startsWith(WORK_CLIMAX_PREFIX);
+  return templateId.startsWith(WORK_CLIMAX_PREFIX) || templateId.startsWith(WORK_OPENING_PREFIX);
+}
+
+/** The opening scene this mortal's work would play, or undefined (a small work, or told). */
+export function openingTemplateFor(
+  graph: WorldGraph,
+  actorId: string,
+  template: StrategicActionTemplate | undefined,
+): string | undefined {
+  const variant = template?.cellVariant;
+  const options = variant ? WORK_OPENING_TEMPLATES_BY_VARIANT[variant] ?? [] : [];
+  return options.find(id => !alreadyTold(graph, actorId, id));
+}
+
+/**
+ * Should this work's first checkpoint be staged as its opening scene? Only a threaded
+ * mortal's big work, only before any progress, only once, and never on a checkpoint
+ * that would already finish it (that one is the climax's).
+ */
+export function shouldStageOpening(
+  state: GameState,
+  graph: WorldGraph,
+  project: StrategicProjectRuntime,
+  template: StrategicActionTemplate | undefined,
+  tick: number,
+): string | undefined {
+  if (!WORK_OPENING_SCENES) return undefined;
+  if (project.openingStaged || project.climaxSeedId) return undefined;
+  if (project.status !== 'active' || project.progress > 0) return undefined;
+  const scheduled = project.nextCheckpointTick ?? Number.POSITIVE_INFINITY;
+  if (tick < scheduled) return undefined;
+  if (project.progress + UNDERTAKING_PROGRESS_PER_ADVANCE >= project.progressRequired) return undefined;
+  if (!isThreaded(state, graph, project.actorId)) return undefined;
+  return openingTemplateFor(graph, project.actorId, template);
+}
+
+/** The seed that stages the opening scene (same slot as the climax). */
+export function buildOpeningSeed(args: {
+  readonly project: StrategicProjectRuntime;
+  readonly openingTemplateId: string;
+  readonly actorName: string;
+  readonly workName: string;
+  readonly tick: number;
+}): PendingEncounterSeed {
+  const seed = buildClimaxSeed({ ...args, climaxTemplateId: args.openingTemplateId });
+  return {
+    ...seed,
+    seedId: `${WORK_OPENING_SEED_PREFIX}${args.project.projectId}`,
+    sourceReactionId: 'work_opening',
+    seedLabel: (WORK_OPENING_SEED_LABELS[args.openingTemplateId] ?? WORK_CLIMAX_SEED_LABEL_FALLBACK)
+      .replace('{actor}', args.actorName).replace('{work}', args.workName),
+  } as PendingEncounterSeed;
 }
 
 function isThreaded(state: GameState, graph: WorldGraph, actorId: string): boolean {

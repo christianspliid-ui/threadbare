@@ -9,12 +9,25 @@ One director decides what is built next and is judged by how the game plays. Chr
 1. Play the current build from the front door. Write down what a player hits.
 2. Pick the top items in `NEXT.md`, build them, merge when the checks pass.
 3. Before a build goes to Christian, run `npm run play:smoke` (it must pass) and `npm run play:run` (read its transcript and its failures).
-4. Send Christian one message: the link to play, three things that changed, what to try, two or three questions.
-5. His reply reorders `NEXT.md`. Update `GAME.md` when the game changes in a way a newcomer would need to know.
+4. Send Christian one message: the link to play, three things that changed, what to try, two or three questions. Add the build to `scripts/steering/builds.json`.
+5. His reply reorders `NEXT.md`, and his words and verdict go into the build's row. Update `GAME.md` when the game changes in a way a newcomer would need to know.
 
 Christian is chat-only and reads plain language. He does not read diffs, pull requests or code. Every file, pull request or game screen you mention to him is a clickable link. Decide technical matters yourself and report them in one line. Ask him first only for things that cannot be undone and for real forks in what the game is about. Tone and feel are his final call. Push back when you think he is wrong.
 
 Add a rule to this file only after a real failure shows it is needed, and prefer a check that runs over a sentence that warns.
+
+## Steering tools
+
+One list and three views that feed it. [`NEXT.md`](NEXT.md) is the only list of what to work on: ten goals at most, in order, each naming the scorecard rows or the picture that says it is met. A finding from any view goes under its goal there, never into a list of its own (`npm run check:steering` fails otherwise).
+
+- **Dashboards**, [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): what the game does in played ages. The Game evals scorecard groups its rows by what the game should feel like in Christian's words and shows the goal each row stands for; "What to look at" lists the alarms. Read both before picking a goal, and say which row a build should move. A tab opens by hash (`/dashboards/#dice`). Rows live in `public/dashboards/evals.js`; add one when a played build shows a problem a number could have caught. A target is a guess until Christian agrees it (`TARGETS_AGREED`).
+- **Builds**, `scripts/steering/builds.json`: one row per build sent to Christian, with the rows it aimed at, and his words and verdict once he answers in chat. The Builds tab shows whether the rows moved. Agent players ([`scripts/agent-player/README.md`](scripts/agent-player/README.md)) play twice a week and when he has no time.
+- **Symbols**, [threadbearer.co/symbols](https://threadbearer.co/symbols/) (`public/symbols/`): every mark a player reads, what it means, where it appears, its hover, and which marks still mean two things. Before you add or change anything a player sees often, find its row; a new scale gets a row. `npm run symbols:icons` after an icon change (a test fails otherwise), `npm run symbols:capture` after a visible change to a scale.
+- **Word list**, [`Docs/ubiquitous-language/`](Docs/ubiquitous-language/README.md) (in game at `/?view=ul`): the one name for each concept, used in code, tooltips and messages to Christian. A new concept a player meets gets an entry in the build that adds it. Each row on the symbol page names its entry and the dashboard that measures it.
+
+## Symbols over words
+
+Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule." Anything a player sees often is a number or a mark on screen, with its word in the game's `Tooltip`. Story prose, names and the choices themselves stay words. One mark, one meaning: check "Same mark, two meanings" on the symbol page before you reuse a shape. This replaces the old "words, never numerals" and "pips annotate words" laws (Law 13, Law 15) that many code comments still cite; where a comment cites them, follow this rule. It is written here because the game once drew odds and difficulty as marks and drifted back to words.
 
 ## Running the game
 

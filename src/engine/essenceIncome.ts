@@ -23,6 +23,7 @@ import { computeSourceIncome, readEssenceSource, upkeepChargedSources } from './
 import { SOURCE_CONTROL_SUSTAIN } from '../data/essence-sources';
 import { distributeBySpherePoints, getSpherePoints } from './spherePoints';
 import { computeThreadYield } from './dominion';
+import { spreadUpkeep, UPKEEP_FROM_FULLEST_POOL } from './upkeepSphere';
 
 function emptyPool(): EssencePool {
   return Object.fromEntries(SPHERE_NAMES.map(s => [s, 0])) as EssencePool;
@@ -36,8 +37,9 @@ export function computeEssenceIncome(
   graph: WorldGraph,
   ascendantId: string,
   controlEffects?: readonly ControlEffect[],
+  pool?: Partial<EssencePool>,
 ): EssencePool {
-  return computeEssenceIncomeBreakdown(graph, ascendantId, controlEffects).net;
+  return computeEssenceIncomeBreakdown(graph, ascendantId, controlEffects, pool).net;
 }
 
 /**
@@ -65,6 +67,8 @@ export function computeEssenceIncomeBreakdown(
   graph: WorldGraph,
   ascendantId: string,
   controlEffects?: readonly ControlEffect[],
+  /** The god's pool now. Given, upkeep is read from the pools it will be drawn from (`upkeepSphere.ts`). */
+  pool?: Partial<EssencePool>,
 ): { net: EssencePool; grossTotal: number; drawnPerTick?: Partial<EssencePool> } {
   const node = graph.getNode(ascendantId);
   if (!node) return { net: emptyPool(), grossTotal: 0 };
@@ -111,17 +115,27 @@ export function computeEssenceIncomeBreakdown(
 
   // Maintenance cost (deducted from primary sphere)
   // The same per-thread costs the maintenance phase charges, so readout and ledger agree.
-  let totalMaintenance = threadUpkeepCosts(
+  const threadCosts = threadUpkeepCosts(
     threadEdges.map(edge => (edge.properties.tier as InfluenceTier | undefined) ?? 0),
-  ).reduce((sum, cost) => sum + cost, 0);
+  );
+  let totalMaintenance = threadCosts.reduce((sum, cost) => sum + cost, 0);
   // THR-1747: source upkeep, charged by phaseEssenceSources from the primary sphere
   // (the same upkeepChargedSources walk chargeSourceUpkeep uses — the home seat excluded) — so the
   // readout and the ledger agree (THR-1652 lesson). Assumes every source is paid; an
   // unpaid source is charged nothing, which the Covenants row says in words.
-  totalMaintenance += upkeepChargedSources(graph, ascendantId).length * SOURCE_CONTROL_SUSTAIN;
+  const sourceCount = upkeepChargedSources(graph, ascendantId).length;
+  totalMaintenance += sourceCount * SOURCE_CONTROL_SUSTAIN;
 
   const net = { ...gross };
-  net[alignment.primary] = gross[alignment.primary] - totalMaintenance;
+  // Sources are charged first (phaseEssenceSources), then threads (phaseInfluenceMaintenance).
+  const drawn: Partial<EssencePool> = UPKEEP_FROM_FULLEST_POOL && pool
+    ? spreadUpkeep(pool, alignment.primary, [
+      ...Array.from({ length: sourceCount }, () => SOURCE_CONTROL_SUSTAIN), ...threadCosts,
+    ])
+    : (totalMaintenance > 0 ? { [alignment.primary]: totalMaintenance } : {});
+  for (const [s, amount] of Object.entries(drawn)) {
+    net[s as SphereName] = (net[s as SphereName] ?? 0) - (amount ?? 0);
+  }
   let grossTotal = totalRate;
 
   // Typed essence-source income (THR-611) — per-sphere, tier/DR scaled. Mirrors
@@ -151,5 +165,5 @@ export function computeEssenceIncomeBreakdown(
 
   // THR-2061 — what upkeep draws from the primary each tick, after the essence
   // phase has clamped the pool to its cap: a pool held there reads full.
-  return { net, grossTotal, drawnPerTick: { [alignment.primary]: totalMaintenance } };
+  return { net, grossTotal, drawnPerTick: UPKEEP_FROM_FULLEST_POOL && pool ? drawn : { [alignment.primary]: totalMaintenance } };
 }

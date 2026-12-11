@@ -216,3 +216,6 @@ Docs/plans/attachments/*-draft.md
 Docs/plans/attachments/*-editorial.md
 Docs/plans/attachments/*-revised.md
 Docs/plans/attachments/*-systems.md
+
+# Local dashboard readings (npm run dashboard:collect -- --out public/dashboards/data)
+public/dashboards/data/

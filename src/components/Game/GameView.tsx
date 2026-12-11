@@ -605,7 +605,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     hoveredHex, setHoveredHex, selectedHex,
     moveMode, hexMapRef,
     handleCenterOnAvatar,
-    handleAvatarMoveClick, handleHexClickMove,
+    handleAvatarMoveClick, cancelMoveMode, handleHexClickMove,
   } = useViewNavigation({ gameState, setGameState, avatarPixelPos, tiles, COLS, ROWS, scryState, fogDisabled, setRunning });
 
   // THR-1911 (§ D13): the `location` and `hex-zoom` views retire — a place and a hex
@@ -1735,8 +1735,8 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
 
   // ── Essence income (view-layer, pure computation) ──
   const essenceIncome = useMemo(
-    () => computeEssenceIncome(gameState.graph, gameState.ascendantId, gameState.controlEffects),
-    [gameState.graph, gameState.ascendantId, gameState.tick, gameState.controlEffects],
+    () => computeEssenceIncome(gameState.graph, gameState.ascendantId, gameState.controlEffects, gameState.essencePool),
+    [gameState.graph, gameState.ascendantId, gameState.tick, gameState.controlEffects, gameState.essencePool],
   );
 
   const firstJourneyStatus = useMemo(() => {
@@ -2609,7 +2609,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     if (!template) return { success: false, message: 'No such working.' };
     // THR-1977: the same paying sphere the hand prices from — a card with no sphere
     // of its own pays from the god's primary, never from no pool.
-    const sphere = payingSphere(template, archetype.sphereAlignment.primary);
+    const sphere = payingSphere(template, archetype.sphereAlignment.primary, gameState.essencePool);
     // THR-1750: check the price the cast will charge (tier-scaled, then the target's band).
     const essenceCost = dominionScaledEssenceCost(gameState.graph, gameState.ascendantId, template, targetAgentId).cost;
     if (!canAfford(gameState.essencePool, sphere, essenceCost)) {
@@ -4920,6 +4920,9 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
               harvestResult={harvestResult}
               sphereColor={sphereColor}
               avatarTargetHex={avatarTargetHex}
+              moveMode={moveMode}
+              onCancelMove={cancelMoveMode}
+              crossroadsActs={crossroadsActs}
               setCameraCenter={setCameraCenter}
               handleHexClickFull={handleMapHexClick}
               setHoveredHex={setHoveredHex}
