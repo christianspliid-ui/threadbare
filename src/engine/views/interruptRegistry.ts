@@ -102,6 +102,8 @@ export interface InterruptSnapshot {
    * Stops the clock; only the ceremony's button leaves it. Optional: absent = false.
    */
   twilightPending?: boolean;
+  /** The cold open (2026-12-11): a piece of the god's past is due to be remembered. Optional: absent = false. */
+  rememberingPending?: boolean;
   /**
    * THR-1853 — a surface the player opened is on screen and is not itself in this
    * registry (Rivals, Notables, Doom, a sheet, the drawer...). Holds arrivals.
@@ -152,6 +154,8 @@ export const HOMED_SURFACE_OPEN_WHEN: Record<HomedSurfaceKind, (s: InterruptSnap
   // The Rite of the Thread (THR-1754): every thread the god binds plays one. This is
   // the wish; `resolveInterrupts` holds it behind dialogs and the incumbent.
   'threading-rite': s => s.threadingRitePending === true,
+  // The cold open: a piece of the god's past is due (`dueRemembering`). An arrival, so it waits for quiet.
+  remembering: s => s.rememberingPending === true,
   encounter: s => s.encounterOpen && s.encounterAnsweringLive !== true,
   'encounter-answering': s => s.encounterOpen && s.encounterAnsweringLive === true,
   premonition: s => s.premonitionPending && !s.interruptsSuppressed,

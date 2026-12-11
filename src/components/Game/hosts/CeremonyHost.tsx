@@ -27,6 +27,9 @@ import { echoVisuals, godFaceVisual, riteFaceVisual } from '../../../engine/view
 import { AnimateMount } from '../../shared/AnimateMount';
 import { MeetTheFirstFlow } from '../../MeetTheFirst/MeetTheFirstFlow';
 import { ThreadingRite } from '../../ThreadingRite/ThreadingRite';
+import { Remembering } from '../../Remembering/Remembering';
+import type { RememberedChoice } from '../../../engine/coldOpen';
+import type { RememberingPiece } from '../../../data/cold-open-content';
 import type { NudgeSpendRequest } from '../encounter-stage/nudgeCommit';
 import { unplacedHomedKinds, type InterruptResolution } from '../interruptRegistry';
 import { HarvestScreen } from '../HarvestScreen';
@@ -59,6 +62,9 @@ export interface CeremonyHostProps {
   handleMeetingSpendEssence: (testIndex: number, requests: NudgeSpendRequest[]) => void;
   handleMeetingComplete: (result: MeetingEncounterResult) => void;
   handleMeetingClose: () => void;
+  // The cold open: a piece of the god's past is due (null on every other route).
+  rememberingDue?: RememberingPiece | null;
+  handleRemember?: (choice: RememberedChoice) => void;
   // Rite of the Thread
   pendingRite: PendingThreadingRite | null;
   interruptResolution: InterruptResolution;
@@ -84,6 +90,8 @@ export function CeremonyHost({
   handleMeetingSpendEssence,
   handleMeetingComplete,
   handleMeetingClose,
+  rememberingDue = null,
+  handleRemember,
   pendingRite,
   interruptResolution,
   handleRiteComplete,
@@ -170,6 +178,18 @@ export function CeremonyHost({
           onSpendEssence={handleMeetingSpendEssence}
           onComplete={handleMeetingComplete}
           onClose={handleMeetingClose}
+          pinnedCandidate={gameState.coldOpen?.candidate}
+        />
+      );
+
+    // The cold open: the god remembers a piece of its past. Keyed on the piece so each mounts fresh.
+    case 'remembering': return renders.has(kind) && rememberingDue && ascendantIdentity && handleRemember && (
+        <Remembering
+          key={rememberingDue}
+          piece={rememberingDue}
+          identity={ascendantIdentity}
+          seed={gameState.seed}
+          onRemember={handleRemember}
         />
       );
 

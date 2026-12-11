@@ -653,6 +653,13 @@ export interface GameState {
   /** IDs of compositions that have fired (mark-composition-fired effect). */
   firedCompositions?: string[];
 
+  /**
+   * The cold open (2026-12-11): set when the game opened on a mortal and the god's past
+   * is still being remembered. Absent on every other route (dev quick starts, the CLI,
+   * fixtures), where the god arrives whole. See `engine/coldOpen.ts`.
+   */
+  coldOpen?: import('../engine/coldOpen').ColdOpenState;
+
   // Onboarding — one-shot flags for auto-triggered encounters
   meetTheFirstAutoTriggered?: boolean;
   /** Where the auto-triggered Meet-The-First beat took place (THR-1605 S1) —

@@ -16,6 +16,23 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "open on the wall",
+      "date": "2026-12-11",
+      "commit": null,
+      "changed": [
+        "The game opens on three mortals mid-moment; the one you reach for is your First and decides your hunger.",
+        "Her first scene is three cards, then the map opens clear with the clock running for a day.",
+        "You start as The Unnamed; who you were, your grudge and your name come back as three short screens in spring."
+      ],
+      "aimed": [
+        "first-scene",
+        "world-moves",
+        "reading-share"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

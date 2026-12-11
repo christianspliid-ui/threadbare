@@ -719,7 +719,8 @@ export function settleSpineBeatAsPlayed(
     if (!offered) return {};
     const resolution = resolvePendingBeat({ ...state, tick: turn, ascendantBeats: offered.next });
     if (!resolution.resolved) return {};
-    const events: TickEvent[] = beatId === OPENING_SPINE_BEAT_ID
+    // The cold open settles Beat 0 before the First is bonded, so the line would be false.
+    const events: TickEvent[] = beatId === OPENING_SPINE_BEAT_ID && reason !== 'cold_open'
       ? [{
         id: `beat_settled_${beatId}_${turn}`,
         tick: turn,
@@ -750,6 +751,15 @@ export function settleSpineBeatAsPlayed(
     });
     return {};
   }
+}
+
+/**
+ * The cold open (2026-12-11): the game opened on the mortal, so the "Reach Down" window
+ * has nothing left to say. Beat 0 is settled through the same writer as a clicked beat
+ * (grants, record, cursor) and the meeting follows at once. Returns `{}` when it cannot.
+ */
+export function settleOpeningBeatForColdOpen(state: GameState): Partial<GameState> {
+  return settleSpineBeatAsPlayed(state, OPENING_SPINE_BEAT_ID, state.tick, 'cold_open');
 }
 
 export interface OpeningSettleResult {

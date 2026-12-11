@@ -26,9 +26,9 @@ const WALL_CLOCK_MINUTES = 25;
 const MAX_RUNS = 3;
 const EXCERPT_CHARS = 260;
 /** Event kinds where the game stopped and showed the player something. */
-const STOP_KINDS = new Set(['opening', 'scene', 'choice', 'moment', 'aftermath', 'ending']);
+const STOP_KINDS = new Set(['opening', 'remembering', 'scene', 'choice', 'moment', 'aftermath', 'ending']);
 /** Event kinds where the player picked something. */
-const DECISION_KINDS = new Set(['opening', 'scene', 'choice']);
+const DECISION_KINDS = new Set(['opening', 'remembering', 'scene', 'choice']);
 
 const arg = (name, fallback) => {
   const at = process.argv.indexOf(`--${name}`);

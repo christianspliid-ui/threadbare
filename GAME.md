@@ -17,7 +17,7 @@ A newly woken god, an **Ascendant**, in a generated fantasy world that is alread
 A run is one **age**: about two and a half game years, 850 ticks, 25 to 40 minutes at normal speed.
 
 1. **Front door** (`/`): title screen, New World.
-2. **Opening** (three minutes): remember who you were, pour yourself into spheres, choose the First from three painted mortals, nudge them through one dilemma, choose what they will become.
+2. **Opening** (the cold open, since 2026-12-11): the game opens on three mortals in the middle of something, one for each hunger. The one you reach for is your First, and she decides your hunger and spheres. Her first scene follows at once with three cards, then you choose what she will become. The map opens clear with the clock running for one game day before her next story. You begin as "The Unnamed"; who you were, what you could not release and your name come back as three short screens through spring, each between two of her stories. The old long opening (remember, pour spheres, choose a court, then meet the First) is kept at `/?opening=long`.
 3. **The map**: a hex map with a clock that runs by itself and stops when a scene needs you. Left rail: essence and cards. Right rail: threads and the chronicle.
 4. **Scenes**: a written situation about the First in two or three steps. Each step you play cards or stay silent, read the odds as a word from Doomed to Fated, and the answer arrives after the world has turned a little. The run above had 17 steps across 8 stories.
 5. **Between scenes** the First does small jobs alone, claims roads and buildings, and has "journey" visions that ask you to pick a line. Rival gods and rulers scheme in the background. New panels unlock about once every two minutes through the first year.

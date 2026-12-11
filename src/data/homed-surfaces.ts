@@ -66,6 +66,8 @@ export const HOMED_SURFACES = [
   { kind: 'warm-start', surfaceId: 'WarmStartOverlay', home: 'dialog', stopsTime: true, holderName: 'the world settling' },
   { kind: 'meet-the-first', surfaceId: 'MeetTheFirstFlow', home: 'ceremony', stopsTime: true, holderName: 'meeting The First', heldLine: 'Meeting your First' },
   { kind: 'threading-rite', surfaceId: 'ThreadingRite', home: 'ceremony', stopsTime: true, waitsTurn: 'dialogs', arrival: true, holderName: 'the threading rite', heldLine: 'The threading rite with {subject}' },
+  // The cold open (2026-12-11): the god remembers a piece of its past between the First's scenes.
+  { kind: 'remembering', surfaceId: 'Remembering', home: 'ceremony', stopsTime: true, waitsTurn: 'dialogs', arrival: true, holderName: 'a memory of your own', heldLine: 'Something of your own comes back' },
   { kind: 'encounter', surfaceId: 'EncounterVeil', home: 'stage', stopsTime: true, palette: 'encounter', holderName: 'an encounter', heldLine: '{title}, with {subject}' },
   // THR-2151 — the encounter veil as the live answering card: a step committed on a
   // running clock waits on the Stage for its answer while the world turns underneath,

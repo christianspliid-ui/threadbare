@@ -18,6 +18,8 @@ import { HexV2View } from './components/HexMapV2/HexV2View';
 import { TerrainTextureLab } from './components/HexMapV2/lab/TerrainTextureLab';
 import { StartPage } from './components/StartPage/StartPage';
 import { RemembranceFlow } from './components/Remembrance/RemembranceFlow';
+import { ColdOpenFlow } from './components/ColdOpen/ColdOpenFlow';
+import type { NarrativeCandidate } from './types/meetingEncounter';
 import { parseWarmStartTicks, seedsDevTestPackage } from './components/Game/hooks/useWarmStart';
 import { parseDoomArchetypeParam, DEV_SHOWCASE_DOOM_ARCHETYPE } from './engine/doomArchetypeSelection';
 import type { AccountRecord, LoadedAccount } from './types/account';
@@ -42,7 +44,12 @@ type GamePhase =
   | { phase: 'selection' }
   | { phase: 'remembrance' }
   | { phase: 'playing'; archetype: AscendantArchetype; avatarName: string }
-  | { phase: 'playing-remembrance'; identity: AscendantIdentity };
+  | { phase: 'playing-remembrance'; identity: AscendantIdentity; coldOpenCandidate?: NarrativeCandidate };
+
+/** `?opening=long` plays the earlier Remembrance, every question before the world. */
+function wantsLongOpening(): boolean {
+  return new URLSearchParams(window.location.search).get('opening') === 'long';
+}
 
 /** Parse ?size= URL param into a valid MapSizePreset, falling back to default. */
 function parseMapSizeParam(): MapSizePreset {
@@ -214,7 +221,26 @@ function App() {
     );
   }
 
-  // ── Remembrance flow (new world creation) ──
+  // ── The cold open (new world creation, 2026-12-11) ──
+  // The game opens on three mortals; the god's past is remembered in play. `?opening=long`
+  // keeps the earlier Remembrance (every question first) reachable for comparison.
+  if (gamePhase.phase === 'remembrance' && !wantsLongOpening()) {
+    return (
+      <ColdOpenFlow
+        seed={seed}
+        account={loadedAccount.account}
+        onComplete={(identity, account, candidate) => {
+          if (account !== loadedAccount.account) {
+            setLoadedAccount(prev => ({ account, source: prev.source }));
+            if (accountPersists) saveAccount(account);
+          }
+          setGamePhase({ phase: 'playing-remembrance', identity, coldOpenCandidate: candidate });
+        }}
+      />
+    );
+  }
+
+  // ── Remembrance flow (the long opening, `?opening=long`) ──
   if (gamePhase.phase === 'remembrance') {
     return (
       <RemembranceFlow
@@ -308,6 +334,7 @@ function App() {
         seed={seed}
         mapSize={resolvedMapSize}
         ascendantIdentity={gamePhase.identity}
+        coldOpenCandidate={gamePhase.coldOpenCandidate}
         seedFirst={devSeedFirst}
         // THR-2230: a warm start arrives in a real world — no dev fixture package.
         seedTestPackage={seedsDevTestPackage(isDevQuickStart, warmTicks)}
