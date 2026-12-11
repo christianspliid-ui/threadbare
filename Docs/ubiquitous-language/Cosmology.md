@@ -220,6 +220,26 @@ One god's life in one world, from Remembrance to the harvest. Each run wakes in 
 
 ---
 
+### Cold Open
+
+**Aliases:** Open on the wall (the name of the storyboard Christian chose, 2026-12-11)
+**Also see:** `[[Remembering]]`, `[[The First]]`, `[[Run]]`
+**Status:** canonical
+
+How a run begins since 2026-12-11. The game opens on three mortals, one for each awake hunger; the one the player reaches for becomes `[[The First]]` and decides the god's hunger and spheres. Her opening scene has three cards, the map then runs clear for `COLD_OPEN_QUIET_TICKS`, and the god starts as *The Unnamed*. The older long Remembrance stays reachable at `/?opening=long`. Code anchor: `src/engine/coldOpen.ts`, `src/data/cold-open-content.ts`.
+
+---
+
+### Remembering
+
+**Aliases:** a memory of your own (the hold line); `RememberingPiece`
+**Also see:** `[[Cold Open]]`
+**Status:** canonical
+
+One of three short screens in which the god of a `[[Cold Open]]` gets a piece of its past back: its origin, what it could not release, and its name, in that order. Each comes due a set number of ticks after the bond (`REMEMBERING_DUE_AFTER_BOND_TICKS`) and waits for a moment between two of the First's stories. The option that fits the hunger is offered first and the player may choose another. **Collision:** *Remembrance* is the old opening flow and a way to win; a *Remembering* is one screen of the new opening.
+
+---
+
 ### Season
 
 **Aliases:** the god's season; the top bar's season (`GameState.clock.season`)

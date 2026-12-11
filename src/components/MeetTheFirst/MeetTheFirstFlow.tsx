@@ -24,6 +24,7 @@ import { ENRICHED_DILEMMA_LIBRARY } from '../../data/meeting-dilemma-library';
 import { MEETING_BOND_TEST } from '../../data/meeting-bond-test';
 import { clearMeetingDebugState, publishMeetingDebugState } from './meetingDebugState';
 import { selectFormativeFateLine } from '../../engine/meetingFateLine';
+import { coldOpenHand } from '../../engine/coldOpen';
 import { DILEMMA_TEMPLATES } from '../../data/meeting-content';
 import { SENSING_OPENING_PROSE, SENSING_OPENING_FALLBACK } from '../../data/meeting-narrative-prose';
 import type { NudgeSpendRequest } from '../Game/encounter-stage/nudgeCommit';
@@ -34,6 +35,9 @@ import { surfaceHomeProps } from '../shared/surfaceHomes';
 const STAY_OPEN = () => {};
 
 type MeetBeat = 'sensing' | 'testing' | 'spark' | 'bond';
+
+/** Scenes the cold open plays before the map: one. */
+const COLD_OPEN_SCENES = 1;
 
 interface MeetTheFirstFlowProps {
   ascendantIdentity: AscendantIdentity;
@@ -55,6 +59,12 @@ interface MeetTheFirstFlowProps {
   onSpendEssence?: (testIndex: number, requests: NudgeSpendRequest[]) => void;
   onComplete: (result: MeetingEncounterResult) => void;
   onClose: () => void;
+  /**
+   * The cold open (2026-12-11): the mortal was chosen before the world woke. The flow
+   * skips the choosing, plays her first scene with a three-card hand, asks what she
+   * will become, and bonds without the second card scene.
+   */
+  pinnedCandidate?: NarrativeCandidate;
 }
 
 export function MeetTheFirstFlow({
@@ -68,8 +78,10 @@ export function MeetTheFirstFlow({
   onSpendEssence,
   onComplete,
   onClose,
+  pinnedCandidate,
 }: MeetTheFirstFlowProps) {
-  const [beat, setBeat] = useState<MeetBeat>('sensing');
+  const coldOpen = pinnedCandidate !== undefined;
+  const [beat, setBeat] = useState<MeetBeat>(coldOpen ? 'testing' : 'sensing');
 
   // Accumulated state
   const [selectedCandidate, setSelectedCandidate] = useState<NarrativeCandidate | null>(null);
@@ -102,6 +114,11 @@ export function MeetTheFirstFlow({
     [hungerId, cultureId, seed, foundationBias, primaryCultureSphere],
   );
 
+  // The cold open's mortal was drawn before any place existed; she belongs to this one.
+  useEffect(() => {
+    if (pinnedCandidate && !selectedCandidate) setSelectedCandidate({ ...pinnedCandidate, cultureId });
+  }, [pinnedCandidate, selectedCandidate, cultureId]);
+
   // Opening prose
   const openingProse = SENSING_OPENING_PROSE[hungerId] ?? SENSING_OPENING_FALLBACK;
 
@@ -126,6 +143,12 @@ export function MeetTheFirstFlow({
   const handleSparkSelect = useCallback((vision: SparkVision, _index: number) => {
     setSelectedVision(vision);
     setBeat('bond');
+  }, []);
+  // The cold open: reaching for her was the bond. Choosing her path completes the meeting.
+  const [coldOpenReady, setColdOpenReady] = useState(false);
+  const handleColdOpenSpark = useCallback((vision: SparkVision, _index: number) => {
+    setSelectedVision(vision);
+    setColdOpenReady(true);
   }, []);
 
   // The god's own lens — built from the remembrance identity the player
@@ -205,12 +228,27 @@ export function MeetTheFirstFlow({
   // is the whole branch condition — a partially-converted library yields a
   // partially-converted run, which is the point of per-template rollout.
   const convertedTests = useMemo<ConvertedTest[]>(
-    () =>
-      dilemmas
+    () => {
+      const converted = dilemmas
         .filter((d): d is DilemmaInstance & { test: FormativeTest } => d.test != null)
-        .map((instance) => ({ instance, test: instance.test })),
-    [dilemmas],
+        .map((instance) => ({ instance, test: instance.test }));
+      if (!coldOpen) return converted;
+      // The cold open plays one scene, with three cards: a new player's first hand.
+      return converted.slice(0, COLD_OPEN_SCENES).map(({ instance, test }) => {
+        const trimmed = { ...test, nudges: coldOpenHand(test.nudges) };
+        return { instance: { ...instance, test: trimmed }, test: trimmed };
+      });
+    },
+    [dilemmas, coldOpen],
   );
+
+  // The cold open's bond: fired once, after the path is chosen (the callback reads the vision).
+  useEffect(() => {
+    if (coldOpenReady && selectedVision) {
+      setColdOpenReady(false);
+      handleBondComplete(undefined, undefined);
+    }
+  }, [coldOpenReady, selectedVision, handleBondComplete]);
 
   // Publish the flow's position for `__DEBUG.getMeetingState()`. Observation
   // only — nothing in the game reads it, and the snapshot is cleared on unmount
@@ -301,7 +339,7 @@ export function MeetTheFirstFlow({
         <SparkBeat
           visions={sparkVisions}
           primarySphere={primarySphere}
-          onSelect={handleSparkSelect}
+          onSelect={coldOpen ? handleColdOpenSpark : handleSparkSelect}
         />
       )}
 

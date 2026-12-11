@@ -40,6 +40,8 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Quintessence](./Cosmology.md#quintessence)** — the system that absorbed the deprecated Flesh Reach in TB-075; not a ninth Reach
 - **[Prerequisite](./Cosmology.md#prerequisite)** — domain tier + sphere alignment check gating action availability; uniform for Ascendants and mortals
 - **[Run](./Cosmology.md#run)** — one god's life in one world; each run wakes in a new world (*age* on screen, *cycle* in code); notes the Harvest and Remembrance collisions
+- **[Cold Open](./Cosmology.md#cold-open)** — how a run begins: three mortals, the one chosen is the First and decides the god's hunger; the god starts as The Unnamed
+- **[Remembering](./Cosmology.md#remembering)** — one of three screens that give the god of a cold open its origin, grudge and name back, between the First's stories
 - **[Echo](./Cosmology.md#echo)** — what a run leaves the next world: Monument, Legacy, Relic or card echo; divine (the god's own) or cosmic
 - **[Memory Word](./Cosmology.md#memory-word)** — how faded an echo is, as a word: still warm / fading / almost gone
 - **[Account Record](./Cosmology.md#account-record)** — the small versioned record that carries between runs; not a world save
@@ -292,4 +294,4 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 
 ---
 
-*Census: 7 shards, **244 terms: 239 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 68, Encounters 66, Graph 26, Cosmology 27, Traits 23, Process 20, Prose 14; index coverage: **244 of 244**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 7 shards, **246 terms: 241 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 68, Encounters 66, Graph 26, Cosmology 29, Traits 23, Process 20, Prose 14; index coverage: **246 of 246**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*

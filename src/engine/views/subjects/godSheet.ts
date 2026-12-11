@@ -91,7 +91,9 @@ export interface AscendantIdentityView {
  * The god's face (THR-2097): its origin portrait, or null. The one portrait read — the rail's
  * identity view and the person page's Your First badge both call it (Law 3).
  */
-export function ascendantPortraitSrc(gameState: Pick<GameState, 'ascendantIdentity'>): string | null {
+export function ascendantPortraitSrc(gameState: Pick<GameState, 'ascendantIdentity' | 'coldOpen'>): string | null {
+  // The cold open: a god that has not remembered who it was has no face yet.
+  if (gameState.coldOpen && !gameState.coldOpen.remembered.origin) return null;
   const id = gameState.ascendantIdentity?.originFragmentId;
   return id ? getOriginPortraitUrl(id) : null;
 }
