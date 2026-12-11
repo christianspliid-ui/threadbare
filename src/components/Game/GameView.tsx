@@ -605,7 +605,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     hoveredHex, setHoveredHex, selectedHex,
     moveMode, hexMapRef,
     handleCenterOnAvatar,
-    handleAvatarMoveClick, handleHexClickMove,
+    handleAvatarMoveClick, cancelMoveMode, handleHexClickMove,
   } = useViewNavigation({ gameState, setGameState, avatarPixelPos, tiles, COLS, ROWS, scryState, fogDisabled, setRunning });
 
   // THR-1911 (§ D13): the `location` and `hex-zoom` views retire — a place and a hex
@@ -4920,6 +4920,9 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
               harvestResult={harvestResult}
               sphereColor={sphereColor}
               avatarTargetHex={avatarTargetHex}
+              moveMode={moveMode}
+              onCancelMove={cancelMoveMode}
+              crossroadsActs={crossroadsActs}
               setCameraCenter={setCameraCenter}
               handleHexClickFull={handleMapHexClick}
               setHoveredHex={setHoveredHex}

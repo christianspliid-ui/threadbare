@@ -22,5 +22,9 @@ export const MAP_OVERLAY_Z = {
   LENS_NAME_TAGS: 14,
   /** Story marks (the First's ring, scene tags): the lens tags' band — above place names, below the tooltip. */
   STORY_MARKS: 14,
+  /** Held mortals' rings, names and the roads ahead of them: the story marks' band. */
+  MORTAL_ROADS: 14,
+  /** The numbered roads a held mortal weighs: the story marks' band (they are pressed, so they sit with the scene tags). */
+  CROSSROADS_MARKS: 14,
   HEX_TOOLTIP: 15,
 } as const;

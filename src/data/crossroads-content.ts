@@ -164,3 +164,20 @@ export function fillCrossroadsLine(
 ): string {
   return line.replace(/\{(name|road|chosen|sphere)\}/g, (_m, key: keyof typeof slots) => slots[key] ?? '');
 }
+
+/**
+ * The Crossroads on the map — the panel that brings the reading out of the mortal's page
+ * and beside the map, so the roads can be seen where they lead and leaned on from there.
+ */
+export const CROSSROADS_MAP_PANEL = {
+  /** Under the heading, once: what the panel is for. */
+  hint: 'You cannot walk a mortal anywhere. Pick a road to lean them toward it.',
+  fold: 'Fold',
+  unfold: 'Show the roads',
+  /** A road with no place on the map. */
+  unplaced: 'no place on the map',
+  /** Before a place name. */
+  at: 'at',
+  /** The tile the held lean rests on. */
+  marked: 'your hand rests here',
+} as const;
