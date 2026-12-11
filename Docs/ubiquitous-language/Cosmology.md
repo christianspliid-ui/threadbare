@@ -212,6 +212,8 @@ The data on a god card that places it on the ladder: `tier` (1–4), `offer` (ma
 
 One god's life in one world, from Remembrance to the harvest. Each run wakes in a **new world** (Christian, 2026-10-11, THR-1773): a new map, never a continuation of the last. The screen says *age*; the code keeps *cycle*. The god starts every run as strong as the first; what carries is the world's memory (`[[Echo]]`, `[[World Tilt]]`) and the choices open to the player.
 
+**Size (Christian, 2026-12-11).** A run is sized by story, not by the clock: one full arc for `[[The First]]` (Call, Trials, Crisis, Ordeal, Return) and one cycle of seasons for the god (young in spring, growing in summer, at its peak in autumn, settling in winter toward the next incarnation). A person playing casually should finish one within four hours. Scorecard rows `journey-complete` and `cycle-hours`.
+
 **Collision — Harvest.** *Harvest* is also the economic verb (the active harvest of a staple, `Agents.md`). The run-end screen keeps the name in code (`HarvestScreen`, `computeHarvest`); in prose, the run-end is *the end of an age*.
 
 **Collision — Remembrance.** *Remembrance* is the opening flow that makes the god (and a title word in `remembrance.ts`). Its new first step from run 2 on is *The world remembers* — a step of Remembrance, not a separate flow.

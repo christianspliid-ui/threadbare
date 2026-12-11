@@ -37,11 +37,11 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
    - **Now:** cards turned 12 of 101 steps. Scene hands are mostly the same six standing cards with one picture. The story prose does not change with the card played. Between scenes the player watches.
    - **Next:** more cards written for the moment, each with its own picture; prose that answers the card; the god's goal said on each ending ("what this chapter did for your Mandate": all three agent players asked); journey goals and compelled stories still start beside an open story; a god ends an age holding about 20 cards (`godProgression.ts`).
 
-5. **An age is a full game with more than one way to win.** Christian: the Mandate "should be a great, flexible set of win conditions".
-   - **Met when:** a fully played age lasts as long as Christian wants a game to last, and at least three of the four ways to win are seen across played ages.
-   - **Scorecard:** `age-length`, `win-paths`
-   - **Now:** a bot that plays everything wins by tick 406 of 850. Only Legend and Apotheosis are ever won; Dominion (28 holdings) is never approached and Remembrance was not won in this reading. The length target is a guess: Christian has not said how long a good game is.
-   - **Next:** ask Christian for the length; calibrate Dominion; retune Legend for three to six mortals.
+5. **An age is one full cycle: the First's whole journey and the god's four seasons.** Christian, 2026-12-11: "a full story arc for the first is a good size of game"; the god grows "young, growing through spring, growing into summer, becoming powerful, going into autumn, becoming at the peak of your powers and wisdom, and then, winter sort of settling and getting ready for the next cycle"; "that's what should be what a cycle of the game is about, not the amount of time", and a person "should be able to play it casually within 4 hours". The Mandate "should be a great, flexible set of win conditions".
+   - **Met when:** every played age carries the First through Call, Trials, Crisis, Ordeal and Return (`journeyEngine.ts`), the god climbs all four rungs (`godProgression.ts`) on the way, a person could play it within four hours, and at least three of the four ways to win are seen.
+   - **Scorecard:** `journey-complete`, `cycle-hours`, `win-paths`
+   - **Now:** the journey is paced by the Doom, but the Mandate can end the age first: in 4 of 9 played ages the age closed (around tick 350 to 580 of 850) before the First's Ordeal or Return. An arc today is about 30 to 40 scene steps in 13 to 20 stories plus 7 journey visions for the First, about 50 stops in all, which is roughly two hours for a person holding one to three mortals (an estimate at two minutes a stop; a bot's minutes are not a person's). Only Legend and Apotheosis are ever won.
+   - **Next:** the age does not close while the First's journey is open (a filled way to win leads into the Ordeal and Return instead of cutting them off); tie the god's four rungs to the seasons so each is felt as a stage, and measure the rung an age ends on; estimate the stops with three to six mortals against the four hours; calibrate Dominion; retune Legend for three to six mortals.
 
 6. **The first year pulls you in and is quiet enough to hear the story.**
    - **Met when:** a new player meets a scene and a moving world early, is never stuck, and the first year does not talk over the story.
@@ -111,7 +111,7 @@ Open on the loop itself:
 - Add a check when a played build shows a new kind of problem (`scripts/lib/play-transcript-checks.mjs`), and a scorecard row when a number could have caught it (`public/dashboards/evals.js`).
 - The test suite earns its keep or goes: about 1,900 test files were green while a full run met repeated stories and a leaked name key. Measure cost against catches and tell Christian before cutting.
 - Confirm headless screenshots of the Three.js map are faithful, or find a setup that is.
-- The scorecard's targets are guesses until Christian agrees them (`TARGETS_AGREED` in `public/dashboards/evals.js`).
+- The scorecard's targets are guesses until Christian agrees them (`TARGETS_AGREED` in `public/dashboards/evals.js`). Agreed so far: the First's journey completes, and an age fits in four hours.
 
 ## Housekeeping (not player-facing, do when cheap)
 

@@ -231,7 +231,9 @@ function findings() {
   const full = played().filter(p => p.arm === 'full');
   if (full.length) {
     const len = mean(full.map(p => p.ranTo));
-    if (len < AGE_INTENDED_TICKS * AGE_SHORT_SHARE) add('serious', 'player', `A fully played age ends after ${num(len)} ticks (${seasons(len)})`, `Across seeds ${full.map(p => p.seed).join(', ')} the age ended at ${full.map(p => `tick ${p.ranTo} (${p.end?.mandateCompleted ? 'Mandate won' : p.end?.phase})`).join(', ')}. The player script expects an age near tick ${AGE_INTENDED_TICKS}.`);
+    const handsOn = played().filter(p => p.arm !== 'none');
+    const cut = handsOn.filter(p => !(p.end?.returnEnding || p.end?.apotheosis));
+    if (cut.length) add('serious', 'player', `The age ended before the First's journey did in ${cut.length} of ${handsOn.length} played ages`, `${cut.map(p => `seed ${p.seed}, ${ARM_NAMES[p.arm] ?? p.arm}: ended tick ${p.ranTo}${p.end?.mandateCompleted ? ' (Mandate won)' : ''}, ordeal ${p.end?.ordealOutcome ?? 'not reached'}`).join('; ')}. A game is the size of the First's whole arc (Christian, 2026-12-11), so the age should not close while her journey is open. Fully played ages average ${num(len)} ticks.`);
   }
   const none = played().filter(p => p.arm === 'none');
   if (none.length && full.length) {
