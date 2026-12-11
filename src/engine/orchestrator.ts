@@ -200,6 +200,8 @@ import { resetInfluenceCounter } from './interventionEffects';
 import { resetMeetingCounter } from './meetingEncounter';
 import { drainThreadingRites } from './threadingRiteQueue';
 import { phaseJourneyBeat, getJourneyPhase } from './journeyEngine';
+import { ageSeasonIndex, CALENDAR_SEASON_IS_THE_AGES } from './ageSeason';
+import { AGE_SEASON_WORDS, AGE_SEASON_TURN_SIGNIFICANCE } from '../data/age-season-content';
 import { readFirstJourney, wonAgeMayClose, AGE_RUNS_ON_EVENT_SIGNIFICANCE } from './ageCloses';
 import { WIN_PATH_WORDS } from '../data/win-path-content';
 import { JOURNEY_BEAT_TEMPLATES } from '../data/journey-content';
@@ -3269,7 +3271,29 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
   // Advance clock. THR-1452: was `Math.floor(s.tick / 90) % 4` and `Math.floor(s.tick / 360)`
   // spelled inline — two magic literals that ignored `s.clock.ticksPerSeason`, so the
   // DEFAULT_TICKS_PER_SEASON tunable moved nothing (NFP #1). One conversion now, in types/temporal.
-  const { season: newSeason, year: newYear } = deriveSeasonAndYear(s.tick, s.clock.ticksPerSeason);
+  // The god's seasons (ageSeason.ts): the season never runs backward within an age.
+  const { season: newSeason, year: newYear } = CALENDAR_SEASON_IS_THE_AGES
+    ? { season: Math.max(s.clock.season ?? 0, ageSeasonIndex(s.doomClock.progress)), year: Math.max(0, (s.cycle ?? 1) - 1) }
+    : deriveSeasonAndYear(s.tick, s.clock.ticksPerSeason);
+  if (CALENDAR_SEASON_IS_THE_AGES && newSeason > s.clock.season && s.phase === 'playing') {
+    const line = AGE_SEASON_WORDS.turnLine[newSeason];
+    emitTrace({
+      category: 'age.season_turned',
+      tick: s.tick,
+      summary: `age.season_turned: ${AGE_SEASON_WORDS.name[newSeason]} at Doom ${s.doomClock.progress.toFixed(3)}`,
+    });
+    if (line) {
+      s = { ...s, tickEvents: [...s.tickEvents, {
+        id: nextEventId(),
+        tick: s.tick,
+        type: 'phase_change',
+        message: line,
+        significance: AGE_SEASON_TURN_SIGNIFICANCE,
+        // alert-chronicle: phase_change
+        notification: { channel: 'alert', icon: 'revelation' },
+      }] };
+    }
+  }
   s = { ...s, clock: { ...s.clock, currentTick: s.tick, season: newSeason, year: newYear } };
 
   // THR-603: recompute the doom-phase curation-generosity multiplier once per tick,

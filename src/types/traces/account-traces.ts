@@ -95,6 +95,11 @@ export interface AgeCloseWaitsTrace extends TraceBase {
   category: 'age.close_waits';
 }
 
+/** The god's season turned (`ageSeason.ts`). */
+export interface AgeSeasonTurnedTrace extends TraceBase {
+  category: 'age.season_turned';
+}
+
 /** The ceremony's contents, once per Twilight. */
 export interface TwilightBeatsBuiltTrace extends TraceBase {
   category: 'twilight.beats_built';

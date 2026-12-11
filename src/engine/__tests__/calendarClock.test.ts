@@ -24,6 +24,7 @@ import {
 } from '../../types/temporal';
 import { DEFAULT_TICKS_PER_SEASON, initializeGameState, MAP_SIZE_PRESETS } from '../gameInit';
 import { runTick } from '../orchestrator';
+import { ageSeasonIndex, CALENDAR_SEASON_IS_THE_AGES } from '../ageSeason';
 import { createBalancedCosmology } from '../cosmology';
 import { generateArchetypes } from '../ascendant';
 import { createSimulationRuntime } from '../simulationRuntime';
@@ -97,41 +98,28 @@ describe('the live orchestrator advances that one clock', () => {
    * That short season is also the falsification. Before THR-1452 the orchestrator divided by
    * literal 90 and 360, so this whole run would sit at season 0 / year 0 regardless.
    */
-  it('honours clock.ticksPerSeason, so the tunable actually moves the calendar', () => {
+  it('reads the age: the season follows the Doom, the year is the age (ageSeason.ts)', () => {
+    // Since the god's seasons (Spliid, 2026-12-11) one age is one year: the readout's season
+    // is the age's, and `deriveSeasonAndYear` stands only behind CALENDAR_SEASON_IS_THE_AGES.
     const runtime = createSimulationRuntime();
     const archetype = generateArchetypes(4, SEED)[0];
     const preset = MAP_SIZE_PRESETS.small;
     const init = initializeGameState(
       archetype, 'calendar', createBalancedCosmology(), SEED, preset.cols, preset.rows,
     );
-
-    const TICKS_PER_SEASON_UNDER_TEST = 3;
-    const ticksPerYear = TICKS_PER_SEASON_UNDER_TEST * SEASONS_PER_YEAR;
-    let state = {
-      ...init.state,
-      clock: { ...init.state.clock, ticksPerSeason: TICKS_PER_SEASON_UNDER_TEST },
-    };
-
-    const seasonsSeen = new Set<number>();
-    for (let i = 0; i < 26; i++) {
+    let state = init.state;
+    for (let i = 0; i < 6; i++) {
       state = runTick(state, [], runtime);
-
-      // The two halves of the readout, checked against each other at every single tick.
-      expect(state.clock.season).toBe(
-        Math.floor(state.tick / TICKS_PER_SEASON_UNDER_TEST) % SEASONS_PER_YEAR,
-      );
-      expect(state.clock.year).toBe(Math.floor(state.tick / ticksPerYear));
+      if (CALENDAR_SEASON_IS_THE_AGES) {
+        expect(state.clock.season).toBe(ageSeasonIndex(state.doomClock.progress));
+        expect(state.clock.year).toBe(state.cycle - 1);
+      }
       expect(state.clock.currentTick).toBe(state.tick);
-      seasonsSeen.add(state.clock.season);
     }
-
-    // The arm genuinely perturbed: with the default 90-tick season these same 26 ticks would
-    // never have left season 0 / year 0, which is exactly what the pre-fix code produced.
+    // Pushed to the Ordeal's end, the next tick turns the age to winter and says so once.
+    state = { ...state, doomClock: { ...state.doomClock, progress: 0.85 } };
+    state = runTick(state, [], runtime);
+    if (CALENDAR_SEASON_IS_THE_AGES) expect(state.clock.season).toBe(3);
     expect(deriveSeasonAndYear(26, DEFAULT_TICKS_PER_SEASON)).toEqual({ season: 0, year: 0 });
-    expect(state.clock.year).toBe(2);
-    expect([...seasonsSeen].sort()).toEqual([0, 1, 2, 3]);
-    // Builds a real small world and drives it 26 ticks: ~2s alone, but the default 5s budget
-    // is tight once the fast lane's workers contend, so the timeout is stated rather than
-    // left to chance (it timed out at 5s in-suite while passing in isolation).
   }, 30_000);
 });

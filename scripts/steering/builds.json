@@ -1,4 +1,21 @@
 {
   "about": "One row per build sent to Christian, oldest first. Add the row when the message goes out: the build's name, date, commit, the three things that changed, and `aimed`, the scorecard ids the build was meant to move (see the Game evals table at threadbearer.co/dashboards). When he answers in chat, write his reaction in `said` (his own words, one or two sentences) and `verdict`: no, maybe-no, maybe, maybe-yes or yes, the director's honest reading of whether he would keep playing. Leave verdict null until he has played. The dashboards' Builds tab and the scorecard read this file.",
-  "builds": []
+  "builds": [
+    {
+      "build": "age runs on to the Return",
+      "date": "2026-12-11",
+      "commit": "999596712",
+      "changed": [
+        "The dream moment (\"A stirring in the thread\") is cut.",
+        "Card price is a number top right; \"From your repertoire\" and the Mandate line are gone from the face.",
+        "Winning the Mandate no longer ends the age: it runs on until the First's Return."
+      ],
+      "aimed": [
+        "journey-complete",
+        "win-paths"
+      ],
+      "said": null,
+      "verdict": null
+    }
+  ]
 }
