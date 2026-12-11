@@ -151,8 +151,18 @@ export const TARGET_ACTION_CONSTANTS = {
   NOTHING_TO_REVEAL_REASON: 'You already see all it would show',
   /** Default angle step for laying out target_action slots */
   ANGLE_STEP_DEG: 36,
-  /** Max range in hexes for local-range target actions (when no delivery info) */
-  DEFAULT_LOCAL_RANGE: 3,
+  /**
+   * How far from the god's presence a card can land, in hexes. 0 = only the hex the
+   * presence stands on (Christian, 2026-12-11: presence matters through "the ability to
+   * play cards on hexes you are in"). Was 3, and bound bare land only.
+   */
+  PRESENCE_REACH_HEXES: 0,
+  /**
+   * The presence gate also binds cards on people and places (through `standsAt`), not
+   * only cards on bare land. A target the god holds a thread to is reached through the
+   * thread, wherever it is. False restores the old rule: people and places anywhere.
+   */
+  PRESENCE_GATES_PEOPLE_AND_PLACES: true,
 } as const;
 
 // ─── Params ─────────────────────────────────────────────────────────────────
@@ -565,11 +575,14 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
     let rangeStatus: WheelSlot['rangeStatus'] = 'unlimited';
     let hexDist: number | null = null;
 
-    if (avatarPos && target.position) {
-      hexDist = hexDistance(avatarPos, target.position);
-      const inRange = hexDist <= TARGET_ACTION_CONSTANTS.DEFAULT_LOCAL_RANGE;
+    // A thread carries the god's hand: a threaded target is never out of reach.
+    const presenceBinds = TARGET_ACTION_CONSTANTS.PRESENCE_GATES_PEOPLE_AND_PLACES && existingThreadTier == null;
+    const targetPos = target.position ?? (presenceBinds ? target.standsAt ?? null : null);
+    if (avatarPos && targetPos) {
+      hexDist = hexDistance(avatarPos, targetPos);
+      const inRange = hexDist <= TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES;
       rangeStatus = inRange ? 'in_range' : 'out_of_range';
-    } else if (!avatarPos || !target.position) {
+    } else {
       rangeStatus = 'unlimited';
     }
 
@@ -666,7 +679,7 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
       rangeStatus,
       hexDistance: hexDist,
       // THR-2170: the reach the range gate used, so the blocked reason can name it.
-      ...(rangeStatus === 'unlimited' ? {} : { rangeLimitHexes: TARGET_ACTION_CONSTANTS.DEFAULT_LOCAL_RANGE }),
+      ...(rangeStatus === 'unlimited' ? {} : { rangeLimitHexes: TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES }),
       description: template.narrativeTemplates.initiation,
       durationMode: template.durationMode,
       perTickCostLabel,

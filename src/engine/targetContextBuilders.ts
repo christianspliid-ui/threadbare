@@ -10,6 +10,7 @@ import type { TargetContext } from '../types/targetContext';
 import type { WorldGraph } from './graph';
 import type { SphereName } from '../types/index';
 import { getLocationNodes } from './sublocationShape';
+import { resolveMortalHex, resolvePlaceHex } from './views/map/focusTargets';
 
 // ─── Actor (agent) ──────────────────────────────────────────────────────────
 
@@ -36,6 +37,7 @@ export function buildActorTargetContext(
     traitIds: traitEdges.map(e => e.target),
     sphereAffinity: (node.properties.sphereAffinity as SphereName) ?? null,
     position: null,
+    standsAt: resolveMortalHex(graph, nodeId),
     influenceTier,
     properties: node.properties,
   };
@@ -68,6 +70,7 @@ export function buildLocationTargetContext(
     traitIds: traitEdges.map(e => e.target),
     sphereAffinity: (node.properties.sphereAffinity as SphereName) ?? null,
     position: null,
+    standsAt: resolvePlaceHex(graph, nodeId),
     properties: node.properties,
   };
 }
@@ -103,6 +106,7 @@ export function buildSublocationTargetContext(
     traitIds: traitEdges.map(e => e.target),
     sphereAffinity: (node.properties.sphereAffinity as SphereName) ?? null,
     position: null,
+    standsAt: resolvePlaceHex(graph, nodeId),
     properties: node.properties,
   };
 }

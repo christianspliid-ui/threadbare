@@ -8,7 +8,7 @@
  * `useCastOnTarget`, which re-reads one card's slot here (`actOnSlots`).
  *
  * Range is unchanged (§ D9): person and place contexts carry no position, so only cards
- * cast on bare land are bound by `DEFAULT_LOCAL_RANGE`.
+ * cast on bare land are bound by `PRESENCE_REACH_HEXES`.
  */
 import { getAvatarsOf } from '../../graphQueries';
 import type { GameState } from '../../../types/gameState';

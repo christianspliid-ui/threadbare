@@ -220,6 +220,8 @@ export function useAgentInteraction({
             archetype.sphereAlignment.secondary,
           ],
           hexRevelation: gameState.hexRevelation,
+          // A thread carries the god's hand past the presence gate (and a held mortal is not offered a second bind).
+          existingThreadTier: gameState.graph.getOutgoingEdges(gameState.ascendantId, 'thread').some(e => e.target === selectedAgentId) ? tier : null,
           unlockedActionIds: gameState.unlockedActionIds,
           ascendantDomainAffinities: getAscendantDomainAffinities(gameState.graph, gameState.ascendantId),
           // THR-998 — see useTargetActions: the focused card's line must track the

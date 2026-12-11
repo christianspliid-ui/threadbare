@@ -58,8 +58,8 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 8. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening.
    - **Met when:** Christian looks at the map and wants to browse it.
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
-   - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map.
-   - **Next:** the Crossroads panel covers the lower left and shows one mortal; the hex tooltip covers what it points at and cuts its lines; unknown land cannot be clicked in Move; roads cut corners.
+   - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-11 the god's presence decides where cards land: only on the hex it stands on, except through a thread (Christian: leaning for mortals, direct control for the god, "the ability to play cards on hexes you are in").
+   - **Next:** watch in a played build whether walking the god feels like a choice or a chore (the reach is one number, `PRESENCE_REACH_HEXES`); the Crossroads panel covers the lower left and shows one mortal; the hex tooltip covers what it points at and cuts its lines; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
    - **Met when:** a played age shows a vow, a chase and its end to the player.
