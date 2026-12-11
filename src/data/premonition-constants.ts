@@ -124,6 +124,16 @@ export const CROSSROADS_ENABLED = true;
  * The debug force (`FORCE_COMPULSION_FLAG`) bypasses it. */
 export const COMPULSION_PREMONITION_ENABLED = false;
 
+/**
+ * The Whisper emitter ("A stirring in the thread"). Spliid, 2026-12-11, on its screen:
+ * "this feature is strange ... improve or cut". Cut: it stopped the clock to offer an
+ * abstract lean ("Turn toward Stone") whose only effect was a small, unseen boost to
+ * stories of that kind for about 25 days, beside the Crossroads, which leans a mortal
+ * toward a named next story without stopping the game. Off: no whisper is offered.
+ * `true` restores it; the debug force (`FORCE_COMPULSION_FLAG`) is untouched.
+ */
+export const WHISPER_PREMONITION_ENABLED = false;
+
 /** How many next roads the reading shows. @range 2–5 */
 export const CROSSROADS_OPTION_COUNT = 3;
 

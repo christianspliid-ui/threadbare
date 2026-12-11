@@ -183,6 +183,7 @@ import { phaseReputationTraits, processReputationTally } from './phaseReputation
 import { phaseAgentDecision } from './phaseAgentDecision';
 import { phaseStrategicProjects } from './phaseStrategicProjects';
 import { phaseDivinePremonition } from './phaseDivinePremonition';
+import { WHISPER_PREMONITION_ENABLED } from '../data/premonition-constants';
 import { applyEssenceEarned } from './essenceEarned';
 import { applyEssenceMovement, snapshotEssencePool } from './essenceMovement';
 import { phaseControlEffects, resetControlEffectsCounter } from './phaseControlEffects';
@@ -3581,8 +3582,9 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
   phaseEventCounts['slot_caps'] = s.tickEvents.length - prevEventCount;
   prevEventCount = s.tickEvents.length;
 
-  // Phase 2a.9: Divine Premonition (Whisper) — subconscious nudges for idle threaded agents
-  {
+  // Phase 2a.9: Divine Premonition (Whisper) — subconscious nudges for idle threaded agents.
+  // Off since 2026-12-11 (`WHISPER_PREMONITION_ENABLED`); the Crossroads does this job.
+  if (WHISPER_PREMONITION_ENABLED) {
     const whisperRng = mulberry32(state.seed + state.tick * 67);
     {
       const r = runInlinePhase('divine_premonition', s, () => phaseDivinePremonition(s, whisperRng));
