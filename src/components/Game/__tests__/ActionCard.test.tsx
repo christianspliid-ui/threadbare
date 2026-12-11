@@ -179,7 +179,7 @@ describe('ActionCard — Law 13 (no numerals) and Law 14 (no raw keys)', () => {
       lockedReason: 'Out of range (7 hexes)',
     }));
     expect(text).not.toMatch(/\d/);
-    expect(text).toContain('More than three hexes from your avatar.');
+    expect(text).toContain('More than three hexes from your presence.');
   });
 
   it('never prints the schema type line the slot id used to be split into', () => {

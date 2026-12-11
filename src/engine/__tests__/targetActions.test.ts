@@ -264,6 +264,42 @@ describe('getTargetActionSlots — range gate (filter 6)', () => {
   });
 });
 
+describe('getTargetActionSlots — the presence gate on people and places (Christian, 2026-12-11)', () => {
+  const card = [makeTemplate({ id: 'touch', name: 'Touch', targetCategories: ['actor', 'location'] })];
+  const cast = (target: TargetContext, extra: { existingThreadTier?: number | null } = {}) => getTargetActionSlots({
+    target, templates: card, pool: BASE_POOL, primarySphere: 'force', accessibleSpheres: ['force'],
+    avatarPos: { col: 4, row: 4 }, ...extra,
+  })[0];
+
+  it('a person on the hex the presence stands on can be played on', () => {
+    const slot = cast(actorTarget({ standsAt: { col: 4, row: 4 } }));
+    expect(slot.rangeStatus).toBe('in_range');
+    expect(slot.available).toBe(true);
+  });
+
+  it('a person past the reach is locked, and the slot names the reach', () => {
+    const away = TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES + 1;
+    const slot = cast(actorTarget({ standsAt: { col: 4 + away, row: 4 } }));
+    expect(slot.rangeStatus).toBe('out_of_range');
+    expect(slot.available).toBe(false);
+    expect(slot.rangeLimitHexes).toBe(TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES);
+  });
+
+  it('a place past the reach is locked too', () => {
+    expect(cast(locationTarget({ standsAt: { col: 9, row: 9 } })).available).toBe(false);
+  });
+
+  it('a thread carries the god\'s hand: a threaded target is never out of reach', () => {
+    const slot = cast(actorTarget({ standsAt: { col: 9, row: 9 } }), { existingThreadTier: 0 });
+    expect(slot.rangeStatus).toBe('unlimited');
+    expect(slot.available).toBe(true);
+  });
+
+  it('a target that stands nowhere on the map (a faction) is not bound', () => {
+    expect(cast(actorTarget({ standsAt: null })).rangeStatus).toBe('unlimited');
+  });
+});
+
 function hexTarget(overrides?: Partial<TargetContext>): TargetContext {
   return {
     nodeId: 'hex_3_5',

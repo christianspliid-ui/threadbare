@@ -151,7 +151,7 @@ export function upkeepChannelLabel(word: UpkeepWord, sphere?: string): string {
  * ({@link outOfRangeReason}). THR-2170: "here" named neither the place range is
  * measured from nor how far it reaches.
  */
-export const ACTION_BLOCKED_OUT_OF_RANGE = 'Too far from your avatar.';
+export const ACTION_BLOCKED_OUT_OF_RANGE = 'Too far from your presence.';
 
 const RANGE_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
@@ -162,10 +162,10 @@ const RANGE_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
  */
 export function outOfRangeReason(rangeLimitHexes?: number | null): string {
   if (typeof rangeLimitHexes !== 'number' || !Number.isInteger(rangeLimitHexes)) return ACTION_BLOCKED_OUT_OF_RANGE;
-  if (rangeLimitHexes === 0) return 'Only on your avatar\'s own hex.';
+  if (rangeLimitHexes === 0) return 'Your presence is not here. Move to this hex to play it.';
   const word = RANGE_WORDS[rangeLimitHexes];
   if (!word) return ACTION_BLOCKED_OUT_OF_RANGE;
-  return `More than ${word} ${rangeLimitHexes === 1 ? 'hex' : 'hexes'} from your avatar.`;
+  return `More than ${word} ${rangeLimitHexes === 1 ? 'hex' : 'hexes'} from your presence.`;
 }
 
 /** Blocked reason for an action above the god's present influence tier. */

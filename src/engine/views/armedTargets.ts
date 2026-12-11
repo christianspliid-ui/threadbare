@@ -175,7 +175,7 @@ function parseKey(key: HexKey): { col: number; row: number } | null {
 function bareLandCandidates(state: GameState, tiles: readonly HexTile[]): HexKey[] {
   const avatar = getAvatarHexPosition(state.graph, state.ascendantId);
   if (!avatar) return [];
-  const range = TARGET_ACTION_CONSTANTS.DEFAULT_LOCAL_RANGE;
+  const range = TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES;
   const keys: HexKey[] = [];
   if (tiles.length > 0) {
     for (const t of tiles) {
