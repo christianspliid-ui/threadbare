@@ -57,6 +57,37 @@ import { CardKeywordChip } from '../shared/CardKeywordChip';
 import { CardFace, type CardFaceModel } from '../shared/CardFace';
 import { CostPips, OddsPips } from '../shared/OddsPips';
 import { ChanceWedge } from '../shared/ChanceWedge';
+import { FateNeedle } from '../shared/FateNeedle';
+import type { StepFateView } from '../../engine/views/stage/types';
+
+/** One sample roll per way fate can land, for the style guide. */
+const FATE_NEEDLE_SAMPLES: ReadonlyArray<{ label: string; fate: StepFateView }> = [
+  { label: 'Held', fate: { roll: 31, probability: 0.67, cardFreeProbability: 0.55, outcome: 'success' } },
+  { label: 'Your card turned it', fate: { roll: 60, probability: 0.67, cardFreeProbability: 0.55, outcome: 'success', cardSwing: 'turned' } },
+  { label: 'By a hair', fate: { roll: 65, probability: 0.67, outcome: 'near_miss' } },
+  { label: 'Held at a price', fate: { roll: 80, probability: 0.5, outcome: 'success_at_cost' } },
+  { label: 'Broke', fate: { roll: 84, probability: 0.67, cardFreeProbability: 0.55, outcome: 'failure' } },
+  { label: 'Your card cost it', fate: { roll: 50, probability: 0.4, cardFreeProbability: 0.55, outcome: 'failure', cardSwing: 'cost' } },
+  { label: 'Brilliance', fate: { roll: 22, probability: 0.67, outcome: 'critical_success' } },
+  { label: 'Disaster', fate: { roll: 88, probability: 0.67, outcome: 'critical_failure' } },
+];
+
+function FateNeedleGallery() {
+  const [round, setRound] = useState(0);
+  return (
+    <div>
+      <button type="button" onClick={() => setRound((r) => r + 1)} style={{ marginBottom: '0.75rem' }}>Replay</button>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px' }}>
+        {FATE_NEEDLE_SAMPLES.map(({ label, fate }) => (
+          <div key={`${label}-${round}`} data-testid="fate-needle-sample" style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 220, minHeight: 72 }}>
+            <FateNeedle fate={fate} />
+            <span style={{ fontSize: 'var(--text-xs)' }}>{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 import { FORECAST_TIER_COLORS } from '../shared/CardFace';
 import { FORECAST_TIER_LADDER, FORECAST_TIER_WORDS, FORECAST_TIER_CHANCE_WORDS } from '../../data/nudge-stage-content';
 import { DeltaCluster } from '../shared/DeltaCluster';
@@ -171,6 +202,7 @@ const SECTIONS = [
   { id: 'rarity', label: 'Rarity' },
   { id: 'spheres', label: 'SphereIcon' },
   { id: 'chance-wedge', label: 'ChanceWedge — odds of a step' },
+  { id: 'fate-needle', label: 'FateNeedle — where fate landed' },
   { id: 'odds-pips', label: 'OddsPips / CostPips (THR-890)' },
   { id: 'delta-cluster', label: 'DeltaCluster (THR-1082)' },
   { id: 'first-use-caption', label: 'FirstUseCaption (THR-1986)' },
@@ -1904,6 +1936,20 @@ export default function StyleGuide() {
                     <span style={{ fontSize: 'var(--text-xs)' }}>{FORECAST_TIER_WORDS[tier]}: {FORECAST_TIER_CHANCE_WORDS[tier]}</span>
                   </div>
                 ))}
+              </GameErrorBoundary>
+            </div>
+          </section>
+
+          {/* ── FateNeedle (2026-12-11) ──────────────────── */}
+          <section id="section-fate-needle" style={{ marginBottom: SECTION_GAP }}>
+            <SectionHeading ornamental>FateNeedle — where fate landed</SectionHeading>
+            <div style={{ marginTop: '1.25rem' }}>
+              <GameErrorBoundary>
+                <Label>
+                  The step's answer: a spark circles the chance wedge and stops where the roll landed,
+                  then settles small beside the answer line. Click a needle to skip; Replay plays them again.
+                </Label>
+                <FateNeedleGallery />
               </GameErrorBoundary>
             </div>
           </section>

@@ -18,6 +18,7 @@ import type { ForecastTier } from '../types/traces/encounter-traces';
 import type { MotiveSource } from '../engine/encounters/motiveClassifier';
 import type { NudgeBlockedCode } from '../engine/encounters/nudges';
 import type { NudgeRider, StepOutcome, UnifiedActionOutcome } from '../types/unifiedAction';
+import type { StepFateView } from '../engine/views/stage/types';
 import { HOMED_SURFACES, type HomedSurfaceEntry } from './homed-surfaces';
 import { CARD_SWING_LINES } from './nudge-constants';
 
@@ -481,6 +482,8 @@ export interface LastStepAnswerSource {
   cardLines?: readonly string[];
   /** What the cards did to a choice the mortal made themselves (`CARD_SWAY_LINES`). */
   cardSwayLine?: string;
+  /** Where fate landed on the step, for the fate needle. */
+  fate?: StepFateView;
 }
 
 /**
@@ -490,7 +493,7 @@ export interface LastStepAnswerSource {
  */
 export function lastStepAnswer(
   history: ReadonlyArray<LastStepAnswerSource> | undefined,
-): { line: string; prose: string | null; swing: string | null } | null {
+): { line: string; prose: string | null; swing: string | null; fate: StepFateView | null } | null {
   if (!history) return null;
   const current = history.findIndex(step => step.status === 'current');
   if (current <= 0) return null;
@@ -509,7 +512,7 @@ export function lastStepAnswer(
   const prose = authored || previous.replayNarrative?.trim() || null;
   const swingLines: readonly string[] = Object.values(CARD_SWING_LINES);
   const swing = previous.cardLines?.find(l => swingLines.includes(l)) ?? previous.cardSwayLine ?? null;
-  return { line, prose, swing };
+  return { line, prose, swing, fate: previous.fate ?? null };
 }
 
 /** The stage model's no-prose afterimage fallback (`buildHistory`). Never shown as the answer's prose. */

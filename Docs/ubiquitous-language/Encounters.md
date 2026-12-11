@@ -623,6 +623,22 @@ Code anchors: `src/types/resolution.ts` (`ForecastTier`, alongside `OutcomeType`
 
 ---
 
+### Fate needle
+
+**Aliases:** `FateNeedle`; where fate landed; the spark
+**Also see:** `[[Forecast tier]]`, `[[Nudge]]`
+**Status:** canonical (Christian chose "Needle on the wedge", 2026-12-11)
+
+The moment a scene step's roll is shown. When a scene reopens on its next step, a spark circles the step's chance wedge and stops where the d100 landed: inside the fill the step held, outside it broke. The fill is the chance the roll really met (not the tier's share the header wedge draws), and the god's cards' share of it is a gold slice, or a red one when they cost the step, so a card that won the roll is seen winning it. A rare double inside is brilliance (gold rays), outside is disaster.
+
+**It never contradicts the band.** A floor or a resist can move a step to the other side of the edge after the roll; the spark then stops just across the edge on the band's side. A step held at a price is shown where it fell.
+
+**Paced by stakes, not by a setting.** One quick pass on an ordinary step; the long pass, with a held breath at the edge, for near misses, doubles, a step the cards decided, and the first needles of a session. A click skips; reduced motion shows where it landed at once. The word lives in the hover.
+
+Code anchors: `src/components/shared/fateNeedlePlan.ts` (the pure plan and its constants), `src/components/shared/FateNeedle.tsx`, `StepProseRecord.fate` in `src/types/stepProseRecord.ts` (the frozen roll), `cardFreeProbe` in `src/engine/unifiedActionResolution.ts`.
+
+---
+
 ### Composition Contract
 
 **Aliases:** the composition contract; `check:encounter` (the command that runs it)
