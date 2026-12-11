@@ -30,6 +30,7 @@ import { ReachIcon } from '../../../icons';
 import { ReachStanding } from '../../../shared/ReachStanding';
 import { OddsPips } from '../../../shared/OddsPips';
 import { FORECAST_TIER_COLORS } from '../../../shared/CardFace';
+import { ChanceWedge } from '../../../shared/ChanceWedge';
 import { getUITooltip } from '../../../../data/ui-content';
 import {
   NUDGE_READING_LEGEND_ENTRIES,
@@ -41,7 +42,7 @@ import {
   FORECAST_TIER_LADDER,
   NUDGE_FACTOR_KIND_TAGS,
   NUDGE_HEADER_TEST_LABEL,
-  NUDGE_HEADER_ODDS_LABEL,
+  FORECAST_TIER_CHANCE_WORDS,
   nudgeHeaderActorShortName,
 } from '../../../../data/nudge-stage-content';
 import {
@@ -87,18 +88,9 @@ const FACTOR_PIP_GAP = 6;
 export const REACH_ICON_PX = 34;
 
 
-/** Forecast tier → its `--forecast-*-rgb` channel token (THR-1724). */
-const FORECAST_PILL_CHANNELS: Record<string, string> = {
-  doomed: '--forecast-doomed-rgb',
-  perilous: '--forecast-perilous-rgb',
-  uncertain: '--forecast-uncertain-rgb',
-  favorable: '--forecast-favorable-rgb',
-  fated: '--forecast-fated-rgb',
-};
-
-/** The pill's edge and wash — quieter than its word, which carries the reading. */
-const FORECAST_PILL_EDGE_ALPHA = 0.55;
-const FORECAST_PILL_WASH_ALPHA = 0.12;
+/** The chance wedge in the scene's title row, and at hand-bar and legend scale. */
+const FORECAST_WEDGE_PX = 22;
+const FORECAST_WEDGE_COMPACT_PX = 16;
 
 // ── Marks ──────────────────────────────────────────────────────────
 
@@ -214,11 +206,10 @@ export function NudgeReadingMarks({
           roll having already happened. THR-1791: it names the direction, never
           a tier — the pill is the one odds word on the row. */}
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: READING_LABEL_GAP_PX, flexShrink: 0 }}>
-        <span data-testid="nudge-odds-label" style={READING_LABEL_STYLE}>{NUDGE_HEADER_ODDS_LABEL}</span>
-        {/* THR-1713 D5 — the pill's hover explains *its* word, then chains the
-            ladder; it changes as the hand moves the tier. */}
+        {/* The chance wedge (Christian, 2026-12-11): the mark on screen, the
+            odds word and its chance in the hover. It refills as the hand moves the tier. */}
         <Tooltip id={`ui.forecast.${forecast.tier}`}>
-          <ForecastPill tier={forecast.tier} word={forecast.word} />
+          <ForecastWedge tier={forecast.tier} word={forecast.word} />
         </Tooltip>
         {forecastMoved && (
           <span
@@ -332,13 +323,12 @@ export function forecastMoveLine(detail: ForecastMoveDetail): string {
 }
 
 /**
- * THR-1724 — the forecast word in a pill on the quest-difficulty ladder.
- *
- * Word ink is the tier's full colour (the Law 45 measurement); the edge and the
- * wash are the same hue at the pill's quieter alphas. Exported for the legend,
- * which draws the same mark at legend scale.
+ * The odds of a step as a chance wedge: a ring filled as far as the step tends
+ * to win, in the tier's ladder colour. The word is spoken (aria-label) and lives
+ * in the hover, never drawn. Exported for the hand bar and the legend, which draw
+ * the same mark at their own scale.
  */
-export function ForecastPill({
+export function ForecastWedge({
   tier,
   word,
   compact = false,
@@ -348,31 +338,16 @@ export function ForecastPill({
   compact?: boolean;
 }) {
   const ink = FORECAST_TIER_COLORS[tier] ?? GOLD_DIM;
-  const channel = FORECAST_PILL_CHANNELS[tier];
+  const chance = FORECAST_TIER_CHANCE_WORDS[tier as ForecastTier];
   return (
-    <span
-      data-testid={compact ? undefined : 'nudge-forecast-pill'}
-      data-forecast-tier={tier}
-      role="img"
-      aria-label={`Fate's forecast: ${word}`}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        padding: compact ? '0 6px' : '3px 12px',
-        borderRadius: 999,
-        border: `1px solid ${channel ? `rgb(var(${channel}) / ${FORECAST_PILL_EDGE_ALPHA})` : GOLD_DIM}`,
-        background: channel ? `rgb(var(${channel}) / ${FORECAST_PILL_WASH_ALPHA})` : 'transparent',
-        color: ink,
-        fontFamily: 'var(--font-body)',
-        fontSize: 'var(--text-xs)',
-        letterSpacing: '0.12em',
-        textTransform: 'uppercase',
-        whiteSpace: 'nowrap',
-        transition: 'color 0.3s ease, border-color 0.3s ease, background 0.3s ease',
-      }}
-    >
-      {word}
-    </span>
+    <ChanceWedge
+      tier={tier}
+      word={word}
+      color={ink}
+      size={compact ? FORECAST_WEDGE_COMPACT_PX : FORECAST_WEDGE_PX}
+      testId={compact ? undefined : 'nudge-forecast-pill'}
+      label={`Fate's forecast: ${word}${chance ? `, ${chance}` : ''}`}
+    />
   );
 }
 
@@ -598,7 +573,7 @@ function LegendMark({ id }: { id: 'forecast' | 'balance' }) {
   if (id === 'forecast') {
     return (
       <span aria-hidden="true">
-        <ForecastPill tier="uncertain" word={NUDGE_LEGEND_FORECAST_SAMPLE_WORD} compact />
+        <ForecastWedge tier="uncertain" word={NUDGE_LEGEND_FORECAST_SAMPLE_WORD} compact />
       </span>
     );
   }

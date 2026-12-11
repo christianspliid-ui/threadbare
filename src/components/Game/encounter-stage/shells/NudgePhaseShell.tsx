@@ -31,16 +31,13 @@ import {
   NUDGE_EMPTY_HAND_LINE,
   nudgeHandMoreLine,
   NUDGE_READING_LEGEND_STORE_KEY,
-  FORECAST_TIER_CHANCE_WORDS,
-  NUDGE_BAR_ODDS_LABEL,
-  NUDGE_BAR_ODDS_NO_HAND,
   NUDGE_BAR_ODDS_UNMOVED,
   NUDGE_CARD_ODDS_LABEL,
   nudgeHandSharedHintLine,
   nudgeHandStepLine,
 } from '../../../../data/nudge-stage-content';
 import { usePrefersReducedMotion } from '../../../../hooks/usePrefersReducedMotion';
-import { ForecastPill, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
+import { ForecastWedge, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
 import {
   isNudgeDesignerViewEnabled,
   subscribeNudgeDesignerView,
@@ -790,26 +787,24 @@ export function NudgePhaseShell({
             {nudgeHandSharedHintLine(sharedMandateHint)}
           </p>
         )}
-        {/* The odds, where the choice is made. The header's pill scrolls away with
-            the story once the god goes down to the hand, and the hand is what moves it. */}
+        {/* The odds, where the choice is made: the chance wedge, its word and
+            chance in the hover. The header's wedge scrolls away with the story once
+            the god goes down to the hand, and the hand is what moves it. */}
         <div
           data-testid="nudge-bar-odds"
           data-forecast-tier={hand.forecast.tier}
           style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 10px', flexWrap: 'wrap' }}
         >
-          <span style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-            {NUDGE_BAR_ODDS_LABEL}
-          </span>
-          {/* One odds word, the current one (THR-1791): the line beside it says which way the hand moved it. */}
-          <ForecastPill tier={hand.forecast.tier} word={hand.forecast.word} compact />
-          <span data-testid="nudge-bar-chance" style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM }}>
-            {FORECAST_TIER_CHANCE_WORDS[hand.forecast.tier]}
-          </span>
-          <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
-            {hand.forecastMoved
-              ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
-              : hand.selectedIds.length > 0 ? NUDGE_BAR_ODDS_UNMOVED : NUDGE_BAR_ODDS_NO_HAND}
-          </span>
+          <Tooltip id={`ui.forecast.${hand.forecast.tier}`}>
+            <ForecastWedge tier={hand.forecast.tier} word={hand.forecast.word} compact />
+          </Tooltip>
+          {(hand.forecastMoved || hand.selectedIds.length > 0) && (
+            <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
+              {hand.forecastMoved
+                ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
+                : NUDGE_BAR_ODDS_UNMOVED}
+            </span>
+          )}
         </div>
         {/* THR-2057 — in a narrow column the row wraps (the legend drops to its own
             line) instead of crushing the count and the button to a word per line. */}

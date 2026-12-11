@@ -275,8 +275,10 @@ describe('THR-1478 — one header block above the prose', () => {
 
     const pill = screen.getByTestId('nudge-forecast-pill');
     expect(pill.getAttribute('data-forecast-tier')).toBe(expected.tier);
-    // Law 31 — the word renders in the pill, never hue alone.
-    expect(pill.textContent).toBe(expected.word);
+    // The chance wedge (Christian, 2026-12-11): the word is in the hover and the
+    // spoken name, never drawn; the mark carries it as data.
+    expect(pill.getAttribute('data-forecast-word')).toBe(expected.word);
+    expect(pill.getAttribute('aria-label')).toContain(expected.word);
     // And the shift line appears, because the tier moved — present tense and
     // naming its cause (THR-1714): "was Perilous" read as an already-made roll.
     // THR-1791: it names the direction, never a tier word.
@@ -347,9 +349,11 @@ describe('THR-1791 — one odds word per chapter step', () => {
     // the legend and the hand together carry exactly one odds word.
     // Since 2026-12-06 the hand bar repeats the header's word beside the commit,
     // where the choice is made. It is still one word: never the old tier beside the new.
+    // Since 2026-12-11 the odds are a chance wedge with the word in its hover, so
+    // no odds word is drawn at all; a move line may still name the current word.
+    const current = screen.getByTestId('nudge-forecast-pill').getAttribute('data-forecast-word')?.toLowerCase();
     const words = [...new Set(visibleTierWords(document.body))];
-    expect(words, `tier words on the stage: ${words.join(', ')}`).toHaveLength(1);
-    expect(words[0]).toBe(screen.getByTestId('nudge-forecast-pill').textContent?.toLowerCase());
+    expect(words.every((w) => w === current), `tier words on the stage: ${words.join(', ')}`).toBe(true);
     expect(screen.getByTestId('nudge-bar-odds').getAttribute('data-forecast-tier'))
       .toBe(screen.getByTestId('nudge-forecast-pill').getAttribute('data-forecast-tier'));
   });
@@ -374,7 +378,8 @@ describe('THR-1791 — one odds word per chapter step', () => {
     const skillChip = screen.getByTestId('nudge-skill-chip');
     expect(skillChip.textContent).toContain('Charted');
     expect(screen.getByTestId('nudge-forecast-moved').textContent).toBe(NUDGE_FORECAST_SHIFT_LINES.up);
-    expect(visibleTierWords(document.body)).toEqual(['favorable']);
+    // The wedge draws no word; the word lives in its hover (2026-12-11).
+    expect(visibleTierWords(document.body)).toEqual([]);
     unmount();
   });
 

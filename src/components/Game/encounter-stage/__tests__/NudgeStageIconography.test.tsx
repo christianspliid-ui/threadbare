@@ -250,7 +250,9 @@ describe('THR-972 · test panel', () => {
     // quest-difficulty ladder. Law 31: the word always shows; the hue repeats it.
     const pill = screen.getByTestId('nudge-forecast-pill');
     expect(screen.queryByTestId('nudge-forecast-die'), 'the die survived beside the pill').toBeNull();
-    expect(pill.textContent).toBe(phase.baseForecast.word);
+    // Since 2026-12-11 the pill is a chance wedge: the word is spoken and in the hover, not drawn.
+    expect(pill.textContent).toBe('');
+    expect(pill.getAttribute('data-forecast-word')).toBe(phase.baseForecast.word);
     expect(pill.getAttribute('data-forecast-tier')).toBe(phase.baseForecast.tier);
     expect(pill.getAttribute('aria-label')).toContain(phase.baseForecast.word);
     // The colour is the tier's named token, never a literal (Law 30).

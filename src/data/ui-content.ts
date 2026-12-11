@@ -1503,23 +1503,23 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // `ui.forecast.cast.*` below, because a cast never fails outright.
   'ui.forecast.doomed': {
     label: 'Doomed',
-    desc: 'As things stand, this attempt will almost surely fail. Your cards can lift it; fate still rolls. See {{ui.nudge_forecast}}.',
+    desc: 'Wins about one time in ten. As things stand, this attempt will almost surely fail. Your cards can lift it; fate still rolls. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.perilous': {
     label: 'Perilous',
-    desc: 'As things stand, this attempt is more likely to fail than succeed. A card or two can turn it. See {{ui.nudge_forecast}}.',
+    desc: 'Wins about one time in four. As things stand, this attempt is more likely to fail than succeed. A card or two can turn it. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.uncertain': {
     label: 'Uncertain',
-    desc: 'As things stand, this attempt could go either way. Your cards tip it; the roll settles it. See {{ui.nudge_forecast}}.',
+    desc: 'Wins about one time in two. As things stand, this attempt could go either way. Your cards tip it; the roll settles it. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.favorable': {
     label: 'Favorable',
-    desc: 'As things stand, this attempt will likely succeed. Likely is not certain — fate still rolls. See {{ui.nudge_forecast}}.',
+    desc: 'Wins about two times in three. As things stand, this attempt will likely succeed. Likely is not certain — fate still rolls. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.fated': {
     label: 'Fated',
-    desc: 'The best word on the ladder: a sure thing needs no god. Nearly sure, never certain: fate still rolls, and now and then even a Fated step misses. See {{ui.nudge_forecast}}.',
+    desc: 'Wins about six times in seven. The best word on the ladder: a sure thing needs no god. Nearly sure, never certain: fate still rolls, and now and then even a Fated step misses. See {{ui.nudge_forecast}}.',
   },
 
   // ─── A readable spend (THR-1607, plan B4) ─────────────────────────────────
