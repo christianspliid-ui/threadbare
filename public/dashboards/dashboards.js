@@ -9,8 +9,6 @@ const DATA_BRANCH_URL = 'https://raw.githubusercontent.com/christianspliid-ui/th
 const REPO_URL = 'https://github.com/christianspliid-ui/threadbare';
 const TICKS_PER_SEASON = 90;
 /** An age was built to end near tick 850 (scripts/play-run.mjs). Shorter than this share of it is flagged. */
-const AGE_INTENDED_TICKS = 850;
-const AGE_SHORT_SHARE = 0.5;
 /** A forecast bucket is called off when what happened differs from what was said by this much, with enough rolls. */
 const CALIBRATION_OFF = 0.1;
 const CALIBRATION_MIN_ROLLS = 60;
@@ -22,24 +20,6 @@ const NEVER_FIRED_FLAG = 0.4;
 const CI_PASS_FLAG = 0.85;
 // Targets for the game evals. Mine (the dashboard's), from what Christian has said the
 // game should be; change a number here and the scorecard follows.
-const EVAL_FIRST_ALIVE_SHARE = 0.5;
-const EVAL_HELD_KEPT_SHARE = 0.5;
-const EVAL_CARDS_TURN_SHARE = 0.15;
-const EVAL_SCENES_PLAYED_SHARE = 0.6;
-const EVAL_OWN_LOSS_SHARE = 0.7;
-const EVAL_FIRST_SCENE_S = 180;
-const EVAL_LONGEST_WAIT_S = 90;
-const EVAL_READING_SHARE = 0.8;
-const EVAL_WORLD_MOVES_S = 300;
-const EVAL_TICK_MS = 250;
-const EVAL_AGENT_VERDICT = 3;
-const VERDICTS = {
-  no: { score: 0, label: 'No', level: 'critical' },
-  'maybe-no': { score: 1, label: 'Maybe, leaning no', level: 'serious' },
-  maybe: { score: 2, label: 'Maybe', level: 'warning' },
-  'maybe-yes': { score: 3, label: 'Maybe, leaning yes', level: 'good' },
-  yes: { score: 4, label: 'Yes', level: 'good' },
-};
 const PERSONAS = { story: 'Story lover', veteran: 'Strategy veteran', skimmer: 'Skimmer' };
 /** Codex categories only the god plays; a world with nobody playing can never show them. */
 const GOD_PLAYED = new Set(['divine', 'hex', 'location', 'artifact', 'company', 'threads', 'cards']);
@@ -275,6 +255,13 @@ function findings() {
     const castN = godEntries.filter(e => cast.has(e.id)).length;
     add(heldN / Math.max(1, godEntries.length) < 0.25 ? 'warning' : 'info', 'catalogue', `The god comes to hold ${heldN} of ${godEntries.length} god actions in a played age`, `Across ${played().length} played ages, ${castN} were cast at least once. The rest of the Codex's god actions never reach the hand.`);
   }
+  const heavyLast = D.ci?.heavy?.last ?? [];
+  if (heavyLast.length && !heavyLast[0].ok) { const run = heavyLast.findIndex(r => r.ok); add('serious', 'tech', `The nightly long tests have failed ${run === -1 ? `all of the last ${heavyLast.length}` : `the last ${run}`} runs`, 'They run after each merge and nightly and block nothing, so a red is only seen here. A check that is always red catches nothing: fix the failing tests or take them out.'); }
+  const lastRound = (D.agents ?? []).at(-1);
+  if (lastRound) { const days = Math.floor((new Date(D.generatedAt) - new Date(lastRound.date)) / 86400000); if (days >= AGENT_ROUND_STALE_DAYS) add('warning', 'agents', `Agent players last played ${days} days ago (build ${lastRound.build})`, 'Their verdict on the scorecard is about an older game. Run a round on the current build.'); }
+  const waiting = (D.builds ?? []).filter(b => !VERDICTS[b.verdict]);
+  if (waiting.length) add('info', 'builds', `${waiting.length} build${waiting.length === 1 ? '' : 's'} sent to Christian with no verdict written down`, waiting.map(b => `build ${b.build} (${b.date})`).join(', '));
+  for (const g of D.goals ?? []) if (!g.evals?.length && !g.byEye) add('warning', 'goals', `Goal ${g.n} names nothing that says it is met`, g.title);
   const ft = D.first;
   if (ft) {
     for (const p of (ft.checks?.problems ?? []).slice(0, 4)) add('serious', 'first', 'A new player would trip in the first ten minutes', String(p).slice(0, 260));
@@ -329,6 +316,8 @@ const histTrend = key => HIST.filter(r => !r.quick).map(r => r[key]);
 // ─── Tabs ─────────────────────────────────────────────────────────
 const TABS = [
   { id: 'overview', label: 'Overview', render: renderOverview },
+  { id: 'goals', label: 'Goals', render: renderGoals },
+  { id: 'builds', label: 'Builds', render: renderBuilds },
   { id: 'first', label: 'First ten minutes', render: renderFirst },
   { id: 'agents', label: 'Agent players', render: renderAgents },
   { id: 'player', label: 'Played ages', render: renderPlayer },
@@ -343,41 +332,7 @@ const TABS = [
   { id: 'about', label: 'What is missing', render: renderAbout },
 ];
 
-/** The few numbers the game is steered by, each against a target. */
-function evals() {
-  const rows = [];
-  const add = (group, name, now, target, ok, tab, trendKey) => rows.push({ group, name, now, target, ok, tab, trendKey });
-  const full = played().filter(p => p.arm === 'full');
-  const none = played().filter(p => p.arm === 'none');
-  const greedy = played().filter(p => p.arm === 'greedy');
-  if (full.length) { const len = mean(full.map(p => p.ranTo)); add('The age', 'A fully played age lasts', `${num(len)} ticks`, `at least ${num(AGE_INTENDED_TICKS * AGE_SHORT_SHARE)} of ${AGE_INTENDED_TICKS}`, len >= AGE_INTENDED_TICKS * AGE_SHORT_SHARE, 'player', 'ageLengthFull'); }
-  if (none.length) { const n = none.filter(p => p.end?.mandateCompleted).length; add('The age', 'Mandate won with no cards played', `${n} of ${none.length} seeds`, 'none', n === 0, 'player'); }
-  if (played().length) { const alive = played().filter(p => p.end?.firstAlive).length; add('Mortals', 'The First is alive when a played age ends', `${alive} of ${played().length} ages`, `at least ${pct(EVAL_FIRST_ALIVE_SHARE)}`, alive / played().length >= EVAL_FIRST_ALIVE_SHARE, 'player'); }
-  const heldAll = worlds().flatMap(w => w.held?.mortals ?? []);
-  if (heldAll.length) { const kept = heldAll.filter(m => !m.ended).length; add('Mortals', 'Held mortals who keep their story, nobody playing', `${kept} of ${heldAll.length}`, `at least ${pct(EVAL_HELD_KEPT_SHARE)}`, kept / heldAll.length >= EVAL_HELD_KEPT_SHARE, 'player'); }
-  const withCards = sum(greedy.map(p => p.heldWithCards ?? 0));
-  if (withCards) { const turned = sum(greedy.map(p => p.cardSwingCounts?.turned ?? 0)); add('The god\'s hand', 'Scene steps where the cards turned the roll', `${turned} of ${withCards} (${pct(turned / withCards)})`, `at least ${pct(EVAL_CARDS_TURN_SHARE)}`, turned / withCards >= EVAL_CARDS_TURN_SHARE, 'player'); }
-  const usage = sceneUsage().filter(r => r.drawable);
-  if (usage.length && worlds().length) { const fired = usage.filter(r => r.worldsFired > 0).length; add('Content', 'Written scenes that played', `${pct(fired / usage.length)}`, `at least ${pct(EVAL_SCENES_PLAYED_SHARE)}`, fired / usage.length >= EVAL_SCENES_PLAYED_SHARE, 'content', 'scenesFiredShare'); }
-  const loss = D.content?.scenes?.loss;
-  if (loss?.paths) { const own = 1 - (loss.empty + loss.borrowed) / loss.paths; add('Content', 'Scene paths where a loss leaves something', pct(own), `at least ${pct(EVAL_OWN_LOSS_SHARE)}`, own >= EVAL_OWN_LOSS_SHARE, 'content'); }
-  const f = D.first;
-  if (f) {
-    add('First ten minutes', 'First scene arrives', f.firstSceneS === null ? 'never' : `${clock(f.firstSceneS)} in`, `within ${clock(EVAL_FIRST_SCENE_S)}`, f.firstSceneS !== null && f.firstSceneS <= EVAL_FIRST_SCENE_S, 'first', 'firstSceneS');
-    if (f.worldMovesS != null) add('First ten minutes', 'The world first moves', `${clock(f.worldMovesS)} in`, `within ${clock(EVAL_WORLD_MOVES_S)}`, f.worldMovesS <= EVAL_WORLD_MOVES_S, 'first');
-    add('First ten minutes', 'Share of the time spent reading', pct(f.readingShare), `at most ${pct(EVAL_READING_SHARE)}`, f.readingShare <= EVAL_READING_SHARE, 'first');
-    add('First ten minutes', 'Longest wait with nothing to do', `${num(f.longestWaitS)} s`, `at most ${EVAL_LONGEST_WAIT_S} s`, f.longestWaitS <= EVAL_LONGEST_WAIT_S, 'first', 'firstTenLongestWaitS');
-    add('First ten minutes', 'Things a player would trip on', `${num(f.checks?.problems?.length ?? 0)}`, 'none', (f.checks?.problems?.length ?? 0) === 0, 'first', 'firstTenProblems');
-  }
-  const round = (D.agents ?? []).at(-1);
-  if (round) { const score = mean(round.players.map(p => VERDICTS[p.verdict]?.score).filter(Number.isFinite)); add('Verdicts', `Agent players, round ${round.round} (build ${round.build})`, `${num(score, 1)} of 4`, `at least ${EVAL_AGENT_VERDICT} (leaning yes)`, score >= EVAL_AGENT_VERDICT, 'agents', 'agentVerdict'); }
-  if (D.repeat) {
-    add('Engine', 'Same seed, same world', D.repeat.same ? 'yes' : 'no', 'yes', D.repeat.same === true, 'dice');
-    add('Engine', 'One tick costs', `${num(mean(D.repeat.avgMs))} ms`, `at most ${EVAL_TICK_MS} ms`, mean(D.repeat.avgMs) <= EVAL_TICK_MS, 'speed', 'tickMs');
-  }
-  return rows;
-}
-
+ 
 /** Every catalogue id the readings saw: made in a world, or offered, played or cast in a played age. */
 function catalogueSeen() {
   const world = new Set();
@@ -477,6 +432,55 @@ function renderFirst() {
   ];
 }
 
+/** NEXT.md's goals, in order, each beside the scorecard rows it is measured by. */
+function renderGoals() {
+  const goals = D.goals ?? [];
+  if (!goals.length) return [h('h2', {}, 'Goals'), h('p', { class: 'empty' }, 'This reading carries no goals. They are read from the Goals section of NEXT.md.')];
+  const ev = computeEvals(D);
+  const rowsFor = g => ev.filter(e => g.evals.includes(e.id));
+  const stateOf = g => { const r = rowsFor(g).filter(e => e.ok !== BY_EYE); return !r.length ? 'eye' : r.every(e => e.ok) ? 'met' : 'open'; };
+  const met = goals.filter(g => stateOf(g) === 'met').length;
+  return [
+    h('h2', {}, 'Goals'),
+    h('p', { class: 'note' }, 'What is being worked on, in order, read from ', h('a', { href: `${REPO_URL}/blob/main/NEXT.md` }, 'NEXT.md'), '. Each goal names the scorecard rows that say whether it is met, or says that it is judged by eye. A goal whose rows are all met is ready to be struck from the list once a played build agrees.'),
+    h('div', { class: 'tiles' },
+      tile('Goals', num(goals.length), 'the list allows ten'),
+      tile('Every row met', num(met), 'ready to check in a played build'),
+      tile('Judged by eye', num(goals.filter(g => stateOf(g) === 'eye').length), 'no number yet, a picture or a play decides'),
+    ),
+    h('div', { class: 'grid' }, goals.map(g => card(`${g.n}. ${g.title}`, g.metWhen ? `Met when: ${g.metWhen}` : null, h('div', {},
+      rowsFor(g).length
+        ? table(['Scorecard row', 'Now', 'Target', ''], rowsFor(g).map(e => [e.name, e.now, e.target, e.ok === BY_EYE ? status('info', 'By eye') : status(e.ok ? 'good' : 'serious', e.ok ? 'Met' : 'Not met')]), { scroll: false })
+        : h('p', {}, status('info', 'By eye'), ' ', g.byEye || 'No scorecard row is named for this goal.'),
+      g.now ? h('p', {}, h('b', {}, 'Now: '), g.now) : null,
+      g.next ? h('p', {}, h('b', {}, 'Next: '), g.next) : null,
+    ), 'w12'))),
+  ];
+}
+
+/** Each build sent to Christian: what it aimed to move, whether it moved, and what he said. */
+function renderBuilds() {
+  const builds = [...(D.builds ?? [])].reverse();
+  const head = [
+    h('h2', {}, 'Builds'),
+    h('p', { class: 'note' }, 'One row per build sent to Christian (scripts/steering/builds.json). A build names the scorecard rows it meant to move; the table sets the reading before it went out against the reading now. His verdict is the director\'s reading of what he said in chat, with his words beside it.'),
+  ];
+  if (!builds.length) return [...head, h('p', { class: 'empty' }, 'No build is written down yet. The next build sent to Christian adds the first row.')];
+  const ev = computeEvals(D);
+  const before = (b, id) => { const rows = HIST.filter(r => !r.quick && r.evals && String(r.at).slice(0, 10) < String(b.date)); return rows.at(-1)?.evals?.[id]?.[1] ?? null; };
+  const verdict = b => { const v = VERDICTS[b.verdict]; return v ? status(v.level, v.label) : status('info', 'Not played yet'); };
+  return [
+    ...head,
+    h('div', { class: 'grid' }, builds.map(b => card(`Build ${b.build} (${b.date})`, null, h('div', {},
+      h('p', {}, verdict(b), b.said ? ` "${b.said}"` : ''),
+      (b.changed ?? []).length ? h('ul', { class: 'plain tight' }, b.changed.map(c => h('li', {}, c))) : null,
+      (b.aimed ?? []).length
+        ? table(['Aimed to move', 'Before', 'Now', ''], b.aimed.map(id => { const e = ev.find(x => x.id === id); return [e?.name ?? id, before(b, id) ?? 'no earlier reading', e?.now ?? 'n/a', e ? (e.ok === BY_EYE ? status('info', 'By eye') : status(e.ok ? 'good' : 'serious', e.ok ? 'Met' : 'Not met')) : '']; }), { scroll: false })
+        : h('p', { class: 'muted' }, 'This build named no scorecard row it meant to move.'),
+    ), 'w12'))),
+  ];
+}
+
 function renderAgents() {
   const rounds = D.agents ?? [];
   if (!rounds.length) return [h('h2', {}, 'Agent players'), h('p', { class: 'empty' }, 'No rounds written down yet (scripts/agent-player/rounds.json).')];
@@ -553,12 +557,29 @@ function renderOverview() {
     tile('Game code', D.repo ? h('span', {}, num(sum(D.repo.areas.map(a => a.lines)) / 1000), h('small', {}, 'k lines')) : 'n/a', D.repo ? `${num(sum(D.repo.areas.map(a => a.testFiles)))} test files` : '', spark(histTrend('codeLines'))),
     tile('Type errors tolerated', num(D.repo?.debt?.typeErrorsTolerated), 'the ratchet only lets this fall', spark(histTrend('typeErrors'), 'var(--series-2)')),
   );
-  const ev = evals();
-  const passed = ev.filter(e => e.ok).length;
+  const ev = computeEvals(D);
+  const numbered = ev.filter(e => e.ok !== BY_EYE);
+  const passed = numbered.filter(e => e.ok).length;
+  const goals = D.goals ?? [];
+  const goalChip = n => { const g = goals.find(x => x.n === n); return tipOn(h('a', { class: 'chip', href: '#goals', onclick: () => go('goals') }, `Goal ${n}`), () => esc(g?.title ?? '')); };
+  const evalStatus = e => (e.ok === BY_EYE ? status('info', 'By eye') : status(e.ok ? 'good' : 'serious', e.ok ? 'Met' : 'Not met'));
+  const evalRows = FEELS.flatMap(feel => {
+    const mine = ev.filter(e => e.feel === feel.id);
+    return mine.map((e, i) => [
+      i === 0 ? tipOn(h('b', {}, feel.label), () => esc(`"${feel.words}"`)) : '',
+      e.name, e.now,
+      h('span', {}, e.target, e.agreed || e.ok === BY_EYE ? null : h('small', { class: 'muted' }, ' (a guess)')),
+      evalStatus(e),
+      e.goals.length ? h('span', {}, e.goals.map(goalChip)) : h('small', { class: 'muted' }, 'no goal'),
+      e.trendKey ? spark(histTrend(e.trendKey)) : '',
+      h('button', { onclick: () => go(e.tab) }, 'Open'),
+    ]);
+  });
+  const guesses = numbered.filter(e => !e.agreed).length;
   return [
     h('h2', {}, 'Game evals'),
-    h('p', { class: 'note' }, `The numbers the game is steered by, each against a target. ${passed} of ${ev.length} are met in this reading. Bots and agent players only; real players have a reserved tab. The targets are the dashboard's own and are meant to be argued with.`),
-    h('div', { class: 'grid' }, card(null, null, table(['', 'Eval', 'Now', 'Target', '', 'Over readings', ''], ev.map((e, i) => [i === 0 || ev[i - 1].group !== e.group ? h('b', {}, e.group) : '', e.name, e.now, e.target, status(e.ok ? 'good' : 'serious', e.ok ? 'Met' : 'Not met'), e.trendKey ? spark(histTrend(e.trendKey), e.ok ? 'var(--series-1)' : 'var(--series-2)') : '', h('button', { class: 'link', onclick: () => go(e.tab) }, 'Open')]), { scroll: false }), 'w12')),
+    h('p', { class: 'note' }, `The numbers the game is steered by, grouped by what the game should feel like in Christian's words (hover a group to read them). ${passed} of ${numbered.length} are met in this reading. ${guesses ? `${guesses} targets are the dashboard's own guesses and not yet agreed with Christian.` : 'Every target is agreed with Christian.'} The Goal column names the goal in NEXT.md a row stands for; a row with no goal is watched, not worked on. Bots and agent players only.`),
+    h('div', { class: 'grid' }, card(null, null, table(['Feeling', 'Eval', 'Now', 'Target', '', 'Goal', 'Over readings', ''], evalRows, { scroll: false }), 'w12')),
     h('h2', {}, 'What to look at'),
     h('p', { class: 'note' }, 'Read from this reading by fixed rules, most serious first. Each one opens the dashboard that shows it.'),
     h('ul', { class: 'findings' }, f.map(x => h('li', {}, status(x.level, { critical: 'Broken', serious: 'Serious', warning: 'Look', info: 'Note', good: 'Good' }[x.level]), h('div', {}, h('b', {}, x.title), h('p', {}, x.text)), h('button', { onclick: () => go(x.tab) }, 'Open')))),

@@ -61,6 +61,8 @@ jobs:
         run: npm run check:typecheck
       - name: Engine laws (lint)
         run: npm run lint:laws
+      - name: Steering files agree (NEXT.md, scorecard, builds)
+        run: npm run check:steering
       - name: Production build
         run: npx vite build
 

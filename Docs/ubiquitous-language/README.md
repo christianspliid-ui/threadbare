@@ -18,7 +18,6 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 | [Traits.md](./Traits.md) | Trait, Trait Category, Destiny, Trait Ref, TraitPredicate, Trait Hook, Visibility — plus the attachment layer: Attachment, Effect, Power, Spell, Bestowal, Innate Power, Temper, Strained | ✅ |
 | [Prose.md](./Prose.md) | IPK, Enrichment Placeholder, Resolver, Strata, Narrative Lexicon, Chronicle | ✅ |
 | [Graph.md](./Graph.md) | World Object, Area, Location, Place, Population, Building, Waypoint, Route, Surplus route, Unrest, Fortunes, Node, Edge, WorldGraph, NodeType, EdgeType, versioning, position model | ❌ |
-| [Coordination.md](./Coordination.md) | CC session types, Linear states, claim discipline, WIP, Coordination Block (+ retired Cowork/Codex terms) | ❌ |
 | [Process.md](./Process.md) | NFPs, Three-Pillar Rule, Definition of Done, Design Governance, UL, Drift Scan | ❌ |
 
 ---
@@ -49,6 +48,10 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Rung](./Cosmology.md#rung)** — one of four steps of a run's card ladder, opened by the god's attunement marks; only rises, never shown as a number
 - **[Key Card](./Cosmology.md#key-card)** — a card gifted when a rung opens (`progression.giftBy: 'rung'`) because it opens a card family, drives the Dominion loop, or tends the god's threads
 - **[Card Progression](./Cosmology.md#card-progression)** — the data on a god card that places it on the ladder: `tier`, `offer`, `giftBy`, `generic`, `pricedIn`, `offerWeight`, `flags`; tuned by editing the card, never code
+- **[Mandate](./Cosmology.md#mandate)** — what the god is trying to do in an age and the game's win condition; fulfilled by the first way to win to reach its target; races the Doom
+- **[Way to Win](./Cosmology.md#way-to-win)** — one of four ways to fulfil the Mandate, open all age: Remembrance, Legend, Dominion, Apotheosis (`WinPathId`)
+- **[Doom](./Cosmology.md#doom)** — the age's timer and threat: a bar that fills in named stages and ends the age unless the Mandate is fulfilled first
+- **[Honour](./Cosmology.md#honour)** — a mark an age earns when it ends, kept across games: By a Hair, and one for each way to win
 
 ### Agents
 
@@ -117,6 +120,10 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Motive gate](./Agents.md#motive-gate)** — the licence a destroy verb needs: grudge, rivalry, contested ambition or faction war toward the owner; opt-in, and an unowned target is refused
 - **[Spotlight Tier](./Agents.md#spotlight-tier)** — how much of a mortal the world simulates in full — ambient, notable, spotlight; only spotlight mortals run the decision loop; an ambition with a strategic profile pulls its holder in
 - **[Kin](./Agents.md#kin)** — a `relates_to` bond of family (`basis: 'kin'`); every named hero starts with one; readers compare through `bondBasisMatches`, which folds `lineage`, `heir`, `exile_kin` and `kinship` onto it
+- **[Crossroads](./Agents.md#crossroads)** — a held mortal's next few choices, shown to the god on the map and on the mortal's page; the mortal decides
+- **[Lean](./Agents.md#lean)** — the god pays essence to make one road at the Crossroads more or less likely; never *move* or *send*
+- **[Loss Wear](./Agents.md#loss-wear)** — what mounting losses do to a held mortal: quintessence falls and stays low, and a worn mortal can lose their story to death, grief or madness
+
 
 ### Encounters
 
@@ -258,23 +265,6 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[TerrainType](./Graph.md#terraintype)** — 42-value biome enum on every HexTile; drives encounter scoring and awareness
 - **[WorldRef](./Graph.md#worldref)** — the normalised reference to a world object (13 kinds); the membership spine the anchor catalog projects seven consumer vocabularies against; deliberately not called "anchor"
 
-### Coordination
-
-- **[Cowork](./Coordination.md#cowork)** — *deprecated* (retired 2026-07-21, THR-654) — the design/planning agent of the two-runtime model; replaced by the CC design session
-- **[Claude Code (CC)](./Coordination.md#claude-code-cc)** — the single runtime; executor sessions claim Ready for Dev; WIP limit 1
-- **[Codex](./Coordination.md#codex)** — *deprecated* (retired 2026-06-23, THR-486) — secondary executor on the Ready for Codex queue
-- **[Linear](./Coordination.md#linear)** — single source of truth for all issues, states, and dependencies
-- **[Claim-before-read](./Coordination.md#claim-before-read)** — `save_issue(In Dev, me)` before reading any plan doc; verified with `get_issue` immediately after
-- **[WIP Limit](./Coordination.md#wip-limit)** — 1 In Dev issue per executor at a time, across all sessions and worktrees
-- **[Handoff Comment](./Coordination.md#handoff-comment)** — the design session's final comment moving an issue to Ready for Dev; supersedes original description when it diverges
-- **[Ready for Dev](./Coordination.md#ready-for-dev)** — Linear state: CC pickup queue; filter `assignee: null`
-- **[Ready for Codex](./Coordination.md#ready-for-codex)** — *deprecated* (retired 2026-06-23, THR-486) — the Linear state that fed the Codex queue
-- **[In Dev](./Coordination.md#in-dev)** — Linear state: active implementation; never close manually; use `Fixes THR-XX` auto-close
-- **[Coordination Block](./Coordination.md#coordination-block)** — mandatory handoff fields: Suggested model, Parallel-safe with, Mutex with
-- **[Parallel-safe](./Coordination.md#parallel-safe)** — issues that can be worked concurrently without file conflicts
-- **[Mutex](./Coordination.md#mutex)** — issues that cannot be worked concurrently due to shared file surfaces
-- **[Fixes THR-XX](./Coordination.md#fixes-thr-xx)** — commit body keyword that triggers Linear auto-close on merge to main; the only valid Done transition
-
 ### Process
 
 - **[Threadbearer](./Process.md#threadbearer)** — the game's name (threadbearer.co); "Threadbare" = repo/Linear codename, "The Fantasy World Simulator" = retired working title surviving only in paths
@@ -300,4 +290,4 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 
 ---
 
-*Census: 8 shards, **249 terms: 241 canonical, 5 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 65, Encounters 65, Graph 26, Traits 23, Cosmology 22, Process 20, Coordination 14, Prose 14; index coverage: **249 of 249**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 7 shards, **242 terms: 237 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 68, Encounters 65, Graph 26, Cosmology 26, Traits 23, Process 20, Prose 14; index coverage: **242 of 242**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
