@@ -16,6 +16,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "fate answers on the wedge",
+      "date": "2026-12-11",
+      "commit": "fdd63ae23",
+      "changed": [
+        "When a scene comes back, a spark circles the step's chance wedge and stops where the roll landed: inside the fill it held, outside it broke.",
+        "The cards' share of the chance is a gold slice, so a card that won the roll is seen winning it (red when it cost the step).",
+        "Quick on ordinary steps; slow with a held breath for near misses, brilliance, disaster and steps your cards decided."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
