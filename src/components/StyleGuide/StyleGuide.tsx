@@ -56,6 +56,9 @@ import { SphereIcon } from '../shared/SphereIcon';
 import { CardKeywordChip } from '../shared/CardKeywordChip';
 import { CardFace, type CardFaceModel } from '../shared/CardFace';
 import { CostPips, OddsPips } from '../shared/OddsPips';
+import { ChanceWedge } from '../shared/ChanceWedge';
+import { FORECAST_TIER_COLORS } from '../shared/CardFace';
+import { FORECAST_TIER_LADDER, FORECAST_TIER_WORDS, FORECAST_TIER_CHANCE_WORDS } from '../../data/nudge-stage-content';
 import { DeltaCluster } from '../shared/DeltaCluster';
 import { FirstUseCaption, FirstUseCaptionZone } from '../shared/FirstUseCaption';
 import {
@@ -167,6 +170,7 @@ const SECTIONS = [
   { id: 'stepdots', label: 'StepDots' },
   { id: 'rarity', label: 'Rarity' },
   { id: 'spheres', label: 'SphereIcon' },
+  { id: 'chance-wedge', label: 'ChanceWedge — odds of a step' },
   { id: 'odds-pips', label: 'OddsPips / CostPips (THR-890)' },
   { id: 'delta-cluster', label: 'DeltaCluster (THR-1082)' },
   { id: 'first-use-caption', label: 'FirstUseCaption (THR-1986)' },
@@ -1881,6 +1885,25 @@ export default function StyleGuide() {
                     </div>
                   ))}
                 </div>
+              </GameErrorBoundary>
+            </div>
+          </section>
+
+          {/* ── ChanceWedge (2026-12-11) ──────────────────── */}
+          <section id="section-chance-wedge" style={{ marginBottom: SECTION_GAP }}>
+            <SectionHeading ornamental>ChanceWedge — the odds of a step</SectionHeading>
+            <div style={{ marginTop: '1.25rem' }}>
+              <GameErrorBoundary>
+                <Label>
+                  A ring filled as far as the step tends to win, in the ladder colour. The word and
+                  its chance live in the hover, never drawn.
+                </Label>
+                {FORECAST_TIER_LADDER.map((tier) => (
+                  <div key={tier} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '0.5rem' }}>
+                    <ChanceWedge tier={tier} word={FORECAST_TIER_WORDS[tier]} color={FORECAST_TIER_COLORS[tier]} size={22} label={FORECAST_TIER_WORDS[tier]} />
+                    <span style={{ fontSize: 'var(--text-xs)' }}>{FORECAST_TIER_WORDS[tier]}: {FORECAST_TIER_CHANCE_WORDS[tier]}</span>
+                  </div>
+                ))}
               </GameErrorBoundary>
             </div>
           </section>

@@ -145,7 +145,7 @@ export const CARD_SPHERE_ICON_PX = 16;
 /** Essence price glyphs, inside the framed badge. */
 export const CARD_COST_PIP_PX = 14;
 /** The card's odds contribution. */
-export const CARD_ODDS_PIP_PX = 14;
+export const CARD_ODDS_PIP_PX = 22;
 /** Reach mark on the card's chip row — sized to sit level with the sphere mark. */
 export const CARD_REACH_ICON_PX = 16;
 /**
@@ -168,7 +168,7 @@ export const CARD_CHIP_ROW_GAP_PX = 6;
  * and draws the tier word. A card that rolls must never draw pips.
  */
 export type CardFaceOdds =
-  | { readonly kind: 'delta'; readonly value: number }
+  | { readonly kind: 'delta'; readonly value: number; readonly base?: number }
   | { readonly kind: 'forecast'; readonly tier: ForecastTier };
 
 /** A price charged outside the essence pool. */
@@ -296,11 +296,12 @@ export interface CardFaceModel {
    */
   readonly hidePicture?: boolean;
   /**
-   * 2026-12-06 — names the odds pips ("Odds") and seats them at the card's foot,
-   * so the row reads at one height across a hand. Absent ⇒ the pips sit unnamed
-   * under the effect line, as before.
+   * 2026-12-06 — seats the odds at the card's foot, so the row reads at one
+   * height across a hand. Since 2026-12-11 the mark is a wedge and carries no
+   * "Odds" label: the word is in its hover. Absent ⇒ the mark sits under the
+   * effect line, as before.
    */
-  readonly oddsLabel?: string;
+  readonly oddsAtFoot?: boolean;
   /**
    * THR-1750 — the target's Dominion band against par. Set only when the band
    * changes the price (never on Foreign ground, never on a free card — Law 56):
@@ -771,9 +772,10 @@ export function CardFace({
               {model.leanLabel}
             </span>
           )}
-          {model.odds?.kind === 'delta' && !model.oddsLabel && (
+          {model.odds?.kind === 'delta' && !model.oddsAtFoot && (
             <OddsPips
               value={model.odds.value}
+              base={model.odds.base}
               size={CARD_ODDS_PIP_PX}
               muted={dimmed}
               // THR-1713 D4 — the ★ is the *Fated odds* pip, not a cost; say so.
@@ -836,23 +838,21 @@ export function CardFace({
         {/* ── Named odds, at the foot (2026-12-06) ─────────────────
             The pips said how far a card moves the odds, but nothing on the card
             said they were odds, and they sat at a different height on every card. */}
-        {model.odds?.kind === 'delta' && model.oddsLabel && (
+        {model.odds?.kind === 'delta' && model.oddsAtFoot && (
           <div
             data-testid={`${p}-odds-row-${id}`}
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
+              justifyContent: 'flex-end',
               gap: 8,
               paddingTop: 6,
               borderTop: '1px solid rgb(var(--veil-gold-rgb) / 0.12)',
             }}
           >
-            <span style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              {model.oddsLabel}
-            </span>
             <OddsPips
               value={model.odds.value}
+              base={model.odds.base}
               size={CARD_ODDS_PIP_PX}
               muted={dimmed}
               tierTooltip={model.markTooltips ?? false}

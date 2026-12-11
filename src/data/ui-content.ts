@@ -961,7 +961,7 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   },
   'ui.nudge_glyphs': {
     label: 'Reading a Card',
-    desc: 'The framed gold token is the price in essence. The pips under the effect move the odds: more filled is stronger, hollow is room unfilled. Red triangles are a setback the card brings.',
+    desc: 'The framed gold token is the price in essence. The wedge at the foot is the step\'s chance; its bright slice is what the card adds, a red slice what it takes away.',
   },
 
   // ─── Aftermath chips (THR-1004) ───────────────────────────────────
@@ -1502,23 +1502,23 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // *Forecast tier*), then chains the ladder. Cast cards route to
   // `ui.forecast.cast.*` below, because a cast never fails outright.
   'ui.forecast.doomed': {
-    label: 'Doomed',
+    label: 'Doomed: wins about one time in ten',
     desc: 'As things stand, this attempt will almost surely fail. Your cards can lift it; fate still rolls. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.perilous': {
-    label: 'Perilous',
+    label: 'Perilous: wins about one time in four',
     desc: 'As things stand, this attempt is more likely to fail than succeed. A card or two can turn it. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.uncertain': {
-    label: 'Uncertain',
+    label: 'Uncertain: wins about one time in two',
     desc: 'As things stand, this attempt could go either way. Your cards tip it; the roll settles it. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.favorable': {
-    label: 'Favorable',
+    label: 'Favorable: wins about two times in three',
     desc: 'As things stand, this attempt will likely succeed. Likely is not certain — fate still rolls. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.fated': {
-    label: 'Fated',
+    label: 'Fated: wins about six times in seven',
     desc: 'The best word on the ladder: a sure thing needs no god. Nearly sure, never certain: fate still rolls, and now and then even a Fated step misses. See {{ui.nudge_forecast}}.',
   },
 
@@ -1588,24 +1588,24 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // a round-2 tester asked about ("Power? Cost?") is the *Fated* odds pip — it
   // was never a cost, and nothing said so. Words match `nudge-pip-vocabulary.ts`.
   'ui.card.odds.faint': {
-    label: 'Faint pips',
-    desc: 'How far this card moves the odds: a little. Dots fill as the push grows. This is what you gain — the price is the framed ✦ badge.',
+    label: 'A small push',
+    desc: 'This card lifts the odds a little: the bright slice on the wedge, added to the step\'s chance. The price is the number in the corner.',
   },
   'ui.card.odds.strong': {
-    label: 'Strong pips',
-    desc: 'How far this card moves the odds: a real push. Squares fill as it grows. This is what you gain — the price is the framed ✦ badge.',
+    label: 'A real push',
+    desc: 'This card lifts the odds a fair way: the bright slice on the wedge, added to the step\'s chance. The price is the number in the corner.',
   },
   'ui.card.odds.potent': {
-    label: 'Potent pips',
-    desc: 'How far this card moves the odds: a heavy push. Diamonds fill as it grows. This is what you gain — the price is the framed ✦ badge.',
+    label: 'A heavy push',
+    desc: 'This card lifts the odds a long way: the bright slice on the wedge, added to the step\'s chance. The price is the number in the corner.',
   },
   'ui.card.odds.fated': {
-    label: 'Fated pips',
-    desc: 'How far this card moves the odds: as far as any card can. Stars fill as it grows. This is what you gain — the price is the framed ✦ badge.',
+    label: 'The strongest push',
+    desc: 'This card lifts the odds as far as any card can: the bright slice on the wedge. It does not make the step certain. The price is the number in the corner.',
   },
   'ui.card.odds.penalty': {
-    label: 'Penalty',
-    desc: 'A setback that worsens the odds. Each ▼ is a step against the attempt — the cost of a card that gives with one hand and takes with the other.',
+    label: 'Setback',
+    desc: 'A setback that lowers the odds: the red slice carved from the wedge. The cost of a card that gives with one hand and takes with the other.',
   },
 
   // The kind tag on a coloured factor line (THR-1713 D6, Law 31). The tag says

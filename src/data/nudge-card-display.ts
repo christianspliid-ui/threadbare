@@ -24,7 +24,7 @@ import {
 import type { IconName } from './icons/iconRegistry';
 import type { ArtifactCategory } from '../types/unifiedAction';
 import type { EncounterType } from '../types/encounter';
-import { PIP_ODDS_TIERS, oddsPips } from './nudge-pip-vocabulary';
+import { PIP_ODDS_TIERS, PIP_PENALTY_TIER, oddsPips } from './nudge-pip-vocabulary';
 
 /** One essence pip. Cost is drawn, never counted out in digits. */
 export const ESSENCE_PIP_GLYPH = '✦';
@@ -135,10 +135,15 @@ export interface NudgeGlyphLegendEntry {
   readonly glyph: string;
   /** One or two words. This is a legend, not an explanation — the tooltip explains. */
   readonly label: string;
+  /** The glyph's ink, where the colour is the meaning (the setback's red slice). */
+  readonly color?: string;
 }
 
 /** THR-2061 — the odds entry's words: the hollow pip is named by what filling it means. */
-export const NUDGE_ODDS_LEGEND_LABEL = 'odds: more filled is stronger';
+export const NUDGE_ODDS_LEGEND_LABEL = 'odds: the bright slice is what the card adds';
+
+/** 2026-12-11 — odds are wedges everywhere; the legend draws the wedge as text. */
+export const NUDGE_ODDS_LEGEND_GLYPH = '◔';
 
 /**
  * The odds entry's glyphs for a set of tiers, weakest first: the weakest tier's
@@ -151,13 +156,12 @@ export function nudgeOddsLegendGlyph(tierIndexes: readonly number[]): string {
     .filter((i) => i >= 0 && i < PIP_ODDS_TIERS.length)
     .sort((a, b) => a - b)
     .map((i) => PIP_ODDS_TIERS[i]);
-  if (tiers.length === 0) return '';
-  const [lowest, ...rest] = tiers;
-  return [`${lowest.filledGlyph}${lowest.hollowGlyph}`, ...rest.map((t) => t.filledGlyph)].join(' ');
+  // 2026-12-11 — every odds mark is a wedge now, whatever its tier: one glyph names it.
+  return tiers.length === 0 ? '' : NUDGE_ODDS_LEGEND_GLYPH;
 }
 
 const PRICE_ENTRY: NudgeGlyphLegendEntry = { id: 'price', glyph: ESSENCE_PIP_GLYPH, label: 'price' };
-const SETBACK_ENTRY: NudgeGlyphLegendEntry = { id: 'setback', glyph: '▼', label: 'setback' };
+const SETBACK_ENTRY: NudgeGlyphLegendEntry = { id: 'setback', glyph: NUDGE_ODDS_LEGEND_GLYPH, label: 'red slice: setback', color: PIP_PENALTY_TIER.color };
 
 /** The full legend — every odds tier. A surface with a hand uses {@link nudgeGlyphLegendForHand}. */
 export const NUDGE_GLYPH_LEGEND: readonly NudgeGlyphLegendEntry[] = [

@@ -4,6 +4,7 @@
 //                                    a lost ending: extra URL flags ride on LOOK_QUERY
 //   node scripts/look.mjs swing      plays every card it can and stops where a step opens on
 //                                    "Your cards turned this" (a matter of luck: it may never come)
+// LOOK_HOVER=<selector> adds a picture with that element's hover open.
 // Needs a dev server: `npx vite --port 5199 --strictPort`. Pictures go to .cache/look/.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -69,6 +70,12 @@ if (!found) { console.log(`look: never reached "${want}"`); await browser.close(
 await page.waitForTimeout(SETTLE_MS);
 const tag = `${want}-${width}`;
 await page.screenshot({ path: `${OUT}/${tag}-top.png`, animations: 'disabled' });
+if (process.env.LOOK_HOVER) {
+  // LOOK_HOVER='[data-testid="nudge-forecast-pill"]' also saves the screen with that mark's hover open.
+  await page.locator(process.env.LOOK_HOVER).first().hover().catch(() => {});
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}/${tag}-hover.png`, animations: 'disabled' });
+}
 await page.evaluate(() => { const c = document.querySelector('[data-testid="veil-content-column"], [data-testid="aftermath-content-column"]'); if (c) c.scrollTop = c.scrollHeight; });
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${OUT}/${tag}-bottom.png`, animations: 'disabled' });
