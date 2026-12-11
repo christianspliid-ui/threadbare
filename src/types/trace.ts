@@ -40,7 +40,7 @@ import type {
   HuntTrackCompletedTrace,
 } from './traces/monster-traces';
 import type { SpherePressureResolvedTrace, SphereSeededTrace, SpherePointsFallbackTrace, HexPressureTrace, TownPressureTrace } from './traces/sphere-traces';
-import type { AccountLoadedTrace, AccountSavedTrace, AccountUnreadableTrace, HarvestDivineEchoPickedTrace, AccountWorldShapedTrace, AccountPlacesTiltedTrace, EchoSeededTrace, EchoSeedSkippedTrace, AgeEndedTrace, TwilightBeatsBuiltTrace, TwilightFirstLinesTrace, TwilightFallbackTrace, ResonanceMemoryCapturedTrace, ResonanceMemoryEvictedTrace, AccountHungerWokenTrace, AccountCardsUnsealedTrace } from './traces/account-traces';
+import type { AccountLoadedTrace, AccountSavedTrace, AccountUnreadableTrace, HarvestDivineEchoPickedTrace, AccountWorldShapedTrace, AccountPlacesTiltedTrace, EchoSeededTrace, EchoSeedSkippedTrace, AgeEndedTrace, AgeCloseWaitsTrace, TwilightBeatsBuiltTrace, TwilightFirstLinesTrace, TwilightFallbackTrace, ResonanceMemoryCapturedTrace, ResonanceMemoryEvictedTrace, AccountHungerWokenTrace, AccountCardsUnsealedTrace } from './traces/account-traces';
 import type { DominionBandChangeTrace, DominionTendTrace, DominionNeglectTrace, DominionRaidTrace, DominionAttunementTrace, DominionSeatFloorTrace, DominionReadTrace, DominionLensRebuiltTrace } from './traces/dominion-traces';
 import type { ItemGeneratedTrace, ItemGenerateFallbackTrace, RewardGeneratedTrace } from './traces/item-generator-traces';
 import type { LuckBagRollTrace, LuckLegendaryCycleTrace } from './traces/luck-traces';
@@ -779,6 +779,7 @@ export type TraceCategory =
   | 'echo.seed_skipped'
   // The end of the age — Twilight beats and World-Soul memories (THR-1381). Interfaces in `src/types/traces/account-traces.ts`.
   | 'age.ended'
+  | 'age.close_waits' // a won age waits for the First's Return (ageCloses.ts)
   | 'twilight.beats_built'
   | 'twilight.first_lines' // THR-2229
   | 'twilight.fallback'
@@ -1182,6 +1183,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'echo.seed_skipped',
   // The end of the age (THR-1381)
   'age.ended',
+  'age.close_waits',
   'twilight.beats_built',
   'twilight.first_lines',
   'twilight.fallback',
@@ -6310,6 +6312,7 @@ export type TraceEntry =
   | EchoSeedSkippedTrace
   // The end of the age (THR-1381)
   | AgeEndedTrace
+  | AgeCloseWaitsTrace
   | TwilightBeatsBuiltTrace
   | TwilightFirstLinesTrace
   | TwilightFallbackTrace
