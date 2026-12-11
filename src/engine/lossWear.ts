@@ -44,6 +44,10 @@ export const LOSS_WEAR_PER_LOSS = 0.15;
 export const LOSS_WEAR_PER_GRAVE_LOSS = 0.25;
 /** Wear a won scene lifts: about what an ordinary loss costs, so a win and a loss even out. */
 export const LOSS_WEAR_HEAL_PER_WIN = 0.15;
+/** Share of the bar a won scene gives back: two-thirds of what an ordinary loss takes, so a mixed run holds
+ * a mortal steady and only a losing streak drains them. Dashboard worlds 42/99/7, nobody playing: at 0.15
+ * no story ended by losses, at 0.10 one of nine did (a six-loss streak). */
+export const LOSS_WIN_RESTORES_QUINTESSENCE = 0.1;
 /** Wear that eases each tick on its own: one ordinary loss is gone after a season of rest. */
 export const LOSS_WEAR_EASE_PER_TICK = LOSS_WEAR_PER_LOSS / TICKS_PER_SEASON;
 /** Wear never quite reaches 1, so the regen ceiling is never zero. */
@@ -178,10 +182,16 @@ export function applyLossWear(
     const q = (node.properties.quintessence ?? QUINTESSENCE_DEFAULT) as number;
 
     if (!lost) {
-      if (wearBefore <= 0) return null;
+      // A win lifts wear and gives back what a loss takes from the bar, up to the
+      // ceiling the remaining wear leaves. A mortal with no bar yet has nothing to mend.
       const wearAfter = Math.max(0, wearBefore - LOSS_WEAR_HEAL_PER_WIN);
-      state.graph.updateNode(node.id, { properties: { [LOSS_WEAR_PROPERTY]: wearAfter } });
-      return { wearBefore, wearAfter, ratioAfter: getQuintessenceRatio(node) };
+      const hasBar = node.properties.quintessence != null;
+      const qAfter = hasBar ? Math.max(q, Math.min(max * (1 - wearAfter), q + max * LOSS_WIN_RESTORES_QUINTESSENCE)) : q;
+      if (wearAfter === wearBefore && qAfter === q) return null;
+      state.graph.updateNode(node.id, {
+        properties: hasBar ? { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: qAfter } : { [LOSS_WEAR_PROPERTY]: wearAfter },
+      });
+      return { wearBefore, wearAfter, ratioAfter: getQuintessenceRatio(state.graph.getNode(node.id)!) };
     }
 
     const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
