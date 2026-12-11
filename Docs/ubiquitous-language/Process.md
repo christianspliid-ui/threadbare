@@ -37,7 +37,7 @@ Every feature must address all three pillars — **Engine** (systems, tick loop,
 ### Definition of Done
 
 **Aliases:** DoD, Done Criteria, Closeout Checklist
-**Also see:** `[[Fixes THR-XX]]`, `[[Coordination Block]]`
+**Also see:** `[[Steering Tools]]`
 **Status:** canonical
 
 The mandatory closeout checklist for every completed issue: commit (with `Fixes THR-XX`), push, merge to main, verify deploy, add the per-ticket `Docs/status/`, `Docs/history/` and `Docs/changelog/` files (the generated `project-status.md` is untracked; `project-history.md` and `changelog.md` are frozen archives since 2026-10-24), update `wiring-checklist.md` if new surfaces added, update systemic wiring guide if new engine capabilities added, log all deferrals as Linear issues, log impediments. Work is not done until all items are checked.
@@ -70,7 +70,7 @@ The sharded canonical glossary (`Docs/ubiquitous-language/`) establishing the au
 **Also see:** `[[Ubiquitous Language (UL)]]`, `[[Symbol Language]]`, `[[Game Dashboards]]`
 **Status:** canonical
 
-The three views a director reads before deciding what to build, one per question about a concept: what it is **called** (the UL, this glossary), how it **looks** to the player (the symbol page at [threadbearer.co/symbols](https://threadbearer.co/symbols/), `public/symbols/`), and what it **does** in played ages (the dashboards at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/)). They point at each other: each scale on the symbol page names its UL entry and the dashboard that measures it. `CLAUDE.md` § Steering tools says when to read each.
+The three views a director reads before deciding what to build, one per question about a concept: what it is **called** (the UL, this glossary), how it **looks** to the player (the symbol page at [threadbearer.co/symbols](https://threadbearer.co/symbols/), `public/symbols/`), and what it **does** in played ages (the dashboards at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/)). They point at each other: each scale on the symbol page names its UL entry and the dashboard that measures it. All three feed one list, `NEXT.md`: its goals name the scorecard rows or the picture that says each is met, and `npm run check:steering` keeps the list, the scorecard and the builds file (`scripts/steering/builds.json`) in agreement. `CLAUDE.md` § Steering tools says when to read each.
 
 ---
 
@@ -90,7 +90,7 @@ Every mark a player reads instead of a word: the pictograms for what a thing is 
 **Also see:** `[[Steering Tools]]`
 **Status:** canonical
 
-The numbers read from played ages at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): played ages, content written against content played, outcomes and balance, progression, dice honesty, tick cost and code health, with a Game evals scorecard on top. `npm run dashboard:collect` takes a reading; a GitHub workflow takes one after each merge and nightly. A tab opens by its hash, such as `/dashboards/#dice`.
+The numbers read from played ages at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): played ages, content written against content played, outcomes and balance, progression, dice honesty, tick cost and code health, with a Game evals scorecard on top. The scorecard's rows (`public/dashboards/evals.js`) are grouped by what the game should feel like and each shows the `NEXT.md` goal it stands for; the Goals tab reads the list back with its rows, and the Builds tab shows whether each build sent to Christian moved the rows it aimed at. `npm run dashboard:collect` takes a reading; a GitHub workflow takes one after each merge and nightly. A tab opens by its hash, such as `/dashboards/#dice`.
 
 ---
 
@@ -167,7 +167,7 @@ The Linear issue label used by the `ubiquitous-language` skill when proposing a 
 ### Implementation Plan
 
 **Aliases:** Plan Doc, Design Doc, Plan
-**Also see:** `[[Design Governance]]`, `[[Definition of Done]]`, `[[Coordination Block]]`
+**Also see:** `[[Design Governance]]`, `[[Definition of Done]]`
 **Status:** canonical
 
 The design artifact in `Docs/plans/YYYY-MM-DD-<topic>.md`, authored in a design session, that turns a Linear issue into something an executor can implement. Each plan covers all three pillars (Engine, Content, UI), runs the NFP audit, lists constants and traces, marks fail-soft cases, and produces the wiring section that connects new modules to orchestrator phases, UI components, and trace categories. The design session commits the file directly via its own `docs/plan-*` PR. Distinct from the Linear state **Implementation Planning**, which is the workflow phase where the plan is being written.

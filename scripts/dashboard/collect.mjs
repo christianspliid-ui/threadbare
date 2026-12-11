@@ -17,6 +17,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
+import { readBuilds, readGoals } from '../steering/read-steering.mjs';
+import '../../public/dashboards/evals.js';
 
 // ─── Knobs ────────────────────────────────────────────────────────
 const SEEDS = [42, 99, 7];
@@ -277,6 +279,11 @@ const first = quick ? null : await tryPart('first', async () => {
   return read;
 });
 
+// The steering files: NEXT.md's goals with the scorecard rows each is measured by, and the
+// builds sent to Christian with what each aimed to move and what he said.
+const goals = await tryPart('goals', () => readGoals());
+const builds = await tryPart('builds', () => readBuilds());
+
 // Agent-player rounds are written down by hand after each round.
 const agents = await tryPart('agents', () => readJson(AGENT_ROUNDS_FILE)?.rounds ?? []);
 
@@ -317,7 +324,7 @@ const latest = {
   settings: { seeds, worldTicks, repeatTicks, playedTicks },
   timings, problems,
   repo, content, worlds: worlds ?? [], repeat, played: played ?? [], build, ci,
-  first, agents: agents ?? [], players, catalogue,
+  first, agents: agents ?? [], goals: goals ?? [], builds: builds ?? [], players, catalogue,
 };
 writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify(latest));
 
@@ -363,6 +370,8 @@ const row = {
   agentVerdict: lastRound ? r2(mean(lastRound.players.map(p => VERDICT_SCORE[p.verdict]).filter(Number.isFinite))) : null,
   agentRound: lastRound?.round ?? null,
   problems: problems.length,
+  // Every scorecard row as [met, reading], so a build can be judged by the row it aimed to move.
+  evals: Object.fromEntries(globalThis.threadbearerScorecard.computeEvals(latest).map(e => [e.id, [e.ok, e.now]])),
 };
 const historyFile = path.join(outDir, 'history.json');
 const history = (existsSync(historyFile) ? readJson(historyFile) : null) ?? [];

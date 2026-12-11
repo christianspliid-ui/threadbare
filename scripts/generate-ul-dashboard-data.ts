@@ -179,7 +179,6 @@ const SHARD_FILE_TO_ID: Record<string, ULShardId> = {
   'Traits.md': 'traits',
   'Prose.md': 'prose',
   'Graph.md': 'graph',
-  'Coordination.md': 'coordination',
   'Process.md': 'process',
 };
 

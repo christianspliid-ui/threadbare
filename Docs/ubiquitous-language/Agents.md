@@ -960,3 +960,33 @@ The licence a destroy verb needs before it may fire: a template naming a `motive
 The result names *which* motive licensed the verb (NFP #2), so a trace can say why a razing was allowed rather than only that it was.
 
 Code anchors: `src/engine/undertakingMotive.ts` (`evaluateMotiveGate`, `holdsMotive`, `resolveTargetOwners`, `resolveGateExemption`), `src/types/strategicAction.ts` (`MotiveKind`, `MotiveGateResult`).
+
+---
+
+### Crossroads
+
+**Aliases:** the roads a mortal weighs next
+**Also see:** `[[Lean]]`, `[[Thread]]`, `[[The First]]`
+**Status:** canonical (seated 2026-12-11)
+
+A held mortal's next few choices, read off their own decision board and shown to the god: as numbered marks on the map with a panel at its lower left, and on the mortal's page. The mortal decides; the god can only `[[Lean]]`. Code anchor: `src/engine/crossroads.ts`, `map.crossroadsRoads`.
+
+---
+
+### Lean
+
+**Aliases:** tip (prose), `crossroadsLean` (node property)
+**Also see:** `[[Crossroads]]`
+**Status:** canonical (seated 2026-12-11)
+
+The god's one way to steer where a held mortal goes: pay essence to make one road at the `[[Crossroads]]` more likely (toward) or less (away). It is one more multiplier on the mortal's board, held until their next full decision; the mortal may still keep to their own road. Never *move* or *send*: the god cannot walk a mortal anywhere. Code anchor: `crossroadsLeanMultiplier` in `src/engine/crossroads.ts`.
+
+---
+
+### Loss Wear
+
+**Aliases:** wear; `lossWear` (0 to 1, node property)
+**Also see:** `[[Quintessence]]`, `[[Thread]]`
+**Status:** canonical (seated 2026-12-11; Christian, 2026-12-10: "as the losses mount the quintessence stat should fall")
+
+What mounting losses do to a held mortal. Each lost scene adds wear and takes the same share of `[[Quintessence]]`, and the bar refills only as far as the wear allows; a won scene lifts some. Below `STORY_ENDING_BELOW_RATIO` a loss can end the mortal's story, more likely the lower they are: a lost fight or labour in death, a loss among people in grief, a loss of the mind in madness. The First can only die. Code anchor: `src/engine/lossWear.ts`. Measured on the dashboards by the scorecard rows `held-keep-story` and `first-alive`.
