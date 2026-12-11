@@ -162,7 +162,10 @@ describe('THR-1247 · a dealt card on the encounter stage', () => {
     }
   });
 
-  it('prints where a dealt card came from, on the card itself', () => {
+  // 2026-12-11 — Spliid: "from your repertoire ... is a lot of reading instead of either
+  // an icon, a color or nothing". The model still says where a dealt card came from;
+  // the face no longer prints it.
+  it('knows where a dealt card came from, and no longer prints it on the face', () => {
     const phase = phaseFor({ count: 3, tags: ['shadow'] });
     const dealt = phase.cards.filter((c) => isDealtNudgeId(c.id));
     expect(dealt.length).toBeGreaterThan(0);
@@ -170,10 +173,9 @@ describe('THR-1247 · a dealt card on the encounter stage', () => {
     render(<NudgePhaseShell phase={phase} onCommit={() => {}} />);
 
     for (const card of dealt) {
-      const line = screen.getByTestId(`nudge-card-provenance-${card.id}`);
-      expect(line.textContent).toMatch(/from your repertoire/iu);
-      // UI Law 13/14 — words, never numerals, anywhere on the face.
-      expect(line.textContent).not.toMatch(/\d/u);
+      expect(card.provenance?.text).toMatch(/from your repertoire/iu);
+      expect(screen.queryByTestId(`nudge-card-provenance-${card.id}`)).toBeNull();
+      expect(screen.getByTestId(`nudge-card-${card.id}`).textContent).not.toMatch(/from your repertoire/iu);
     }
   });
 
@@ -181,10 +183,7 @@ describe('THR-1247 · a dealt card on the encounter stage', () => {
     const phase = phaseFor({ count: 4, tags: ['shadow'] });
     const veil = phase.cards.find((c) => c.libraryCardId === 'card.veil.signature.darkness');
     expect(veil, 'the darkness signature was not dealt to a darkness god').toBeDefined();
-    render(<NudgePhaseShell phase={phase} onCommit={() => {}} />);
-    expect(
-      screen.getByTestId(`nudge-card-provenance-${veil!.id}`).textContent,
-    ).toMatch(/Darkness signature/u);
+    expect(veil!.provenance?.text).toMatch(/Darkness signature/u);
   });
 
   it('says a found Foundation card came from the ruins (THR-1753)', () => {
@@ -204,8 +203,7 @@ describe('THR-1247 · a dealt card on the encounter stage', () => {
         c.libraryCardId === 'card.undertow.signature.darkness',
     );
     expect(found, 'no found darkness card was dealt to the finder').toBeDefined();
-    render(<NudgePhaseShell phase={phase} onCommit={() => {}} />);
-    const line = screen.getByTestId(`nudge-card-provenance-${found!.id}`).textContent ?? '';
+    const line = found!.provenance?.text ?? '';
     expect(line).toMatch(/Darkness found in the ruins/u);
     expect(line).not.toMatch(/\d/u);
   });
