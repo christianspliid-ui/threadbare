@@ -38,6 +38,7 @@ import type {
   EncounterContract,
 } from '../../types/encounter-contract';
 import { MORAL_AXIS_POLES_BY_REACH, QUINTESSENCE_POLES } from '../../types/encounter-contract';
+import { SEED_CAPTAIN_WITHOUT_A_COMPANY } from './kept-promises';
 
 // ─── Support Bundle ──────────────────────────────────────────────
 
@@ -306,6 +307,9 @@ const SHIELD_ROAD_AFTERMATH = {
           targetAgentId: '$cast:dragan',
           delta: ROAD_AMBUSH_DRAGAN_RESENTMENT_DELTA,
         },
+        // The held-open row above ("Trade Road Safety") is kept here: the captain the
+        // road beat comes looking for whatever beat him.
+        SEED_CAPTAIN_WITHOUT_A_COMPANY,
       ],
       closeAfterSelection: true,
     },
@@ -338,6 +342,76 @@ const SHIELD_ROAD_AFTERMATH = {
     },
   ],
   reactionPrompt: 'The road is quiet. What thread does the god keep?',
+  byOutcome: {
+    failure: {
+      overview:
+        'It was not enough. The guard behind the second wagon went down with a cut across the thigh, and after that the caravan stopped being a fight and became a negotiation. ' +
+        '{cast:dragan} took the third wagon, the horses and {cast:soraya}\'s purse, and left her the driver, who died before the next waymarker. ' +
+        'He looked up at the birches once, before he left, as if he had felt something try and fail. Then he laughed.',
+      changes: [
+        {
+          id: 'shield_lost_driver',
+          kind: 'shell_state' as const,
+          title: 'The Lead Driver',
+          detail: 'Died on the road before the next waymarker, with the reins still wrapped round the brake.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Died', tooltipId: 'ui.knowledge' }],
+        },
+        {
+          id: 'shield_lost_soraya',
+          kind: 'reputation' as const,
+          title: '{cast:soraya}',
+          detail: 'Robbed of a wagon, her horses and her purse, and her driver dead. She felt something try to help, and fail.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Robbed', entityId: '$cast:soraya', visualKind: 'agent' as const }],
+        },
+        {
+          id: 'shield_lost_dragan',
+          kind: 'future_hook' as const,
+          title: 'The Captain Laughed',
+          detail: '{cast:dragan} felt the god push and beat it. He has a wagon, horses and a story about it, and his band is growing.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'a story', tooltipId: 'ui.knowledge' }],
+        },
+      ],
+      reactionPrompt: 'The caravan is robbed and the driver is dead. What does the god do now?',
+      reactions: [
+        {
+          id: 'shield_lost_react_soraya',
+          label: 'Stay with the merchant.',
+          intent: 'She lost her driver and her goods on a road the god tried to hold. The least owed is to see her home.',
+          effects: [
+            {
+              kind: 'hidden_mark' as const,
+              category: 'debt' as const,
+              severity: 0.45,
+              label: 'Tried to hold the trade road for {cast:soraya} and failed; her driver died',
+              revealFamilies: ['liminal.quest', 'trade'],
+            },
+            { kind: 'reputation_with' as const, targetAgentId: '$cast:soraya', delta: ROAD_AMBUSH_SORAYA_WARINESS_DELTA },
+          ],
+          closeAfterSelection: true,
+        },
+        {
+          id: 'shield_lost_react_captain',
+          label: 'Mark the captain who laughed.',
+          intent: '{cast:dragan} beat the god on the road. Keep a thread on him, and let him find out what that costs.',
+          effects: [
+            {
+              kind: 'hidden_mark' as const,
+              category: 'reputation_note' as const,
+              severity: 0.5,
+              label: '{cast:dragan} beat the god on the trade road and laughed about it',
+              revealFamilies: ['liminal.quest', 'road', 'iron'],
+            },
+            { kind: 'reputation_with' as const, targetAgentId: '$cast:dragan', delta: ROAD_AMBUSH_DRAGAN_RESENTMENT_DELTA },
+            SEED_CAPTAIN_WITHOUT_A_COMPANY,
+          ],
+          closeAfterSelection: true,
+        },
+      ],
+    },
+  },
 } as const;
 
 const TURN_CHAOS_AFTERMATH = {
@@ -406,6 +480,8 @@ const TURN_CHAOS_AFTERMATH = {
           label: '{cast:dragan} — potential divine asset, thread maintained',
           revealFamilies: ['liminal.quest', 'road', 'iron'],
         },
+        // The thread kept on the captain brings him back, looking for what touched him.
+        SEED_CAPTAIN_WITHOUT_A_COMPANY,
         // THR-1208 — same standing write as the other reaction: her wariness comes
         // from the ambush, not from what the god does with the bandit captain.
         {
@@ -418,6 +494,68 @@ const TURN_CHAOS_AFTERMATH = {
     },
   ],
   reactionPrompt: 'The road is quiet. What does the god do with what remains?',
+  byOutcome: {
+    failure: {
+      overview:
+        'The pause broke the way held breath breaks, all at once and loudly. Both sides came out of it angrier for having stopped. ' +
+        'The young soldier who had been staring at the driver killed him, and then stood over the body and was sick. ' +
+        'The guards drove the bandits off at the cost of one of their own. Nobody got the crate. {cast:soraya} saw the whole thing from the third wagon, and has told it in every town since as the day something stopped a fight so that it could start again worse.',
+      changes: [
+        {
+          id: 'chaos_lost_driver',
+          kind: 'shell_state' as const,
+          title: 'The Lead Driver',
+          detail: 'Killed when the false pause broke, by a young soldier who was sick afterward.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Killed', tooltipId: 'ui.knowledge' }],
+        },
+        {
+          id: 'chaos_lost_soraya',
+          kind: 'reputation' as const,
+          title: '{cast:soraya}',
+          detail: 'Tells it everywhere: something froze the fight and let it go worse. She does not pray on the road any more.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'does not pray', entityId: '$cast:soraya', visualKind: 'agent' as const }],
+        },
+        {
+          id: 'chaos_lost_road',
+          kind: 'shell_state' as const,
+          title: 'The Trade Road',
+          detail: 'Known now for the waymarker stones where a fight stopped and started again. Merchants go round.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Merchants go round', tooltipId: 'ui.knowledge' }],
+        },
+      ],
+      reactionPrompt: 'The pause broke and the driver is dead. What does the god keep of it?',
+      reactions: [
+        {
+          id: 'chaos_lost_react_soldier',
+          label: 'Watch the young soldier.',
+          intent: 'He killed a man in the second after a god let go of him, and was sick over it. That is a person who could go either way now.',
+          effects: [
+            {
+              kind: 'hidden_mark' as const,
+              category: 'concealed_action' as const,
+              severity: 0.5,
+              label: 'Held a fight in a false pause that broke; a young soldier killed the driver as it broke',
+              revealFamilies: ['liminal.quest', 'road', 'iron'],
+            },
+          ],
+          closeAfterSelection: true,
+        },
+        {
+          id: 'chaos_lost_react_withdraw',
+          label: 'Let the road forget it.',
+          intent: 'Roads forget. Merchants go round for a season, and then they stop going round.',
+          effects: [
+            { kind: 'reputation_tally' as const, key: 'iron.negative', delta: 1 },
+            { kind: 'reputation_with' as const, targetAgentId: '$cast:soraya', delta: ROAD_AMBUSH_SORAYA_WARINESS_DELTA },
+          ],
+          closeAfterSelection: true,
+        },
+      ],
+    },
+  },
 } as const;
 
 

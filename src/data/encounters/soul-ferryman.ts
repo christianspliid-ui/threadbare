@@ -37,6 +37,7 @@ import type {
   EncounterContract,
 } from '../../types/encounter-contract';
 import { MORAL_AXIS_POLES_BY_REACH, QUINTESSENCE_POLES } from '../../types/encounter-contract';
+import { SEED_COURIER_WITHOUT_CERTAINTY, SEED_WHAT_THE_RIVER_KEPT } from './kept-promises';
 
 // ─── Support Bundle ──────────────────────────────────────────────
 
@@ -251,6 +252,105 @@ const BREAK_BARGAIN_AFTERMATH = {
       polarity: 'gain' as const,
     },
   ],
+  reactionPrompt: '{cast:vesik} is sitting on the bank, free and lost. What does the god do with the man it woke?',
+  reactions: [
+    {
+      id: 'break_react_stay_with_vesik',
+      label: 'Stay near the ferryman.',
+      intent: 'Thirty-one years of tolls were paid at that crossing, and the people who paid them will hear it is broken. Keep watch on {cast:vesik} for when they come.',
+      effects: [
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'Word goes up and down the river that the soul ferryman\'s contract is broken. Some of the people who paid his toll have started walking.',
+          significance: 0.55,
+        },
+        // The held-open rows above ("Silt Crossing Closed", "Fog Thinning") are kept here.
+        SEED_WHAT_THE_RIVER_KEPT,
+      ],
+      closeAfterSelection: true,
+    },
+    {
+      id: 'break_react_let_river_close',
+      label: 'Let the river close over it.',
+      intent: 'The contract is broken and the crossing is gone. What {cast:vesik} does with his own eyes is his business now.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'star.positive', delta: 1 },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'The fog over the Silt Crossing is gone. The old ferryman {cast:vesik} was seen walking downstream, looking at everything.',
+          significance: 0.45,
+        },
+      ],
+      closeAfterSelection: true,
+    },
+  ],
+  byOutcome: {
+    failure: {
+      overview:
+        'The river held. The god found the contract and pulled, and the river pulled back, and the river had thirty-one years of practice. ' +
+        '{cast:vesik} did not drop his pole. He looked straight through the fog at the place the pull had come from, and after a long moment he named a higher price. ' +
+        '{cast:diehl} turned his horse south for the ford, four days late. Behind him the toll went up for everyone, because something had tried to break the bargain and the river had noticed.',
+      changes: [
+        {
+          id: 'break_lost_toll_raised',
+          kind: 'future_hook' as const,
+          title: 'The Toll Went Up',
+          detail: 'The river felt the god pull at its contract. {cast:vesik} now asks more of every soul he carries, and says why.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'the river', tooltipId: 'ui.knowledge' }],
+        },
+        {
+          id: 'break_lost_diehl_late',
+          kind: 'shell_state' as const,
+          title: '{cast:diehl}',
+          detail: 'Whole, and four days late with the garrison\'s letters. He saw the fog flinch and the ferryman look up.',
+          polarity: 'mixed' as const,
+          concepts: [{ text: 'four days late', entityId: '$cast:diehl', visualKind: 'agent' as const }],
+        },
+      ],
+      reactionPrompt: 'The river kept its contract and raised its price. What does the god owe the crossing?',
+      reactions: [
+        {
+          id: 'break_lost_react_answer',
+          label: 'Own the attempt.',
+          intent: 'The toll went up because the god pulled and lost. The people who pay the new price should not pay it for nothing.',
+          effects: [
+            {
+              kind: 'hidden_mark' as const,
+              category: 'mystical_contract' as const,
+              severity: 0.5,
+              label: 'Pulled at the soul ferryman\'s contract and lost; the river raised its toll and remembers who pulled',
+              revealFamilies: ['liminal.quest', 'star', 'quintessence'],
+            },
+            {
+              kind: 'recent_event' as const,
+              eventType: 'narrative' as const,
+              message: 'The soul ferryman\'s toll has gone up. Travellers at the Silt Crossing say something tried to break the bargain and failed.',
+              significance: 0.55,
+            },
+          ],
+          closeAfterSelection: true,
+        },
+        {
+          id: 'break_lost_react_withdraw',
+          label: 'Withdraw from the river.',
+          intent: 'A god that loses a pull with a river does not pull twice in the same season.',
+          effects: [
+            { kind: 'reputation_tally' as const, key: 'star.negative', delta: 1 },
+            {
+              kind: 'recent_event' as const,
+              eventType: 'narrative' as const,
+              message: 'The fog over the Silt Crossing is thicker than it was, and the toll is higher.',
+              significance: 0.45,
+            },
+          ],
+          closeAfterSelection: true,
+        },
+      ],
+    },
+  },
 } as const;
 
 const STEADY_COURIER_AFTERMATH = {
@@ -286,6 +386,100 @@ const STEADY_COURIER_AFTERMATH = {
       polarity: 'mixed' as const,
     },
   ],
+  reactionPrompt: '{cast:diehl} is on the far bank, lighter than he should be. What does the god keep of him?',
+  reactions: [
+    {
+      id: 'steady_react_keep_watch_on_diehl',
+      label: 'Keep an eye on the courier.',
+      intent: 'He paid his certainty to get the letters across. A courier with no certainty will be handed a letter one day that needs some.',
+      effects: [
+        {
+          kind: 'hidden_mark' as const,
+          category: 'soul_diminishment' as const,
+          severity: 0.4,
+          label: '{cast:diehl} paid his certainty at the crossing, steadied onto the punt by the god',
+          revealFamilies: ['liminal.quest', 'heart'],
+        },
+        // The held-open row above ("Silt Crossing Persists") is kept here.
+        SEED_COURIER_WITHOUT_CERTAINTY,
+      ],
+      closeAfterSelection: true,
+    },
+    {
+      id: 'steady_react_let_toll_stand',
+      label: 'Let the toll stand.',
+      intent: 'The letters arrived. The crossing works as it always has, and the price is the price.',
+      effects: [
+        { kind: 'reputation_tally' as const, key: 'heart.negative', delta: 1 },
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'The garrison has its letters on time. The courier who carried them has stopped saying why the work matters.',
+          significance: 0.45,
+        },
+      ],
+      closeAfterSelection: true,
+    },
+  ],
+  byOutcome: {
+    failure: {
+      overview:
+        '{cast:diehl} got as far as putting one foot on the punt. Then he looked at {cast:vesik}\'s hand, held out for the price, and took his foot back. ' +
+        'He rode south for the ford with the letters, four days out of his way. He arrived after the garrison had marched on the information it did not have, ' +
+        'and he spent a night in the guardhouse for it. He still has his certainty. It has told him, every day since, that he should have crossed.',
+      changes: [
+        {
+          id: 'steady_lost_letters_late',
+          kind: 'shell_state' as const,
+          title: 'The Garrison',
+          detail: 'Marched four days before its letters arrived, on old orders. Somebody will be blamed for what happened on that march.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'old orders', tooltipId: 'ui.knowledge' }],
+        },
+        {
+          id: 'steady_lost_diehl',
+          kind: 'shell_state' as const,
+          title: '{cast:diehl}',
+          detail: 'Kept his certainty and lost his post. Certain, now, that he failed.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'lost his post', entityId: '$cast:diehl', visualKind: 'agent' as const }],
+        },
+      ],
+      reactionPrompt: '{cast:diehl} kept his soul and lost his post. What does the god do about the courier it could not steady?',
+      reactions: [
+        {
+          id: 'steady_lost_react_stay',
+          label: 'Stay with the courier.',
+          intent: 'He refused a price that was too high, and was punished for it. Someone should tell him the refusal was not the failure.',
+          effects: [
+            {
+              kind: 'hidden_mark' as const,
+              category: 'debt' as const,
+              severity: 0.4,
+              label: 'Could not steady {cast:diehl} onto the punt; he lost his post for the four days',
+              revealFamilies: ['liminal.quest', 'heart'],
+            },
+            { kind: 'bond_change' as const, withAgentId: '$cast:diehl', sentimentDelta: 0.1, trustDelta: 0.05 },
+          ],
+          closeAfterSelection: true,
+        },
+        {
+          id: 'steady_lost_react_leave',
+          label: 'Leave him to the ford road.',
+          intent: 'He chose the long way. The long way has its own price, and he is paying it.',
+          effects: [
+            {
+              kind: 'recent_event' as const,
+              eventType: 'narrative' as const,
+              message: 'A courier lost his post for bringing the garrison\'s letters four days late by the ford road.',
+              significance: 0.4,
+            },
+          ],
+          closeAfterSelection: true,
+        },
+      ],
+    },
+  },
 } as const;
 
 

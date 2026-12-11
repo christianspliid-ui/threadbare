@@ -53,6 +53,7 @@ import type {
 } from '../../types/encounter-contract';
 import { MORAL_AXIS_POLES_BY_REACH, QUINTESSENCE_POLES } from '../../types/encounter-contract';
 import { DEAL_DEFAULT_COUNT } from '../nudge-constants';
+import { SEED_AUDIT_REACHES_THE_FORGE, SEED_CAPTAIN_BRINGS_A_BLADE } from './kept-promises';
 
 // ─── Support Bundle ──────────────────────────────────────────────
 
@@ -410,13 +411,8 @@ const FORGE_TRUTH_AFTERMATH = {
           message: 'The god stays near the forge. {cast:maren_ironhewn} rebuilds with its help, more skilled and more dependent.',
           significance: 0.6,
         },
-        {
-          kind: 'encounter_seed' as const,
-          encounterFamily: 'crafting.quest',
-          delayTicks: 15,
-          priority: 1.1,
-          seedLabel: 'Forge-master as ongoing mortal thread',
-        },
+        // The audit the forge-master asked for comes back to the forge-master's own work.
+        SEED_AUDIT_REACHES_THE_FORGE,
       ],
     },
   ],
@@ -483,6 +479,9 @@ const TEMPER_NARRATIVE_AFTERMATH = {
           label: 'Concealed the full scope of {cast:dalla}\'s weapons fraud at {cast:maren_ironhewn}\'s forge',
           revealFamilies: ['investigation', 'mercenary', 'crafting'],
         },
+        // The held-open row above ("The Concealed Truth") is kept here: a hidden bad
+        // blade breaks in a fight, and the captain comes back for the true count.
+        SEED_CAPTAIN_BRINGS_A_BLADE,
       ],
     },
     {
@@ -508,13 +507,8 @@ const TEMPER_NARRATIVE_AFTERMATH = {
           label: 'Concealed the full scope of {cast:dalla}\'s weapons fraud — but prepared for eventual discovery',
           revealFamilies: ['investigation', 'mercenary', 'crafting'],
         },
-        {
-          kind: 'encounter_seed' as const,
-          encounterFamily: 'crafting.quest',
-          delayTicks: 25,
-          priority: 1.2,
-          seedLabel: 'The truth surfaces at {cast:maren_ironhewn}\'s forge',
-        },
+        // The truth surfaces the way the hidden mark says it will: through the captain.
+        SEED_CAPTAIN_BRINGS_A_BLADE,
       ],
     },
   ],
@@ -625,6 +619,8 @@ const FORGE_TRUTH_ENDINGS: AftermathVariant = {
         'them under guard, to work off the debt. {cast:maren_ironhewn}\'s racks stand empty. The guild elders ' +
         'have begun an audit of every apprentice in the district.',
       changes: keepChanges(FORGE_TRUTH_AFTERMATH, ['truth_dalla_exiled', 'truth_guild_audit']),
+      // The audit still runs on a loss, so the reactions that follow it still apply.
+      reactions: FORGE_TRUTH_AFTERMATH.reactions,
     },
     critical_failure: {
       overview:
@@ -632,6 +628,8 @@ const FORGE_TRUTH_ENDINGS: AftermathVariant = {
         'and called {cast:maren_ironhewn} a fraud at the gate. {cast:torve_ashgrip} tells the same story in ' +
         'every town on the Greycloaks\' road. {cast:dalla} left in chains. The guild\'s audit starts with {cast:maren_ironhewn}\'s own racks.',
       changes: keepChanges(FORGE_TRUTH_AFTERMATH, ['truth_dalla_exiled', 'truth_guild_audit']),
+      // The audit still runs on a loss, so the reactions that follow it still apply.
+      reactions: FORGE_TRUTH_AFTERMATH.reactions,
     },
   },
 };

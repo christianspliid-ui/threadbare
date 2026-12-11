@@ -194,6 +194,8 @@ export const CONTENT_OBJECT_KINDS: readonly ContentObjectKind[] = [
       // Sequels an ending promised (`sequel.pilgrim.*`, `sequel.oracle.*`): seed-only
       // scenes planted by the ending that held the row open, registry-only as above.
       'sequel.',
+      // More answers to a grudge (`rival.strike.*`, #rival_strike): seed-only, registry-only as above.
+      'rival.strike.',
       // A big work's deciding hour (`work.climax.*`): seed-only scenes staged by
       // `undertakingClimax.ts`, registry-only as above.
       'work.',

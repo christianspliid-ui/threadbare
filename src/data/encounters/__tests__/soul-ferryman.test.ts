@@ -183,14 +183,20 @@ describe('Soul Ferryman — aftermath config', () => {
     expect(variant.overview).toContain('far bank');
   });
 
-  it('break aftermath has no reactions (consequence is clean)', () => {
+  // 2026-12-09: both endings held a row open ("Silt Crossing Closed", "Silt Crossing
+  // Persists") and planted nothing. Each now offers one reaction that keeps it.
+  it('break aftermath can keep its promise: the toll-payers come back', () => {
     const variant = config.variants['negative'];
-    expect(variant.reactions).toBeUndefined();
+    const planted = (variant.reactions ?? []).flatMap(r => r.effects)
+      .filter(e => e.kind === 'encounter_seed' && e.templateId === 'sequel.ferryman.what_the_river_kept');
+    expect(planted).toHaveLength(1);
   });
 
-  it('steady aftermath has no reactions (consequence is clean)', () => {
+  it('steady aftermath can keep its promise: the courier comes back', () => {
     const variant = config.variants['positive'];
-    expect(variant.reactions).toBeUndefined();
+    const planted = (variant.reactions ?? []).flatMap(r => r.effects)
+      .filter(e => e.kind === 'encounter_seed' && e.templateId === 'sequel.ferryman.the_courier_without_certainty');
+    expect(planted).toHaveLength(1);
   });
 
   it('break aftermath has changes covering key consequences', () => {

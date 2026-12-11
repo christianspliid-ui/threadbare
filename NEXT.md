@@ -28,8 +28,8 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 3. **A loss is a cool failure, and what an ending promises comes back.** Christian: "just failing with no consequence is boring"; the aftermath is a payoff, good or bad.
    - **Met when:** a lost scene leaves its own ending and a mark on the world, and an ending that holds a thread open plants a sequel that arrives with its people in it.
    - **Scorecard:** `loss-leaves-something`, `promise-kept`, `sequel-returns`
-   - **Now:** 62% of scene paths leave something on a loss (`npm run census:losses`). 39 of 142 endings promise a sequel and plant nothing (`npm run census:promises`). A planted sequel does return (96%).
-   - **Next:** written loss endings, most-met first (the four `fight.*` templates lead); sequels for the 39 endings (The Brink Rescue, Flawed Steel, Road Ambush, The Soul Ferryman, the comet omen lead; a generic fallback was rejected); two or three more retribution scenes beside The Hired Knives; 16 endings promise a story no scene tells; losses that plant a threat at the place.
+   - **Now:** 62% of scene paths leave something on a loss (`npm run census:losses`). 26 of 142 endings promise a sequel and plant nothing (`npm run census:promises`; was 39 before the content pass, `src/data/encounters/kept-promises.ts`). A planted sequel does return (96%).
+   - **Next:** written loss endings, most-met first (the four `fight.*` templates lead); sequels for the 26 endings (the comet omen, The Apotheosis and the courtyard duel lead; a generic fallback was rejected); 16 endings promise a story no scene tells; losses that plant a threat at the place.
 
 4. **Your hand shows in the story.** The cards are asked for, belong to the scene, and playing them changes what happens next. Christian: scenes and undertakings are "the meat and potatoes".
    - **Met when:** cards turn a fair share of the rolls they are played on, the god uses most of the cards it holds, and the age cannot be won without playing.
