@@ -6,7 +6,7 @@
       "filename": "Cosmology.md",
       "title": "Cosmology",
       "contentAdjacent": true,
-      "termCount": 26,
+      "termCount": 27,
       "blurb": "Content-adjacent shard. Terms covering the cosmic system: Reaches, Spheres, domain capability, prerequisites."
     },
     {
@@ -579,6 +579,37 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Cosmology.md#run",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "season",
+      "name": "Season",
+      "aliases": [
+        "the god's season; the top bar's season (`GameState.clock.season`)"
+      ],
+      "status": "canonical",
+      "statusNote": "2026-12-11, Christian's direction",
+      "oneLiner": "one of the god's four seasons in a run (one age is one year): spring the Call, summer the Trials, autumn to the Ordeal, winter the Return",
+      "body": "One of the god's four seasons in a run: one age is one year. Spring is the First's Call, summer the Road of Trials, autumn the Crisis and the Ordeal, winter the Return and the Twilight (`AGE_SEASON_ENDS` on Doom progress). A season only moves forward, and each turn writes one line in the Chronicle. The top bar's season and year read the age (year = the run's number). Code: `ageSeasonIndex` in `src/engine/ageSeason.ts`, words in `src/data/age-season-content.ts`. The world's old 90-tick calendar season (`deriveSeasonAndYear`) stands only behind `CALENDAR_SEASON_IS_THE_AGES`.",
+      "seeAlso": [
+        {
+          "raw": "Run",
+          "termName": "Run",
+          "resolvedSlug": "cosmology#run"
+        },
+        {
+          "raw": "Rung",
+          "termName": "Rung",
+          "resolvedSlug": "cosmology#rung"
+        },
+        {
+          "raw": "The First",
+          "termName": "The First",
+          "resolvedSlug": "agents#the-first"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#season",
       "contentAdjacent": true
     },
     {

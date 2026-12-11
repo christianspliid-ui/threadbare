@@ -220,6 +220,14 @@ One god's life in one world, from Remembrance to the harvest. Each run wakes in 
 
 ---
 
+### Season
+
+**Aliases:** the god's season; the top bar's season (`GameState.clock.season`)
+**Also see:** `[[Run]]`, `[[Rung]]`, `[[The First]]`
+**Status:** canonical (2026-12-11, Christian's direction)
+
+One of the god's four seasons in a run: one age is one year. Spring is the First's Call, summer the Road of Trials, autumn the Crisis and the Ordeal, winter the Return and the Twilight (`AGE_SEASON_ENDS` on Doom progress). A season only moves forward, and each turn writes one line in the Chronicle. The top bar's season and year read the age (year = the run's number). Code: `ageSeasonIndex` in `src/engine/ageSeason.ts`, words in `src/data/age-season-content.ts`. The world's old 90-tick calendar season (`deriveSeasonAndYear`) stands only behind `CALENDAR_SEASON_IS_THE_AGES`.
+
 ### Echo
 
 **Aliases:** `EchoDefinition` (`src/types/echo.ts`)
