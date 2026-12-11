@@ -16,6 +16,18 @@ Christian is chat-only and reads plain language. He does not read diffs, pull re
 
 Add a rule to this file only after a real failure shows it is needed, and prefer a check that runs over a sentence that warns.
 
+## Steering tools
+
+Three views of the same game. Read the one that answers your question before you decide what to build, and keep the one your change touches up to date.
+
+- **Dashboards**, [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): what the game does in played ages. Read the Game evals scorecard and "What to look at" before picking from `NEXT.md`, and say which number a build should move. A tab opens by hash (`/dashboards/#dice`). Add a number in `scripts/dashboard/` when a played build shows a problem a number could have caught.
+- **Symbols**, [threadbearer.co/symbols](https://threadbearer.co/symbols/) (`public/symbols/`): every mark a player reads, what it means, where it appears, its hover, and which marks still mean two things. Before you add or change anything a player sees often, find its row; a new scale gets a row. `npm run symbols:icons` after an icon change (a test fails otherwise), `npm run symbols:capture` after a visible change to a scale.
+- **Word list**, [`Docs/ubiquitous-language/`](Docs/ubiquitous-language/README.md) (in game at `/?view=ul`): the one name for each concept, used in code, tooltips and messages to Christian. A new concept gets an entry. Each row on the symbol page names its entry and the dashboard that measures it.
+
+## Symbols over words
+
+Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule." Anything a player sees often is a number or a mark on screen, with its word in the game's `Tooltip`. Story prose, names and the choices themselves stay words. One mark, one meaning: check "Same mark, two meanings" on the symbol page before you reuse a shape. This replaces the old "words, never numerals" and "pips annotate words" laws (Law 13, Law 15) that many code comments still cite; where a comment cites them, follow this rule. It is written here because the game once drew odds and difficulty as marks and drifted back to words.
+
 ## Running the game
 
 Node 22+. `npm install` · `npm run dev` · `npm test` · `npx vite build` · `npm run cli -- --seed 42 --map medium` (headless).

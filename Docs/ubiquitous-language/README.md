@@ -4,7 +4,7 @@
 
 > **In-app dashboard:** browse + search this glossary at [`?view=ul`](http://localhost:5173/?view=ul) (UL Interactive Dashboard, THR-289). Cross-shard search, See-Also navigation, drift badges. Reads a build-generated snapshot of the markdown shards.
 
-Load this file at session start (referenced from CLAUDE.md). Load specific shard files on demand when the task references their terms. The full shard files contain entry definitions; this index is the lightweight always-load footprint (~3k tokens).
+Load this file at session start (CLAUDE.md § Steering tools points here). Load specific shard files on demand when the task references their terms. The full shard files contain entry definitions; this index is the lightweight always-load footprint (~3k tokens).
 
 ---
 
@@ -283,6 +283,9 @@ Load this file at session start (referenced from CLAUDE.md). Load specific shard
 - **[Definition of Done](./Process.md#definition-of-done)** — mandatory closeout: commit, push, merge, deploy, update docs, log deferrals + impediments
 - **[Design Governance](./Process.md#design-governance)** — the pre-implementation design checklist; authoritative home `Docs/canon/design-governance.md` (this index deliberately carries no step list — the last copy drifted to 8 steps against the authority's 15)
 - **[Ubiquitous Language (UL)](./Process.md#ubiquitous-language-ul)** — this sharded glossary; authority on terminology when sources disagree
+- **[Steering Tools](./Process.md#steering-tools)** — the three views a director reads: this glossary (what a concept is called), the symbol page (how it looks), the dashboards (what it does in play)
+- **[Symbol Language](./Process.md#symbol-language)** — every mark a player reads instead of a word; the icon on screen, the word in the tooltip (Christian, 2026-12-11); shown at threadbearer.co/symbols
+- **[Game Dashboards](./Process.md#game-dashboards)** — numbers from played ages at threadbearer.co/dashboards, refreshed after each merge and nightly
 - **[Domain Canon Page](./Process.md#domain-canon-page)** — ≤200-line navigation doc at `Docs/canon/<domain>.md`; agent Step 0 for authoring; points at specs, never owns definitions
 - **[Grill-me](./Process.md#grill-me)** — adversarial pre-design questioning skill; Design Governance step 0 for non-trivial work
 - **[Vision Audit](./Process.md#vision-audit)** — Design Governance step 7; verify design doesn't silently contradict a Vision premise
@@ -297,4 +300,4 @@ Load this file at session start (referenced from CLAUDE.md). Load specific shard
 
 ---
 
-*Census: 8 shards, **246 terms: 238 canonical, 5 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 65, Encounters 65, Graph 26, Traits 23, Cosmology 22, Process 17, Coordination 14, Prose 14; index coverage: **246 of 246**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 8 shards, **249 terms: 241 canonical, 5 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 65, Encounters 65, Graph 26, Traits 23, Cosmology 22, Process 20, Coordination 14, Prose 14; index coverage: **249 of 249**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*

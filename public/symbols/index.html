@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadbearer's symbol language</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A map key for the game Threadbearer: every symbol the player reads (odds, price, skill, quality, change, progress, kinds of things), shown as it looks in the game, with what it means, where it appears and whether it explains itself on hover. Dark atlas-legend styling with screenshots, a live sheet of all pictograms, a list of symbols that mean two things, and the recurring text that should become a symbol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a director's working legend, plain and exact, in the game's own night palette.
+   IDEA: the key printed in the corner of an atlas map, each mark beside its meaning.
+   PICTURE: the dot doing six different jobs, cut straight from the game.
+   COLOUR and TYPE: the game's abyss black, its gold, green for help, red for harm; Cinzel titles, Alegreya Sans text.
+   LAYOUT: one key per row: the mark as seen, then meaning, where, hover, verdict. */
+:root{color-scheme:dark;--bg:#0b0b0f;--panel:#15151b;--line:#2a2833;--ink:#e8e2d2;--dim:#a49d8c;--gold:#d4a040;--good:#7fcf8e;--bad:#e5735f;--mix:#c9a2e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+h1,h2,h3{font-family:Cinzel,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px)}h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:19px;max-width:68ch;color:var(--ink)}.dim{color:var(--dim)}
+.tools{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;padding:10px max(5vw,16px);background:#0f0f14;border-bottom:1px solid var(--line);font-size:15px}.tools b{font-family:Cinzel,serif;color:var(--dim);font-size:13px}.tools a[aria-current]{color:var(--ink);text-decoration:none}
+nav.scroll{display:flex;gap:18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:#0f0f14;font-size:15px}
+nav a{text-decoration:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,48px);align-items:center}
+.keybox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.keybox .row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.keybox .row:last-child{border:0}.keybox img{max-width:100%;max-height:42px;width:auto;height:auto;display:block;border-radius:4px}
+.keybox .row span{font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}.stat b{display:block;font:700 34px/1 Cinzel,serif;color:var(--gold)}.stat{font-size:15px;color:var(--dim)}
+.key{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+.key .shot img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+.key dl{margin:8px 0 0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 12px;font-size:16px}
+.key dt{color:var(--dim)}.key dd{margin:0}
+.v{display:inline-block;padding:1px 10px;border-radius:99px;font-size:14px;font-weight:700;border:1px solid}
+.v.sym{color:var(--good);border-color:var(--good)}.v.txt{color:var(--bad);border-color:var(--bad)}.v.mix{color:var(--gold);border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card img{max-width:100%;height:auto;display:block;border-radius:4px;margin:10px 0}
+ol.rank{padding-left:1.3em}ol.rank li{margin-bottom:12px}
+.marks{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:12px 0}
+.mk{margin:0;text-align:center;font-size:13px}.mk figcaption{color:var(--dim)}.sep{width:24px}
+#sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-top:14px}
+.ic{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 4px;text-align:center;font-size:12px;color:var(--dim);line-height:1.25}
+.ic svg{width:30px;height:30px;color:var(--ink);display:block;margin:0 auto 4px}.ic.own svg{color:var(--mix)}
+.ic b{display:block;color:var(--ink);font-weight:500;font-size:12px;overflow-wrap:anywhere}
+input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:16px 'Alegreya Sans';padding:10px 12px;border-radius:6px;width:min(100%,360px)}
+input:focus-visible{outline:2px solid var(--gold)}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:500}
+.scroll{overflow-x:auto}code{font-size:14px;overflow-wrap:anywhere;color:var(--dim)}
+.call{border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0}
+@media(max-width:820px){.hero,.key{grid-template-columns:minmax(0,1fr)}.keybox .row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--dim)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="tools"><b>Steering tools</b> <a href="/dashboards/">Dashboards</a> <a href="/symbols/" aria-current="page">Symbols</a> <a href="/?view=ul">Word list</a></div>
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>The game speaks in symbols already, but one dot does six jobs</h1>
+    <p class="lede">Threadbearer has a strong set of pictures for <em>what a thing is</em> (237 carved icons, one idea each) and a weak, mixed language for <em>how much</em>. Fourteen "how much" scales are on screen today. Six of them are words only, and the plain dot carries six unrelated meanings.</p>
+    <p class="dim">Pictures from the build of 11 December 2026 at 1920×1080, seeded world, and the game's own style guide. Retake them with <code>npm run symbols:capture</code>; the pictogram sheet below is read from the game's list (<code>npm run symbols:icons</code>). Each scale names its entry in the word list and the dashboard that measures it.</p>
+    <div class="call"><b>The rule (Christian, 11 December 2026):</b> "move the concept word to the tooltip, use the icon in the UI is the general rule." Things a player sees often are a number or a mark on screen, and the word that names them lives in the hover. Odds on a scene become a chance wedge: a circle filled as far as the step really wins.</div>
+    <div class="stats">
+      <div class="stat"><b>14</b>"how much" scales</div>
+      <div class="stat"><b>6</b>are words only</div>
+      <div class="stat"><b>6</b>meanings of a dot</div>
+      <div class="stat"><b>5×</b>"ODDS" on one scene</div>
+    </div>
+  </div>
+  <div class="keybox" aria-label="The dot and the circled number, each doing a different job">
+    <div class="row"><img src="img/dot-odds.png" alt="Five green dots on a card"><span>How far a card moves the odds</span></div>
+    <div class="row"><img src="img/dot-steps.png" alt="Three dots and 1 of 3"><span>Which step of the scene you are on</span></div>
+    <div class="row"><img src="img/dot-refill.png" alt="Mind 39 of 40 with three small dots"><span>How fast an essence pool refills</span></div>
+    <div class="row"><img src="img/dot-reach.png" alt="Eye, Blinkered, one of five dots"><span>The god's rank in a Reach</span></div>
+    <div class="row"><img src="img/dot-rival.png" alt="Economic Scheme, Done, four orange dots"><span>A rival god's scheme progress</span></div>
+    <div class="row"><img src="img/dot-help.png" alt="Three coloured dots, green lines help"><span>A legend for green and red lines</span></div>
+    <div class="row"><img src="img/num-roads.png" alt="Circled 1 beside a road"><span>Circled number: a road the First may take</span></div>
+    <div class="row"><img src="img/num-doom.png" alt="Red circled 2 beside Reality Cracks"><span>Circled number: a Doom stage</span></div>
+    <div class="row"><img src="img/num-lens.png" alt="Lens tabs with boxed 1 and 2"><span>Boxed number: a keyboard key</span></div>
+    <div class="row"><img src="img/num-badge.png" alt="Rivals with a small 3"><span>Small number: a count</span></div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#scales">How much: the scales</a><a href="#kinds">What it is: the pictures</a><a href="#collisions">Same mark, two meanings</a><a href="#text">Text that should be a symbol</a><a href="#rules">The old rules say the opposite</a><a href="#first">What I'd change first</a><a href="#where">Where each lives</a>
+</nav>
+
+<section class="band" id="scales"><div class="wrap">
+  <h2>How much: the scales</h2>
+  <p class="lede">Every magnitude the player reads, in the order they meet it. The verdict says whether it is a symbol today: <span class="v sym">symbol</span> <span class="v mix">mixed</span> <span class="v txt">words</span>.</p>
+
+  <div class="key"><div class="shot"><img src="img/scene-header.png" alt="Scene header: Tests, Eye, Kael Perceptive middle of five; Odds Favorable"><img src="img/hand-foot.png" alt="Hand footer: Odds Favorable, wins about two times in three"></div>
+  <div><h3>1. Odds of a scene step</h3><dl>
+    <dt>Looks</dt><dd>A word in a pill, worst to best: Doomed, Perilous, Uncertain, Favorable, Fated. Under the hand, a second line: "wins about two times in three".</dd>
+    <dt>Where</dt><dd>Scene header, under the hand, again in the ending's sentence ("It looked Favorable").</dd>
+    <dt>Hover</dt><dd>Yes, the game's tooltip.</dd>
+    <dt>Verdict</dt><dd><span class="v txt">words</span> The word "ODDS" is printed five times on one scene screen, plus a legend sentence. A die-face mark for these five steps was built in September at your request and is no longer used (see "The old rules say the opposite").</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Encounters.md#forecast-tier">Forecast tier</a></dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#dice">Dice and chance</a>: odds given against odds that happened</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/sg-odds-pips.png" alt="Odds pips: dots, squares, diamonds, stars, red triangles"></div>
+  <div><h3>2. How far a card moves the odds</h3><dl>
+    <dt>Looks</dt><dd>Five slots that fill. The shape climbs with strength: dots (Faint), squares (Strong), diamonds (Potent), stars (Fated). A red ▼ is a setback.</dd>
+    <dt>Where</dt><dd>Bottom of each card in a scene hand.</dd>
+    <dt>Hover</dt><dd>The game's tooltip on scene cards; elsewhere the browser's plain title.</dd>
+    <dt>Verdict</dt><dd><span class="v sym">symbol</span> The best-built scale in the game. Its weak points are borrowed shapes: the dot, the diamond and the word "Fated" all mean something else elsewhere.</dd>
+    <dt>Word list</dt><dd>No entry yet</dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#dice">Dice and chance</a></dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/cards.png" alt="Four cards with price boxes 6 Mind, 8 Mind, 6 Time, 9 Mind"><img src="img/rail-cards.png" alt="Left rail: Mortal Thread, Mind · 10 essence"></div>
+  <div><h3>3. Price</h3><dl>
+    <dt>Looks</dt><dd>On a card face: a gold number in a box, then the sphere spelled out ("6 MIND"), red when you cannot pay, "Free" at zero. In the left rail the same price is a sentence: "Mind · 10 essence".</dd>
+    <dt>Where</dt><dd>Card faces, the cards list in the left rail, the hand's "39 Mind · 12 Time essence left".</dd>
+    <dt>Hover</dt><dd>Yes on the card face.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> The number is right. The sphere name should be the sphere mark that already sits beside every pool, and the rail should draw the same box as the card.</dd>
+    <dt>Word list</dt><dd>No entry yet</dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#progress">Progression</a>: god cards by sphere</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/rail-essence.png" alt="Essence pools with numbers, bars, refill dots and arrows"></div>
+  <div><h3>4. Essence pools</h3><dl>
+    <dt>Looks</dt><dd>Sphere mark, "39 / 40", a coloured bar, three small dots for refill speed, a green ↑ (or a dash when full).</dd>
+    <dt>Where</dt><dd>Left rail, always.</dd>
+    <dt>Hover</dt><dd>Yes, the whole row.</dd>
+    <dt>Verdict</dt><dd><span class="v sym">symbol</span> Good. The line "how fast each pool refills" stays under it for the whole game, and the dots repeat the dot problem.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Cosmology.md#sphere">Sphere</a></dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#systems">Systems and balance</a>: essence in the pools</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/step2-header.png" alt="Tests Heart, Kael Revered highest of five; Odds Fated"><img src="img/god-reaches.png" alt="God's reaches: Eye Blinkered with dots"><img src="img/sg-reachstanding.png" alt="Reach rank words Clumsy to Monumental"></div>
+  <div><h3>5. A mortal's skill in a Reach</h3><dl>
+    <dt>Looks</dt><dd>In a scene: the Reach's mark, its name, then a rank word and its place, "Perceptive, middle of five". Each Reach has its own five words (Stone runs Clumsy to Monumental). The god's own Reaches in the rail use a word and five dots.</dd>
+    <dt>Where</dt><dd>Scene header, character sheet, the god's rail.</dd>
+    <dt>Hover</dt><dd>Yes, on the Reach name.</dd>
+    <dt>Verdict</dt><dd><span class="v txt">words</span> The dots were taken off the scene header on purpose because they looked like odds pips. That is a collision fixed by removing the symbol, so the text "middle of five" stands in.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Cosmology.md#reach">Reach</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Cosmology.md#domain-capability">Domain Capability</a></dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#progress">Progression</a>: best skill of each living mortal</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/sg-rarity.png" alt="Rarity words Mundane, Storied, Mythic, Legendary and coloured left borders"></div>
+  <div><h3>6. Quality (rarity)</h3><dl>
+    <dt>Looks</dt><dd>A coloured word: Mundane (silver), Storied (copper), Mythic (violet), Legendary (gold). Rows get a coloured left edge.</dd>
+    <dt>Where</dt><dd>Some card faces, artifacts, Codex entries.</dd>
+    <dt>Hover</dt><dd>No.</dd>
+    <dt>Verdict</dt><dd><span class="v txt">words</span> The Mythic violet (#4b0082) is close to invisible on the black ground. No mark exists for a tier.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Traits.md#rarity-band">Rarity Band</a></dd>
+    <dt>Measured</dt><dd>Not measured</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/win-chip.png" alt="Bond, Vara's reputation, rose, two green triangles"><img src="img/loss-chip.png" alt="Bond, reputation with the father, wrapped over three lines, no triangle"></div>
+  <div><h3>7. What changed after a scene</h3><dl>
+    <dt>Looks</dt><dd>Green ▲ to ▲▲▲ for gains, red ▼ for losses, a gold ◆ for a way that opened, plus a word ("rose") and a category word (BOND, SCAR, BOON, PATH).</dd>
+    <dt>Where</dt><dd>Endings, Mandate window, character sheet.</dd>
+    <dt>Hover</dt><dd>The browser's plain title only.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> "rose" says what ▲▲ already says. In the lost Star Pilgrim ending the Bond row has no triangle at all and its label wraps onto three lines.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Encounters.md#consequence-chip">Consequence Chip</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Encounters.md#aftermath">Aftermath</a></dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#content">Content</a>: loss endings, promises kept</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/win-dots.png" alt="Two green dots, all 2 resolved"><img src="img/loss-dots.png" alt="Two red dots, all 2 resolved"><img src="img/sg-stepdots.png" alt="Step dots and the square fight clock"></div>
+  <div><h3>8. Steps of a scene, and the fight clock</h3><dl>
+    <dt>Looks</dt><dd>Dots: green done, gold current, dim to come, red lost. Then "1 of 3" or "all 2 resolved". A fight's clock uses filled squares.</dd>
+    <dt>Where</dt><dd>Top of every scene and ending.</dd>
+    <dt>Hover</dt><dd>No.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> The dots work; the words beside them repeat them. The fight clock's squares are the same shape as the "Strong" odds pip.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Encounters.md#stepoutcome">StepOutcome</a></dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#content">Content</a>: steps per scene</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/rail-quint.png" alt="Quintessence Transcendent, whole and present"></div>
+  <div><h3>9. Quintessence</h3><dl>
+    <dt>Looks</dt><dd>A word and a line: Rooted, "holding, but the seams show"; Radiant, "whole and present"; Transcendent.</dd>
+    <dt>Where</dt><dd>Top of the left rail.</dd>
+    <dt>Hover</dt><dd>Yes.</dd>
+    <dt>Verdict</dt><dd><span class="v txt">words</span> Six bands with no picture. Since losses now wear it down and low quintessence can end a mortal's story, this is a number players will want to watch.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Cosmology.md#quintessence">Quintessence</a></dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#player">Played ages</a>: lowest quintessence among held mortals</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/topbar.png" alt="Top bar: Doom bar with red diamond, Omen, Rivals 3, Notables 11"><img src="img/doom-stages.png" alt="Doom window: dial, stages numbered 2 to 5"></div>
+  <div><h3>10. Doom</h3><dl>
+    <dt>Looks</dt><dd>Top bar: hourglass, "Doom", a red ◆ and the stage name over a thin red bar. Window: a dial, "2 of 5", stages with ✓ and circled numbers.</dd>
+    <dt>Where</dt><dd>Top bar, Doom window.</dd>
+    <dt>Hover</dt><dd>Yes.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> The bar is the symbol; the red ◆ is the same diamond as "Potent" and "a way opened".</dd>
+    <dt>Word list</dt><dd>No entry yet</dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#player">Played ages</a>: how each age ended</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/rail-rows.png" alt="Rail rows: Reaches Main Eye Blinkered, Mandate Goal Holding, Signatures 3 to earn, Hooks 11 unfinished"></div>
+  <div><h3>11. Mandate, Signatures, Hooks</h3><dl>
+    <dt>Looks</dt><dd>Rail rows in words: "Goal · Holding", "3 to earn", "11 unfinished". The Mandate window has a bar per way to win.</dd>
+    <dt>Where</dt><dd>Bottom of the left rail, always.</dd>
+    <dt>Hover</dt><dd>Yes.</dd>
+    <dt>Verdict</dt><dd><span class="v txt">words</span> These are seen all game. "Holding" or "Rising" is a direction; it wants a small bar and an arrow.</dd>
+    <dt>Word list</dt><dd>No entry yet</dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#progress">Progression</a>: ways to win</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/rivals.png" alt="Rival gods panel with schemes, Done, dots, temper words" style="max-width:300px"></div>
+  <div><h3>12. Rival gods' schemes</h3><dl>
+    <dt>Looks</dt><dd>Sphere marks, "Economic Scheme", four dots of progress, "Done" in orange, a temper word ("Territorial").</dd>
+    <dt>Where</dt><dd>Rivals window.</dd>
+    <dt>Hover</dt><dd>On the panel and the temper.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> "Done" repeats on most rows and sits on top of the temper word at this width. Four full dots already say done.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Agents.md#rival">Rival</a></dd>
+    <dt>Measured</dt><dd>Not measured</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/at-stake.png" alt="At stake: Reputation may increase on success, may decrease on failure"></div>
+  <div><h3>13. What is at stake</h3><dl>
+    <dt>Looks</dt><dd>Two boxed sentences: "Reputation may increase on success", "Reputation may decrease on failure".</dd>
+    <dt>Where</dt><dd>Left column of every scene.</dd>
+    <dt>Hover</dt><dd>No.</dd>
+    <dt>Verdict</dt><dd><span class="v txt">words</span> The game already owns the marks for this: the standing icon with ▲ on a win and ▼ on a loss.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Encounters.md#aftermath">Aftermath</a></dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#content">Content</a>: loss endings</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/lens-tabs.png" alt="Lens tabs Dominion 1, Threads 2"><img src="img/crossroads.png" alt="Crossroads panel: roads 1 to 3 with place and distance"></div>
+  <div><h3>14. Counts and numbered choices</h3><dl>
+    <dt>Looks</dt><dd>A small raised number for a count (Rivals ³, Notables ¹¹), "· 13" after a heading, a boxed number for a keyboard key, a circled number for a road or a Doom stage.</dd>
+    <dt>Where</dt><dd>Top bar, map, rails, Doom window.</dd>
+    <dt>Hover</dt><dd>Varies.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> Four looks for "a number" and two of them (circled) mean different things.</dd>
+    <dt>Word list</dt><dd>No entry yet</dd>
+    <dt>Measured</dt><dd>Not measured</dd></dl></div></div>
+</div></section>
+
+<section class="band" id="kinds" style="background:#0f0f14"><div class="wrap">
+  <h2>What it is: the pictures</h2>
+  <p class="lede">This half is in good shape. One list in the code holds every pictogram, each entry names the one idea it stands for, and a test fails the build when a picture is missing. Most are carved shapes from game-icons.net; the violet ones below are our own drawings.</p>
+  <div class="grid2">
+    <div class="card"><h3>Spheres: 12 marks</h3><img src="img/sg-spheres.png" alt="Twelve sphere marks"><p class="dim">Used wherever essence appears, and consistent. The eight essences plus Chaos, Order, Light and Darkness.</p></div>
+    <div class="card"><h3>Card kinds: 21 chips</h3><img src="img/sg-card-keyword-chip.png" alt="Twenty-one card keyword chips"><p class="dim">Mark plus word on every card. The word is a candidate to drop once a player knows the marks.</p></div>
+    <div class="card"><h3>What a mortal is doing: 6 marks</h3><img src="img/sg-activityicon.png" alt="Six activity marks"><p class="dim">Boot, swords, coin, hammer, bandage, hourglass. Clear.</p></div>
+    <div class="card"><h3>Sheet tabs and place chips</h3><img src="img/sheet-head.png" alt="Character sheet header with place chips"><img src="img/sheet-tabs.png" alt="Sheet tabs with icons"><p class="dim">Places carry their kind's mark; tabs carry marks and words.</p></div>
+  </div>
+  <h3 style="margin-top:28px">All 237 pictograms, drawn live from the game's list</h3>
+  <p class="dim">Type to filter by name or meaning. Violet: our own drawings (the six open map places among them still wait on your pick).</p>
+  <input type="search" id="q" placeholder="Filter, e.g. place, card, season" aria-label="Filter pictograms">
+  <div id="sheet" aria-live="polite"><p class="dim">Loading the pictograms…</p></div>
+  <div class="call"><b>Older glyph sets still in the code.</b> Before the pictogram list existed, several places used typed characters: attachments (⚔ ◈ ◇ ✕ ✦ ⚖), Doom types (◈ ⬡ ◇ ✦ ⚔), rival tempers (⚔ ◇ ▪), seasons in the long Time panel (∿ ☼ ◇ ❋) and the scene's change kinds (◇ ◈ ⬡). ◈ alone stands for reputation, mounts, a Doom type and "unknown". I did not see most of them on the main screens in this run, but they are live code and break "one mark, one idea". The pictogram list already has a proper mark for each of these.</div>
+</div></section>
+
+<section class="band" id="collisions"><div class="wrap">
+  <h2>Same mark, two meanings</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Mark</th><th>Means here</th><th>And also means</th><th>Cost to the player</th></tr></thead>
+    <tbody>
+      <tr><td>● dot</td><td>Faint push on the odds</td><td>Scene step, refill speed, Reach rank, scheme progress, a legend's colour swatch</td><td>Every row of dots must be read in context. This is why the skill dots were taken out of the scene header.</td></tr>
+      <tr><td>▼</td><td>A card's setback on the odds</td><td>A loss after the scene</td><td>One is a risk before you act, the other a fact after. Made the same on purpose in August; worth splitting now that symbols carry more.</td></tr>
+      <tr><td>◆</td><td>Potent push on the odds</td><td>A way opened (endings), the Doom marker in the top bar</td><td>Three unrelated meanings, two of them gold.</td></tr>
+      <tr><td>"Fated"</td><td>Best odds word: wins about six times in seven</td><td>Strongest card push tier (stars)</td><td>A card that is "Fated" does not make the step Fated.</td></tr>
+      <tr><td>■ square</td><td>Strong push on the odds</td><td>A tick of the fight clock</td><td>Both appear on a fight screen.</td></tr>
+      <tr><td>① circled number</td><td>A road the First may take</td><td>A Doom stage</td><td>Small; the two never share a screen.</td></tr>
+      <tr><td>✦</td><td>"price" in the legend under every hand</td><td>Nothing on the card any more</td><td>The price became a number this morning; the legend still teaches the old ✦. A stale key is worse than none.</td></tr>
+      <tr><td>Hover</td><td>The game's tooltip (styled, explains)</td><td>The browser's plain title (slow, unstyled) on odds pips outside scenes, ▲ clusters and sphere marks</td><td>Two ways to explain a symbol; the plain one is easy to miss.</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band" id="text" style="background:#0f0f14"><div class="wrap">
+  <h2>Recurring text that should be a symbol</h2>
+  <p class="lede">Ranked by how often a player sees it. Each already has a symbol in the game, or needs one small one.</p>
+  <div class="grid2">
+    <div class="card"><img src="img/scene-legend.png" alt="Odds legend sentence and help/hinder line"><ol class="rank">
+      <li><b>"ODDS" five times and a legend sentence on every scene.</b> Show the odds as one mark with the word in the hover; drop the per-card label.</li>
+      <li><b>The sphere spelled after every price</b> ("6 MIND"), and "Mind · 10 essence" in the rail. Use the sphere mark and the same price box everywhere.</li>
+      <li><b>The legend line under every hand</b> ("✦ price · ●○ odds · ▼ setback"). Teach once, then hover. It is stale today.</li>
+      <li><b>"Perceptive, middle of five".</b> A five-rung mark that is not a dot (a stepped bar), word in the hover.</li>
+      <li><b>"Reputation may increase on success / decrease on failure".</b> Standing mark with ▲ and ▼.</li>
+    </ol></div>
+    <div class="card"><img src="img/threads-card.png" alt="Threads card for Kael with marks and a toggle"><ol class="rank" start="6">
+      <li><b>"1 of 3", "all 2 resolved", "rose".</b> The dots and triangles already say it.</li>
+      <li><b>Rail rows: "Goal · Holding", "3 to earn", "11 unfinished", "how fast each pool refills".</b> Small meters and counts.</li>
+      <li><b>Quintessence words.</b> A band mark the eye can track as losses wear it down.</li>
+      <li><b>Rival rows: "Done" on most schemes.</b></li>
+      <li><b>Consequence kind words (BOND, SCAR, BOON, PATH).</b> The four pictures exist in the list and are not shown.</li>
+    </ol></div>
+  </div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+  <h2>The old rules say the opposite, and the code still follows them</h2>
+  <p class="lede">The design laws written in August and September (now in the archive branch; the "words, never numerals" law alone is cited 274 times in code comments) say: magnitudes render as words, never numerals; pips annotate words and never replace them; a third magnitude language needs a ruling. Christian's rule of 11 December reverses that, and <code>CLAUDE.md</code> now says so: where a comment cites those laws, the new rule wins.</p>
+  <div class="call">This was asked for once before. On 12 September Christian asked to "make the forecast score 'uncertain' into an icon like a dice" and to iconify difficulty "without a text". Both marks were built and are still in the code, unused: the game later went back to words. For the odds, Christian has now picked a chance wedge instead (below).</div>
+  <div class="marks" aria-label="The unused die faces and difficulty scales"><figure class="mk" style="color:#e5735f"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><rect x="1.25" y="1.25" width="41.5" height="41.5" rx="8.8" ry="8.8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" /><circle cx="22.00" cy="22.00" r="3.74" fill="currentColor" /></svg><figcaption>doomed</figcaption></figure><figure class="mk" style="color:#e0a060"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><rect x="1.25" y="1.25" width="41.5" height="41.5" rx="8.8" ry="8.8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" /><circle cx="13.20" cy="13.20" r="3.74" fill="currentColor" /><circle cx="30.80" cy="30.80" r="3.74" fill="currentColor" /></svg><figcaption>perilous</figcaption></figure><figure class="mk" style="color:#d4a040"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><rect x="1.25" y="1.25" width="41.5" height="41.5" rx="8.8" ry="8.8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" /><circle cx="13.20" cy="13.20" r="3.74" fill="currentColor" /><circle cx="22.00" cy="22.00" r="3.74" fill="currentColor" /><circle cx="30.80" cy="30.80" r="3.74" fill="currentColor" /></svg><figcaption>uncertain</figcaption></figure><figure class="mk" style="color:#7fcf8e"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><rect x="1.25" y="1.25" width="41.5" height="41.5" rx="8.8" ry="8.8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" /><circle cx="13.20" cy="13.20" r="3.74" fill="currentColor" /><circle cx="30.80" cy="13.20" r="3.74" fill="currentColor" /><circle cx="13.20" cy="30.80" r="3.74" fill="currentColor" /><circle cx="30.80" cy="30.80" r="3.74" fill="currentColor" /></svg><figcaption>favorable</figcaption></figure><figure class="mk" style="color:#f0d070"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><rect x="1.25" y="1.25" width="41.5" height="41.5" rx="8.8" ry="8.8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" /><circle cx="13.20" cy="13.20" r="3.74" fill="currentColor" /><circle cx="30.80" cy="13.20" r="3.74" fill="currentColor" /><circle cx="22.00" cy="22.00" r="3.74" fill="currentColor" /><circle cx="13.20" cy="30.80" r="3.74" fill="currentColor" /><circle cx="30.80" cy="30.80" r="3.74" fill="currentColor" /></svg><figcaption>fated</figcaption></figure><span class="sep"></span><figure class="mk" style="color:#7fcf8e"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><path d="M 22 13.2 L 22 35.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 13.64 37.84 L 30.36 37.84" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(-12 22 13.2)"><path d="M 7.04 13.20 L 36.96 13.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(12 7.04 13.20)"><path d="M 7.04 13.20 L 7.04 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 0.88 18.92 A 6.16 6.16 0 0 0 13.20 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g><g transform="rotate(12 36.96 13.20)"><path d="M 36.96 13.20 L 36.96 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 30.80 18.92 A 6.16 6.16 0 0 0 43.12 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g></g></svg><figcaption>gentle</figcaption></figure><figure class="mk" style="color:#d4a040"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><path d="M 22 13.2 L 22 35.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 13.64 37.84 L 30.36 37.84" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(0 22 13.2)"><path d="M 7.04 13.20 L 36.96 13.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(0 7.04 13.20)"><path d="M 7.04 13.20 L 7.04 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 0.88 18.92 A 6.16 6.16 0 0 0 13.20 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g><g transform="rotate(0 36.96 13.20)"><path d="M 36.96 13.20 L 36.96 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 30.80 18.92 A 6.16 6.16 0 0 0 43.12 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g></g></svg><figcaption>fair</figcaption></figure><figure class="mk" style="color:#d98878"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><path d="M 22 13.2 L 22 35.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 13.64 37.84 L 30.36 37.84" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(11 22 13.2)"><path d="M 7.04 13.20 L 36.96 13.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(-11 7.04 13.20)"><path d="M 7.04 13.20 L 7.04 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 0.88 18.92 A 6.16 6.16 0 0 0 13.20 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g><g transform="rotate(-11 36.96 13.20)"><path d="M 36.96 13.20 L 36.96 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 30.80 18.92 A 6.16 6.16 0 0 0 43.12 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g></g></svg><figcaption>steep</figcaption></figure><figure class="mk" style="color:#e5735f"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44"><path d="M 22 13.2 L 22 35.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 13.64 37.84 L 30.36 37.84" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(21 22 13.2)"><path d="M 7.04 13.20 L 36.96 13.20" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><g transform="rotate(-21 7.04 13.20)"><path d="M 7.04 13.20 L 7.04 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 0.88 18.92 A 6.16 6.16 0 0 0 13.20 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g><g transform="rotate(-21 36.96 13.20)"><path d="M 36.96 13.20 L 36.96 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /><path d="M 30.80 18.92 A 6.16 6.16 0 0 0 43.12 18.92" stroke="currentColor" stroke-width="2.07" stroke-linecap="round" fill="none" /></g></g></svg><figcaption>severe</figcaption></figure></div>
+  <p class="dim">Left: the five die faces for the odds, Doomed to Fated. Right: the scales for difficulty, gentle to severe. Rendered from the game's own drawing code.</p>
+  <p><b>Where I would push back:</b> the odds word came back for a reason. Three agent players stopped trusting "Favorable" until the game said "wins about two times in three". A symbol for odds must keep that promise one hover away, and the first scene should teach it once. Story prose, names and the choices themselves stay words; the rule is for things a player sees over and over.</p>
+</div></section>
+
+<section class="band" id="first" style="background:#0f0f14"><div class="wrap">
+  <h2>What I'd change first</h2>
+  <ol class="rank">
+    <li><b>Write the rule down and make it checkable.</b> Done: the rule is in the repo's guiding file and points here. Still to build: a check that fails when a label repeats on one screen.</li>
+    <li><b>Give each scale its own shape.</b> Dots stay for card odds only. Steps become a short track, refill speed a small gauge, Reach rank a stepped bar, rival progress a filling ring. Retire ◆ from Doom and the ending; give "a way opened" the open-gate mark it already has.</li>
+    <li><b>The scene screen first, since it is the meat of the game.</b> Odds as the chance wedge, price as number plus sphere mark, skill as the stepped bar, stakes as standing ▲/▼, the stale legend gone. One screen, five changes.</li>
+    <li><b>One hover system.</b> Move the ▲ clusters, pips and sphere marks onto the game's tooltip.</li>
+    <li><b>Rarity gets a mark and a readable Mythic colour,</b> then the rail rows (Mandate, quintessence) get small meters.</li>
+  </ol>
+</div></section>
+
+<section class="band" id="where"><div class="wrap">
+  <h2>Where each lives in the code</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>System</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td>Every pictogram, one idea each</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/icons/iconRegistry.ts">iconRegistry.ts</a>, which key draws which: <a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/icons/conceptIcons.ts">conceptIcons.ts</a></td></tr>
+      <tr><td>Card odds pips</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/nudge-pip-vocabulary.ts">nudge-pip-vocabulary.ts</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/shared/OddsPips.tsx">OddsPips.tsx</a></td></tr>
+      <tr><td>Odds words and chance lines</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/nudge-stage-content.ts">nudge-stage-content.ts</a></td></tr>
+      <tr><td>Hand legend (stale ✦)</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/nudge-card-display.ts">nudge-card-display.ts</a></td></tr>
+      <tr><td>Change triangles and ◆</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/shared/DeltaCluster.tsx">DeltaCluster.tsx</a></td></tr>
+      <tr><td>Step dots and fight clock</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/shared/StepDots.tsx">StepDots.tsx</a></td></tr>
+      <tr><td>Reach rank words</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/domain-words.ts">domain-words.ts</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/shared/ReachStanding.tsx">ReachStanding.tsx</a></td></tr>
+      <tr><td>Rarity</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/types/rarity.ts">rarity.ts</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/shared/RarityBadge.tsx">RarityBadge.tsx</a></td></tr>
+      <tr><td>Spheres</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/icons/SphereIcon.tsx">icons/SphereIcon.tsx</a></td></tr>
+      <tr><td>Unused odds die and difficulty scales</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/icons/ForecastDie.tsx">ForecastDie.tsx</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/components/icons/DifficultyScales.tsx">DifficultyScales.tsx</a></td></tr>
+      <tr><td>Older glyph sets</td><td><a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/attachment-glyphs.ts">attachment-glyphs.ts</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/doom-archetype-presentation.ts">doom-archetype-presentation.ts</a>, <a href="https://github.com/christianspliid-ui/threadbare/blob/main/src/data/sphereIcons.ts">sphereIcons.ts</a></td></tr>
+      <tr><td>Every component on one page</td><td>The game's style guide: <code>/?view=styleguide</code> on a dev build</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<script>
+{
+  const sheet = document.getElementById('sheet');
+  const q = document.getElementById('q');
+  let icons = [];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const draw = () => {
+    const t = q.value.trim().toLowerCase();
+    const list = icons.filter((i) => !t || i.name.includes(t) || i.meaning.toLowerCase().includes(t));
+    sheet.innerHTML = list.length ? list.map((i) => `<div class="ic${i.src === 'own' ? ' own' : ''}" title="${esc(i.meaning)}"><svg viewBox="${esc(i.viewBox)}" fill="currentColor" aria-hidden="true">${i.paths.map((p) => `<path d="${esc(p.d)}"${p.opacity != null ? ` opacity="${esc(p.opacity)}"` : ''}/>`).join('')}</svg><b>${esc(i.name)}</b>${esc(i.meaning)}</div>`).join('') : '<p class="dim">No pictogram matches.</p>';
+  };
+  fetch('icons.json').then((r) => r.json()).then((d) => { icons = d; draw(); }).catch(() => { sheet.innerHTML = '<p class="dim">The pictogram sheet could not load.</p>'; });
+  q.addEventListener('input', draw);
+}
+</script>
+</body>
+</html>

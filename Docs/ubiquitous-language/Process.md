@@ -64,6 +64,36 @@ The sharded canonical glossary (`Docs/ubiquitous-language/`) establishing the au
 
 ---
 
+### Steering Tools
+
+**Aliases:** the three views
+**Also see:** `[[Ubiquitous Language (UL)]]`, `[[Symbol Language]]`, `[[Game Dashboards]]`
+**Status:** canonical
+
+The three views a director reads before deciding what to build, one per question about a concept: what it is **called** (the UL, this glossary), how it **looks** to the player (the symbol page at [threadbearer.co/symbols](https://threadbearer.co/symbols/), `public/symbols/`), and what it **does** in played ages (the dashboards at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/)). They point at each other: each scale on the symbol page names its UL entry and the dashboard that measures it. `CLAUDE.md` § Steering tools says when to read each.
+
+---
+
+### Symbol Language
+
+**Aliases:** symbols, iconography, the marks
+**Also see:** `[[Steering Tools]]`, `[[Forecast tier]]`, `[[Consequence Chip]]`
+**Status:** canonical
+
+Every mark a player reads instead of a word: the pictograms for what a thing is (one idea each, `src/data/icons/iconRegistry.ts`) and the scales for how much (odds, price, skill, rarity, change, progress). Christian's rule, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule." One mark, one meaning. The page at [threadbearer.co/symbols](https://threadbearer.co/symbols/) shows each one as the game draws it, where it appears, whether it explains itself on hover, and which marks still mean two things. Its pictogram sheet is written from the registry (`npm run symbols:icons`, guarded by `symbolsPageIcons.test.ts`); its pictures are retaken with `npm run symbols:capture`.
+
+---
+
+### Game Dashboards
+
+**Aliases:** dashboards, game evals
+**Also see:** `[[Steering Tools]]`
+**Status:** canonical
+
+The numbers read from played ages at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): played ages, content written against content played, outcomes and balance, progression, dice honesty, tick cost and code health, with a Game evals scorecard on top. `npm run dashboard:collect` takes a reading; a GitHub workflow takes one after each merge and nightly. A tab opens by its hash, such as `/dashboards/#dice`.
+
+---
+
 ### Domain Canon Page
 
 **Aliases:** Canon Page
