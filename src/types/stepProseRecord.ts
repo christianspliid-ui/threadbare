@@ -75,4 +75,17 @@ export interface StepProseRecord {
    * the cards changed nothing, and on old saves. Its sentence leads `cardLines`.
    */
   readonly cardSwing?: CardSwing;
+  /**
+   * The roll itself, frozen for the fate needle: the d100 (1 to 100), the chance
+   * it was rolled against, and that chance without the god's cards when any were
+   * played. Absent on old saves, no-roll steps and fights that ended before their roll.
+   */
+  readonly fate?: StepFateRecord;
+}
+
+/** Where fate landed on a step: the d100 against the chance it met. */
+export interface StepFateRecord {
+  readonly roll: number;
+  readonly probability: number;
+  readonly cardFreeProbability?: number;
 }
