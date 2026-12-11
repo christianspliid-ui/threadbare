@@ -82,13 +82,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a chipless on
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -102,13 +97,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a chipless on
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>
@@ -220,13 +244,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a dimmed card
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -240,13 +259,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a dimmed card
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 0.5; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 0.5;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>
@@ -363,13 +411,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a selected ca
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -383,13 +426,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders a selected ca
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>
@@ -504,14 +576,43 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders alternate cos
           data-pip-filled="1"
           data-pip-tier="penalty"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(248, 113, 113, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
           title="Penalty, 1"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ▼
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d=""
+              fill="rgba(248, 113, 113, 0.9)"
+            />
+          </svg>
         </span>
       </span>
       <span
@@ -540,13 +641,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders alternate cos
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -560,13 +656,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders alternate cos
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>
@@ -677,13 +802,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -697,13 +817,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>
@@ -814,13 +963,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -834,13 +978,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders provenance wi
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>
@@ -951,13 +1124,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the designer 
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -971,13 +1139,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the designer 
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>
@@ -1096,13 +1293,8 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the ordinary 
     />
     <div
       data-testid="nudge-card-odds-row-nudge.steady_hand"
-      style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
+      style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(var(--veil-gold-rgb) / 0.12);"
     >
-      <span
-        style="font-size: var(--text-xs); color: var(--veil-text-warm); letter-spacing: 0.08em; text-transform: uppercase;"
-      >
-        Odds
-      </span>
       <span
         class="focus-ring"
         data-tooltip-id="ui.card.odds.faint"
@@ -1116,13 +1308,42 @@ exports[`NudgeCard DOM (pre-extraction pin — THR-1002) > renders the ordinary 
           data-pip-tier="faint"
           data-testid="nudge-card-odds-nudge.steady_hand"
           role="img"
-          style="font-size: 14px; line-height: 1; letter-spacing: 0.14em; color: rgba(134, 239, 172, 0.9); opacity: 1; white-space: nowrap;"
+          style="display: inline-flex; align-items: center; line-height: 1; opacity: 1;"
         >
-          <span
+          <svg
             aria-hidden="true"
+            data-chance-share="0.00"
+            height="26"
+            style="display: inline-block; flex-shrink: 0; vertical-align: middle; color: var(--veil-gold);"
+            viewBox="0 0 26 26"
+            width="26"
           >
-            ●●○○○
-          </span>
+            <circle
+              cx="13"
+              cy="13"
+              fill="currentColor"
+              opacity="0.16"
+              r="8.84"
+            />
+            <circle
+              cx="13"
+              cy="13"
+              fill="none"
+              r="11.83"
+              stroke="currentColor"
+              stroke-width="2.34"
+            />
+            <path
+              d=""
+              fill="currentColor"
+              opacity="0.3"
+              style="transition: d 0.3s ease;"
+            />
+            <path
+              d="M 13 13 L 13 2.34 A 10.66 10.66 0 0 1 19.266 4.376 Z"
+              fill="rgba(134, 239, 172, 0.9)"
+            />
+          </svg>
         </span>
       </span>
     </div>

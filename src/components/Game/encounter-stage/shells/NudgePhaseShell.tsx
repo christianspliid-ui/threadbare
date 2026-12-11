@@ -16,6 +16,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { EntityVisual } from '../../../shared/EntityVisual';
 import { Tooltip } from '../../../shared/Tooltip';
+import { ChanceWedge } from '../../../shared/ChanceWedge';
+import { PIP_ODDS_TIERS } from '../../../../data/nudge-pip-vocabulary';
+import type { ForecastTier } from '../../../../types/traces/encounter-traces';
 import { Button } from '../../../shared/Button';
 import { CostPips } from '../../../shared/OddsPips';
 import { READING_BACKING } from '../../../shared/readingBacking';
@@ -32,7 +35,7 @@ import {
   nudgeHandMoreLine,
   NUDGE_READING_LEGEND_STORE_KEY,
   NUDGE_BAR_ODDS_UNMOVED,
-  NUDGE_CARD_ODDS_LABEL,
+  FORECAST_TIER_WEDGE_SHARE,
   nudgeHandSharedHintLine,
   nudgeHandStepLine,
 } from '../../../../data/nudge-stage-content';
@@ -366,6 +369,10 @@ export interface NudgePhaseShellProps {
 
 // ── Card ───────────────────────────────────────────────────────────
 
+/** The hand legend's sample wedge: a dial a third full, with a one-step slice on it. */
+const LEGEND_WEDGE_BASE = 0.35;
+const LEGEND_WEDGE_SLICE = 0.2;
+
 /**
  * One card of the hand.
  *
@@ -381,8 +388,11 @@ export function NudgeCard({
   onToggle,
   plainFace = false,
   hintOnBar = false,
+  oddsBase,
 }: {
   card: NudgeHandCard;
+  /** The step's chance before any card, as a wedge share: the card's push is drawn on top of it. */
+  oddsBase?: number;
   designerView: boolean;
   onToggle: () => void;
   /** The card's picture is one another card in the hand also wears: draw no picture band. */
@@ -449,7 +459,7 @@ export function NudgeCard({
         // THR-2208 — the spend counts toward the Mandate (only when it will).
         ...(card.mandateHint && !hintOnBar ? { costHint: card.mandateHint } : {}),
         ...(plainFace ? { hidePicture: true } : {}),
-        oddsLabel: NUDGE_CARD_ODDS_LABEL,
+        oddsAtFoot: true,
         ...(card.costChannels ? { costChannels: card.costChannels } : {}),
         ...(card.provenance ? { provenance: card.provenance } : {}),
         name: card.name,
@@ -459,7 +469,7 @@ export function NudgeCard({
         // one that does not says what it does instead, in the same slot.
         ...(card.resultLine
           ? { odds: null, resultLine: card.resultLine }
-          : { odds: { kind: 'delta' as const, value: card.forecastDelta } }),
+          : { odds: { kind: 'delta' as const, value: card.forecastDelta, ...(oddsBase !== undefined ? { base: oddsBase } : {}) } }),
         ...(card.blockedReason ? { blockedReason: card.blockedReason } : {}),
         selected: card.selected,
         dimmed,
@@ -672,6 +682,7 @@ export function NudgePhaseShell({
                   onToggle={() => hand.toggle(card.id)}
                   plainFace={sharedPictures.has(card.id)}
                   hintOnBar={sharedMandateHint !== null}
+                  oddsBase={FORECAST_TIER_WEDGE_SHARE[hand.baseForecast.tier as ForecastTier]}
                 />
               </NudgeCardEssencePreview>
             ))}
@@ -904,9 +915,21 @@ export function NudgePhaseShell({
                       style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, whiteSpace: 'nowrap' }}
                     >
                       {/* The odds entry stays on one line. */}
-                      <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', lineHeight: 1, whiteSpace: 'nowrap' }}>
-                        {entry.glyph}
+                      <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', lineHeight: 1, whiteSpace: 'nowrap', ...(entry.color ? { color: entry.color } : {}) }}>
+                        {entry.id === 'price' && entry.glyph}
                       </span>
+                      {/* The odds and setback entries draw the wedge itself, not a font glyph. */}
+                      {entry.id !== 'price' && (
+                        <ChanceWedge
+                          share={LEGEND_WEDGE_BASE}
+                          slice={entry.id === 'setback'
+                            ? { from: LEGEND_WEDGE_BASE - LEGEND_WEDGE_SLICE, to: LEGEND_WEDGE_BASE, color: entry.color ?? 'currentColor' }
+                            : { from: LEGEND_WEDGE_BASE, to: LEGEND_WEDGE_BASE + LEGEND_WEDGE_SLICE, color: PIP_ODDS_TIERS[0].color }}
+                          color="var(--veil-gold)"
+                          baseOpacity={0.3}
+                          size={16}
+                        />
+                      )}
                       {entry.label}
                     </span>
                   ))}

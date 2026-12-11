@@ -32,6 +32,25 @@ export function wedgePath(cx: number, cy: number, r: number, share: number): str
   return `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${large} 1 ${x.toFixed(3)} ${y.toFixed(3)} Z`;
 }
 
+/** SVG path for a pie slice between two shares of the circle, clockwise from 12 o'clock. */
+export function arcSlicePath(cx: number, cy: number, r: number, from: number, to: number): string {
+  const a = Math.max(0, Math.min(1, Math.min(from, to)));
+  const b = Math.max(0, Math.min(1, Math.max(from, to)));
+  if (b - a <= 0) return '';
+  if (a <= 0) return wedgePath(cx, cy, r, b);
+  const p = (t: number) => [cx + r * Math.sin(t * 2 * Math.PI), cy - r * Math.cos(t * 2 * Math.PI)].map((v) => v.toFixed(3));
+  const [x1, y1] = p(a);
+  const [x2, y2] = p(b);
+  return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${b - a > 0.5 ? 1 : 0} 1 ${x2} ${y2} Z`;
+}
+
+/** A slice drawn over the dial: what a card adds (or takes) on top of the step's chance. */
+export interface WedgeSlice {
+  readonly from: number;
+  readonly to: number;
+  readonly color: string;
+}
+
 export function ChanceWedge({
   tier,
   color,
@@ -39,8 +58,11 @@ export function ChanceWedge({
   label,
   testId,
   word,
+  share: shareOverride,
+  slice,
+  baseOpacity = 1,
 }: {
-  tier: ForecastTier | string;
+  tier?: ForecastTier | string;
   /** The tier's ladder colour. */
   color: string;
   size?: number;
@@ -49,8 +71,14 @@ export function ChanceWedge({
   testId?: string;
   /** The odds word, carried as data for tests and tools, never drawn. */
   word?: string;
+  /** Fill this share instead of the tier's (a probability, or 0 for a bare push). */
+  share?: number;
+  /** A brighter slice on top: a card's push, or a setback carved away. */
+  slice?: WedgeSlice;
+  /** Opacity of the base fill when a slice is drawn over it. */
+  baseOpacity?: number;
 }) {
-  const share = FORECAST_TIER_WEDGE_SHARE[tier as ForecastTier] ?? 0.5;
+  const share = shareOverride ?? FORECAST_TIER_WEDGE_SHARE[tier as ForecastTier] ?? 0.5;
   const c = size / 2;
   const ringWidth = Math.max(1, size * WEDGE_RING_WIDTH_SHARE);
   const ringR = c - ringWidth / 2;
@@ -71,7 +99,9 @@ export function ChanceWedge({
     >
       <circle cx={c} cy={c} r={wedgeR} fill="currentColor" opacity={WEDGE_EMPTY_ALPHA} />
       <circle cx={c} cy={c} r={ringR} fill="none" stroke="currentColor" strokeWidth={ringWidth} />
-      <path d={wedgePath(c, c, wedgeR, share)} fill="currentColor" style={{ transition: 'd 0.3s ease' }} />
+      <path d={wedgePath(c, c, wedgeR, share)} fill="currentColor" opacity={baseOpacity} style={{ transition: 'd 0.3s ease' }} />
+      {/* The slice reaches into the ring's gap, so a card's push stands out from the dial. */}
+      {slice && <path d={arcSlicePath(c, c, ringR - ringWidth / 2, slice.from, slice.to)} fill={slice.color} />}
     </svg>
   );
 }

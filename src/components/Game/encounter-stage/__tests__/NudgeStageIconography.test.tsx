@@ -360,7 +360,9 @@ describe('THR-972 · card iconography', () => {
       const row = screen.getByTestId(`nudge-legend-${entry.id}`);
       expect(legend.contains(row)).toBe(true);
       expect(row.textContent).toContain(entry.label);
-      expect(row.textContent).toContain(entry.glyph);
+      // 2026-12-11 — the odds and setback entries draw a wedge, not a glyph.
+      if (entry.id === 'price') expect(row.textContent).toContain(entry.glyph);
+      else expect(row.querySelector('svg')).not.toBeNull();
     }
   });
 });

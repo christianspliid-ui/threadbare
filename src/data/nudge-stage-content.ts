@@ -755,8 +755,6 @@ export const WHISPER_UNSETTLED_NEXT_STEP_SENTENCE =
 
 /** Beside the bar's odds when the staged cards leave the odds where they were. */
 export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
-/** Names the pip row on a card: the pips say how far the card moves the odds. */
-export const NUDGE_CARD_ODDS_LABEL = 'Odds';
 /** Heads the reach mark in the scene's title row: what this step tests. */
 export const NUDGE_HEADER_TEST_LABEL = 'Tests';
 /** Heads the first half of the stakes sentence: what the mortal is trying to do. */
