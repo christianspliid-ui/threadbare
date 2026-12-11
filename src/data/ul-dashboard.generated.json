@@ -62,7 +62,7 @@
       "filename": "Process.md",
       "title": "Process",
       "contentAdjacent": false,
-      "termCount": 17,
+      "termCount": 20,
       "blurb": "Not content-adjacent. Terms covering the development process: NFPs, design governance, definitions, and continuous improvement tooling — plus the project's identity terms."
     }
   ],
@@ -7931,6 +7931,92 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Process.md#ubiquitous-language-ul",
+      "contentAdjacent": false
+    },
+    {
+      "shardId": "process",
+      "slug": "steering-tools",
+      "name": "Steering Tools",
+      "aliases": [
+        "the three views"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "the three views a director reads: this glossary (what a concept is called), the symbol page (how it looks), the dashboards (what it does in play)",
+      "body": "The three views a director reads before deciding what to build, one per question about a concept: what it is **called** (the UL, this glossary), how it **looks** to the player (the symbol page at [threadbearer.co/symbols](https://threadbearer.co/symbols/), `public/symbols/`), and what it **does** in played ages (the dashboards at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/)). They point at each other: each scale on the symbol page names its UL entry and the dashboard that measures it. `CLAUDE.md` § Steering tools says when to read each.",
+      "seeAlso": [
+        {
+          "raw": "Ubiquitous Language (UL)",
+          "termName": "Ubiquitous Language (UL)",
+          "resolvedSlug": "process#ubiquitous-language-ul"
+        },
+        {
+          "raw": "Symbol Language",
+          "termName": "Symbol Language",
+          "resolvedSlug": "process#symbol-language"
+        },
+        {
+          "raw": "Game Dashboards",
+          "termName": "Game Dashboards",
+          "resolvedSlug": "process#game-dashboards"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Process.md#steering-tools",
+      "contentAdjacent": false
+    },
+    {
+      "shardId": "process",
+      "slug": "symbol-language",
+      "name": "Symbol Language",
+      "aliases": [
+        "symbols",
+        "iconography",
+        "the marks"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "every mark a player reads instead of a word; the icon on screen, the word in the tooltip (Christian, 2026-12-11); shown at threadbearer.co/symbols",
+      "body": "Every mark a player reads instead of a word: the pictograms for what a thing is (one idea each, `src/data/icons/iconRegistry.ts`) and the scales for how much (odds, price, skill, rarity, change, progress). Christian's rule, 2026-12-11: \"move the concept word to the tooltip, use the icon in the UI is the general rule.\" One mark, one meaning. The page at [threadbearer.co/symbols](https://threadbearer.co/symbols/) shows each one as the game draws it, where it appears, whether it explains itself on hover, and which marks still mean two things. Its pictogram sheet is written from the registry (`npm run symbols:icons`, guarded by `symbolsPageIcons.test.ts`); its pictures are retaken with `npm run symbols:capture`.",
+      "seeAlso": [
+        {
+          "raw": "Steering Tools",
+          "termName": "Steering Tools",
+          "resolvedSlug": "process#steering-tools"
+        },
+        {
+          "raw": "Forecast tier",
+          "termName": "Forecast tier",
+          "resolvedSlug": "encounters#forecast-tier"
+        },
+        {
+          "raw": "Consequence Chip",
+          "termName": "Consequence Chip",
+          "resolvedSlug": "encounters#consequence-chip"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Process.md#symbol-language",
+      "contentAdjacent": false
+    },
+    {
+      "shardId": "process",
+      "slug": "game-dashboards",
+      "name": "Game Dashboards",
+      "aliases": [
+        "dashboards",
+        "game evals"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "numbers from played ages at threadbearer.co/dashboards, refreshed after each merge and nightly",
+      "body": "The numbers read from played ages at [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): played ages, content written against content played, outcomes and balance, progression, dice honesty, tick cost and code health, with a Game evals scorecard on top. `npm run dashboard:collect` takes a reading; a GitHub workflow takes one after each merge and nightly. A tab opens by its hash, such as `/dashboards/#dice`.",
+      "seeAlso": [
+        {
+          "raw": "Steering Tools",
+          "termName": "Steering Tools",
+          "resolvedSlug": "process#steering-tools"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Process.md#game-dashboards",
       "contentAdjacent": false
     },
     {
