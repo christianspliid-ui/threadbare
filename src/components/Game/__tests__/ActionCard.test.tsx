@@ -51,10 +51,16 @@ function slot(overrides: Partial<WheelSlot> = {}): WheelSlot {
   return { ...baseSlot, ...overrides };
 }
 
-/** Everything the card renders, as one string — the surface a player reads. */
+/**
+ * Everything the card renders, as one string — the surface a player reads. The price
+ * is left out: since 2026-12-11 it is a numeral (Spliid: "essence cost also being
+ * numbers ... top right corner of card"), the one number the face may carry.
+ */
 function cardText(s: WheelSlot = baseSlot): string {
   const { container } = render(<ActionCard slot={s} onClick={vi.fn()} />);
-  return container.textContent ?? '';
+  const copy = container.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('[data-cost-pips]').forEach(el => el.remove());
+  return copy.textContent ?? '';
 }
 
 describe('ActionCard — what the card says', () => {
@@ -366,7 +372,7 @@ describe('ActionCard — THR-1464: the chip row wraps instead of overlapping', (
     const cost = container.querySelector('[data-testid^="action-card-cost-"]') as HTMLElement;
     // The price is shown IN FULL — six pips and a wrapped row of four (THR-2261; was six and a bare "⋯"), never ellipsised
     // away. Wrapping is what buys the room for it (the ticket's explicit choice).
-    expect(cost.textContent).toBe('✦'.repeat(10));
+    expect(cost.textContent).toBe('10');
   });
 
   it('lets the row wrap, so content that will not fit takes a second line', () => {

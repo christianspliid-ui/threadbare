@@ -610,6 +610,15 @@ export function CardFace({
                 testers could not tell. Same opt-in as the marks beside it. */}
             {/* THR-1713 — the pip owns its hover now, so the raw `title` goes
                 when the registry id arrives (Law 17). */}
+            {/* 2026-12-11 (Spliid: recurring text should become iconography) — the
+                Mandate hint is a mark beside the price; its words live in the hover. */}
+            {model.costHint && (
+              <Tooltip id="ui.mandate" desc={model.costHint} fit>
+                <span data-testid={`${p}-cost-hint-${id}`} aria-label={model.costHint} style={{ display: 'inline-flex', color: 'var(--veil-gold)' }}>
+                  <Icon name="mandate" size="list" decorative />
+                </span>
+              </Tooltip>
+            )}
             <CostPips
               cost={model.cost}
               size={CARD_COST_PIP_PX}
@@ -656,23 +665,6 @@ export function CardFace({
             )}
           </span>
         </div>
-
-        {/* THR-2208 — under the price, where the eye already is (Law 1). */}
-        {model.costHint && (
-          <div
-            data-testid={`${p}-cost-hint-${id}`}
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: 'var(--text-xs)',
-              fontStyle: 'italic',
-              color: 'var(--text-secondary)',
-              textAlign: 'right',
-              lineHeight: 1.3,
-            }}
-          >
-            {model.costHint}
-          </div>
-        )}
 
         {/* ── Title ───────────────────────────────────────────── */}
         {/* THR-1711 (2): the name is part of the card, so clicking it selects the
@@ -754,46 +746,18 @@ export function CardFace({
             what it is / where it came from / what it does. Muted and small: it is
             an attribution, not a second effect line, and it must never compete
             with the card's own promise. */}
-        {model.provenance && (
-          <span
-            data-testid={`${p}-provenance-${id}`}
-            aria-label={model.provenance.text}
-            style={{
-              fontSize: 'var(--text-xs)',
-              lineHeight: 1.4,
-              color: TEXT_WARM,
-              opacity: 0.85,
-            }}
-          >
-            {model.provenance.prefix}
-            {model.provenance.conceptLabel && (
-              <>
-                {' — '}
-                {/* Law 1 + 17: the concept named here carries its tooltip from
-                    the one registry. The producer told us which word it is
-                    (Law 2) — we do not go looking for it in the sentence. */}
-                {model.provenance.conceptTooltipId ? (
-                  <Tooltip id={model.provenance.conceptTooltipId}>
-                    <span style={{ color: 'var(--text-secondary)' }}>
-                      {model.provenance.conceptLabel}
-                    </span>
-                  </Tooltip>
-                ) : (
-                  model.provenance.conceptLabel
-                )}
-              </>
-            )}
-            {model.provenance.suffix && (
-              <>{model.provenance.conceptLabel ? ' ' : ' — '}{model.provenance.suffix}</>
-            )}
-          </span>
-        )}
-
+        {/* 2026-12-11 — Spliid: "from your repertoire ... is a lot of reading instead of
+            either an icon, a color or nothing". The provenance line is no longer drawn;
+            the kind chip and the sphere word already say whose card it is. */}
         {/* ── Effect + its odds ────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 'var(--text-xs)', lineHeight: 1.5, color: TEXT_WHISPER }}>
-            {model.effectLine}
-          </span>
+          {/* 2026-12-11 — a card whose result line says what it does drops the effect
+              line, which said the same thing in other words (Spliid: "minimal redundancy"). */}
+          {!(model.resultLine && model.odds?.kind !== 'delta') && (
+            <span style={{ fontSize: 'var(--text-xs)', lineHeight: 1.5, color: TEXT_WHISPER }}>
+              {model.effectLine}
+            </span>
+          )}
           {model.leanLabel && (
             <span
               data-testid={`${p}-lean-${id}`}
