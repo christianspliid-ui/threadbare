@@ -116,6 +116,8 @@ export interface MandateState {
   winPaths?: ReadonlyArray<{ id: 'spheres' | 'legend' | 'dominion' | 'apotheosis'; current: number; target: number; progress: number }>;
   /** The way the Mandate was won, when it was won by one of `winPaths` rather than sphere growth. */
   wonByPath?: 'legend' | 'dominion' | 'apotheosis';
+  /** The tick a won age began to wait for the First's Return (`ageCloses.ts`). */
+  ageWaitsFromTick?: number;
   /** Current aggregate totals for remembrance-driven mandates. */
   primaryCurrent?: number;
   secondaryCurrent?: number;
