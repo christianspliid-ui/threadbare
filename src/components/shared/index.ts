@@ -54,6 +54,7 @@ export { Overlay } from './Overlay';
 export { Panel, panelStyle } from './Panel';
 export { OddsPips, CostPips } from './OddsPips';
 export { ChanceWedge } from './ChanceWedge';
+export { FateNeedle } from './FateNeedle';
 export { DeltaCluster } from './DeltaCluster';
 export { FirstUseCaption, FirstUseCaptionZone } from './FirstUseCaption';
 export { RevealCard } from './RevealCard';

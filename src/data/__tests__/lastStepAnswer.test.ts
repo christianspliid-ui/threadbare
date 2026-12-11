@@ -24,7 +24,14 @@ describe('THR-2052 — lastStepAnswer', () => {
       line: 'Step 1 held. You: Cut The Thread.',
       prose: 'The ledger closed on her terms.',
       swing: null,
+      fate: null,
     });
+  });
+
+  it('carries where fate landed, for the fate needle', () => {
+    const fate = { roll: 40, probability: 0.6, outcome: 'success' as const };
+    const answer = lastStepAnswer([resolved({ fate }), { status: 'current' }]);
+    expect(answer?.fate).toEqual(fate);
   });
 
   it('says when the played cards decided the step', () => {
@@ -41,7 +48,7 @@ describe('THR-2052 — lastStepAnswer', () => {
       resolved({ outcomeWord: 'broke', afterimage: undefined, replayNarrative: 'It went badly.' }),
       { status: 'current' },
     ]);
-    expect(answer).toEqual({ line: 'Step 2 broke.', prose: 'It went badly.', swing: null });
+    expect(answer).toEqual({ line: 'Step 2 broke.', prose: 'It went badly.', swing: null, fate: null });
   });
 
   it('reads the frozen narrative over the stage model’s bare status fallback', () => {
