@@ -71,4 +71,4 @@ Already tried and rejected: classical stats (STR/DEX/INT), a fixed rival pantheo
 
 ## Archive
 
-The earlier setup (rule pages, 52 skills, plan and status documents, the vision notebook) is on the branch `archive/2026-12-04-before-director`. Read an old file with `git show origin/archive/2026-12-04-before-director:<path>`. The kept skills in `.claude/skills/` may still point at archived pages.
+The earlier setup (rule pages, 52 skills, plan and status documents, the vision notebook) is on the branch `archive/2026-12-04-before-director`. Read an old file with `git show origin/archive/2026-12-04-before-director:<path>`. A skill in `.claude/skills/` holds only lessons the code cannot tell you (a trap, a failed approach, a standing rule for prose). It never restates the code, a constant or a process. The long skills removed on 2026-12-12 are at `git show 64645caac:.claude/skills/<name>/SKILL.md`.
