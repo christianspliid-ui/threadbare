@@ -13,6 +13,8 @@ description: >
 last_validated_against: 2026-10-14
 ---
 
+> **Read this first.** This skill was written before the director setup of 2026-12-04 and has not been checked since. Where it disagrees with `CLAUDE.md` § Steering tools, the symbol page (`public/symbols/`), the word list (`Docs/ubiquitous-language/`) or the code, those win. A document it names under `Docs/canon/`, `Docs/plans/` or `Docs/design-system/` is archived (`git show origin/archive/2026-12-04-before-director:<path>`), and its "laws" are history, not rules. Fix what you find wrong here in the build that finds it.
+
 # HexMap Layers — Visual Layer Reference
 
 Feature-level guide for working on individual visual layers in HexMapV2. Load this alongside `hexmap-core` (which covers architecture, coordinates, render layers, zoom, and color system).

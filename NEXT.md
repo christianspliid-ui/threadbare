@@ -118,6 +118,6 @@ Open on the loop itself:
 - Trim `package.json`; many census and measure commands are unused.
 - Remove `.github/workflows/linear-autoclose.yml` once the pull requests still carrying ticket numbers have merged.
 - The required check named "Docs gates" is an empty job in `ci.yml`. Drop it from the branch ruleset, then delete the job.
-- Refresh the kept skills on first use; they still point at archived pages.
+- The kept skills still point at 49 files that are gone (`npm run check:steering` lists the count and only lets it fall). Fix or delete a skill when a build touches its area; visual style is being rehomed by the style guidelines work.
 - Reference pages under `public/` (interface map, design wiki) are frozen copies.
 - The word list's Process chapter still describes the ticket-era closeout (Definition of Done, Implementation Plan); 231 entries cite ticket numbers. Trim when an entry is touched.
