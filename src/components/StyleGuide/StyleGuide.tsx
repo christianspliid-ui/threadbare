@@ -2103,7 +2103,7 @@ export default function StyleGuide() {
                       id: 'sg.action.blocked',
                       dimmed: true,
                       disabled: true,
-                      blockedReason: outOfRangeReason(TARGET_ACTION_CONSTANTS.DEFAULT_LOCAL_RANGE),
+                      blockedReason: outOfRangeReason(TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES),
                     }}
                     designerView={false}
                     onToggle={() => {}}

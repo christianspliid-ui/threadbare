@@ -1669,6 +1669,12 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // THR-1894 — a hand row's par price. The description is built at render
   // (`handPriceTooltipDesc`, frame-content.ts) from the Foreign band's own line and
   // `DOMINION_CAST_CLAUSE`; this static text is the same sentence for a plain card.
+  // A hand row's reach mark: how far from the god's presence the card lands. The row's
+  // own description comes from `CAST_RANGE_TOOLTIP` (card-reach-content.ts).
+  'ui.hand_reach': {
+    label: 'Range',
+    desc: 'How far from your presence this card lands. A card with no mark lands only on the hex you stand on. A thread reaches its mortal from anywhere.',
+  },
   'ui.hand_price': {
     label: 'Price',
     desc: 'The price on Foreign ground: neither yours nor set against you. Sovereign ground: cheapest, likeliest. Hostile ground: dearer, and less likely. A target\'s own price shows when you choose it.',

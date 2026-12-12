@@ -48,6 +48,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "cards land where you stand",
+      "date": "2026-12-12",
+      "commit": "b05717b2a",
+      "changed": [
+        "A card on land, a place or a person lands only on the hex your presence stands on; a thread still reaches its mortal from anywhere.",
+        "Some cards carry further, each by its nature: sight, dreams, whispers, a herald and a strike reach 2 or 5 hexes, scrying anywhere.",
+        "A card with a longer range shows a hex mark and the hexes in your hand; Move says that cards land where you stand."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

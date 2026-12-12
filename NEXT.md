@@ -52,14 +52,14 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
    - **Met when:** the [symbol page](https://threadbearer.co/symbols/) shows no scale that is words only and no mark with two meanings.
    - **Scorecard:** by picture: the symbol page's verdict column, retaken with `npm run symbols:capture`.
-   - **Now:** 14 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list.
+   - **Now:** 15 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list.
    - **Next:** each scale its own shape; the scene screen first; one hover system; a mark for rarity and quintessence; a check that fails when a label repeats on one screen (then this goal gets a scorecard row).
 
 8. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening.
    - **Met when:** Christian looks at the map and wants to browse it.
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
-   - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map.
-   - **Next:** the Crossroads panel covers the lower left and shows one mortal; the hex tooltip covers what it points at and cuts its lines; unknown land cannot be clicked in Move; roads cut corners.
+   - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-12 each card has its own range from the god's presence (`card-reach-content.ts`: own hex by default, 2 or 5 hexes or anywhere for sight, dreams, whispers, a herald, a strike; Christian: "like dnd spells the answer depends on the 'spell'"), except through a thread (Christian: leaning for mortals, direct control for the god, "the ability to play cards on hexes you are in").
+   - **Next:** watch in a played build whether walking the god feels like a choice or a chore; abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; the hex tooltip covers what it points at and cuts its lines; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
    - **Met when:** a played age shows a vow, a chase and its end to the player.
