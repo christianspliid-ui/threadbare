@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { getTargetActionSlots, TARGET_ACTION_CONSTANTS, templateIdFromSlotId } from '../targetActions';
 import type { TargetContext } from '../../types/targetContext';
+import { CAST_RANGE_HEXES, CARDS_WITH_A_CAST_RANGE } from '../../data/card-reach-content';
+import { AGENT_INTERVENTION_TEMPLATES, UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import type { EssencePool } from '../../types/influence';
 import type { ControlEffect } from '../../types/controlEffect';
@@ -293,6 +295,33 @@ describe('getTargetActionSlots — the presence gate on people and places (Chris
     const slot = cast(actorTarget({ standsAt: { col: 9, row: 9 } }), { existingThreadTier: 0 });
     expect(slot.rangeStatus).toBe('unlimited');
     expect(slot.available).toBe(true);
+  });
+
+  it('a card with a longer reach lands as far as its reach, and no further', () => {
+    const gaze = [makeTemplate({ id: 'observe_agent', name: 'Observe', targetCategories: ['actor'] })];
+    const far = CAST_RANGE_HEXES.far!;
+    const at = (d: number) => getTargetActionSlots({
+      target: actorTarget({ standsAt: { col: 4 + d, row: 4 } }), templates: gaze, pool: BASE_POOL,
+      primarySphere: 'force', accessibleSpheres: ['force'], avatarPos: { col: 4, row: 4 },
+    })[0];
+    expect(at(far).available).toBe(true);
+    expect(at(far + 1).available).toBe(false);
+    expect(at(far + 1).rangeLimitHexes).toBe(far);
+  });
+
+  it('a card that lands anywhere is never out of reach', () => {
+    const scry = [makeTemplate({ id: 'scry_agent', name: 'Scry', targetCategories: ['actor'] })];
+    const slot = getTargetActionSlots({
+      target: actorTarget({ standsAt: { col: 40, row: 40 } }), templates: scry, pool: BASE_POOL,
+      primarySphere: 'force', accessibleSpheres: ['force'], avatarPos: { col: 4, row: 4 },
+    })[0];
+    expect(slot.rangeStatus).toBe('unlimited');
+    expect(slot.available).toBe(true);
+  });
+
+  it('every card given a reach is a real card', () => {
+    const ids = new Set([...UNIFIED_ACTION_TEMPLATES, ...AGENT_INTERVENTION_TEMPLATES].map(t => t.id));
+    expect(CARDS_WITH_A_CAST_RANGE.filter(id => !ids.has(id))).toEqual([]);
   });
 
   it('a target that stands nowhere on the map (a faction) is not bound', () => {

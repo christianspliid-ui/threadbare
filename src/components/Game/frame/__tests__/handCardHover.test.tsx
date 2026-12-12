@@ -17,7 +17,7 @@ function card(over: Partial<HandCardVM> = {}): HandCardVM {
   return {
     id: ID, name: 'Inspire', description: 'Kindle a mortal.', paySphere: 'mind', paySphereWord: 'Mind',
     parPriceLabel: '2 essence', parCost: 2, line2: 'Mind · 2 essence', priceTooltip: 'par',
-    payable: true, reason: null, codexEntryId: ID, ...over,
+    payable: true, reason: null, codexEntryId: ID, reachFigure: null, reachTooltip: '', ...over,
   };
 }
 
