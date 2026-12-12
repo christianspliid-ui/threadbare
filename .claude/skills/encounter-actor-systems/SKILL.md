@@ -13,6 +13,8 @@ validated_doctrine: rules-of-play@1
 last_validated_against: 2026-10-24
 ---
 
+> **Read this first.** This skill was written before the director setup of 2026-12-04 and has not been checked since. Where it disagrees with `CLAUDE.md` § Steering tools, the symbol page (`public/symbols/`), the word list (`Docs/ubiquitous-language/`) or the code, those win. A document it names under `Docs/canon/`, `Docs/plans/` or `Docs/design-system/` is archived (`git show origin/archive/2026-12-04-before-director:<path>`), and its "laws" are history, not rules. Fix what you find wrong here in the build that finds it.
+
 # Encounter & Actor Systems — Analysis, Debugging & Iteration
 
 > **Prerequisite:** Load the `state-of-game-design` router first; for encounter work pull in `reference/cosmology.md` (Reaches/Spheres) + `reference/verbs-resolution.md` (verbs, resolution, prerequisites).
