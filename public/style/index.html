@@ -91,7 +91,14 @@ code{font-size:14px;color:var(--dim);overflow-wrap:anywhere}
 
 <section class="band"><div class="wrap">
 <h2>Making a new image</h2>
-<p style="max-width:80ch">Use the Nano Banana 3 image skills (<code>image-asset-generate</code>, <code>image-asset-iterate</code>). The tool runs on Christian's PC, so copy your references into <code>C:\Users\chris\Dev\NanoBananaImages\_refs\threadbearer\</code> and pass them as <code>inputImagePaths</code>. Use two or three references of the same kind, cards for a card and portraits for a portrait. Settings: <code>quality: balanced</code>, <code>imageSize: 2K</code>, 16:9 for scenes and cards, 3:4 for portraits.</p>
+<p style="max-width:80ch">Use the Nano Banana 3 image skills (<code>image-asset-generate</code>, <code>image-asset-iterate</code>). The tool runs on Christian's PC, so copy your references into <code>C:\Users\chris\Dev\NanoBananaImages\_refs\threadbearer\</code> and pass them as <code>inputImagePaths</code>. Use two or three references of the same kind, cards for a card and portraits for a portrait. Settings: <code>quality: fast</code> and <code>1K</code> for drafts, <code>quality: balanced</code> and <code>2K</code> for finals. Use 16:9 for scenes and cards and 3:4 for portraits.</p>
+<ul class="rules">
+<li>Name files <code>&lt;asset&gt;_v1</code>, <code>_v2</code> and so on. Never overwrite or delete an earlier version, and don't rename or move the older files in the folder.</li>
+<li>Log every new file in <code>assets-log.md</code> in that folder: date, file, route and model, source version, and what changed.</li>
+<li>For an edit, change one thing at a time: "Change only X. Keep everything else identical." If the result drifts, go back to the last good version.</li>
+<li>The image tool saves JPEG only. For transparency, layers or 4K, use <code>image-asset-direct-api</code>.</li>
+<li>One image costs about $0.034 at 1K. Tell Christian before you generate more than about 10 in one go, and show him 1 to 3 options, not a dozen.</li>
+</ul>
 <pre>Match the art style of the reference images exactly: smooth cinematic digital fantasy
 illustration, semi-realistic, moody storm-grey and slate-blue atmosphere, soft volumetric
 mist, warm lantern or fire light against cool darkness, magic as vivid glowing light in
