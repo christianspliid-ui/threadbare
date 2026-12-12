@@ -17,7 +17,7 @@ const NEXT_SECTIONS = ['Goals', 'Watched, not worked on', 'Small things seen, no
  * This is the number of repo paths the skills name that do not exist. It may only fall: fix or
  * delete a dead pointer and lower it, never raise it.
  */
-const SKILL_DEAD_PATHS_MAX = 19;
+const SKILL_DEAD_PATHS_MAX = 16;
 const SKILLS_DIR = '.claude/skills';
 /** Only paths written from the repo root; a short form like `scene/HexFillMesh.ts` is relative to its component and is not judged. */
 const SKILL_PATH = /`((?:Docs|src|scripts|public|Design|\.claude|\.github)(?:\/[A-Za-z0-9_.-]+)+\.(?:md|ts|tsx|html|json|mjs|yml))`/g;
