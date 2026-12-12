@@ -23,10 +23,10 @@ The design system is called **Dark Tapestry**; the game it serves is **Threadbea
 **Core principles:**
 - Always dark. No light mode. Background never brighter than `--bg-surface`.
 - Gold means "important" or "active" — use sparingly.
-- Mechanics communicated through narrative prose, never numbers. Use verbal word scales from `domain-words.ts`.
+- Things a player sees often are a number or a mark, with the word in the tooltip (CLAUDE.md, "Symbols over words"; this replaces the old "never numbers" rule).
 - Progressive disclosure: hover → click → deep-dive. Don't frontload information.
 
-**Source of truth:** `STYLE.md` (repo root) for colors, sphere form language, art direction. `src/data/hex-tile-assets.ts` for the hex asset registry; `?view=styleguide` for the living component reference (Law 29). *(The rendered style tile was retired 2026-08-29 — THR-1354.)*
+**Source of truth:** `src/index.css` tokens for colours; the art style page [threadbearer.co/style](https://threadbearer.co/style/) (`public/style/`) for pictures; the symbol page [threadbearer.co/symbols](https://threadbearer.co/symbols/) for marks. `STYLE.md` is retired (Christian, 2026-12-12). `src/data/hex-tile-assets.ts` for the hex asset registry; `?view=styleguide` for the living component reference (Law 29). *(The rendered style tile was retired 2026-08-29 — THR-1354.)*
 
 ---
 
@@ -279,7 +279,7 @@ Load these only when doing specialized work in that domain:
 | Full interaction patterns | `Docs/design-system/interactions.md` |
 | React UI patterns | `Docs/ui-patterns.md` |
 | Primitives spec | `Docs/design-system/primitives.md` |
-| Art direction | `STYLE.md` |
+| Art direction | `public/style/index.html` (threadbearer.co/style) |
 | Styleguide (visual, in-app) | `?view=styleguide` |
 | Hex asset registry | `src/data/hex-tile-assets.ts` |
 | CSS source of truth | `src/index.css` |
