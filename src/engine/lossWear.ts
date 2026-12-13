@@ -34,12 +34,21 @@ import { MEETING_QUINTESSENCE_FLOOR } from '../data/meeting-nudge-constants';
 import { markMortalDead } from './agentLifecycle';
 import { getFirstId } from './meetingEncounter';
 import { emitTrace } from './traceBuffer';
+import { isRoutineTemplate } from './attentionCadence';
 
 /** Master switch. Off: losses cost no quintessence and never end a story. */
 export const LOSS_WEARS_MORTALS = true;
 
 /** Wear one lost scene adds (and quintessence share it takes now). */
 export const LOSS_WEAR_PER_LOSS = 0.15;
+/**
+ * Daily life wears nobody. A failed rest, a bad day foraging or a botched barter (a
+ * routine template) adds no wear and takes no quintessence, and a good one lifts none:
+ * a story ends from a run of lost stories, not from chores. Measured 2026-12-13 with
+ * `npm run tune:reading`: chores were two thirds of a held mortal's resolved scenes
+ * and most of the wear that ended them in the first season.
+ */
+export const CHORES_WEAR_MORTALS = false;
 /** Wear a critical loss adds. */
 export const LOSS_WEAR_PER_GRAVE_LOSS = 0.25;
 /** Wear a won scene lifts: about what an ordinary loss costs, so a win and a loss even out. */
@@ -171,6 +180,7 @@ export function applyLossWear(
   try {
     if (!action.resolved || !action.outcome) return null;
     if (!isHeldMortal(state, action.actorId)) return null;
+    if (!CHORES_WEAR_MORTALS && isRoutineTemplate(action.templateId)) return null;
     const node = state.graph.getNode(action.actorId)!;
     const lost = (LOSS_OUTCOMES as ReadonlySet<string>).has(action.outcome);
     const wearBefore = lossWearOf(node);

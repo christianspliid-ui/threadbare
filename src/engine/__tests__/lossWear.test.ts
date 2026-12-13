@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { WorldGraph } from '../graph';
 import {
   applyLossWear,
+  CHORES_WEAR_MORTALS,
   LOSS_WEAR_PER_LOSS,
   LOSS_WEAR_HEAL_PER_WIN,
   LOSS_WEAR_EASE_PER_TICK,
@@ -19,6 +20,7 @@ import {
   regenCeiling,
   storyEndingChance,
 } from '../lossWear';
+import { UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import { phaseQuintessence } from '../phaseQuintessence';
 import type { GameState } from '../../types/gameState';
 import type { UnifiedAction, UnifiedActionOutcome } from '../../types/unifiedAction';
@@ -120,5 +122,16 @@ describe('losses wear a held mortal down', () => {
       if (ended?.ending) expect(state.graph.getNode('seren')!.properties.deceased).toBe(true);
     }
     expect(ended?.ending).toBe('death');
+  });
+
+  it('daily life wears nobody: a failed chore adds no wear and takes no quintessence', () => {
+    const chore = UNIFIED_ACTION_TEMPLATES.find(t => t.routine === true)!;
+    expect(chore).toBeDefined();
+    const state = baseState();
+    const r = applyLossWear(state, { ...scene('critical_failure'), templateId: chore.id }, 'stone', args);
+    expect(CHORES_WEAR_MORTALS).toBe(false);
+    expect(r).toBeNull();
+    expect(lossWearOf(state.graph.getNode('seren'))).toBe(0);
+    expect(state.graph.getNode('seren')!.properties.quintessence).toBe(1);
   });
 });
