@@ -11,6 +11,7 @@ import {
   LOSS_WEAR_PER_LOSS,
   LOSS_WEAR_HEAL_PER_WIN,
   LOSS_WEAR_EASE_PER_TICK,
+  LOSS_WIN_RESTORES_QUINTESSENCE,
   STORY_ENDING_FIRST_CHANCE_MULT,
   STORY_ENDED_PROPERTY,
   STORY_ENDING_BELOW_RATIO,
@@ -70,6 +71,21 @@ describe('losses wear a held mortal down', () => {
     rest(2 * 90 + 200, 30);
     expect(lossWearOf(state.graph.getNode('seren'))).toBe(0);
     expect(state.graph.getNode('seren')!.properties.quintessence as number).toBeCloseTo(1, 5);
+  });
+
+  it('a win gives back most of what a loss took from the bar', () => {
+    const state = baseState();
+    applyLossWear(state, scene('failure', 'seren', 'l1'), 'heart', args);
+    expect(state.graph.getNode('seren')!.properties.quintessence).toBeCloseTo(1 - LOSS_WEAR_PER_LOSS);
+    applyLossWear(state, scene('success', 'seren', 'w1'), 'heart', { ...args, tick: 11 });
+    expect(lossWearOf(state.graph.getNode('seren'))).toBe(0);
+    expect(state.graph.getNode('seren')!.properties.quintessence).toBeCloseTo(1 - LOSS_WEAR_PER_LOSS + LOSS_WIN_RESTORES_QUINTESSENCE);
+    // Never above the ceiling the remaining wear leaves.
+    for (let i = 0; i < 3; i++) applyLossWear(state, scene('failure', 'seren', `m${i}`), 'heart', { ...args, tick: 12 + i });
+    applyLossWear(state, scene('success', 'seren', 'w2'), 'heart', { ...args, tick: 20 });
+    const node = state.graph.getNode('seren')!;
+    expect(node.properties.quintessence as number).toBeLessThanOrEqual(regenCeiling(node, 1) + 1e-9);
+    expect(LOSS_WIN_RESTORES_QUINTESSENCE).toBeGreaterThan(0);
   });
 
   it('the First is far less likely to fall than anyone else', () => {
