@@ -1,0 +1,155 @@
+/**
+ * Tuning reading: how many held mortals does a game lose?
+ *
+ *   npm run tune:reading -- --seeds 42 --ticks 360 --bound 3 --play
+ *
+ * The seeded game (as the dashboards build it: `/?view=game&seeded&size=medium`, opening
+ * settled, the First bonded) with `--bound` more mortals held on "Asks you". Without
+ * `--play` nobody plays (every held step is released: the worst case). With `--play` a
+ * simple player answers every held step with every card the pool can pay for, in hand
+ * order (the agency census's greedy arm), for every held mortal.
+ *
+ * One short game, one question, so a sweep (`npm run sweep`) can ask it many times.
+ * The last line printed is one JSON object: `{ seed, play, held, lost, firstLost, ends }`.
+ * A mortal is lost when they are dead, pruned, or have let go of the thread.
+ * Christian's target (2026-12-13): a game loses between one in four and one in three.
+ */
+import { initializeGameStateFromIdentity, devSeedTheFirst, devSeedAscendantTestPackage, DEV_ASCENDANT_IDENTITY } from '../src/engine/gameInit';
+import type { MapSizePreset } from '../src/engine/gameInit';
+import { deriveCosmologyFromIdentity } from '../src/engine/remembrance';
+import { DEV_SHOWCASE_DOOM_ARCHETYPE } from '../src/engine/doomArchetypeSelection';
+import { offerArrivalSpineBeat, settleOpeningSpineBeats } from '../src/engine/ascendantBeat';
+import { runTick, resetEventCounter } from '../src/engine/orchestrator';
+import { unattended, isPlayerHoldLive, releasePlayerHold } from '../src/engine/playerStepHold';
+import { createSimulationRuntime, touchStructure } from '../src/engine/simulationRuntime';
+import { resetReputationTraitInit } from '../src/engine/phaseReputationTraits';
+import { resolveStepDefinition } from '../src/engine/unifiedActionLifecycle';
+import { getUnifiedTemplateById } from '../src/data/unified-action-templates';
+import { getAnyEncounterById } from '../src/data/encounter-content';
+import { buildNudgePhaseModel } from '../src/engine/views/stage/buildNudgePhaseModel';
+import { spendNudgeEssence } from '../src/components/Game/encounter-stage/nudgeCommit';
+import { withEssenceSpend } from '../src/engine/essenceMovement';
+import { addMandateSphereSpend } from '../src/engine/mandateLedger';
+import { LOSS_OUTCOMES } from '../src/types/unifiedAction';
+import { isRoutineTemplate } from '../src/engine/attentionCadence';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const DEFAULT_TICKS = 360; // one year is one age
+const DEFAULT_BOUND = 3;   // the First and three more: a game holds three to six
+const OPENING_BEATS = ['beat.spine.the_seat', 'beat.spine.thing_left_behind', 'beat.spine.the_first_word'];
+
+const argv = process.argv.slice(2);
+const arg = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
+const seeds = (arg('--seeds') ?? '42').split(',').map(Number);
+const ticks = Number(arg('--ticks') ?? DEFAULT_TICKS);
+const bound = Number(arg('--bound') ?? DEFAULT_BOUND);
+const map = (arg('--map') ?? 'medium') as MapSizePreset;
+const play = argv.includes('--play');
+const quietLog = console.log;
+console.log = () => {}; console.warn = () => {};
+
+for (const seed of seeds) {
+  const started = Date.now();
+  resetEventCounter();
+  resetReputationTraitInit();
+  const runtime = createSimulationRuntime();
+  const identity = DEV_ASCENDANT_IDENTITY;
+  const cosmology = deriveCosmologyFromIdentity({ sphereAlignment: identity.sphereAlignment, mortalTags: identity.mortalTags, hungerId: identity.hungerId });
+  let state: any = initializeGameStateFromIdentity(identity, seed, cosmology, map, DEV_SHOWCASE_DOOM_ARCHETYPE).state;
+  const firstId: string | undefined = devSeedTheFirst(state);
+  devSeedAscendantTestPackage(state);
+  {
+    const arrival: any = offerArrivalSpineBeat(state);
+    if (arrival.ascendantBeats) state = { ...state, ...arrival };
+    const settled: any = settleOpeningSpineBeats(state, OPENING_BEATS, state.tick);
+    if (settled.settled.length) state = { ...state, ...settled.patch };
+  }
+  const held = new Map<string, string>();
+  const nameOf = (n: any) => String(n?.name ?? n?.properties?.name ?? n?.id);
+  if (firstId) held.set(firstId, nameOf(state.graph.getNode(firstId)));
+  for (const n of state.graph.getNodesByType('actor')
+    .filter((n: any) => n.id !== firstId && n.properties.actorType === 'individual' && n.properties.spotlightTier === 'spotlight')
+    .slice(0, bound)) {
+    state.graph.addEdge({
+      id: `edge_thread_tune_${n.id}`, source: state.ascendantId, target: n.id, type: 'thread',
+      properties: { courtPosition: 'retinue', attentionMode: 'pause', tier: 1, ticksAtCurrentTier: 0, establishedTick: 0,
+        totalEssenceSpent: 0, maintenanceCurrent: true, awareness: 'faith', readBackstoryTier: 0, beatHistory: [] },
+    } as never);
+    held.set(n.id, nameOf(n));
+  }
+  touchStructure(runtime);
+
+  const primary = identity.sphereAlignment.primary as string;
+  let heldSteps = 0, cardsPlayed = 0;
+  /** Every held step: play each card the pool can still pay for, then let the step go. */
+  function playHeldSteps(): void {
+    for (const a0 of [...(state.unifiedActions ?? [])] as any[]) {
+      const live = (state.unifiedActions ?? []).find((x: any) => x.actionId === a0.actionId);
+      if (!live || live.resolved || !isPlayerHoldLive(live, state.graph, state.tick)) continue;
+      heldSteps++;
+      const played: string[] = [];
+      const bySphere: Record<string, number> = {};
+      let pool = state.essencePool;
+      const template: any = getUnifiedTemplateById(live.templateId) ?? getAnyEncounterById(live.templateId);
+      if (template) {
+        let phase: any;
+        try {
+          const step = resolveStepDefinition(template, live.currentStep, live.choiceHistory, live.climaxFit);
+          phase = buildNudgePhaseModel({ template, activeAction: live, step, graph: state.graph, gameState: state, allowEmptyHand: true } as any);
+        } catch { phase = undefined; }
+        const budget = phase?.budgetSphere ?? primary;
+        for (const c of (phase?.cards ?? []) as any[]) {
+          const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
+          if (r.ok) { pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
+        }
+      }
+      cardsPlayed += played.length;
+      const spendPatch = played.length ? withEssenceSpend(state, pool, 'spend_nudge' as any) : {};
+      state = {
+        ...state, ...spendPatch,
+        unifiedActions: (state.unifiedActions ?? []).map((x: any) => {
+          if (x.actionId !== live.actionId) return x;
+          const m = addMandateSphereSpend(x.mandateSphereSpend, bySphere as any);
+          return { ...releasePlayerHold(x), activeNudges: [...played], ...(m ? { mandateSphereSpend: m } : {}) };
+        }),
+      };
+    }
+  }
+
+  const ends = new Map<string, { tick: number; how: string; scene?: string }>();
+  const seen = new Set<string>();
+  const scenes = { won: 0, lost: 0, choresWon: 0, choresLost: 0 };
+  let ranTo = 0;
+  for (let i = 1; i <= ticks; i++) {
+    state = runTick(state, [], runtime);
+    if (play) playHeldSteps(); else state = unattended(state);
+    ranTo = state.tick;
+    for (const a of (state.unifiedActions ?? []) as any[]) {
+      if (!a.resolved || !a.outcome || !held.has(a.actorId) || seen.has(a.actionId)) continue;
+      seen.add(a.actionId);
+      const lostIt = (LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome);
+      const chore = isRoutineTemplate(a.templateId);
+      scenes[chore ? (lostIt ? 'choresLost' : 'choresWon') : (lostIt ? 'lost' : 'won')]++;
+    }
+    for (const id of held.keys()) {
+      if (ends.has(id)) continue;
+      const n = state.graph.getNode(id);
+      const ended = n?.properties?.storyEnded as { kind?: string; scene?: string } | undefined;
+      const dead = !n || n.properties.deceased === true || n.properties.alive === false;
+      const letGo = !state.graph.getOutgoingEdges(state.ascendantId, 'thread').some((e: any) => e.target === id);
+      if (dead || letGo) ends.set(id, { tick: state.tick, how: String(ended?.kind ?? n?.properties?.deathCause ?? (dead ? 'death' : 'let go')), scene: ended?.scene });
+    }
+    if (state.phase && state.phase !== 'playing') break;
+  }
+  const alive = [...held.keys()].filter(id => !ends.has(id)).map(id => {
+    const n = state.graph.getNode(id);
+    return { name: held.get(id), ratio: Number((Number(n.properties.quintessence ?? 1) / Number(n.properties.quintessenceMax ?? 1)).toFixed(2)) };
+  });
+  quietLog(JSON.stringify({
+    seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
+    held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
+    scenes, heldSteps, cardsPlayed,
+    ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
+  }));
+}
