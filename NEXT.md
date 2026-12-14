@@ -28,13 +28,13 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 3. **A loss is a cool failure, and what an ending promises comes back.** Christian: "just failing with no consequence is boring"; the aftermath is a payoff, good or bad.
    - **Met when:** a lost scene leaves its own ending and a mark on the world, and an ending that holds a thread open plants a sequel that arrives with its people in it.
    - **Scorecard:** `loss-leaves-something`, `promise-kept`, `sequel-returns`
-   - **Now:** 62% of scene paths leave something on a loss (`npm run census:losses`). 39 of 142 endings promise a sequel and plant nothing (`npm run census:promises`). A planted sequel does return (96%).
+   - **Now:** 62% of scene paths leave something on a loss (`npm run census:losses`). 39 of 142 endings promise a sequel and plant nothing (`npm run census:promises`). A planted sequel does return (96%). Agent players (12-14): "The work on Heart failed" above "crossed into a new tier" and green boon rows; two of three said a loss did not feel like one.
    - **Next:** written loss endings, most-met first (the four `fight.*` templates lead); sequels for the 39 endings (The Brink Rescue, Flawed Steel, Road Ambush, The Soul Ferryman, the comet omen lead; a generic fallback was rejected); two or three more retribution scenes beside The Hired Knives; 16 endings promise a story no scene tells; losses that plant a threat at the place.
 
 4. **Your hand shows in the story.** The cards are asked for, belong to the scene, and playing them changes what happens next. Christian: scenes and undertakings are "the meat and potatoes".
    - **Met when:** cards turn a fair share of the rolls they are played on, the god uses most of the cards it holds, and the age cannot be won without playing.
    - **Scorecard:** `cards-turn`, `cards-cast`, `mandate-hands-off`
-   - **Now:** cards turned 12 of 101 steps. Scene hands are mostly the same six standing cards with one picture. The story prose does not change with the card played. Between scenes the player watches.
+   - **Now:** cards turned 12 of 101 steps. Scene hands are mostly the same six standing cards with one picture. The story prose does not change with the card played. Between scenes the player watches. Agent players (12-14): "Thorne faced it alone" after two cards were played; all three asked how close the Mandate is (no number, no target).
    - **Next:** more cards written for the moment, each with its own picture; prose that answers the card; the god's goal said on each ending ("what this chapter did for your Mandate": all three agent players asked); journey goals and compelled stories still start beside an open story; a god ends an age holding about 20 cards (`godProgression.ts`).
 
 5. **An age is one full cycle: the First's whole journey and the god's four seasons.** Christian, 2026-12-11: "a full story arc for the first is a good size of game"; the god grows "young, growing through spring, growing into summer, becoming powerful, going into autumn, becoming at the peak of your powers and wisdom, and then, winter sort of settling and getting ready for the next cycle"; "that's what should be what a cycle of the game is about, not the amount of time", and a person "should be able to play it casually within 4 hours". The Mandate "should be a great, flexible set of win conditions".
@@ -46,13 +46,13 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 6. **The first year pulls you in and is quiet enough to hear the story.**
    - **Met when:** a new player meets a scene and a moving world early, is never stuck, and the first year does not talk over the story.
    - **Scorecard:** `first-scene`, `world-moves`, `reading-share`, `longest-wait`, `trips`
-   - **Now:** Christian chose "Open on the wall" (2026-12-11): the game opens on three mortals, the First's first scene is three cards, the map opens clear and running, and the god's origin, grudge and name come back in spring between her stories (`src/engine/coldOpen.ts`). Not yet done from that picture: a scene written for each mortal's opening moment (today it is her existing first dilemma cut to three cards), spheres that follow the cards played (today the hunger's preset), and a way to choose the court (today the hunger's first). Before this build the first scene arrived 3:45 in, the world first moved 7:48 in, and the first ten minutes were 97% reading; read the rows again after the next collection. Ten "new beside the map" panels open in year one and the chronicle is loud. Whether 97% reading is a fault is Christian's call: the opening is the best part of the game and long prose is wanted.
+   - **Now:** Christian chose "Open on the wall" (2026-12-11): the game opens on three mortals, the First's first scene is three cards, the map opens clear and running, and the god's origin, grudge and name come back in spring between her stories (`src/engine/coldOpen.ts`). Not yet done from that picture: a scene written for each mortal's opening moment (today it is her existing first dilemma cut to three cards), spheres that follow the cards played (today the hunger's preset), and a way to choose the court (today the hunger's first). Before this build the first scene arrived 3:45 in, the world first moved 7:48 in, and the first ten minutes were 97% reading; read the rows again after the next collection. Ten "new beside the map" panels open in year one and the chronicle is loud. Agent players (12-14): a waiting chapter leaves you on the map to find it; "Let the world turn" after each step is dead time; clicks on Rivals, Investiture or a road were swallowed by a vision or the naming screen. Whether 97% reading is a fault is Christian's call: the opening is the best part of the game and long prose is wanted.
    - **Next:** agree the targets with Christian; panels arrive when the player has a use for them; first-use hints ordered by what the player is doing.
 
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
    - **Met when:** the [symbol page](https://threadbearer.co/symbols/) shows no scale that is words only and no mark with two meanings.
    - **Scorecard:** by picture: the symbol page's verdict column, retaken with `npm run symbols:capture`.
-   - **Now:** 15 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list.
+   - **Now:** 15 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list. An unsphered card shows the fullest pool as its price (`UNSPHERED_CARDS_PAY_FROM_FULLEST`), so its sphere changes between looks; all three agent players were puzzled (12-14): one "any essence" mark. The Bargain mark has no hover.
    - **Next:** each scale its own shape; the scene screen first; one hover system; a mark for rarity and quintessence; a check that fails when a label repeats on one screen (then this goal gets a scorecard row).
 
 8. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening.
@@ -77,7 +77,7 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
-- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.0 of 4 ("maybe").
+- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.0 of 4 ("maybe"); round 3 (2026-12-14): maybe, maybe, maybe-no.
 - **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured. The nightly long tests (`npm run test:heavy`) have been red since 2026-12-04 on two tests, both reproduced locally: `engagementWindow.invariant.test.ts` ("masters attempt harder content than experts": seed 42 reads 0.279 against expert 0.310, past its 0.02 slack) and `premonitionGateChain.test.ts` (no whisper reaches the queue in 200 ticks because the seeded mortal is never idle). For each, find out whether the game or the test is wrong; do not skip them.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
@@ -86,11 +86,12 @@ Scorecard rows with no goal. Promote one when it turns red and matters more than
 
 From pictures, played runs and agent players. Fix when the screen is open anyway.
 
-- Scene: the Helps list can name one thing twice; the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; "Fate chose alone, and well" over a loss; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors").
-- Rail and notices: "Needs you" rows stuck on "after this" for a season; two first-use hints stacked; the Mandate flips to "Doom lands first" with no reason given; upkeep is invisible; three seconds of bare map after pressing Needs you; the Doom popup's title and body disagree; "Your court is a Circle" beside a screen called the High House.
+- Scene: the Helps list can name one thing twice; the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; "Fate chose alone, and well" over a loss; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors"; again 12-14 as "The Skoto").
+- Rail and notices: "Needs you" rows stuck on "after this" for a season; two first-use hints stacked; the Mandate flips to "Doom lands first" with no reason given; upkeep is invisible; three seconds of bare map after pressing Needs you; the Doom popup's title and body disagree; "Your court is a Circle" (or "an Abyss") beside a screen called the High House.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First, then again each season (`ASPECT_REOFFER_COOLDOWN_TICKS`); whether other mortals may ascend is Christian's call; with two mortals a routine scene came twice.
 - Cards: Place Thread's cost overflows; Piercing Gaze reveals nothing but "Eye grew"; "Lean toward: Offer a Small Prayer" opened "Consecrate the Ground"; the fifth gift card hides behind Receive.
 - Opening: the typed god name is never shown; the name screen's memory text is drawn over its buttons; the sphere screen's warning line moves the layout; one meeting portrait has its title painted into the picture.
+- Person page: "Fate: fell in a fight" beside a living Thorne's roads (12-14; header hidden, row is `deceased`-only: check whose sheet).
 - Map: a 40-name hex tooltip; the Threads card wraps a mortal's work into a four-word column.
 - Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.
 
@@ -118,6 +119,5 @@ Open on the loop itself:
 - Trim `package.json`; many census and measure commands are unused.
 - Remove `.github/workflows/linear-autoclose.yml` once the pull requests still carrying ticket numbers have merged.
 - The required check named "Docs gates" is an empty job in `ci.yml`. Drop it from the branch ruleset, then delete the job.
-- The skills were cut on 2026-12-12 to short pages of lessons the code cannot tell you (`hexmap`, `testing-patterns`, `encounter-debugging`, `prose-content`, `frontend-ui`). They name no file that is gone, and `npm run check:steering` keeps it so.
 - Reference pages under `public/` (interface map, design wiki) are frozen copies.
 - The word list's Process chapter still describes the ticket-era closeout (Definition of Done, Implementation Plan); 231 entries cite ticket numbers. Trim when an entry is touched.
