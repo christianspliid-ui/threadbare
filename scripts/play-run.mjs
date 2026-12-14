@@ -46,7 +46,7 @@ const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
 /** Enters through the title screen and the opening, as a player does. `PLAY_RUN_SEEDED=1` starts in a seeded game instead. */
 const FRONT_DOOR = process.env.PLAY_RUN_SEEDED !== '1';
 const OPENING_MAX_STEPS = 20;
-const OPENING_OPTION = /^(origin-origin|drive-drive|hunger-)/;
+const OPENING_OPTION = /^(origin-origin|drive-drive|hunger-|sensing-candidate-0$)/;
 const OPENING_ADVANCE = /(-continue|-confirm|^ascend-button)$/;
 /** Tried in order while the clock is held by the meeting. */
 const MEETING_PRESSES = ['^sensing-candidate-0$', '^dilemma-choice-', '^spark-vision-0$', '^formative-fate-continue$', '^bond-reveal-continue$'];
@@ -215,6 +215,7 @@ async function play(page) {
   let lastChoice = '';
   let choiceTries = 0;
   let lastMeetingPress = '';
+  let lastRemembering = '';
   const stepAsks = new Map();
 
   while (ticks < MAX_TICKS) {
@@ -254,6 +255,33 @@ async function play(page) {
 
     const held = Boolean(screen.held && /held by/.test(screen.held));
     if (!held) holdTries = 0;
+
+    // A memory of the god's own comes back: take the first one offered, then its Continue.
+    const remembering = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="remembering"]');
+      if (!root || !root.offsetParent) return null;
+      return {
+        piece: root.getAttribute('data-remembering-piece'),
+        text: root.innerText,
+        ids: [...root.querySelectorAll('button[data-testid]')]
+          .filter((b) => b.offsetParent && !b.disabled)
+          .map((b) => b.getAttribute('data-testid')),
+      };
+    });
+    if (remembering) {
+      const options = remembering.ids.filter((id) => OPENING_OPTION.test(id));
+      const advance = remembering.ids.find((id) => OPENING_ADVANCE.test(id));
+      const key = `${remembering.piece}|${options.join('|')}`;
+      const pick = options.length > 0 && key !== lastRemembering ? options[0] : (advance ?? options[0]);
+      if (key !== lastRemembering) {
+        await shot(page, 'remembering', remembering.piece ?? 'memory');
+        record('remembering', { date, title: remembering.piece, text: oneLine(remembering.text, 1200), played: pick ?? null });
+      }
+      lastRemembering = key;
+      if (pick) await clickTestId(page, pick);
+      await page.waitForTimeout(1500);
+      continue;
+    }
 
     // A scene step: play a card on most, stay silent on some.
     if (screen.commit) {

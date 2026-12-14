@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threadbearer's art style</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="The art style guide for the game Threadbearer: the look every new picture follows (cards, scenes, portraits), reference images taken from the game, the art that is off the look, how to make a new image with Nano Banana, and the sphere colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* The art style guide. Source of truth for how pictures in the game look.
+   Decided by Christian, 2026-12-12: new art follows the game's card and scene art ("A. Card and scene art"),
+   replacing the old STYLE.md (thick oil paint), which he called "left behind 9 months ago". */
+:root{color-scheme:dark;--bg:#0b0b0f;--panel:#15151b;--line:#2a2833;--ink:#e8e2d2;--dim:#a49d8c;--gold:#d4a040;--good:#7fcf8e;--bad:#e5735f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+h1,h2,h3{font-family:Cinzel,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px)}h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px}h3{font-size:19px;margin:18px 0 8px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);border-top:1px solid var(--line)}.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:19px;max-width:70ch}.dim{color:var(--dim)}
+.tools{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;padding:10px max(5vw,16px);background:#0f0f14;border-bottom:1px solid var(--line);font-size:15px}.tools b{font-family:Cinzel,serif;color:var(--dim);font-size:13px}.tools a[aria-current]{color:var(--ink);text-decoration:none}
+ul.rules{padding-left:1.2em;max-width:80ch}ul.rules li{margin-bottom:8px}
+.shelf{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.shelf.tall{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure img{width:100%;height:auto;display:block}
+figcaption{padding:8px 10px;font-size:14px;color:var(--dim)}figcaption code{color:var(--ink)}
+.off figure{border-color:#5a2a24}.off figcaption b{color:var(--bad)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap;font-size:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:8px;border:1px solid #0006}
+code{font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.call{border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0;max-width:80ch}
+</style>
+</head>
+<body>
+<div class="tools"><b>Steering tools</b> <a href="/dashboards/">Dashboards</a> <a href="/symbols/">Symbols</a> <a href="/style/" aria-current="page">Art style</a> <a href="/?view=ul">Word list</a></div>
+
+<header class="band" style="border-top:0"><div class="wrap">
+<h1>Threadbearer's art style</h1>
+<p class="lede">Every new picture in the game follows the look of its <b>card and scene art</b>. That means moody, cinematic fantasy illustration: people and places in storm-grey night, warm lamp or fire light against cold dark, and magic as vivid glowing light in a sphere's colour. Christian chose this look on 2026-12-12. It replaces the old <code>STYLE.md</code>, which asked for thick oil paint and is retired.</p>
+<p class="call">When you make or judge a picture, start from the reference shelf on this page and not from a written description. Pass two or three of these images to the image tool as style references. Words alone drift.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>The look</h2>
+<ul class="rules">
+<li><b>Smooth, detailed digital painting.</b> It's semi-realistic, with soft brushwork, soft volumetric mist and depth. It's not thick impasto, not a photograph and not flat cartoon.</li>
+<li><b>Night and storm, lit from inside.</b> Most of each frame is slate blue, charcoal and deep brown. A lantern, a fire or a candle gives warm gold light, and that warm-against-cold contrast is the signature.</li>
+<li><b>Magic is the brightest thing in the frame.</b> It shows as glowing ribbons, arcs, rings or bolts in the sphere's colour (see the table below), and it lights what it touches. It can be large in a card about a power, and it's small or absent in a quiet human scene.</li>
+<li><b>People are weathered and specific.</b> Worn cloth, hoods, lined faces and real hands. Portraits are 3:4, half or three-quarter length, with the figure lit against near-black.</li>
+<li><b>Scenes and cards are 16:9, wide and mid-distance.</b> A figure, or a small group, sits in a place big enough to read as the world.</li>
+<li><b>No text in the picture.</b> That includes names, titles, borders and signatures. The game sets the words.</li>
+</ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Reference shelf: scenes and cards</h2>
+<div class="shelf">
+<figure><img src="/assets/actions/agent-thread.jpg" alt="A cloaked god on a cliff draws a golden thread down to a small figure in the mist" loading="lazy"><figcaption><code>assets/actions/agent-thread.jpg</code></figcaption></figure>
+<figure><img src="/assets/actions/thread-attunement.jpg" alt="A hooded woman in a dead forest catches a golden thread, blue rings around her" loading="lazy"><figcaption><code>assets/actions/thread-attunement.jpg</code></figcaption></figure>
+<figure><img src="/concept-art/encounters/the-unmarked-crossing.png" alt="Two hooded smugglers at a misty dock under a lantern" loading="lazy"><figcaption><code>concept-art/encounters/the-unmarked-crossing.png</code></figcaption></figure>
+<figure><img src="/assets/actions/sacred-ground.jpg" alt="A robed figure raises violet light in a candle-lit crypt" loading="lazy"><figcaption><code>assets/actions/sacred-ground.jpg</code></figcaption></figure>
+<figure><img src="/assets/actions/forge-rite.jpg" alt="A smith strikes an anvil and red force sparks burst" loading="lazy"><figcaption><code>assets/actions/forge-rite.jpg</code></figcaption></figure>
+<figure><img src="/concept-art/encounters/the-stones-judgement.jpg" alt="A crowd in a grey town square around an old judge on a stone" loading="lazy"><figcaption><code>concept-art/encounters/the-stones-judgement.jpg</code></figcaption></figure>
+</div>
+
+<h2 style="margin-top:36px">Reference shelf: portraits</h2>
+<div class="shelf tall">
+<figure><img src="/assets/meeting/candidates/eye-cartographer.jpg" alt="Young cartographer with a map at night" loading="lazy"><figcaption><code>meeting/candidates/eye-cartographer.jpg</code></figcaption></figure>
+<figure><img src="/assets/meeting/candidates/gold-smuggler.jpg" alt="Smuggler with a lantern" loading="lazy"><figcaption><code>gold-smuggler.jpg</code></figcaption></figure>
+<figure><img src="/assets/meeting/candidates/iron-sentinel.jpg" alt="Woman in mail on a wall at night" loading="lazy"><figcaption><code>iron-sentinel.jpg</code></figcaption></figure>
+<figure><img src="/assets/meeting/candidates/stone-elder.jpg" alt="Old woman by a hearth" loading="lazy"><figcaption><code>stone-elder.jpg</code></figcaption></figure>
+<figure><img src="/assets/meeting/candidates/veil-runecaster.jpg" alt="Runecaster in a firelit cave" loading="lazy"><figcaption><code>veil-runecaster.jpg</code></figcaption></figure>
+<figure><img src="/portraits/origin-recent-shepherd.jpg" alt="Old shepherd with a crook in cold light" loading="lazy"><figcaption><code>portraits/origin-recent-shepherd.jpg</code></figcaption></figure>
+</div>
+</div></section>
+
+<section class="band off"><div class="wrap">
+<h2>In the game but off the look</h2>
+<p class="dim" style="max-width:80ch">These still ship. Don't copy them. They are candidates to redraw in the look above when their screen comes up in <a href="https://github.com/christianspliid-ui/threadbare/blob/main/NEXT.md">NEXT.md</a>.</p>
+<div class="shelf">
+<figure><img src="/images/start-page-background.png" alt="Golden-hour canyon with a stone bridge" loading="lazy"><figcaption><b>Front door.</b> It's near-photographic golden hour, the only sunlit wide picture in the game. <code>images/start-page-background.png</code></figcaption></figure>
+<figure><img src="/concept-art/locations/oasis.png" alt="Bright turquoise oasis with palms" loading="lazy"><figcaption><b>Bright location art.</b> Midday colour and saturated blues and golds. <code>concept-art/locations/</code> (oasis, farmland, temple, hamlet and others)</figcaption></figure>
+<figure><img src="/concept-art/scene/ruin.jpg" alt="Thick oil painting of a flooded ruin" loading="lazy"><figcaption><b>Old oil-paint scenes.</b> These are from the retired guide and are still used as fallback scene art. <code>concept-art/scene/</code></figcaption></figure>
+<figure><img src="/assets/meeting/candidates/eye-scout.jpg" alt="Scout portrait with the words THE SCOUT painted in" loading="lazy"><figcaption><b>Text baked into the picture.</b> <code>eye-scout.jpg</code>, <code>heart-counselor.jpg</code></figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Making a new image</h2>
+<p style="max-width:80ch">Use the Nano Banana 3 image skills (<code>image-asset-generate</code>, <code>image-asset-iterate</code>). The tool runs on Christian's PC, so copy your references into <code>C:\Users\chris\Dev\NanoBananaImages\_refs\threadbearer\</code> and pass them as <code>inputImagePaths</code>. Use two or three references of the same kind, cards for a card and portraits for a portrait. Settings: <code>quality: fast</code> and <code>1K</code> for drafts, <code>quality: balanced</code> and <code>2K</code> for finals. Use 16:9 for scenes and cards and 3:4 for portraits.</p>
+<ul class="rules">
+<li>Name files <code>&lt;asset&gt;_v1</code>, <code>_v2</code> and so on. Never overwrite or delete an earlier version, and don't rename or move the older files in the folder.</li>
+<li>Log every new file in <code>assets-log.md</code> in that folder: date, file, route and model, source version, and what changed.</li>
+<li>For an edit, change one thing at a time: "Change only X. Keep everything else identical." If the result drifts, go back to the last good version.</li>
+<li>The image tool saves JPEG only. For transparency, layers or 4K, use <code>image-asset-direct-api</code>.</li>
+<li>One image costs about $0.034 at 1K. Tell Christian before you generate more than about 10 in one go, and show him 1 to 3 options, not a dozen.</li>
+</ul>
+<pre>Match the art style of the reference images exactly: smooth cinematic digital fantasy
+illustration, semi-realistic, moody storm-grey and slate-blue atmosphere, soft volumetric
+mist, warm lantern or fire light against cool darkness, magic as vivid glowing light in
+&lt;sphere colour&gt;. New scene: &lt;who, doing what, where, the moment&gt;. &lt;Framing&gt;.
+No text, no border.</pre>
+<p class="dim">This recipe made the wall-watcher test image (v2) from three cards on the shelf above. Without references, the same tool drifted to the retired oil-paint look.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Sphere colours</h2>
+<p class="dim" style="max-width:80ch">Magic takes its sphere's colour. The tokens live in <code>src/index.css</code> (<code>--sphere-*</code>), and that file wins if this table drifts.</p>
+<table>
+<thead><tr><th>Sphere</th><th>Colour</th><th>Glow</th></tr></thead>
+<tbody>
+<tr><td>Force</td><td><span class="sw" style="background:#ff4444"></span>#ff4444</td><td>#ff6b6b</td></tr>
+<tr><td>Matter</td><td><span class="sw" style="background:#a8886a"></span>#a8886a</td><td>#d4a87a</td></tr>
+<tr><td>Energy</td><td><span class="sw" style="background:#ffd700"></span>#ffd700</td><td>#ffe44d</td></tr>
+<tr><td>Life</td><td><span class="sw" style="background:#00cc55"></span>#00cc55</td><td>#33ff77</td></tr>
+<tr><td>Mind</td><td><span class="sw" style="background:#2288ff"></span>#2288ff</td><td>#44aaff</td></tr>
+<tr><td>Spirit</td><td><span class="sw" style="background:#aa44dd"></span>#aa44dd</td><td>#cc66ff</td></tr>
+<tr><td>Time</td><td><span class="sw" style="background:#ff9933"></span>#ff9933</td><td>#ffb355</td></tr>
+<tr><td>Entropy</td><td><span class="sw" style="background:#5a8a7a"></span>#5a8a7a</td><td>#8fd4c0</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Not on this page</h2>
+<ul class="rules">
+<li><b>The map</b> is the Dusk painted ground. Its colours are the <code>dusk</code> theme in <code>src/components/HexMapV2/palette/paletteTheme.ts</code>.</li>
+<li><b>Marks, icons and scales</b> are on the <a href="/symbols/">symbol page</a>.</li>
+<li><b>Interface colours and type</b> are the tokens in <code>src/index.css</code>. The interface uses dark panels, gold accents, Cinzel titles and serif story text.</li>
+</ul>
+</div></section>
+</body>
+</html>

@@ -179,11 +179,26 @@ function CardRow({ card, rest, armed }: { card: HandCardVM; rest: HandRest; arme
           {card.name}
         </span>
       </span>
+      {card.reachFigure && (
+        <span
+          data-testid="hand-card-reach"
+          onMouseEnter={() => setOverPrice(true)}
+          onMouseLeave={() => setOverPrice(false)}
+          style={{ flexShrink: 0, marginLeft: 'auto', whiteSpace: 'nowrap' }}
+        >
+          <Tooltip id="ui.hand_reach" desc={card.reachTooltip} focusable={false}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+              <Icon name="hex" size="floor" decorative />
+              {card.reachFigure}
+            </span>
+          </Tooltip>
+        </span>
+      )}
       <span
         data-testid="hand-card-price"
         onMouseEnter={card.priceTooltip ? () => setOverPrice(true) : undefined}
         onMouseLeave={card.priceTooltip ? () => setOverPrice(false) : undefined}
-        style={{ flexShrink: 0, marginLeft: 'auto', textAlign: 'right', whiteSpace: 'nowrap' }}>
+        style={{ flexShrink: 0, marginLeft: card.reachFigure ? 8 : 'auto', textAlign: 'right', whiteSpace: 'nowrap' }}>
       {card.priceTooltip ? (
         <Tooltip id="ui.hand_price" desc={card.priceTooltip} focusable={false}>
           <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>

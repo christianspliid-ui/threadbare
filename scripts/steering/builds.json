@@ -1,4 +1,68 @@
 {
   "about": "One row per build sent to Christian, oldest first. Add the row when the message goes out: the build's name, date, commit, the three things that changed, and `aimed`, the scorecard ids the build was meant to move (see the Game evals table at threadbearer.co/dashboards). When he answers in chat, write his reaction in `said` (his own words, one or two sentences) and `verdict`: no, maybe-no, maybe, maybe-yes or yes, the director's honest reading of whether he would keep playing. Leave verdict null until he has played. The dashboards' Builds tab and the scorecard read this file.",
-  "builds": []
+  "builds": [
+    {
+      "build": "age runs on to the Return",
+      "date": "2026-12-11",
+      "commit": "999596712",
+      "changed": [
+        "The dream moment (\"A stirring in the thread\") is cut.",
+        "Card price is a number top right; \"From your repertoire\" and the Mandate line are gone from the face.",
+        "Winning the Mandate no longer ends the age: it runs on until the First's Return."
+      ],
+      "aimed": [
+        "journey-complete",
+        "win-paths"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "fate answers on the wedge",
+      "date": "2026-12-11",
+      "commit": "fdd63ae23",
+      "changed": [
+        "When a scene comes back, a spark circles the step's chance wedge and stops where the roll landed: inside the fill it held, outside it broke.",
+        "The cards' share of the chance is a gold slice, so a card that won the roll is seen winning it (red when it cost the step).",
+        "Quick on ordinary steps; slow with a held breath for near misses, brilliance, disaster and steps your cards decided."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "open on the wall",
+      "date": "2026-12-11",
+      "commit": "fd5a4264e",
+      "changed": [
+        "The game opens on three mortals mid-moment; the one you reach for is your First and decides your hunger.",
+        "Her first scene is three cards, then the map opens clear with the clock running for a day.",
+        "You start as The Unnamed; who you were, your grudge and your name come back as three short screens in spring."
+      ],
+      "aimed": [
+        "first-scene",
+        "world-moves",
+        "reading-share"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "cards land where you stand",
+      "date": "2026-12-12",
+      "commit": "b05717b2a",
+      "changed": [
+        "A card on land, a place or a person lands only on the hex your presence stands on; a thread still reaches its mortal from anywhere.",
+        "Some cards carry further, each by its nature: sight, dreams, whispers, a herald and a strike reach 2 or 5 hexes, scrying anywhere.",
+        "A card with a longer range shows a hex mark and the hexes in your hand; Move says that cards land where you stand."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    }
+  ]
 }

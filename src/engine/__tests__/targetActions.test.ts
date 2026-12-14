@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { getTargetActionSlots, TARGET_ACTION_CONSTANTS, templateIdFromSlotId } from '../targetActions';
 import type { TargetContext } from '../../types/targetContext';
+import { CAST_RANGE_HEXES, CARDS_WITH_A_CAST_RANGE } from '../../data/card-reach-content';
+import { AGENT_INTERVENTION_TEMPLATES, UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import type { EssencePool } from '../../types/influence';
 import type { ControlEffect } from '../../types/controlEffect';
@@ -261,6 +263,69 @@ describe('getTargetActionSlots — range gate (filter 6)', () => {
     });
     expect(slots[0].rangeStatus).toBe('unlimited');
     expect(slots[0].available).toBe(true);
+  });
+});
+
+describe('getTargetActionSlots — the presence gate on people and places (Christian, 2026-12-11)', () => {
+  const card = [makeTemplate({ id: 'touch', name: 'Touch', targetCategories: ['actor', 'location'] })];
+  const cast = (target: TargetContext, extra: { existingThreadTier?: number | null } = {}) => getTargetActionSlots({
+    target, templates: card, pool: BASE_POOL, primarySphere: 'force', accessibleSpheres: ['force'],
+    avatarPos: { col: 4, row: 4 }, ...extra,
+  })[0];
+
+  it('a person on the hex the presence stands on can be played on', () => {
+    const slot = cast(actorTarget({ standsAt: { col: 4, row: 4 } }));
+    expect(slot.rangeStatus).toBe('in_range');
+    expect(slot.available).toBe(true);
+  });
+
+  it('a person past the reach is locked, and the slot names the reach', () => {
+    const away = TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES + 1;
+    const slot = cast(actorTarget({ standsAt: { col: 4 + away, row: 4 } }));
+    expect(slot.rangeStatus).toBe('out_of_range');
+    expect(slot.available).toBe(false);
+    expect(slot.rangeLimitHexes).toBe(TARGET_ACTION_CONSTANTS.PRESENCE_REACH_HEXES);
+  });
+
+  it('a place past the reach is locked too', () => {
+    expect(cast(locationTarget({ standsAt: { col: 9, row: 9 } })).available).toBe(false);
+  });
+
+  it('a thread carries the god\'s hand: a threaded target is never out of reach', () => {
+    const slot = cast(actorTarget({ standsAt: { col: 9, row: 9 } }), { existingThreadTier: 0 });
+    expect(slot.rangeStatus).toBe('unlimited');
+    expect(slot.available).toBe(true);
+  });
+
+  it('a card with a longer reach lands as far as its reach, and no further', () => {
+    const gaze = [makeTemplate({ id: 'observe_agent', name: 'Observe', targetCategories: ['actor'] })];
+    const far = CAST_RANGE_HEXES.far!;
+    const at = (d: number) => getTargetActionSlots({
+      target: actorTarget({ standsAt: { col: 4 + d, row: 4 } }), templates: gaze, pool: BASE_POOL,
+      primarySphere: 'force', accessibleSpheres: ['force'], avatarPos: { col: 4, row: 4 },
+    })[0];
+    expect(at(far).available).toBe(true);
+    expect(at(far + 1).available).toBe(false);
+    expect(at(far + 1).rangeLimitHexes).toBe(far);
+  });
+
+  it('a card that lands anywhere is never out of reach', () => {
+    const scry = [makeTemplate({ id: 'scry_agent', name: 'Scry', targetCategories: ['actor'] })];
+    const slot = getTargetActionSlots({
+      target: actorTarget({ standsAt: { col: 40, row: 40 } }), templates: scry, pool: BASE_POOL,
+      primarySphere: 'force', accessibleSpheres: ['force'], avatarPos: { col: 4, row: 4 },
+    })[0];
+    expect(slot.rangeStatus).toBe('unlimited');
+    expect(slot.available).toBe(true);
+  });
+
+  it('every card given a reach is a real card', () => {
+    const ids = new Set([...UNIFIED_ACTION_TEMPLATES, ...AGENT_INTERVENTION_TEMPLATES].map(t => t.id));
+    expect(CARDS_WITH_A_CAST_RANGE.filter(id => !ids.has(id))).toEqual([]);
+  });
+
+  it('a target that stands nowhere on the map (a faction) is not bound', () => {
+    expect(cast(actorTarget({ standsAt: null })).rangeStatus).toBe('unlimited');
   });
 });
 

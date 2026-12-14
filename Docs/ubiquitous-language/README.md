@@ -13,7 +13,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 | Shard | Content | Content-adjacent |
 |---|---|---|
 | [Cosmology.md](./Cosmology.md) | Reaches, Spheres, Foundation/Creation, Tradition, domain capability, prerequisites | ✅ |
-| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar | ✅ |
+| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar, Cast range | ✅ |
 | [Encounters.md](./Encounters.md) | Encounter, Template, UAT, Aftermath, Reaction, Seed, Hidden Mark, Awareness | ✅ |
 | [Traits.md](./Traits.md) | Trait, Trait Category, Destiny, Trait Ref, TraitPredicate, Trait Hook, Visibility — plus the attachment layer: Attachment, Effect, Power, Spell, Bestowal, Innate Power, Temper, Strained | ✅ |
 | [Prose.md](./Prose.md) | IPK, Enrichment Placeholder, Resolver, Strata, Narrative Lexicon, Chronicle | ✅ |
@@ -40,11 +40,14 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Quintessence](./Cosmology.md#quintessence)** — the system that absorbed the deprecated Flesh Reach in TB-075; not a ninth Reach
 - **[Prerequisite](./Cosmology.md#prerequisite)** — domain tier + sphere alignment check gating action availability; uniform for Ascendants and mortals
 - **[Run](./Cosmology.md#run)** — one god's life in one world; each run wakes in a new world (*age* on screen, *cycle* in code); notes the Harvest and Remembrance collisions
+- **[Cold Open](./Cosmology.md#cold-open)** — how a run begins: three mortals, the one chosen is the First and decides the god's hunger; the god starts as The Unnamed
+- **[Remembering](./Cosmology.md#remembering)** — one of three screens that give the god of a cold open its origin, grudge and name back, between the First's stories
 - **[Echo](./Cosmology.md#echo)** — what a run leaves the next world: Monument, Legacy, Relic or card echo; divine (the god's own) or cosmic
 - **[Memory Word](./Cosmology.md#memory-word)** — how faded an echo is, as a word: still warm / fading / almost gone
 - **[Account Record](./Cosmology.md#account-record)** — the small versioned record that carries between runs; not a world save
 - **[World Tilt](./Cosmology.md#world-tilt)** — how far a new world leans toward the spheres earlier gods drew on, through the cosmology profile
 - **[Offering](./Cosmology.md#offering)** — the daily beat in which the world offers a god three cards, paid in essence earned through the card's sphere, or lets them pass
+- **[Season](./Cosmology.md#season)** — one of the god's four seasons in a run (one age is one year): spring the Call, summer the Trials, autumn to the Ordeal, winter the Return
 - **[Rung](./Cosmology.md#rung)** — one of four steps of a run's card ladder, opened by the god's attunement marks; only rises, never shown as a number
 - **[Key Card](./Cosmology.md#key-card)** — a card gifted when a rung opens (`progression.giftBy: 'rung'`) because it opens a card family, drives the Dominion loop, or tends the god's threads
 - **[Card Progression](./Cosmology.md#card-progression)** — the data on a god card that places it on the ladder: `tier`, `offer`, `giftBy`, `generic`, `pricedIn`, `offerWeight`, `flags`; tuned by editing the card, never code
@@ -78,6 +81,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Rival](./Agents.md#rival)** — competing divine entity generated from the World-Soul; always procedural, never hand-authored
 - **[Portfolio Pin](./Agents.md#portfolio-pin)** — player-marked agent (`isPortfolioPinned: true`) with elevated narrative prominence
 - **[Avatar](./Agents.md#avatar)** — a physical Ascendant manifestation connected via `avatar_of` edge
+- **[Cast range](./Agents.md#cast-range)** — how far from the god's presence a card lands: touch (default), near, far, anywhere
 - **[AxiologicalProfile](./Agents.md#axiologicalprofile)** — signed score across every ValuePair; drives epithet, social response, ambition selection
 - **[ValuePair](./Agents.md#valuepair)** — a single virtue/flaw axis (e.g. mercy_ruthlessness); nine pairs total, eight Reach-bound plus one meta
 - **[mentor](./Agents.md#mentor)** — agent at Domain Capability tier ≥ `MENTOR_MIN_TIER` (6) on the source end of an active `mentors` edge; teaches via Train Apprentice
@@ -167,6 +171,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Batch Brief](./Encounters.md#batch-brief)** — the Stage 0 planning doc opening a factory batch of six; names variance (reaches/shapes/settings, or the kind × CRUD grid), never content; agent-drafted, chat-approved
 - **[cast (verb)](./Encounters.md#cast-verb)** — what a god does with a divine action card; rolls the mortal ladder with one asymmetry, a floor at success-at-cost. Unrelated to the noun [Cast](./Encounters.md#cast)
 - **[Forecast tier](./Encounters.md#forecast-tier)** — the five-word **pre-roll** odds reading (*doomed · perilous · uncertain · favorable · fated*); never an outcome word, and never interconverts with one
+- **[Fate needle](./Encounters.md#fate-needle)** — the spark that circles the chance wedge when a scene reopens and stops where the step's roll landed; inside the fill it held, outside it broke
 - **[Composition Contract](./Encounters.md#composition-contract)** — the encounter line’s authoring gate; shrinking ratchet, no exemptions; not the Undertaking Contract, and it scopes to the `encounter.*` prefix
 - **[Motivations](./Encounters.md#motivations)** — the template field naming the values a scene is *about*; mortals who lean strongly either way are drawn (THR-1525); optional `motivationPoles` pin narrows one axis to one pole
 - **[Fight](./Encounters.md#fight)** — a nerve step then up to three clash steps, rated against one opponent; ordinary steps marked `fightRole`, no new resolver; not an army battle (THR-1537)
@@ -290,4 +295,4 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 
 ---
 
-*Census: 7 shards, **242 terms: 237 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 68, Encounters 65, Graph 26, Cosmology 26, Traits 23, Process 20, Prose 14; index coverage: **242 of 242**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 7 shards, **247 terms: 242 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 69, Encounters 66, Graph 26, Cosmology 29, Traits 23, Process 20, Prose 14; index coverage: **247 of 247**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*

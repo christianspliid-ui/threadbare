@@ -318,6 +318,18 @@ An agent created as a physical manifestation of the Ascendant's divine presence.
 
 ---
 
+### Cast range
+
+**Aliases:** Range, card range
+**Also see:** `[[Avatar]]`, `[[Thread]]`
+**Status:** canonical (Christian, 2026-12-12: "default should be the hex the god stands on, but some cards and some abilities should allow for extension of range ... like dnd spells the answer depends on the 'spell'")
+
+How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of four: **touch** (the god's own hex, the default), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.
+
+**Display rule:** on screen the word is "Range", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere), and no mark for touch. Never "Reach", which names the eight Reaches.
+
+---
+
 ### AxiologicalProfile
 
 **Aliases:** Axiological Profile, Value Profile, Agent Values

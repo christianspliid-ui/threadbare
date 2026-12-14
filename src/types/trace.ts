@@ -40,7 +40,7 @@ import type {
   HuntTrackCompletedTrace,
 } from './traces/monster-traces';
 import type { SpherePressureResolvedTrace, SphereSeededTrace, SpherePointsFallbackTrace, HexPressureTrace, TownPressureTrace } from './traces/sphere-traces';
-import type { AccountLoadedTrace, AccountSavedTrace, AccountUnreadableTrace, HarvestDivineEchoPickedTrace, AccountWorldShapedTrace, AccountPlacesTiltedTrace, EchoSeededTrace, EchoSeedSkippedTrace, AgeEndedTrace, TwilightBeatsBuiltTrace, TwilightFirstLinesTrace, TwilightFallbackTrace, ResonanceMemoryCapturedTrace, ResonanceMemoryEvictedTrace, AccountHungerWokenTrace, AccountCardsUnsealedTrace } from './traces/account-traces';
+import type { AccountLoadedTrace, AccountSavedTrace, AccountUnreadableTrace, HarvestDivineEchoPickedTrace, AccountWorldShapedTrace, AccountPlacesTiltedTrace, EchoSeededTrace, EchoSeedSkippedTrace, AgeEndedTrace, AgeCloseWaitsTrace, AgeSeasonTurnedTrace, TwilightBeatsBuiltTrace, TwilightFirstLinesTrace, TwilightFallbackTrace, ResonanceMemoryCapturedTrace, ResonanceMemoryEvictedTrace, AccountHungerWokenTrace, AccountCardsUnsealedTrace } from './traces/account-traces';
 import type { DominionBandChangeTrace, DominionTendTrace, DominionNeglectTrace, DominionRaidTrace, DominionAttunementTrace, DominionSeatFloorTrace, DominionReadTrace, DominionLensRebuiltTrace } from './traces/dominion-traces';
 import type { ItemGeneratedTrace, ItemGenerateFallbackTrace, RewardGeneratedTrace } from './traces/item-generator-traces';
 import type { LuckBagRollTrace, LuckLegendaryCycleTrace } from './traces/luck-traces';
@@ -493,6 +493,8 @@ export type TraceCategory =
   | 'encounter.auto_open_held'
   // The opening — the meeting comes to the player (THR-1605 S1)
   | 'meeting.location_picked'
+  // The cold open: the god remembers a piece of its past (2026-12-11)
+  | 'cold_open.remembered'
   | 'meeting.essence_spent'
   // Meet The First resolutions — first emitted by THR-1714 (declared THR-868)
   | 'meeting.test_resolved'
@@ -779,6 +781,8 @@ export type TraceCategory =
   | 'echo.seed_skipped'
   // The end of the age — Twilight beats and World-Soul memories (THR-1381). Interfaces in `src/types/traces/account-traces.ts`.
   | 'age.ended'
+  | 'age.season_turned' // the god's season turned (ageSeason.ts)
+  | 'age.close_waits' // a won age waits for the First's Return (ageCloses.ts)
   | 'twilight.beats_built'
   | 'twilight.first_lines' // THR-2229
   | 'twilight.fallback'
@@ -1182,6 +1186,8 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'echo.seed_skipped',
   // The end of the age (THR-1381)
   'age.ended',
+  'age.close_waits',
+  'age.season_turned',
   'twilight.beats_built',
   'twilight.first_lines',
   'twilight.fallback',
@@ -1223,6 +1229,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'encounter.auto_open_held',
   // The opening (THR-1605 S1)
   'meeting.location_picked',
+  'cold_open.remembered',
   'meeting.essence_spent',
   // Meet The First resolutions (THR-1714)
   'meeting.test_resolved',
@@ -6310,6 +6317,8 @@ export type TraceEntry =
   | EchoSeedSkippedTrace
   // The end of the age (THR-1381)
   | AgeEndedTrace
+  | AgeCloseWaitsTrace
+  | AgeSeasonTurnedTrace
   | TwilightBeatsBuiltTrace
   | TwilightFirstLinesTrace
   | TwilightFallbackTrace
@@ -6349,6 +6358,7 @@ export type TraceEntry =
   | BeatDeliveryTrace
   | EncounterAutoOpenHeldTrace
   | MeetingLocationPickedTrace
+  | ColdOpenRememberedTrace
   | MeetingEssenceSpentTrace
   | DoomWakeTrace
   | DoomArchetypeDrawnTrace
@@ -6871,7 +6881,7 @@ export interface BeatSettledAsPlayedTrace extends TraceBase {
   category: 'beat.settled_as_played';
   beatId: string;
   /** `warm_start`: a no-choice opening gift settled before the warm-up's first tick (THR-1787). */
-  reason: 'first_already_bonded' | 'warm_start';
+  reason: 'first_already_bonded' | 'warm_start' | 'cold_open';
 }
 
 /**
@@ -7064,6 +7074,14 @@ export interface EncounterAutoOpenHeldTrace extends TraceBase {
  * (THR-1605 S1). Exactly one per run — the trigger is one-shot. `fallback: true`
  * means no settlement existed and the avatar's own location was used.
  */
+/** Trace: the god remembered a piece of its past in spring (the cold open, 2026-12-11). */
+export interface ColdOpenRememberedTrace extends TraceBase {
+  category: 'cold_open.remembered';
+  piece: 'origin' | 'drive' | 'name';
+  /** Set when the write failed and the piece was kept as drawn (fail-soft). */
+  error?: string;
+}
+
 export interface MeetingLocationPickedTrace extends TraceBase {
   category: 'meeting.location_picked';
   locationId: string;

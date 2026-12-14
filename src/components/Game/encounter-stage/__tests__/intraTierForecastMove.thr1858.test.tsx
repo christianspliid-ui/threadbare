@@ -53,7 +53,7 @@ describe('THR-1858 — intra-tier forecast move', () => {
     expect(screen.getByTestId('nudge-forecast-moved').textContent).toMatch(
       new RegExp(`^${NUDGE_FORECAST_SHIFT_LINES.up} — (still|close to) `),
     );
-    expect(screen.getByTestId('nudge-forecast-pill').textContent?.toLowerCase())
+    expect(screen.getByTestId('nudge-forecast-pill').getAttribute('data-forecast-word')?.toLowerCase())
       .toBe(FORECAST_TIER_WORDS.uncertain.toLowerCase());
   });
 });

@@ -200,6 +200,10 @@ import { resetInfluenceCounter } from './interventionEffects';
 import { resetMeetingCounter } from './meetingEncounter';
 import { drainThreadingRites } from './threadingRiteQueue';
 import { phaseJourneyBeat, getJourneyPhase } from './journeyEngine';
+import { ageSeasonIndex, CALENDAR_SEASON_IS_THE_AGES } from './ageSeason';
+import { AGE_SEASON_WORDS, AGE_SEASON_TURN_SIGNIFICANCE } from '../data/age-season-content';
+import { readFirstJourney, wonAgeMayClose, AGE_RUNS_ON_EVENT_SIGNIFICANCE } from './ageCloses';
+import { WIN_PATH_WORDS } from '../data/win-path-content';
 import { JOURNEY_BEAT_TEMPLATES } from '../data/journey-content';
 import { CURATION_PHASE_MULTIPLIERS } from './encounter/branchingConstants';
 import {
@@ -3022,6 +3026,29 @@ export function phaseDoomExpiry(state: GameState): Partial<GameState> {
   // settled baseline in phaseMandate (THR-2080).
   // The completion line is already in the Chronicle (phaseMandate's alert).
   if (state.mandateState?.completed && state.phase === 'playing') {
+    // Spliid, 2026-12-11: an age is the First's full arc, so a won Mandate waits
+    // for the First's Return (`ageCloses.ts`). The expired Doom still closes it.
+    if (!wonAgeMayClose(state)) {
+      if (state.mandateState.ageWaitsFromTick != null) return {};
+      const reading = readFirstJourney(state);
+      emitTrace({
+        category: 'age.close_waits',
+        tick: state.tick,
+        summary: `age.close_waits: the Mandate is won; the age waits for ${reading.runningFirstName ?? 'the winter'} (Doom ${state.doomClock.progress.toFixed(3)})`,
+      });
+      return {
+        mandateState: { ...state.mandateState, ageWaitsFromTick: state.tick },
+        tickEvents: [...state.tickEvents, {
+          id: nextEventId(),
+          tick: state.tick,
+          type: 'mandate_progress',
+          message: WIN_PATH_WORDS.runsOnLine(reading.runningFirstName),
+          significance: AGE_RUNS_ON_EVENT_SIGNIFICANCE,
+          // alert-chronicle: mandate_progress
+          notification: { channel: 'alert', icon: 'mandate' },
+        }],
+      };
+    }
     const mandateName = state.mandateDefinition?.name?.trim() || MANDATE_FALLBACK_NAME;
     emitTrace({
       category: 'age.ended',
@@ -3244,7 +3271,29 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
   // Advance clock. THR-1452: was `Math.floor(s.tick / 90) % 4` and `Math.floor(s.tick / 360)`
   // spelled inline — two magic literals that ignored `s.clock.ticksPerSeason`, so the
   // DEFAULT_TICKS_PER_SEASON tunable moved nothing (NFP #1). One conversion now, in types/temporal.
-  const { season: newSeason, year: newYear } = deriveSeasonAndYear(s.tick, s.clock.ticksPerSeason);
+  // The god's seasons (ageSeason.ts): the season never runs backward within an age.
+  const { season: newSeason, year: newYear } = CALENDAR_SEASON_IS_THE_AGES
+    ? { season: Math.max(s.clock.season ?? 0, ageSeasonIndex(s.doomClock.progress)), year: Math.max(0, (s.cycle ?? 1) - 1) }
+    : deriveSeasonAndYear(s.tick, s.clock.ticksPerSeason);
+  if (CALENDAR_SEASON_IS_THE_AGES && newSeason > s.clock.season && s.phase === 'playing') {
+    const line = AGE_SEASON_WORDS.turnLine[newSeason];
+    emitTrace({
+      category: 'age.season_turned',
+      tick: s.tick,
+      summary: `age.season_turned: ${AGE_SEASON_WORDS.name[newSeason]} at Doom ${s.doomClock.progress.toFixed(3)}`,
+    });
+    if (line) {
+      s = { ...s, tickEvents: [...s.tickEvents, {
+        id: nextEventId(),
+        tick: s.tick,
+        type: 'phase_change',
+        message: line,
+        significance: AGE_SEASON_TURN_SIGNIFICANCE,
+        // alert-chronicle: phase_change
+        notification: { channel: 'alert', icon: 'revelation' },
+      }] };
+    }
+  }
   s = { ...s, clock: { ...s.clock, currentTick: s.tick, season: newSeason, year: newYear } };
 
   // THR-603: recompute the doom-phase curation-generosity multiplier once per tick,

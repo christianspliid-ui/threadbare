@@ -173,6 +173,7 @@ import { getThreadsFrom } from '../../engine/graphQueries';
 import type { ThreadEdgeProperties } from '../../types/influence';
 import { createMeetingEncounterState, isMeetTheFirstAvailable, pickMeetingLocation } from '../../engine/meetingEncounter';
 import { bondFirstFromMeeting } from './meetingBond';
+import { applyRemembering, coldOpenQuietTicksLeft, rememberingHeldByChapter, dueRemembering, godFaceUnremembered, noteColdOpenBond, type RememberedChoice } from '../../engine/coldOpen';
 import { closeThreadingRite, isRiteAgentMissing, type RiteClose } from '../../engine/threadingRiteQueue';
 import { firstClaimedMessage } from '../../data/threading-rite-prose';
 import { useNotifications } from './hooks/useNotifications';
@@ -281,6 +282,8 @@ interface GameViewProps {
   seed: number;
   mapSize?: import('../../engine/gameInit').MapSizePreset;
   ascendantIdentity?: import('../../types/remembrance').AscendantIdentity;
+  /** The cold open: the mortal the player reached for before the world woke (front door only). */
+  coldOpenCandidate?: import('../../types/meetingEncounter').NarrativeCandidate;
   /** Dev-only: bond The First at init. Split from `preSeeded` by THR-874. */
   seedFirst?: boolean;
   /** Dev-only: inject the ascendant test package. Split from `preSeeded` by THR-874. */
@@ -356,7 +359,7 @@ function matchesTieredEncounterAction(
 const EMPTY_UNIFIED_ACTIONS: readonly import('../../types/unifiedAction').UnifiedAction[] = [];
 const EMPTY_ENCOUNTER_NOTIFICATIONS: readonly EncounterNotification[] = [];
 
-export function GameView({ archetype, avatarName, cosmology, seed, mapSize, ascendantIdentity, seedFirst, seedTestPackage, placeAvatarForMeeting, onExitToTitle, warmTicks = 0, doomArchetype, account, shapeWorldFromAccount, persistAccount, accountSaveFailed, onWakeNewWorld, carriesRun = true }: GameViewProps) {
+export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, seed, mapSize, ascendantIdentity: arrivalIdentity, coldOpenCandidate, seedFirst, seedTestPackage, placeAvatarForMeeting, onExitToTitle, warmTicks = 0, doomArchetype, account, shapeWorldFromAccount, persistAccount, accountSaveFailed, onWakeNewWorld, carriesRun = true }: GameViewProps) {
   // ── Resume theme music if it was started on the start screen ──
   useEffect(() => {
     resumeTheme();
@@ -410,7 +413,18 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     twilightBeats, completeTwilightNow, beginTwilightNow,
     handleToggleRunning, setRunning, setSpeed, seasonName, year, maxEssence, COLS, ROWS,
     runtime, clockEverRan, arrivalBeatOffered, noteClockRunSource,
-  } = useSimulation({ archetype, avatarName, cosmology, seed, scryState, mapSize, ascendantIdentity, seedFirst, seedTestPackage, placeAvatarForMeeting, doomArchetype, account, shapeWorldFromAccount, persistAccount, accountSaveFailed, onWakeNewWorld });
+  } = useSimulation({ archetype: arrivalArchetype, avatarName, cosmology, seed, scryState, mapSize, ascendantIdentity: arrivalIdentity, coldOpenCandidate, seedFirst, seedTestPackage, placeAvatarForMeeting, doomArchetype, account, shapeWorldFromAccount, persistAccount, accountSaveFailed, onWakeNewWorld });
+
+  // The god as it stands now. The cold open rewrites it as pieces of its past are
+  // remembered, so every reader below takes the state's copy; the prop is the arrival.
+  const ascendantIdentity = gameState.ascendantIdentity ?? arrivalIdentity;
+  const divineNameNow = ascendantIdentity?.divineName;
+  const archetype = useMemo(
+    () => (divineNameNow && divineNameNow !== arrivalArchetype.name
+      ? { ...arrivalArchetype, name: divineNameNow, title: divineNameNow }
+      : arrivalArchetype),
+    [arrivalArchetype, divineNameNow],
+  );
 
   // ── Debug bridge: the account record (THR-1813) ──
   useEffect(() => {
@@ -858,10 +872,11 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
   // scene's render constants are applied by `map/mapViewAdapters.ts` after the read.
   const mapAgentRows = readView(runtime, gameState, mapAgentsSelector, { avatarNodeId: avatarNodeId ?? null }, tiles);
   const avatarPaint = useMemo<AvatarPaint>(() => ({
-    portraitUrl: getOriginPortraitUrl(ascendantIdentity?.originFragmentId ?? ''),
+    portraitUrl: getOriginPortraitUrl(godFaceUnremembered(gameState) ? '' : ascendantIdentity?.originFragmentId ?? ''),
     sphereColor,
     sigil: getSphereSymbol(archetype.sphereAlignment.primary),
-  }), [ascendantIdentity?.originFragmentId, sphereColor, archetype.sphereAlignment.primary]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the face changes only when the origin is remembered
+  }), [ascendantIdentity?.originFragmentId, gameState.coldOpen?.remembered.origin, sphereColor, archetype.sphereAlignment.primary]);
   const agentRenderData = useMemo<AgentRenderData[]>(
     () => toAgentRenderData(mapAgentRows, avatarPaint),
     [mapAgentRows, avatarPaint],
@@ -1378,7 +1393,10 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
    */
   const [breatherClosedAtTick, setBreatherClosedAtTick] = useState<number | null>(null);
   const openedChapterKeysRef = useRef<Set<string>>(new Set());
+  /** The cold open: the tick a chapter beat last mounted with no Aftermath dismissed since (null = no chapter open). */
+  const [chapterOpenSinceTick, setChapterOpenSinceTick] = useState<number | null>(null);
   const rememberOpenedChapter = useCallback((notif: EncounterNotification) => {
+    setChapterOpenSinceTick(_gameStateRef.current.tick);
     const keys = openedChapterKeysRef.current;
     const key = chapterKeyOf(notif);
     keys.delete(key);
@@ -1392,7 +1410,10 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
   /** THR-2266 — Needs you's "‹Mortal› — ‹chapter› waits for you" row source. */
   const [heldChapter, setHeldChapter] = useState<NeedsYouHeldChapter | null>(null);
   /** THR-2266 — running ticks left in the quiet day; changes only while one runs, so the scan re-runs per tick then. */
-  const breatherTicksLeft = chapterBreatherTicksLeft(breatherClosedAtTick, gameState.tick);
+  const breatherTicksLeft = Math.max(
+    chapterBreatherTicksLeft(breatherClosedAtTick, gameState.tick),
+    coldOpenQuietTicksLeft(gameState),
+  );
   /** THR-2266 — the last breather hold traced, so the trail gets one line per hold, not one per tick. */
   const lastBreatherTraceKeyRef = useRef<string | null>(null);
 
@@ -2204,6 +2225,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
       setInterruptSuppressedUntilTick(gameState.tick + 1);
       // THR-2266 — leaving an Aftermath starts the quiet day as "Return to the world" does.
       setBreatherClosedAtTick(gameState.tick);
+      setChapterOpenSinceTick(null);
       setGameState(prev => ({
         ...prev,
         encounterNotifications: resolveNotificationsOnVeilLeave(
@@ -2331,6 +2353,7 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
       setInterruptSuppressedUntilTick(gameState.tick + 1);
       // THR-2266 — the quiet day on the map: the next chapter the world opens waits it out.
       setBreatherClosedAtTick(gameState.tick);
+      setChapterOpenSinceTick(null);
       // THR-1778: resolve every record this aftermath discharges, not only the one
       // on screen — a leftover step notification otherwise re-opens the aftermath.
       setGameState(prev => ({
@@ -3433,6 +3456,8 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
       newFamiliarityMap.set(agentId, 0.5); // Start with high familiarity (we created them)
       return {
         ...prev,
+        // The cold open counts its rememberings from the bond.
+        ...noteColdOpenBond(prev),
         familiarityMap: newFamiliarityMap,
         recentEvents: [
           ...prev.recentEvents.slice(-99),
@@ -3448,6 +3473,21 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
       };
     });
   }, [gameState.graph, gameState.ascendantId, gameState.tick, setGameState, archetype.sphereAlignment.primary, runtime, clockEverRan, noteClockRunSource]);
+
+  // ── The cold open: the god remembers a piece of its past ──
+  // The graph write (the god's node) runs here, never inside the state updater: React
+  // may run an updater twice, and the remembering must land once.
+  const rememberingDue = dueRemembering(gameState);
+  const rememberedRef = useRef<string | null>(null);
+  const handleRemember = useCallback((choice: RememberedChoice) => {
+    const live = _gameStateRef.current;
+    const key = `${choice.piece}_${live.tick}`;
+    if (rememberedRef.current === key) return;
+    rememberedRef.current = key;
+    const patch = applyRemembering(live, choice, live.seed);
+    if (runtime) touchWorld(runtime);
+    setGameState(prev => ({ ...prev, ...patch }));
+  }, [runtime, setGameState]);
 
   const handleMeetingClose = useCallback(() => {
     // The central interrupt auto-pause resumes the sim (if it auto-paused)
@@ -3862,6 +3902,8 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
     meetingPending: meetingState !== null,
     hasAscendantIdentity: !!ascendantIdentity,
     threadingRitePending: pendingRite !== null && !isRiteAgentMissing(gameState.graph, pendingRite),
+    rememberingPending: rememberingDue !== null && !!ascendantIdentity
+      && !rememberingHeldByChapter(chapterOpenSinceTick, gameState.tick),
     premonitionPending: activePremonition !== null,
     vignettePending: activeVignette !== null,
     storyBeatPending: !!activeStoryBeatId && !!activeStoryBeatTemplate,
@@ -5113,6 +5155,8 @@ export function GameView({ archetype, avatarName, cosmology, seed, mapSize, asce
         handleMeetingSpendEssence={handleMeetingSpendEssence}
         handleMeetingComplete={handleMeetingComplete}
         handleMeetingClose={handleMeetingClose}
+        rememberingDue={rememberingDue}
+        handleRemember={handleRemember}
         pendingRite={pendingRite}
         interruptResolution={interruptResolution}
         handleRiteComplete={handleRiteComplete}

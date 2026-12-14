@@ -31,6 +31,13 @@ export interface TargetContext {
   readonly sphereAffinity: SphereName | null;
   /** Hex position of the target (for range calculations) */
   readonly position: HexPosition | null;
+  /**
+   * Where the target stands on the map, for the presence gate only (a card on a person
+   * or a place lands where the god's presence is). Kept apart from `position`, which
+   * also switches on the hex revelation gate. Null or absent: nowhere on the map
+   * (a faction, a thing carried), so the presence gate does not bind it.
+   */
+  readonly standsAt?: HexPosition | null;
   /** For actor targets: Influence Tier (enables legacy intervention path) */
   readonly influenceTier?: number;
   /** Arbitrary properties from the node, for advanced filtering */

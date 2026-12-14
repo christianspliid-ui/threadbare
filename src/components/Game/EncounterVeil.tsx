@@ -37,6 +37,7 @@ import type {
 } from './encounter-stage/types';
 import type { ReachDomain } from '../../types/traits';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { FateNeedle } from '../shared/FateNeedle';
 import { NarrativeSegments } from './encounter-stage/NarrativeSegments';
 import {
   isNudgeDesignerViewEnabled,
@@ -608,6 +609,9 @@ export const ENCOUNTER_VEIL_Z = Z_BAND.stage;
 
 
 /** Staggered entrance animation delays (seconds) */
+/** The fate needle starts this long after the prose begins to fade in, so it is seen. */
+const FATE_NEEDLE_AFTER_PROSE_S = 0.3;
+
 const ENTRANCE_DELAYS = {
   art: 0.2,
   tierLabel: 0.6,
@@ -2583,15 +2587,32 @@ export function EncounterVeil({
             if (!answer) return null;
             return (
               <div data-testid="veil-last-step-answer" style={{ marginBottom: 18, maxWidth: PROSE_MEASURE }}>
+                {/* The fate needle (Christian, 2026-12-11, "Needle on the wedge"): the
+                    roll played on the step's chance wedge, then left beside the line. */}
                 <div
                   style={{
-                    fontSize: 'var(--text-xs)',
-                    color: GOLD,
-                    letterSpacing: '0.04em',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
                     marginBottom: answer.prose ? 6 : 0,
                   }}
                 >
-                  {answer.line}
+                  {answer.fate && (
+                    <FateNeedle
+                      key={`${answer.line}|${answer.fate.roll}`}
+                      fate={answer.fate}
+                      delayMs={ceremonialDelay(ENTRANCE_DELAYS.prose + FATE_NEEDLE_AFTER_PROSE_S) * 1000}
+                    />
+                  )}
+                  <div
+                    style={{
+                      fontSize: 'var(--text-xs)',
+                      color: GOLD,
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    {answer.line}
+                  </div>
                 </div>
                 {answer.swing && (
                   <div

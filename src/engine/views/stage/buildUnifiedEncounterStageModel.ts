@@ -596,6 +596,7 @@ function buildHistory(
     let oddsMissed: string | null = null;
     let cardLines: string[] | undefined;
     let cardSwayLine: string | undefined;
+    let fate: import('./types').StepFateView | undefined;
     if (isResolved) {
       outcome = activeAction.stepOutcomes[index];
       const success = isStepSuccess(outcome);
@@ -653,6 +654,14 @@ function buildHistory(
       oddsMissed = oddsMissedLine(record?.forecastTier, outcome);
       // THR-2187 — the played cards' lines, frozen at the roll.
       if (record?.cardLines && record.cardLines.length > 0) cardLines = [...record.cardLines];
+      // The fate needle: the frozen roll, read with the band it landed on.
+      if (record?.fate && outcome !== undefined) {
+        fate = {
+          ...record.fate,
+          outcome,
+          ...(record.cardSwing ? { cardSwing: record.cardSwing } : {}),
+        };
+      }
     }
 
     return {
@@ -672,6 +681,7 @@ function buildHistory(
       ...(oddsMissed ? { oddsMissedLine: oddsMissed } : {}),
       ...(cardLines ? { cardLines } : {}),
       ...(cardSwayLine ? { cardSwayLine } : {}),
+      ...(fate ? { fate } : {}),
     };
   });
 }

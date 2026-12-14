@@ -36,4 +36,5 @@ export const CEREMONY_HOST_KINDS: readonly CeremonyHomedKind[] = [
   'cycle-harvest',
   'meet-the-first',
   'threading-rite',
+  'remembering',
 ];

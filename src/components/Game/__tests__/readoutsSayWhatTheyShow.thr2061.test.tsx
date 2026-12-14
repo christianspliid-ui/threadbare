@@ -154,15 +154,16 @@ describe('U6 — the card legend shows this hand\'s pips and names ○', () => {
   it('a hand of faint cards shows ●○ only', () => {
     const legend = nudgeGlyphLegendForHand([0.08, 0.1]);
     const odds = legend.find((e) => e.id === 'odds')!;
-    expect(odds.glyph).toBe('●○');
+    // 2026-12-11 — odds are wedges everywhere: one glyph, whatever the tier.
+    expect(odds.glyph).toBe('◔');
     expect(odds.label).toBe(NUDGE_ODDS_LEGEND_LABEL);
     expect(legend.map((e) => e.id)).toEqual(['price', 'odds', 'setback']);
   });
 
   it('a mixed hand lists its tiers weakest first; ○ is the lowest tier\'s hollow', () => {
     const odds = nudgeGlyphLegendForHand([0.4, 0.08, 0.6]).find((e) => e.id === 'odds')!;
-    expect(odds.glyph).toBe('●○ ■ ◆');
-    expect(nudgeGlyphLegendForHand([0.4]).find((e) => e.id === 'odds')!.glyph).toBe('■□');
+    expect(odds.glyph).toBe('◔');
+    expect(nudgeGlyphLegendForHand([0.4]).find((e) => e.id === 'odds')!.glyph).toBe('◔');
   });
 
   it('a hand with no odds pips shows price and setback only', () => {

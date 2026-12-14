@@ -383,6 +383,8 @@ export interface StepResolutionResult {
   opponentRoll?: OpponentFightRoll;
   /** What the god's played cards did to this roll ({@link cardSwingFor}); absent when nothing. */
   cardSwing?: CardSwing;
+  /** The chance this roll would have met with the cards taken out ({@link cardFreeProbe}); absent when no card was played. */
+  cardFreeProbability?: number;
 }
 
 /**
@@ -806,6 +808,27 @@ export function cardSwingFor(
   roll: number,
   outcome: StepOutcome,
 ): CardSwing | undefined {
+  const bare = cardFreeProbe(action, step, state, rollInputs, roll)?.outcome;
+  if (bare === undefined) return undefined;
+  if (!isStepFailure(outcome) && isStepFailure(bare)) return 'turned';
+  if (isStepFailure(outcome) && !isStepFailure(bare)) return 'cost';
+  return undefined;
+}
+
+/**
+ * The same roll asked with the god's cards taken out: the band it would have
+ * landed on and the chance it would have rolled against. Read by
+ * {@link cardSwingFor} and by the fate needle, which draws the cards' share of
+ * the chance as the bright (or red) slice the needle can land in. Undefined
+ * when no card was played or the question cannot be asked (fail-soft).
+ */
+export function cardFreeProbe(
+  action: UnifiedAction,
+  step: ActionStep,
+  state: GameState,
+  rollInputs: ReturnType<typeof deriveStepRollInputs>,
+  roll: number,
+): { outcome: StepOutcome; probability: number } | undefined {
   if ((action.activeNudges?.length ?? 0) === 0) return undefined;
   try {
     const bareAction = { ...action, activeNudges: [] as string[] };
@@ -817,10 +840,8 @@ export function cardSwingFor(
     const bare = resolveStepCore(
       { ...buildStepCoreInput(bareAction, step, state, bareInputs, undefined), resistEligible: false, luckRoll: roll },
       () => CARD_SWING_PROBE_DRAW,
-    ).outcome;
-    if (!isStepFailure(outcome) && isStepFailure(bare)) return 'turned';
-    if (isStepFailure(outcome) && !isStepFailure(bare)) return 'cost';
-    return undefined;
+    );
+    return { outcome: bare.outcome, probability: bare.probability };
   } catch {
     return undefined; // NFP #4 — a question that cannot be asked is no claim
   }
@@ -957,6 +978,10 @@ export function resolveUncontestedStep(
   const cardSwing = pinnedBand
     ? undefined
     : cardSwingFor(action, step, state, rollInputs, core.roll, core.outcome);
+  // The fate needle's card slice: the chance the roll would have met without the cards.
+  const cardFreeProbability = pinnedBand
+    ? undefined
+    : cardFreeProbe(action, step, state, rollInputs, core.roll)?.probability;
 
   // THR-451 Phase A: full resolution input telemetry. Emitted here rather than in
   // the library, per the returns-only contract shared with `resolutionService`.
@@ -1033,6 +1058,7 @@ export function resolveUncontestedStep(
     ...(fightInputs ? { reach: fightInputs.reach, difficulty: effectiveDifficulty } : {}),
     ...(opponentRoll ? { opponentRoll } : {}),
     ...(cardSwing ? { cardSwing } : {}),
+    ...(cardFreeProbability !== undefined ? { cardFreeProbability } : {}),
     ...(stepCast ? { stepCast } : {}),
   };
 }
@@ -2022,6 +2048,8 @@ export function executeStepResult(
     stepCast?: StepCastRecord;
     /** What the played cards did to the roll (`StepResolutionResult.cardSwing`). */
     cardSwing?: CardSwing;
+    /** The chance without the cards (`StepResolutionResult.cardFreeProbability`). */
+    cardFreeProbability?: number;
   },
   runtime?: SimulationRuntime,
   /**
@@ -2875,6 +2903,19 @@ export function executeStepResult(
         : {}),
       ...(cardLines.length > 0 ? { cardLines } : {}),
       ...(resolutionStats?.cardSwing ? { cardSwing: resolutionStats.cardSwing } : {}),
+      // The fate needle: where the d100 landed against the chance it met, frozen at the roll.
+      ...(resolutionStats && !resolutionStats.fightEnd && Number.isFinite(resolutionStats.probability)
+        && Number.isFinite(resolutionStats.roll) && resolutionStats.roll > 0
+        ? {
+          fate: {
+            roll: resolutionStats.roll,
+            probability: resolutionStats.probability,
+            ...(resolutionStats.cardFreeProbability !== undefined
+              ? { cardFreeProbability: resolutionStats.cardFreeProbability }
+              : {}),
+          },
+        }
+        : {}),
     };
     const priorRecords = (finalAction.stepProseHistory ?? []) as readonly StepProseRecord[];
     const mergedRecords = [...priorRecords, record];
@@ -4701,6 +4742,7 @@ export function phaseUnifiedActionProgress(
         // THR-1670 — and the step's cast record, resolved on this band.
         ...(stepResult.stepCast ? { stepCast: stepResult.stepCast } : {}),
         ...(stepResult.cardSwing ? { cardSwing: stepResult.cardSwing } : {}),
+        ...(stepResult.cardFreeProbability !== undefined ? { cardFreeProbability: stepResult.cardFreeProbability } : {}),
       },
       runtime,
     );

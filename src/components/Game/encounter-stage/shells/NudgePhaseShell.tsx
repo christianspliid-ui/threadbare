@@ -16,6 +16,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { EntityVisual } from '../../../shared/EntityVisual';
 import { Tooltip } from '../../../shared/Tooltip';
+import { ChanceWedge } from '../../../shared/ChanceWedge';
+import { PIP_ODDS_TIERS } from '../../../../data/nudge-pip-vocabulary';
+import type { ForecastTier } from '../../../../types/traces/encounter-traces';
 import { Button } from '../../../shared/Button';
 import { CostPips } from '../../../shared/OddsPips';
 import { READING_BACKING } from '../../../shared/readingBacking';
@@ -31,16 +34,13 @@ import {
   NUDGE_EMPTY_HAND_LINE,
   nudgeHandMoreLine,
   NUDGE_READING_LEGEND_STORE_KEY,
-  FORECAST_TIER_CHANCE_WORDS,
-  NUDGE_BAR_ODDS_LABEL,
-  NUDGE_BAR_ODDS_NO_HAND,
   NUDGE_BAR_ODDS_UNMOVED,
-  NUDGE_CARD_ODDS_LABEL,
+  FORECAST_TIER_WEDGE_SHARE,
   nudgeHandSharedHintLine,
   nudgeHandStepLine,
 } from '../../../../data/nudge-stage-content';
 import { usePrefersReducedMotion } from '../../../../hooks/usePrefersReducedMotion';
-import { ForecastPill, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
+import { ForecastWedge, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
 import {
   isNudgeDesignerViewEnabled,
   subscribeNudgeDesignerView,
@@ -369,6 +369,10 @@ export interface NudgePhaseShellProps {
 
 // ── Card ───────────────────────────────────────────────────────────
 
+/** The hand legend's sample wedge: a dial a third full, with a one-step slice on it. */
+const LEGEND_WEDGE_BASE = 0.35;
+const LEGEND_WEDGE_SLICE = 0.2;
+
 /**
  * One card of the hand.
  *
@@ -384,8 +388,11 @@ export function NudgeCard({
   onToggle,
   plainFace = false,
   hintOnBar = false,
+  oddsBase,
 }: {
   card: NudgeHandCard;
+  /** The step's chance before any card, as a wedge share: the card's push is drawn on top of it. */
+  oddsBase?: number;
   designerView: boolean;
   onToggle: () => void;
   /** The card's picture is one another card in the hand also wears: draw no picture band. */
@@ -452,7 +459,7 @@ export function NudgeCard({
         // THR-2208 — the spend counts toward the Mandate (only when it will).
         ...(card.mandateHint && !hintOnBar ? { costHint: card.mandateHint } : {}),
         ...(plainFace ? { hidePicture: true } : {}),
-        oddsLabel: NUDGE_CARD_ODDS_LABEL,
+        oddsAtFoot: true,
         ...(card.costChannels ? { costChannels: card.costChannels } : {}),
         ...(card.provenance ? { provenance: card.provenance } : {}),
         name: card.name,
@@ -462,7 +469,7 @@ export function NudgeCard({
         // one that does not says what it does instead, in the same slot.
         ...(card.resultLine
           ? { odds: null, resultLine: card.resultLine }
-          : { odds: { kind: 'delta' as const, value: card.forecastDelta } }),
+          : { odds: { kind: 'delta' as const, value: card.forecastDelta, ...(oddsBase !== undefined ? { base: oddsBase } : {}) } }),
         ...(card.blockedReason ? { blockedReason: card.blockedReason } : {}),
         selected: card.selected,
         dimmed,
@@ -675,6 +682,7 @@ export function NudgePhaseShell({
                   onToggle={() => hand.toggle(card.id)}
                   plainFace={sharedPictures.has(card.id)}
                   hintOnBar={sharedMandateHint !== null}
+                  oddsBase={FORECAST_TIER_WEDGE_SHARE[hand.baseForecast.tier as ForecastTier]}
                 />
               </NudgeCardEssencePreview>
             ))}
@@ -790,26 +798,24 @@ export function NudgePhaseShell({
             {nudgeHandSharedHintLine(sharedMandateHint)}
           </p>
         )}
-        {/* The odds, where the choice is made. The header's pill scrolls away with
-            the story once the god goes down to the hand, and the hand is what moves it. */}
+        {/* The odds, where the choice is made: the chance wedge, its word and
+            chance in the hover. The header's wedge scrolls away with the story once
+            the god goes down to the hand, and the hand is what moves it. */}
         <div
           data-testid="nudge-bar-odds"
           data-forecast-tier={hand.forecast.tier}
           style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 10px', flexWrap: 'wrap' }}
         >
-          <span style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-            {NUDGE_BAR_ODDS_LABEL}
-          </span>
-          {/* One odds word, the current one (THR-1791): the line beside it says which way the hand moved it. */}
-          <ForecastPill tier={hand.forecast.tier} word={hand.forecast.word} compact />
-          <span data-testid="nudge-bar-chance" style={{ fontSize: 'var(--text-xs)', color: TEXT_WARM }}>
-            {FORECAST_TIER_CHANCE_WORDS[hand.forecast.tier]}
-          </span>
-          <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
-            {hand.forecastMoved
-              ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
-              : hand.selectedIds.length > 0 ? NUDGE_BAR_ODDS_UNMOVED : NUDGE_BAR_ODDS_NO_HAND}
-          </span>
+          <Tooltip id={`ui.forecast.${hand.forecast.tier}`}>
+            <ForecastWedge tier={hand.forecast.tier} word={hand.forecast.word} compact />
+          </Tooltip>
+          {(hand.forecastMoved || hand.selectedIds.length > 0) && (
+            <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
+              {hand.forecastMoved
+                ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
+                : NUDGE_BAR_ODDS_UNMOVED}
+            </span>
+          )}
         </div>
         {/* THR-2057 — in a narrow column the row wraps (the legend drops to its own
             line) instead of crushing the count and the button to a word per line. */}
@@ -909,9 +915,21 @@ export function NudgePhaseShell({
                       style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, whiteSpace: 'nowrap' }}
                     >
                       {/* The odds entry stays on one line. */}
-                      <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', lineHeight: 1, whiteSpace: 'nowrap' }}>
-                        {entry.glyph}
+                      <span aria-hidden="true" style={{ fontSize: 'var(--text-xs)', lineHeight: 1, whiteSpace: 'nowrap', ...(entry.color ? { color: entry.color } : {}) }}>
+                        {entry.id === 'price' && entry.glyph}
                       </span>
+                      {/* The odds and setback entries draw the wedge itself, not a font glyph. */}
+                      {entry.id !== 'price' && (
+                        <ChanceWedge
+                          share={LEGEND_WEDGE_BASE}
+                          slice={entry.id === 'setback'
+                            ? { from: LEGEND_WEDGE_BASE - LEGEND_WEDGE_SLICE, to: LEGEND_WEDGE_BASE, color: entry.color ?? 'currentColor' }
+                            : { from: LEGEND_WEDGE_BASE, to: LEGEND_WEDGE_BASE + LEGEND_WEDGE_SLICE, color: PIP_ODDS_TIERS[0].color }}
+                          color="var(--veil-gold)"
+                          baseOpacity={0.3}
+                          size={16}
+                        />
+                      )}
                       {entry.label}
                     </span>
                   ))}

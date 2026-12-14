@@ -59,7 +59,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="tools"><b>Steering tools</b> <a href="/dashboards/">Dashboards</a> <a href="/symbols/" aria-current="page">Symbols</a> <a href="/?view=ul">Word list</a></div>
+<div class="tools"><b>Steering tools</b> <a href="/dashboards/">Dashboards</a> <a href="/symbols/" aria-current="page">Symbols</a> <a href="/style/">Art style</a> <a href="/?view=ul">Word list</a></div>
 <header class="band"><div class="wrap hero">
   <div>
     <h1>The game speaks in symbols already, but one dot does six jobs</h1>
@@ -95,22 +95,31 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
   <h2>How much: the scales</h2>
   <p class="lede">Every magnitude the player reads, in the order they meet it. The verdict says whether it is a symbol today: <span class="v sym">symbol</span> <span class="v mix">mixed</span> <span class="v txt">words</span>.</p>
 
-  <div class="key"><div class="shot"><img src="img/scene-header.png" alt="Scene header: Tests, Eye, Kael Perceptive middle of five; Odds Favorable"><img src="img/hand-foot.png" alt="Hand footer: Odds Favorable, wins about two times in three"></div>
+  <div class="key"><div class="shot"><img src="img/scene-header.png" alt="Scene header with the chance wedge, its hover open: Fated, wins about six times in seven"><img src="img/hand-foot.png" alt="Hand footer: the chance wedge alone"></div>
   <div><h3>1. Odds of a scene step</h3><dl>
-    <dt>Looks</dt><dd>A word in a pill, worst to best: Doomed, Perilous, Uncertain, Favorable, Fated. Under the hand, a second line: "wins about two times in three".</dd>
-    <dt>Where</dt><dd>Scene header, under the hand, again in the ending's sentence ("It looked Favorable").</dd>
+    <dt>Looks</dt><dd>The chance wedge: a ring filled as far as the step tends to win (one in ten, one in four, one in two, two in three, six in seven), in the ladder colour. The word, Doomed to Fated, and its chance are in the hover.</dd>
+    <dt>Where</dt><dd>Scene header and under the hand. The ending's sentence still quotes the word ("It looked Favorable").</dd>
     <dt>Hover</dt><dd>Yes, the game's tooltip.</dd>
-    <dt>Verdict</dt><dd><span class="v txt">words</span> The word "ODDS" is printed five times on one scene screen, plus a legend sentence. A die-face mark for these five steps was built in September at your request and is no longer used (see "The old rules say the opposite").</dd>
+    <dt>Verdict</dt><dd><span class="v sym">symbol</span> Chosen by Christian on 11 December. The header and hand no longer print "Odds" or the word; the cards still print "ODDS" over their dots.</dd>
     <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Encounters.md#forecast-tier">Forecast tier</a></dd>
     <dt>Measured</dt><dd><a href="/dashboards/#dice">Dice and chance</a>: odds given against odds that happened</dd></dl></div></div>
 
-  <div class="key"><div class="shot"><img src="img/sg-odds-pips.png" alt="Odds pips: dots, squares, diamonds, stars, red triangles"></div>
+  <div class="key"><div class="shot"><img src="img/sg-odds-pips.png" alt="The foot of two cards: a chance wedge with a bright slice"></div>
   <div><h3>2. How far a card moves the odds</h3><dl>
-    <dt>Looks</dt><dd>Five slots that fill. The shape climbs with strength: dots (Faint), squares (Strong), diamonds (Potent), stars (Fated). A red ▼ is a setback.</dd>
+    <dt>Looks</dt><dd>The chance wedge again: the step's chance dimmed, with a bright slice for what the card adds (5% a step), or a red slice carved away for a setback. Since 11 December, at Christian's request: "normalize odds iconography to always be wedges".</dd>
     <dt>Where</dt><dd>Bottom of each card in a scene hand.</dd>
     <dt>Hover</dt><dd>The game's tooltip on scene cards; elsewhere the browser's plain title.</dd>
-    <dt>Verdict</dt><dd><span class="v sym">symbol</span> The best-built scale in the game. Its weak points are borrowed shapes: the dot, the diamond and the word "Fated" all mean something else elsewhere.</dd>
+    <dt>Verdict</dt><dd><span class="v sym">symbol</span> One mark for odds everywhere, so the dot, ◆ and ■ no longer carry odds. On a step that is already near-certain the slice is thin, which is the truth.</dd>
     <dt>Word list</dt><dd>No entry yet</dd>
+    <dt>Measured</dt><dd><a href="/dashboards/#dice">Dice and chance</a></dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/fate-needle.png" alt="Four chance wedges, each with a spark circling it, some settled small"></div>
+  <div><h3>2b. Where fate landed</h3><dl>
+    <dt>Looks</dt><dd>The chance wedge once more, with a spark that circles it and stops where the roll landed: inside the fill the step held, outside it broke. The cards' share is a gold slice (red when they cost it). Gold rays for a rare brilliance, the wedge going dark for a disaster. It plays large, then settles small beside the answer.</dd>
+    <dt>Where</dt><dd>The answer line at the top of a scene's next step ("Step 1 held.").</dd>
+    <dt>Hover</dt><dd>Yes, the game's tooltip: how it landed, in words.</dd>
+    <dt>Verdict</dt><dd><span class="v sym">symbol</span> Chosen by Christian on 11 December ("Needle on the wedge") from moving previews. No new shape: it is the odds mark, played.</dd>
+    <dt>Word list</dt><dd><a href="https://github.com/christianspliid-ui/threadbare/blob/main/Docs/ubiquitous-language/Encounters.md#fate-needle">Fate needle</a></dd>
     <dt>Measured</dt><dd><a href="/dashboards/#dice">Dice and chance</a></dd></dl></div></div>
 
   <div class="key"><div class="shot"><img src="img/cards.png" alt="Four cards with price boxes 6 Mind, 8 Mind, 6 Time, 9 Mind"><img src="img/rail-cards.png" alt="Left rail: Mortal Thread, Mind · 10 essence"></div>
@@ -219,6 +228,15 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
     <dt>Hover</dt><dd>Varies.</dd>
     <dt>Verdict</dt><dd><span class="v mix">mixed</span> Four looks for "a number" and two of them (circled) mean different things.</dd>
     <dt>Word list</dt><dd>No entry yet</dd>
+    <dt>Measured</dt><dd>Not measured</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/rail-range.png" alt="Left rail: Piercing Gaze with a hex mark and the number 5 before its price"></div>
+  <div><h3>15. Range</h3><dl>
+    <dt>Looks</dt><dd>A small hex mark and a number: how many hexes from your presence the card lands. An infinity sign for a card that lands anywhere. No mark at all for a card that lands only on the hex you stand on, which is most cards.</dd>
+    <dt>Where</dt><dd>The cards list in the left rail. Not yet on the card face.</dd>
+    <dt>Hover</dt><dd>Yes: "Range", then the sentence for that card.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> A mark and a number with the word in the hover, as the rule asks. The hex shape is also the place chip's shape, and the card face does not show it yet.</dd>
+    <dt>Word list</dt><dd><a href="/?view=ul">Cast range</a></dd>
     <dt>Measured</dt><dd>Not measured</dd></dl></div></div>
 </div></section>
 

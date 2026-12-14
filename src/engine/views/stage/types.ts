@@ -341,6 +341,21 @@ export interface EncounterStageHistoryModel {
   cardLines?: readonly string[];
   /** What the god's cards did to a choice the mortal made themselves (`CARD_SWAY_LINES`). */
   cardSwayLine?: string;
+  /**
+   * Where fate landed on this step, frozen at the roll, for the fate needle:
+   * the d100 against the chance it met, the chance without the cards, and
+   * whether the cards turned it. Absent on old saves and no-roll steps.
+   */
+  fate?: StepFateView;
+}
+
+/** The fate needle's input for one resolved step. */
+export interface StepFateView {
+  readonly roll: number;
+  readonly probability: number;
+  readonly cardFreeProbability?: number;
+  readonly outcome: StepOutcome;
+  readonly cardSwing?: 'turned' | 'cost';
 }
 
 /** THR-1670 — one step's cast, as the step history renders it. */

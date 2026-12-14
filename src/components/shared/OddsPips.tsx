@@ -19,13 +19,18 @@
 import { DOMINION_GHOST_PIP_OPACITY } from '../../data/dominion-ui-content';
 import { memo } from 'react';
 import { NUDGE_FREE_COST_LABEL } from '../../data/nudge-stage-content';
-import { oddsPips, pipReadingLabel } from '../../data/nudge-pip-vocabulary';
+import { oddsPips, pipReadingLabel, PIP_ODDS_TIERS, PIPS_PER_TIER, PIP_STEP_PERCENT } from '../../data/nudge-pip-vocabulary';
+import { ChanceWedge } from './ChanceWedge';
 import { Tooltip } from './Tooltip';
 import { resolveTooltip } from '../../engine/tooltipResolver';
 
 /** Gold, matching the veil's essence accent (Law 30 — the token, not a copy). */
 const ESSENCE_COLOR = 'var(--veil-gold)';
-const PIP_LETTER_SPACING = '0.14em';
+/** The dial a push is drawn on: the veil's gold, the step's own chance dimmed beneath the slice. */
+const ODDS_WEDGE_DIAL_COLOR = 'var(--veil-gold)';
+const ODDS_WEDGE_BASE_OPACITY = 0.3;
+/** The wedge sits a little larger than the old glyph row's font size. */
+const ODDS_WEDGE_EXTRA_PX = 4;
 
 export interface OddsPipsProps {
   /**
@@ -51,6 +56,8 @@ export interface OddsPipsProps {
    * (THR-1713 D4). Replaces the raw `title` (Law 17); `aria-label` stays (Law 11).
    */
   tierTooltip?: boolean;
+  /** The step's chance the push sits on (0–1). Absent: the slice starts at 12 o'clock. */
+  base?: number;
   'data-testid'?: string;
 }
 
@@ -64,14 +71,23 @@ export const OddsPips = memo(function OddsPips({
   size = 12,
   muted = false,
   tierTooltip = false,
+  base,
   'data-testid': dataTestId,
 }: OddsPipsProps) {
   const reading = oddsPips(value);
   if (!reading) return null;
 
-  const glyphs = Array.from({ length: reading.total }, (_, i) =>
-    (i < reading.filled ? reading.tier.filledGlyph : reading.tier.hollowGlyph),
-  ).join('');
+  // 2026-12-11 — Christian: "normalize odds iconography to always be wedges". The
+  // pips became a slice of the chance wedge: a push adds a bright slice where the
+  // step's chance ends, a setback carves a red one away. Same tiers, same hover.
+  const steps = reading.polarity === 'penalty'
+    ? reading.filled
+    : PIP_ODDS_TIERS.indexOf(reading.tier) * PIPS_PER_TIER + reading.filled;
+  const push = (steps * PIP_STEP_PERCENT) / 100;
+  const from = base ?? 0;
+  const slice = reading.polarity === 'penalty'
+    ? { from: Math.max(0, from - push), to: from, color: reading.tier.color }
+    : { from, to: Math.min(1, from + push), color: reading.tier.color };
 
   const row = (
     <span
@@ -81,16 +97,15 @@ export const OddsPips = memo(function OddsPips({
       role="img"
       aria-label={pipReadingLabel(reading)}
       title={tierTooltip ? undefined : pipReadingLabel(reading)}
-      style={{
-        fontSize: size,
-        lineHeight: 1,
-        letterSpacing: PIP_LETTER_SPACING,
-        color: reading.tier.color,
-        opacity: muted ? 0.5 : 1,
-        whiteSpace: 'nowrap',
-      }}
+      style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 1, opacity: muted ? 0.5 : 1 }}
     >
-      <span aria-hidden="true">{glyphs}</span>
+      <ChanceWedge
+        share={from}
+        slice={slice}
+        color={ODDS_WEDGE_DIAL_COLOR}
+        baseOpacity={ODDS_WEDGE_BASE_OPACITY}
+        size={size + ODDS_WEDGE_EXTRA_PX}
+      />
     </span>
   );
   return tierTooltip ? <Tooltip id={`ui.card.odds.${reading.tier.id}`} fit>{row}</Tooltip> : row;

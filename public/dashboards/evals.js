@@ -7,6 +7,12 @@
 /** Ticks an age is meant to run, and the share of it below which a played age is called short. */
 const AGE_INTENDED_TICKS = 850;
 const AGE_SHORT_SHARE = 0.5;
+/** A bot's minutes are not a person's. A person is assumed to spend this long on each stop (a scene step, a vision, a reaction): reading it and choosing. A guess until real play is measured. */
+const HUMAN_MINUTES_PER_STOP = 2;
+/** The opening, from the title screen to the first map. */
+const HUMAN_OPENING_MINUTES = 5;
+/** Christian, 2026-12-11: "a human should be able to play it casually within 4 hours." */
+const CYCLE_MAX_HOURS = 4;
 const EVAL_FIRST_ALIVE_SHARE = 0.5;
 const EVAL_HELD_KEPT_SHARE = 0.5;
 const EVAL_CARDS_TURN_SHARE = 0.15;
@@ -50,7 +56,7 @@ const FEELS = [
   { id: 'engine', label: 'The engine keeps up', words: 'not a feeling: the floor everything else stands on' },
 ];
 /** Targets Christian has agreed. Every other target is the dashboard's own guess. */
-const TARGETS_AGREED = new Set([]);
+const TARGETS_AGREED = new Set(['journey-complete', 'cycle-hours']);
 const BY_EYE = 'eye';
 
 /** The few numbers the game is steered by, grouped by the feeling each stands for. */
@@ -105,7 +111,11 @@ function computeEvals(D) {
   if (held.size) { const cast = new Set(played().flatMap(p => Object.keys(p.castsById ?? {}))); add('choices', 'cards-cast', 'God cards held that were cast at least once', `${cast.size} of ${held.size}`, `at least ${pct(EVAL_CARDS_CAST_SHARE)}`, cast.size / held.size >= EVAL_CARDS_CAST_SHARE, 'progress', 'godCardsCast'); }
 
   // Start small, build bigger
-  if (full.length) { const len = mean(full.map(p => p.ranTo)); add('grow', 'age-length', 'A fully played age lasts', `${num(len)} ticks`, `at least ${num(AGE_INTENDED_TICKS * AGE_SHORT_SHARE)} of ${AGE_INTENDED_TICKS}`, len >= AGE_INTENDED_TICKS * AGE_SHORT_SHARE, 'player', 'ageLengthFull'); }
+  // Christian, 2026-12-11: a game's size is the First's full story arc and the god's cycle of seasons, not a
+  // number of ticks, and a person playing casually should get through one within four hours.
+  const handsOn = played().filter(p => p.arm !== 'none');
+  if (handsOn.length) { const done = handsOn.filter(p => p.end?.returnEnding || p.end?.apotheosis).length; add('grow', 'journey-complete', "Played ages where the First's journey reached its end", `${done} of ${handsOn.length}`, 'every age', done === handsOn.length, 'player'); }
+  if (full.length) { const stops = mean(full.map(p => (p.heldSteps ?? 0) + (p.visionsAnswered ?? 0) + (p.reactionsTaken ?? 0))); const hours = (HUMAN_OPENING_MINUTES + stops * HUMAN_MINUTES_PER_STOP) / 60; add('grow', 'cycle-hours', 'A person would need, for one age', `about ${num(hours, 1)} hours (${num(stops)} stops, an estimate)`, `at most ${CYCLE_MAX_HOURS} hours`, hours <= CYCLE_MAX_HOURS, 'player'); }
   const wonBy = new Set(played().map(p => p.end?.wonByPath).filter(Boolean));
   if (played().length) add('grow', 'win-paths', 'Different ways the Mandate was won across played ages', `${wonBy.size} of 4${wonBy.size ? ` (${[...wonBy].join(', ')})` : ''}`, `at least ${EVAL_WIN_PATHS} of 4`, wonBy.size >= EVAL_WIN_PATHS, 'player');
 

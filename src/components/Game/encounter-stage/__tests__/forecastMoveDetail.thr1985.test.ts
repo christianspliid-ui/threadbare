@@ -63,7 +63,7 @@ describe('the odds legend sentence', () => {
     const words = FORECAST_TIER_LADDER.map((t) => FORECAST_TIER_WORDS[t]);
     expect(words).toEqual(['Doomed', 'Perilous', 'Uncertain', 'Favorable', 'Fated']);
     expect(NUDGE_READING_LEGEND_SENTENCE).toBe(
-      'The word is how it looks now, worst to best: Doomed, Perilous, Uncertain, Favorable, Fated. Even Fated can miss. Green lines help, red lines hinder.',
+      'The circle fills as far as the step tends to win; hover it for the word, worst to best: Doomed, Perilous, Uncertain, Favorable, Fated. Even Fated can miss. Green lines help, red lines hinder.',
     );
     expect(NUDGE_READING_LEGEND_ENTRIES.map((e) => e.label).join(' ')).toBe(NUDGE_READING_LEGEND_SENTENCE);
   });
@@ -71,7 +71,8 @@ describe('the odds legend sentence', () => {
   it('the card legend shows the whole pip ladder', () => {
     const odds = NUDGE_GLYPH_LEGEND.find((e) => e.id === 'odds')!;
     // THR-2061 — the weakest tier's hollow pip rides with it, so ○ is named.
-    expect(odds.glyph).toBe('●○ ■ ◆ ★');
-    expect(odds.label).toBe('odds: more filled is stronger');
+    // 2026-12-11 — the pips became wedges; the legend names the wedge once.
+    expect(odds.glyph).toBe('◔');
+    expect(odds.label).toBe('odds: the bright slice is what the card adds');
   });
 });

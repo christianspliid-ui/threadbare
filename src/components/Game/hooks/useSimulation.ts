@@ -24,7 +24,9 @@ import { computeMaxEssence } from '../../../engine/influence';
 import type { ScryState } from '../../../types/scry';
 import { getScryTargetHexes } from '../../../engine/visibility';
 import { runTickBatch } from '../../../engine/debugTickBatch';
-import { offerArrivalSpineBeat } from '../../../engine/ascendantBeat';
+import { offerArrivalSpineBeat, settleOpeningBeatForColdOpen } from '../../../engine/ascendantBeat';
+import { createColdOpenState, veilGodFace } from '../../../engine/coldOpen';
+import type { NarrativeCandidate } from '../../../types/meetingEncounter';
 import { isFirstBonded } from '../../../engine/meetingEncounter';
 import { emitTrace } from '../../../engine/traceBuffer';
 import type { ClockFirstRunTrace } from '../../../types/trace';
@@ -42,6 +44,8 @@ interface UseSimulationParams {
   scryState: ScryState;
   mapSize?: MapSizePreset;
   ascendantIdentity?: AscendantIdentity;
+  /** The mortal the cold open's player reached for; set only on the front-door route. */
+  coldOpenCandidate?: NarrativeCandidate;
   /**
    * Dev-only: bond The First (Kael Thornweaver) at init. Split out of the former
    * single `preSeeded` flag by THR-874 — pre-bonding The First makes
@@ -94,6 +98,7 @@ export function useSimulation({
   scryState,
   mapSize = DEFAULT_MAP_SIZE,
   ascendantIdentity,
+  coldOpenCandidate,
   seedFirst,
   seedTestPackage,
   placeAvatarForMeeting,
@@ -128,6 +133,14 @@ export function useSimulation({
       const staged = !isFirstBonded(result.state.graph, result.state.ascendantId)
         ? { openingRevealStaged: true as const }
         : {};
+      // The cold open: the player already chose their mortal, so the "Reach Down"
+      // window is settled unseen and the meeting opens on her first scene at once.
+      if (coldOpenCandidate && !isFirstBonded(result.state.graph, result.state.ascendantId)) {
+        const cold = { coldOpen: createColdOpenState(coldOpenCandidate) };
+        veilGodFace(result.state);
+        const settled = settleOpeningBeatForColdOpen({ ...result.state, ...cold });
+        return { ...result, state: { ...result.state, ...cold, ...settled, ...staged }, arrivalBeatOffered: false };
+      }
       const arrival = offerArrivalSpineBeat(result.state);
       if (arrival.ascendantBeats) {
         return { ...result, state: { ...result.state, ...arrival, ...staged }, arrivalBeatOffered: true };
@@ -135,7 +148,7 @@ export function useSimulation({
       return { ...result, state: { ...result.state, ...staged }, arrivalBeatOffered: false };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the account is read once, at world creation; a later save must not rebuild the world.
-    [archetype, avatarName, cosmology, seed, COLS, ROWS, ascendantIdentity, mapSize, seedFirst, seedTestPackage, placeAvatarForMeeting, doomArchetype, shapeWorldFromAccount]
+    [archetype, avatarName, cosmology, seed, COLS, ROWS, ascendantIdentity, coldOpenCandidate, mapSize, seedFirst, seedTestPackage, placeAvatarForMeeting, doomArchetype, shapeWorldFromAccount]
   );
 
   const [gameState, setGameState] = useState<GameState>(initial.state);

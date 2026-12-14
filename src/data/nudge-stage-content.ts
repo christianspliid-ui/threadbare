@@ -18,6 +18,7 @@ import type { ForecastTier } from '../types/traces/encounter-traces';
 import type { MotiveSource } from '../engine/encounters/motiveClassifier';
 import type { NudgeBlockedCode } from '../engine/encounters/nudges';
 import type { NudgeRider, StepOutcome, UnifiedActionOutcome } from '../types/unifiedAction';
+import type { StepFateView } from '../engine/views/stage/types';
 import { HOMED_SURFACES, type HomedSurfaceEntry } from './homed-surfaces';
 import { CARD_SWING_LINES } from './nudge-constants';
 
@@ -46,6 +47,19 @@ export const FORECAST_TIER_CHANCE_WORDS: Readonly<Record<ForecastTier, string>> 
   uncertain: 'wins about one time in two',
   favorable: 'wins about two times in three',
   fated: 'wins about six times in seven',
+};
+
+/**
+ * How far the chance wedge fills for each word: the same shares the chance
+ * words say ("one time in ten" … "six times in seven"), so the mark and its
+ * hover never disagree. Christian chose the wedge on 2026-12-11.
+ */
+export const FORECAST_TIER_WEDGE_SHARE: Readonly<Record<ForecastTier, number>> = {
+  doomed: 1 / 10,
+  perilous: 1 / 4,
+  uncertain: 1 / 2,
+  favorable: 2 / 3,
+  fated: 6 / 7,
 };
 
 /**
@@ -230,7 +244,7 @@ export const NUDGE_READING_LEGEND_ENTRIES: readonly NudgeReadingLegendEntry[] = 
   {
     id: 'forecast',
     tooltipId: 'ui.nudge_forecast',
-    label: `The word is how it looks now, worst to best: ${FORECAST_TIER_LADDER.map((t) => FORECAST_TIER_WORDS[t]).join(', ')}. ${NUDGE_LEGEND_EVEN_FATED_MISSES}`,
+    label: `The circle fills as far as the step tends to win; hover it for the word, worst to best: ${FORECAST_TIER_LADDER.map((t) => FORECAST_TIER_WORDS[t]).join(', ')}. ${NUDGE_LEGEND_EVEN_FATED_MISSES}`,
   },
   // THR-1713 D6 — the key names the kind tags the lines now carry.
   { id: 'balance', tooltipId: 'ui.nudge_factors', label: 'Green lines help, red lines hinder.' },
@@ -468,6 +482,8 @@ export interface LastStepAnswerSource {
   cardLines?: readonly string[];
   /** What the cards did to a choice the mortal made themselves (`CARD_SWAY_LINES`). */
   cardSwayLine?: string;
+  /** Where fate landed on the step, for the fate needle. */
+  fate?: StepFateView;
 }
 
 /**
@@ -477,7 +493,7 @@ export interface LastStepAnswerSource {
  */
 export function lastStepAnswer(
   history: ReadonlyArray<LastStepAnswerSource> | undefined,
-): { line: string; prose: string | null; swing: string | null } | null {
+): { line: string; prose: string | null; swing: string | null; fate: StepFateView | null } | null {
   if (!history) return null;
   const current = history.findIndex(step => step.status === 'current');
   if (current <= 0) return null;
@@ -496,7 +512,7 @@ export function lastStepAnswer(
   const prose = authored || previous.replayNarrative?.trim() || null;
   const swingLines: readonly string[] = Object.values(CARD_SWING_LINES);
   const swing = previous.cardLines?.find(l => swingLines.includes(l)) ?? previous.cardSwayLine ?? null;
-  return { line, prose, swing };
+  return { line, prose, swing, fate: previous.fate ?? null };
 }
 
 /** The stage model's no-prose afterimage fallback (`buildHistory`). Never shown as the answer's prose. */
@@ -740,18 +756,10 @@ export const WHISPER_UNSETTLED_NEXT_STEP_SENTENCE =
 
 // ─── Reading the hand (2026-12-06) ─────────────────────────────────
 
-/** Heads the odds on the hand bar, where the choice is made. */
-export const NUDGE_BAR_ODDS_LABEL = 'Odds';
-/** Beside the bar's odds while no card is staged. */
-export const NUDGE_BAR_ODDS_NO_HAND = 'as it stands, with no card played';
 /** Beside the bar's odds when the staged cards leave the odds where they were. */
 export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
-/** Names the pip row on a card: the pips say how far the card moves the odds. */
-export const NUDGE_CARD_ODDS_LABEL = 'Odds';
 /** Heads the reach mark in the scene's title row: what this step tests. */
 export const NUDGE_HEADER_TEST_LABEL = 'Tests';
-/** Heads the title row's odds word, the same label the hand bar and the cards use. */
-export const NUDGE_HEADER_ODDS_LABEL = 'Odds';
 /** Heads the first half of the stakes sentence: what the mortal is trying to do. */
 export const STAKES_AIM_LABEL = 'Aim';
 /** Heads the second half of the stakes sentence: what happens if it goes wrong. */

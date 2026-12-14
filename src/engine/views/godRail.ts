@@ -19,6 +19,7 @@
  * Pure and deterministic; no PRNG. A build that throws returns the fallback (an empty
  * rail) through `readView`.
  */
+import { CAST_RANGE_TOOLTIP, castRangeFigure, castRangeOf } from '../../data/card-reach-content';
 import type { ViewSelector } from './readView';
 import type { GameState } from '../../types/gameState';
 import type { SphereName } from '../../types';
@@ -141,6 +142,10 @@ export interface HandCardVM {
   reason: string | null;
   /** The card's Codex entry id (action entries are the bare template id). */
   codexEntryId: string;
+  /** How far the card reaches past the god's own hex: the figure for the mark ("2", "5", "∞"), or null for a card that lands only where the presence stands. */
+  reachFigure: string | null;
+  /** The reach mark's hover. */
+  reachTooltip: string;
 }
 
 export interface GodRailHand {
@@ -233,6 +238,8 @@ export function buildHandCard(
     payable,
     reason: payable ? null : HAND_UNPAYABLE_REASON.replace('{sphere}', paySphereWord),
     codexEntryId: template.id,
+    reachFigure: castRangeFigure(castRangeOf(template.id)),
+    reachTooltip: CAST_RANGE_TOOLTIP[castRangeOf(template.id)],
   };
 }
 

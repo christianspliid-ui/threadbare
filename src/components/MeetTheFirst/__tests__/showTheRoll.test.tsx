@@ -102,7 +102,7 @@ describe('THR-1714 — show the roll in the meeting', () => {
   it('the reveal opens with the fate line, quoting the word the header showed at commit', () => {
     renderBeat();
     fireEvent.click(screen.getByTestId(`nudge-card-${FIXTURE!.card.id}`));
-    const shownWord = screen.getByTestId('nudge-forecast-pill').textContent ?? '';
+    const shownWord = screen.getByTestId('nudge-forecast-pill').getAttribute('data-forecast-word') ?? '';
     fireEvent.click(screen.getByTestId('nudge-commit'));
 
     const line = screen.getByTestId('formative-fate-line');

@@ -33,7 +33,11 @@ import type { WheelSlot } from '../wheel';
 import { AGENT_INTERVENTION_TEMPLATES, UNIFIED_ACTION_TEMPLATES, getUnifiedTemplateById } from '../../data/unified-action-templates';
 import { actionBlockedReason } from '../../data/action-card-display';
 import { ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
-import { TARGET_ACTION_CONSTANTS, templateIdFromSlotId } from '../targetActions';
+import { templateIdFromSlotId } from '../targetActions';
+import { CAST_RANGE_HEXES, cardReachHexes } from '../../data/card-reach-content';
+
+/** How far around the presence a card that lands anywhere lights bare land. */
+const ANYWHERE_LIT_LAND_HEXES = CAST_RANGE_HEXES.far ?? 5;
 import { hexDistance } from '../delivery';
 import { isArmyGroupNode } from '../groupShape';
 import { getAvatarHexPosition } from '../visibility';
@@ -172,10 +176,12 @@ function parseKey(key: HexKey): { col: number; row: number } | null {
 }
 
 /** Known land hexes the bare-land gate can reach: within the range of the avatar. */
-function bareLandCandidates(state: GameState, tiles: readonly HexTile[]): HexKey[] {
+function bareLandCandidates(state: GameState, tiles: readonly HexTile[], reach: number | null): HexKey[] {
   const avatar = getAvatarHexPosition(state.graph, state.ascendantId);
   if (!avatar) return [];
-  const range = TARGET_ACTION_CONSTANTS.DEFAULT_LOCAL_RANGE;
+  // A card that lands anywhere still lights only the land near the presence (the build
+  // never runs the gates once per hex of the whole map); a click past it is still answered.
+  const range = reach ?? ANYWHERE_LIT_LAND_HEXES;
   const keys: HexKey[] = [];
   if (tiles.length > 0) {
     for (const t of tiles) {
@@ -258,7 +264,7 @@ export function buildArmedTargetsFrom(
 
   for (const category of cardTargetCategories(template) as readonly (TargetCategory | 'faction')[]) {
     if (category === 'hex') {
-      for (const hexKey of bareLandCandidates(state, tiles)) {
+      for (const hexKey of bareLandCandidates(state, tiles, cardReachHexes(actionId))) {
         if (!isHexKnownFor('armedTargets', state, hexKey)) continue;
         const at = parseKey(hexKey);
         if (!at) continue;

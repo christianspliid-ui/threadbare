@@ -55,6 +55,13 @@ function withMandate(state: GameState, name = 'The Long Peace'): GameState {
   };
 }
 
+function withReturnTold(state: GameState): GameState {
+  const firstId = getFirstId(state.graph, state.ascendantId);
+  const edge = state.graph.getOutgoingEdges(state.ascendantId, 'thread').find(e => e.target === firstId);
+  if (edge) state.graph.updateEdge(edge.id, { properties: { returnEnding: 'vanishing', returnEndingTick: state.tick } });
+  return state;
+}
+
 function withDominant(state: GameState, sphere: 'life' | 'order' | null): GameState {
   const agg = state.worldSoul.aggregate ?? { totalBySphere: {} as never, entityCount: 0, dominantSphere: null };
   return { ...state, worldSoul: { ...state.worldSoul, aggregate: { ...agg, dominantSphere: sphere } } };
@@ -77,7 +84,8 @@ beforeEach(() => {
 
 describe('THR-1381 E3 — finishing the Mandate ends the age', () => {
   it('a completed Mandate in play enters the Twilight and traces age.ended by mandate', () => {
-    const state = withMandate(newWorld());
+    // Since the First's arc sizes the age (ageCloses.ts), a won age closes once her Return is told.
+    const state = withReturnTold(withMandate(newWorld()));
     expect(state.phase).toBe('playing');
     const out = phaseDoomExpiry(state);
     expect(out.phase).toBe('twilight');

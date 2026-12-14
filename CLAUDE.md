@@ -18,11 +18,14 @@ Add a rule to this file only after a real failure shows it is needed, and prefer
 
 ## Steering tools
 
-One list and three views that feed it. [`NEXT.md`](NEXT.md) is the only list of what to work on: ten goals at most, in order, each naming the scorecard rows or the picture that says it is met. A finding from any view goes under its goal there, never into a list of its own (`npm run check:steering` fails otherwise).
+One list and the views that feed it. [`NEXT.md`](NEXT.md) is the only list of what to work on: ten goals at most, in order, each naming the scorecard rows or the picture that says it is met. A finding from any view goes under its goal there, never into a list of its own (`npm run check:steering` fails otherwise).
+
+These win over every older guide. A skill in `.claude/skills/` loads by itself on words like "style" or "UI" and may name an old file as the authority; `STYLE.md` and anything under the archive are examples. When a skill or an old document disagrees with the views below or with the code, it is the skill that is wrong: fix it in the same build. `check:steering` counts the dead file pointers in the skills and only lets the number fall. (Written after a thread worked from the outdated `STYLE.md` on 2026-12-12.)
 
 - **Dashboards**, [threadbearer.co/dashboards](https://threadbearer.co/dashboards/): what the game does in played ages. The Game evals scorecard groups its rows by what the game should feel like in Christian's words and shows the goal each row stands for; "What to look at" lists the alarms. Read both before picking a goal, and say which row a build should move. A tab opens by hash (`/dashboards/#dice`). Rows live in `public/dashboards/evals.js`; add one when a played build shows a problem a number could have caught. A target is a guess until Christian agrees it (`TARGETS_AGREED`).
 - **Builds**, `scripts/steering/builds.json`: one row per build sent to Christian, with the rows it aimed at, and his words and verdict once he answers in chat. The Builds tab shows whether the rows moved. Agent players ([`scripts/agent-player/README.md`](scripts/agent-player/README.md)) play twice a week and when he has no time.
 - **Symbols**, [threadbearer.co/symbols](https://threadbearer.co/symbols/) (`public/symbols/`): every mark a player reads, what it means, where it appears, its hover, and which marks still mean two things. Before you add or change anything a player sees often, find its row; a new scale gets a row. `npm run symbols:icons` after an icon change (a test fails otherwise), `npm run symbols:capture` after a visible change to a scale.
+- **Art style**, [threadbearer.co/style](https://threadbearer.co/style/) (`public/style/`): the look every new picture follows (the game's card and scene art), a reference shelf taken from the game, the art that is off the look, and how to make an image with Nano Banana. Start any picture from its shelf. `STYLE.md` is retired and only points there.
 - **Word list**, [`Docs/ubiquitous-language/`](Docs/ubiquitous-language/README.md) (in game at `/?view=ul`): the one name for each concept, used in code, tooltips and messages to Christian. A new concept a player meets gets an entry in the build that adds it. Each row on the symbol page names its entry and the dashboard that measures it.
 
 ## Symbols over words
@@ -68,4 +71,4 @@ Already tried and rejected: classical stats (STR/DEX/INT), a fixed rival pantheo
 
 ## Archive
 
-The earlier setup (rule pages, 52 skills, plan and status documents, the vision notebook) is on the branch `archive/2026-12-04-before-director`. Read an old file with `git show origin/archive/2026-12-04-before-director:<path>`. The kept skills in `.claude/skills/` may still point at archived pages.
+The earlier setup (rule pages, 52 skills, plan and status documents, the vision notebook) is on the branch `archive/2026-12-04-before-director`. Read an old file with `git show origin/archive/2026-12-04-before-director:<path>`. A skill in `.claude/skills/` holds only lessons the code cannot tell you (a trap, a failed approach, a standing rule for prose). It never restates the code, a constant or a process. The long skills removed on 2026-12-12 are at `git show 64645caac:.claude/skills/<name>/SKILL.md`.

@@ -512,6 +512,8 @@ export function transitionToNewCycle(
     ...state,
     cycle: state.cycle + 1,
     tick: 0,
+    // The god's seasons (ageSeason.ts): a new age starts in spring of its own year.
+    clock: { ...state.clock, currentTick: 0, season: 0, year: state.cycle },
     phase: 'transition',
     doomClock,
     doomDefinition,
