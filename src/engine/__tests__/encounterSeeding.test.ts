@@ -1272,3 +1272,50 @@ describe('evaluateEncounterSeeds — a staged sequel counts as a telling', () =>
     expect(later.tickEvents.some(e => e.message.startsWith('Out of sight, it went on:'))).toBe(true);
   });
 });
+
+// ─── A grudge family offers a story the mortal has not been told ───
+
+describe('evaluateEncounterSeeds — a family seed prefers an untold member', () => {
+  beforeEach(() => { resetUnifiedActionCounter(); });
+
+  const RIVAL_FAMILY = [
+    'encounter.rival.hired_knives',
+    'rival.strike.the_story_got_here_first',
+    'rival.strike.the_writ',
+    'rival.strike.smoke_under_the_door',
+  ];
+
+  function watchedWithTold(told: readonly string[]): GameState {
+    const seed = makeSeed({
+      seedId: 'seed_grudge', templateId: undefined, encounterFamily: 'shadow.rival_strike', eligibleAfterTick: 20,
+      seedLabel: 'The smuggler\'s people look for the one who turned them in',
+    });
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const actor = state.graph.getNode('actor-1')!;
+    actor.properties = {
+      ...actor.properties,
+      familiarityRecord: { attemptCount: Object.fromEntries(told.map(id => [id, 1])) },
+    };
+    state.graph.addNode({ id: 'asc-1', type: 'actor', name: 'The God', properties: { actorType: 'ascendant' } });
+    state.graph.addEdge({
+      id: 'thread_asc_actor', source: 'asc-1', target: 'actor-1', type: 'thread',
+      properties: { courtPosition: 'the_first', attentionMode: 'pause' },
+    });
+    // Every grudge story answers in a town, so the mortal stands in one.
+    state.graph.addNode({ id: 'loc_town', type: 'location', name: 'Mock Town', properties: { locationSubtype: 'town' } });
+    state.graph.addEdge({ id: 'actor_in_town', source: 'actor-1', target: 'loc_town', type: 'located_at', properties: {} });
+    return state;
+  }
+
+  it('stages the one grudge story left untold', () => {
+    const untold = 'rival.strike.the_writ';
+    const result = evaluateEncounterSeeds(watchedWithTold(RIVAL_FAMILY.filter(id => id !== untold)), 25, testRng());
+    expect(result.unifiedActions[result.unifiedActions.length - 1]?.templateId).toBe(untold);
+  });
+
+  it('tells it out of sight once every grudge story has been told', () => {
+    const result = evaluateEncounterSeeds(watchedWithTold(RIVAL_FAMILY), 25, testRng());
+    expect(result.unifiedActions).toHaveLength(0);
+    expect(result.tickEvents.some(e => e.message.startsWith('Out of sight, it went on:'))).toBe(true);
+  });
+});

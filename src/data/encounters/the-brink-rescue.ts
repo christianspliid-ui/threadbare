@@ -38,6 +38,7 @@ import type {
   EncounterContract,
 } from '../../types/encounter-contract';
 import { MORAL_AXIS_POLES_BY_REACH, QUINTESSENCE_POLES } from '../../types/encounter-contract';
+import { SEED_MAN_WHO_WAS_LED, SEED_SECOND_THRESHOLD } from './kept-promises';
 
 // ─── Support Bundle ──────────────────────────────────────────────
 
@@ -421,6 +422,8 @@ const THREAD_OUT_AFTERMATH = {
           label: '{cast:survivor} — survived by divine work. Watched for what he does with the extra time.',
           revealFamilies: ['liminal.quest', 'star', 'quintessence'],
         },
+        // The held-open row above ("A Rescue Without Explanation") is kept here.
+        SEED_MAN_WHO_WAS_LED,
       ],
       closeAfterSelection: true,
     },
@@ -489,6 +492,8 @@ const BYSTANDER_AFTERMATH = {
           label: '{cast:bystander} — moved by divine courage through a threshold. Thread maintained for future need.',
           revealFamilies: ['liminal.quest', 'iron', 'star'],
         },
+        // The held-open row above ("{cast:bystander}, Changed") is kept here.
+        SEED_SECOND_THRESHOLD,
       ],
       closeAfterSelection: true,
     },

@@ -403,10 +403,16 @@ function resolveSeedByQuery(
     if (eligible.length > 0) break;
   }
 
+  // A family with several scenes offers one the mortal has not been told yet, and
+  // falls back to the whole family only when every member has been told (played age,
+  // 2026-12-08: a second grudge restaged The Hired Knives). Same single `rng()` draw.
+  const untold = eligible.filter(t => !sequelAlreadyTold(graph, seed.targetAgentId, t));
+  const pool = untold.length > 0 ? untold : eligible;
+
   // Traced on both outcomes, so a family that went hungry is distinguishable from a
   // site that never ran — the indistinguishability the 41 dead families hid behind.
-  const pick = eligible.length > 0
-    ? eligible[Math.floor(rng() * eligible.length)]
+  const pick = pool.length > 0
+    ? pool[Math.floor(rng() * pool.length)]
     : undefined;
   traceContentQuery({
     site: seedQuerySite(seed),
@@ -547,14 +553,17 @@ function bindSequelCast(
   runtime: SimulationRuntime | undefined,
 ): readonly EncounterSupportBinding[] | undefined {
   const inherited = inherit.bindings ?? [];
-  if (!BIND_SEQUEL_CAST || (template.supportBundle ?? []).length === 0) return inherit.bindings;
+  const inheritedKeys = new Set(inherited.map(b => b.key));
+  // A sequel that inherits its cast from the scene that planted it binds only the keys
+  // that did not come along, so a returning ferryman is not also met as a stranger.
+  const missing = (template.supportBundle ?? []).filter(spec => !inheritedKeys.has(spec.key));
+  if (!BIND_SEQUEL_CAST || missing.length === 0) return inherit.bindings;
   try {
     const locationId = getAgentLocation(state.graph, actorId)?.id;
     const bound = prepareEncounterSupportBundle(
-      state, template, inherit.inheritedTargetId ?? locationId ?? actorId, locationId,
+      state, { ...template, supportBundle: missing }, inherit.inheritedTargetId ?? locationId ?? actorId, locationId,
       buildEncounterBinderContext(runtime, state, actorId),
     );
-    const inheritedKeys = new Set(inherited.map(b => b.key));
     const merged = [...inherited, ...bound.filter(b => !inheritedKeys.has(b.key))];
     if (runtime && bound.length > 0) touchWorld(runtime);
     return merged.length > 0 ? merged : inherit.bindings;
