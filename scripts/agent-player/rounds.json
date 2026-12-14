@@ -68,6 +68,41 @@
           "findings": ["Wants one line on how winning a chapter feeds the god's goal", "A dream choice popped up before the step result", "Doom, Rivals, Trouble and Needs you all appear at once after the Seat", "\"Fate chose alone, and well\" over an outcome that read like a loss"]
         }
       ]
+    },
+    {
+      "round": 3,
+      "date": "2026-12-14",
+      "build": "cards land where you stand",
+      "commit": "1e00674",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Ondra, five chapters, a Seat taken",
+          "best": "\"One Body Short\": the count comes out one short, a survivor won't talk, and Stir Memory fit the scene.",
+          "worst": "The full map screen arriving with eight essence numbers, side panels and a new \"New beside the map\" note every few minutes.",
+          "wouldQuit": null,
+          "findings": ["A waiting chapter sent her back to the map to hunt for it under Waiting or Needs you", "\"Let the world turn\" after every played step felt like an extra step", "Card cost tags kept changing sphere between looks", "Never knew how close the Mandate was to done"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Thorne, three chapters won, Divine Court opened",
+          "best": "The odds hover (\"wins about six times in seven\") and the Doom clock's hover: concrete rules to plan around.",
+          "worst": "The first result screen: Lost, \"the work on Heart failed\", \"Heart grew to a new tier\", a boon and \"Mandate raised\" stacked with no hovers.",
+          "wouldQuit": "Close at the result screens and vague road choices, about actions 25 to 45.",
+          "findings": ["\"Fate: fell in a fight\" on a sheet beside Thorne's next roads while he lived", "Mandate and skill rungs rise with no number or target", "Clicking Rivals or Investiture opened a vision or the naming screen instead", "\"Thorne faced it alone\" after two cards were played on the scene"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Spring of year 1 with Mirael, four chapters won, god named",
+          "best": "The Hired Knives: a rival sent killers because her heavy hand had been seen, an earlier choice coming back as story.",
+          "worst": "The Raise Monument: three waits, half-hidden cards, and \"Lost\" over three green Boon rows.",
+          "wouldQuit": "The second scene, about 8 to 10 minutes in.",
+          "findings": ["A loss with mostly green rows did not feel like losing", "The card row collapses to \"See your N cards\"", "Clicking a road or Rivals opened a cutscene or a scene instead", "The Third Watch's mystery noise ends in one flat line"]
+        }
+      ]
     }
   ]
 }
