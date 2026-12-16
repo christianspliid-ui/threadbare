@@ -26,6 +26,9 @@ import { FIRST_THREAD_SMUGGLER, SMUGGLER_HER_OWN_GARRISON_ID, SMUGGLER_WHERE_HE_
 import { FIRST_THREAD_MERCHANT, MERCHANT_HER_NAME_ON_IT_ID, MERCHANT_WHAT_WAS_LEFT_IN_IT_ID } from './encounters/first-thread-merchant';
 import { FIRST_THREAD_PATRON, PATRON_NOTHING_LEFT_TO_GIVE_ID, PATRON_RENT_DAY_ID } from './encounters/first-thread-patron';
 import { COUNSELOR_A_SECOND_ANSWER_ID, COUNSELOR_THE_DUKES_QUESTION_ID, FIRST_THREAD_COUNSELOR } from './encounters/first-thread-counselor';
+import { FIRST_THREAD_RUNECASTER, RUNECASTER_UNDER_THE_TURF_ID, RUNECASTER_WHAT_SHE_CUT_ID } from './encounters/first-thread-runecaster';
+import { EMPATH_THE_DOOR_ID, EMPATH_THE_SLOW_WAY_ID, FIRST_THREAD_EMPATH } from './encounters/first-thread-empath';
+import { FIRST_THREAD_MARTYR, MARTYR_HOW_LONG_HE_CALLED_ID, MARTYR_ON_DOVS_ROPE_ID } from './encounters/first-thread-martyr';
 
 export type FirstThreadPole = 'a' | 'b';
 
@@ -184,6 +187,24 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     tempered: 'b',
     unknown: 'a',
   },
+  'vignette.veil.runecaster': {
+    a: { templateId: RUNECASTER_UNDER_THE_TURF_ID, seedLabel: 'Somebody from the valley has been up among the stones, looking for a goat.' },
+    b: { templateId: RUNECASTER_WHAT_SHE_CUT_ID, seedLabel: 'The stone still hums, and on a quiet night the valley can hear it.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
+  'vignette.veil.empath': {
+    a: { templateId: EMPATH_THE_DOOR_ID, seedLabel: 'The girl\'s father carried her home well. Then he came back.' },
+    b: { templateId: EMPATH_THE_SLOW_WAY_ID, seedLabel: 'The herbwife two villages over has sent word, and is following it herself.' },
+    tempered: 'a',
+    unknown: 'a',
+  },
+  'vignette.heart.martyr': {
+    a: { templateId: MARTYR_ON_DOVS_ROPE_ID, seedLabel: 'Dov has bought a length of rope and has been practising a knot.' },
+    b: { templateId: MARTYR_HOW_LONG_HE_CALLED_ID, seedLabel: 'The man at the top of the shrine stairs had a daughter on the hill farms.' },
+    tempered: 'a',
+    unknown: 'a',
+  },
   'vignette.gold.smuggler': {
     a: { templateId: SMUGGLER_HER_OWN_GARRISON_ID, seedLabel: 'The captain who wrote his face down has the fever on her own side of the river.' },
     b: { templateId: SMUGGLER_WHERE_HE_WAS_ID, seedLabel: 'Someone on the far side wants to know where the medicine was for three nights.' },
@@ -225,6 +246,9 @@ export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
   ...FIRST_THREAD_MERCHANT,
   ...FIRST_THREAD_PATRON,
   ...FIRST_THREAD_COUNSELOR,
+  ...FIRST_THREAD_RUNECASTER,
+  ...FIRST_THREAD_EMPATH,
+  ...FIRST_THREAD_MARTYR,
 ];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */
