@@ -1,5 +1,5 @@
 {
-  "total": 443,
+  "total": 442,
   "command": "npm run check:chip-anchors -- --baseline",
   "perTemplate": {
     "ac.elite.arcane_thesis": 2,
@@ -104,7 +104,7 @@
     "faction.encounter.calling_named": 1,
     "faction.encounter.inheritance": 1,
     "gold.famine.merchant_granaries": 6,
-    "healer.quest.wandering_healer_shrine_access": 3,
+    "healer.quest.wandering_healer_shrine_access": 2,
     "hod.elite.divine_trial": 1,
     "hod.elite.holy_war": 2,
     "hod.quest.deliver_judgment": 2,

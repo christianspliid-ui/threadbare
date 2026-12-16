@@ -38,6 +38,7 @@ import type {
   EncounterAftermathConceptRef,
   EncounterAftermathReaction,
   EncounterAftermathReactionEffect,
+  OutcomeEffectsTable,
   StepOutcome,
   UnifiedActionOutcome,
   UnifiedActionTemplate,
@@ -486,6 +487,11 @@ export interface AftermathFace {
    * waiting to drift from the first.
    */
   readonly overview: string;
+  /**
+   * The outcome table this face's resolution applies (THR-1936): the variant's own,
+   * else the template's. Optional, so a face built elsewhere without it reads as before.
+   */
+  readonly outcomeEffects?: OutcomeEffectsTable;
 }
 
 /** Every (variant × band) ending the config can render, resolved as the engine does. */
@@ -507,7 +513,8 @@ export function aftermathFaces(template: UnifiedActionTemplate): readonly Afterm
     const baseChanges = variant.changes ?? [];
     const baseReactions = variant.reactions ?? [];
     const baseOverview = variant.overview ?? '';
-    out.push({ variantKey, changes: baseChanges, reactions: baseReactions, overview: baseOverview });
+    const outcomeEffects = variant.outcomeEffects ?? template.outcomeEffects;
+    out.push({ variantKey, changes: baseChanges, reactions: baseReactions, overview: baseOverview, outcomeEffects });
 
     for (const [band, override] of Object.entries(variant.byOutcome ?? {})) {
       if (!override) continue;
@@ -518,6 +525,7 @@ export function aftermathFaces(template: UnifiedActionTemplate): readonly Afterm
         changes: override.changes ?? baseChanges,
         reactions: override.reactions ?? baseReactions,
         overview: override.overview ?? baseOverview,
+        outcomeEffects,
       });
     }
   }
@@ -592,6 +600,25 @@ function reactionBackingForFace(face: AftermathFace): readonly string[] {
 }
 
 /**
+ * Writes the outcome table performs for a face (2026-12-16). A banded face is backed
+ * by its own band's row; an unbanded face can be reached at any outcome, so any row
+ * backs it. The table fires at resolution (`applyOutcomeEffectsTable`), as a step's
+ * metadata does, so it is a write the chips may stand on.
+ */
+function outcomeTableBackingForFace(face: AftermathFace): readonly string[] {
+  const table = face.outcomeEffects;
+  if (!table) return [];
+  const rows = face.band ? [[face.band, table[face.band]] as const] : Object.entries(table);
+  const out: string[] = [];
+  for (const [band, effects] of rows) {
+    for (const effect of effects ?? []) {
+      if (CHIP_BACKING_EFFECT_KINDS.has(effect.kind)) out.push(`outcomeEffects.${band}.${effect.kind}`);
+    }
+  }
+  return out;
+}
+
+/**
  * The writes that can back the chips on one ending. Exported for the CMS Package
  * View and the sweep runner, which both want to *show* the backing rather than
  * merely learn that some exists.
@@ -600,7 +627,7 @@ export function chipBackingForFace(
   template: UnifiedActionTemplate,
   face: AftermathFace,
 ): readonly string[] {
-  return [...reactionBackingForFace(face), ...stepBackingForFace(template, face)];
+  return [...reactionBackingForFace(face), ...outcomeTableBackingForFace(face), ...stepBackingForFace(template, face)];
 }
 
 /**
