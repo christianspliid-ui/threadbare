@@ -22,11 +22,16 @@
  * `fightState.ending` / `opponentEnding`; this aftermath keys only on the result.
  */
 
-import type { AftermathVariant, UnifiedActionTemplate } from '../../types/unifiedAction';
+import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import type { FightResult } from '../../types/fight';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../../types/encounter';
-import { FIGHT_RESULT_CHOICE_PREFIX } from '../fight-constants';
 import { fightBlock, fightResultIndex } from '../fights/fightBlock';
+import {
+  FIGHT_LOSS_GRAVE_SIGNIFICANCE, FIGHT_LOSS_MARK_SEVERITY, FIGHT_LOSS_URGE_AWAY, FIGHT_LOSS_URGE_SLIGHT,
+  FIGHT_LOSS_URGE_TICKS, FIGHT_LOSS_URGE_TOWARD, FIGHT_LOSS_WORD_SIGNIFICANCE,
+  fightFallback, fightResultVariants,
+} from '../fights/fightLosses';
+import type { FightLossEndings } from '../fights/fightLosses';
 
 export const FIGHT_DUEL_GRUDGE_ID = 'fight.duel.grudge';
 
@@ -61,9 +66,90 @@ const RESULT_LINES: Readonly<Record<FightResult, string>> = {
   driven_off: '{target} backed away from {name}, and did not come back.',
 };
 
-function resultVariant(result: FightResult): AftermathVariant {
-  return { overview: RESULT_LINES[result], changes: [] };
-}
+/**
+ * What a lost grudge duel leaves (2026-12-16): the square remembers, and the feud
+ * moves on rather than ending. See `fightLosses.ts`.
+ */
+const LOSSES: FightLossEndings = {
+  yielded: {
+    overview:
+      '{name} gave way to {target}, in front of everyone who saw. '
+      + '{target} did not strike the last blow, and made sure the square saw that too. '
+      + 'The feud is not settled. It has changed hands.',
+    changes: [{
+      id: 'grudge_lost_yielded_spared',
+      kind: 'shell_state',
+      title: 'Spared in front of the square',
+      detail: '{target} let {name} live where everyone could see it. {name}\'s standing has fallen, and {name} will not be able to leave it there.',
+      polarity: 'loss',
+      concepts: [{ text: 'standing', tooltipId: 'ui.standing' }],
+    }],
+    effects: [
+      { kind: 'reputation_tally', key: 'iron.negative', delta: 1 },
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { duel: FIGHT_LOSS_URGE_TOWARD },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Was spared by an old enemy in front of the square, and cannot leave it there.',
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'An old feud came to blades in the square, and the one who lost was let walk away. The square has not stopped talking.',
+      },
+    ],
+  },
+  routed: {
+    overview:
+      '{name} ran from {target}, and the square watched them go. '
+      + '{target} let the story do the rest. '
+      + 'By nightfall it had three versions, and {name} came off worst in all of them.',
+    changes: [{
+      id: 'grudge_lost_routed_story',
+      kind: 'shell_state',
+      title: 'Three versions of the story',
+      detail: 'The square is telling how {name} ran from {target}, and {name}\'s standing there has fallen.',
+      polarity: 'loss',
+      concepts: [{ text: 'standing', tooltipId: 'ui.standing' }],
+    }],
+    effects: [
+      { kind: 'reputation_tally', key: 'iron.negative', delta: 1 },
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { duel: FIGHT_LOSS_URGE_AWAY, lead: -FIGHT_LOSS_URGE_SLIGHT },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Ran from an old enemy in front of the square, and has kept out of sight since.',
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'An old feud came to blades in the square, and one of them ran. Everyone there has a version of it.',
+      },
+    ],
+  },
+  struck_down: {
+    overview:
+      '{target} cut {name} down in the square. Nobody stepped in. It was their quarrel, and everyone knew it. '
+      + 'But the people who knew {name} saw it done, and now the quarrel is theirs.',
+    changes: [{
+      id: 'grudge_lost_struck_passed_on',
+      kind: 'shell_state',
+      title: 'A quarrel passed on',
+      detail: 'The people who stood with {name} saw {target} do it. {target} has new enemies near {location}.',
+      polarity: 'loss',
+      concepts: [{ text: 'new enemies', tooltipId: 'ui.reputation_with' }],
+    }],
+    effects: [
+      {
+        kind: 'hidden_mark', targetAgentId: '$target', category: 'reputation_note', severity: FIGHT_LOSS_MARK_SEVERITY,
+        label: 'Cut down an old enemy in the square, and the dead one\'s people remember',
+        revealFamilies: ['iron', 'shadow.retribution'],
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_GRAVE_SIGNIFICANCE,
+        message: 'An old feud ended in blood in the square. The dead had friends, and the friends were watching.',
+      },
+    ],
+  },
+};
 
 export const FIGHT_DUEL_GRUDGE: UnifiedActionTemplate = {
   id: FIGHT_DUEL_GRUDGE_ID,
@@ -72,6 +158,7 @@ export const FIGHT_DUEL_GRUDGE: UnifiedActionTemplate = {
     risk: 'be cut down by an old enemy in the square',
     won: 'beat an old enemy in front of the square',
     lost: 'was beaten by an old enemy in the square',
+    lostBadly: 'was broken by an old enemy in front of the square',
   },
   name: 'Old Blood',
   description: '{name} and {target} settle an old grudge with blades.',
@@ -94,14 +181,7 @@ export const FIGHT_DUEL_GRUDGE: UnifiedActionTemplate = {
   },
   aftermathConfig: {
     branchOnStep: fightResultIndex(STEPS),
-    variants: Object.fromEntries(
-      (Object.keys(RESULT_LINES) as FightResult[]).map(
-        (result) => [`${FIGHT_RESULT_CHOICE_PREFIX}${result}`, resultVariant(result)],
-      ),
-    ),
-    fallback: {
-      overview: 'The fight between {name} and {target} near {location} is over.',
-      changes: [],
-    },
+    variants: fightResultVariants(RESULT_LINES, LOSSES),
+    fallback: fightFallback('The fight between {name} and {target} near {location} is over.', LOSSES),
   },
 };
