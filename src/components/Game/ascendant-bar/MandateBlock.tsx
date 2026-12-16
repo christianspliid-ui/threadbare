@@ -4,6 +4,7 @@ import type { MandateRowView } from './selectors';
 import styles from './styles.module.css';
 import { Tooltip } from '../../shared/Tooltip';
 import { RACE_TOOLTIP_ID } from '../../../data/race-content';
+import { mandatePercent } from '../../../engine/views/godRail';
 
 interface MandateBlockProps {
   mandate: MandateRowView;
@@ -75,6 +76,13 @@ export function MandateBlock({ mandate, onOpen }: MandateBlockProps) {
             transition: 'width 0.4s ease-out',
           }} />
         </div>
+        {/* How far away the Mandate is: the nearest way to win, as a percent (round 4). */}
+        <span data-testid="mandate-percent" style={{
+          fontFamily: 'var(--font-body)', fontSize: 'var(--text-xs)', color: 'var(--text-primary)',
+          fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
+        }}>
+          {mandatePercent(mandate)}%
+        </span>
         <span style={{
           fontFamily: 'var(--font-body)', fontSize: 'var(--text-xs)', color: trendColor,
           display: 'flex', alignItems: 'center', gap: 4,

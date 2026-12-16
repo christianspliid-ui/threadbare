@@ -32,7 +32,7 @@ import type { HexKey } from '../hexActorIndex';
 import type { WheelSlot } from '../wheel';
 import { AGENT_INTERVENTION_TEMPLATES, UNIFIED_ACTION_TEMPLATES, getUnifiedTemplateById } from '../../data/unified-action-templates';
 import { actionBlockedReason } from '../../data/action-card-display';
-import { ARMED_HOVER_MAX_NAMES, ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
+import { ARMED_HOVER_MAX_NAMES, ARMED_SUBTYPE_WORDS, ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
 import { templateIdFromSlotId } from '../targetActions';
 import { CAST_RANGE_HEXES, cardReachHexes } from '../../data/card-reach-content';
 
@@ -119,7 +119,29 @@ export function armedTargetWords(template: Pick<UnifiedActionTemplate, 'targetCa
 const AGENT_HAND_IDS = new Set(AGENT_INTERVENTION_TEMPLATES.map(t => t.id));
 const OTHER_HAND_IDS = new Set(UNIFIED_ACTION_TEMPLATES.map(t => t.id));
 
-const NOT_A_TARGET: CardOnTarget = { state: 'not_a_target', reason: null, slotId: null };
+
+/**
+ * What a card lands on, in words: its subtypes ("a town or a shrine") when it names
+ * any the table knows, else its categories ("a place"). Empty when neither has words.
+ */
+export function armedTakesWords(template: Pick<UnifiedActionTemplate, 'targetCategories' | 'targetSubtypes'>): string {
+  const words: string[] = [];
+  for (const sub of template.targetSubtypes ?? []) {
+    const w = ARMED_SUBTYPE_WORDS[sub];
+    if (w && !words.includes(w)) words.push(w);
+  }
+  return words.length > 0 ? words.join(ARMED_WORDS.targetOr) : armedTargetWords(template);
+}
+
+/** A refusal that says what the card does land on, never a bare "cannot touch that". */
+function notATargetFor(template: Pick<UnifiedActionTemplate, 'name' | 'spellName' | 'targetCategories' | 'targetSubtypes'>): CardOnTarget {
+  const takes = armedTakesWords(template);
+  const name = armedCardName(template);
+  const reason = takes
+    ? ARMED_WORDS.notATargetTakes.replace('{card}', name).replace('{target}', takes)
+    : ARMED_WORDS.notATarget.replace('{card}', name);
+  return { state: 'not_a_target', reason, slotId: null };
+}
 
 function slotFor(slots: readonly WheelSlot[], templateId: string): WheelSlot | undefined {
   return slots.find(s => s.id === templateId || templateIdFromSlotId(s.id) === templateId);
@@ -134,13 +156,13 @@ export function evaluateCardOnTarget(state: GameState, actionId: string, ref: Wo
   const template = getUnifiedTemplateById(actionId);
   if (!template) return { state: 'not_a_target', reason: ARMED_WORDS.nowhere, slotId: null };
   const target = actOnTargetForRef(state, ref);
-  if (!target) return NOT_A_TARGET;
-  if (!acceptsTarget(cardTargetCategories(template), categoryFor(state, target).category, target.kind)) return NOT_A_TARGET;
+  if (!target) return notATargetFor(template);
+  if (!acceptsTarget(cardTargetCategories(template), categoryFor(state, target).category, target.kind)) return notATargetFor(template);
   const handIds = target.kind === 'agent' ? AGENT_HAND_IDS : OTHER_HAND_IDS;
-  if (!handIds.has(template.id)) return NOT_A_TARGET;
+  if (!handIds.has(template.id)) return notATargetFor(template);
   const read = actOnSlots(state, target, [template]);
   const slot = read ? slotFor(read.slots, template.id) : undefined;
-  if (!slot || (slot.type !== 'target_action' && slot.type !== 'intervention')) return NOT_A_TARGET;
+  if (!slot || (slot.type !== 'target_action' && slot.type !== 'intervention')) return notATargetFor(template);
   const effectsLine = slot.effectsLine ?? null;
   if (slot.available) return { state: 'castable', reason: null, slotId: slot.id, effectsLine };
   return { state: 'locked', reason: actionBlockedReason(slot.lockedReason, slot.rangeStatus, slot.rangeLimitHexes) ?? null, slotId: slot.id, effectsLine };

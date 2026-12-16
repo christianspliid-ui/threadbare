@@ -43,6 +43,7 @@ import {
   LOCATION_CONDITION_STEP_MODIFIER,
 } from '../data/condition-trait-content';
 import type {
+  EncounterAftermathChange,
   EncounterAftermathConceptRef,
   EncounterAftermathDirection,
   EncounterAftermathMagnitude,
@@ -50,7 +51,7 @@ import type {
   StepOutcome,
   UnifiedActionOutcome,
 } from '../types/unifiedAction';
-import { STEP_OUTCOMES } from '../types/unifiedAction';
+import { LOSS_OUTCOMES, STEP_OUTCOMES } from '../types/unifiedAction';
 
 // ─── Reach vocabulary ────────────────────────────────────────────────
 
@@ -1383,6 +1384,63 @@ function costStepDetail(actorName: string, steps: readonly CauseLineStep[]): str
   return `${noun} broke badly. It took something out of ${actorName}, and ${actorName} won without what it would have brought.`;
 }
 
+/** The id of the one growth row a lost ending keeps. */
+export const LOSS_GROWTH_ROW_ID = 'aftermath.loss_growth';
+/** Its title: what was learned, not what was won. */
+export const LOSS_GROWTH_ROW_TITLE = 'Learned from losing';
+
+/**
+ * A lost ending keeps one growth row, not one per Reach.
+ *
+ * A failed step still teaches a fifth of a win (`FAILURE_GROWTH_FRACTION`), and the
+ * steps before the loss teach their share, so a lost scene used to end on "Heart grew",
+ * "Stone grew" and "Your Mandate rose": three boons under a loss. Agent players
+ * (round 4): "Losing barely hurt ... and I still got three boons." The growth is real
+ * and stays on the sheet; the ending now says it once, as something learned.
+ * Identity on every outcome that is not a loss, and when fewer than one growth row
+ * stands. Pure.
+ */
+export function foldGrowthOnLoss<T extends Pick<EncounterAftermathChange, 'id' | 'kind' | 'polarity' | 'concepts' | 'storyWeight' | 'actorId'>>(
+  changes: readonly T[],
+  outcome: UnifiedActionOutcome | undefined,
+  actorName: string,
+): (T | EncounterAftermathChange)[] {
+  if (!outcome || !(LOSS_OUTCOMES as ReadonlySet<string>).has(outcome)) return [...changes];
+  const grown = changes.filter(c => c.kind === 'growth' && c.polarity === 'gain');
+  if (grown.length === 0) return [...changes];
+  const reaches = grown.flatMap(c => c.concepts ?? []).filter(c => !!c.text);
+  const names = [...new Set(reaches.map(c => c.text))];
+  const list = names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  const crossed = grown.some(c => c.storyWeight === 'beat');
+  const detail = list
+    ? `${actorName} lost, and still learned a little: ${list} grew.${crossed ? ' The work crossed into a new tier of mastery.' : ''}`
+    : `${actorName} lost, and still learned a little from it.`;
+  const first = reaches[0];
+  const folded: EncounterAftermathChange = {
+    id: LOSS_GROWTH_ROW_ID,
+    kind: 'growth',
+    title: LOSS_GROWTH_ROW_TITLE,
+    detail,
+    polarity: 'gain',
+    ...(grown[0].actorId ? { actorId: grown[0].actorId } : {}),
+    actorName,
+    concepts: names.map(n => reaches.find(c => c.text === n)!),
+    ...(first ? { stateNoun: first } : {}),
+    direction: 'gain',
+    storyWeight: crossed ? 'beat' : 'incidental',
+  };
+  const out: (T | EncounterAftermathChange)[] = [];
+  let placed = false;
+  for (const c of changes) {
+    if (c.kind === 'growth' && c.polarity === 'gain') {
+      if (!placed) { out.push(folded); placed = true; }
+      continue;
+    }
+    out.push(c);
+  }
+  return out;
+}
+
 /** The price row's id — stable, so a re-render never duplicates it. */
 export const PRICE_ROW_ID = 'aftermath.price';
 /** The price row's title. */
@@ -1395,7 +1453,7 @@ export const PRICE_ROW_TITLE = 'The price';
  * (`outcomeConsequences.ts`, charged per step); only the visible scar is chance. When no scar drew
  * and the change set states no loss, the price would otherwise go unnamed, so
  * this one derived row names it — in words, never the amount (Law IV). When a
- * loss row or a complication already names a price this returns null, which
+ * loss row already names a price this returns null, which
  * keeps THR-978's no-double-report rule (`buildAftermathConsequences.ts`).
  */
 export function priceRowFor(args: {
@@ -1428,7 +1486,9 @@ export function priceRowFor(args: {
   readonly actorName: string;
 } & DerivedChange | null {
   if (args.outcome !== 'success_at_cost') return null;
-  if (args.drewComplication) return null;
+  // 2026-12-16 — a complication no longer stands in for the price: it is told in the
+  // step's prose, never as an ending row, so "Won, at a price" showed only good rows
+  // (agent players, round 4). `drewComplication` is kept for callers and traces.
   // `mixed` draws as a cost chip too (`isCost`, buildAftermathConsequences.ts).
   if (args.changes.some(change => change.polarity === 'loss' || change.polarity === 'mixed')) return null;
   const detail = args.paidAtCostStep

@@ -7,7 +7,7 @@
  * a band; the forecast clauses compare the stage's forecast against the resolver's
  * own probability (`previewStepProbability`, the roll's derivation run dry).
  */
-import { CARD_ODDS_SCALE } from '../../godsHandWeight';
+import { cardOddsShift } from '../../godsHandWeight';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorldGraph } from '../../graph';
 import { executeStepResult, previewStepProbability } from '../../unifiedActionResolution';
@@ -404,7 +404,8 @@ describe('the forecast equals the resolver for a fight step', () => {
     const plain = check(state, tpl);
     const carded = check(state, tpl, [CARD.id]);
     expect(plain.phase.cards.map((c) => c.id)).toContain(CARD.id);
-    expect(carded.rolled - plain.rolled).toBeCloseTo(0.1 * CARD_ODDS_SCALE, 6);
+    // A free card adds its own shift; a paid one counts double (`cardOddsShift`).
+    expect(carded.rolled - plain.rolled).toBeCloseTo(cardOddsShift(0.1, undefined, CARD), 6);
     expect(Math.floor(carded.shown.probability * 100)).toBe(Math.floor(carded.rolled * 100));
   });
 

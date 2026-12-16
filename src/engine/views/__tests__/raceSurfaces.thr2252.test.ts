@@ -52,8 +52,9 @@ function world(opts: { shown?: RaceState; forced?: RaceState; threaded?: string[
   } as unknown as GameState;
 }
 
+const PCT = 42;
 const row = (race: MandateRowView['race'], trend: MandateRowView['trend'] = 'steady') =>
-  ({ race, trend } as unknown as MandateRowView);
+  ({ race, trend, progress: 0.3, nearest: PCT / 100 } as unknown as MandateRowView);
 
 describe('THR-2252 — selectRaceView', () => {
   it('is null while the race is hidden, so the surfaces keep their text', () => {
@@ -74,10 +75,11 @@ describe('THR-2252 — selectRaceView', () => {
 
 describe('THR-2252 — the folded rail row', () => {
   it('trades the trend word for the race word while shown, and keeps it while hidden', () => {
-    expect(mandateSummary(row(null, 'rising'))).toBe('Goal · Rising');
-    expect(mandateSummary(row({ state: 'doom_first', sentence: '', word: 'Doom lands first' }))).toBe('Goal · Doom lands first');
-    expect(mandateSummary(row({ state: 'mandate_first', sentence: '', word: 'Lands first' }))).toBe('Goal · Lands first');
-    expect(mandateSummary(row({ state: 'close', sentence: '', word: 'Close finish' }))).toBe('Goal · Close finish');
+    expect(mandateSummary(row(null, 'rising'))).toBe(`Goal ${PCT}% · Rising`);
+    // The long race word drops "Goal" before it drops the percent.
+    expect(mandateSummary(row({ state: 'doom_first', sentence: '', word: 'Doom lands first' }))).toBe(`${PCT}% · Doom lands first`);
+    expect(mandateSummary(row({ state: 'mandate_first', sentence: '', word: 'Lands first' }))).toBe(`Goal ${PCT}% · Lands first`);
+    expect(mandateSummary(row({ state: 'close', sentence: '', word: 'Close finish' }))).toBe(`Goal ${PCT}% · Close finish`);
   });
 
   it('the race word carries its reason in the hover, so "Doom lands first" never comes bare', () => {
@@ -88,7 +90,7 @@ describe('THR-2252 — the folded rail row', () => {
 
   it('the longest word fits the row cap, so it never falls back to the bare word', () => {
     for (const w of Object.values(RACE_RAIL_WORDS)) {
-      expect(`Goal · ${w}`.length).toBeLessThanOrEqual(GOD_RAIL_SUMMARY_MAX_CH);
+      expect(`100% · ${w}`.length).toBeLessThanOrEqual(GOD_RAIL_SUMMARY_MAX_CH);
     }
   });
 });

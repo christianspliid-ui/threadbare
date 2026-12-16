@@ -450,7 +450,9 @@ export function MandateDetail({ open, onClose, definition, state, currentTick, r
                       fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)',
                       color: p.won ? 'var(--accent-gold, #d4a94a)' : 'var(--text-primary)',
                     }}>{p.name}</span>
-                    {p.won && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-gold, #d4a94a)' }}>{WIN_PATH_WORDS.wonTag}</span>}
+                    {p.won
+                      ? <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-gold, #d4a94a)' }}>{WIN_PATH_WORDS.wonTag}</span>
+                      : <span data-testid={`win-path-${p.id}-percent`} style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>{Math.round(Math.max(0, Math.min(1, p.progress)) * 100)}%</span>}
                   </div>
                   <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', lineHeight: 1.4, marginBottom: 4 }}>
                     {p.counts}

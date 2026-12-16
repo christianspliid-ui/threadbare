@@ -235,6 +235,22 @@ export const ARMED_TARGET_WORDS: Readonly<Record<TargetCategory | 'faction', str
   faction: 'a faction',
 };
 
+/**
+ * A card's `targetSubtypes`, in the words its refusal names (`notATargetTakes`). Every
+ * settlement size reads "a town"; a subtype with no word here falls back to the
+ * card's category words.
+ */
+export const ARMED_SUBTYPE_WORDS: Readonly<Record<string, string>> = {
+  settlement: 'a town', hamlet: 'a town', town: 'a town', city: 'a town', capital: 'a town',
+  tradehub: 'a market town',
+  shrine: 'a shrine', temple: 'a temple',
+  ruin: 'a ruin', cave: 'a cave', cavern: 'a cave',
+  keep: 'a stronghold', fortress: 'a stronghold', stronghold: 'a stronghold', watchtower: 'a stronghold',
+  garrison: 'a stronghold', fort: 'a stronghold', tower: 'a stronghold',
+  grove: 'a grove', hot_spring: 'a spring', monument: 'a monument', ancient_road: 'an old road',
+  individual: 'a person', group: 'a band',
+};
+
 /** The arming flow's lines. `{card}` is the card's name, `{name}` the target's. */
 /** Names the armed hover lists on one hex before it says "and N more" (castable names first). */
 export const ARMED_HOVER_MAX_NAMES = 5;
@@ -248,8 +264,16 @@ export const ARMED_WORDS = {
   commit: '{card} on {name}.',
   /** The row button that casts on that row's thing. */
   castHere: 'Cast here',
-  /** A click on a thing the card cannot land on. */
+  /** A click on a thing the card cannot land on, when the card names nothing it lands on. */
   notATarget: '{card} cannot touch that.',
+  /**
+   * A click on a thing the card cannot land on: what it does land on (agent players,
+   * round 4: First Devotion "just said 'cannot touch that', with no reason"). `{target}`
+   * is the card's `ARMED_SUBTYPE_WORDS`, else its `ARMED_TARGET_WORDS`.
+   */
+  notATargetTakes: '{card} lands only on {target}.',
+  /** The arm ended because a scene opened over it (agent players, round 4). */
+  sceneOpened: '{card} was put down when the scene opened. Nothing was spent.',
   /** The arm ended because the card left the hand. */
   cleared: '{card} left your hand. Nothing was spent.',
   /** Nothing in sight the card can land on. */

@@ -143,7 +143,8 @@ export const GOD_RAIL_SUMMARY_MAX_CH = 24;
  */
 export const GOD_RAIL_ROW_SUMMARIES = {
   reaches: 'Main: {reach} · {tier}',
-  mandate: 'Goal · {trend}',
+  /** `{pct}`: how full the nearest way to win is, as a whole percent. */
+  mandate: 'Goal {pct}% · {trend}',
   covenants: { one: '{n} held · upkeep', other: '{n} held · upkeep' } as CountPair,
   signatures: { one: '{n} settled', other: '{n} settled' } as CountPair,
   /** Signatures while none has settled yet: the paths are open, not earned (THR-2183 review). */
@@ -159,6 +160,7 @@ export const GOD_RAIL_REACH_SUMMARY_STEPS: readonly string[] = [
 /** The Mandate summary, longest form first; the first that fits wins (THR-2183). */
 export const GOD_RAIL_MANDATE_SUMMARY_STEPS: readonly string[] = [
   GOD_RAIL_ROW_SUMMARIES.mandate,
+  '{pct}% · {trend}',
   '{trend}',
 ];
 /** The god rail's section labels. */

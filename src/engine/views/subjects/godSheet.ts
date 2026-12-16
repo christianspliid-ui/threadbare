@@ -431,6 +431,12 @@ export interface MandateRowView {
   /** "Rises when you spend Life or Spirit essence on Aldric's chapters, or on places." (THR-2154, THR-2236) */
   fillLine: string;
   progress: number;           // 0–1
+  /**
+   * How full the nearest way to win is, 0–1: the most-filled of the spheres and every
+   * win path, since the Mandate is won by whichever fills first. Shown as a percent on
+   * the rail (agent players, round 4: "no distance to the goal").
+   */
+  nearest: number;
   stage: string;
   trend: 'rising' | 'steady' | 'ebbing';
   /**
@@ -597,18 +603,26 @@ export function selectMandateRow(gameState: GameState): MandateRowView | null {
     .filter((s): s is SphereName => !!s)
     .map(sphereWord);
 
+  const paths = selectWinPaths(gameState, progress);
   return {
     name: def.name,
     flavorLine: def.description,
     boundCount,
     fillLine: mandateFillLine(boundCount, countWord(boundCount), sphereWords, boundNames[0]),
     progress,
+    nearest: nearestWinFill(progress, paths),
     stage: STAGE_LABELS[currentStageIdx] ?? 'I',
     trend,
     recentDeedLines,
     race: selectRaceView(gameState),
-    paths: selectWinPaths(gameState, progress),
+    paths,
   };
+}
+
+/** The most-filled way to win, clamped to 0–1 (non-finite reads as 0). Pure. */
+export function nearestWinFill(progress: number, paths: readonly Pick<WinPathView, 'progress'>[]): number {
+  const fills = [progress, ...paths.map(p => p.progress)].filter(n => Number.isFinite(n));
+  return Math.max(0, Math.min(1, fills.length > 0 ? Math.max(...fills) : 0));
 }
 
 /** Build twenty-four — the ways to win: the spheres (the Mandate's own fill), then the mortal-judged paths. */

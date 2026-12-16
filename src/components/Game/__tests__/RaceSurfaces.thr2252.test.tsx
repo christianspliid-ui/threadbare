@@ -20,7 +20,7 @@ const chapter: RaceLeverView = { kind: 'chapter', runs, line: runs.map(r => r.te
 const stay: RaceLeverView = { kind: 'stay', line: RACE_LEVER_STAY, button: 'Stay it' };
 
 const row = (r: RaceView | null): MandateRowView => ({
-  name: 'M', flavorLine: 'A hunger for order.', boundCount: 1, fillLine: 'Rises when…', progress: 0.3, stage: 'I',
+  name: 'M', flavorLine: 'A hunger for order.', boundCount: 1, fillLine: 'Rises when…', progress: 0.3, nearest: 0.3, stage: 'I',
   trend: 'steady', recentDeedLines: [], race: r, paths: [],
 });
 

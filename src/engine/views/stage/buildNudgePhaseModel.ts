@@ -829,7 +829,7 @@ export function buildNudgePhaseModel(
 
   for (const entry of hand.playable) {
     cards.push(withResultLine(
-      buildNudgeCardModel(entry.nudge, discountSpheres, 'playable', enrich, undefined, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step)),
+      buildNudgeCardModel(entry.nudge, discountSpheres, 'playable', enrich, undefined, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step, entry.nudge)),
       entry.nudge,
     ));
   }
@@ -841,7 +841,7 @@ export function buildNudgePhaseModel(
       continue;
     }
     cards.push(withResultLine(
-      buildNudgeCardModel(nudge, discountSpheres, 'dimmed', enrich, blocked, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step)),
+      buildNudgeCardModel(nudge, discountSpheres, 'dimmed', enrich, blocked, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step, nudge)),
       nudge,
     ));
   }

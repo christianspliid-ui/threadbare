@@ -1650,7 +1650,16 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
    * the badge clears. If the modal declines to open (stale notification), the
    * badge stays: clearing it would drop the beat with nothing shown.
    */
+  /** While a card is armed, a click on a waiting scene's map badge aims at its mortal (set below). */
+  const armedChooseAgentRef = useRef<((agentId: string) => void) | null>(null);
+  const armedForBadge = gameScreen.state.armed !== null;
   const handleOpenEncounterBadge = useCallback((badge: EncounterBadgeModel) => {
+    // Agent players (round 4): a map click mid-aim opened a scene and dropped the card. With a
+    // card armed the badge's mortal is the click's target, as a click on the mortal would be.
+    if (armedForBadge && armedChooseAgentRef.current && badge.primary.agentId) {
+      armedChooseAgentRef.current(badge.primary.agentId);
+      return;
+    }
     if (!handleOpenEncounterFromNotification(badge.primary)) return;
     const openedId = badge.primary.id;
     setGameState(prev => ({
@@ -1659,7 +1668,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
         n.id === openedId ? { ...n, viewed: true } : n,
       ),
     }));
-  }, [handleOpenEncounterFromNotification, setGameState]);
+  }, [armedForBadge, handleOpenEncounterFromNotification, setGameState]);
 
   // ── Keyboard hotkeys ──
   // THR-1878 (plan § D1, D2) — the map lens: one at a time, none by default, kept in
@@ -4678,8 +4687,25 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     openInspector,
     fogOff: fogDisabled,
     screenStore: gameScreen,
+    sceneOpen: Boolean(tieredEncounterState && encounterVeilModel) || stageOpen,
   });
+  const armingChoose = arming.choose;
+  useEffect(() => {
+    armedChooseAgentRef.current = (agentId: string) => armingChoose({ kind: 'agent', id: agentId }, 'map');
+  }, [armingChoose]);
   useArmedDebugBridge(arming, gameState, lensSuppressed);
+  // The map's "waits for you" mark: while a card is armed the click aims at that scene's
+  // mortal, as a click on the mortal would, instead of opening the scene over the aim
+  // (agent players, round 4; reproduced in the browser 2026-12-16).
+  const armedChooseForMark = arming.choose;
+  const armedNowForMark = arming.armed !== null;
+  const handleStorySceneClick = useCallback((notificationId: string) => {
+    if (armedNowForMark) {
+      const notif = (gameState.encounterNotifications ?? []).find(n => n.id === notificationId);
+      if (notif?.agentId) { armedChooseForMark({ kind: 'agent', id: notif.agentId }, 'map'); return; }
+    }
+    handleOpenChapterAnswer(notificationId);
+  }, [armedNowForMark, gameState.encounterNotifications, armedChooseForMark, handleOpenChapterAnswer]);
   const cardArmedNow = arming.armed !== null;
   useEffect(() => {
     setCardArmedHold(cardArmedNow);
@@ -4973,7 +4999,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
               handleThreadNodeSelect={handleMapNodeClick}
               handleOpenProfileModal={handleMapNodeClick}
               onPlaceLabelClick={handleMapPlaceLabelClick}
-              onStorySceneClick={handleOpenChapterAnswer}
+              onStorySceneClick={handleStorySceneClick}
               hexStrategicOverlays={hexStrategicOverlays}
               locationActivityByHex={locationActivityByHex}
               spotlightThreadColor={spotlightThreadColor}
