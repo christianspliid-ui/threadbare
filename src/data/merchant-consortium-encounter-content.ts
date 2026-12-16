@@ -21,6 +21,8 @@ import { withEncounterContract } from './encounter-contract-builder';
 
 // ─── Constants ───────────────────────────────────────────────────────────
 
+/** How heavily a lost negotiation's mark weighs when a later scene looks for it (2026-12-16). */
+const MCT_LOST_TERMS_MARK_SEVERITY = 0.3;
 const MCT_DIFFICULTY_BASE = 25;
 const MCT_DIFFICULTY_STEP = 10;
 const MCT_SENIOR_BASE = 40;
@@ -290,6 +292,39 @@ export const MERCHANT_CONSORTIUM_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
         overview:
           'The contract is signed — or it is not, in the way that still counts as a relationship ' +
           'recorded with this supplier at {location}.',
+        // 2026-12-16 — a lost negotiation borrowed the win's "Supplier Relationship" row.
+        // Now the supplier remembers who gave him no trouble, and the follow-up
+        // reactions above still apply: he will want to renegotiate from strength.
+        outcomeEffects: {
+          failure: [{
+            kind: 'hidden_mark', category: 'reputation_note', severity: MCT_LOST_TERMS_MARK_SEVERITY,
+            label: 'Signed a supplier\'s standard contract and won nothing from him',
+            revealFamilies: ['mct', 'gold', 'trade'],
+          }],
+          critical_failure: [{
+            kind: 'hidden_mark', category: 'reputation_note', severity: MCT_LOST_TERMS_MARK_SEVERITY,
+            label: 'Signed a supplier\'s standard contract and won nothing from him',
+            revealFamilies: ['mct', 'gold', 'trade'],
+          }],
+        },
+        byOutcome: {
+          failure: {
+            overview:
+              'The supplier signed his standard contract and kept his ledger tilted to the last page. ' +
+              'The consortium wanted a margin and got its own boilerplate back. ' +
+              'He shook {name}\'s hand warmly, the way a man does when the other side gave him no trouble at all.',
+            changes: [
+              {
+                id: 'contract_lost_upper_hand',
+                kind: 'reputation',
+                title: 'The Supplier\'s Upper Hand',
+                detail: 'He knows {name} gave ground. He will start the next talk there.',
+                polarity: 'loss',
+                concepts: [{ text: 'gave ground', tooltipId: 'ui.hidden_mark' }],
+              },
+            ],
+          },
+        },
         changes: [
           {
             id: 'contract_relationship',

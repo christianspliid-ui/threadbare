@@ -921,13 +921,100 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
           changes: [],
         },
         failure: {
-          overview: '{actor} left the shrine unsure, and the rite went ahead without them.',
-          changes: [],
+          overview: '{actor} could not show the square that the rite was empty. {cast:priest} held it at midnight, '
+            + 'named the strangers at the gate, and the crowd went home believing it.',
+          changes: [
+            {
+              id: 'oath.fb.fa.watch',
+              kind: 'trait',
+              category: 'scar',
+              direction: 'loss',
+              polarity: 'loss',
+              title: 'A watch on strangers',
+              detail: 'The town watches every newcomer now, and quiet work there is harder.',
+              stateNoun: {
+                text: 'Under Watch',
+                entityId: 'trait.condition.location.under_watch',
+                visualKind: 'attachment',
+              },
+              concepts: [
+                {
+                  text: 'town',
+                  entityId: '$here',
+                  visualKind: 'location',
+                },
+              ],
+            },
+            {
+              id: 'oath.fb.fa.repm',
+              kind: 'reputation',
+              category: 'scar',
+              direction: 'loss',
+              polarity: 'loss',
+              title: 'The Town\'s Trust',
+              detail: 'The town trusts {actor}\'s word on oaths less.',
+              stateNoun: {
+                text: 'reputation with {target}',
+                entityId: '$here',
+                visualKind: 'location',
+                tooltipId: 'ui.reputation_with',
+              },
+              concepts: [
+                {
+                  text: 'trusts',
+                  tooltipId: 'ui.standing',
+                },
+              ],
+            },
+          ],
         },
         critical_failure: {
-          overview: '{actor} told the weaver the curse was real and left before midnight. The priest\'s rite went '
-            + 'ahead without them.',
-          changes: [],
+          overview: '{actor} stood up in the square to call the rite empty, and {cast:priest} named them with the '
+            + 'strangers at the gate. The crowd remembers the face.',
+          changes: [
+            {
+              id: 'oath.fb.cf.watch',
+              kind: 'trait',
+              category: 'scar',
+              direction: 'loss',
+              polarity: 'loss',
+              title: 'A watch on strangers',
+              detail: 'The town watches every newcomer now, and quiet work there is harder.',
+              stateNoun: {
+                text: 'Under Watch',
+                entityId: 'trait.condition.location.under_watch',
+                visualKind: 'attachment',
+              },
+              concepts: [
+                {
+                  text: 'town',
+                  entityId: '$here',
+                  visualKind: 'location',
+                },
+              ],
+            },
+            {
+              id: 'oath.fb.cf.repm',
+              kind: 'reputation',
+              category: 'scar',
+              direction: 'loss',
+              polarity: 'loss',
+              title: 'The Town\'s Trust',
+              detail: 'The town trusts {actor}\'s word on oaths less.',
+              stateNoun: {
+                text: 'reputation with {target}',
+                entityId: '$here',
+                visualKind: 'location',
+                tooltipId: 'ui.reputation_with',
+              },
+              concepts: [
+                {
+                  text: 'trusts',
+                  tooltipId: 'ui.standing',
+                },
+              ],
+            },
+          ],
         },
       },
     },

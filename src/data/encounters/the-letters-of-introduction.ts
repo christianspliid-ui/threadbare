@@ -243,6 +243,82 @@ const step1Branch: ActionStepBranch = {
 
 // ─── Aftermath Config ────────────────────────────────────────────
 
+/** How heavily a refused introduction's mark weighs when a later scene looks for it (2026-12-16). */
+const REFUSED_INTRODUCTION_MARK_SEVERITY = 0.35;
+
+/**
+ * The introduction refused (2026-12-16). Both arms borrowed the win's ending, letters
+ * and all. Now each loss leaves what its own arm would: a refusal on the hall's record,
+ * or a favour spent for nothing.
+ */
+const FORMAL_REFUSED = {
+  outcomeEffects: {
+    failure: [{
+      kind: 'hidden_mark' as const, category: 'reputation_note' as const, severity: REFUSED_INTRODUCTION_MARK_SEVERITY,
+      label: 'Petitioned a council patron through the civic hall and was refused on the record',
+      revealFamilies: ['gold', 'social'],
+    }],
+    critical_failure: [{
+      kind: 'hidden_mark' as const, category: 'reputation_note' as const, severity: REFUSED_INTRODUCTION_MARK_SEVERITY,
+      label: 'Petitioned a council patron through the civic hall and was refused on the record',
+      revealFamilies: ['gold', 'social'],
+    }],
+  },
+  byOutcome: {
+    failure: {
+      overview:
+        '{cast:gatekeeper} returned the documentation with a revision request in a neat hand, and the window closed while it was being answered. ' +
+        '{cast:patron}\'s calendar stays shut. The request is in the appointments ledger now, marked deferred. ' +
+        'The next one {name} brings to that desk will be read against this one.',
+      changes: [
+        {
+          id: 'formal_refused_record',
+          kind: 'reputation' as const,
+          title: 'Refused on the Record',
+          detail: 'The hall\'s ledger shows {name} petitioned and was deferred. The next petition starts behind.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'deferred', tooltipId: 'ui.hidden_mark' }],
+        },
+      ],
+      reactions: [],
+    },
+  },
+} as const;
+
+const SOCIAL_FAVOUR_SPENT = {
+  outcomeEffects: {
+    failure: [{
+      kind: 'hidden_mark' as const, targetAgentId: '$cast:reference_contact', category: 'debt' as const, severity: REFUSED_INTRODUCTION_MARK_SEVERITY,
+      label: 'Spent an old favour on an introduction that came to nothing, and has not forgotten who asked',
+      revealFamilies: ['gold', 'heart', 'social'],
+    }],
+    critical_failure: [{
+      kind: 'hidden_mark' as const, targetAgentId: '$cast:reference_contact', category: 'debt' as const, severity: REFUSED_INTRODUCTION_MARK_SEVERITY,
+      label: 'Spent an old favour on an introduction that came to nothing, and has not forgotten who asked',
+      revealFamilies: ['gold', 'heart', 'social'],
+    }],
+  },
+  byOutcome: {
+    failure: {
+      overview:
+        '{cast:reference_contact} spoke to {cast:patron} in the corridor, and {cast:patron} listened politely and kept walking. ' +
+        'The favour {cast:reference_contact} had carried for eight months is spent, and the door is as shut as it was. ' +
+        'Nobody said whose fault that was. Nobody needed to.',
+      changes: [
+        {
+          id: 'social_favour_spent',
+          kind: 'reputation' as const,
+          title: '{cast:reference_contact}',
+          detail: 'Spent a favour on {cast:patron} for nothing, and remembers who asked.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Spent a favour', entityId: '$cast:reference_contact', visualKind: 'agent' as const }],
+        },
+      ],
+      reactions: [],
+    },
+  },
+} as const;
+
 const FORMAL_CHANNEL_AFTERMATH = {
   overview:
     'The follow-up documentation met the standard, which the god had ensured not by falsifying it but by ensuring that the legitimate elements of the case were assembled in the order and completeness that institutions reward. {cast:patron} signed the three sheets and had {cast:gatekeeper} apply her seal and fold them into the envelope that her office used for formal introductions. The envelope bore three wax seals. The seals were not decorative. Each one represented a different tier of institutional recognition within the network of people who made decisions about who was allowed to do things in this part of the world.\n\n{cast:gatekeeper} delivered the envelope with the professional neutrality of someone who had processed thousands of exactly this kind of transaction and had never once confused delivery with endorsement. He told the recipient what the seals meant, in order, in the formal language of the letter of introduction, and then he went back to his desk and noted the completion in the appointments ledger. {cast:patron}, already in her next meeting, had no awareness of the moment the letters passed out of her office into the hands of the party who had requested them. This was by design. A patron who tracks every letter they write is a patron who has time for nothing else.',
@@ -554,10 +630,10 @@ export const LETTERS_OF_INTRODUCTION_TEMPLATE: UnifiedActionTemplate = withEncou
   aftermathConfig: {
     branchOnStep: 0,
     variants: {
-      positive: FORMAL_CHANNEL_AFTERMATH,
-      negative: SOCIAL_BRIDGE_AFTERMATH,
+      positive: { ...FORMAL_CHANNEL_AFTERMATH, ...FORMAL_REFUSED },
+      negative: { ...SOCIAL_BRIDGE_AFTERMATH, ...SOCIAL_FAVOUR_SPENT },
     },
-    fallback: { ...FORMAL_CHANNEL_AFTERMATH },
+    fallback: { ...FORMAL_CHANNEL_AFTERMATH, ...FORMAL_REFUSED },
   },
 
   description:
