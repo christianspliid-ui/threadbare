@@ -32,6 +32,7 @@ import { resolveContentQuery, describeContentQuery } from './contentQuery';
 import type { ContentCatalogs } from './contentQuery';
 import { ENCOUNTER_FAMILY_TAGS } from './encounterSeeding';
 import { UNDERTAKING_CELL_APPOINTMENTS } from '../data/undertaking-cells';
+import { FIRST_THREAD_OPENER_IDS } from '../data/first-thread-stories';
 import {
   UNIFIED_ACTION_TEMPLATES,
   LOCATION_BRANCHING_ENCOUNTER_TEMPLATES,
@@ -46,8 +47,8 @@ import { ENCOUNTER_TEMPLATES } from '../data/encounter-content';
  * `drawable: false` template is planted by content.
  */
 export const ENGINE_PLANTED_SEED_ONLY_IDS: readonly string[] = [
-  // Planted by `firstThread.ts` once after the bond (`first-thread-stories.ts`).
-  'first.sentinel.word_from_the_wall',
+  // Planted by `firstThread.ts` once after the bond: each thread's opening scene.
+  ...FIRST_THREAD_OPENER_IDS,
   // Staged by `undertakingClimax.ts` at a threaded mortal's big work's deciding checkpoint.
   'work.climax.destroy',
   'work.climax.seize',

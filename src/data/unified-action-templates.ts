@@ -264,7 +264,7 @@ import { CUNNING_FAIR_TEMPLATE } from './encounters/cunning-fair';
 import { WELL_SINKING_TEMPLATE } from './encounters/well-sinking';
 import { WELL_SINKING_SEQUELS } from './encounters/well-sinking-sequels';
 import { BELL_TOWER_SEQUELS } from './encounters/bell-tower-sequels';
-import { FIRST_THREAD_SENTINEL } from './encounters/first-thread-sentinel';
+import { FIRST_THREAD_SCENES } from './first-thread-stories';
 import { PROMISED_SEQUELS } from './encounters/promised-sequels';
 import { KEPT_PROMISES } from './encounters/kept-promises';
 import { COURTYARD_SEQUELS } from './encounters/courtyard-sequels';
@@ -6594,7 +6594,7 @@ const RAW_UNIFIED_ACTION_TEMPLATES: UnifiedActionTemplate[] = [
   ...BELL_TOWER_SEQUELS,
   // The First's own thread: seed-only scenes that bring the opening's premise back
   // (planted by `firstThread.ts`), registry-only like the sequels above.
-  ...FIRST_THREAD_SENTINEL,
+  ...FIRST_THREAD_SCENES,
   ...PROMISED_SEQUELS,
   ...KEPT_PROMISES,
   ...COURTYARD_SEQUELS,

@@ -4,8 +4,8 @@
  * The opening shows a mortal in the middle of something (a wall-watcher listening to
  * movement nobody believed). A played age never returned to it, so The First stopped
  * being that person the moment the map appeared. `noteFirstThread` runs once per tick
- * and, once per bond, plants a seed for the scene authored for her vignette
- * (`src/data/first-thread-stories.ts`). The seed substrate fires it when it comes due;
+ * and, once per bond, plants a seed for the scene authored for her vignette and for the
+ * way her opening scene ended (`firstThreadOpener` in `src/data/first-thread-stories.ts`). The seed substrate fires it when it comes due;
  * that scene plants its own sequel.
  *
  * It marks the god's `the_first` thread edge (`firstThreadSeedId`), so a save, a
@@ -17,6 +17,7 @@
  * ─── Fail-soft ───────────────────────────────────────────────────
  * | No bond / no record / record without a vignette | no seed |
  * | Vignette with no authored thread                | no seed |
+ * | No opening scene on record                      | the story's `unknown` return |
  * | Any throw                                       | false   |
  */
 
@@ -26,7 +27,7 @@ import type { PendingEncounterSeed } from '../types/unifiedAction';
 import {
   FIRST_THREAD_DELAY_TICKS,
   FIRST_THREAD_SEED_PRIORITY,
-  FIRST_THREAD_STORIES,
+  firstThreadOpener,
 } from '../data/first-thread-stories';
 import { emitTrace } from './traceBuffer';
 
@@ -41,7 +42,7 @@ export function noteFirstThread(state: GameState): boolean {
     );
     if (!thread || thread.properties.firstThreadSeedId) return false;
     const record = thread.properties.meetingChoiceRecord as MeetingChoiceRecord | undefined;
-    const story = record?.vignetteId ? FIRST_THREAD_STORIES[record.vignetteId] : undefined;
+    const story = firstThreadOpener(record);
     if (!story) return false;
 
     const firstId = thread.target;

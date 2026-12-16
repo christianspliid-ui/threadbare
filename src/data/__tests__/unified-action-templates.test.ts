@@ -406,9 +406,12 @@ describe('rarityTier — every template has a valid tier', () => {
     expect(legendaryCount).toBeLessThanOrEqual(16);
   });
 
-  it('at least 50% of templates are tier 1 (Mundane)', () => {
-    const tier1Count = UNIFIED_ACTION_TEMPLATES.filter(t => t.rarityTier === 1).length;
-    const ratio = tier1Count / UNIFIED_ACTION_TEMPLATES.length;
+  it('at least 50% of the templates a mortal can draw are tier 1 (Mundane)', () => {
+    // Rarity is about the draw. A seed-only scene (`drawable: false`: a sequel, a First's
+    // own thread) is planted, never drawn, so it does not thin the everyday pool.
+    const drawable = UNIFIED_ACTION_TEMPLATES.filter(t => t.drawable !== false);
+    const tier1Count = drawable.filter(t => t.rarityTier === 1).length;
+    const ratio = tier1Count / drawable.length;
     expect(ratio).toBeGreaterThanOrEqual(0.5);
   });
 

@@ -79,6 +79,8 @@ const WANTS_WIN = ARM === 'full' || (has('--all') && AGENCY_ARMS.includes('full'
 const TICKS = Number(arg('--ticks', String(WANTS_WIN ? AGENCY_WIN_TICKS : AGENCY_DEFAULT_TICKS)));
 const BUDGET_S = has('--budget-s') ? Number(arg('--budget-s', '0')) : 0; // 0 = no wall-clock budget
 const OUT = arg('--out', '');
+const VIGNETTE = arg('--vignette', '');
+const POLE = arg('--pole', ''); // 'a' | 'b': how her opening scene ended (with --vignette)
 const OUT_DIR = arg('--out-dir', '.cache/agency');
 
 const armFile = (dir: string, seed: number | string, arm: string) => path.join(dir, `agency-${seed}-${arm}.json`);
@@ -137,7 +139,7 @@ if (has('--all')) {
   const jobs = AGENCY_SEEDS.flatMap((seed) => AGENCY_ARMS.map((arm) => ({ seed, arm })));
   const runChild = (job: { seed: number; arm: string }) => new Promise<void>((resolve) => {
     const out = armFile(OUT_DIR, job.seed, job.arm);
-    const args = [self, '--seed', String(job.seed), '--arm', job.arm, '--warm', String(WARM), '--ticks', String(TICKS), '--out', out, '--snap-every', String(SNAP_EVERY)];
+    const args = [self, '--seed', String(job.seed), '--arm', job.arm, '--warm', String(WARM), '--ticks', String(TICKS), '--out', out, '--snap-every', String(SNAP_EVERY), ...(VIGNETTE ? ['--vignette', VIGNETTE] : []), ...(POLE ? ['--pole', POLE] : [])];
     const child = spawn(process.execPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
     child.stderr.on('data', (d) => {
       for (const l of String(d).split('\n')) if (l.startsWith('[agency]')) console.error(`[seed ${job.seed} ${job.arm}] ${l}`);
@@ -242,6 +244,17 @@ if (arrival.ascendantBeats) state = { ...state, ...arrival };
 const primary = identity.sphereAlignment.primary as string;
 
 const firstEdge = () => state.graph.getEdgesByType('thread').find((e: any) => e.properties?.courtPosition === 'the_first');
+// The seeded First has no opening behind her, so her own thread (`firstThread.ts`) never
+// starts. `--vignette <id>` gives her one, as every First met at the front door has, and
+// `--pole a|b` says how her opening scene ended, which picks the return she is owed.
+if (VIGNETTE) {
+  const e = firstEdge();
+  if (e) state.graph.updateEdge(e.id, { properties: { meetingChoiceRecord: {
+    ...(e.properties.meetingChoiceRecord ?? {}),
+    vignetteId: VIGNETTE,
+    ...(POLE === 'a' || POLE === 'b' ? { formativeOutcomes: [{ testIndex: 0, templateId: 'CO-CENSUS', writtenPole: POLE, band: 'success' }] } : {}),
+  } } });
+}
 let toggledForWarm = false;
 if (WARM > 0) {
   const r = settleOpeningSpineBeats(state, WARM_SETTLED_BEATS, state.tick);
