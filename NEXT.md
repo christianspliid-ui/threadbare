@@ -16,8 +16,8 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 1. **The First stays a person after the opening.** What the opening said about her and what you chose for her come back in her scenes, and her age reads as a story a player could retell, not a list of chores.
    - **Met when:** most of what the First does in an age is a story, the people in her scenes have names and return, and a played age's transcript shows the opening's premise coming back.
    - **Scorecard:** `first-story-share`, `scenes-named-cast`
-   - **Now:** 39% of the First's chapters are stories; the rest are chores the ledger hides. 60% of scenes open with a named person. Six openings return (`first-thread-stories.ts`), each from the way its opening scene ended, with that scene's people. The other 18 have no thread.
-   - **Next:** threads for the spy and the scout, then the rest by how often they are offered; everyday scenes cast named people who persist instead of "the Father"; should `first-story-share` count only chapters a player is shown?
+   - **Now:** 39% of the First's chapters are stories; the rest are chores the ledger hides. 60% of scenes open with a named person. Eight openings return (`first-thread-stories.ts`), each from the way its opening scene ended, with that scene's people. The other 16 have no thread.
+   - **Next:** threads for the rest, by how often they are offered; everyday scenes cast named people who persist instead of "the Father"; should `first-story-share` count only chapters a player is shown?
 
 2. **A mortal's story lasts long enough to be an arc.** A game holds three to six mortals (Christian, 2026-12-06), and losing one is an event, not the usual end of season two.
    - **Met when:** most held mortals still have their story when nobody plays, and the First lives through most played ages.
