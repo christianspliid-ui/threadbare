@@ -37,17 +37,19 @@ import type { SphereName } from '../../types/index';
 
 /**
  * From a thread's return to the scene that answers it, in a thread that has a middle.
- * The return comes about tick 45 and a season is 90, so the answer lands in the first autumn.
- * @range 60–320
+ * The return comes about tick 45 and a season is 90, so the answer lands in the first summer.
+ * Was 150 until 2026-12-16: see `THREAD_CLOSE_DELAY_TICKS`.
+ * @range 40–320
  */
-export const THREAD_ANSWER_DELAY_TICKS = 150;
+export const THREAD_ANSWER_DELAY_TICKS = 70;
 /**
- * From a thread's return (or its middle) to its close. The return comes about tick 45 and a year is
- * 360 ticks, so the close lands near the end of the first year, well before the age
- * ends near tick 850.
- * @range 120–400
+ * From a thread's return (or its middle) to its close: about a season. Was 260 (near the end
+ * of the first year) until 2026-12-16, when an agent player followed the saboteur's return,
+ * waited for his sister's story through two seasons of unrelated scenes, and gave up before
+ * the close arrived. Her own story now comes back while the player still remembers it.
+ * @range 60–400
  */
-export const THREAD_CLOSE_DELAY_TICKS = 260;
+export const THREAD_CLOSE_DELAY_TICKS = 100;
 /** Above an ordinary sequel (1.0), so her own story is not crowded out when it comes due. @range 1–3 */
 export const THREAD_SEED_PRIORITY = 2;
 /** What a small card and a large card add to the odds. @range 0.04–0.2 */

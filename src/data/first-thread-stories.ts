@@ -23,6 +23,9 @@ import { FIRST_THREAD_SCOUT, SCOUT_THANK_HER_OR_HANG_HER_ID, SCOUT_WHO_SAW_THEM_
 import { FIRST_THREAD_TEMPLAR, TEMPLAR_ASH_ID, TEMPLAR_THREE_DEAD_MEN_ID } from './encounters/first-thread-templar';
 import { FIRST_THREAD_MANIPULATOR, MANIPULATOR_ON_SOMEONES_LIST_ID, MANIPULATOR_WHO_SOLD_HER_ID } from './encounters/first-thread-manipulator';
 import { FIRST_THREAD_SMUGGLER, SMUGGLER_HER_OWN_GARRISON_ID, SMUGGLER_WHERE_HE_WAS_ID } from './encounters/first-thread-smuggler';
+import { FIRST_THREAD_MERCHANT, MERCHANT_HER_NAME_ON_IT_ID, MERCHANT_WHAT_WAS_LEFT_IN_IT_ID } from './encounters/first-thread-merchant';
+import { FIRST_THREAD_PATRON, PATRON_NOTHING_LEFT_TO_GIVE_ID, PATRON_RENT_DAY_ID } from './encounters/first-thread-patron';
+import { COUNSELOR_A_SECOND_ANSWER_ID, COUNSELOR_THE_DUKES_QUESTION_ID, FIRST_THREAD_COUNSELOR } from './encounters/first-thread-counselor';
 
 export type FirstThreadPole = 'a' | 'b';
 
@@ -163,6 +166,24 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     tempered: 'a',
     unknown: 'a',
   },
+  'vignette.gold.merchant': {
+    a: { templateId: MERCHANT_HER_NAME_ON_IT_ID, seedLabel: 'The table saw her give back two hundred crowns. Old Corwen has thought of a use for that.' },
+    b: { templateId: MERCHANT_WHAT_WAS_LEFT_IN_IT_ID, seedLabel: 'Old Corwen has been going over the old count again, alone.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
+  'vignette.gold.patron': {
+    a: { templateId: PATRON_NOTHING_LEFT_TO_GIVE_ID, seedLabel: 'Halbrecht has sold the street\'s debts to someone who means to collect.' },
+    b: { templateId: PATRON_RENT_DAY_ID, seedLabel: 'The roofs on his street leak, and the first rent day is coming.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
+  'vignette.heart.counselor': {
+    a: { templateId: COUNSELOR_A_SECOND_ANSWER_ID, seedLabel: 'The king has not sat a council since she said the name. He has sent for her alone.' },
+    b: { templateId: COUNSELOR_THE_DUKES_QUESTION_ID, seedLabel: 'The king\'s brother has noticed who stayed behind that night.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
   'vignette.gold.smuggler': {
     a: { templateId: SMUGGLER_HER_OWN_GARRISON_ID, seedLabel: 'The captain who wrote his face down has the fever on her own side of the river.' },
     b: { templateId: SMUGGLER_WHERE_HE_WAS_ID, seedLabel: 'Someone on the far side wants to know where the medicine was for three nights.' },
@@ -201,6 +222,9 @@ export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
   ...FIRST_THREAD_TEMPLAR,
   ...FIRST_THREAD_MANIPULATOR,
   ...FIRST_THREAD_SMUGGLER,
+  ...FIRST_THREAD_MERCHANT,
+  ...FIRST_THREAD_PATRON,
+  ...FIRST_THREAD_COUNSELOR,
 ];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */
