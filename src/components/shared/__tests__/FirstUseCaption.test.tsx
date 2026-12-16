@@ -57,6 +57,19 @@ describe('FirstUseCaption', () => {
     expect(screen.queryByTestId('first-use-caption-reaches')).toBeNull();
   });
 
+  it('two captions in one spot never stack: the second waits', () => {
+    render(
+      <>
+        <FirstUseCaption id="essence" />
+        <FirstUseCaption id="elder_powers" />
+        <FirstUseCaption id="threads" />
+      </>,
+    );
+    const snap = getFirstUseCaptionSnapshot();
+    expect(snap.visible).toEqual(['essence', 'threads']);
+    expect(snap.queued).toEqual(['elder_powers']);
+  });
+
   it('a caption for a panel not on screen never shows', () => {
     render(<FirstUseCaption id="essence" />);
     expect(getFirstUseCaptionSnapshot().visible).toEqual(['essence']);

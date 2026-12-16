@@ -172,11 +172,15 @@ export function IdentityStrip({ identity, quintessence, treatment = 'breathe', o
               `ui.ascendant_archetype` explains it and the title stays the trigger text.
               Routing `archetype.<title>` instead would dangle: that prefix resolves
               *narrative* archetypes (`tragic_hero`), a different vocabulary. THR-1118. */}
-          <Tooltip id="ui.ascendant_archetype">
-            <span>{identity.archetypeTitle}</span>
-          </Tooltip>
+          {/* Once the god is named the archetype's title is that name, so the line
+              under the name repeated it ("The Sovereign Warlord" twice). */}
+          {identity.archetypeTitle !== identity.divineName && (
+            <Tooltip id="ui.ascendant_archetype">
+              <span>{identity.archetypeTitle}</span>
+            </Tooltip>
+          )}
           {showQuintessence && (<>
-          <span style={{ color: 'var(--border-medium)' }}>·</span>
+          {identity.archetypeTitle !== identity.divineName && <span style={{ color: 'var(--border-medium)' }}>·</span>}
           {/* THR-1607: round-1 testers read the bare word ("ABSOLUTE") under the
               god's name as a boast, not a measure. Naming the measure beside its
               reading — with its own registry entry — is what makes it one. */}

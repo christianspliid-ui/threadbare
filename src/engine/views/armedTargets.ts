@@ -32,7 +32,7 @@ import type { HexKey } from '../hexActorIndex';
 import type { WheelSlot } from '../wheel';
 import { AGENT_INTERVENTION_TEMPLATES, UNIFIED_ACTION_TEMPLATES, getUnifiedTemplateById } from '../../data/unified-action-templates';
 import { actionBlockedReason } from '../../data/action-card-display';
-import { ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
+import { ARMED_HOVER_MAX_NAMES, ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
 import { templateIdFromSlotId } from '../targetActions';
 import { CAST_RANGE_HEXES, cardReachHexes } from '../../data/card-reach-content';
 
@@ -233,6 +233,7 @@ export function buildArmedTargetsFrom(
   const castableHexes = new Set<HexKey>();
   const lockedHexes = new Set<HexKey>();
   const hover: Record<HexKey, string[]> = {};
+  const hoverLocked: Record<HexKey, string[]> = {};
 
   const mark = (entry: ArmedTargetEntry, name: string, hexKey: HexKey) => {
     if (entry.state === 'castable') {
@@ -240,7 +241,7 @@ export function buildArmedTargetsFrom(
       (hover[hexKey] ??= []).push(name);
     } else {
       lockedHexes.add(hexKey);
-      (hover[hexKey] ??= []).push(entry.reason ? ARMED_WORDS.hoverLocked.replace('{name}', name).replace('{reason}', lowerFirst(entry.reason)) : name);
+      (hoverLocked[hexKey] ??= []).push(entry.reason ? ARMED_WORDS.hoverLocked.replace('{name}', name).replace('{reason}', lowerFirst(entry.reason)) : name);
     }
   };
 
@@ -282,7 +283,14 @@ export function buildArmedTargetsFrom(
   const litHexes = [...castableHexes].sort();
   const litLocked = [...lockedHexes].filter(k => !castableHexes.has(k)).sort();
   const hoverLines: Record<HexKey, string> = {};
-  for (const [k, lines] of Object.entries(hover)) hoverLines[k] = lines.join(' · ');
+  // Castable names first, then the locked ones; a crowded hex says "and N more".
+  for (const k of new Set([...Object.keys(hover), ...Object.keys(hoverLocked)])) {
+    const lines = [...(hover[k] ?? []), ...(hoverLocked[k] ?? [])];
+    const shown = lines.slice(0, ARMED_HOVER_MAX_NAMES);
+    const rest = lines.length - shown.length;
+    if (rest > 0) shown.push(ARMED_WORDS.hoverMore.replace('{n}', String(rest)));
+    hoverLines[k] = shown.join(' · ');
+  }
   const any = Object.keys(lit).length > 0;
   return {
     actionId,

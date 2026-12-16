@@ -159,7 +159,9 @@ export const MEETING_FATE_LINE_FORMATIVE_CLAUSES: Readonly<
     turned: 'Fate turned against you: {name} leans {other} now.',
   },
   alone: {
-    with: 'Fate chose alone, and well: {name} leans {written} now.',
+    // No "and well": the step held, but the scene around it may still be lost, and
+    // "well" over a lost scene read as a contradiction (agent players).
+    with: 'Fate chose alone: {name} leans {written} now.',
     half: 'Fate chose alone: {name} leans {written} now, at a cost.',
     turned_soft: 'Fate chose alone: {name} edged toward {written}.',
     turned: 'Fate chose alone, and hard: {name} leans {written} now.',
