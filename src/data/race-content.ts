@@ -74,6 +74,8 @@ export const RACE_LEVER_STAY = 'Stay the Unmaking to slow Doom.';
 
 /** THR-2252 — the hover id on the rail word and the forecast sentence (`ui-content.ts`). */
 export const RACE_TOOLTIP_ID = 'ui.race';
+/** The rail word's hover title; its body is the shown state's forecast sentence. */
+export const RACE_HOVER_LABEL = 'How the age ends';
 
 /** THR-2252 — warm recap lead when the race came into view during the warm-up (never "shifted"). */
 export const RACE_RECAP_CAME_INTO_VIEW_LEAD = 'While you were away, how the age ends came into view.';

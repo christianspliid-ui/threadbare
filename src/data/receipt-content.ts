@@ -297,6 +297,10 @@ export const TARGET_TRAIT_GAINED_DETAIL = '{target} now carries {trait}.';
 export const TARGET_TRAIT_LOST_TITLE = 'Something left them';
 export const TARGET_TRAIT_LOST_DETAIL = '{target} no longer carries {trait}.';
 
+/** The receipt's change line for a Reach Piercing Gaze read on the target. `{target}`, `{reach}`, `{word}`. */
+export const TARGET_REACH_READ_TITLE = 'You see what they can do';
+export const TARGET_REACH_READ_DETAIL = '{target}\'s {reach}: {word}. It shows on their sheet now.';
+
 /**
  * The line the mortal's own Story So Far tells about the cast — past tense, the
  * narrator speaking to the god. Keyed by intervention type; `default` covers any

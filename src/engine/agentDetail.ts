@@ -40,7 +40,7 @@ import {
   getGrudgeCauseClause,
   type GrievanceHeatWord,
 } from '../data/grievance-prose';
-import { COMPLETED_AMBITIONS_MAX_DISPLAY } from '../types/agentKnowledge';
+import { COMPLETED_AMBITIONS_MAX_DISPLAY, REACH_ROWS_BY_LEVEL } from '../types/agentKnowledge';
 import { getAgentPortraitUrlFromProperties } from '../data/portrait-assets';
 import { getCompanions, type CompanionEntry } from './companions';
 import { getOriginVignetteById } from '../data/origin-vignettes';
@@ -1609,6 +1609,13 @@ export function getAgentInfoCard(
    * no map. The card reads it; it never builds a projection of its own.
    */
   hold: HoldStanding | null = null,
+  /**
+   * The Reaches the god has read on this mortal (`AgentKnowledge.revealedDomains`,
+   * Piercing Gaze). Each one joins `card.domains` whatever the knowledge level, so a
+   * Gaze always shows on the sheet: before this the level alone picked the rows, and a
+   * Reach read outside the top few was revealed and never drawn.
+   */
+  revealedDomains: ReadonlySet<string> | null = null,
 ): AgentInfoCardData | null {
   const detail = getAgentDetail(graph, agentId, ascendantId, tick);
   if (!detail) return null;
@@ -1837,7 +1844,7 @@ export function getAgentInfoCard(
     }
 
     // Top 1 domain (vague) for recognised, top 3 for known+
-    const domainCount = knowledgeLevel === 'recognised' ? 1 : 3;
+    const domainCount = knowledgeLevel === 'recognised' ? REACH_ROWS_BY_LEVEL.recognised : REACH_ROWS_BY_LEVEL.known;
     const sortedDomains = Object.entries(detail.reachCapabilities)
       .map(([domain, value]) => ({ domain: domain as ReachDomain, value }))
       .sort((a, b) => b.value - a.value)
@@ -2097,6 +2104,15 @@ export function getAgentInfoCard(
     if (stored) card.calling = { title: stored.title, titleKey: stored.titleKey, sinceTick: stored.sinceTick };
     const trade = readTrade(agentNode);
     if (trade) card.tradeWord = trade.word;
+  }
+
+  if (revealedDomains && revealedDomains.size > 0) {
+    const rows = card.domains ? [...card.domains] : [];
+    for (const [domain, value] of Object.entries(detail.reachCapabilities) as [ReachDomain, number][]) {
+      if (!revealedDomains.has(domain) || rows.some(r => r.domain === domain)) continue;
+      rows.push({ domain, word: getCapabilityWord(domain, value), tier: getCapabilityTier(value) });
+    }
+    if (rows.length > 0) card.domains = rows;
   }
 
   return card;

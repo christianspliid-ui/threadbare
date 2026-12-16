@@ -213,12 +213,15 @@ export function SpheresStep({ preset, visible, onConfirm, onChooseAgain }: Spher
               <p style={{ ...proseFont, fontSize: 'var(--text-xs)', color: 'rgba(212,196,158,0.7)', marginTop: '4px' }} data-testid={`sphere-reading-${row}`}>
                 {reading}
               </p>
-              <p style={{ ...proseFont, fontSize: 'var(--text-xs)', color: 'rgba(150,140,120,0.45)' }}>
-                {REMEMBRANCE_SPHERE_COPY.pairCaption.replace('{left}', leftLabel).replace('{right}', rightLabel)}
-              </p>
-              {blockedRow === row && (
+              {/* The warning takes the caption's line instead of adding one, so it never
+                  pushes the rows below it down. */}
+              {blockedRow === row ? (
                 <p role="status" data-testid={`sphere-blocked-${row}`} style={{ ...proseFont, fontSize: 'var(--text-xs)', color: 'rgba(222,170,140,0.8)' }}>
                   {REMEMBRANCE_SPHERE_COPY.overspend}
+                </p>
+              ) : (
+                <p style={{ ...proseFont, fontSize: 'var(--text-xs)', color: 'rgba(150,140,120,0.45)' }}>
+                  {REMEMBRANCE_SPHERE_COPY.pairCaption.replace('{left}', leftLabel).replace('{right}', rightLabel)}
                 </p>
               )}
             </div>
