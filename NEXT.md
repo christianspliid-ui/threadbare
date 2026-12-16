@@ -16,7 +16,7 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 1. **The First stays a person after the opening.** What the opening said about her and what you chose for her come back in her scenes, and her age reads as a story a player could retell, not a list of chores.
    - **Met when:** most of what the First does in an age is a story, the people in her scenes have names and return, and a played age's transcript shows the opening's premise coming back.
    - **Scorecard:** `first-own-chapters`, `scenes-named-cast`
-   - **Now:** About a third of the chapters a player is shown for the First follow from her own story (8 of 19 to 83 in six ages); the rest are drawn from the deck. Chores are never shown and no longer counted. 60% of scenes open with a named person. Eleven openings return (`first-thread-stories.ts`), each from the way its opening scene ended, with that scene's people. The other 13 have no thread.
+   - **Now:** About a third of the chapters a player is shown for the First follow from her own story (8 of 19 to 83 in six ages); the rest are drawn from the deck. Chores are never shown and no longer counted. 60% of scenes open with a named person. Eleven openings return (`first-thread-stories.ts`), each from the way its opening scene ended, with that scene's people. The other 13 have no thread. Agent players (12-16): Thorne's bread and paymaster paid off, then the sister thread went quiet and generic journey visions (`TRIALS_FALLBACK`, "There is no wrong answer") were the skimmer's quit point.
    - **Next:** threads for the rest, by how often they are offered; everyday scenes cast named people who persist instead of "the Father".
 
 2. **A mortal's story lasts long enough to be an arc.** A game holds three to six mortals (Christian, 2026-12-06), and losing one is an event, not the usual end of season two.
@@ -28,13 +28,13 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 3. **A loss is a cool failure, and what an ending promises comes back.** Christian: "just failing with no consequence is boring"; the aftermath is a payoff, good or bad.
    - **Met when:** a lost scene leaves its own ending and a mark on the world, and an ending that holds a thread open plants a sequel that arrives with its people in it.
    - **Scorecard:** `loss-leaves-something`, `promise-kept`, `sequel-returns`
-   - **Now:** 386 of 555 scene paths (70%) leave something on a loss (`npm run census:losses`). 24 of 142 endings promise a sequel and plant nothing (`npm run census:promises`; was 39 before the content pass, `src/data/encounters/kept-promises.ts`). A planted sequel does return (96%). Agent players (12-14): "The work on Heart failed" above "crossed into a new tier" and green boon rows; two of three said a loss did not feel like one.
+   - **Now:** 386 of 555 scene paths (70%) leave something on a loss (`npm run census:losses`). 24 of 142 endings promise a sequel and plant nothing (`npm run census:promises`; was 39 before the content pass, `src/data/encounters/kept-promises.ts`). A planted sequel does return (96%). Agent players (12-14): "The work on Heart failed" above "crossed into a new tier" and green boon rows; two of three said a loss did not feel like one; again 12-16: a loss still paid three boons, "Won, at a price" showed only boons.
    - **Next:** written loss endings, most-met first (98 paths still borrow the win's ending, 71 are empty); sequels for the 24 endings (the comet omen and The Apotheosis lead; a generic fallback was rejected); 16 endings promise a story no scene tells; losses that plant a threat at the place.
 
 4. **Your hand shows in the story.** The cards are asked for, belong to the scene, and playing them changes what happens next. Christian: scenes and undertakings are "the meat and potatoes".
    - **Met when:** cards turn a fair share of the rolls they are played on, the god uses most of the cards it holds, and the age cannot be won without playing.
    - **Scorecard:** `cards-turn`, `cards-cast`, `mandate-hands-off`
-   - **Now:** a story that waits for you is harder and every card counts double (`src/engine/godsHandWeight.ts`). Six worlds, every card played (`tune:reading --play`): a step rolls 0.39 bare, 0.63 with the hand; cards turned 28% of rolls (was 14%); 7 of 24 mortals lost (target: a quarter to a third); nobody playing loses 8 of 12, so goal 2's test needs rewriting around the played game. Each Reach brings two cards of its own into the hand (`MOMENT_MEMBERS`), and a repertoire card answers in the moment's nouns.
+   - **Now:** a story that waits for you is harder and every card counts double (`src/engine/godsHandWeight.ts`). Six worlds, every card played (`tune:reading --play`): a step rolls 0.39 bare, 0.63 with the hand; cards turned 28% of rolls (was 14%); 7 of 24 mortals lost (target: a quarter to a third); nobody playing loses 8 of 12, so goal 2's test needs rewriting around the played game. Each Reach brings two cards of its own into the hand (`MOMENT_MEMBERS`), and a repertoire card answers in the moment's nouns. Agent players (12-16): step 2 opens Doomed and two free cards make it Fated, so the warning stops meaning anything; "your cards did not move them" then "your cards turned it" on one scene.
    - **Next:** a picture per moment card; outcome prose that changes with the card; `cards-turn` counts choice steps that never roll; the Mandate's distance as a number (agent players asked).
 
 5. **An age is one full cycle: the First's whole journey and the god's four seasons.** Christian, 2026-12-11: "a full story arc for the first is a good size of game"; the god grows "young, growing through spring, growing into summer, becoming powerful, going into autumn, becoming at the peak of your powers and wisdom, and then, winter sort of settling and getting ready for the next cycle"; "that's what should be what a cycle of the game is about, not the amount of time", and a person "should be able to play it casually within 4 hours". The Mandate "should be a great, flexible set of win conditions".
@@ -52,7 +52,7 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
    - **Met when:** the [symbol page](https://threadbearer.co/symbols/) shows no scale that is words only and no mark with two meanings.
    - **Scorecard:** by picture: the symbol page's verdict column, retaken with `npm run symbols:capture`.
-   - **Now:** 15 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list. An unsphered card shows the fullest pool as its price (`UNSPHERED_CARDS_PAY_FROM_FULLEST`), so its sphere changes between looks; all three agent players were puzzled (12-14): one "any essence" mark. The Bargain mark has no hover.
+   - **Now:** 15 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list. An unsphered card shows the fullest pool as its price (`UNSPHERED_CARDS_PAY_FROM_FULLEST`), so its sphere changes between looks; all three agent players were puzzled (12-14, again 12-16, where prices named Chaos, Order, Darkness, Light with no pool): one "any essence" mark. The Bargain mark has no hover.
    - **Next:** each scale its own shape; the scene screen first; one hover system; a mark for rarity and quintessence; a check that fails when a label repeats on one screen (then this goal gets a scorecard row).
 
 8. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening.
@@ -77,7 +77,7 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
-- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.0 of 4 ("maybe"); round 3 (2026-12-14): maybe, maybe, maybe-no.
+- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.0 of 4 ("maybe"); round 3 (2026-12-14) and round 4 (2026-12-16, after the Wednesday push): maybe, maybe, maybe-no.
 - **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
@@ -90,6 +90,7 @@ From pictures, played runs and agent players. Fix when the screen is open anyway
 - Rail and notices: "Needs you" rows stuck on "after this" for a season; upkeep is invisible; three seconds of bare map after pressing Needs you.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First, then again each season (`ASPECT_REOFFER_COOLDOWN_TICKS`); whether other mortals may ascend is Christian's call; with two mortals a routine scene came twice.
 - Opening: one meeting portrait has its title painted into the picture.
+- Agent players (12-16): Thorne's skill hover says "she" (not yet traced); a scene opening mid-targeting takes the click and drops the armed card; First Devotion refuses a place with no reason; the Play button moves after cards are picked.
 - Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.
 
 ## The director's loop
