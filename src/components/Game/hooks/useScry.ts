@@ -22,12 +22,15 @@ export function useScry({ gameState, setGameState, archetype, scryState, setScry
 
   // Open scry callback (shared with hook and avatar HUD)
   const handleOpenScry = useCallback(() => {
-    // Auto-initialize with high_house if not initialized
+    // The court is the god's own (the hunger's court, named on the naming screen).
+    // It was always the High House, so a god told "your court is an Abyss" opened a
+    // High House. Falls back to the High House when no identity is known.
     if (!scryState.initialized) {
-      setScryState(prev => initializeCourt(prev, 'high_house'));
+      const courtType = gameState.ascendantIdentity?.courtType ?? 'high_house';
+      setScryState(prev => initializeCourt(prev, courtType));
     }
     setScryVisible(true);
-  }, [scryState.initialized, setScryState]);
+  }, [scryState.initialized, setScryState, gameState.ascendantIdentity?.courtType]);
 
   const handleScryAssign = useCallback((positionId: string, agentId: string, title: Title, cost: number) => {
     // Spend essence from primary sphere

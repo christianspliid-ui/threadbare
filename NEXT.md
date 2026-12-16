@@ -78,7 +78,7 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
 - **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.0 of 4 ("maybe"); round 3 (2026-12-14): maybe, maybe, maybe-no.
-- **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured. The nightly long tests (`npm run test:heavy`) have been red since 2026-12-04 on two tests, both reproduced locally: `engagementWindow.invariant.test.ts` ("masters attempt harder content than experts": seed 42 reads 0.279 against expert 0.310, past its 0.02 slack) and `premonitionGateChain.test.ts` (no whisper reaches the queue in 200 ticks because the seeded mortal is never idle). For each, find out whether the game or the test is wrong; do not skip them.
+- **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
 
@@ -87,9 +87,9 @@ Scorecard rows with no goal. Promote one when it turns red and matters more than
 From pictures, played runs and agent players. Fix when the screen is open anyway.
 
 - Scene: the Helps list can name one thing twice; the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; "Fate chose alone, and well" over a loss; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors"; again 12-14 as "The Skoto").
-- Rail and notices: "Needs you" rows stuck on "after this" for a season; two first-use hints stacked; the Mandate flips to "Doom lands first" with no reason given; upkeep is invisible; three seconds of bare map after pressing Needs you; the Doom popup's title and body disagree; "Your court is a Circle" (or "an Abyss") beside a screen called the High House.
+- Rail and notices: "Needs you" rows stuck on "after this" for a season; two first-use hints stacked; the Mandate flips to "Doom lands first" with no reason given; upkeep is invisible; three seconds of bare map after pressing Needs you.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First, then again each season (`ASPECT_REOFFER_COOLDOWN_TICKS`); whether other mortals may ascend is Christian's call; with two mortals a routine scene came twice.
-- Cards: Place Thread's cost overflows; Piercing Gaze reveals nothing but "Eye grew"; "Lean toward: Offer a Small Prayer" opened "Consecrate the Ground"; the fifth gift card hides behind Receive.
+- Cards: Piercing Gaze reveals nothing but "Eye grew"; "Lean toward: Offer a Small Prayer" opened "Consecrate the Ground".
 - Opening: the typed god name is never shown; the name screen's memory text is drawn over its buttons; the sphere screen's warning line moves the layout; one meeting portrait has its title painted into the picture.
 - Person page: "Fate: fell in a fight" beside a living Thorne's roads (12-14; header hidden, row is `deceased`-only: check whose sheet).
 - Map: a 40-name hex tooltip; the Threads card wraps a mortal's work into a four-word column.
