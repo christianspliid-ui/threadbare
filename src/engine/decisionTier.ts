@@ -30,8 +30,15 @@ export const AUTONOMOUS_DECISION_TIER = 'spotlight';
  * reports reachability for a loop that no longer exists. The avatar exclusion stays
  * at the call site: the decision phase skips the player's avatar because the player
  * drives it, which is not a statement about whether the tier has agency.
+ *
+ * The dead never decide. A death that keeps the body (`markMortalDead` in `retain`: a
+ * band casualty, a mortal worn down by losses) left the node in the loop, so a held
+ * mortal killed in a band fight walked on into new scenes with "Fate: fell in a fight"
+ * on their sheet.
  */
 export function isAutonomousDecisionActor(node: GraphNode): boolean {
   return node.properties.actorType === 'individual'
+    && node.properties.deceased !== true
+    && node.properties.status !== 'dead'
     && (node.properties.spotlightTier ?? AUTONOMOUS_DECISION_TIER) === AUTONOMOUS_DECISION_TIER;
 }

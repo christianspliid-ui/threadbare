@@ -234,7 +234,7 @@ export function useAgentInteraction({
           // THR-1672 — see useTargetActions: a teaching card names its spell.
           spellTeachingPreview: teachSpellPreview(gameState.graph, gameState.ascendantId, selectedAgentId, Number(gameState.seed ?? 0)),
           // THR-2142 — an observe card locks once every Reach is already known.
-          observeNothingLeft: observeHasNothingLeft(gameState.agentKnowledge, selectedAgentId),
+          observeNothingLeft: observeHasNothingLeft(gameState.agentKnowledge, selectedAgentId, { graph: gameState.graph, familiarityMap: gameState.familiarityMap }),
         })
       : [];
 

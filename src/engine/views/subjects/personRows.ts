@@ -158,7 +158,9 @@ export function buildPersonSheet(state: GameState, agentId: string, realmProject
   // standing still names the town and its grip; the Inspector in the game passes the map
   // so the Realm is named (THR-1911).
   const hold = createHoldReader(state.graph, state.strategicState?.controls, realmProjection).standingFor(agentId);
-  const card = getAgentInfoCard(state.graph, agentId, state.ascendantId, level, state.seed, state.tick, hold);
+  const store = state.agentKnowledge;
+  const knowledge = store && typeof store.get === 'function' ? store.get(agentId) : undefined;
+  const card = getAgentInfoCard(state.graph, agentId, state.ascendantId, level, state.seed, state.tick, hold, knowledge?.revealedDomains ?? null);
   if (!card) return null;
   const read = canReadIntention(state, state.ascendantId, agentId, { knowledgeLevel: level });
   card.intentionRead = read;
@@ -173,8 +175,6 @@ export function buildPersonSheet(state: GameState, agentId: string, realmProject
   }
   const thread = state.graph.getOutgoingEdges(state.ascendantId, 'thread').find(e => e.target === agentId);
   const threadTier = typeof thread?.properties.tier === 'number' ? thread.properties.tier : thread ? 1 : 0;
-  const store = state.agentKnowledge;
-  const knowledge = store && typeof store.get === 'function' ? store.get(agentId) : undefined;
   return {
     card,
     profile: getAgentFullProfile(state.graph, agentId, state.ascendantId, level),
