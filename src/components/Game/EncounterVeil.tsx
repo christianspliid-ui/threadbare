@@ -2622,6 +2622,15 @@ export function EncounterVeil({
                     {answer.swing}
                   </div>
                 )}
+                {answer.cards.map((cardLine, i) => (
+                  <div
+                    key={`answer-card-${i}`}
+                    data-testid="veil-last-step-card-line"
+                    style={{ font: 'var(--type-flavor)', color: TEXT_WARM, marginBottom: answer.prose ? 6 : 0 }}
+                  >
+                    {cardLine}
+                  </div>
+                ))}
                 {answer.prose && (
                   <p
                     style={{

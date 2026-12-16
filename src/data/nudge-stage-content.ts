@@ -467,6 +467,9 @@ export function oddsMissedLine(tier?: ForecastTier, band?: StepOutcome): string 
   return ODDS_MISSED_LINE.replace('{tier}', word);
 }
 
+/** What stands between a card's name and its line in a step's card lines (`cardBandLines`). */
+const CARD_LINE_NAME_SEPARATOR = ' — ';
+
 /** The slice of a step-history entry the last-step answer reads. */
 export interface LastStepAnswerSource {
   status: 'resolved' | 'current' | 'future';
@@ -493,7 +496,7 @@ export interface LastStepAnswerSource {
  */
 export function lastStepAnswer(
   history: ReadonlyArray<LastStepAnswerSource> | undefined,
-): { line: string; prose: string | null; swing: string | null; fate: StepFateView | null } | null {
+): { line: string; prose: string | null; swing: string | null; cards: readonly string[]; fate: StepFateView | null } | null {
   if (!history) return null;
   const current = history.findIndex(step => step.status === 'current');
   if (current <= 0) return null;
@@ -512,7 +515,15 @@ export function lastStepAnswer(
   const prose = authored || previous.replayNarrative?.trim() || null;
   const swingLines: readonly string[] = Object.values(CARD_SWING_LINES);
   const swing = previous.cardLines?.find(l => swingLines.includes(l)) ?? previous.cardSwayLine ?? null;
-  return { line, prose, swing, fate: previous.fate ?? null };
+  // What each played card did, without its "Card Name — " lead: the line above
+  // already names the play. Shown where the player first learns how it went.
+  const cards = (previous.cardLines ?? [])
+    .filter(l => !swingLines.includes(l))
+    .map(l => {
+      const at = l.indexOf(CARD_LINE_NAME_SEPARATOR);
+      return at < 0 ? l : l.slice(at + CARD_LINE_NAME_SEPARATOR.length);
+    });
+  return { line, prose, swing, cards, fate: previous.fate ?? null };
 }
 
 /** The stage model's no-prose afterimage fallback (`buildHistory`). Never shown as the answer's prose. */
