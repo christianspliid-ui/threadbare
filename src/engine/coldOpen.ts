@@ -17,9 +17,10 @@ import type { GameState, TickEvent } from '../types/gameState';
 import { MAX_RECENT_EVENTS } from '../types/gameState';
 import type { HungerDefinition } from '../types/hunger';
 import { toStoredHungerId } from '../types/hunger';
-import type { NarrativeCandidate, MeetingStepNudge } from '../types/meetingEncounter';
+import type { DilemmaInstance, NarrativeCandidate, MeetingStepNudge } from '../types/meetingEncounter';
 import type { AscendantIdentity, RemembranceFragment, StirringImage } from '../types/remembrance';
 import { HUNGER_CATALOG } from '../data/hunger-catalog';
+import { COLD_OPEN_SCENES } from '../data/cold-open-scenes';
 import { ORIGIN_FRAGMENTS, DRIVE_FRAGMENTS } from '../data/remembrance-fragments';
 import {
   COLD_OPEN_CANDIDATE_COUNT,
@@ -167,6 +168,24 @@ export function identityFromColdOpen(
 /** The state the cold open starts a world with. */
 export function createColdOpenState(candidate: NarrativeCandidate): ColdOpenState {
   return { candidate, bondTick: null, remembered: { origin: false, drive: false, name: false } };
+}
+
+/**
+ * The scene written for this mortal's own opening moment (`cold-open-scenes.ts`), as the
+ * meeting plays it; null for a vignette with no scene, which keeps the drawn dilemma.
+ */
+export function coldOpenSceneFor(vignetteId: string | undefined): DilemmaInstance | null {
+  const template = vignetteId ? COLD_OPEN_SCENES.get(vignetteId) : undefined;
+  if (!template?.test) return null;
+  return {
+    templateId: template.id,
+    category: template.category,
+    setup: template.setup,
+    godVoice: template.godVoice,
+    choices: template.choices,
+    test: template.test,
+    resonance: template.resonance,
+  };
 }
 
 /**
