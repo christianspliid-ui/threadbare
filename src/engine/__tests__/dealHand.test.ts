@@ -14,6 +14,7 @@
  *    that renders, charges, and does nothing.
  */
 
+import { CARD_ODDS_SCALE } from '../godsHandWeight';
 import { describe, expect, it, beforeEach } from 'vitest';
 import {
   DEALT_NUDGE_ID_PREFIX,
@@ -479,7 +480,7 @@ describe('a dealt card is live at resolution, not merely rendered', () => {
     const modifiers = collectNudgeModifiers(step as ActionStep, [dealt.id]);
     const total = sumModifiers(modifiers);
     expect(modifiers.some((m) => m.source === `nudge:${dealt.id}`)).toBe(true);
-    expect(total).toBeCloseTo(dealt.forecastDelta, 10);
+    expect(total).toBeCloseTo(dealt.forecastDelta * CARD_ODDS_SCALE, 10);
 
     // Falsification: the *authored* step — what resolution would have used
     // without `composeDealtStepFromState` — finds nothing and sums to zero.

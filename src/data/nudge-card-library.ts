@@ -31,6 +31,8 @@ import type { SphereName } from '../types/index';
 import { CACHE_WORD_LEFT_BEHIND_ESSENCE, CACHE_WORD_LEFT_BEHIND_FORECAST } from './spell-grant-constants';
 import { SPHERE_NAMES } from '../types/index';
 import type { HungerId } from '../types/hunger';
+import type { ReachDomain } from '../types/traits';
+import { MOMENT_CARD_ANSWERS } from './moment-card-answers';
 import type {
   DealContextTag,
   EncounterAftermathReactionEffect,
@@ -366,6 +368,11 @@ export interface NudgeCardMember {
   readonly title?: string;
   /** Image-library tag; absent ⇒ falls back to the type's generic art. */
   readonly imageTag?: string;
+  /**
+   * A moment card: held by every god, and dealt only into a step that tests this
+   * Reach (see {@link MOMENT_MEMBERS}). Absent ⇒ dealt on any step.
+   */
+  readonly reach?: ReachDomain;
 }
 
 /**
@@ -580,6 +587,56 @@ interface NudgeCardContent {
  * documented chain, not a gap.
  */
 const CARD_CONTENT: Readonly<Record<string, NudgeCardContent>> = {
+  // Moment cards — two for each Reach, named for what the god does in that kind of moment.
+  'card.boost.moment.iron': {
+    title: 'Steady The Sword Arm',
+  },
+  'card.mercy.moment.iron': {
+    title: 'Turn The Blade',
+  },
+  'card.boost.moment.gold': {
+    title: 'Weight The Scale',
+  },
+  'card.insurance.moment.gold': {
+    title: 'Stand Their Surety',
+  },
+  'card.veil.moment.shadow': {
+    title: 'Deepen The Dark',
+  },
+  'card.stumble.moment.shadow': {
+    title: 'Distract The Watcher',
+  },
+  'card.boost.moment.veil': {
+    title: 'Steady The Working',
+  },
+  'card.undertow.moment.veil': {
+    title: 'Feed The Working',
+  },
+  'card.boost.moment.heart': {
+    title: 'Find The Word',
+  },
+  'card.stumble.moment.heart': {
+    title: 'Tangle Their Tongue',
+  },
+  'card.boost.moment.eye': {
+    title: 'Sharpen The Eye',
+  },
+  'card.insurance.moment.eye': {
+    title: 'Mark The Place',
+  },
+  'card.heavy_hand.moment.stone': {
+    title: 'Lift Beside Them',
+  },
+  'card.insurance.moment.stone': {
+    title: 'Brace The Work',
+  },
+  'card.boost.moment.star': {
+    title: 'Carry The Prayer',
+  },
+  'card.heavy_hand.moment.star': {
+    title: 'Send A Sign',
+  },
+
   // Universal core — the floor every god holds. Plainest voices in the library.
   'card.boost.core': {
     title: 'Press The Odds',
@@ -721,8 +778,42 @@ function withContent(member: NudgeCardMember): NudgeCardMember {
   return content === undefined ? member : { ...member, ...content };
 }
 
+/**
+ * Moment cards: two for each Reach, held by every god from the start and dealt
+ * only into a step that tests their Reach.
+ *
+ * Why they exist: a dealt hand is scored on the god's spheres, so every scene
+ * showed the same few cards whatever it was about (GAME.md, "Scene cards are
+ * mostly the same six"; NEXT.md, "Your hand shows in the story"). A fight now
+ * offers the sword arm and the turned blade, a bargain the scale and the surety.
+ * Each plays as an existing type (its mechanics are that type's), carries no
+ * sphere (paid from the god's own pools at full price) and has its own title,
+ * guidance line and answer lines (`MOMENT_CARD_ANSWERS`).
+ *
+ * In each pair the first card moves the odds plainly and the second trades:
+ * a floor, a spared worst, a price paid in attention or in the mortal.
+ */
+const MOMENT_CARDS: readonly (readonly [ReachDomain, NudgeCardTypeId])[] = [
+  ['iron', 'boost'], ['iron', 'mercy'],
+  ['gold', 'boost'], ['gold', 'insurance'],
+  ['shadow', 'veil'], ['shadow', 'stumble'],
+  ['veil', 'boost'], ['veil', 'undertow'],
+  ['heart', 'boost'], ['heart', 'stumble'],
+  ['eye', 'boost'], ['eye', 'insurance'],
+  ['stone', 'heavy_hand'], ['stone', 'insurance'],
+  ['star', 'boost'], ['star', 'heavy_hand'],
+];
+
+export const MOMENT_MEMBERS: readonly NudgeCardMember[] = MOMENT_CARDS.map(([reach, typeId]) => ({
+  id: `card.${typeId}.moment.${reach}`,
+  typeId,
+  reach,
+  unlock: { kind: 'starting' },
+}));
+
 export const NUDGE_CARD_LIBRARY: readonly NudgeCardMember[] = [
   ...UNIVERSAL_CORE_TYPES.map(coreMember),
+  ...MOMENT_MEMBERS,
   ...SPHERE_NAMES.flatMap((sphere) =>
     SPHERE_SIGNATURES[sphere].map((typeId) => signatureMember(sphere, typeId)),
   ),
@@ -849,6 +940,98 @@ export interface NudgeCardPlayProfile {
  * plays must be traceable in the prose of how it landed.
  */
 export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
+  // ── Moment cards — one plain lean and one trade for each Reach ───
+  // Numbers sit at their type's centre (Boost 0.12, Heavy Hand 0.18, Undertow 0.16,
+  // Stumble 0.12, Veil 0.08): the card is new, the trade it offers is not.
+  'card.boost.moment.iron': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'Their next blow goes where they meant it.',
+  },
+  'card.mercy.moment.iron': {
+    essenceCost: 2,
+    forecastDelta: 0.04,
+    rider: 'no_crit_fail',
+    effectLine: 'The blow that would end them lands somewhere they can spare.',
+  },
+  'card.boost.moment.gold': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'The count comes out a little in their favor.',
+  },
+  'card.insurance.moment.gold': {
+    essenceCost: 3,
+    forecastDelta: 0,
+    rider: 'floor_at_cost',
+    effectLine: 'If the deal goes bad, it goes bad at a price they can carry.',
+  },
+  'card.veil.moment.shadow': {
+    essenceCost: 2,
+    forecastDelta: 0.08,
+    costs: { detectionDelta: -2 },
+    effectLine: 'The dark holds a little longer around them, and around you.',
+  },
+  'card.stumble.moment.shadow': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'Whoever is watching looks the wrong way, once.',
+  },
+  'card.boost.moment.veil': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'The working keeps its shape while they finish it.',
+  },
+  'card.undertow.moment.veil': {
+    essenceCost: 2,
+    forecastDelta: 0.16,
+    grants: [{ kind: 'quintessence_shift', delta: -0.04, targetAgentId: '$actor' }],
+    effectLine: 'It takes at once. It takes a little of them with it.',
+  },
+  'card.boost.moment.heart': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'The right word is there when they reach for it.',
+  },
+  'card.stumble.moment.heart': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'Whoever speaks against them loses hold of their own argument.',
+  },
+  'card.boost.moment.eye': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'The detail that matters stands out from the rest.',
+  },
+  'card.insurance.moment.eye': {
+    essenceCost: 3,
+    forecastDelta: 0,
+    rider: 'floor_at_cost',
+    effectLine: 'A wrong reading can be begun again, at a cost.',
+  },
+  'card.heavy_hand.moment.stone': {
+    essenceCost: 2,
+    forecastDelta: 0.18,
+    costs: { detectionDelta: 3 },
+    effectLine: 'You take half the load, openly. Anyone watching will count heads.',
+  },
+  'card.insurance.moment.stone': {
+    essenceCost: 3,
+    forecastDelta: 0,
+    rider: 'floor_at_cost',
+    effectLine: 'If it gives, it gives onto the brace and not onto them.',
+  },
+  'card.boost.moment.star': {
+    essenceCost: 2,
+    forecastDelta: 0.12,
+    effectLine: 'Their prayer arrives. What is done with it is not yours to say.',
+  },
+  'card.heavy_hand.moment.star': {
+    essenceCost: 2,
+    forecastDelta: 0.18,
+    costs: { detectionDelta: 3 },
+    effectLine: 'An answer in daylight. Everyone present will have seen it.',
+  },
+
   // ── Universal core — the floor every god holds ──────────────────
   // Plainest mechanics in the library, deliberately: these are the cards a god
   // has on turn one, and the ones an off-sphere god falls back to. Nothing here
@@ -1293,6 +1476,15 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
  * payoff prose reaches the player by exactly the route an authored card's does.
  */
 export const BAND_FRAGMENTS: Readonly<Record<string, Partial<Record<StepOutcome, string>>>> = {
+  // Moment cards: their Reach is fixed, so the answer line is the band line.
+  ...Object.fromEntries(Object.entries(MOMENT_CARD_ANSWERS).map(([id, a]) => [id, {
+    critical_success: a.held,
+    success: a.held,
+    success_at_cost: a.held,
+    near_miss: a.broke,
+    failure: a.broke,
+    critical_failure: a.broke,
+  }])),
   // ── Universal core ──────────────────────────────────────────────
   'card.boost.core': {
     critical_success: 'The margin was never in doubt; something had leaned on it.',

@@ -27,6 +27,10 @@ import type {
 import type { EncounterSupportBinding } from '../../types/encounter';
 import type { SphereName } from '../../types/index';
 import type { ForecastModifier } from './outcomeForecast';
+import { cardOddsShift } from '../godsHandWeight';
+import { cardAnswerLine } from '../../data/card-answer-content';
+import { isDealtNudgeId } from './dealtNudgeId';
+import type { ReachDomain } from '../../types/traits';
 import {
   NUDGE_RIDER_PRIORITY,
   DIFFICULTY_WORD_BANDS,
@@ -381,7 +385,7 @@ export function buildNudgeHand(
  * Fail-soft: an `activeNudges` id with no matching authored card is skipped.
  */
 export function collectNudgeModifiers(
-  step: Pick<ActionStep, 'nudges' | 'carryoverFactorLines'>,
+  step: Pick<ActionStep, 'nudges' | 'carryoverFactorLines' | 'handMaxTotalDelta'>,
   activeNudgeIds: readonly string[] | undefined,
   variants: readonly TraitVariant[] = [],
   priorOutcome?: StepOutcome,
@@ -401,7 +405,7 @@ export function collectNudgeModifiers(
         source: opposed
           ? `${CAST_MODIFIER_SOURCE_PREFIX}${opposed}`
           : `${NUDGE_MODIFIER_SOURCE_PREFIX}${id}`,
-        delta: nudge.forecastDelta,
+        delta: cardOddsShift(nudge.forecastDelta, step),
       });
     }
   }
@@ -592,6 +596,11 @@ export function cardBandLines(
   activeNudgeIds: readonly string[] | undefined,
   outcome: StepOutcome,
   enabled: boolean = CARD_LINES_ENABLED,
+  /**
+   * The Reach the step tested. With it, a card from the god's repertoire answers in
+   * that Reach's own nouns (`cardAnswerLine`) before its scene-neutral band line.
+   */
+  reach?: ReachDomain,
 ): CardBandLine[] {
   if (!enabled || !activeNudgeIds || activeNudgeIds.length === 0 || !step.nudges) return [];
   const byId = new Map(step.nudges.map((n) => [n.id, n]));
@@ -602,7 +611,9 @@ export function cardBandLines(
     const nudge = byId.get(id);
     if (!nudge) continue;
     // Same lookup as collectNudgeBandProse, one card at a time, then the fallback.
-    const exact = collectNudgeBandProse(step, [id], outcome)[0];
+    // Only a card dealt from the repertoire: a card the scene authored keeps the line it wrote.
+    const answer = isDealtNudgeId(id) ? cardAnswerLine(nudge.libraryCardId, reach, outcome) : undefined;
+    const exact = answer ?? collectNudgeBandProse(step, [id], outcome)[0];
     const line = exact ?? (fallback ? collectNudgeBandProse(step, [id], fallback)[0] : undefined);
     if (line && line.trim()) lines.push({ name: nudge.name, line: line.trim() });
   }

@@ -56,7 +56,7 @@ export const LOSS_WEAR_HEAL_PER_WIN = 0.15;
 /** Share of the bar a won scene gives back: two-thirds of what an ordinary loss takes, so a mixed run holds
  * a mortal steady and only a losing streak drains them. Dashboard worlds 42/99/7, nobody playing: at 0.15
  * no story ended by losses, at 0.10 one of nine did (a six-loss streak). */
-export const LOSS_WIN_RESTORES_QUINTESSENCE = 0.1;
+export const LOSS_WIN_RESTORES_QUINTESSENCE = 0.05;
 /** Wear that eases each tick on its own: one ordinary loss is gone after a season of rest. */
 export const LOSS_WEAR_EASE_PER_TICK = LOSS_WEAR_PER_LOSS / TICKS_PER_SEASON;
 /** Wear never quite reaches 1, so the regen ceiling is never zero. */
@@ -64,8 +64,15 @@ export const LOSS_WEAR_MAX = 0.95;
 /** The property that carries wear on the mortal. */
 export const LOSS_WEAR_PROPERTY = 'lossWear';
 
-/** Below this share of their quintessence, a loss can end a mortal's story. */
-export const STORY_ENDING_BELOW_RATIO = 0.35;
+/**
+ * Below this share of their quintessence, a loss can end a mortal's story.
+ * Raised 0.35 to 0.65 on 2026-12-16 with `LOSS_WIN_RESTORES_QUINTESSENCE` 0.10 to 0.05, after
+ * held stories were made harder (godsHandWeight.ts): a player who played every card lost a
+ * third of their stories and still only 1 of 24 mortals, because the bar never sank far
+ * enough. Six worlds, four held mortals each, every card played: 0.35 lost 2 of 24, 0.5 lost
+ * 2, 0.65 lost 5. Christian's target is a quarter to a third.
+ */
+export const STORY_ENDING_BELOW_RATIO = 0.65;
 /** The chance at the very bottom. It falls to zero at `STORY_ENDING_BELOW_RATIO`. */
 export const STORY_ENDING_MAX_CHANCE = 0.6;
 /** The First's chance is this share of anyone else's: the game's spine bends before it breaks. */

@@ -24,6 +24,7 @@ describe('THR-2052 — lastStepAnswer', () => {
       line: 'Step 1 held. You: Cut The Thread.',
       prose: 'The ledger closed on her terms.',
       swing: null,
+      cards: [],
       fate: null,
     });
   });
@@ -40,6 +41,8 @@ describe('THR-2052 — lastStepAnswer', () => {
       { status: 'current' },
     ]);
     expect(answer?.swing).toBe(CARD_SWING_LINES.turned);
+    // What the card did reads here too, without the name the line above already gives.
+    expect(answer?.cards).toEqual(['The knot gave.']);
   });
 
   it('reads the immediately previous step, not the first', () => {
@@ -48,7 +51,7 @@ describe('THR-2052 — lastStepAnswer', () => {
       resolved({ outcomeWord: 'broke', afterimage: undefined, replayNarrative: 'It went badly.' }),
       { status: 'current' },
     ]);
-    expect(answer).toEqual({ line: 'Step 2 broke.', prose: 'It went badly.', swing: null, fate: null });
+    expect(answer).toEqual({ line: 'Step 2 broke.', prose: 'It went badly.', swing: null, cards: [], fate: null });
   });
 
   it('reads the frozen narrative over the stage model’s bare status fallback', () => {

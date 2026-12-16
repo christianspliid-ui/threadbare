@@ -162,9 +162,11 @@ export function cardTypeAccess(
  * The core Insurance stays universal; the signature Insurance stays `order`'s.
  */
 export function memberAccess(
-  member: Pick<NudgeCardMember, 'typeId' | 'sphere' | 'hunger'>,
+  member: Pick<NudgeCardMember, 'typeId' | 'sphere' | 'hunger' | 'reach'>,
   spheres: AscendantSpheres,
 ): CardAccess {
+  // A moment card belongs to the kind of moment, not to a sphere: every god holds it.
+  if (member.reach !== undefined) return 'full';
   // A hunger unique is identity, not sphere. It is dealt to its own hunger and
   // to nobody else, and which spheres that god happens to hold is not a
   // question the card asks — the same reasoning as an echo card.

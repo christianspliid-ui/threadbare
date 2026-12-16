@@ -28,6 +28,7 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
+import { cardOddsScaleFor } from '../../godsHandWeight';
 import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import { formatEssenceLabel } from '../../../data/essence-format';
@@ -384,6 +385,8 @@ export function buildNudgeCardModel(
   repertoireSources?: ReadonlyMap<string, RepertoireEntry['source']>,
   /** THR-2201 — authored-cost multiplier; step cards pass `NUDGE_ESSENCE_COST_SCALE`. Absent ⇒ 1. */
   costScale?: number,
+  /** Multiplier on the card's odds shift (`cardOddsScaleFor`); step cards pass their step's. Absent ⇒ 1. */
+  oddsScale?: number,
 ): EncounterStageNudgeCardModel {
   const cost = effectiveNudgeCost(nudge, accessibleSpheres, costScale);
   const undiscounted = effectiveNudgeCost(nudge, [], costScale);
@@ -407,7 +410,7 @@ export function buildNudgeCardModel(
     blockedCode: blocked,
     blockedReason: blocked ? NUDGE_BLOCKED_REASONS[blocked] : undefined,
     riderLabel: nudge.rider ? NUDGE_RIDER_LABELS[nudge.rider] : undefined,
-    forecastDelta: nudge.forecastDelta,
+    forecastDelta: nudge.forecastDelta * (oddsScale ?? 1),
   };
 }
 
@@ -826,7 +829,7 @@ export function buildNudgePhaseModel(
 
   for (const entry of hand.playable) {
     cards.push(withResultLine(
-      buildNudgeCardModel(entry.nudge, discountSpheres, 'playable', enrich, undefined, repertoireSources, NUDGE_ESSENCE_COST_SCALE),
+      buildNudgeCardModel(entry.nudge, discountSpheres, 'playable', enrich, undefined, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step)),
       entry.nudge,
     ));
   }
@@ -838,7 +841,7 @@ export function buildNudgePhaseModel(
       continue;
     }
     cards.push(withResultLine(
-      buildNudgeCardModel(nudge, discountSpheres, 'dimmed', enrich, blocked, repertoireSources, NUDGE_ESSENCE_COST_SCALE),
+      buildNudgeCardModel(nudge, discountSpheres, 'dimmed', enrich, blocked, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step)),
       nudge,
     ));
   }

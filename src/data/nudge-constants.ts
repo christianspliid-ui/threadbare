@@ -684,6 +684,14 @@ export const DEAL_SPREAD_PRIMARY_ONLY = true;
  * budget** for how many cards it may add to a hand somebody else authored, which
  * is a different question with the same answer.
  */
+/**
+ * Most moment cards (library members with a `reach`) a step's hand gains, on top of
+ * the cards its `deal` asks for: the god's own repertoire keeps every slot it had,
+ * and the kind of moment adds its own beside them, room in the hand allowing.
+ * 0 deals none. @range 0–2
+ */
+export const DEAL_MOMENT_CARDS_MAX = 2;
+
 export const DEAL_HAND_MIN = 4;
 export const DEAL_HAND_MAX = 8;
 export const DEAL_HAND_MAX_TOTAL_DELTA = 0.7;
