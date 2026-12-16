@@ -228,4 +228,11 @@ describe('THR-2258 — one attachment, one HELPS line', () => {
     const lines = deriveContributionLines([horn(0.03), other, horn(0.02)], 'Seren');
     expect(lines.map(l => l.source)).toEqual(['effect:rwd_horn', 'effect:rwd_lamp']);
   });
+
+  it('two sources that read as the same sentence show once, their deltas summed', () => {
+    const twinHorn: NamedModifierContribution = { kind: 'effect', sourceId: 'rwd_horn_2', sourceName: 'Cracked Brass Horn', value: 0.02 };
+    const lines = deriveContributionLines([horn(0.03), twinHorn], 'Seren');
+    expect(lines).toHaveLength(1);
+    expect(lines[0].delta).toBeCloseTo(0.05, 9);
+  });
 });

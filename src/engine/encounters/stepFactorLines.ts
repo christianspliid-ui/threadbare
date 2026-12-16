@@ -225,13 +225,22 @@ export function deriveContributionLines(
     if (seen.has(id)) id = `${id}:${lines.length}`;
     seen.add(id);
 
+    const text = substitute(sentences[polarity], {
+      actor: actorName || DERIVED_FACTOR_ACTOR_FALLBACK,
+      source: sourceName,
+    });
+    // Two sources that read as the same sentence (two places or items sharing a
+    // name) are one line to the player: the Helps list named one thing twice
+    // (agent players, 2026-12-14). Same text and side, so the deltas add.
+    const twin = lines.findIndex(l => l.text === text && l.polarity === polarity);
+    if (twin >= 0) {
+      lines[twin] = { ...lines[twin], delta: (lines[twin].delta ?? 0) + value };
+      continue;
+    }
     lines.push({
       id,
       kind: kind as DerivedFactorKind,
-      text: substitute(sentences[polarity], {
-        actor: actorName || DERIVED_FACTOR_ACTOR_FALLBACK,
-        source: sourceName,
-      }),
+      text,
       polarity,
       source: `${kind}:${sourceId}`,
       delta: value,

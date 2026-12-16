@@ -637,24 +637,129 @@ const FORGE_TRUTH_ENDINGS: AftermathVariant = {
 // The managed truth's base chips all say the concealment held, and its two
 // reactions both keep it. On a loss it did not hold, so the losing bands carry
 // no chip and no reaction rather than a false one.
+/** How far a caught lie moves the forge-master's standing (2026-12-16). */
+const TEMPER_CAUGHT_STANDING = -0.1;
+const TEMPER_CAUGHT_BADLY_STANDING = -0.2;
+
+/**
+ * The lie caught (2026-12-16). The bands named what was lost in their prose and
+ * wrote none of it; 94 lost scenes across the played ages ended here with nothing.
+ * Now the forge loses a band of Means and its name, and the god can stand by it
+ * while the guild's audit comes (`SEED_AUDIT_REACHES_THE_FORGE`).
+ */
+const TEMPER_CAUGHT_EFFECTS = [
+  { kind: 'economy_shift' as const, quantity: 'means' as const, amount: 0, bandStep: -1 as const, targetAgentId: '$cast:maren_ironhewn' },
+  { kind: 'reputation_score' as const, targetAgentId: '$cast:maren_ironhewn', delta: TEMPER_CAUGHT_STANDING },
+  {
+    kind: 'recent_event' as const,
+    eventType: 'ripple_consequence' as const,
+    message: 'A forge tried to hide how many of its blades were flawed, and was caught. The mercenaries who bought them have cancelled every contract.',
+    significance: 0.6,
+  },
+];
+const TEMPER_CAUGHT_BADLY_EFFECTS = [
+  { kind: 'economy_shift' as const, quantity: 'means' as const, amount: 0, bandStep: -1 as const, targetAgentId: '$cast:maren_ironhewn' },
+  { kind: 'reputation_score' as const, targetAgentId: '$cast:maren_ironhewn', delta: TEMPER_CAUGHT_BADLY_STANDING },
+  {
+    kind: 'recent_event' as const,
+    eventType: 'ripple_consequence' as const,
+    message: 'In every town on the Greycloaks\' road they say one forge\'s stamp cannot be trusted. The forge lied about its flawed blades, and its apprentice ran.',
+    significance: 0.7,
+  },
+];
+
+const TEMPER_CAUGHT_REACTIONS = {
+  reactionPrompt: 'The lie is out, and the forge is paying for it. What does the god do for {cast:maren_ironhewn}?',
+  reactions: [
+    {
+      id: 'temper_caught_react_stand_by',
+      label: 'Stand by the forge.',
+      intent: 'The guild will come for the rest of the truth now. Stay near {cast:maren_ironhewn} for when it does.',
+      effects: [
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'The smiths\' guild has heard the forge lied about its flawed blades, and has started an audit of its own.',
+          significance: 0.55,
+        },
+        SEED_AUDIT_REACHES_THE_FORGE,
+      ],
+      closeAfterSelection: true,
+    },
+    {
+      id: 'temper_caught_react_let_it_burn',
+      label: 'Let the forge answer for it.',
+      intent: 'The lie was the forge\'s own. What it costs is the forge\'s to pay.',
+      effects: [
+        {
+          kind: 'hidden_mark' as const,
+          category: 'reputation_note' as const,
+          severity: 0.4,
+          label: 'Watched a forge caught hiding its flawed blades, and let it pay alone',
+          revealFamilies: ['crafting', 'mercenary'],
+        },
+      ],
+      closeAfterSelection: true,
+    },
+  ],
+} as const;
+
 const TEMPER_NARRATIVE_ENDINGS: AftermathVariant = {
   ...TEMPER_NARRATIVE_AFTERMATH,
+  outcomeEffects: {
+    failure: TEMPER_CAUGHT_EFFECTS,
+    critical_failure: TEMPER_CAUGHT_BADLY_EFFECTS,
+  },
   byOutcome: {
     failure: {
       overview:
         'The Greycloaks took the blades they were owed and cancelled every future contract. {cast:dalla} left ' +
         'that night, with no reference. The forge is lit again, but the settlement knows ' +
         '{cast:maren_ironhewn} tried to hide how many blades were flawed.',
-      changes: [],
-      reactions: [],
+      changes: [
+        {
+          id: 'temper_caught_forge',
+          kind: 'shell_state' as const,
+          title: '{cast:maren_ironhewn}',
+          detail: 'Caught in the lie. The Greycloaks\' contracts are gone, the forge is poorer, and its name has fallen.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Caught in the lie', entityId: '$cast:maren_ironhewn', visualKind: 'agent' as const }],
+        },
+        {
+          id: 'temper_caught_audit',
+          kind: 'future_hook' as const,
+          title: 'The Guild Has Heard',
+          detail: 'A forge that hid one count will be asked about every other. The guild means to ask.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'The guild means to ask', tooltipId: 'ui.aftermath_seed' }],
+        },
+      ],
+      ...TEMPER_CAUGHT_REACTIONS,
     },
     critical_failure: {
       overview:
         'The whole settlement now knows the forge lied. The Greycloaks took every blade on the racks. In each ' +
         'town on their road they say {cast:maren_ironhewn}\'s stamp cannot be trusted. {cast:dalla} ran before ' +
         'the guild could send for the apprentice. Fewer customers come to the forge now.',
-      changes: [],
-      reactions: [],
+      changes: [
+        {
+          id: 'temper_caught_badly_forge',
+          kind: 'shell_state' as const,
+          title: '{cast:maren_ironhewn}',
+          detail: 'Called a liar on every road the Greycloaks ride. The racks are empty and the name has fallen far.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Called a liar', entityId: '$cast:maren_ironhewn', visualKind: 'agent' as const }],
+        },
+        {
+          id: 'temper_caught_audit',
+          kind: 'future_hook' as const,
+          title: 'The Guild Has Heard',
+          detail: 'A forge that hid one count will be asked about every other. The guild means to ask.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'The guild means to ask', tooltipId: 'ui.aftermath_seed' }],
+        },
+      ],
+      ...TEMPER_CAUGHT_REACTIONS,
     },
   },
 };

@@ -102,6 +102,23 @@ export const MILL_LEASE_SEALED: UnifiedActionTemplate = {
     fallback: {
       overview: '{name} kept quarter day at the mill, with the cellarer there for the abbey.',
       changes: [],
+      byOutcome: {
+        // 2026-12-16: the short count used to end on the kept-appointment line, as if nothing happened.
+        failure: {
+          overview: "The rent counted out short of the bid. The cellarer closed the abbey's book without a seal, "
+            + 'and the merchant who lost the auction was at the mill door to hear it.',
+          changes: [
+            {
+              id: 'mill_sealed.short_count',
+              kind: 'reputation',
+              title: 'The Cellarer',
+              detail: "Watched the rent come up short, and wrote it in the abbey's book.",
+              polarity: 'loss',
+              concepts: [{ text: 'come up short', tooltipId: 'ui.standing' }],
+            },
+          ],
+        },
+      },
     },
   },
 };
@@ -165,6 +182,28 @@ export const MILL_LEASE_FORFEIT: UnifiedActionTemplate = {
     fallback: {
       overview: 'The lease is still unsealed, and the fellowship buys its flour from the merchant until it is.',
       changes: [],
+      byOutcome: {
+        success: {
+          overview: "The cellarer took {name}'s word for the fellowship and sealed the lease on it. "
+            + 'It is the last time that word will be taken without a witness.',
+          changes: [],
+        },
+        // 2026-12-16: the lost answer wrote a broken bond and showed none of it.
+        failure: {
+          overview: "The cellarer let the mill to the merchant for the year. The fellowship buys its flour from a "
+            + "bidder who lost the auction, and {name}'s name is the reason why.",
+          changes: [
+            {
+              id: 'mill_forfeit.word_refused',
+              kind: 'reputation',
+              title: 'The Cellarer',
+              detail: "Will not take {name}'s word on a lease again.",
+              polarity: 'loss',
+              concepts: [{ text: 'word on a lease', tooltipId: 'ui.standing' }],
+            },
+          ],
+        },
+      },
     },
   },
 };
