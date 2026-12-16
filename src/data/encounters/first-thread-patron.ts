@@ -566,7 +566,7 @@ export const PATRON_THE_MONEYLENDER_ON_THE_STEP: UnifiedActionTemplate = threadS
     won: 'brought the moneylender in out of the cold',
     lost: 'left the moneylender where he sat',
   },
-  description: 'The moneylender who sold {name} the lower street's debts has lost everything, and is sitting at the end of it in the cold.',
+  description: 'The moneylender who sold {name} the lower street\'s debts has lost everything, and is sitting at the end of it in the cold.',
   purposeLine: 'Bring him in',
   cast: [halbrecht, ilse],
   scene:
@@ -601,7 +601,7 @@ export const PATRON_THE_MONEYLENDER_ON_THE_STEP: UnifiedActionTemplate = threadS
     },
   ],
   told: {
-    initiation: 'The moneylender who once sold {name} a street's debts has been ruined, and is sitting at the end of it in the frost.',
+    initiation: 'The moneylender who once sold {name} a street\'s debts has been ruined, and is sitting at the end of it in the frost.',
     success: '{name} took the ruined moneylender in to his own fire, with the street watching.',
     failure: '{name} left the ruined moneylender on the step in the frost.',
   },
