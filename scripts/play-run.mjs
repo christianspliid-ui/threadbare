@@ -3,6 +3,7 @@
 //   npm run play:run                 from the front door until the age ends
 //   PLAY_RUN_SEEDED=1 npm run play:run    skip the opening: the same seeded world every time
 //   PLAY_RUN_TICKS=200 npm run play:run   stop after 200 ticks
+//   PLAY_RUN_MORTAL=1 npm run play:run    reach for the second of the three opening mortals
 //
 // It starts the dev server, walks the opening, lets the clock run, and every
 // time the game stops for the player it presses a real button: a card and Commit
@@ -46,10 +47,12 @@ const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
 /** Enters through the title screen and the opening, as a player does. `PLAY_RUN_SEEDED=1` starts in a seeded game instead. */
 const FRONT_DOOR = process.env.PLAY_RUN_SEEDED !== '1';
 const OPENING_MAX_STEPS = 20;
-const OPENING_OPTION = /^(origin-origin|drive-drive|hunger-|sensing-candidate-0$)/;
+/** Which of the three opening mortals to reach for (0, 1 or 2). `PLAY_RUN_MORTAL=1 npm run play:run` takes the second. */
+const MORTAL = ['0', '1', '2'].includes(process.env.PLAY_RUN_MORTAL ?? '') ? process.env.PLAY_RUN_MORTAL : '0';
+const OPENING_OPTION = new RegExp(`^(origin-origin|drive-drive|hunger-|sensing-candidate-${MORTAL}$)`);
 const OPENING_ADVANCE = /(-continue|-confirm|^ascend-button)$/;
 /** Tried in order while the clock is held by the meeting. */
-const MEETING_PRESSES = ['^sensing-candidate-0$', '^dilemma-choice-', '^spark-vision-0$', '^formative-fate-continue$', '^bond-reveal-continue$'];
+const MEETING_PRESSES = [`^sensing-candidate-${MORTAL}$`, '^dilemma-choice-', '^spark-vision-0$', '^formative-fate-continue$', '^bond-reveal-continue$'];
 const BASE = `http://127.0.0.1:${PORT}`;
 const OUT_DIR = path.resolve('.cache/play-run');
 

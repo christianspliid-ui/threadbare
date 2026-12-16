@@ -8,6 +8,9 @@
 
 import type { UnifiedActionTemplate } from '../types/unifiedAction';
 import { FIRST_THREAD_SENTINEL, SENTINEL_WORD_FROM_THE_WALL_ID } from './encounters/first-thread-sentinel';
+import { FIRST_THREAD_SABOTEUR, SABOTEUR_THE_THIRD_BOLT_ID } from './encounters/first-thread-saboteur';
+import { FIRST_THREAD_ORATOR, ORATOR_WITHOUT_A_CROWD_ID } from './encounters/first-thread-orator';
+import { CHAMPION_THE_THIRD_ROW_ID, FIRST_THREAD_CHAMPION } from './encounters/first-thread-champion';
 
 export interface FirstThreadStory {
   /** The seed-only scene that opens the thread. */
@@ -31,11 +34,31 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     templateId: SENTINEL_WORD_FROM_THE_WALL_ID,
     seedLabel: 'Something is still moving below the wall she used to watch.',
   },
+  'vignette.shadow.saboteur': {
+    templateId: SABOTEUR_THE_THIRD_BOLT_ID,
+    seedLabel: 'Somebody walked out of the town behind the gate he opened.',
+  },
+  'vignette.heart.demagogue': {
+    templateId: ORATOR_WITHOUT_A_CROWD_ID,
+    seedLabel: 'The market square did something with his words after the guards moved him along.',
+  },
+  'vignette.iron.champion': {
+    templateId: CHAMPION_THE_THIRD_ROW_ID,
+    seedLabel: 'The woman in the third row won that night, and the pit has not forgiven her.',
+  },
 };
+
+/** Every thread's scenes, in one list. `unified-action-templates.ts` registers it. */
+export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
+  ...FIRST_THREAD_SENTINEL,
+  ...FIRST_THREAD_SABOTEUR,
+  ...FIRST_THREAD_ORATOR,
+  ...FIRST_THREAD_CHAMPION,
+];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */
 export const FIRST_THREAD_TEMPLATES: ReadonlyMap<string, UnifiedActionTemplate> = new Map(
-  [...FIRST_THREAD_SENTINEL].map(template => [template.id, template] as const),
+  FIRST_THREAD_SCENES.map(template => [template.id, template] as const),
 );
 
 /** The ending retells at most this many of her thread's scenes, the latest ones. @range 1–4 */
