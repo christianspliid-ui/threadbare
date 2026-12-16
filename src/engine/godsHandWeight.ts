@@ -52,14 +52,41 @@ function stepKeepsOwnNumbers(step: WeightStep | undefined): boolean {
   return typeof own === 'number' && Number.isFinite(own) && own > 0;
 }
 
-/** The scale a card's `forecastDelta` is multiplied by on this step. */
-export function cardOddsScaleFor(step: WeightStep | undefined): number {
-  return stepKeepsOwnNumbers(step) ? 1 : CARD_ODDS_SCALE;
+/**
+ * Whether a free card (no essence, no price on another clock) counts double too.
+ *
+ * `false` since 2026-12-16: agent players (round 4) saw a held step open "Doomed" and
+ * turn "Fated" with two or three free cards, the mortal's own trait card and an authored
+ * free card among them, so the warning stopped meaning anything. Doubling was meant to
+ * make the cards the god pays for save a story; a free card now moves the odds by its
+ * written amount, and only a card with a price is what turns a Doomed step.
+ * `true` restores the doubling for every card.
+ */
+export const FREE_CARDS_COUNT_DOUBLE: boolean = false;
+
+/** The price fields that make a card not free. */
+export type CardPrice = { readonly essenceCost?: number; readonly costs?: { readonly detectionDelta?: number; readonly doomDelta?: number } };
+
+/** A card that costs nothing: no essence and no price paid on another clock. Unreadable → not free. */
+export function isFreeCard(card: CardPrice | undefined): boolean {
+  if (!card) return false;
+  const essence = card.essenceCost;
+  if (typeof essence !== 'number' || !Number.isFinite(essence) || essence > 0) return false;
+  const doom = card.costs?.doomDelta ?? 0;
+  const detection = card.costs?.detectionDelta ?? 0;
+  return !(doom > 0) && !(detection > 0);
+}
+
+/** The scale a card's `forecastDelta` is multiplied by on this step (a free card's: see {@link FREE_CARDS_COUNT_DOUBLE}). */
+export function cardOddsScaleFor(step: WeightStep | undefined, card?: CardPrice): number {
+  if (stepKeepsOwnNumbers(step)) return 1;
+  if (!FREE_CARDS_COUNT_DOUBLE && isFreeCard(card)) return 1;
+  return CARD_ODDS_SCALE;
 }
 
 /** A card's odds shift on this step, as the roll adds it and the hand shows it. */
-export function cardOddsShift(forecastDelta: number, step: WeightStep | undefined): number {
-  return Number.isFinite(forecastDelta) ? forecastDelta * cardOddsScaleFor(step) : 0;
+export function cardOddsShift(forecastDelta: number, step: WeightStep | undefined, card?: CardPrice): number {
+  return Number.isFinite(forecastDelta) ? forecastDelta * cardOddsScaleFor(step, card) : 0;
 }
 
 /** Is the actor held on a live "Asks you" thread? Missing thread or unreadable → false. */

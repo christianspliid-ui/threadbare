@@ -55,6 +55,7 @@ import {
   outcomeClause,
   outcomeSentence,
   priceRowFor,
+  foldGrowthOnLoss,
   lossRowFor,
   factionStandingSentence,
   gateStateSentence,
@@ -4105,9 +4106,10 @@ function withResolvedAftermathSummary(
       outcome: finalAction.outcome,
       steps: resolvedSteps,
     });
-    const summaryChanges = aftermathVariant
+    // 2026-12-16 — a lost ending says what was learned once, not a boon per Reach.
+    const summaryChanges = foldGrowthOnLoss(aftermathVariant
       ? [...changes, ...aftermathVariant.changes]
-      : changes;
+      : changes, finalAction.outcome, currentActorName);
     // THR-1964 — an "at a price" ending always names its price.
     const priceRow = priceRowFor({
       outcome: finalAction.outcome,
@@ -4138,7 +4140,7 @@ function withResolvedAftermathSummary(
     const wear = world
       ? applyLossWear(world.state, finalAction, template.reach, { actorName: currentActorName, sceneName: title, tick: world.tick })
       : null;
-    const endingRows = wear?.row ? [wear.row] : [];
+    const endingRows = wear?.row ? [wear.row] : wear?.wornRow ? [wear.wornRow] : [];
     const finalSummary: EncounterAftermathSummary = {
       encounterId: action.templateId,
       outcome: finalAction.outcome,

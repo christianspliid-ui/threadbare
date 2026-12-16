@@ -290,12 +290,23 @@ export function reachSummary(reachLabel: string, tierWord: string): string {
   return firstFittingStep(GOD_RAIL_REACH_SUMMARY_STEPS, (t) => t.replace('{reach}', reachLabel).replace('{tier}', tierWord));
 }
 
-/** "Goal · Holding" — the same trend table the opened block reads (THR-2183); "Goal · Doom lands first" while the race is shown (THR-2252). */
+/**
+ * "Goal 40% · Holding" — how full the nearest way to win is, then the same trend table the
+ * opened block reads (THR-2183); "Goal 40% · Doom lands first" while the race is shown
+ * (THR-2252). The percent answers "how far away is the Mandate" (agent players, round 4).
+ */
 export function mandateSummary(mandate: MandateRowView | null): string {
   if (!mandate) return '';
   // THR-2252 — while the race is shown, the row trades its trend word for the race word.
   const trend = mandate.race?.word ?? MANDATE_TREND_WORD[mandate.trend] ?? MANDATE_TREND_WORD.steady;
-  return firstFittingStep(GOD_RAIL_MANDATE_SUMMARY_STEPS, (t) => t.replace('{trend}', trend));
+  const pct = String(mandatePercent(mandate));
+  return firstFittingStep(GOD_RAIL_MANDATE_SUMMARY_STEPS, (t) => t.replace('{trend}', trend).replace('{pct}', pct));
+}
+
+/** The nearest way to win as a whole percent; a row without `nearest` reads its own progress. */
+export function mandatePercent(mandate: Pick<MandateRowView, 'progress'> & { nearest?: number }): number {
+  const fill = Number.isFinite(mandate.nearest) ? mandate.nearest! : mandate.progress;
+  return Math.round(Math.max(0, Math.min(1, Number.isFinite(fill) ? fill : 0)) * 100);
 }
 
 /**

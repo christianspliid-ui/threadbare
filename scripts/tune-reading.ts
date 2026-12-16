@@ -13,7 +13,8 @@
  * The last line printed is one JSON object: `{ seed, play, held, lost, firstLost, ends }`,
  * with `rolledWithCards` and `cardsTurned` (rolls the played cards turned from lost to held).
  * `--steps` also prints one JSON line per held step: its hand, the chance without and with
- * the cards, the roll, the outcome and the card lines the player read.
+ * the cards, the roll, the outcome and the card lines the player read; each hand entry is
+ * `id|state|cost|odds shift`. `--aftermath` also prints each held scene's ending rows.
  * A mortal is lost when they are dead, pruned, or have let go of the thread.
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
@@ -51,6 +52,8 @@ const map = (arg('--map') ?? 'medium') as MapSizePreset;
 const play = argv.includes('--play');
 /** `--steps`: also print one JSON line per held step (its hand, the bare chance, what the cards did). */
 const stepsOut = argv.includes('--steps');
+/** `--aftermath`: also print each held scene's ending rows (kind, polarity, category, title). */
+const aftermathOut = argv.includes('--aftermath');
 const quietLog = console.log;
 console.log = () => {}; console.warn = () => {};
 
@@ -110,7 +113,7 @@ for (const seed of seeds) {
         if (stepsOut) stepLog.set(`${live.actionId}:${live.currentStep}`, {
           tick: state.tick, template: live.templateId, step: live.currentStep, chore: isRoutineTemplate(live.templateId),
           bare: Number((phase?.baseForecast?.probability ?? NaN).toFixed?.(2)),
-          hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}`),
+          hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}|${Number(c.forecastDelta ?? 0).toFixed(2)}`),
         });
         for (const c of (phase?.cards ?? []) as any[]) {
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
@@ -144,6 +147,10 @@ for (const seed of seeds) {
       const lostIt = (LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome);
       const chore = isRoutineTemplate(a.templateId);
       scenes[chore ? (lostIt ? 'choresLost' : 'choresWon') : (lostIt ? 'lost' : 'won')]++;
+      if (aftermathOut && a.aftermathSummary) quietLog(JSON.stringify({
+        seed, aftermath: a.templateId, outcome: a.outcome, steps: a.stepOutcomes,
+        rows: ((a.aftermathSummary.changes ?? []) as any[]).map((c) => `${c.kind}|${c.polarity}|${c.category ?? ''}|${c.title ?? ''}`),
+      }));
     }
     for (const a of (state.unifiedActions ?? []) as any[]) for (const r of (a.stepProseHistory ?? []) as any[]) {
       if (held.has(a.actorId) && r.fate && r.fate.cardFreeProbability !== undefined) swings.set(`${a.actionId}:${r.index}`, r.cardSwing ?? 'same');

@@ -9,7 +9,9 @@ import {
   HELD_STORY_DIFFICULTY_RISE,
   cardOddsScaleFor,
   cardOddsShift,
+  FREE_CARDS_COUNT_DOUBLE,
   heldStoryDifficultyRise,
+  isFreeCard,
 } from '../godsHandWeight';
 import { collectNudgeModifiers } from '../encounters/nudges';
 import type { ActionStep } from '../../types/unifiedAction';
@@ -74,5 +76,32 @@ describe('cardOddsShift', () => {
     ]);
     expect(mods.find(m => m.source.endsWith('a'))?.delta).toBeCloseTo(0.1 * CARD_ODDS_SCALE);
     expect(mods.find(m => m.source.includes('t'))?.delta).toBeCloseTo(0.05);
+  });
+});
+
+describe('free cards', () => {
+  it('a card with no essence and no price on another clock is free; one with a doom price is not', () => {
+    expect(isFreeCard({ essenceCost: 0 })).toBe(true);
+    expect(isFreeCard({ essenceCost: 0, costs: { doomDelta: -1 } })).toBe(true);
+    expect(isFreeCard({ essenceCost: 0, costs: { doomDelta: 1 } })).toBe(false);
+    expect(isFreeCard({ essenceCost: 0, costs: { detectionDelta: 0.2 } })).toBe(false);
+    expect(isFreeCard({ essenceCost: 3 })).toBe(false);
+    expect(isFreeCard(undefined)).toBe(false);
+    expect(isFreeCard({})).toBe(false);
+  });
+
+  // Round 4 agent players: a held step opened Doomed and two free cards made it Fated.
+  it('moves the odds by its written amount, so free cards alone cannot lift a Doomed step past Perilous', () => {
+    expect(FREE_CARDS_COUNT_DOUBLE).toBe(false);
+    expect(cardOddsShift(0.08, dealt, { essenceCost: 0 })).toBeCloseTo(0.08);
+    expect(cardOddsShift(0.14, dealt, { essenceCost: 0, costs: { doomDelta: 1 } })).toBeCloseTo(0.14 * CARD_ODDS_SCALE);
+    expect(cardOddsShift(0.12, dealt, { essenceCost: 4 })).toBeCloseTo(0.12 * CARD_ODDS_SCALE);
+    const step = {
+      ...dealt,
+      nudges: [{ id: 'trait', forecastDelta: 0.08, essenceCost: 0 }, { id: 'paid', forecastDelta: 0.12, essenceCost: 5 }],
+    } as unknown as ActionStep;
+    const mods = collectNudgeModifiers(step, ['trait', 'paid']);
+    expect(mods.find(m => m.source.endsWith('trait'))?.delta).toBeCloseTo(0.08);
+    expect(mods.find(m => m.source.endsWith('paid'))?.delta).toBeCloseTo(0.12 * CARD_ODDS_SCALE);
   });
 });

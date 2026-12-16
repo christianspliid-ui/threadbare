@@ -72,6 +72,12 @@ export interface CardArmingDeps {
    * it as an argument rather than reading the context (which is inert there).
    */
   screenStore: GameScreenStore;
+  /**
+   * A scene (a chapter's veil or the Stage) is on screen. An armed card is put down when
+   * one opens, and says so: agent players (round 4) had a scene open mid-aim, their next
+   * click land on a card in it, and the armed card vanish without a word. Absent ⇒ false.
+   */
+  sceneOpen?: boolean;
 }
 
 export interface CardArming {
@@ -120,7 +126,7 @@ function traceArm(tick: number, actionId: string, event: UiCardArmEvent, origin:
   });
 }
 
-export function useCardArming({ gameState, runtime, castOnTarget, pushToast, openInspector, fogOff, screenStore }: CardArmingDeps): CardArming {
+export function useCardArming({ gameState, runtime, castOnTarget, pushToast, openInspector, fogOff, screenStore, sceneOpen = false }: CardArmingDeps): CardArming {
   const { state: screen, setArmed, setArmedCleared } = screenStore;
   const armed = screen.armed;
   const inspectorOpen = isInspectorOpen(screen.inspector);
@@ -280,6 +286,21 @@ export function useCardArming({ gameState, runtime, castOnTarget, pushToast, ope
       pushToast({ id: `toast_armed_cleared_${Date.now()}`, message: line, count: 1, createdTick: live.current.gameState.tick, expiresAt: Date.now() + CLEARED_TOAST_MS });
     }
   }, [armedId, inHand, setArmed, setArmedCleared, pushToast]);
+
+  // A scene opened over the aim: put the card down out loud, never under the scene.
+  useEffect(() => {
+    const a = live.current.armed;
+    if (!sceneOpen || !a) return;
+    traceArm(live.current.gameState.tick, a.actionId, 'disarmed', a.origin, a.target, 'scene_opened');
+    setArmed(null);
+    pushToast({
+      id: `toast_armed_scene_${Date.now()}`,
+      message: ARMED_WORDS.sceneOpened.replace('{card}', cardNameOf(a.actionId)),
+      count: 1,
+      createdTick: live.current.gameState.tick,
+      expiresAt: Date.now() + CLEARED_TOAST_MS,
+    });
+  }, [sceneOpen, setArmed, pushToast]);
 
   const cleared = screen.armedCleared;
   useEffect(() => {

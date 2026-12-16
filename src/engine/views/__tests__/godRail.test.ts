@@ -153,8 +153,8 @@ describe('godRail view model', () => {
     expect(reachSummary('Eye', 'Before It Happens')).toBe('Eye · Before It Happens');
     expect(reachSummary('A Very Long Reach Name', 'Thinning')).toBe('Thinning');
     for (const [trend, word] of Object.entries(MANDATE_TREND_WORD)) {
-      const s = mandateSummary({ trend } as unknown as Parameters<typeof mandateSummary>[0]);
-      expect(s).toBe(`Goal · ${word}`);
+      const s = mandateSummary({ trend, progress: 0.25 } as unknown as Parameters<typeof mandateSummary>[0]);
+      expect(s).toBe(`Goal 25% · ${word}`);
       expect(s.length).toBeLessThanOrEqual(GOD_RAIL_SUMMARY_MAX_CH);
     }
     expect(mandateSummary(null)).toBe('');
@@ -167,7 +167,7 @@ describe('godRail view model', () => {
     const withHooks = buildGodRail(makeState(), { ...ARGS, hookCount: 3 });
     expect(withHooks.rows.hooks).toMatchObject({ renders: true, summary: '3 unfinished' });
     expect(buildGodRail(makeState(), { ...ARGS, hookCount: 1 }).rows.hooks.summary).toBe('1 unfinished');
-    expect(vm.rows.mandate.summary === '' || vm.rows.mandate.summary.startsWith('Goal · ')).toBe(true);
+    expect(vm.rows.mandate.summary === '' || vm.rows.mandate.summary.startsWith('Goal ')).toBe(true);
     expect(vm.rows.reaches.summary === '' || vm.rows.reaches.summary.length <= GOD_RAIL_SUMMARY_MAX_CH).toBe(true);
   });
 

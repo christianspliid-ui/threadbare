@@ -11,7 +11,7 @@ import { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
 import type { HexTile } from '../../../types';
 import type { HexContentsVM } from '../hexContents';
-import { buildArmedTargets, buildArmedTargetsFrom, evaluateCardOnTarget, armedTargetWords, armedCardName, refKey, refForMapNode } from '../armedTargets';
+import { buildArmedTargets, buildArmedTargetsFrom, evaluateCardOnTarget, armedTargetWords, armedTakesWords, armedCardName, refKey, refForMapNode } from '../armedTargets';
 import { getUnifiedTemplateById } from '../../../data/unified-action-templates';
 import { ARMED_TARGET_WORDS } from '../../../data/view-content';
 import { KNOWLEDGE_SURFACES } from '../knowledge';
@@ -62,6 +62,15 @@ describe('evaluateCardOnTarget', () => {
     expect(evaluateCardOnTarget(state, WHISPER, { kind: 'agent', id: 'shutash' }).state).toBe('castable');
     expect(evaluateCardOnTarget(state, WHISPER, { kind: 'location', id: 'quarter' }).state).toBe('not_a_target');
     expect(evaluateCardOnTarget(state, WHISPER, { kind: 'hex', id: '3,4' }).state).toBe('not_a_target');
+  });
+
+  // Round 4 agent players: a place pick "just said 'cannot touch that', with no reason".
+  it('a refusal says what the card lands on', () => {
+    const v = evaluateCardOnTarget(world(), WHISPER, { kind: 'location', id: 'quarter' });
+    const name = armedCardName(getUnifiedTemplateById(WHISPER)!);
+    expect(v.reason).toBe(`${name} lands only on ${ARMED_TARGET_WORDS.actor}.`);
+    expect(armedTakesWords({ targetCategories: ['location'], targetSubtypes: ['settlement', 'town', 'city', 'shrine'] })).toBe('a town or a shrine');
+    expect(armedTakesWords({ targetCategories: ['location'], targetSubtypes: ['unheard_of'] })).toBe(ARMED_TARGET_WORDS.location);
   });
 
   it('the castable verdict carries the slot id the one cast path takes', () => {

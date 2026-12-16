@@ -405,7 +405,7 @@ export function collectNudgeModifiers(
         source: opposed
           ? `${CAST_MODIFIER_SOURCE_PREFIX}${opposed}`
           : `${NUDGE_MODIFIER_SOURCE_PREFIX}${id}`,
-        delta: cardOddsShift(nudge.forecastDelta, step),
+        delta: cardOddsShift(nudge.forecastDelta, step, nudge),
       });
     }
   }

@@ -174,8 +174,11 @@ describe('THR-1964 — the price row', () => {
     expect(priceRowFor({ ...base, outcome: 'success_at_cost', changes: [{ polarity: 'loss' }] })).toBeNull();
   });
 
-  it('is absent when a complication drew', () => {
-    expect(priceRowFor({ ...base, outcome: 'success_at_cost', changes: [], drewComplication: true })).toBeNull();
+  // Round 4 agent players: a "Won, at a price" ending showed only good rows. A complication
+  // is told in the step's prose, never as an ending row, so it cannot stand in for the price.
+  it('is present when a complication drew, because the ending rows would otherwise show no price', () => {
+    const row = priceRowFor({ ...base, outcome: 'success_at_cost', changes: [{ polarity: 'gain' }], drewComplication: true });
+    expect(row?.title).toBe(PRICE_ROW_TITLE);
   });
 
   it('is absent on every other outcome', () => {

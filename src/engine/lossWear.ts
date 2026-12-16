@@ -109,6 +109,54 @@ export const STORY_ENDED_PROPERTY = 'storyEnded';
 
 export const STORY_ENDING_ROW_ID = 'aftermath.story_ending';
 
+/**
+ * The row a held mortal's loss leaves when it does not end the story: the wear the loss
+ * just took, said so the player sees it before the last loss. Agent players (round 4):
+ * "losing barely hurt: reputation fell a little and I still got three boons", while the
+ * loss had quietly taken quintessence. The words change once another loss can end it.
+ */
+export const WORN_ROW_ID = 'aftermath.worn';
+export const WORN_ROW_TITLE = 'Worn down';
+export const WORN_ROW_LINES = {
+  /** The bar is above `STORY_ENDING_BELOW_RATIO`: no loss can end the story yet. */
+  wearing: 'The loss wore on {actor}.',
+  /** Below it: the next loss can end the story. */
+  thin: '{actor} is worn thin. Another loss could end {actor}\'s story.',
+} as const;
+
+export interface WornRow {
+  readonly id: string;
+  readonly kind: 'trait';
+  readonly title: string;
+  readonly detail: string;
+  readonly polarity: 'loss';
+  readonly actorId: string;
+  readonly actorName: string;
+  readonly concepts: readonly EncounterAftermathConceptRef[];
+  readonly stateNoun: EncounterAftermathConceptRef;
+  readonly direction: 'loss';
+  readonly storyWeight: 'beat';
+}
+
+/** The worn row for a loss that left this ratio. Pure. */
+export function wornRowFor(actorId: string, actorName: string, ratioAfter: number): WornRow {
+  const chip: EncounterAftermathConceptRef = { text: actorName, entityId: actorId, visualKind: 'agent', visualName: actorName };
+  const line = storyEndingChance(ratioAfter) > 0 ? WORN_ROW_LINES.thin : WORN_ROW_LINES.wearing;
+  return {
+    id: WORN_ROW_ID,
+    kind: 'trait',
+    title: WORN_ROW_TITLE,
+    detail: line.replace(/\{actor\}/g, actorName),
+    polarity: 'loss',
+    actorId,
+    actorName,
+    concepts: [chip],
+    stateNoun: chip,
+    direction: 'loss',
+    storyWeight: 'beat',
+  };
+}
+
 function clamp01(x: number): number {
   return Math.max(0, Math.min(1, x));
 }
@@ -174,6 +222,8 @@ export interface LossWearResult {
   readonly ratioAfter: number;
   readonly ending?: StoryEndingKind;
   readonly row?: StoryEndingRow;
+  /** A loss that did not end the story: what it wore away ({@link wornRowFor}). */
+  readonly wornRow?: WornRow;
 }
 
 /**
@@ -239,13 +289,13 @@ export function applyLossWear(
       markKind: 'wear',
       summary: `Loss wear: ${action.actorId} ${wearBefore.toFixed(2)}→${wearAfter.toFixed(2)}, quintessence ratio ${ratioAfter.toFixed(2)}, ending chance ${chance.toFixed(2)}, roll ${roll.toFixed(2)}`,
     });
-    if (chance <= 0 || roll >= chance) return { wearBefore, wearAfter, ratioAfter };
+    if (chance <= 0 || roll >= chance) return { wearBefore, wearAfter, ratioAfter, wornRow: wornRowFor(node.id, args.actorName, ratioAfter) };
 
     const kind: StoryEndingKind = isFirst ? 'death' : (STORY_ENDING_BY_REACH[reach] ?? 'grief');
     if (kind === 'death') {
       markMortalDead(state.graph, node.id, args.tick, { cause: 'worn_down', mode: 'retain' });
       // A ward or an echo kept them alive: the story goes on.
-      if (state.graph.getNode(node.id)?.properties.deceased !== true) return { wearBefore, wearAfter, ratioAfter };
+      if (state.graph.getNode(node.id)?.properties.deceased !== true) return { wearBefore, wearAfter, ratioAfter, wornRow: wornRowFor(node.id, args.actorName, ratioAfter) };
     } else if (state.ascendantId) {
       for (const e of state.graph.getOutgoingEdges(state.ascendantId, 'thread')) {
         if (e.target === node.id) state.graph.removeEdge(e.id);
