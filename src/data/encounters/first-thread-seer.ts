@@ -578,7 +578,7 @@ export const SEER_THE_POLE_ON_THE_HILL: UnifiedActionTemplate = threadScene({
     '{cast:gerrit} has followed her up, out of breath. He says it will frighten people. He says there will be a white rag one night and no frost, and then where will they be. ' +
     'He is right about that. {name} has been wrong before. It has always been in private.',
   won: '{name} held the pole while {cast:hanne} tamped the earth. She ran up no rag that night, since the sky said nothing, and told {cast:gerrit} that an empty pole was a reading too.',
-  lost: '{name} said that a rag could not explain itself, and that a reading wanted a person to carry it. {cast:hanne} said that the person had carried the last two to the wrong door. She took the pole back down.',
+  lost: '{name} said that a rag could not explain itself, and that a reading wanted a person to carry it. {cast:hanne} said that her barley had waited on a person once. She took the pole back down.',
   dealTags: ['presence', 'craft'],
   cards: [
     {
