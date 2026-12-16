@@ -32,6 +32,10 @@ import { FIRST_THREAD_MARTYR, MARTYR_HOW_LONG_HE_CALLED_ID, MARTYR_ON_DOVS_ROPE_
 import { CARTOGRAPHER_BLACK_HANDS_ID, CARTOGRAPHER_THE_SECOND_COMMISSION_ID, FIRST_THREAD_CARTOGRAPHER } from './encounters/first-thread-cartographer';
 import { FIRST_THREAD_ORACLE, ORACLE_THE_REST_OF_IT_ID, ORACLE_WHY_SHE_WATCHES_ID } from './encounters/first-thread-oracle';
 import { FIRST_THREAD_MASON, MASON_NOT_SURE_ID, MASON_THE_SOUTHERNER_ID } from './encounters/first-thread-mason';
+import { ELDER_NO_MORE_THAN_THAT_ID, ELDER_UNINVITED_ID, FIRST_THREAD_ELDER } from './encounters/first-thread-elder';
+import { FIRST_THREAD_GEOMANCER, GEOMANCER_A_DATE_FOR_MIDSUMMER_ID, GEOMANCER_WHAT_THE_TIMBER_WILL_BEAR_ID } from './encounters/first-thread-geomancer';
+import { FIRST_THREAD_SEER, SEER_TELL_ME_FIRST_ID, SEER_WHOSE_BARLEY_ID } from './encounters/first-thread-seer';
+import { APOSTLE_PROOF_ID, APOSTLE_WHY_HE_WENT_ID, FIRST_THREAD_APOSTLE } from './encounters/first-thread-apostle';
 
 export type FirstThreadPole = 'a' | 'b';
 
@@ -226,6 +230,30 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     tempered: 'a',
     unknown: 'a',
   },
+  'vignette.stone.elder': {
+    a: { templateId: ELDER_NO_MORE_THAN_THAT_ID, seedLabel: 'The old rule held at her bench. Old Harrow\'s widow has thought of a little more it might mean.' },
+    b: { templateId: ELDER_UNINVITED_ID, seedLabel: 'The Harrows have stopped bringing things to her bench. They are settling one at the water.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
+  'vignette.stone.geomancer': {
+    a: { templateId: GEOMANCER_A_DATE_FOR_MIDSUMMER_ID, seedLabel: 'The priests have sent for him at last. They want a date.' },
+    b: { templateId: GEOMANCER_WHAT_THE_TIMBER_WILL_BEAR_ID, seedLabel: 'Bertil has been down to look at the timber under the temple again.' },
+    tempered: 'a',
+    unknown: 'a',
+  },
+  'vignette.star.seer': {
+    a: { templateId: SEER_TELL_ME_FIRST_ID, seedLabel: 'The frost came as she said. The headman is walking up to her hut with a jug.' },
+    b: { templateId: SEER_WHOSE_BARLEY_ID, seedLabel: 'The frost took the late barley. Somebody remembers the seer looking up at the feast.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
+  'vignette.star.apostle': {
+    a: { templateId: APOSTLE_PROOF_ID, seedLabel: 'He was sick and did not die. The village has decided what that proves.' },
+    b: { templateId: APOSTLE_WHY_HE_WENT_ID, seedLabel: 'The boy who watched him leave from the sick-house door has set out on foot.' },
+    tempered: 'a',
+    unknown: 'a',
+  },
   'vignette.gold.smuggler': {
     a: { templateId: SMUGGLER_HER_OWN_GARRISON_ID, seedLabel: 'The captain who wrote his face down has the fever on her own side of the river.' },
     b: { templateId: SMUGGLER_WHERE_HE_WAS_ID, seedLabel: 'Someone on the far side wants to know where the medicine was for three nights.' },
@@ -273,6 +301,10 @@ export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
   ...FIRST_THREAD_CARTOGRAPHER,
   ...FIRST_THREAD_ORACLE,
   ...FIRST_THREAD_MASON,
+  ...FIRST_THREAD_ELDER,
+  ...FIRST_THREAD_GEOMANCER,
+  ...FIRST_THREAD_SEER,
+  ...FIRST_THREAD_APOSTLE,
 ];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */
