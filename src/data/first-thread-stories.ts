@@ -18,6 +18,8 @@ import { FIRST_THREAD_ORATOR, ORATOR_HIS_OLD_CRATE_ID, ORATOR_WITHOUT_A_CROWD_ID
 import { CHAMPION_THE_THIRD_ROW_ID, CHAMPION_THREE_PURSES_ID, FIRST_THREAD_CHAMPION } from './encounters/first-thread-champion';
 import { FIRST_THREAD_TACTICIAN, TACTICIAN_ONE_OF_THE_FORTY_ID, TACTICIAN_THE_TALLY_SHE_BURNED_ID } from './encounters/first-thread-tactician';
 import { DIVINER_ONE_SILVER_ID, DIVINER_PAID_TO_ANSWER_ID, FIRST_THREAD_DIVINER } from './encounters/first-thread-diviner';
+import { FIRST_THREAD_INFILTRATOR, INFILTRATOR_A_SERVANTS_HAND_ID, INFILTRATOR_WHAT_THE_SERVANTS_SAW_ID } from './encounters/first-thread-infiltrator';
+import { FIRST_THREAD_SCOUT, SCOUT_THANK_HER_OR_HANG_HER_ID, SCOUT_WHO_SAW_THEM_ID } from './encounters/first-thread-scout';
 
 export type FirstThreadPole = 'a' | 'b';
 
@@ -122,6 +124,30 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     tempered: 'a',
     unknown: 'b',
   },
+  'vignette.shadow.infiltrator': {
+    a: {
+      templateId: INFILTRATOR_A_SERVANTS_HAND_ID,
+      seedLabel: 'The man who did not drink is looking for the servant who stopped him.',
+    },
+    b: {
+      templateId: INFILTRATOR_WHAT_THE_SERVANTS_SAW_ID,
+      seedLabel: 'The widow of the man who drank is asking every servant what they saw.',
+    },
+    tempered: 'a',
+    unknown: 'b',
+  },
+  'vignette.eye.scout': {
+    a: {
+      templateId: SCOUT_THANK_HER_OR_HANG_HER_ID,
+      seedLabel: 'The general has not decided whether to thank her or hang her.',
+    },
+    b: {
+      templateId: SCOUT_WHO_SAW_THEM_ID,
+      seedLabel: 'The warband she counted went somewhere after it broke camp.',
+    },
+    tempered: 'a',
+    unknown: 'b',
+  },
 };
 
 /** The return owed to a First, from the record of her opening scene. Undefined when her vignette has no thread. */
@@ -149,6 +175,8 @@ export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
   ...FIRST_THREAD_CHAMPION,
   ...FIRST_THREAD_TACTICIAN,
   ...FIRST_THREAD_DIVINER,
+  ...FIRST_THREAD_INFILTRATOR,
+  ...FIRST_THREAD_SCOUT,
 ];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */
