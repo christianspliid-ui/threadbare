@@ -24,7 +24,9 @@ const EVAL_READING_SHARE = 0.8;
 const EVAL_WORLD_MOVES_S = 300;
 const EVAL_TICK_MS = 250;
 const EVAL_AGENT_VERDICT = 3;
-const EVAL_FIRST_STORY_SHARE = 0.6;
+// Of the chapters a player is shown for the First (chores are never shown), the share that
+// arrive because of who she is or what she did: her own thread, a sequel, her work. A guess.
+const EVAL_FIRST_OWN_SHARE = 0.4;
 const EVAL_NAMED_CAST_SHARE = 0.7;
 const EVAL_PROMISE_KEPT_SHARE = 0.9;
 const EVAL_SEQUEL_RETURN_SHARE = 0.8;
@@ -81,9 +83,12 @@ function computeEvals(D) {
   const chapters = played().map(p => (p.firstChapters ?? []).map(c => String(c).split(':')[0]));
   if (chapters.some(c => c.length) && sceneRow.size) {
     const isStory = id => sceneRow.has(id) && !sceneRow.get(id).routine;
-    const all = sum(chapters.map(c => c.length));
-    const stories = sum(chapters.map(c => c.filter(isStory).length));
-    add('stories', 'first-story-share', "The First's chapters that are stories, not chores", `${pct(stories / all)} (${num(stories)} of ${num(all)})`, `at least ${pct(EVAL_FIRST_STORY_SHARE)}`, stories / all >= EVAL_FIRST_STORY_SHARE, 'player');
+    // Chores never notify and are not in the ledger, so they are not counted: the old row
+    // (stories against chores) measured something no player sees. A chapter is hers when its
+    // scene cannot be drawn from the deck and so only arrives planted: her thread, a sequel, her work.
+    const shown = sum(chapters.map(c => c.filter(isStory).length));
+    const own = sum(chapters.map(c => c.filter(id => isStory(id) && sceneRow.get(id).drawable === false).length));
+    if (shown) add('stories', 'first-own-chapters', "The First's chapters that follow from her own story", `${pct(own / shown)} (${num(own)} of ${num(shown)})`, `at least ${pct(EVAL_FIRST_OWN_SHARE)}`, own / shown >= EVAL_FIRST_OWN_SHARE, 'player');
     const repeats = sum(chapters.map(c => { const seen = new Set(); let n = 0; for (const id of c.filter(isStory)) { if (seen.has(id)) n += 1; seen.add(id); } return n; }));
     add('stories', 'story-repeats', 'Stories told twice to the First in one age', `${num(repeats)} in ${played().length} ages`, 'none', repeats === 0, 'player');
   }
