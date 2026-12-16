@@ -17,11 +17,16 @@
  * one short line per result. The fight's consequence chips are plan doc 4's.
  */
 
-import type { AftermathVariant, UnifiedActionTemplate } from '../../types/unifiedAction';
+import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import type { FightResult } from '../../types/fight';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../../types/encounter';
-import { FIGHT_RESULT_CHOICE_PREFIX } from '../fight-constants';
 import { fightBlock, fightResultIndex } from '../fights/fightBlock';
+import {
+  FIGHT_LOSS_GRAVE_SIGNIFICANCE, FIGHT_LOSS_MARK_SEVERITY, FIGHT_LOSS_URGE_AWAY, FIGHT_LOSS_URGE_SLIGHT,
+  FIGHT_LOSS_URGE_TICKS, FIGHT_LOSS_URGE_TOWARD, FIGHT_LOSS_WORD_SIGNIFICANCE,
+  fightFallback, fightResultVariants,
+} from '../fights/fightLosses';
+import type { FightLossEndings } from '../fights/fightLosses';
 
 export const FIGHT_LAIR_CONFRONT_ID = 'fight.lair.confront';
 
@@ -56,9 +61,95 @@ const RESULT_LINES: Readonly<Record<FightResult, string>> = {
   struck_down: '{target} struck {name} down in the mouth of its den.',
 };
 
-function resultVariant(result: FightResult): AftermathVariant {
-  return { overview: RESULT_LINES[result], changes: [] };
-}
+/**
+ * What a lost fight at the den leaves (2026-12-16): the beast learns, the country
+ * hears, and the mortal carries it. See `fightLosses.ts`.
+ */
+const LOSSES: FightLossEndings = {
+  yielded: {
+    overview:
+      '{name} gave ground and backed out of the den, and {target} let them go. '
+      + 'It followed as far as the mouth of the den and stood there in daylight to watch them down the path. '
+      + 'It had never come out by day before.',
+    changes: [{
+      id: 'lair_lost_yielded_bolder',
+      kind: 'shell_state',
+      title: 'It comes out by day now',
+      detail: '{target} watched {name} back away and learned something from it. People near {location} will meet it on the paths.',
+      polarity: 'loss',
+      concepts: [{ text: 'learned something', tooltipId: 'ui.knowledge' }],
+    }],
+    effects: [
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'Herders have seen the beast from the den out in daylight. They take their flocks the long way round now.',
+      },
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { duel: FIGHT_LOSS_URGE_TOWARD },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Backed out of a beast\'s den once, and means to go back in.',
+      },
+      {
+        kind: 'hidden_mark', category: 'reputation_note', severity: FIGHT_LOSS_MARK_SEVERITY,
+        label: 'Backed out of a beast\'s den, and was let go',
+        revealFamilies: ['monster', 'iron'],
+      },
+    ],
+  },
+  routed: {
+    overview:
+      '{name} broke and ran from {target}\'s den, and did not stop until the trees thinned. '
+      + 'It did not give chase. It did not need to. '
+      + 'By evening everyone in {location} had heard about the hunter who came down the hill running.',
+    changes: [{
+      id: 'lair_lost_routed_seen',
+      kind: 'shell_state',
+      title: 'Seen running',
+      detail: 'Word of the run down the hill has reached {location}, and {name}\'s standing there has fallen.',
+      polarity: 'loss',
+      concepts: [{ text: 'standing', tooltipId: 'ui.standing' }],
+    }],
+    effects: [
+      { kind: 'reputation_tally', key: 'iron.negative', delta: 1 },
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { duel: FIGHT_LOSS_URGE_AWAY, explore: -FIGHT_LOSS_URGE_SLIGHT },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Ran from a beast\'s den, and has kept clear of fights and wild places since.',
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'A hunter came down from a beast\'s den at a run, and the den behind them is still held.',
+      },
+    ],
+  },
+  struck_down: {
+    overview:
+      '{target} struck {name} down in the mouth of its den. '
+      + 'Whoever found them carried them back the long way, past trees the beast had marked. '
+      + 'The den near {location} has a name now, and people say it quietly.',
+    changes: [{
+      id: 'lair_lost_struck_named',
+      kind: 'shell_state',
+      title: 'A den with a name',
+      detail: '{target} struck down a hunter, and the country near {location} knows it. The next to go in will go in afraid.',
+      polarity: 'loss',
+      concepts: [{ text: 'knows it', tooltipId: 'ui.knowledge' }],
+    }],
+    effects: [
+      {
+        kind: 'hidden_mark', targetAgentId: '$target', category: 'reputation_note', severity: FIGHT_LOSS_MARK_SEVERITY,
+        label: 'Struck down a hunter at the mouth of its den, and the country knows it',
+        revealFamilies: ['monster', 'iron'],
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_GRAVE_SIGNIFICANCE,
+        message: 'A hunter was struck down at the mouth of a beast\'s den. People nearby say the den\'s name quietly now.',
+      },
+    ],
+  },
+};
 
 export const FIGHT_LAIR_CONFRONT: UnifiedActionTemplate = {
   id: FIGHT_LAIR_CONFRONT_ID,
@@ -67,6 +158,8 @@ export const FIGHT_LAIR_CONFRONT: UnifiedActionTemplate = {
     risk: 'be struck down at the mouth of the den',
     won: 'overcame the beast in its den',
     lost: 'came out of the den beaten',
+    // critical_failure is `routed` or `struck_down` (FIGHT_RESULT_ACTION_OUTCOME): this holds for both.
+    lostBadly: 'came out of the den broken',
   },
   name: 'The Beast in Its Den',
   description: '{name} goes into the den to face {target}.',
@@ -90,14 +183,7 @@ export const FIGHT_LAIR_CONFRONT: UnifiedActionTemplate = {
   },
   aftermathConfig: {
     branchOnStep: fightResultIndex(STEPS),
-    variants: Object.fromEntries(
-      (Object.keys(RESULT_LINES) as FightResult[]).map(
-        (result) => [`${FIGHT_RESULT_CHOICE_PREFIX}${result}`, resultVariant(result)],
-      ),
-    ),
-    fallback: {
-      overview: 'The fight in the den near {location} is over.',
-      changes: [],
-    },
+    variants: fightResultVariants(RESULT_LINES, LOSSES),
+    fallback: fightFallback('The fight in the den near {location} is over.', LOSSES),
   },
 };
