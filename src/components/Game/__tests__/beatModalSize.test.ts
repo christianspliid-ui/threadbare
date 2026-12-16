@@ -15,6 +15,12 @@ describe('beatModalSize (THR-1820)', () => {
     expect(beatModalSize(4)).toBe('m');
   });
 
+  it('L past four cards, so a fifth stands in the row instead of under the button', () => {
+    expect(beatModalSize(5)).toBe('l');
+    const row = 5 * CARD_WIDTH_PX + 4 * 12;
+    expect(row).toBeLessThanOrEqual(1280 - 2 * 20);
+  });
+
   it('a four-card row at the hand gap fits inside M at 1080p (960 − 2 × 20 padding)', () => {
     const row = 4 * CARD_WIDTH_PX + 3 * 12;
     expect(row).toBeLessThanOrEqual(960 - 2 * 20);

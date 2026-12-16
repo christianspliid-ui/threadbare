@@ -64,16 +64,9 @@ const DOOM_CARD_BLUEPRINTS: Record<
   ]
 > = {
   breach: [
-    {
-      key: 'hairline_rifts',
-      title: 'Hairline Rifts',
-      description: 'Thin places open in the horizon; a few hexes begin to rot from the edge inward.',
-      effectType: 'hex_corruption',
-      targetKind: 'random_hexes',
-      targetCount: DOOM_CARD_HEX_TARGET_COUNT,
-      magnitude: DOOM_CARD_HEX_DELTA,
-      effectSummary: 'Corruption spreads across the frontier.',
-    },
+    // Stage 1 is "Strange Whispers" and stage 2 "Reality Cracks": the whispers card
+    // leads and the rifts follow, so the stage-two popup no longer titles a card
+    // about whispers "Reality Cracks" (agent players, 2026-12-14).
     {
       key: 'borrowed_voices',
       title: 'Borrowed Voices',
@@ -83,6 +76,16 @@ const DOOM_CARD_BLUEPRINTS: Record<
       targetCount: DOOM_CARD_LOCATION_TARGET_COUNT,
       magnitude: DOOM_CARD_UNREST_DELTA,
       effectSummary: 'Unrest spikes in exposed settlements.',
+    },
+    {
+      key: 'hairline_rifts',
+      title: 'Hairline Rifts',
+      description: 'Thin places open in the horizon; a few hexes begin to rot from the edge inward.',
+      effectType: 'hex_corruption',
+      targetKind: 'random_hexes',
+      targetCount: DOOM_CARD_HEX_TARGET_COUNT,
+      magnitude: DOOM_CARD_HEX_DELTA,
+      effectSummary: 'Corruption spreads across the frontier.',
     },
     {
       key: 'barrier_thinning',

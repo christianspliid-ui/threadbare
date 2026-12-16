@@ -21,11 +21,16 @@
  * line so every key resolves.
  */
 
-import type { ActionStep, AftermathVariant, UnifiedActionTemplate } from '../../types/unifiedAction';
+import type { ActionStep, UnifiedActionTemplate } from '../../types/unifiedAction';
 import type { FightResult } from '../../types/fight';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../../types/encounter';
-import { FIGHT_RESULT_CHOICE_PREFIX } from '../fight-constants';
 import { fightBlock, fightResultIndex } from '../fights/fightBlock';
+import {
+  FIGHT_LOSS_GRAVE_SIGNIFICANCE, FIGHT_LOSS_MARK_SEVERITY, FIGHT_LOSS_URGE_AWAY, FIGHT_LOSS_URGE_SLIGHT,
+  FIGHT_LOSS_URGE_TICKS, FIGHT_LOSS_URGE_TOWARD, FIGHT_LOSS_WORD_SIGNIFICANCE,
+  fightFallback, fightResultVariants,
+} from '../fights/fightLosses';
+import type { FightLossEndings } from '../fights/fightLosses';
 
 export const FIGHT_DUEL_BOUNTY_ID = 'fight.duel.bounty';
 export const FIGHT_DUEL_BOUNTY_DEFENCE_ID = 'fight.duel.bounty_defence';
@@ -80,13 +85,173 @@ const HUNTED_RESULT_LINES: Readonly<Record<FightResult, string>> = {
   driven_off: '{target} backed away from {name}. The price still stands.',
 };
 
-function variants(lines: Readonly<Record<FightResult, string>>): Record<string, AftermathVariant> {
-  return Object.fromEntries(
-    (Object.keys(lines) as FightResult[]).map(
-      (result) => [`${FIGHT_RESULT_CHOICE_PREFIX}${result}`, { overview: lines[result], changes: [] }],
-    ),
-  );
-}
+/**
+ * What a lost bounty duel leaves, from the hunter's side (2026-12-16). None claims the
+ * price changed hands: a lost duel never collects. See `fightLosses.ts`.
+ */
+const HUNTER_LOSSES: FightLossEndings = {
+  yielded: {
+    overview:
+      '{name} gave way to {target}, and the price on {target}\'s head still stands. '
+      + 'Worse, {target} now knows the face of the one who came to collect it, and knows that face can be beaten.',
+    changes: [{
+      id: 'bounty_lost_yielded_known',
+      kind: 'shell_state',
+      title: 'Known to the hunted',
+      detail: '{target} knows {name}\'s face now, and why {name} came. The next meeting will not be of {name}\'s choosing.',
+      polarity: 'loss',
+      concepts: [{ text: 'The next meeting', tooltipId: 'ui.knowledge' }],
+    }],
+    effects: [
+      {
+        kind: 'hidden_mark', category: 'reputation_note', severity: FIGHT_LOSS_MARK_SEVERITY,
+        label: 'Came to collect a price on an old comrade\'s head and gave way; the hunted knows the hunter\'s face',
+        revealFamilies: ['shadow.retribution', 'iron'],
+      },
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { duel: FIGHT_LOSS_URGE_TOWARD },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Gave way to the one with a price on their head, and wants another try at it.',
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'A hunter came for a price and went away without it. The price still stands.',
+      },
+    ],
+  },
+  routed: {
+    overview:
+      '{name} ran from {target}, and the price on {target}\'s head still stands. '
+      + 'Whoever posted it will hear who failed to collect. Hunters who run do not get offered the next name.',
+    changes: [{
+      id: 'bounty_lost_routed_posters',
+      kind: 'shell_state',
+      title: 'The ones who posted it will hear',
+      detail: 'Word that {name} ran will reach whoever put up the price, and {name}\'s standing has fallen.',
+      polarity: 'loss',
+      concepts: [{ text: 'standing', tooltipId: 'ui.standing' }],
+    }],
+    effects: [
+      { kind: 'reputation_tally', key: 'iron.negative', delta: 1 },
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { duel: FIGHT_LOSS_URGE_AWAY },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Ran from a price they came to collect, and has kept away from fights since.',
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'A hunter ran from the one they came to collect. The price still stands, and fewer will take it up.',
+      },
+    ],
+  },
+  struck_down: {
+    overview:
+      '{target} cut {name} down. The price on {target}\'s head still stands, '
+      + 'and whoever takes it up next will know exactly what it cost the last one.',
+    changes: [{
+      id: 'bounty_lost_struck_cost',
+      kind: 'shell_state',
+      title: 'What the price cost',
+      detail: 'A hunter fell trying to collect it. {target} is harder to hunt now, and knows it.',
+      polarity: 'loss',
+      concepts: [{ text: 'harder to hunt', tooltipId: 'ui.knowledge' }],
+    }],
+    effects: [
+      {
+        kind: 'hidden_mark', targetAgentId: '$target', category: 'reputation_note', severity: FIGHT_LOSS_MARK_SEVERITY,
+        label: 'Cut down a hunter who came for the price on their head',
+        revealFamilies: ['shadow.retribution', 'iron'],
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_GRAVE_SIGNIFICANCE,
+        message: 'A hunter was cut down by the one they came to collect. The price still stands.',
+      },
+    ],
+  },
+};
+
+/**
+ * The hunted's side. `yielded` and `struck_down` may have paid the price (the chronicle
+ * line says when), so neither ending claims it either way.
+ */
+const HUNTED_LOSSES: FightLossEndings = {
+  yielded: {
+    overview:
+      '{name} gave way to {target}. '
+      + 'Whatever {target} came away with, {name} is alive to remember who took it, and which road they left by.',
+    changes: [{
+      id: 'hunted_lost_yielded_remembers',
+      kind: 'shell_state',
+      title: 'Alive, and remembering',
+      detail: '{name} knows the hunter\'s face now. {target} has made an enemy who saw everything.',
+      polarity: 'loss',
+      concepts: [{ text: 'an enemy', tooltipId: 'ui.reputation_with' }],
+    }],
+    effects: [
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { duel: FIGHT_LOSS_URGE_TOWARD },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Was run down by a hunter, and thinks about the hunter more than is good for them.',
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'A hunter caught up with the one they were hunting, and the hunted gave way.',
+      },
+    ],
+  },
+  routed: {
+    overview:
+      '{name} ran from {target}, and got away. The price on {name}\'s head still stands. '
+      + '{name} sleeps lighter now, and somewhere other than where they slept before.',
+    changes: [{
+      id: 'hunted_lost_routed_on_the_run',
+      kind: 'shell_state',
+      title: 'On the run',
+      detail: 'The price on {name}\'s head still stands. {name} keeps off known roads and away from familiar faces.',
+      polarity: 'loss',
+      concepts: [{ text: 'known roads', tooltipId: 'ui.knowledge' }],
+    }],
+    effects: [
+      {
+        kind: 'plant_compulsion', targetAgentId: '$actor',
+        encounterBias: { trade: -FIGHT_LOSS_URGE_SLIGHT, lead: -FIGHT_LOSS_URGE_SLIGHT, explore: FIGHT_LOSS_URGE_SLIGHT },
+        durationTicks: FIGHT_LOSS_URGE_TICKS,
+        narrativeHook: 'Ran from a hunter with a price to collect, and keeps moving since.',
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_WORD_SIGNIFICANCE,
+        message: 'Someone with a price on their head ran from the hunter and got away. The hunter is still asking.',
+      },
+    ],
+  },
+  struck_down: {
+    overview:
+      '{target} cut {name} down, and went away with what they came for. '
+      + 'The people near {location} saw who did it, and they will know that face again.',
+    changes: [{
+      id: 'hunted_lost_struck_hunter_known',
+      kind: 'shell_state',
+      title: 'The hunter is known',
+      detail: 'Those near {location} saw who came for {name}. {target} will not be welcome there again.',
+      polarity: 'loss',
+      concepts: [{ text: 'not be welcome', tooltipId: 'ui.reputation_with' }],
+    }],
+    effects: [
+      {
+        kind: 'hidden_mark', targetAgentId: '$target', category: 'reputation_note', severity: FIGHT_LOSS_MARK_SEVERITY,
+        label: 'Ran down a mortal for the price on their head, in front of witnesses',
+        revealFamilies: ['shadow.retribution', 'iron'],
+      },
+      {
+        kind: 'recent_event', eventType: 'ripple_consequence', significance: FIGHT_LOSS_GRAVE_SIGNIFICANCE,
+        message: 'A hunter cut down the one they came for, and was seen doing it.',
+      },
+    ],
+  },
+};
 
 /** What both templates share with the grudge duel. */
 const DUEL_SHAPE = {
@@ -119,6 +284,8 @@ export const FIGHT_DUEL_BOUNTY: UnifiedActionTemplate = {
     // yielded, routed and struck_down (a double knockout included), none of which collect.
     won: 'came for an old comrade with a price on their head',
     lost: 'let the price on an old comrade\'s head go unpaid',
+    // `routed` or `struck_down`: neither collects.
+    lostBadly: 'was broken by the old comrade they came to collect',
   },
   steps: HUNTER_STEPS,
   narrativeTemplates: {
@@ -128,11 +295,8 @@ export const FIGHT_DUEL_BOUNTY: UnifiedActionTemplate = {
   },
   aftermathConfig: {
     branchOnStep: fightResultIndex(HUNTER_STEPS),
-    variants: variants(HUNTER_RESULT_LINES),
-    fallback: {
-      overview: 'The fight between {name} and {target} near {location} is over.',
-      changes: [],
-    },
+    variants: fightResultVariants(HUNTER_RESULT_LINES, HUNTER_LOSSES),
+    fallback: fightFallback('The fight between {name} and {target} near {location} is over.', HUNTER_LOSSES),
   },
 };
 
@@ -150,6 +314,7 @@ export const FIGHT_DUEL_BOUNTY_DEFENCE: UnifiedActionTemplate = {
     // struck_down (collected) and routed (got away), so it says only who came off worse.
     won: 'sent the hunter away unpaid',
     lost: 'came off worse against the hunter who came for them',
+    lostBadly: 'came off far worse against the hunter who came for them',
   },
   steps: HUNTED_STEPS,
   narrativeTemplates: {
@@ -159,10 +324,7 @@ export const FIGHT_DUEL_BOUNTY_DEFENCE: UnifiedActionTemplate = {
   },
   aftermathConfig: {
     branchOnStep: fightResultIndex(HUNTED_STEPS),
-    variants: variants(HUNTED_RESULT_LINES),
-    fallback: {
-      overview: 'The fight between {name} and {target} near {location} is over.',
-      changes: [],
-    },
+    variants: fightResultVariants(HUNTED_RESULT_LINES, HUNTED_LOSSES),
+    fallback: fightFallback('The fight between {name} and {target} near {location} is over.', HUNTED_LOSSES),
   },
 };

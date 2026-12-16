@@ -24,7 +24,7 @@ import { ENRICHED_DILEMMA_LIBRARY } from '../../data/meeting-dilemma-library';
 import { MEETING_BOND_TEST } from '../../data/meeting-bond-test';
 import { clearMeetingDebugState, publishMeetingDebugState } from './meetingDebugState';
 import { selectFormativeFateLine } from '../../engine/meetingFateLine';
-import { coldOpenHand } from '../../engine/coldOpen';
+import { coldOpenHand, coldOpenSceneFor } from '../../engine/coldOpen';
 import { DILEMMA_TEMPLATES } from '../../data/meeting-content';
 import { SENSING_OPENING_PROSE, SENSING_OPENING_FALLBACK } from '../../data/meeting-narrative-prose';
 import type { NudgeSpendRequest } from '../Game/encounter-stage/nudgeCommit';
@@ -176,7 +176,15 @@ export function MeetTheFirstFlow({
     );
   }, [selectedCandidate, locationSubtype, seed, lens]);
 
-  const dilemmas = useMemo(() => dilemmaSelection?.dilemmas ?? [], [dilemmaSelection]);
+  // The cold open plays the scene written for her own moment, when there is one.
+  const openingScene = useMemo(
+    () => (coldOpen ? coldOpenSceneFor(selectedCandidate?.vignetteId) : null),
+    [coldOpen, selectedCandidate],
+  );
+  const dilemmas = useMemo(
+    () => (openingScene ? [openingScene] : dilemmaSelection?.dilemmas ?? []),
+    [openingScene, dilemmaSelection],
+  );
 
   const handleBondComplete = useCallback((
     editedName: string | undefined,
@@ -206,7 +214,7 @@ export function MeetTheFirstFlow({
     // Why this god got these tests, persisted alongside what they chose to do
     // about them (THR-1213 slice 2). Selection runs flow-time, not in the tick
     // loop, so this record is the inspectability channel in place of a trace.
-    if (dilemmaSelection) {
+    if (dilemmaSelection && !openingScene) {
       result.meetingChoiceRecord.dilemmaSelection = dilemmaSelection.record;
     }
 
@@ -221,6 +229,7 @@ export function MeetTheFirstFlow({
     tick,
     selectedCandidateIndex,
     dilemmaSelection,
+    openingScene,
     onComplete,
   ]);
 

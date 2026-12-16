@@ -10,7 +10,9 @@
 import {
   FIRST_USE_CAPTIONS,
   FIRST_USE_CAPTIONS_MAX_VISIBLE,
+  FIRST_USE_CAPTION_SPOT,
   FIRST_USE_CAPTION_STORE_PREFIX,
+  type FirstUseCaptionId,
 } from '../../data/first-use-captions';
 
 export interface FirstUseCaptionSnapshot {
@@ -52,10 +54,20 @@ export function getFirstUseCaptionSnapshot(): FirstUseCaptionSnapshot {
   if (snapshot) return snapshot;
   const dismissed = ORDER.filter(readDismissed);
   const waiting = ORDER.filter(id => (mounted.get(id) ?? 0) > 0 && !dismissed.includes(id));
+  // One caption per spot, at most MAX in all, in table order; the rest queue.
+  const visible: string[] = [];
+  const columns = new Set<string>();
+  for (const id of waiting) {
+    if (visible.length >= FIRST_USE_CAPTIONS_MAX_VISIBLE) break;
+    const column = FIRST_USE_CAPTION_SPOT[id as FirstUseCaptionId] ?? id;
+    if (columns.has(column)) continue;
+    columns.add(column);
+    visible.push(id);
+  }
   snapshot = {
-    visible: waiting.slice(0, FIRST_USE_CAPTIONS_MAX_VISIBLE),
+    visible,
     dismissed,
-    queued: waiting.slice(FIRST_USE_CAPTIONS_MAX_VISIBLE),
+    queued: waiting.filter(id => !visible.includes(id)),
   };
   return snapshot;
 }

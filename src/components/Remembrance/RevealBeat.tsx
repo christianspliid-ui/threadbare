@@ -3,6 +3,7 @@ import type { RemembranceFragment, HungerDefinition } from '../../types/remembra
 import { getSphereColor } from '../../data/sphereIcons';
 import { deriveAlignmentFromPoints, presetFromAlignment, type SpherePoints } from '../../engine/spherePoints';
 import { describeSpherePour } from './sphereBuy';
+import { COLD_OPEN_UNNAMED } from '../../data/cold-open-content';
 
 interface RevealBeatProps {
   originFragment: RemembranceFragment;
@@ -86,9 +87,13 @@ export function RevealBeat({
         {/* Identity lines */}
         <div className="max-w-2xl text-center" style={{ lineHeight: '2.2' }}>
 
-          <p className="mb-3" style={{ ...lineStyle(2, 'rgba(168,168,175,0.85)'), fontSize: '1.3rem' }}>
-            You were called <strong style={{ color: '#e8e0f0', fontWeight: 'normal', fontSize: '1.5rem' }}>{mortalName}</strong>.
-          </p>
+          {/* A god that left its old name blank is not "called The Unnamed": that is
+              the placeholder for the divine name it is about to choose. */}
+          {mortalName.trim() !== '' && mortalName !== COLD_OPEN_UNNAMED && (
+            <p className="mb-3" style={{ ...lineStyle(2, 'rgba(168,168,175,0.85)'), fontSize: '1.3rem' }}>
+              You were called <strong style={{ color: '#e8e0f0', fontWeight: 'normal', fontSize: '1.5rem' }}>{mortalName}</strong>.
+            </p>
+          )}
 
           <p className="mb-3" style={{ ...lineStyle(3, 'rgba(168,168,175,0.75)'), fontSize: '1.15rem', lineHeight: '1.8' }}>
             {originFragment.prose}

@@ -16,6 +16,8 @@
 import { describe, it, expect } from 'vitest';
 import { initializeGameStateFromIdentity, devSeedTheFirst, DEV_ASCENDANT_IDENTITY } from '../gameInit';
 import { runTick } from '../orchestrator';
+import { unattended } from '../playerStepHold';
+import { WHISPER_PREMONITION_ENABLED } from '../../data/premonition-constants';
 import { evaluatePremonitionGates, type PremonitionGate } from '../phaseDivinePremonition';
 import { getThreadedAgents } from '../graphQueries';
 import { createBalancedCosmology } from '../cosmology';
@@ -55,7 +57,11 @@ describe('THR-1414 — divine premonition gate chain, on a generated world', () 
       let ticksWithThreadedAgents = 0;
 
       for (let i = 0; i < PROBE_TICKS; i++) {
-        state = runTick(state);
+        // THR-2052: a held mortal's scene waits for its god from the moment it is
+        // posted, so a no-player loop must let every step play out. Without this the
+        // First sits on her first held step for all 200 ticks and is never idle
+        // (red on the nightly from 2026-12-04: `not_idle=200`).
+        state = unattended(runTick(state));
 
         if (getThreadedAgents(state.graph, state.ascendantId).length > 0) ticksWithThreadedAgents++;
         tallyGates(state, gateTally);
@@ -82,6 +88,16 @@ describe('THR-1414 — divine premonition gate chain, on a generated world', () 
       // The probe's own premise: a world with no threaded agent proves nothing about
       // the gates below it (the empty-population trap).
       expect(ticksWithThreadedAgents).toBeGreaterThan(0);
+
+      // The whisper is off since 2026-12-11 (`WHISPER_PREMONITION_ENABLED`): the
+      // Crossroads does its job. While it is off the phase must push nothing, and the
+      // gate chain above still has to find the First idle and eligible some of the
+      // time, so the probe is ready the day the switch comes back on.
+      if (!WHISPER_PREMONITION_ENABLED) {
+        expect(gateTally.get('eligible') ?? 0, `gate verdicts (agent-ticks): ${summary}`).toBeGreaterThan(0);
+        expect(seenPremonitionIds.size, 'the whisper is switched off, so nothing is pushed').toBe(0);
+        return;
+      }
 
       expect(
         seenPremonitionIds.size,

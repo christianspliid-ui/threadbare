@@ -78,6 +78,18 @@ export const FIRST_USE_CAPTIONS: readonly FirstUseCaptionEntry[] = [
 /** Captions on screen at once; further captions wait in table order. */
 export const FIRST_USE_CAPTIONS_MAX_VISIBLE = 2;
 
+/**
+ * Captions that sit in the same spot. Two of them shown together stacked one over the
+ * other (the elder powers line over the essence line, agent players 2026-12-14), so a
+ * spot shows one at a time; a caption with no spot here is its own.
+ */
+export const FIRST_USE_CAPTION_SPOT: Partial<Record<FirstUseCaptionId, string>> = {
+  essence: 'essence_block',
+  elder_powers: 'essence_block',
+  reaches: 'reaches_block',
+  dominion: 'reaches_block',
+};
+
 /** Law 51 key prefix — one key per caption. */
 export const FIRST_USE_CAPTION_STORE_PREFIX = 'threadbare.ui.firstUseCaption.';
 

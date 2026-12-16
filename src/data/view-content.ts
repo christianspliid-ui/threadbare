@@ -236,6 +236,9 @@ export const ARMED_TARGET_WORDS: Readonly<Record<TargetCategory | 'faction', str
 };
 
 /** The arming flow's lines. `{card}` is the card's name, `{name}` the target's. */
+/** Names the armed hover lists on one hex before it says "and N more" (castable names first). */
+export const ARMED_HOVER_MAX_NAMES = 5;
+
 export const ARMED_WORDS = {
   /** The banner while a card waits for its target. `{target}` is an `ARMED_TARGET_WORDS` value. */
   banner: '{card}: choose {target}. You can keep following links.',
@@ -263,6 +266,8 @@ export const ARMED_WORDS = {
   escHint: 'Put the card down',
   /** The map's hover line on a lit-but-locked hex: "The plateau at Oreblack Deep — too far from here." */
   hoverLocked: '{name} — {reason}',
+  /** The tail of a hover past `ARMED_HOVER_MAX_NAMES`: a crowded hex once listed forty names. */
+  hoverMore: 'and {n} more',
   /** The banner's region label for screen readers. */
   regionLabel: 'Armed card',
 } as const;

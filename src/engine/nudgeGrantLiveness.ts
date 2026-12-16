@@ -363,6 +363,7 @@ export function allTemplateEffects(
     type AftermathVariant = {
       reactions?: readonly { id: string; effects: readonly EncounterAftermathReactionEffect[] }[];
       byOutcome?: Readonly<Record<string, { reactions?: readonly { id: string; effects: readonly EncounterAftermathReactionEffect[] }[] } | undefined>>;
+      outcomeEffects?: Readonly<Record<string, readonly EncounterAftermathReactionEffect[] | undefined>>;
     };
     // `fallback` is optional in practice even where the type implies otherwise,
     // and `config.variants` can carry an undefined value — so both are filtered
@@ -395,7 +396,17 @@ export function allTemplateEffects(
           }
         }
       }
+      // A path's outcome table (THR-1936) fires at resolution, as a reaction's effects
+      // do once picked; a seed planted there must be seen as planted (2026-12-16).
+      for (const [band, effects] of Object.entries(variant.outcomeEffects ?? {})) {
+        for (const effect of effects ?? []) {
+          out.push({ effect, site: `aftermath.${variantKey}.outcomeEffects.${band}` });
+        }
+      }
     }
+  }
+  for (const [band, effects] of Object.entries(template.outcomeEffects ?? {})) {
+    for (const effect of effects ?? []) out.push({ effect, site: `outcomeEffects.${band}` });
   }
 
   // Branch arms included (THR-1273): an arm grants its own ids, and skipping
