@@ -39,6 +39,7 @@ import type {
   EncounterContract,
 } from '../../types/encounter-contract';
 import { MORAL_AXIS_POLES_BY_REACH, QUINTESSENCE_POLES } from '../../types/encounter-contract';
+import { SEED_GARRISON_LEDGER, SEED_SECOND_BOUT } from './courtyard-sequels';
 
 // ─── Support Bundle ──────────────────────────────────────────────
 
@@ -230,6 +231,62 @@ const step1Branch: ActionStepBranch = {
 
 // ─── Aftermath Config ────────────────────────────────────────────
 
+/** How far a lost duel moves the judged duelist's standing (2026-12-16). */
+const LOST_DUEL_STANDING_DROP = -0.1;
+/** How heavily the lost duel's mark weighs when a later scene looks for it. */
+const LOST_DUEL_MARK_SEVERITY = 0.4;
+
+/**
+ * A lost duel on either arm (2026-12-16). The judgment stands, and {cast:vaera} will
+ * not let it: the god may follow her out to the second bout she asks for.
+ */
+const LOST_DUEL_REACTIONS = {
+  reactionPrompt: '{cast:vaera} is walking out under the north gate with her sword still drawn. What does the god do?',
+  reactions: [
+    {
+      id: 'lost_react_follow_her',
+      label: 'Follow her out.',
+      intent: 'She lost on the Code\'s terms. Keep a thread to {cast:vaera}, and see what terms she picks next.',
+      effects: [
+        {
+          kind: 'recent_event' as const,
+          eventType: 'narrative' as const,
+          message: 'The duelist judged in the courtyard has been asking who will stand second for her, at dawn, with no arbiter.',
+          significance: 0.5,
+        },
+        SEED_SECOND_BOUT,
+      ],
+      closeAfterSelection: true,
+    },
+    {
+      id: 'lost_react_let_judgment_stand',
+      label: 'Let the judgment stand.',
+      intent: 'The Code decided it, in front of witnesses. Whatever {cast:vaera} does next, she does without the god.',
+      effects: [
+        {
+          kind: 'hidden_mark' as const,
+          category: 'reputation_note' as const,
+          severity: LOST_DUEL_MARK_SEVERITY,
+          label: 'Watched a duelist judged in the courtyard on a clean disarm, and let the judgment stand',
+          revealFamilies: ['iron', 'social'],
+        },
+      ],
+      closeAfterSelection: true,
+    },
+  ],
+} as const;
+
+/** What a lost duel writes, on either arm: the judged duelist's standing falls, and the town hears. */
+const LOST_DUEL_EFFECTS = [
+  { kind: 'reputation_score' as const, targetAgentId: '$cast:vaera', delta: LOST_DUEL_STANDING_DROP },
+  {
+    kind: 'recent_event' as const,
+    eventType: 'ripple_consequence' as const,
+    message: 'The courtyard duel ended on a clean disarm. The accusation stands, and the one it names left with her sword drawn.',
+    significance: 0.55,
+  },
+] as const;
+
 const TIP_SKILL_AFTERMATH = {
   overview:
     'The duel\'s outcome settled into the courtyard the way outcomes settle when they are unambiguous and witnessed by enough people to resist revision. {cast:challenger} collected his blade from the flagstones without speaking and walked to the north gate and left through it, and the crowd parted for him with the courtesy extended to people who have just been publicly humiliated by someone they assumed they would defeat. The arbiter recorded the finding in formal language. The woman from the garrison copied the finding into her ledger. The accusation that had brought {cast:vaera} to this courtyard was formally unproven — not dismissed, because the Code does not allow for dismissal, only for findings — and the standing that had stood behind the accusation would take time to repair, but repair was possible now where it had not been an hour ago.\n\n{cast:vaera} sat on the edge of the water trough with her sword across her knees and her sleeves rolled to the elbow, looking at the flagstones. She had won. The win had the quality of wins that come from being given something — not because she did not deserve it, not because her form had not been extraordinary in the final exchange, but because she knew the sharpening she had felt in those last passes had not come entirely from inside her. Something had steadied her hand at the moment the closing move arrived. She did not know what it was. She was not sure she wanted to know. But she was sitting on the water trough in the swept courtyard with the bout decided in her favor, and somewhere in her coat pocket was the brass token that had been passed to her by the arbiter\'s assistant after the finding — a nicked, well-worn thing that the Code required be transferred to the victor of any formally contested duel, carried by the arbiter\'s office as a symbol of favorable outcome. She pressed her thumb against the nick in its edge and felt, obscurely, that the weight of the thing was not entirely accounted for by its size.',
@@ -263,6 +320,41 @@ const TIP_SKILL_AFTERMATH = {
       polarity: 'mixed' as const,
     },
   ],
+  // 2026-12-16 — "The Witnessed Outcome" is kept: the beaten challenger comes back with a ledger.
+  outcomeEffects: {
+    critical_success: [SEED_GARRISON_LEDGER],
+    success: [SEED_GARRISON_LEDGER],
+    success_at_cost: [SEED_GARRISON_LEDGER],
+    failure: LOST_DUEL_EFFECTS,
+    critical_failure: LOST_DUEL_EFFECTS,
+  },
+  byOutcome: {
+    failure: {
+      overview:
+        '{cast:challenger}\'s bind landed the way he had set it up four passes earlier. {cast:vaera}\'s blade went across the flagstones, and the arbiter raised the white sash. ' +
+        'The accusation stands now, on a clean disarm in front of witnesses, and nobody in the courtyard will call it anything else. ' +
+        '{cast:vaera} picked up her sword and did not sheathe it until she was through the gate. {cast:challenger} watched her go. He had won, and he did not look like a man who thought it was over.',
+      changes: [
+        {
+          id: 'skill_lost_vaera_judged',
+          kind: 'shell_state' as const,
+          title: '{cast:vaera}',
+          detail: 'Disarmed in front of the courtyard. The accusation against her stands, and her standing has fallen.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Disarmed', entityId: '$cast:vaera', visualKind: 'agent' as const }],
+        },
+        {
+          id: 'skill_lost_not_over',
+          kind: 'future_hook' as const,
+          title: 'Not Over',
+          detail: 'She left with her sword drawn. A judgment she could not beat on the flagstones she means to answer somewhere else.',
+          polarity: 'mixed' as const,
+          concepts: [{ text: 'answer somewhere else', tooltipId: 'ui.aftermath_seed' }],
+        },
+      ],
+      ...LOST_DUEL_REACTIONS,
+    },
+  },
   reactionPrompt: 'The courtyard is clearing. {cast:vaera} is still sitting on the water trough. What does the god keep of this?',
   reactions: [
     {
@@ -330,6 +422,37 @@ const MANIPULATE_TERMS_AFTERMATH = {
       polarity: 'loss' as const,
     },
   ],
+  outcomeEffects: {
+    failure: LOST_DUEL_EFFECTS,
+    critical_failure: LOST_DUEL_EFFECTS,
+  },
+  byOutcome: {
+    failure: {
+      overview:
+        'The arbiter listened to the argument at the gate, and then he looked at the flagstones, where {cast:vaera}\'s sword was lying. He ruled the disarm a clean win on every count. ' +
+        'The woman from the garrison wrote it down. Worse for {cast:vaera}, three people near the gate had felt the frame of the thing move and move back, and one of them said so out loud. ' +
+        'The accusation stands, and now a second one stands beside it: that someone tried to bend the Code for her.',
+      changes: [
+        {
+          id: 'terms_lost_vaera_judged',
+          kind: 'shell_state' as const,
+          title: '{cast:vaera}',
+          detail: 'Judged on every count, and suspected of having had help. Her standing has fallen.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'Judged on every count', entityId: '$cast:vaera', visualKind: 'agent' as const }],
+        },
+        {
+          id: 'terms_lost_second_accusation',
+          kind: 'future_hook' as const,
+          title: 'A Second Accusation',
+          detail: 'Someone tried to bend the Code for her, and the courtyard noticed. She will want to answer both accusations, and not on paper.',
+          polarity: 'loss' as const,
+          concepts: [{ text: 'not on paper', tooltipId: 'ui.aftermath_seed' }],
+        },
+      ],
+      ...LOST_DUEL_REACTIONS,
+    },
+  },
   reactionPrompt: 'The courtyard is empty. The accusation is sleeping, not dead. What does the god do with what was bought here?',
   reactions: [
     {

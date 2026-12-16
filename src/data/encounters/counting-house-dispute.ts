@@ -96,6 +96,10 @@ import { MEANS_STEP } from '../mortal-means-constants';
  * 'consequenceDraw' is STAMPED from the binding draw (THR-1145) — edit it only
  * by re-running the compiler or recording a 'consequenceSwap'.
  */
+/** How far a ruling that did not hold moves the arbiter's standing (2026-12-16). */
+const COUNTING_FALLBACK_STANDING_LOSS = -0.05;
+const COUNTING_FALLBACK_STANDING_LOSS_BADLY = -0.1;
+
 const TEMPLATE_BASE: UnifiedActionTemplate = {
   id: 'encounter.town.counting_house_dispute',
   stakes: {
@@ -1029,19 +1033,52 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       overview: 'The counting house has closed for the day. The ruling stands or falls on whether the losing '
         + 'house signed.',
       changes: [],
+      // 2026-12-16 — a ruling that does not hold goes to the magistrate with the arbiter's
+      // name on it (the design block's failure), so a loss here costs standing in the town.
+      outcomeEffects: {
+        failure: [{ kind: 'reputation_score', delta: COUNTING_FALLBACK_STANDING_LOSS }],
+        critical_failure: [{ kind: 'reputation_score', delta: COUNTING_FALLBACK_STANDING_LOSS_BADLY }],
+      },
       byOutcome: {
         success: {
           overview: 'The losing house signed, and the founder will be paid.',
           changes: [],
         },
         failure: {
-          overview: 'The losing house would not sign. The ruling goes to the magistrate.',
-          changes: [],
+          overview: 'The losing house would not sign. The ruling goes to the magistrate with {actor}\'s name on it, '
+            + 'and {cast:founder} is still waiting to be paid for the scales the whole market weighs on.',
+          changes: [
+            {
+              id: 'counting.fallback.fail.name',
+              kind: 'reputation',
+              category: 'scar',
+              direction: 'loss',
+              polarity: 'loss',
+              title: 'A ruling that did not hold',
+              causeClause: 'Nobody signed',
+              detail: '{actor}\'s standing in {location} has fallen.',
+              stateNoun: { text: 'standing', tooltipId: 'ui.standing' },
+              concepts: [{ text: 'standing', tooltipId: 'ui.standing' }],
+            },
+          ],
         },
         critical_failure: {
           overview: 'The losing house walked out, and the ruling goes to the magistrate with {actor}\'s name on '
-            + 'it.',
-          changes: [],
+            + 'it. By evening the market was saying the arbiter could not read a ledger.',
+          changes: [
+            {
+              id: 'counting.fallback.critfail.name',
+              kind: 'reputation',
+              category: 'scar',
+              direction: 'loss',
+              polarity: 'loss',
+              title: 'Laughed at in the market',
+              causeClause: 'A house walked out on the ruling',
+              detail: '{actor}\'s standing in {location} has fallen hard.',
+              stateNoun: { text: 'standing', tooltipId: 'ui.standing' },
+              concepts: [{ text: 'standing', tooltipId: 'ui.standing' }],
+            },
+          ],
         },
       },
     },
