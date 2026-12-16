@@ -10,6 +10,7 @@
  *
  * Pure: reads the graph and the state, spends nothing, draws nothing.
  */
+import { heldStoryDifficultyRise } from '../../godsHandWeight';
 import type { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
 import type { ResolutionInput } from '../../../types/resolution';
@@ -135,7 +136,9 @@ export function computeBaseStepForecast(
   );
   const variantDifficultyDelta = sumVariantDifficultyDelta(variants);
   const effectiveDifficulty = Math.max(
-    0, Math.min(1, (fightInputs?.difficulty ?? step.difficulty) + variantDifficultyDelta),
+    0, Math.min(1, (fightInputs?.difficulty ?? step.difficulty) + variantDifficultyDelta
+      // A story step that waits for the god is harder; the roll adds the same (godsHandWeight.ts).
+      + heldStoryDifficultyRise(graph, actorId, template, step)),
   );
 
   const forecastInput: ResolutionInput = {

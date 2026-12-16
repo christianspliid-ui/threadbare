@@ -29,6 +29,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { WorldGraph } from '../../graph';
+import { CARD_ODDS_SCALE } from '../../godsHandWeight';
 import { dispatchNudgeCommitments } from '../nudgeDispatch';
 import { deriveEmittedOmenEncounterBias } from '../../phaseOmenAgenda';
 import { collectNudgeModifiers, CAST_MODIFIER_SOURCE_PREFIX, difficultyWord } from '../nudges';
@@ -404,7 +405,7 @@ describe('nudge card type mechanics — host-path liveness (THR-1179)', () => {
 
       expect(modifiers).toHaveLength(1);
       expect(modifiers[0]!.source).toBe(`${CAST_MODIFIER_SOURCE_PREFIX}${CAST_NODE}`);
-      expect(modifiers[0]!.delta).toBe(STUMBLE_FORECAST_DELTA);
+      expect(modifiers[0]!.delta).toBeCloseTo(STUMBLE_FORECAST_DELTA * CARD_ODDS_SCALE);
     });
 
     it('falls back to card attribution when the scene bound no such cast member', () => {
@@ -424,7 +425,7 @@ describe('nudge card type mechanics — host-path liveness (THR-1179)', () => {
 
       expect(modifiers).toHaveLength(1);
       expect(modifiers[0]!.source).toBe('nudge:card.stumble.test');
-      expect(modifiers[0]!.delta).toBe(STUMBLE_FORECAST_DELTA);
+      expect(modifiers[0]!.delta).toBeCloseTo(STUMBLE_FORECAST_DELTA * CARD_ODDS_SCALE);
     });
 
     it('lands its condition on the cast member rather than on the acting mortal', () => {

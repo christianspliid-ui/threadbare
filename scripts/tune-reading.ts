@@ -46,6 +46,8 @@ const ticks = Number(arg('--ticks') ?? DEFAULT_TICKS);
 const bound = Number(arg('--bound') ?? DEFAULT_BOUND);
 const map = (arg('--map') ?? 'medium') as MapSizePreset;
 const play = argv.includes('--play');
+/** `--steps`: also print one JSON line per held step (its hand, the bare chance, what the cards did). */
+const stepsOut = argv.includes('--steps');
 const quietLog = console.log;
 console.log = () => {}; console.warn = () => {};
 
@@ -82,6 +84,7 @@ for (const seed of seeds) {
 
   const primary = identity.sphereAlignment.primary as string;
   let heldSteps = 0, cardsPlayed = 0;
+  const stepLog = new Map<string, any>();
   /** Every held step: play each card the pool can still pay for, then let the step go. */
   function playHeldSteps(): void {
     for (const a0 of [...(state.unifiedActions ?? [])] as any[]) {
@@ -99,6 +102,11 @@ for (const seed of seeds) {
           phase = buildNudgePhaseModel({ template, activeAction: live, step, graph: state.graph, gameState: state, allowEmptyHand: true } as any);
         } catch { phase = undefined; }
         const budget = phase?.budgetSphere ?? primary;
+        if (stepsOut) stepLog.set(`${live.actionId}:${live.currentStep}`, {
+          tick: state.tick, template: live.templateId, step: live.currentStep, chore: isRoutineTemplate(live.templateId),
+          bare: Number((phase?.baseForecast?.probability ?? NaN).toFixed?.(2)),
+          hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}`),
+        });
         for (const c of (phase?.cards ?? []) as any[]) {
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
           if (r.ok) { pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
@@ -131,6 +139,12 @@ for (const seed of seeds) {
       const lostIt = (LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome);
       const chore = isRoutineTemplate(a.templateId);
       scenes[chore ? (lostIt ? 'choresLost' : 'choresWon') : (lostIt ? 'lost' : 'won')]++;
+    }
+    if (stepsOut) for (const a of (state.unifiedActions ?? []) as any[]) for (const r of (a.stepProseHistory ?? []) as any[]) {
+      const row = stepLog.get(`${a.actionId}:${r.index}`);
+      if (!row || row.outcome) continue;
+      row.outcome = r.outcome; row.reach = r.reach; row.p = r.fate?.probability; row.pBare = r.fate?.cardFreeProbability; row.roll = r.fate?.roll; row.swing = r.cardSwing ?? null; row.cardLines = r.cardLines ?? []; 
+      quietLog(JSON.stringify({ seed, ...row }));
     }
     for (const id of held.keys()) {
       if (ends.has(id)) continue;

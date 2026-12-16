@@ -1,0 +1,92 @@
+/**
+ * The weight of the god's hand: how hard a held mortal's story is before the god
+ * plays, and how far one card moves it.
+ *
+ * Christian, 2026-12-16, approved "harder stories so a card is what saves them".
+ * Measured before this (three played games, `npm run tune:reading -- --play --steps`):
+ * a held step rolled a bare chance of 0.64 on average, a whole hand moved it by 0.12,
+ * and so the cards turned 12% of the steps they were played on. Agent players called
+ * a scene "a coin flip I was not part of".
+ *
+ * Two numbers, both read by the roll (`deriveStepRollInputs`) and by the forecast the
+ * player sees (`computeBaseStepForecast`, `buildNudgeCardModel`), so the odds shown
+ * stay the odds rolled:
+ *
+ * - {@link HELD_STORY_DIFFICULTY_RISE}: a story step that waits for the god is harder.
+ * - {@link CARD_ODDS_SCALE}: every card's odds shift counts for more.
+ *
+ * Neither touches a step that carries its own hand budget (`handMaxTotalDelta`: The
+ * Apotheosis, whose climax is fitted to a bare chance and a hand that can close it),
+ * a fight step (rated against its opponent), a routine chore, or any mortal the god
+ * does not hold on "Asks you". The world's other mortals roll exactly as before.
+ *
+ * Pure, no PRNG, fail-soft: anything unreadable is "not held" and "scale 1".
+ */
+
+import type { WorldGraph } from './graph';
+import type { ActionStep, UnifiedActionTemplate } from '../types/unifiedAction';
+import type { ThreadEdgeProperties } from '../types/influence';
+import { resolveAttentionMode } from './attentionCadence';
+import { getThreadTo } from './graphQueries';
+
+/**
+ * Difficulty added to a story step that waits for the god's hand. At `ODDS_GAIN`
+ * 1.25 this takes about 0.3 off the bare chance. 0 restores the old odds.
+ * @range 0–0.3
+ */
+export const HELD_STORY_DIFFICULTY_RISE: number = 0.25;
+
+/**
+ * Multiplier on every played card's odds shift (authored and dealt alike). 1 restores
+ * the old strength. The mortal's own traits and the carry from the step before are
+ * not cards and are not scaled.
+ * @range 1–3
+ */
+export const CARD_ODDS_SCALE: number = 2;
+
+type WeightStep = Pick<ActionStep, 'handMaxTotalDelta' | 'fightRole' | 'nudges' | 'deal'>;
+
+/** A step fitted to its own hand (The Apotheosis) keeps its authored numbers. */
+function stepKeepsOwnNumbers(step: WeightStep | undefined): boolean {
+  const own = step?.handMaxTotalDelta;
+  return typeof own === 'number' && Number.isFinite(own) && own > 0;
+}
+
+/** The scale a card's `forecastDelta` is multiplied by on this step. */
+export function cardOddsScaleFor(step: WeightStep | undefined): number {
+  return stepKeepsOwnNumbers(step) ? 1 : CARD_ODDS_SCALE;
+}
+
+/** A card's odds shift on this step, as the roll adds it and the hand shows it. */
+export function cardOddsShift(forecastDelta: number, step: WeightStep | undefined): number {
+  return Number.isFinite(forecastDelta) ? forecastDelta * cardOddsScaleFor(step) : 0;
+}
+
+/** Is the actor held on a live "Asks you" thread? Missing thread or unreadable → false. */
+function heldOnAsksYou(graph: WorldGraph, actorId: string): boolean {
+  try {
+    const thread = getThreadTo(graph, actorId);
+    if (!thread) return false;
+    const props = thread.properties as unknown as ThreadEdgeProperties;
+    if (props.courtPosition === 'dormant') return false;
+    return resolveAttentionMode(props) === 'pause';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The difficulty this step gains because it waits for the god: a story (not a chore)
+ * of a mortal held on "Asks you", on a step that offers a hand. 0 otherwise.
+ */
+export function heldStoryDifficultyRise(
+  graph: WorldGraph,
+  actorId: string,
+  template: Pick<UnifiedActionTemplate, 'routine'> | undefined,
+  step: WeightStep | undefined,
+): number {
+  if (HELD_STORY_DIFFICULTY_RISE === 0 || !step || !template) return 0;
+  if (template.routine === true || step.fightRole || stepKeepsOwnNumbers(step)) return 0;
+  if ((step.nudges?.length ?? 0) === 0 && step.deal === undefined) return 0;
+  return heldOnAsksYou(graph, actorId) ? HELD_STORY_DIFFICULTY_RISE : 0;
+}

@@ -15,6 +15,7 @@
  */
 
 import { openingColorationReach } from './openingColoration';
+import { heldStoryDifficultyRise } from './godsHandWeight';
 import { buildTierUpProse } from './chronicleGrowth';
 import type { GameState, TickEvent } from '../types/gameState';
 import type { WorldGraph } from './graph';
@@ -592,6 +593,9 @@ function deriveStepRollInputs(
   if (variantDifficultyDelta !== 0) {
     effectiveDifficulty = Math.max(0, Math.min(1, effectiveDifficulty + variantDifficultyDelta));
   }
+  // A story step that waits for the god is harder; the forecast adds the same (godsHandWeight.ts).
+  const heldRise = heldStoryDifficultyRise(state.graph, action.actorId, template, step);
+  if (heldRise !== 0) effectiveDifficulty = Math.max(0, Math.min(1, effectiveDifficulty + heldRise));
 
   // THR-74: the company's assist + cohesion bonus rides the same additive
   // channel as push, so scale adjustment, the probability floor, and the trace
@@ -2835,7 +2839,7 @@ export function executeStepResult(
     // THR-2187 — what the played cards did, each line raw until enriched below.
     // `activeNudges` still holds this step's committed hand: the lifecycle drops
     // it only when the step advances (unifiedActionLifecycle, THR-1801).
-    const rawCardLines = cardBandLines(step, action.activeNudges, outcome);
+    const rawCardLines = cardBandLines(step, action.activeNudges, outcome, undefined, resolutionStats?.reach ?? step.reach);
     let cardLines: string[] = rawCardLines.map(c => formatCardLine(c.name, c.line));
     try {
       const proseCtx = gatherNarrativeContext(
