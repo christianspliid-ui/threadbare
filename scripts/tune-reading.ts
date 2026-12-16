@@ -110,7 +110,10 @@ for (const seed of seeds) {
           phase = buildNudgePhaseModel({ template, activeAction: live, step, graph: state.graph, gameState: state, allowEmptyHand: true } as any);
         } catch { phase = undefined; }
         const budget = phase?.budgetSphere ?? primary;
-        if (stepsOut) stepLog.set(`${live.actionId}:${live.currentStep}`, {
+        const stepKey = `${live.actionId}:${live.currentStep}`;
+        // A step held a second time is a step the player is asked twice.
+        if (stepsOut && stepLog.has(stepKey)) quietLog(JSON.stringify({ seed, askedTwice: live.templateId, step: live.currentStep, tick: state.tick, firstTick: stepLog.get(stepKey).tick }));
+        if (stepsOut) stepLog.set(stepKey, {
           tick: state.tick, template: live.templateId, step: live.currentStep, chore: isRoutineTemplate(live.templateId),
           bare: Number((phase?.baseForecast?.probability ?? NaN).toFixed?.(2)),
           hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}|${Number(c.forecastDelta ?? 0).toFixed(2)}`),
