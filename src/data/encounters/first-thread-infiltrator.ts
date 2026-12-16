@@ -136,7 +136,7 @@ export const INFILTRATOR_A_SERVANTS_HAND: UnifiedActionTemplate = threadScene({
         'loss',
       ),
       hookChange(
-        'infiltrator_hand_lost_tess', 'Tess', 'a kitchen girl called Tess',
+        'infiltrator_hand_lost_tess', 'Tess', 'kitchen girl called Tess',
         'A kitchen girl called Tess has been thanked and paid for what {name} did. Tess does not exist.',
         'loss',
       ),
