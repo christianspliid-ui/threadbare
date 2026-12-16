@@ -15,10 +15,15 @@
  *
  * The half-measure (a draw, her stake returned) goes the first way, so `the_third_row`
  * says she drove her dray home and never that she won. Shape: `first-thread-shared.ts`.
+ *
+ * A season after `the_fourth_round_again`, whichever way it went: `in_harness` (went down:
+ * Maren has a hauling contract too heavy for one, and wants his back, in the street, where
+ * the pit can watch its champion pull a cart).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -35,6 +40,7 @@ export const CHAMPION_THREE_PURSES_ID = 'first.champion.three_purses';
 export const CHAMPION_THE_FOURTH_ROUND_AGAIN_ID = 'first.champion.the_fourth_round_again';
 export const CHAMPION_ONE_MORE_BOUT_ID = 'first.champion.one_more_bout';
 export const CHAMPION_HIS_OWN_NAME_ID = 'first.champion.his_own_name';
+export const CHAMPION_IN_HARNESS_ID = 'first.champion.in_harness';
 
 /** Keeping his hands open on a table while a man who knows him works on his temper. */
 const THIRD_ROW_DIFFICULTY = 0.5;
@@ -46,6 +52,8 @@ const FOURTH_ROUND_AGAIN_DIFFICULTY = 0.55;
 const ONE_MORE_BOUT_DIFFICULTY = 0.6;
 /** Risking the one thing that is his. */
 const HIS_OWN_NAME_DIFFICULTY = 0.45;
+/** Being seen, by everyone who ever cheered him, pulling a handcart. */
+const IN_HARNESS_DIFFICULTY = 0.5;
 
 const maren = threadPerson('maren', 'Maren Tarrow', 'merchant', 'carter_from_the_third_row');
 const bellard = threadPerson('bellard', 'Osk Bellard', 'broker', 'owner_of_the_pit');
@@ -499,12 +507,14 @@ export const CHAMPION_THE_FOURTH_ROUND_AGAIN: UnifiedActionTemplate = threadScen
     failure: '{name} went down in the fourth round a second time, with a drover\'s boy in the third row.',
   },
   onWon: [
+    threadSeed(CHAMPION_IN_HARNESS_ID, THREAD_AFTER_DELAY_TICKS, 'The carter who lost her dray on him has a hauling contract she cannot pull alone.'),
     threadBond('jem', true),
     threadBond('bellard', false),
     { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
     threadEvent('{name} turned down {cast:bellard}\'s purse and told {cast:jem} to take his father\'s bullocks home.'),
   ],
   onLost: [
+    threadSeed(CHAMPION_IN_HARNESS_ID, THREAD_AFTER_DELAY_TICKS, 'The carter who lost her dray on him has a hauling contract she cannot pull alone.'),
     threadBond('jem', false),
     threadMark('betrayal', 'Went down in the fourth a second time, with a boy\'s bullocks staked on him'),
     threadEvent('{cast:jem} lost his father\'s six bullocks on {name}, who went down in the fourth round.'),
@@ -547,10 +557,109 @@ export const CHAMPION_THE_FOURTH_ROUND_AGAIN: UnifiedActionTemplate = threadScen
   },
 });
 
+export const CHAMPION_IN_HARNESS: UnifiedActionTemplate = threadScene({
+  id: CHAMPION_IN_HARNESS_ID,
+  name: 'In Harness',
+  reach: 'iron',
+  difficulty: IN_HARNESS_DIFFICULTY,
+  stakes: {
+    goal: 'pull the carter\'s load himself, past the pit',
+    risk: 'send the carter a purse and stay away',
+    won: 'pulled the carter\'s load himself, past the pit',
+    lost: 'sent the carter a purse and stayed away',
+  },
+  description: 'The carter who lost everything on {name} has a contract too heavy to haul alone. She wants his back, not his money.',
+  purposeLine: 'Get in the harness',
+  cast: [maren, bellard],
+  scene:
+    '{cast:maren} lost her dray the night {name} went down, and has hauled by handcart since. She has won a contract at last: quarry stone for the new granary, forty loads, up the hill. It is too heavy for one. ' +
+    'She has not come for an apology. She had that, or did not, and it moved no stone either way. She wants a second pair of shoulders for six weeks, at a hauler\'s wage. ' +
+    'He still has something left of the three purses. He could hire her a mule with it and never be seen. She has said that she does not want a mule bought with that money. ' +
+    'The road up the hill goes past the pit door. {cast:bellard} sits outside it most afternoons. So does everyone who ever put a coin on the champion. ' +
+    'She is holding out the second trace.',
+  won: '{name} put the trace over his shoulder and leaned. They took the first load past the pit at noon. Somebody laughed. He kept his eyes on the hill and found that his legs were good for this.',
+  lost: '{name} said his ribs would not stand it, and sent a purse round to her lodging that evening. {cast:maren} sent it back in the morning, unopened, with the boy who sweeps her yard.',
+  dealTags: ['presence', 'labor'],
+  cards: [
+    {
+      id: 'champion.the_weight_of_a_dray',
+      name: 'The Weight Of A Dray',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Lay across his shoulders, for a breath, the weight of everything she has pulled by hand since that night.',
+      won: 'He felt a year of her loads settle on his shoulders, and knew he could carry six weeks of it.',
+      lost: 'He felt a year of her loads settle on his shoulders. His ribs spoke up at once.',
+    },
+    {
+      id: 'champion.deaf_to_the_row',
+      name: 'Deaf To The Rows',
+      sphere: 'force',
+      cost: 2,
+      picture: 'generic.strength',
+      effect: 'Stop his ears to the pit door for as long as it takes to pass it.',
+      won: 'He went past the pit door in a great quiet, hearing only the axle. By the third load he did not need the quiet.',
+      lost: 'He could not hear them. He could still see them, and that was enough.',
+    },
+  ],
+  told: {
+    initiation: 'The carter who lost her dray on {name} has asked him to haul quarry stone beside her, past the pit.',
+    success: '{name} hauled forty loads of stone in harness beside the carter he once cost a dray.',
+    failure: '{name} sent the carter a purse instead of his back, and she sent it home.',
+  },
+  onWon: [
+    threadBond('maren', true),
+    { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
+    threadEvent('{name}, once champion of the pit, pulled a stone cart up the hill beside {cast:maren} for six weeks.'),
+  ],
+  onLost: [
+    threadBond('maren', false),
+    threadMark('debt', 'Offered the carter pit money in place of his own back'),
+    threadEvent('{cast:maren} sent back a purse from {name} unopened, and hauled the granary stone alone.'),
+  ],
+  wonEnding: {
+    overview:
+      'Forty loads. By the tenth, the laughing at the pit door had stopped, since there is not much sport in a man who does not look round. By the thirtieth, a few of them nodded. ' +
+      '{cast:maren} paid him a hauler\'s wage, counted out, and he took it. It is the first money in a year that he has not had to think about. ' +
+      'She has put a deposit on a dray. She says a dray wants two, and that she is not asking, only saying.',
+    changes: [
+      personChange(
+        'champion_harness_won_maren', 'maren', 'a dray wants two',
+        '{cast:maren} says a dray wants two. She has not forgiven the fourth round. She has found a use for him.',
+        'gain',
+      ),
+      hookChange(
+        'champion_harness_won_wage', 'A Hauler\'s Wage', 'has not had to think about',
+        'He earned a wage that he has not had to think about. The pit watched its champion pull a cart and ran out of things to say.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:maren} hauled thirty-one of the forty loads before her knee went. The contract passed to a man with a mule. ' +
+      'She is mending nets by the river now, sitting down. She does not speak of him. ' +
+      '{cast:bellard} heard about the purse and found it very funny. He said that the champion had finally met somebody who would not be paid to lie down.',
+    changes: [
+      personChange(
+        'champion_harness_lost_maren', 'maren', 'before her knee went',
+        '{cast:maren} hauled thirty-one loads alone before her knee went. She would not take his money, and he would not give anything else.',
+        'loss',
+      ),
+      hookChange(
+        'champion_harness_lost_purse', 'A Purse Sent Back', 'would not be paid',
+        'She would not be paid. What is left of the three purses is still in his chest, and there is nobody it can be given to.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_CHAMPION: readonly UnifiedActionTemplate[] = [
   CHAMPION_THE_THIRD_ROW,
   CHAMPION_ONE_MORE_BOUT,
   CHAMPION_HIS_OWN_NAME,
   CHAMPION_THREE_PURSES,
   CHAMPION_THE_FOURTH_ROUND_AGAIN,
+  CHAMPION_IN_HARNESS,
 ];

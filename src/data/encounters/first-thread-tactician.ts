@@ -16,11 +16,17 @@
  * The half-measure (an unsigned tally, the attack split) goes the second way, so those
  * scenes say her tally reached the general and never that she carried it. Shape:
  * `first-thread-shared.ts`.
+ *
+ * A season after `the_commanders_game`, whichever way it went: `her_own_hand` (east gate:
+ * the general's adjutant, Isolde Marr, has worked out whose plans the commander carries,
+ * and asks her to sign the next one and bring its number to the general herself).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
   THREAD_ANSWER_DELAY_TICKS,
+  THREAD_AFTER_DELAY_TICKS,
+  THREAD_BOND_LOSS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -37,6 +43,7 @@ export const TACTICIAN_ONE_OF_THE_FORTY_ID = 'first.tactician.one_of_the_forty';
 export const TACTICIAN_THE_NAMES_ID = 'first.tactician.the_names';
 export const TACTICIAN_THE_COMMANDERS_GAME_ID = 'first.tactician.the_commanders_game';
 export const TACTICIAN_THE_SEVENTH_TIME_ID = 'first.tactician.the_seventh_time';
+export const TACTICIAN_HER_OWN_HAND_ID = 'first.tactician.her_own_hand';
 
 /** Telling a man who buried her company that she knew the price. */
 const TALLY_SHE_BURNED_DIFFICULTY = 0.5;
@@ -48,9 +55,12 @@ const THE_NAMES_DIFFICULTY = 0.5;
 const COMMANDERS_GAME_DIFFICULTY = 0.55;
 /** Seeing her own battle from the place she never stood. */
 const SEVENTH_TIME_DIFFICULTY = 0.5;
+/** Putting a number in front of the one man she once kept it from. */
+const HER_OWN_HAND_DIFFICULTY = 0.55;
 
 const harl = threadPerson('harl', 'Harl Veck', 'soldier', 'sergeant_from_the_gate');
 const crane = threadPerson('crane', 'Aldous Crane', 'commander', 'her_commander');
+const marr = threadPerson('marr', 'Isolde Marr', 'commander', 'adjutant_to_the_general');
 
 const SEED_THE_SEVENTH_TIME = (seedLabel: string) =>
   threadSeed(TACTICIAN_THE_SEVENTH_TIME_ID, THREAD_CLOSE_DELAY_TICKS, seedLabel);
@@ -406,10 +416,12 @@ export const TACTICIAN_THE_COMMANDERS_GAME: UnifiedActionTemplate = threadScene(
     failure: '{name} gave her commander the first river crossing that wins, with sixty written beside it.',
   },
   onWon: [
+    threadSeed(TACTICIAN_HER_OWN_HAND_ID, THREAD_AFTER_DELAY_TICKS, "Somebody on the general's staff has noticed that the commander's plans come with the losses already written beside them."),
     { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
     threadEvent('{cast:crane} crossed the river a day late and lost eleven men. The plan was {name}\'s, and so was the number.'),
   ],
   onLost: [
+    threadSeed(TACTICIAN_HER_OWN_HAND_ID, THREAD_AFTER_DELAY_TICKS, "Somebody on the general's staff has noticed that the commander's plans are written in two hands."),
     threadMark('debt', 'Sixty at the ford, for want of one night\'s work'),
     threadEvent('{cast:crane} took the ford at dawn and won. Sixty men died in the water, as written.'),
   ],
@@ -548,10 +560,110 @@ export const TACTICIAN_THE_SEVENTH_TIME: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const TACTICIAN_HER_OWN_HAND: UnifiedActionTemplate = threadScene({
+  id: TACTICIAN_HER_OWN_HAND_ID,
+  name: 'Her Own Hand',
+  reach: 'eye',
+  difficulty: HER_OWN_HAND_DIFFICULTY,
+  stakes: {
+    goal: 'sign the plan and take its number to the general',
+    risk: 'pass the plan up through the commander, unsigned',
+    won: 'signed the plan and took its number to the general',
+    lost: 'passed the plan up through the commander, unsigned',
+  },
+  description: 'The general\'s adjutant knows whose plans the commander has been carrying. She has asked {name} to sign the next one herself.',
+  purposeLine: 'Sign it',
+  cast: [marr, crane, harl],
+  scene:
+    '{cast:marr} is the general\'s adjutant, and she reads everything twice. She has noticed that {cast:crane}\'s plans arrive in two hands: his signature, and somebody else\'s arithmetic. She has found the somebody. ' +
+    'There is a third campaign. The hill forts, in winter. {cast:marr} has put the maps on the table and asked for a plan, and she has asked for it in a particular way: signed by the officer who made it, with the losses written beside each choice, carried to the general by that officer in person. ' +
+    '{name} kept two numbers from the general once, at the east gate, and stood in the first rank instead. {cast:harl} buried what that cost. ' +
+    '{cast:crane} is waiting outside. He has said, warmly, that he would be glad to carry it up for her, as always, and that there is no need for her to be troubled with the staff.',
+  won: '{name} signed it, and wrote the number beside each of the three routes, and carried it up. She stood in front of the general while he read the largest number, and did not explain it away. He read for a long time and chose the smallest.',
+  lost: '{name} gave it to {cast:crane} unsigned. He copied it fair, leaving out the column of numbers, since the general dislikes clutter. {cast:marr} watched him carry it past her desk.',
+  dealTags: ['insight', 'presence'],
+  cards: [
+    {
+      id: 'tactician.the_column_of_numbers',
+      name: 'The Column Of Numbers',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Make the column of losses the darkest ink on the page, so that her eye cannot leave it.',
+      won: 'The numbers stood out black. A plan without them was a different plan. She signed under the column.',
+      lost: 'The numbers stood out black. She thought how the general\'s face would look, reading them, with her in the room.',
+    },
+    {
+      id: 'tactician.the_first_rank',
+      name: 'The First Rank',
+      sphere: 'force',
+      cost: 2,
+      picture: 'generic.strength',
+      effect: 'Give her the nerve she found in the first rank at the east gate, for use on a staircase.',
+      won: 'She had walked up to a gate with three hundred. A general\'s stairs were shorter.',
+      lost: 'She had walked up to a gate with three hundred. That had only wanted courage. This wanted her to be answerable.',
+    },
+  ],
+  told: {
+    initiation: 'The general\'s adjutant has asked {name} to sign her own plan for the hill forts and carry its cost to the general.',
+    success: '{name} signed her plan for the hill forts and put its losses in front of the general herself.',
+    failure: '{name} let her commander carry her plan for the hill forts to the general, unsigned and without its numbers.',
+  },
+  onWon: [
+    threadBond('marr', true),
+    threadBond('harl', true),
+    { kind: 'bond_change', withAgentId: '$cast:crane', sentimentDelta: THREAD_BOND_LOSS, trustDelta: THREAD_BOND_LOSS },
+    { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
+    threadEvent('{name} carried her own plan to the general, signed, with the cost of each route written beside it.'),
+  ],
+  onLost: [
+    threadBond('marr', false),
+    threadMark('concealed_action', 'Let her plan go to the general without her name or its numbers'),
+    threadEvent('{cast:crane} carried the plan for the hill forts to the general in his own fair copy. The column of losses was left out.'),
+  ],
+  wonEnding: {
+    overview:
+      'The general chose the slow route, the one with the smallest number beside it. He said that nobody had ever shown him the price before the purchase. He did not sound grateful. He sounded like a man who would now have to be shown it every time. ' +
+      '{cast:crane} keeps his command and has lost his planner. He has been heard to say that she was always ambitious. ' +
+      '{cast:harl} is to take a company to the hill forts. He sent a scrap with one number on it, the small one, and under it: this I can bury.',
+    changes: [
+      personChange(
+        'tactician_hand_won_marr', 'marr', 'shown it every time',
+        '{cast:marr} will see that the general is shown it every time. Plans go up signed now, with their numbers.',
+        'gain',
+      ),
+      personChange(
+        'tactician_hand_won_harl', 'harl', 'this I can bury',
+        '{cast:harl} sent back the small number, and under it: this I can bury. He will serve under a plan with her name on it.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The general liked the bold route. Without the column there was nothing to choose between them but dash, and {cast:crane} presented it very well. ' +
+      'The hill forts fell in nine days. The number was the large one. It was the number she had written, on the page that stayed in her drawer. ' +
+      '{cast:marr} came down to her quarters afterwards and asked for the drawer copy. She read it, standing, and put it in her own case. She said only that she would know where to look next time, and whom not to ask.',
+    changes: [
+      personChange(
+        'tactician_hand_lost_marr', 'marr', 'whom not to ask',
+        '{cast:marr} has the drawer copy and knows whom not to ask. The general\'s staff has written her down as a planner who will not sign.',
+        'loss',
+      ),
+      hookChange(
+        'tactician_hand_lost_drawer', 'The Page In Her Drawer', 'stayed in her drawer',
+        'The page with the numbers stayed in her drawer. She kept a cost from the general twice, and the second time she was asked for it.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_TACTICIAN: readonly UnifiedActionTemplate[] = [
   TACTICIAN_THE_TALLY_SHE_BURNED,
   TACTICIAN_ONE_OF_THE_FORTY,
   TACTICIAN_THE_NAMES,
   TACTICIAN_THE_COMMANDERS_GAME,
   TACTICIAN_THE_SEVENTH_TIME,
+  TACTICIAN_HER_OWN_HAND,
 ];

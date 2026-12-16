@@ -15,10 +15,15 @@
  * The half-measure (he sent Edric out on the cart and stayed, sick) goes the first way,
  * so those scenes say only that the boy is beside him now, and never that the boy was
  * there throughout. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_next_village` (stayed: the sickness has moved down the
+ * valley to a place where nobody calls him blessed) and `for_the_record` (left: a monk,
+ * Brother Anselm Pike, is writing the account of the plague village and asks for his).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +39,8 @@ export const APOSTLE_PROOF_ID = 'first.apostle.proof';
 export const APOSTLE_EDRICS_COUGH_ID = 'first.apostle.edrics_cough';
 export const APOSTLE_WHY_HE_WENT_ID = 'first.apostle.why_he_went';
 export const APOSTLE_THE_ROAD_BACK_ID = 'first.apostle.the_road_back';
+export const APOSTLE_THE_NEXT_VILLAGE_ID = 'first.apostle.the_next_village';
+export const APOSTLE_FOR_THE_RECORD_ID = 'first.apostle.for_the_record';
 
 /** Taking a comfort away from the dying. */
 const PROOF_DIFFICULTY = 0.55;
@@ -43,10 +50,15 @@ const EDRICS_COUGH_DIFFICULTY = 0.6;
 const WHY_HE_WENT_DIFFICULTY = 0.55;
 /** Walking back into the place he was carried out of. */
 const THE_ROAD_BACK_DIFFICULTY = 0.6;
+/** Leaving the one place that has ever made much of him, for one that will not. */
+const THE_NEXT_VILLAGE_DIFFICULTY = 0.5;
+/** Dictating the worst morning of his life to a man who will make a fair copy. */
+const FOR_THE_RECORD_DIFFICULTY = 0.55;
 
 const edric = threadPerson('edric', 'Edric', 'civilian', 'boy_from_the_plague_village');
 const berta = threadPerson('berta', 'Berta Lund', 'elder', 'eldest_of_the_plague_village');
 const garth = threadPerson('garth', 'Garth Wooler', 'laborer', 'the_carter');
+const anselm = threadPerson('anselm', 'Brother Anselm Pike', 'priest', 'chronicler_from_the_abbey');
 
 export const APOSTLE_PROOF: UnifiedActionTemplate = threadScene({
   id: APOSTLE_PROOF_ID,
@@ -198,12 +210,14 @@ export const APOSTLE_EDRICS_COUGH: UnifiedActionTemplate = threadScene({
     failure: '{name} kept the coughing boy beside him in the plague village, and the cart left without him.',
   },
   onWon: [
+    threadSeed(APOSTLE_THE_NEXT_VILLAGE_ID, THREAD_AFTER_DELAY_TICKS, 'The sickness is burning out in the village. The carter says it has started in the next one down.'),
     threadBond('edric', true),
     threadBond('garth', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} carried {cast:edric} to the cart at dawn. {cast:garth} took him two valleys over, to clean water.'),
   ],
   onLost: [
+    threadSeed(APOSTLE_THE_NEXT_VILLAGE_ID, THREAD_AFTER_DELAY_TICKS, 'The sickness is burning out in the village. The carter says it has started in the next one down.'),
     threadBond('edric', false),
     threadMark('debt', 'Kept a sick boy in the plague village because he could not bear to be alone there'),
     threadEvent('{cast:garth}\'s cart waited at the village\'s edge at dawn and left empty. {cast:edric} is in the bed beside {name}\'s.'),
@@ -395,12 +409,14 @@ export const APOSTLE_THE_ROAD_BACK: UnifiedActionTemplate = threadScene({
     failure: '{name} blessed the cart for the plague village and stayed in the barn.',
   },
   onWon: [
+    threadSeed(APOSTLE_FOR_THE_RECORD_ID, THREAD_AFTER_DELAY_TICKS, 'The abbey is writing down what happened in the plague village. It has heard there was a preacher.'),
     threadBond('edric', true),
     threadBond('garth', true),
     { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
     threadEvent('{name} walked back into the plague village in daylight with a flour sack on his shoulder. {cast:edric} walked in beside him.'),
   ],
   onLost: [
+    threadSeed(APOSTLE_FOR_THE_RECORD_ID, THREAD_AFTER_DELAY_TICKS, 'The abbey is writing down what happened in the plague village. It has heard there was a preacher.'),
     threadBond('edric', false),
     threadMark('reputation_note', 'Blessed a cart for the plague village from the safe end of the road'),
     threadEvent('{cast:garth}\'s cart went back to the plague village with lime, flour, and a blessing. {cast:edric} went with it.'),
@@ -443,9 +459,208 @@ export const APOSTLE_THE_ROAD_BACK: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const APOSTLE_THE_NEXT_VILLAGE: UnifiedActionTemplate = threadScene({
+  id: APOSTLE_THE_NEXT_VILLAGE_ID,
+  name: 'The Next Village',
+  reach: 'star',
+  difficulty: THE_NEXT_VILLAGE_DIFFICULTY,
+  stakes: {
+    goal: 'go down to the next sick village, with the lime',
+    risk: 'stay where the village calls him blessed',
+    won: 'went down to the next sick village, with the lime',
+    lost: 'stayed where the village called him blessed',
+  },
+  description: 'The sickness has left {name}\'s village and started in the next one down the valley, where nobody knows him.',
+  purposeLine: 'Go where it is',
+  cast: [garth, berta],
+  scene:
+    'There has been no new cough in the village for three weeks. The sick-house has two people in it, both mending. ' +
+    '{cast:garth} brought the news with the lime: it has started in the mill hamlet, a day down the valley. Nine down already. They have no sick-house, no lime, and nobody who has seen it before. ' +
+    '{name} has had it and lived. He knows how to keep the sick apart, when to burn the straw, what the third day looks like. He is very likely safe from it. ' +
+    '{cast:berta} has other plans for him. The village means to build him a house by the well. They call him blessed here, whatever he has told them, and they bring him eggs. ' +
+    'Nobody in the mill hamlet has heard of him. To them he would be a stranger walking in from a plague village.',
+  won: '{name} loaded half the lime back onto the cart and climbed up beside it. {cast:garth} said he went to the edge and no further. {name} said that would do, and that he would walk in from there.',
+  lost: '{name} sent the lime down with careful instructions, written out, and his prayers. {cast:garth} said that nobody in the mill hamlet could read. {name} said that somebody would surely be found.',
+  dealTags: ['presence', 'peril'],
+  cards: [
+    {
+      id: 'apostle.the_third_day',
+      name: 'The Third Day',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.vigor',
+      effect: 'Remind his hands of everything they learned in the sick-house, so that he knows what he would be taking down the valley.',
+      won: 'His hands remembered all of it: the straw, the water, the third day. It was no use to anybody sitting by a well.',
+      lost: 'His hands remembered all of it. He thought he could put it in a letter.',
+    },
+    {
+      id: 'apostle.eggs_at_the_door',
+      name: 'Eggs At The Door',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.blessing',
+      effect: 'Let him see himself in ten years, in the house by the well, being brought eggs.',
+      won: 'He saw himself old and comfortable and called blessed, and knew what he would have had to not think about, every day, to get there.',
+      lost: 'He saw himself old and comfortable and called blessed. He had been cold for a long time.',
+    },
+  ],
+  told: {
+    initiation: 'The sickness has reached the mill hamlet down the valley, and {name} knows better than anyone living how to meet it.',
+    success: '{name} left the village that calls him blessed and walked into the next sick one with a cartload of lime.',
+    failure: '{name} sent lime and written instructions to the next sick village, and stayed by the well.',
+  },
+  onWon: [
+    threadBond('garth', true),
+    { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
+    threadEvent('{name} went down the valley to the mill hamlet when the sickness reached it. {cast:garth} took him to the edge.'),
+  ],
+  onLost: [
+    threadBond('garth', false),
+    threadMark('soul_diminishment', 'Stayed to be called blessed while the sickness went on down the valley'),
+    threadEvent('{name} sent written instructions to a sick hamlet where nobody reads. {cast:berta} has had a house built for him.'),
+  ],
+  wonEnding: {
+    overview:
+      'The mill hamlet threw stones at him on the first day. On the second somebody let him see a child. By the tenth he had a sick-house in the fulling shed and people keeping apart who had never heard the reason. ' +
+      'They lost eleven, out of what would have been thirty. Nobody there calls him blessed. They call him the lime man, and they did what he said. ' +
+      '{cast:garth} says there is a third place, further down. He has started leaving a space on the cart seat without being asked.',
+    changes: [
+      personChange(
+        'apostle_next_won_garth', 'garth', 'leaving a space on the cart seat',
+        '{cast:garth} has started leaving a space on the cart seat. He carries the lime man to the edge of each place and waits for word.',
+        'gain',
+      ),
+      hookChange(
+        'apostle_next_won_lime', 'The Lime Man', 'the lime man',
+        'In the mill hamlet they call him the lime man. He stayed once because he could not go. He goes now because he can.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The house by the well is snug, and {cast:berta} had a bench put outside it. People sit there to be near him. ' +
+      'The instructions reached the mill hamlet and were used to light a fire. They lost twenty-six. {cast:garth} told him the number without being asked, and has not stopped to talk since. ' +
+      'He stayed among the dying, once, when it would have been easier to go. He has now also stayed among the living, when it was easier to stay.',
+    changes: [
+      personChange(
+        'apostle_next_lost_berta', 'berta', 'had a bench put outside',
+        '{cast:berta} had a bench put outside his house. The village has its blessed man, and means to keep him.',
+        'loss',
+      ),
+      hookChange(
+        'apostle_next_lost_number', 'Twenty-Six', 'They lost twenty-six',
+        'They lost twenty-six in the mill hamlet. He knew what would have halved it, and wrote it down for people who cannot read.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const APOSTLE_FOR_THE_RECORD: UnifiedActionTemplate = threadScene({
+  id: APOSTLE_FOR_THE_RECORD_ID,
+  name: 'For The Record',
+  reach: 'star',
+  difficulty: FOR_THE_RECORD_DIFFICULTY,
+  stakes: {
+    goal: 'have it written that he left on the cart',
+    risk: 'give the monk only the days he was there',
+    won: 'had it written that he left on the cart',
+    lost: 'gave the monk only the days he was there',
+  },
+  description: 'A monk is writing the account of the plague village for the abbey. He has asked {name} for his part in it.',
+  purposeLine: 'Have it all written',
+  cast: [anselm, edric],
+  scene:
+    '{cast:anselm} is writing the account of the plague village for the abbey\'s book. He has ink on his cuffs and a list of questions. He has already spoken to the carter. ' +
+    'He has heard there was a preacher who sat with the dying, and he would like the preacher\'s own words: what he saw, what he did, how he bore it. He says it will be read aloud in the refectory, for the instruction of novices, for a hundred years. ' +
+    '{name} did sit with the dying. He can give this man thirty true days of it. ' +
+    'There was also a dawn when he had a cough hidden in his sleeve, and a cart, and a boy called {cast:edric} watching from the sick-house door. ' +
+    'The monk has not asked about a cart. His pen is ready. Whatever is left out today will be left out for a hundred years.',
+  won: '{name} told him to begin with the cart. He gave the dawn, the cough, the boy in the door, and that he had wanted to live more than he had wanted to stay. {cast:anselm} wrote it all, and only once looked up.',
+  lost: '{name} gave him the sick-house: the straw, the water, the names of the dead, all true. {cast:anselm} wrote for two hours and said it would do the novices good.',
+  dealTags: ['presence', 'lore'],
+  cards: [
+    {
+      id: 'apostle.the_boy_in_the_door',
+      name: 'The Boy In The Door',
+      sphere: 'time',
+      cost: 1,
+      picture: 'generic.memory',
+      effect: 'Put the boy in the doorway behind the monk\'s shoulder, as he stood that dawn.',
+      won: 'He saw the boy in the door behind the monk, watching, as he had that dawn. He could not dictate round him.',
+      lost: 'He saw the boy in the door behind the monk. He lowered his eyes to the page and went on.',
+    },
+    {
+      id: 'apostle.a_hundred_years_of_novices',
+      name: 'A Hundred Years Of Novices',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.crowd',
+      effect: 'Let him hear the account read in the refectory, to a frightened novice who will one day have his own cart.',
+      won: 'He heard it read to a boy who would one day be afraid. The boy needed to hear that the preacher had been afraid too.',
+      lost: 'He heard it read to a boy who would one day be afraid, and thought the boy needed an example.',
+    },
+  ],
+  told: {
+    initiation: 'A monk writing the account of the plague village has asked {name} what he did there.',
+    success: '{name} had it written into the abbey\'s account that he left the plague village on the cart.',
+    failure: '{name} gave the abbey\'s chronicler a true account of the sick-house, and left out the cart.',
+  },
+  onWon: [
+    threadBond('anselm', true),
+    threadBond('edric', true),
+    { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
+    threadEvent('{name} told {cast:anselm} to write down that he left the plague village on the cart, coughing, and why.'),
+  ],
+  onLost: [
+    threadBond('edric', false),
+    threadMark('concealed_action', 'Left the cart out of the abbey\'s account of the plague village'),
+    threadEvent('{cast:anselm} has written {name} into the abbey\'s book as the preacher who sat with the dying. The cart is not in it.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:anselm} read it back. He said it was not the account he had been sent for. He said he thought it was a better one, and that the abbot would dislike it. ' +
+      'It is in the book, in a fair hand, between a list of the dead and the price of lime that year. Anyone may read it. ' +
+      '{cast:edric} cannot read. Somebody read it to him. He said that it was right, as far as he had seen, and that the preacher had left out that he looked back.',
+    changes: [
+      personChange(
+        'apostle_record_won_edric', 'edric', 'said that it was right',
+        '{cast:edric} had it read to him and said that it was right. He added that the preacher looked back.',
+        'gain',
+      ),
+      hookChange(
+        'apostle_record_won_book', 'In The Abbey\'s Book', 'in a fair hand',
+        'His leaving is in the abbey\'s book, in a fair hand. He can preach on anything he likes now, since the worst of it is already known.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The account is very fine. It is read in the refectory at the feast of the plague saints, and novices are told to model themselves on the preacher who sat with the dying. ' +
+      '{cast:anselm} had spoken to the carter first. He knew about the cart. He had left a space for it in his notes, and waited, and then quietly closed the space up. ' +
+      '{cast:edric} cannot read. Somebody will read it to him one day.',
+    changes: [
+      personChange(
+        'apostle_record_lost_anselm', 'anselm', 'closed the space up',
+        '{cast:anselm} knew about the cart and closed the space up when {name} did not fill it. He wrote what he was given.',
+        'loss',
+      ),
+      hookChange(
+        'apostle_record_lost_example', 'An Example To Novices', 'model themselves on',
+        'Novices are told to model themselves on him. A boy who watched him go from the sick-house door will hear that read.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_APOSTLE: readonly UnifiedActionTemplate[] = [
   APOSTLE_PROOF,
   APOSTLE_EDRICS_COUGH,
   APOSTLE_WHY_HE_WENT,
   APOSTLE_THE_ROAD_BACK,
+  APOSTLE_THE_NEXT_VILLAGE,
+  APOSTLE_FOR_THE_RECORD,
 ];

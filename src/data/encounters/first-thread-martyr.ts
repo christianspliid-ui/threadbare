@@ -14,10 +14,15 @@
  * The half-measure (she got as far as the stairs and talked him down, both of them
  * burned) goes the first way, so those scenes never say whether the fourth trip brought
  * anybody out. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `twelve_buckets` (went back: the town wants a fire company
+ * and she is asked to teach what she has always done alone) and `the_hill_barn` (stayed
+ * out: Signe Aldous's barn is burning with her boy in the loft, and this roof will hold).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -33,6 +38,8 @@ export const MARTYR_ON_DOVS_ROPE_ID = 'first.martyr.on_dovs_rope';
 export const MARTYR_HIS_TURN_ID = 'first.martyr.his_turn';
 export const MARTYR_HOW_LONG_HE_CALLED_ID = 'first.martyr.how_long_he_called';
 export const MARTYR_THE_THIRD_NAME_ID = 'first.martyr.the_third_name';
+export const MARTYR_TWELVE_BUCKETS_ID = 'first.martyr.twelve_buckets';
+export const MARTYR_THE_HILL_BARN_ID = 'first.martyr.the_hill_barn';
 
 /** Coming back when a boy pulls, with somebody still inside. */
 const ON_DOVS_ROPE_DIFFICULTY = 0.6;
@@ -42,6 +49,10 @@ const HIS_TURN_DIFFICULTY = 0.65;
 const HOW_LONG_HE_CALLED_DIFFICULTY = 0.55;
 /** Speaking, at a feast held in her honour, of the thing she never speaks of. */
 const THE_THIRD_NAME_DIFFICULTY = 0.55;
+/** Handing over the one thing that has always been hers to do. */
+const TWELVE_BUCKETS_DIFFICULTY = 0.5;
+/** Reading a fire truly when one answer would comfort her and the other would redeem her. */
+const HILL_BARN_DIFFICULTY = 0.6;
 
 const dov = threadPerson('dov', 'Dov', 'civilian', 'her_apprentice');
 const signe = threadPerson('signe', 'Signe Aldous', 'laborer', 'daughter_of_the_man_upstairs');
@@ -195,11 +206,13 @@ export const MARTYR_HIS_TURN: UnifiedActionTemplate = threadScene({
     failure: '{name} dropped her apprentice\'s rope and ran into the burning house after him.',
   },
   onWon: [
+    threadSeed(MARTYR_TWELVE_BUCKETS_ID, THREAD_AFTER_DELAY_TICKS, 'Three fires in a year, and one woman with burned hands. The town has started to do the sum.'),
     threadBond('dov', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{cast:dov} brought a grandmother out of a burning house on the lower lane. {name} held his rope and did not go in.'),
   ],
   onLost: [
+    threadSeed(MARTYR_TWELVE_BUCKETS_ID, THREAD_AFTER_DELAY_TICKS, 'Three fires in a year, and one woman with burned hands. The town has started to do the sum.'),
     threadBond('dov', false),
     threadMark('debt', 'Let go of the rope her apprentice had trusted her to hold'),
     threadEvent('{name} dropped the rope and went into the fire after {cast:dov}. They got out, and he was burned getting past her.'),
@@ -391,12 +404,14 @@ export const MARTYR_THE_THIRD_NAME: UnifiedActionTemplate = threadScene({
     failure: '{name} let the shrine be dedicated to the two she saved and said nothing of the third.',
   },
   onWon: [
+    threadSeed(MARTYR_THE_HILL_BARN_ID, THREAD_AFTER_DELAY_TICKS, 'It has been a dry autumn in the hill farms. Hay is stacked to the rafters.'),
     threadBond('dov', true),
     threadBond('signe', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('At the shrine\'s dedication {name} said that three had been inside, and named the one she left.'),
   ],
   onLost: [
+    threadSeed(MARTYR_THE_HILL_BARN_ID, THREAD_AFTER_DELAY_TICKS, 'It has been a dry autumn in the hill farms. Hay is stacked to the rafters.'),
     threadBond('dov', false),
     threadMark('concealed_action', 'Let the shrine be dedicated without the name of the man who died in it'),
     threadEvent('The new shrine was dedicated to two saved. {cast:signe} stood at the back, and left before the feast.'),
@@ -439,9 +454,208 @@ export const MARTYR_THE_THIRD_NAME: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const MARTYR_TWELVE_BUCKETS: UnifiedActionTemplate = threadScene({
+  id: MARTYR_TWELVE_BUCKETS_ID,
+  name: 'Twelve Buckets',
+  reach: 'heart',
+  difficulty: TWELVE_BUCKETS_DIFFICULTY,
+  stakes: {
+    goal: 'teach twelve townsfolk what she knows of fire',
+    risk: 'tell the town that fire is not for the untrained',
+    won: 'taught twelve townsfolk what she knew of fire',
+    lost: 'told the town that fire was not for the untrained',
+  },
+  description: 'The town wants a fire company. It has asked {name}, who has always gone in alone, to teach one.',
+  purposeLine: 'Teach all of them',
+  cast: [dov],
+  scene:
+    'The town has had three fires in a year and has one woman who goes into them. Her hands will not close properly. The headman has done the sum. ' +
+    'He has twelve volunteers in the square with twelve new buckets: the baker\'s sons, two carters, a widow who is stronger than she looks. He wants {name} to make a fire company of them. ' +
+    '{cast:dov} is standing with the twelve. Whatever passed between the two of them at the last fire, he has put his name down first. ' +
+    'She knows what they do not: where a floor goes, how long a beam gives warning, when to leave a thing. Nobody showed her. She paid for each piece of it. ' +
+    'If she teaches them, the next person through a burning door will not be her. She has never been able to stand that.',
+  won: '{name} lined them up and began with the rope. She taught the count, the wet cloth, the two pulls. She was hard on them. By the end of the month she had sent each of the twelve into a smoking shed and brought each one out again on a signal.',
+  lost: '{name} told the headman that a fire was no place for bakers, and that twelve brave fools would be twelve more to carry out. The volunteers went home with their buckets. She was not wrong about all of them.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'martyr.her_open_hands',
+      name: 'Her Open Hands',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.vigor',
+      effect: 'Make her try to close her burned hands, in front of the twelve, and fail.',
+      won: 'Her hands would not close. Twelve people saw it. After that there was no pretending she could go on being the only one.',
+      lost: 'Her hands would not close. She put them behind her back and said that they would mend.',
+    },
+    {
+      id: 'martyr.every_stair_she_paid_for',
+      name: 'Every Stair She Paid For',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Give her each lesson back with its price: the floor that went, the beam, the stairs.',
+      won: 'She remembered what each lesson had cost her. It seemed a waste to make twelve more people pay it again.',
+      lost: 'She remembered what each lesson had cost her, and did not see why anyone should have them for nothing.',
+    },
+  ],
+  told: {
+    initiation: 'The town has raised twelve volunteers for a fire company and asked {name} to train them.',
+    success: '{name} trained a fire company of twelve, and sent each of them into smoke and brought each one out.',
+    failure: '{name} told the town that a fire was no place for volunteers, and sent the twelve home.',
+  },
+  onWon: [
+    threadBond('dov', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} has trained a fire company of twelve. {cast:dov} holds the roll and the rope.'),
+  ],
+  onLost: [
+    threadBond('dov', false),
+    threadMark('reputation_note', 'Sent the town\'s fire volunteers home'),
+    threadEvent('Twelve volunteers offered to learn fire from {name}. She sent them home, {cast:dov} among them.'),
+  ],
+  wonEnding: {
+    overview:
+      'The next fire was a hayrick behind the tannery. She stood in the lane with a slate and called the count, and four of the twelve went in on ropes and came out with a carter\'s boy and a dog. ' +
+      'It was the first fire in her life at which she did not get burned. She did not enjoy it. ' +
+      '{cast:dov} said the town would have twelve of her now and still only one of her to bury, and that he liked those numbers better.',
+    changes: [
+      personChange(
+        'martyr_twelve_won_dov', 'dov', 'likes those numbers better',
+        '{cast:dov} likes those numbers better: twelve who can go in, and her in the lane with the count.',
+        'gain',
+      ),
+      hookChange(
+        'martyr_twelve_won_company', 'A Fire Company', 'did not get burned',
+        'She stood through a whole fire and did not get burned. The town can lose her now and still have somebody at the door.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The next fire was a hayrick behind the tannery. She went in, with her hands as they were, and got the carter\'s boy as far as the gate before she dropped him. A stranger passing picked him up. ' +
+      'The twelve stood and watched with their new buckets. They had not been taught where to throw the water. ' +
+      '{cast:dov} said that she would rather the town burned than be saved by somebody else. He said it quietly, and she did not have an answer.',
+    changes: [
+      personChange(
+        'martyr_twelve_lost_dov', 'dov', 'rather the town burned',
+        '{cast:dov} thinks she would rather the town burned than be saved by somebody else. He has started teaching the baker\'s sons himself, badly.',
+        'loss',
+      ),
+      hookChange(
+        'martyr_twelve_lost_hands', 'One Woman, Burned Hands', 'before she dropped him',
+        'She got a boy as far as the gate before she dropped him. The town still has one person who goes in, and her hands are going.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const MARTYR_THE_HILL_BARN: UnifiedActionTemplate = threadScene({
+  id: MARTYR_THE_HILL_BARN_ID,
+  name: 'The Hill Barn',
+  reach: 'iron',
+  difficulty: HILL_BARN_DIFFICULTY,
+  stakes: {
+    goal: 'go in for the boy while the roof still holds',
+    risk: 'stand at the barn door and call to the boy',
+    won: 'went in for the boy while the roof still held',
+    lost: 'stood at the barn door and called to the boy',
+  },
+  description: 'A barn is burning in the hill farms with a boy in the loft. It belongs to the daughter of the man {name} listened to at the shrine.',
+  purposeLine: 'Go in',
+  cast: [signe, dov],
+  scene:
+    'It is {cast:signe}\'s barn, up in the hill farms, and her boy is in the hayloft. He went up after a kitten. He is calling. ' +
+    '{name} knows this fire. She has read it from the yard, and it is not the shrine. That night the stairs were already gone and anyone who went up would have died on them. She has told herself so every day since, and it was true. ' +
+    'This roof will hold for a count of sixty. The ladder is sound. It can be done. ' +
+    'It is also true that she has a way of standing at a door, now, and that it has been called sense, and that it is very strong. ' +
+    '{cast:dov} has his hand on her sleeve, as he had the first time. He is not pulling. He is waiting to feel which way she goes.',
+  won: '{name} said "sixty" to {cast:dov} and went up the ladder. She had the boy under her arm at forty and the kitten in his shirt. They were in the yard at fifty-five. The roof came down at seventy.',
+  lost: '{name} stood at the door and called to the boy to come to the ladder. She called it well and calmly. He was eight and would not let go of the beam. At thirty {cast:dov} took his hand off her sleeve and went in himself.',
+  dealTags: ['presence', 'peril'],
+  cards: [
+    {
+      id: 'martyr.a_true_count',
+      name: 'A True Count',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.focus',
+      effect: 'Show her the roof\'s remaining time as plainly as sand in a glass.',
+      won: 'She saw sixty, clear as a glass of sand, and knew that this was not the same night. She went.',
+      lost: 'She saw sixty, clear as a glass of sand. She had been sure of her count at the shrine too.',
+    },
+    {
+      id: 'martyr.not_the_same_voice',
+      name: 'Not The Same Voice',
+      sphere: 'spirit',
+      cost: 1,
+      picture: 'generic.mercy',
+      effect: 'Part the boy\'s voice from the one she hears every night, so that she can tell them apart.',
+      won: 'For once it was only a boy calling, in a barn, today. Her feet were free.',
+      lost: 'The two voices came apart for a moment, and then the old one was louder.',
+    },
+  ],
+  told: {
+    initiation: 'A hill barn is burning with a boy in the loft. It is the barn of the woman whose father {name} could not reach.',
+    success: '{name} went into a burning barn and brought out the grandson of the man she once stood and listened to.',
+    failure: '{name} stood at the door of a burning barn and called, and her apprentice went in.',
+  },
+  onWon: [
+    threadBond('signe', true),
+    threadBond('dov', true),
+    { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
+    threadEvent('{name} carried {cast:signe}\'s boy out of a burning barn in the hill farms, with five counts to spare.'),
+  ],
+  onLost: [
+    threadBond('dov', false),
+    threadMark('soul_diminishment', 'Stood at a door she could have gone through'),
+    threadEvent('{cast:dov} went into {cast:signe}\'s burning barn for her boy. {name} was at the door, calling.'),
+  ],
+  wonEnding: {
+    overview:
+      'The boy has a singed ear and the kitten is unharmed and ungrateful. ' +
+      '{cast:signe} held him for a long time. Then she said that she had spent a year wanting to know whether {name} would not go in or could not, and that now she knew it was could not, and that it was a strange thing to be glad of. ' +
+      '{cast:dov} said he had felt it in her sleeve before she moved. He said that she had looked at the roof first. He said that was all he had ever wanted her to do.',
+    changes: [
+      personChange(
+        'martyr_barn_won_signe', 'signe', 'knows it was could not',
+        '{cast:signe} knows it was could not, at the shrine, and not would not. Her son is alive to prove it.',
+        'gain',
+      ),
+      personChange(
+        'martyr_barn_won_dov', 'dov', 'looked at the roof first',
+        '{cast:dov} says she looked at the roof first. He knows what she will do at a fire now: whatever the fire allows.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:dov} got the boy out at fifty. He has a burn down one arm that he did not need to have, since he does not know that ladder as she would have. ' +
+      'There was time. She had counted it herself. ' +
+      '{cast:signe} did not say anything to her. She looked from {name} to the barn door and back, twice, as if measuring the distance.',
+    changes: [
+      personChange(
+        'martyr_barn_lost_signe', 'signe', 'measuring the distance',
+        '{cast:signe} stood measuring the distance from {name} to the barn door. She has her answer about the shrine, and it is the wrong one.',
+        'loss',
+      ),
+      hookChange(
+        'martyr_barn_lost_door', 'A Way Of Standing At Doors', 'There was time',
+        'There was time, and she had counted it. What the town called sense has become the thing she does.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_MARTYR: readonly UnifiedActionTemplate[] = [
   MARTYR_ON_DOVS_ROPE,
   MARTYR_HIS_TURN,
   MARTYR_HOW_LONG_HE_CALLED,
   MARTYR_THE_THIRD_NAME,
+  MARTYR_TWELVE_BUCKETS,
+  MARTYR_THE_HILL_BARN,
 ];

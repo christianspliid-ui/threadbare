@@ -15,10 +15,15 @@
  *
  * The half-measure (a copper taken, half an answer) goes the first way. Shape:
  * `first-thread-shared.ts`.
+ *
+ * A season after either ending (`the_child_who_came_wrong` or `the_first_frost`):
+ * `walk_the_fields` (the reeve who threw the first stone comes to the crossroads for his
+ * village, which is hungry, and asks her where to sow).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_ANSWER_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +39,7 @@ export const DIVINER_PAID_TO_ANSWER_ID = 'first.diviner.paid_to_answer';
 export const DIVINER_THE_CHILD_WHO_CAME_WRONG_ID = 'first.diviner.the_child_who_came_wrong';
 export const DIVINER_THE_FIRST_FROST_ID = 'first.diviner.the_first_frost';
 export const DIVINER_ONE_SILVER_ID = 'first.diviner.one_silver';
+export const DIVINER_WALK_THE_FIELDS_ID = 'first.diviner.walk_the_fields';
 
 /** Giving more than the answer that was paid for. */
 const PAID_TO_ANSWER_DIFFICULTY = 0.5;
@@ -43,6 +49,8 @@ const CHILD_WHO_CAME_WRONG_DIFFICULTY = 0.5;
 const FIRST_FROST_DIFFICULTY = 0.45;
 /** Answering the question the reeve should have asked. */
 const ONE_SILVER_DIFFICULTY = 0.5;
+/** Going back among people who stoned her, to say it slowly enough to be believed. */
+const WALK_THE_FIELDS_DIFFICULTY = 0.55;
 
 const hesper = threadPerson('hesper', 'Hesper Lowe', 'civilian', 'mother_from_her_village');
 const wren = threadPerson('wren', 'Wren Lowe', 'civilian', 'child_who_came_wrong');
@@ -299,12 +307,14 @@ export const DIVINER_THE_CHILD_WHO_CAME_WRONG: UnifiedActionTemplate = threadSce
     failure: '{name} taught the child who sees as she does to ask for a coin first.',
   },
   onWon: [
+    threadSeed(DIVINER_WALK_THE_FIELDS_ID, THREAD_AFTER_DELAY_TICKS, 'The village that drove her out had a thin harvest and a hard frost. It has to decide where to sow.'),
     threadBond('wren', true),
     threadBond('hesper', true),
     { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
     threadEvent('{cast:wren}, a child who sees what is coming, has been taught by {name} how to say it so that it is heard.'),
   ],
   onLost: [
+    threadSeed(DIVINER_WALK_THE_FIELDS_ID, THREAD_AFTER_DELAY_TICKS, 'The village that drove her out had a thin harvest and a hard frost. It has to decide where to sow.'),
     threadBond('hesper', false),
     threadMark('reputation_note', 'Taught a child seer to charge before she speaks'),
     threadEvent('A child sits at the crossroads beside {name} with her hand out. She is right as often as {name} is.'),
@@ -398,12 +408,14 @@ export const DIVINER_THE_FIRST_FROST: UnifiedActionTemplate = threadScene({
     failure: '{name} gave the mother her coin back and watched her take the child up the north road.',
   },
   onWon: [
+    threadSeed(DIVINER_WALK_THE_FIELDS_ID, THREAD_AFTER_DELAY_TICKS, 'The village that drove her out had a thin harvest and a hard frost. It has to decide where to sow.'),
     threadBond('hesper', true),
     threadBond('wren', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{cast:hesper} and her daughter winter at the crossroads, in the lean-to of the diviner who foretold their leaving.'),
   ],
   onLost: [
+    threadSeed(DIVINER_WALK_THE_FIELDS_ID, THREAD_AFTER_DELAY_TICKS, 'The village that drove her out had a thin harvest and a hard frost. It has to decide where to sow.'),
     threadBond('hesper', false),
     threadMark('debt', 'Let a mother and child walk on into the frost she foretold'),
     threadEvent('{cast:hesper} and her daughter were seen on the north road at first frost, with one coin between them.'),
@@ -446,9 +458,109 @@ export const DIVINER_THE_FIRST_FROST: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const DIVINER_WALK_THE_FIELDS: UnifiedActionTemplate = threadScene({
+  id: DIVINER_WALK_THE_FIELDS_ID,
+  name: 'Walk The Fields',
+  reach: 'veil',
+  difficulty: WALK_THE_FIELDS_DIFFICULTY,
+  stakes: {
+    goal: 'go back and walk the fields with the village',
+    risk: 'name her price and answer from her stool',
+    won: 'went back and walked the fields with the village',
+    lost: 'named her price and answered from her stool',
+  },
+  description: 'The reeve who threw the first stone at {name} has come to the crossroads. His village is hungry and must decide where to sow.',
+  purposeLine: 'Go back with him',
+  cast: [orrin],
+  scene:
+    '{cast:orrin} is the reeve of the village that drove {name} out. He threw the first stone. He is thinner than he was. ' +
+    'The harvest was poor and the frost was hard, and the village has seed for one sowing and no second. If it goes into the wrong fields, that is the end of the place. ' +
+    'He has brought the village\'s silver, all of it, in a sock. He asks which fields. ' +
+    '{name} can see which fields. She could say it from her stool in a breath and take the sock, and it would be true. ' +
+    'It would also be one more thing she was right about that nobody walked to. They would sow half of it her way and half the old way, to be safe, as they always have. ' +
+    'Or she could go back up that road, and walk each strip with whoever farms it, and let them get there a step before she says it.',
+  won: '{name} left the sock where it was and went back with him. She walked every strip for nine days, with its farmer, and asked each one what he had noticed about the wet corner. By the time she said which fields, they were saying it with her.',
+  lost: '{name} told him: the high strips, not the river ones, and nothing in the hollow. She took the silver, since it was offered. {cast:orrin} said it three times over to be sure of it, and went home.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'diviner.a_step_before',
+      name: 'A Step Before',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.focus',
+      effect: 'Slow her tongue by one breath, so that the other person can reach the thought first.',
+      won: 'Her tongue waited one breath each time. In that breath the farmer said it himself, and then it was his.',
+      lost: 'Her tongue waited one breath. It was a long breath, with a hungry man standing there, and she filled it.',
+    },
+    {
+      id: 'diviner.the_first_stone',
+      name: 'The First Stone',
+      sphere: 'spirit',
+      cost: 1,
+      picture: 'generic.mercy',
+      effect: 'Take the sting out of the old bruise, for as long as it takes to walk up the road.',
+      won: 'The place where the stone had landed did not ache. She walked up the road as if it were any road.',
+      lost: 'The place where the stone had landed did not ache. She found she could remember it perfectly well without.',
+    },
+  ],
+  told: {
+    initiation: 'The reeve who drove {name} from her village has come to ask her where it should sow its last seed.',
+    success: '{name} went back to the village that drove her out, and walked its fields with it until it knew where to sow.',
+    failure: '{name} told the reeve where to sow from her stool at the crossroads, and took the village\'s silver.',
+  },
+  onWon: [
+    threadBond('orrin', true),
+    { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
+    threadEvent('{name} spent nine days walking the fields of the village that stoned her. It sowed the high strips, all of them.'),
+  ],
+  onLost: [
+    threadBond('orrin', false),
+    threadMark('reputation_note', 'Sold a starving village a true answer it only half believed'),
+    threadEvent('{cast:orrin} paid {name} the village\'s silver to learn where to sow. The village sowed half of it her way.'),
+  ],
+  wonEnding: {
+    overview:
+      'The whole sowing went into the high strips. It came up thick. Nobody in the village will say that the diviner told them. They say they worked it out, that week she was there. ' +
+      'She has found that she does not mind. It grew. ' +
+      '{cast:orrin} walked her back to the crossroads himself. He did not mention the stone. He said there was an empty cottage by the ford, if she ever tired of the stool, and that nobody would have to be asked.',
+    changes: [
+      personChange(
+        'diviner_fields_won_orrin', 'orrin', 'an empty cottage by the ford',
+        '{cast:orrin} says there is an empty cottage by the ford. He threw the first stone, and he walked her home.',
+        'gain',
+      ),
+      hookChange(
+        'diviner_fields_won_heard', 'They Worked It Out', 'they worked it out',
+        'The village says they worked it out, that week she was there. She was right and it was acted on, for the first time in her life.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The village argued for a week about whether to trust her. It sowed half in the high strips and half by the river, to be safe. ' +
+      'The river half rotted. The high half came up thick. There will be bread for some. ' +
+      '{cast:orrin} came back in the autumn. He did not ask for the silver. He asked why, if she had known so surely, she had not come and made them listen. She said that he had only asked which fields.',
+    changes: [
+      personChange(
+        'diviner_fields_lost_orrin', 'orrin', 'had only asked which fields',
+        '{cast:orrin} was told that he had only asked which fields. He will not climb to the crossroads again.',
+        'loss',
+      ),
+      hookChange(
+        'diviner_fields_lost_half', 'Half A Harvest', 'sowed half',
+        'The village sowed half of it her way. She was right, and paid, and not heard, exactly as before.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_DIVINER: readonly UnifiedActionTemplate[] = [
   DIVINER_ONE_SILVER,
   DIVINER_PAID_TO_ANSWER,
   DIVINER_THE_CHILD_WHO_CAME_WRONG,
   DIVINER_THE_FIRST_FROST,
+  DIVINER_WALK_THE_FIELDS,
 ];
