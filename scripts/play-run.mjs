@@ -129,6 +129,8 @@ const TRACE_CATEGORIES = (process.env.PLAY_RUN_TRACES ?? '').split(',').filter(B
 const collectedTraces = new Map();
 /** At most this many screen pictures per run, one per distinct screen. */
 const MAX_SCREEN_SHOTS = 60;
+/** The bare map is pictured before each clock advance until this many ticks have run. */
+const MAP_SHOTS_UNTIL_TICK = Number(process.env.PLAY_RUN_MAP_SHOTS ?? 120);
 const shotKeys = new Set();
 
 /**
@@ -449,6 +451,8 @@ async function play(page) {
 
     // World time is about to pass, so any step asked again after this is a new ask.
     stepAsks.clear();
+    // The bare map between stories, through the first stretch: what a new player lands on.
+    if (ticks < MAP_SHOTS_UNTIL_TICK) await shot(page, 'map', `tick-${ticks}`);
     const tickStarted = Date.now();
     const { error, worldTick } = await page.evaluate(async (n) => {
       try {

@@ -32,6 +32,9 @@ import {
   ESSENCE_REFILL_KEY,
   ESSENCE_REFILL_WORDS,
   ESSENCE_UPKEEP_TAG,
+  ESSENCE_LOW_HOVER,
+  ESSENCE_LOW_ARIA,
+  ESSENCE_ASLEEP_HOVER,
   essenceRefillAriaLabel,
 } from '../../../data/essence-refill-content';
 import type { SphereName } from '../../../types';
@@ -46,6 +49,10 @@ import {
   subscribePricedSpheres,
   getPricedSpheresVersion,
   hasPricedSphere,
+  announceSpentSphere,
+  hasSpentSphere,
+  hasSpentAnySphere,
+  essenceRunsLow,
   essenceFillPct,
   essenceBalanceText,
   getEssencePreviewSphere,
@@ -158,14 +165,17 @@ function EssenceRow({ row, previewed }: EssenceRowProps) {
   const spendReading = spent > 0 ? sphereDeltaReading(-spent / ESSENCE_BAR_CEILING, label) : null;
 
   const refillWords = row.refill ? ESSENCE_REFILL_WORDS[row.refill.band] : null;
+  const low = essenceRunsLow(row.level, row.cap);
+  const hover = row.hoverDesc ?? sphereCopy?.role ?? '';
 
   return (
     <div>
-      <Tooltip label={label} desc={row.hoverDesc ?? sphereCopy?.role ?? ''} focusable={false} block>
+      <Tooltip label={label} desc={low ? `${ESSENCE_LOW_HOVER} ${hover}`.trim() : hover} focusable={false} block>
       <div
         className={styles.essenceRow}
         data-testid={`essence-row-${row.sphere}`}
         data-previewed={previewed || undefined}
+        data-low={low || undefined}
         onClick={() => setExpanded((v) => !v)}
         role="button"
         tabIndex={0}
@@ -192,10 +202,10 @@ function EssenceRow({ row, previewed }: EssenceRowProps) {
             <span
               data-testid={`essence-balance-${row.sphere}`}
               data-cap={row.cap}
-              aria-label={balance.aria}
+              aria-label={low ? `${balance.aria}, ${ESSENCE_LOW_ARIA}` : balance.aria}
               style={{
                 fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', fontWeight: 600, // THR-2125 R1 — the spendable pools read first
-                color: row.isPrimary || row.isSecondary ? 'var(--text-primary)' : 'var(--text-secondary)',
+                color: low ? 'var(--warning)' : row.isPrimary || row.isSecondary ? 'var(--text-primary)' : 'var(--text-secondary)',
                 flexShrink: 0, textAlign: 'right',
                 fontVariantNumeric: 'tabular-nums',
                 whiteSpace: 'nowrap',
@@ -276,6 +286,30 @@ function EssenceRow({ row, previewed }: EssenceRowProps) {
 
 interface EssenceBlockProps {
   rows: EssenceRowView[];
+  /**
+   * The quiet first map: a pool shows as a full row only once it is in use (the god's
+   * own, priced by a card on screen, hovered, spent from or running low); the rest
+   * wait as small marks on one line. Off by default: every pool is a row.
+   */
+  wakeOnUse?: boolean;
+}
+
+/** A pool nothing has asked for yet: its mark alone, the balance in its hover. */
+function AsleepPool({ row }: { row: EssenceRowView }) {
+  const label = SPHERE_COPY[row.sphere as SphereName]?.label ?? row.sphere;
+  const balance = essenceBalanceText(row.level, row.cap);
+  return (
+    <Tooltip label={label} desc={ESSENCE_ASLEEP_HOVER.replace('{balance}', balance.text)} focusable={false}>
+      <span
+        data-testid={`essence-asleep-${row.sphere}`}
+        role="img"
+        aria-label={`${label}, ${balance.aria}`}
+        style={{ display: 'inline-flex', opacity: 0.6, cursor: 'help' }}
+      >
+        <SphereIcon sphere={row.sphere} size={14} />
+      </span>
+    </Tooltip>
+  );
 }
 
 /**
@@ -312,7 +346,7 @@ function useElderCharge(elderRows: readonly EssenceRowView[]): boolean {
   return charged;
 }
 
-export function EssenceBlock({ rows }: EssenceBlockProps) {
+export function EssenceBlock({ rows, wakeOnUse = false }: EssenceBlockProps) {
   const [elderOpen, setElderOpen] = useState(!ESSENCE_FOUNDATION_FOLDED_DEFAULT);
   const preview = useSyncExternalStore(
     subscribeEssencePreview,
@@ -339,6 +373,15 @@ export function EssenceBlock({ rows }: EssenceBlockProps) {
     getPricedSpheresVersion,
   );
   const elderPricedNow = elderRows.some((r) => hasPricedSphere(r.sphere));
+  // The quiet first map: remember each pool the player has spent from, so its row
+  // stays once the movement window that recorded the spend has rolled away.
+  const movementKey = rows.map((r) => `${r.sphere}:${r.movement?.current.fromTick ?? ''}:${r.level}`).join('|');
+  useEffect(() => {
+    for (const r of rows) {
+      if (playerSpendSince(undefined, r.movement) >= ESSENCE_SPEND_FLASH_MIN_DROP) announceSpentSphere(r.sphere);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `movementKey` is the content key of `rows`
+  }, [movementKey]);
   useEffect(() => {
     if (elderHeaderLatched || !(elderCharged || elderHoveredNow || elderPricedNow)) return;
     setElderHeaderLatched(true);
@@ -361,12 +404,28 @@ export function EssenceBlock({ rows }: EssenceBlockProps) {
   // hover, then stays (latched, Law 51).
   const elderHeaderShown = elderHeaderLatched || elderCharged || elderHovered || elderPricedNow;
 
+  const awake = (r: EssenceRowView) =>
+    !wakeOnUse || r.isPrimary || r.sphere === preview || hasPricedSphere(r.sphere)
+    || hasSpentSphere(r.sphere) || essenceRunsLow(r.level, r.cap);
+  const awakeRows = ownRows.filter(awake);
+  const asleepRows = ownRows.filter((r) => !awake(r));
+  // The refill dots are named once the player has a spend to watch come back.
+  const refillKeyShown = rows.some((r) => r.refill) && (!wakeOnUse || hasSpentAnySphere());
+
   return (
     // THR-1894 (frame plan § F6): the spheres held, two to a row, so the hand keeps the rail's height.
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px 8px' }}>
-      {ownRows.map((row) => (
+      {awakeRows.map((row) => (
         <EssenceRow key={row.sphere} row={row} previewed={row.sphere === preview} />
       ))}
+      {asleepRows.length > 0 && (
+        <div
+          data-testid="essence-asleep"
+          style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, padding: '4px 6px' }}
+        >
+          {asleepRows.map((row) => <AsleepPool key={row.sphere} row={row} />)}
+        </div>
+      )}
       {elderRows.length > 0 && elderHeaderShown && (
         <>
           <div style={{ gridColumn: '1 / -1' }}>
@@ -403,7 +462,7 @@ export function EssenceBlock({ rows }: EssenceBlockProps) {
       )}
       {/* THR-1985 — Law 12: the rung is named once, under the rows, since a
           row is too narrow for its word; each row's hover still says it. */}
-      {rows.some((r) => r.refill) && (
+      {refillKeyShown && (
         <div
           data-testid="essence-refill-key"
           style={{

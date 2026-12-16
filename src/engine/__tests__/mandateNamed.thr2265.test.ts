@@ -116,8 +116,8 @@ describe('THR-2265 · the rail row arrives with the first mention', () => {
     // Notables is ready and due on the same chapter close: the Mandate is this chapter's arrival.
     const beats = ['beat.spine.opening', 'beat.spine.the_first_word'];
     const before = makeState({ tick: 18, resolvedBeats: beats, chapterAt: [14] });
-    let l: OpeningArrivalLedger = seedArrivalLedger(['chapter_ledger'], 15);
-    expect(readyQueuedSurfaces(selectOpeningReveal(before))).toEqual(['chapter_ledger', 'notables']);
+    let l: OpeningArrivalLedger = seedArrivalLedger(['chronicle', 'chapter_ledger', 'crossroads'], 15);
+    expect(readyQueuedSurfaces(selectOpeningReveal(before))).toEqual(['chronicle', 'chapter_ledger', 'crossroads', 'notables']);
     expect(selectOpeningReveal(before).rows.mandate.revealed).toBe(false);
 
     const after = makeState({ tick: 20, resolvedBeats: beats, chapterAt: [14], creditedChapterAt: 19 });

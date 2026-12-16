@@ -22,6 +22,7 @@
  */
 
 export type FirstUseCaptionId =
+  | 'essence_low'
   | 'essence'
   | 'threads'
   | 'threads_next'
@@ -40,7 +41,9 @@ export type FirstUseCaptionId =
   | 'rivals'
   | 'notables'
   | 'lens_threads'
-  | 'lens_trade';
+  | 'lens_trade'
+  | 'chronicle'
+  | 'crossroads';
 
 export interface FirstUseCaptionEntry {
   readonly id: FirstUseCaptionId;
@@ -49,6 +52,9 @@ export interface FirstUseCaptionEntry {
 
 /** Table order is queue order. */
 export const FIRST_USE_CAPTIONS: readonly FirstUseCaptionEntry[] = [
+  // First in the table so it takes the essence spot the moment a pool runs low
+  // (2026-12-16: Mind ran dry on an agent player with no warning). `{name}` is the sphere.
+  { id: 'essence_low', text: '{name} is running low. It refills by itself; your other pools still pay.' },
   { id: 'essence', text: 'Your essence. Cards spend it; each pool refills at the speed beside it.' },
   { id: 'threads', text: 'The mortals you hold a thread to. Their chapters arrive here.' },
   // THR-2155 — how to bind a second mortal. Shown only while the god holds exactly
@@ -73,6 +79,9 @@ export const FIRST_USE_CAPTIONS: readonly FirstUseCaptionEntry[] = [
   { id: 'notables', text: 'The people this world talks about. Some may be worth a thread.' },
   { id: 'lens_threads', text: 'Lights where your threads run.' },
   { id: 'lens_trade', text: 'Lights the trade roads and what moves along them.' },
+  // The quiet first map (2026-12-16) — arrival-toast captions for the two panels that now arrive.
+  { id: 'chronicle', text: 'What the world remembers, and each chapter your mortals close.' },
+  { id: 'crossroads', text: 'The roads {name} weighs next. Pay to lean them toward one.' },
 ];
 
 /** Captions on screen at once; further captions wait in table order. */
@@ -84,8 +93,12 @@ export const FIRST_USE_CAPTIONS_MAX_VISIBLE = 2;
  * spot shows one at a time; a caption with no spot here is its own.
  */
 export const FIRST_USE_CAPTION_SPOT: Partial<Record<FirstUseCaptionId, string>> = {
+  essence_low: 'essence_block',
   essence: 'essence_block',
   elder_powers: 'essence_block',
+  // One line under Threads at a time: how to bind another waits until the first is read.
+  threads: 'threads_block',
+  threads_next: 'threads_block',
   reaches: 'reaches_block',
   dominion: 'reaches_block',
 };

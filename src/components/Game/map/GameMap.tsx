@@ -99,6 +99,8 @@ export interface GameMapProps extends MapAnchoredDialogsProps {
   onCancelMove?: () => void;
   /** The Crossroads' lean and lift (the Inspector's own handlers), so the map's panel pays through the same path. */
   crossroadsActs?: CardActHandlers | null;
+  /** False while the opening still holds the Crossroads back (`crossroads` in the reveal table): no panel, no numbered roads. */
+  showCrossroads?: boolean;
   setCameraCenter: HexMapV2Props['onCameraCenterHex'];
   handleHexClickFull: HexMapV2Props['onHexClick'];
   setHoveredHex: HexMapV2Props['onHexHover'];
@@ -181,6 +183,7 @@ export function GameMap({
   moveMode = false,
   onCancelMove,
   crossroadsActs = null,
+  showCrossroads = true,
   setMapLensFromBar,
   shownLenses,
   dominionBandColors,
@@ -262,7 +265,7 @@ export function GameMap({
   const crossroadsNext = buildMapCrossroads(gameState, crossroadsSubjectId, runtime);
   const crossroadsSignature = mapCrossroadsSignature(crossroadsNext);
   if (crossroadsSignature !== crossroadsRef.current.signature) crossroadsRef.current = { signature: crossroadsSignature, vm: crossroadsNext };
-  const crossroads = crossroadsRef.current.vm;
+  const crossroads = showCrossroads ? crossroadsRef.current.vm : null;
   const crossroadsMarks = useMemo(() => (crossroads ? {
     agentId: crossroads.agentId,
     mortalHex: crossroads.mortalHex,

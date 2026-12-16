@@ -6,7 +6,7 @@
  * …>`, so a section listed without a body is a type error (Law 58). Adding a row: one
  * entry there, one body here, its data in `engine/views/godRail.ts`.
  */
-import type { ReactElement } from 'react';
+import { useSyncExternalStore, type ReactElement } from 'react';
 import type { GameState } from '../../../types/gameState';
 import { godRailSectionIcon, type GodRailSectionId } from '../../../data/frame-registry';
 import { Chip } from '../../shared/Chip';
@@ -15,6 +15,7 @@ import type { GodRailVM } from '../../../engine/views/godRail';
 import type { CodexRunStateFilter } from '../../Codex/codexRunState';
 import { IdentityStrip } from '../ascendant-bar/IdentityStrip';
 import { EssenceBlock } from '../ascendant-bar/EssenceBlock';
+import { essenceRunsLow, getPricedSpheresVersion, hasSpentAnySphere, subscribePricedSpheres } from '../ascendant-bar/essenceDisplay';
 import { SeatLine } from '../ascendant-bar/SeatLine';
 import { ReachesBlock } from '../ascendant-bar/ReachesBlock';
 import { SignaturesBlock } from '../ascendant-bar/SignaturesBlock';
@@ -101,10 +102,7 @@ function EssenceBody({ vm, shown, newly, onCenterOnSeat }: GodRailBag): ReactEle
       {/* THR-1792 — the god's seat, beside the essence it feeds. */}
       <SeatLine seat={vm.essence.seat} onCenter={onCenterOnSeat} />
       {/* THR-1986 — the essence caption, until the player hovers or uses a row once. */}
-      <FirstUseCaptionZone id="essence">
-        <EssenceBlock rows={vm.essence.rows} />
-        <FirstUseCaption id="essence" />
-      </FirstUseCaptionZone>
+      <EssenceWithCaptions rows={vm.essence.rows} wakeOnUse={!shown('essence_all')} />
       {/* THR-1894 — Attention moved here from the top bar, under the essence it spends beside.
           THR-2060 — hidden while nothing spends Attention (a gauge that never moves); the rail closes the gap.
           THR-2062 — shown once a mortal on *Lives on* is in the court, the only tug that costs Attention. */}
@@ -125,6 +123,24 @@ function EssenceBody({ vm, shown, newly, onCenterOnSeat }: GodRailBag): ReactEle
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The pools with their first-use lines. On the quiet first map the essence line waits
+ * for the player's first spend (the refill dots it points at arrive then too), and the
+ * first pool to run low says so once, by name.
+ */
+function EssenceWithCaptions({ rows, wakeOnUse }: { rows: GodRailBag['vm']['essence']['rows']; wakeOnUse: boolean }): ReactElement {
+  // Re-read when a pool is first priced or spent.
+  useSyncExternalStore(subscribePricedSpheres, getPricedSpheresVersion, getPricedSpheresVersion);
+  const lowRow = rows.find(r => !r.isElder && essenceRunsLow(r.level, r.cap));
+  return (
+    <FirstUseCaptionZone id="essence">
+      <EssenceBlock rows={rows} wakeOnUse={wakeOnUse} />
+      {lowRow && <FirstUseCaption id="essence_low" name={sphereWord(lowRow.sphere)} />}
+      {(!wakeOnUse || hasSpentAnySphere()) && <FirstUseCaption id="essence" />}
+    </FirstUseCaptionZone>
   );
 }
 

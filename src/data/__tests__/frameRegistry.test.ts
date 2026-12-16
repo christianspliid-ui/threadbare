@@ -79,6 +79,8 @@ describe('frame registry — check 2: the reveal table and the frame agree', () 
   const claims = [
     ...frameRevealClaims(),
     ...MAP_LENSES.filter(l => l.revealSurface.startsWith('lens_')).map(l => ({ surface: l.revealSurface, claimedBy: `MAP_LENSES.${l.id}` })),
+    // The Crossroads is a panel on the map (GameMap's `showCrossroads`), outside the frame's rails and bars.
+    { surface: 'crossroads' as const, claimedBy: 'GameMap.CrossroadsMapPanel' },
   ];
   const tableSurfaces = OPENING_REVEAL_TABLE.map(r => r.surface);
 

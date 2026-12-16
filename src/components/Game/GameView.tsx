@@ -4965,6 +4965,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
               moveMode={moveMode}
               onCancelMove={cancelMoveMode}
               crossroadsActs={crossroadsActs}
+              showCrossroads={openingReveal.show.crossroads}
               setCameraCenter={setCameraCenter}
               handleHexClickFull={handleMapHexClick}
               setHoveredHex={setHoveredHex}

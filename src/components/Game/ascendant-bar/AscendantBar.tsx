@@ -238,7 +238,7 @@ export function AscendantBar({
   // The gold reveal ring on a section whose own surface just arrived (Attention and
   // Investiture ring their own rows inside the section).
   const ringed = (def: GodRailSectionDef) =>
-    def.revealSurfaces.some((s) => s !== 'attention' && s !== 'investiture' && newly(s));
+    def.revealSurfaces.some((s) => s !== 'attention' && s !== 'investiture' && s !== 'essence_all' && newly(s));
   const ring = (def: GodRailSectionDef, style?: CSSProperties) =>
     ringed(def)
       ? { 'data-newly-revealed': 'true', style: { ...style, ...NEWLY_REVEALED_STYLE } }

@@ -18,7 +18,8 @@
  * the bond (`unknown_beat`).
  *
  * ─── Constants ───────────────────────────────────────────────────
- * | OPENING_REVEAL_TABLE         | 21 rows   | Which surface waits for which trigger |
+ * | OPENING_REVEAL_TABLE         | 23 rows   | Which surface waits for which trigger |
+ * | QUIET_FIRST_MAP              | true      | The Chronicle, the Crossroads and the unused pools wait (2026-12-16); false restores the full first map |
  * | OPENING_REVEAL_CEILING_TICKS | 200       | Ticks after the bond when every row is ready (THR-2060: they still arrive one at a time) |
  * | OPENING_REVEAL_CHAPTERS_PER_ARRIVAL | 1   | Closed First chapters between two arrivals (THR-2060) |
  * | OPENING_REVEAL_ARRIVAL_IDLE_TICKS   | 36  | Running ticks after which the next arrival comes without a chapter |
@@ -50,11 +51,15 @@ export type OpeningRevealSurfaceId =
   | 'dominion'
   | 'rivals'
   | 'lens_threads'
-  | 'lens_trade';
+  | 'lens_trade'
+  | 'crossroads'
+  | 'essence_all';
 
 export type OpeningRevealTrigger =
   | { readonly kind: 'bond' }
   | { readonly kind: 'first_chapter' }
+  /** Once The First has closed a chapter after the bond: the first story is over. */
+  | { readonly kind: 'first_chapter_closed' }
   | { readonly kind: 'gift'; readonly beatId: string }
   /** THR-2060: once any rival has acted (an intervention landed or a scheme launched). */
   | { readonly kind: 'rival_acted' }
@@ -93,6 +98,16 @@ export interface OpeningRevealRow {
 export const ATTENTION_GAUGE_SHOWN = true;
 
 const BOND = { kind: 'bond' } as const;
+
+/**
+ * The quiet first map (2026-12-16; an agent player nearly quit at the first full map
+ * screen): the map opens on The First, her thread, the hand and the pools in use. The
+ * Chronicle and the Crossroads arrive once her first story has closed, and the pools
+ * nobody has priced or spent wait as small marks until the ceiling. `false` puts all
+ * three back at the bond, as before.
+ */
+export const QUIET_FIRST_MAP = true;
+const AFTER_FIRST_STORY: OpeningRevealTrigger = QUIET_FIRST_MAP ? { kind: 'first_chapter_closed' } : BOND;
 const gift = (beatId: string): OpeningRevealTrigger => ({ kind: 'gift', beatId });
 
 /**
@@ -105,14 +120,26 @@ export const OPENING_REVEAL_TABLE: readonly OpeningRevealRow[] = [
   { surface: 'essence', trigger: BOND },
   { surface: 'hand', trigger: BOND },
   { surface: 'threads', trigger: BOND },
-  { surface: 'chronicle', trigger: BOND },
   { surface: 'settings', trigger: BOND },
   { surface: 'read_threads', trigger: BOND },
   // While the gauge is hidden it has nothing to announce, so it does not queue.
   // THR-2062: no newLabel — the gauge appears with its first-use caption once a mortal
   // on *Lives on* gives it something to show, and never takes an arrival slot.
   { surface: 'attention', trigger: { kind: 'first_chapter' } },
-  { surface: 'chapter_ledger', trigger: { kind: 'first_chapter' }, newLabel: 'the Chapter Ledger' },
+  // Every pool as a full row. Until then a pool shows in full once it is the god's own,
+  // priced by a card on screen, spent from or running low (`EssenceBlock`).
+  { surface: 'essence_all', trigger: QUIET_FIRST_MAP ? { kind: 'ceiling' } : BOND },
+  // The Chronicle arrives holding her first story, and brings its Ledger tab with it.
+  QUIET_FIRST_MAP
+    ? { surface: 'chronicle', trigger: AFTER_FIRST_STORY, newLabel: 'the Chronicle' }
+    : { surface: 'chronicle', trigger: BOND },
+  QUIET_FIRST_MAP
+    ? { surface: 'chapter_ledger', trigger: AFTER_FIRST_STORY, newLabel: 'the Chapter Ledger', arrivesWith: 'chronicle' }
+    : { surface: 'chapter_ledger', trigger: { kind: 'first_chapter' }, newLabel: 'the Chapter Ledger' },
+  // Where she goes next is a question for after her first story, not beside it.
+  QUIET_FIRST_MAP
+    ? { surface: 'crossroads', trigger: AFTER_FIRST_STORY, newLabel: 'the Crossroads' }
+    : { surface: 'crossroads', trigger: BOND },
   { surface: 'notables', trigger: gift('beat.spine.the_first_word'), newLabel: 'Notables' },
   { surface: 'reaches', trigger: gift('beat.spine.a_path_opens'), newLabel: 'your Reaches' },
   { surface: 'dominion', trigger: gift('beat.spine.a_path_opens'), newLabel: 'Dominion', arrivesWith: 'reaches' },

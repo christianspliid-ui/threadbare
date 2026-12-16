@@ -69,12 +69,16 @@ describe('THR-2155 — the Threads panel says how to bind another', () => {
 
   it('shows with one thread, naming The First', () => {
     render(panel([agent('f', 'Elara', 'the_first')]));
+    // One line under Threads at a time: the bind line follows the panel's own.
+    expect(screen.queryByTestId('first-use-caption-threads_next')).toBeNull();
+    fireEvent.click(screen.getByTestId('first-use-caption-threads-dismiss'));
     const line = screen.getByTestId('first-use-caption-threads_next');
     expect(line.textContent).toContain('To bind another, play Mortal Thread on a mortal you or Elara can see.');
   });
 
   it('does not show with two threads, and binding the second retires it for good', () => {
     const { rerender } = render(panel([agent('f', 'Elara', 'the_first')]));
+    fireEvent.click(screen.getByTestId('first-use-caption-threads-dismiss'));
     expect(screen.queryByTestId('first-use-caption-threads_next')).not.toBeNull();
     rerender(panel([agent('f', 'Elara', 'the_first'), agent('b', 'Bram')]));
     expect(screen.queryByTestId('first-use-caption-threads_next')).toBeNull();
