@@ -12,6 +12,11 @@
  *   asks the mender whether a bolt comes loose by itself), then `the_gate_that_holds`
  *   (Liss keeps a gate of her own and tells him to show her how he would open it).
  *
+ * A season after either close: `behind_his_wall` (bolt put back: his sister, Nessa, has
+ * left her street and asks whether his gate is a safe one to live behind) and
+ * `the_next_gate` (bolt taken: the paymaster wants Liss's gate, and he has to walk up
+ * and tell her so).
+ *
  * The half-measure (bolt back finger-loose, money taken) goes the second way, so
  * neither of those scenes says where the bolt is now. Shape: `first-thread-shared.ts`.
  */
@@ -19,6 +24,7 @@
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
   THREAD_BOND_LOSS,
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +40,8 @@ export const SABOTEUR_THE_MEN_WHO_PAID_ID = 'first.saboteur.the_men_who_paid';
 export const SABOTEUR_WHAT_HE_PUT_BACK_ID = 'first.saboteur.what_he_put_back';
 export const SABOTEUR_THE_THIRD_BOLT_ID = 'first.saboteur.the_third_bolt';
 export const SABOTEUR_THE_GATE_THAT_HOLDS_ID = 'first.saboteur.the_gate_that_holds';
+export const SABOTEUR_BEHIND_HIS_WALL_ID = 'first.saboteur.behind_his_wall';
+export const SABOTEUR_THE_NEXT_GATE_ID = 'first.saboteur.the_next_gate';
 
 /** Turning down the trade he is good at, to the man who knows where his sister lives. */
 const MEN_WHO_PAID_DIFFICULTY = 0.5;
@@ -43,9 +51,14 @@ const WHAT_HE_PUT_BACK_DIFFICULTY = 0.5;
 const THIRD_BOLT_DIFFICULTY = 0.55;
 /** Reading a gate honestly for the first time. */
 const GATE_THAT_HOLDS_DIFFICULTY = 0.45;
+/** Asking someone to stay, with nothing to offer her but a gate. */
+const BEHIND_HIS_WALL_DIFFICULTY = 0.5;
+/** Walking up to a gatekeeper to say her gate has a buyer, and that he was the man asked. */
+const NEXT_GATE_DIFFICULTY = 0.55;
 
 const liss = threadPerson('liss', 'Liss', 'civilian', 'daughter_of_the_gatekeeper');
 const corvin = threadPerson('corvin', 'Corvin Asch', 'merchant', 'paymaster');
+const nessa = threadPerson('nessa', 'Nessa', 'civilian', 'his_sister');
 
 export const SABOTEUR_THE_MEN_WHO_PAID: UnifiedActionTemplate = threadScene({
   id: SABOTEUR_THE_MEN_WHO_PAID_ID,
@@ -195,11 +208,13 @@ export const SABOTEUR_WHAT_HE_PUT_BACK: UnifiedActionTemplate = threadScene({
   onWon: [
     threadBond('liss', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadSeed(SABOTEUR_BEHIND_HIS_WALL_ID, THREAD_AFTER_DELAY_TICKS, 'Men have been asking for his sister by name on her own street. She has packed.'),
     threadEvent('{name} told {cast:liss} what he was paid to do to her father\'s gate, and what stopped him.'),
   ],
   onLost: [
     threadBond('liss', false),
     threadMark('concealed_action', 'Told the gatekeeper\'s daughter the story about the bolt was a lie'),
+    threadSeed(SABOTEUR_BEHIND_HIS_WALL_ID, THREAD_AFTER_DELAY_TICKS, 'Men have been asking for his sister by name on her own street. She has packed.'),
     threadEvent('{cast:liss} asked {name} whether he was paid to open her father\'s gate. He said men will say anything.'),
   ],
   wonEnding: {
@@ -382,11 +397,13 @@ export const SABOTEUR_THE_GATE_THAT_HOLDS: UnifiedActionTemplate = threadScene({
   onWon: [
     threadBond('liss', true),
     { kind: 'reputation_tally', key: 'shadow.positive', delta: 1 },
+    threadSeed(SABOTEUR_THE_NEXT_GATE_ID, THREAD_AFTER_DELAY_TICKS, 'The men who paid for the last gate have heard which hill town took on the gatekeeper\'s daughter.'),
     threadEvent('A gate in the hill country was made stronger on the advice of {name}, who opened the last one.'),
   ],
   onLost: [
     threadBond('liss', false),
     threadMark('reputation_note', 'Told a gatekeeper her gate was sound when it was not'),
+    threadSeed(SABOTEUR_THE_NEXT_GATE_ID, THREAD_AFTER_DELAY_TICKS, 'The men who paid for the last gate have heard which hill town took on the gatekeeper\'s daughter.'),
     threadEvent('{cast:liss} tested {name} with a gate she knew was flawed. He told her it was sound.'),
   ],
   wonEnding: {
@@ -427,9 +444,207 @@ export const SABOTEUR_THE_GATE_THAT_HOLDS: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const SABOTEUR_BEHIND_HIS_WALL: UnifiedActionTemplate = threadScene({
+  id: SABOTEUR_BEHIND_HIS_WALL_ID,
+  name: 'Behind His Wall',
+  reach: 'heart',
+  difficulty: BEHIND_HIS_WALL_DIFFICULTY,
+  stakes: {
+    goal: 'ask his sister to stay behind the gate he kept shut',
+    risk: 'give his sister money for the road',
+    won: 'asked his sister to stay behind the gate he kept shut',
+    lost: 'gave his sister money for the road',
+  },
+  description: 'Men asked for {name}\'s sister by name on her own street. She has come to the town whose gate he kept shut.',
+  purposeLine: 'Ask her to stay',
+  cast: [nessa],
+  scene:
+    '{cast:nessa} is {name}\'s sister. She is older than he is and has a bundle on her back and a second one in her arms. ' +
+    'Two men in good boots asked for her by name on her own street, and the baker told them she had gone to the coast. She had not. ' +
+    'She does not ask {name} who they were. She has always known roughly what her brother does, the way a family knows. ' +
+    'She looks up at the gate over his shoulder, the one with three bolts in it, and asks him one thing: is this a town a person can sleep in, or should she keep walking.',
+  won: '{name} said the gate was good, because he knew every way it could fail and had shut each one. Then he took the bundle out of her arms. {cast:nessa} let him.',
+  lost: '{name} said no town was safe with him in it, and counted coins into her hand for the coast road. {cast:nessa} closed her fingers on them and said nothing.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'saboteur.three_bolts_ring',
+      name: 'Three Bolts Ring',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Let the evening gate close behind them just then, all three bolts going home one after another.',
+      won: 'The bolts went home, one, two, three. He counted them aloud without meaning to, and she heard him do it.',
+      lost: 'The bolts went home, one, two, three. He flinched at the third.',
+    },
+    {
+      id: 'saboteur.the_weight_she_carries',
+      name: 'The Weight She Carries',
+      sphere: 'life',
+      cost: 2,
+      picture: 'generic.warmth',
+      effect: 'Let him feel in his own arms how far she has carried that bundle.',
+      won: 'His arms ached with four days of road that were not his. He reached for the bundle before he had decided to.',
+      lost: 'His arms ached with four days of road. He thought that a few more would not kill her.',
+    },
+  ],
+  told: {
+    initiation: '{name}\'s sister has come to the town whose gate he kept shut, with everything she owns on her back.',
+    success: '{name} asked his sister to stay behind the gate he kept shut.',
+    failure: '{name} gave his sister money and sent her on down the coast road.',
+  },
+  onWon: [
+    threadBond('nessa', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{cast:nessa} has taken a room inside the gate her brother, {name}, was once paid to open.'),
+  ],
+  onLost: [
+    threadBond('nessa', false),
+    threadMark('debt', 'Sent his sister on down the road when she asked whether she could stay'),
+    threadEvent('{cast:nessa} walked four days to her brother, {name}, and was sent on with a handful of coins.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:nessa} has the room over the chandler\'s, forty paces inside the gate. On her first evening she walked down to look at it and asked which bolt was the one. ' +
+      'He showed her. She put her hand flat on it and said it was cold, and that she had expected it to be bigger. ' +
+      'There is now somebody behind that wall whose name he has known all his life.',
+    changes: [
+      personChange(
+        'saboteur_wall_won_nessa', 'nessa', 'sleeps forty paces inside the gate',
+        '{cast:nessa} sleeps forty paces inside the gate he kept shut. She knows which bolt it was.',
+        'gain',
+      ),
+      hookChange(
+        'saboteur_wall_won_gate', 'Someone Behind It', 'has his sister behind it',
+        'The gate has his sister behind it now. The men who paid for it once know that too.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:nessa} slept one night on his floor and left at first light, through the gate, which was opened for her in the ordinary way. ' +
+      'She said the coast would do. She said he had always been good at knowing where a thing was weak. ' +
+      'He has kept a town of strangers safe and could not tell his sister that it was.',
+    changes: [
+      personChange(
+        'saboteur_wall_lost_nessa', 'nessa', 'gone on to the coast',
+        '{cast:nessa} has gone on to the coast with his money. She did not say which town.',
+        'loss',
+      ),
+      hookChange(
+        'saboteur_wall_lost_road', 'The Coast Road', 'somewhere on the coast road',
+        'His sister is somewhere on the coast road, and two men in good boots are still asking for her by name.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const SABOTEUR_THE_NEXT_GATE: UnifiedActionTemplate = threadScene({
+  id: SABOTEUR_THE_NEXT_GATE_ID,
+  name: 'The Next Gate',
+  reach: 'shadow',
+  difficulty: NEXT_GATE_DIFFICULTY,
+  stakes: {
+    goal: 'walk up and tell the gatekeeper her gate has a buyer',
+    risk: 'turn the job down and tell her nothing',
+    won: 'walked up and told the gatekeeper her gate had a buyer',
+    lost: 'turned the job down and told her nothing',
+  },
+  description: 'The men who paid {name} for the last gate want the next one. It is the gate the gatekeeper\'s daughter keeps.',
+  purposeLine: 'Warn her',
+  cast: [corvin, liss],
+  scene:
+    '{cast:corvin} is the man who counted out the money for the gate that fell. He has found {name} again, and he is pleased with him. ' +
+    'There is a hill town two valleys on, he says, with a new keeper on its gate, a young woman, and he hears {name} has already had a look at the drawing. ' +
+    'He names a sum twice the last one. He does not mention anybody\'s sister this time. He does not think he needs to. ' +
+    'It is {cast:liss}\'s gate. {name} can say no to him here and be done with it by supper. ' +
+    'Or he can walk two valleys and tell her, to her face, that her gate has a buyer and that he was the man they came to.',
+  won: '{name} said no, and then walked two valleys and said the rest at her gate with the whole watch listening. {cast:liss} heard him out and sent for the hinge-smith.',
+  lost: '{name} said no, and was pleased with himself, and stayed where he was. {cast:corvin} shrugged and said there were other men with quiet hands.',
+  dealTags: ['insight', 'presence'],
+  cards: [
+    {
+      id: 'saboteur.the_other_hands',
+      name: 'The Other Hands',
+      sphere: 'entropy',
+      cost: 2,
+      picture: 'generic.decay',
+      effect: 'Show him another man\'s hands on her hinge pin, a month from now, doing the work he turned down.',
+      won: 'He saw a stranger\'s hands on her gate and was on the road before the picture faded.',
+      lost: 'He saw a stranger\'s hands on her gate. He told himself she would catch the man. She had caught him.',
+    },
+    {
+      id: 'saboteur.road_under_him',
+      name: 'Put The Road Under Him',
+      sphere: 'force',
+      cost: 1,
+      picture: 'generic.strength',
+      effect: 'Start his feet toward the hills before he has finished deciding.',
+      won: 'He was past the first milestone before he asked himself where he was going.',
+      lost: 'He was past the first milestone when he stopped, and stood, and turned round.',
+    },
+  ],
+  told: {
+    initiation: 'The paymaster has offered {name} twice the money to open the gate the gatekeeper\'s daughter keeps.',
+    success: '{name} refused the paymaster, walked to the hill town and told its gatekeeper her gate had a buyer.',
+    failure: '{name} refused the paymaster and never told the gatekeeper\'s daughter that her gate had a buyer.',
+  },
+  onWon: [
+    threadBond('liss', true),
+    { kind: 'bond_change', withAgentId: '$cast:corvin', sentimentDelta: THREAD_BOND_LOSS, trustDelta: THREAD_BOND_LOSS },
+    { kind: 'reputation_tally', key: 'shadow.positive', delta: 1 },
+    threadEvent('{name} walked two valleys to tell {cast:liss} that the men who bought her father\'s gate were buying hers.'),
+  ],
+  onLost: [
+    threadMark('concealed_action', 'Knew a gate had a buyer and did not warn its keeper'),
+    threadEvent('{cast:corvin} offered {name} a second gate. He turned it down and warned nobody.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:liss} doubled the night watch and had the hinge pin drawn and reforged while {name} stood there. ' +
+      'She asked him the paymaster\'s name and wrote it on the gatehouse wall in chalk, where every keeper after her will read it. ' +
+      'Then she said her father would have wanted to know a thing like that the day before, and that this time somebody had told the keeper. ' +
+      'It was not thanks. He walked home lighter than he came.',
+    changes: [
+      personChange(
+        'saboteur_next_won_liss', 'liss', 'was told the day before',
+        '{cast:liss} was told the day before, by the man who was not there to tell her father.',
+        'gain',
+      ),
+      personChange(
+        'saboteur_next_won_corvin', 'corvin', 'name is chalked on a gatehouse wall',
+        '{cast:corvin}\'s name is chalked on a gatehouse wall in the hill country. He knows who gave it.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{name} turned down more money than he had ever been offered, and for a week that felt like enough. ' +
+      'Then a carter mentioned that a quiet man from the east had taken lodgings in a hill town two valleys on, and was mending locks there cheaply. ' +
+      'Saying no kept his own hands clean. It did nothing at all for her gate.',
+    changes: [
+      hookChange(
+        'saboteur_next_lost_mender', 'A Mender In The Hill Town', 'mending locks there cheaply',
+        'A quiet man from the east is mending locks there cheaply, in the town whose gate she keeps. Nobody has told her why.',
+        'loss',
+      ),
+      personChange(
+        'saboteur_next_lost_corvin', 'corvin', 'found other hands',
+        '{cast:corvin} found other hands. He bears {name} no grudge, which is the worst of it.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_SABOTEUR: readonly UnifiedActionTemplate[] = [
   SABOTEUR_THE_MEN_WHO_PAID,
   SABOTEUR_WHAT_HE_PUT_BACK,
   SABOTEUR_THE_THIRD_BOLT,
   SABOTEUR_THE_GATE_THAT_HOLDS,
+  SABOTEUR_BEHIND_HIS_WALL,
+  SABOTEUR_THE_NEXT_GATE,
 ];
