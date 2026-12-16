@@ -103,6 +103,41 @@
           "findings": ["A loss with mostly green rows did not feel like losing", "The card row collapses to \"See your N cards\"", "Clicking a road or Rivals opened a cutscene or a scene instead", "The Third Watch's mystery noise ends in one flat line"]
         }
       ]
+    },
+    {
+      "round": 4,
+      "date": "2026-12-16",
+      "build": "Wednesday push: cards matter, opening scenes, losses that leave a mark",
+      "commit": "e8734a1",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Ondra, seven scenes won and one lost, a second mortal bound",
+          "best": "Ondra's frost warning: \"Nobody thanks her. The frost comes, as she said.\" Then Whaiwhau's burning bridge.",
+          "worst": "The first full map screen: eight pools, Mandate, Threads, Needs you, Doom, Rivals, Trouble and the map at once.",
+          "wouldQuit": "At the first full map screen, and again when Mind ran low with no warning.",
+          "findings": ["\"Your cards did not move them\" and then \"your cards turned it\" on the same scene", "The Play button moved after picking cards, so the click missed; the card row needs scrolling", "Cards greyed \"Not enough Mind\" with no warning of overspending", "An emergence dilemma about a stranger with three of four choices greyed"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Thorne, six scenes won, none lost, god named",
+          "best": "The Beast Hunt aftermath: \"Your cards turned this. Without them it was lost.\", with exact stat changes; the bread card returning.",
+          "worst": "Wellspring, First Devotion and Move: a target refused with no reason, and a scene popping up mid-targeting that took the click and dropped the armed card.",
+          "wouldQuit": null,
+          "findings": ["Card prices name spheres with no pool in the sidebar (Chaos, Order, Darkness, Light)", "No distance to the Mandate's goal or size of a Doom push", "A paid lean's road vanished from the list", "Thorne's skill hover calls him \"she\""]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Summer of year 1 with Thorne, six scenes won, one lost, god named",
+          "best": "The Men Who Paid: the paymaster names the sister's street and the Heel of Bread card brings back the opening's bread.",
+          "worst": "The run of generic Journey visions (\"Another step on the long road\", \"There is no wrong answer\").",
+          "wouldQuit": "Around the third generic Journey vision, about 20 minutes in, after the sister thread went quiet.",
+          "findings": ["Step 2 opens Doomed and two free cards make it Fated, so the warning stops meaning anything", "A loss cost a little reputation and still gave three boons", "\"Won, at a price\" with only boon rows", "The sister and paymaster thread never came back"]
+        }
+      ]
     }
   ]
 }
