@@ -20,6 +20,9 @@ import { FIRST_THREAD_TACTICIAN, TACTICIAN_ONE_OF_THE_FORTY_ID, TACTICIAN_THE_TA
 import { DIVINER_ONE_SILVER_ID, DIVINER_PAID_TO_ANSWER_ID, FIRST_THREAD_DIVINER } from './encounters/first-thread-diviner';
 import { FIRST_THREAD_INFILTRATOR, INFILTRATOR_A_SERVANTS_HAND_ID, INFILTRATOR_WHAT_THE_SERVANTS_SAW_ID } from './encounters/first-thread-infiltrator';
 import { FIRST_THREAD_SCOUT, SCOUT_THANK_HER_OR_HANG_HER_ID, SCOUT_WHO_SAW_THEM_ID } from './encounters/first-thread-scout';
+import { FIRST_THREAD_TEMPLAR, TEMPLAR_ASH_ID, TEMPLAR_THREE_DEAD_MEN_ID } from './encounters/first-thread-templar';
+import { FIRST_THREAD_MANIPULATOR, MANIPULATOR_ON_SOMEONES_LIST_ID, MANIPULATOR_WHO_SOLD_HER_ID } from './encounters/first-thread-manipulator';
+import { FIRST_THREAD_SMUGGLER, SMUGGLER_HER_OWN_GARRISON_ID, SMUGGLER_WHERE_HE_WAS_ID } from './encounters/first-thread-smuggler';
 
 export type FirstThreadPole = 'a' | 'b';
 
@@ -148,6 +151,24 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     tempered: 'a',
     unknown: 'b',
   },
+  'vignette.star.templar': {
+    a: { templateId: TEMPLAR_THREE_DEAD_MEN_ID, seedLabel: 'The village he stood for has decided why he is alive.' },
+    b: { templateId: TEMPLAR_ASH_ID, seedLabel: 'The village he led to the hills is going to build the shrine again.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
+  'vignette.shadow.manipulator': {
+    a: { templateId: MANIPULATOR_ON_SOMEONES_LIST_ID, seedLabel: 'The man who asked about the miller\'s widow has started asking about her.' },
+    b: { templateId: MANIPULATOR_WHO_SOLD_HER_ID, seedLabel: 'The mill has changed hands, and the widow wants to know who sold her.' },
+    tempered: 'a',
+    unknown: 'a',
+  },
+  'vignette.gold.smuggler': {
+    a: { templateId: SMUGGLER_HER_OWN_GARRISON_ID, seedLabel: 'The captain who wrote his face down has the fever on her own side of the river.' },
+    b: { templateId: SMUGGLER_WHERE_HE_WAS_ID, seedLabel: 'Someone on the far side wants to know where the medicine was for three nights.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
 };
 
 /** The return owed to a First, from the record of her opening scene. Undefined when her vignette has no thread. */
@@ -177,6 +198,9 @@ export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
   ...FIRST_THREAD_DIVINER,
   ...FIRST_THREAD_INFILTRATOR,
   ...FIRST_THREAD_SCOUT,
+  ...FIRST_THREAD_TEMPLAR,
+  ...FIRST_THREAD_MANIPULATOR,
+  ...FIRST_THREAD_SMUGGLER,
 ];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */
