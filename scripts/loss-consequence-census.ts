@@ -16,6 +16,10 @@
  *            falls back to the engine's own result line and derived rows
  *   empty    the loss ending leaves no change at all
  *
+ * A fight's result variants are judged at their own result's outcome, and a won result
+ * is not a loss path (2026-12-16: the census had counted the four fights' won results
+ * as empty losses).
+ *
  * It also counts loss endings that open no thread forward (no `future_hook` or
  * `shell_state` change), because a loss that only subtracts does not move a story on.
  *
@@ -25,7 +29,9 @@
  */
 
 import { UNIFIED_ACTION_TEMPLATES, LOCATION_BRANCHING_ENCOUNTER_TEMPLATES } from '../src/data/unified-action-templates';
-import { applyAftermathOutcomeBand, isWinShapedVariant } from '../src/types/unifiedAction';
+import { applyAftermathOutcomeBand, isWinShapedVariant, LOSS_OUTCOMES } from '../src/types/unifiedAction';
+import { FIGHT_RESULT_ACTION_OUTCOME, FIGHT_RESULT_CHOICE_PREFIX } from '../src/data/fight-constants';
+import type { FightResult } from '../src/types/fight';
 import type { AftermathVariant, UnifiedActionTemplate, UnifiedActionOutcome } from '../src/types/unifiedAction';
 
 /** The outcome a plain lost encounter carries. */
@@ -45,10 +51,22 @@ interface PathRow {
   readonly opensThread: boolean;
 }
 
-function judge(template: UnifiedActionTemplate, path: string, variant: AftermathVariant): PathRow {
-  const band = variant.byOutcome?.[LOSS_OUTCOME];
-  const resolved = applyAftermathOutcomeBand(variant, LOSS_OUTCOME);
-  const effects = (variant.outcomeEffects ?? template.outcomeEffects)?.[LOSS_OUTCOME] ?? [];
+/**
+ * The outcome a path is lost at. A fight's result variant (`fight:<result>`) is reached
+ * only at its result's own outcome (`FIGHT_RESULT_ACTION_OUTCOME`): a won result is no
+ * loss path at all (null), and a routed or struck-down fighter loses at `critical_failure`.
+ */
+function lossOutcomeOf(path: string): UnifiedActionOutcome | null {
+  if (!path.startsWith(FIGHT_RESULT_CHOICE_PREFIX)) return LOSS_OUTCOME;
+  const outcome = FIGHT_RESULT_ACTION_OUTCOME[path.slice(FIGHT_RESULT_CHOICE_PREFIX.length) as FightResult];
+  if (!outcome) return LOSS_OUTCOME;
+  return LOSS_OUTCOMES.has(outcome) ? outcome : null;
+}
+
+function judge(template: UnifiedActionTemplate, path: string, variant: AftermathVariant, lossOutcome: UnifiedActionOutcome): PathRow {
+  const band = variant.byOutcome?.[lossOutcome];
+  const resolved = applyAftermathOutcomeBand(variant, lossOutcome);
+  const effects = (variant.outcomeEffects ?? template.outcomeEffects)?.[lossOutcome] ?? [];
   const changes = resolved.changes.length + effects.length;
   const opensThread = resolved.changes.some(c => FORWARD_KINDS.has(c.kind));
   const verdict: Verdict = changes === 0 ? 'empty'
@@ -69,9 +87,10 @@ const rows: PathRow[] = [];
 for (const template of withEnding) {
   const config = template.aftermathConfig!;
   for (const [choiceId, variant] of Object.entries(config.variants ?? {})) {
-    if (variant) rows.push(judge(template, choiceId, variant));
+    const lossOutcome = lossOutcomeOf(choiceId);
+    if (variant && lossOutcome) rows.push(judge(template, choiceId, variant, lossOutcome));
   }
-  if (config.fallback) rows.push(judge(template, 'fallback', config.fallback));
+  if (config.fallback) rows.push(judge(template, 'fallback', config.fallback, LOSS_OUTCOME));
 }
 
 const count = (v: Verdict) => rows.filter(r => r.verdict === v).length;
