@@ -59,6 +59,15 @@ function mulberry32(seed: number): () => number {
 /** Chance per tick of death for agents with reputation < LOW_REP_THRESHOLD */
 export const DEATH_CHANCE_LOW_REP = 0.02;
 
+/**
+ * The quiet death passes over a mortal the god holds. It is population churn: it removes
+ * the node with one toast and no scene. A held mortal ends in a scene (`lossWear.ts`,
+ * a fight, a siege), because a loss with no event behind it is a defect (Christian,
+ * 2026-12-06). Found 2026-12-14 with `npm run tune:reading`: seed 42 Solenne at tick 62
+ * and seed 99 Vafivgag at tick 130 died this way in every variant.
+ */
+export const QUIET_DEATH_SPARES_HELD = true;
+
 /** Reputation threshold below which death chance applies */
 export const LOW_REP_THRESHOLD = 0.1;
 
@@ -386,7 +395,10 @@ export function phaseAgentLifecycle(
 
     // Low reputation death
     if (rep < LOW_REP_THRESHOLD && rng() < DEATH_CHANCE_LOW_REP) {
-      shouldDie = true;
+      // The roll is drawn either way, so sparing a held mortal shifts no one else's.
+      const held = QUIET_DEATH_SPARES_HELD && !!state.ascendantId
+        && graph.getIncomingEdges(actor.id, 'thread').some(e => e.source === state.ascendantId);
+      shouldDie = !held;
     }
 
     // THR-1241: `death_prevented` is the owning site's one question — a ward that
