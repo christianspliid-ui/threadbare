@@ -15,10 +15,16 @@
  *
  * The half-measure (a coin and a note with no reason) goes the second way: the boy is
  * still in the doorway, and nobody has been told. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_empty_place` (told her: the mother asks what the empty
+ * place at the crowning means, and the honest answer is that she does not know) and
+ * `the_bridge` (wrote it down: one of her pages says a bridge will fall on a market day,
+ * and the bridge warden, Tobias Wren, is a short walk away).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +40,8 @@ export const ORACLE_THE_REST_OF_IT_ID = 'first.oracle.the_rest_of_it';
 export const ORACLE_THE_KEY_ID = 'first.oracle.the_key';
 export const ORACLE_WHY_SHE_WATCHES_ID = 'first.oracle.why_she_watches';
 export const ORACLE_READ_IT_TO_ME_ID = 'first.oracle.read_it_to_me';
+export const ORACLE_THE_EMPTY_PLACE_ID = 'first.oracle.the_empty_place';
+export const ORACLE_THE_BRIDGE_ID = 'first.oracle.the_bridge';
 
 /** Telling a mother the half she left out. */
 const THE_REST_OF_IT_DIFFICULTY = 0.55;
@@ -43,10 +51,15 @@ const THE_KEY_DIFFICULTY = 0.5;
 const WHY_SHE_WATCHES_DIFFICULTY = 0.55;
 /** Reading true pages aloud to a soldier, and not that one. */
 const READ_IT_TO_ME_DIFFICULTY = 0.65;
+/** Saying "I do not know" when she is the one person who is supposed to. */
+const THE_EMPTY_PLACE_DIFFICULTY = 0.5;
+/** Walking up to a stranger in daylight to tell him something she has no way to prove. */
+const THE_BRIDGE_DIFFICULTY = 0.55;
 
 const mara = threadPerson('mara', 'Mara Dunn', 'laborer', 'mother_of_the_boy');
 const kit = threadPerson('kit', 'Kit Dunn', 'civilian', 'boy_from_the_doorway');
 const thrale = threadPerson('thrale', 'Oswin Thrale', 'guard_captain', 'the_regents_man');
+const wren = threadPerson('wren', 'Tobias Wren', 'guard', 'warden_of_the_bridge');
 
 export const ORACLE_THE_REST_OF_IT: UnifiedActionTemplate = threadScene({
   id: ORACLE_THE_REST_OF_IT_ID,
@@ -197,12 +210,14 @@ export const ORACLE_THE_KEY: UnifiedActionTemplate = threadScene({
     failure: '{name} would not teach anyone her cipher, even the boy her pages are about.',
   },
   onWon: [
+    threadSeed(ORACLE_THE_EMPTY_PLACE_ID, THREAD_AFTER_DELAY_TICKS, 'The mother has been thinking about the last line of the page: the empty place where she ought to stand.'),
     threadBond('kit', true),
     threadBond('mara', true),
     { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
     threadEvent('{name} is teaching {cast:kit} her cipher. He can read six signs, and one line about himself.'),
   ],
   onLost: [
+    threadSeed(ORACLE_THE_EMPTY_PLACE_ID, THREAD_AFTER_DELAY_TICKS, 'The mother has been thinking about the last line of the page: the empty place where she ought to stand.'),
     threadBond('mara', false),
     threadMark('reputation_note', 'Will read a vision aloud, and will not let another person read one'),
     threadEvent('{name} refused to teach {cast:kit} the cipher. His future is on her shelf, and only she can read it.'),
@@ -394,11 +409,13 @@ export const ORACLE_READ_IT_TO_ME: UnifiedActionTemplate = threadScene({
     failure: '{name} read the regent\'s man the page about the boy who will be crowned.',
   },
   onWon: [
+    threadSeed(ORACLE_THE_BRIDGE_ID, THREAD_AFTER_DELAY_TICKS, 'One of her pages is about a bridge. The date on it is close.'),
     threadBond('thrale', true),
     { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
     threadEvent('{name} read her visions aloud to {cast:thrale} for an afternoon. He sent her home with her pages and a warning about lamp oil.'),
   ],
   onLost: [
+    threadSeed(ORACLE_THE_BRIDGE_ID, THREAD_AFTER_DELAY_TICKS, 'One of her pages is about a bridge. The date on it is close.'),
     threadBond('thrale', false),
     threadMark('betrayal', 'Read the regent\'s man the page about the crowned child'),
     threadEvent('{cast:thrale} has heard a page that describes a street boy of eight or nine, and a crown. He has asked which street.'),
@@ -441,9 +458,206 @@ export const ORACLE_READ_IT_TO_ME: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const ORACLE_THE_EMPTY_PLACE: UnifiedActionTemplate = threadScene({
+  id: ORACLE_THE_EMPTY_PLACE_ID,
+  name: 'The Empty Place',
+  reach: 'eye',
+  difficulty: THE_EMPTY_PLACE_DIFFICULTY,
+  stakes: {
+    goal: 'tell the mother she does not know what it means',
+    risk: 'tell the mother what she wants to hear',
+    won: 'told the mother she did not know what it meant',
+    lost: 'told the mother what she wanted to hear',
+  },
+  description: 'The vision showed the boy crowned and an empty place where his mother should stand. She has come to ask what that means.',
+  purposeLine: 'Say she does not know',
+  cast: [mara, kit],
+  scene:
+    '{cast:mara} has come alone this time, and in daylight, which she has never risked before. ' +
+    'She has been carrying one line of the page for a season: the hall, the crown, and the empty place where a mother would stand. ' +
+    'She asks what she has been working up to. Is the place empty because she is dead? If she took {cast:kit} away tonight, north, to her cousin\'s, would the place still be empty? Can it be changed? ' +
+    '{name} saw what she saw: a hall, a boy grown, a gap in a row of people. She did not see why. She has never once seen why. ' +
+    'People come to an oracle for certainty. This one wants it so badly that her hands are shaking, and {name} could give it to her in a sentence, either way.',
+  won: '{name} told her: I saw a gap. I do not know what made it. I do not know if it can be changed, because I have never tried to change one. {cast:mara} stared at her, and then, slowly, sat down.',
+  lost: '{name} said that the vision was fixed, and that the place was empty because a queen mother stands elsewhere, on the dais. It was a kind guess. {cast:mara} wept with relief and kissed her hands.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'oracle.only_what_she_saw',
+      name: 'Only What She Saw',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Show her the vision again exactly as it came, with nothing she has added since.',
+      won: 'She saw it again, bare: a hall, a boy, a gap. Everything else had been hers. She said only that.',
+      lost: 'She saw it again, bare. It was so little to hand a frightened woman.',
+    },
+    {
+      id: 'oracle.a_page_with_a_blank',
+      name: 'A Page With A Blank',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.light',
+      effect: 'Let her feel, for a moment, that the days ahead are not yet written all the way across.',
+      won: 'For a moment the days ahead felt unwritten at the edges. She could say "I do not know" and mean it as good news.',
+      lost: 'For a moment the days ahead felt unwritten at the edges. It frightened her more than the vision had.',
+    },
+  ],
+  told: {
+    initiation: 'The mother of the boy who will be crowned has asked {name} why her own place at the crowning is empty.',
+    success: '{name} told the boy\'s mother that she saw an empty place and does not know what it means.',
+    failure: '{name} told the boy\'s mother that her place was empty for a happy reason, which she did not see.',
+  },
+  onWon: [
+    threadBond('mara', true),
+    { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
+    threadEvent('{name} told {cast:mara} where her sight stops: at what she saw, and not at why.'),
+  ],
+  onLost: [
+    threadBond('mara', true),
+    threadMark('concealed_action', 'Told a mother a comforting thing the vision did not show'),
+    threadEvent('{cast:mara} has been told by {name} that she will stand on the dais at her son\'s crowning. The vision did not show a dais.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:mara} was angry first. She said that she had come to the one person who knew. Then she said that if nobody knew, it was hers to decide, and that this was the first time in a year anything had been. ' +
+      'She has not said whether she will go north. She will choose it herself, with what is actually known. ' +
+      '{name} wrote the conversation down that night. For the first time she added a line under a vision, in plain letters: seen, not understood.',
+    changes: [
+      personChange(
+        'oracle_empty_won_mara', 'mara', 'hers to decide',
+        '{cast:mara} knows it is hers to decide. She trusts {name} more for having been told where the sight stops.',
+        'gain',
+      ),
+      hookChange(
+        'oracle_empty_won_line', 'Seen, Not Understood', 'in plain letters',
+        'She has begun writing, in plain letters, what she does not know under what she saw. The pages are less certain and more true.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:mara} has stopped being careful. She believes she is promised a dais. She lets the boy play in the street again and walks home in daylight. ' +
+      'The regent\'s men are still asking at doors for boys his age. ' +
+      '{name} saw a gap in a row of people. She has now told the one person who could have filled it with caution that there is nothing to fear.',
+    changes: [
+      personChange(
+        'oracle_empty_lost_mara', 'mara', 'stopped being careful',
+        '{cast:mara} has stopped being careful. She was told she would live to see it, by someone who did not know.',
+        'loss',
+      ),
+      hookChange(
+        'oracle_empty_lost_gap', 'The Gap', 'a gap in a row of people',
+        '{name} saw a gap in a row of people. She may have just told the mother the thing that makes it.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const ORACLE_THE_BRIDGE: UnifiedActionTemplate = threadScene({
+  id: ORACLE_THE_BRIDGE_ID,
+  name: 'The Bridge',
+  reach: 'eye',
+  difficulty: THE_BRIDGE_DIFFICULTY,
+  stakes: {
+    goal: 'tell the bridge warden what she saw, to his face',
+    risk: 'leave the bridge on its page on the shelf',
+    won: 'told the bridge warden what she saw, to his face',
+    lost: 'left the bridge on its page on the shelf',
+  },
+  description: 'One of {name}\'s pages says the town bridge will fall on a market day. The day is close, and the warden is a short walk away.',
+  purposeLine: 'Tell him aloud',
+  cast: [wren],
+  scene:
+    'There is a page on {name}\'s shelf about the bridge. She has read it aloud exactly once, in a guardroom, to a man who was listening for something else. ' +
+    'It says the middle pier goes on a market day, in the wet, with carts on it. She has learned to read her own dates. It is this market day or the next. ' +
+    '{cast:wren} is the bridge warden. He sits in a hut at the town end and takes the toll. She has paid him a farthing twice a week for eleven years and never said a word beyond good morning. ' +
+    'She has no proof. She has a page in signs nobody can read and a reputation, lately, as the woman who writes all night. ' +
+    'She has always believed that writing a thing down was the same as doing something about it.',
+  won: '{name} walked to the hut and told him: the middle pier, market day, in the wet. He laughed. She stood there and said it again. He stopped laughing and went, grumbling, to look at the pier from a boat.',
+  lost: '{name} took the page down, read it, dated the margin again and put it back. On market day she did not cross the bridge. She watched it from her window, like everything else.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'oracle.said_once_already',
+      name: 'Said Once Already',
+      sphere: 'time',
+      cost: 1,
+      picture: 'generic.memory',
+      effect: 'Give her back the sound of her own voice reading that page in the guardroom, steady, with the roof still on.',
+      won: 'She heard herself reading it aloud, steady. She had done it once for the wrong man. She could do it for the right one.',
+      lost: 'She heard herself reading it aloud. She had been made to, that time.',
+    },
+    {
+      id: 'oracle.carts_on_the_pier',
+      name: 'Carts On The Pier',
+      sphere: 'entropy',
+      cost: 2,
+      picture: 'generic.decay',
+      effect: 'Show her the vision again from the bridge itself, among the carts, with faces on the drivers.',
+      won: 'She saw it from the roadway this time, with the egg-woman beside her. She had her shawl on before it faded.',
+      lost: 'She saw it from the roadway this time, with the egg-woman beside her. She wrote that down too.',
+    },
+  ],
+  told: {
+    initiation: '{name} has a page that says the town bridge will fall on a market day, and the market day is near.',
+    success: '{name} went to the bridge warden and told him aloud that the middle pier would go.',
+    failure: '{name} left her vision of the bridge on its page and watched the bridge from her window.',
+  },
+  onWon: [
+    threadBond('wren', true),
+    { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
+    threadEvent('{name} warned {cast:wren}, the bridge warden, that the middle pier would fail. He went out in a boat to look.'),
+  ],
+  onLost: [
+    threadMark('secret_knowledge', 'Knew the bridge would fall and told only her shelf'),
+    threadEvent('The town bridge lost its middle pier on a wet market day. {name} had the date written down.'),
+  ],
+  wonEnding: {
+    overview:
+      'The pier was scoured hollow at the waterline. {cast:wren} shut the bridge to carts that afternoon and was cursed for it by every trader in the town. The pier went four days later, at night, with nobody on it. ' +
+      'He has asked her nothing about how she knew. He waves her through without the farthing. ' +
+      'She has a page on the shelf now with a second line under the vision, in plain letters: told the warden. It did not happen as seen. She did not know a page could say that.',
+    changes: [
+      personChange(
+        'oracle_bridge_won_wren', 'wren', 'waves her through',
+        '{cast:wren} waves her through without the farthing, and asks no questions. He would listen a second time.',
+        'gain',
+      ),
+      hookChange(
+        'oracle_bridge_won_page', 'It Did Not Happen As Seen', 'did not happen as seen',
+        'A thing she saw did not happen as seen, because she said it aloud. Every page on the shelf is a different kind of page now.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'It went on the second market day, in the wet, with three carts on it. Two carters and the egg-woman drowned. {cast:wren} got a boy out by his collar. ' +
+      'It was exactly as written. She checked the page against it that night, line by line, and it was the most accurate thing she has ever set down. ' +
+      'The page is back on the shelf with the others. She has started to wonder what the shelf is for.',
+    changes: [
+      personChange(
+        'oracle_bridge_lost_wren', 'wren', 'got a boy out by his collar',
+        '{cast:wren} got a boy out by his collar and could do nothing for the rest. He still says good morning to her.',
+        'loss',
+      ),
+      hookChange(
+        'oracle_bridge_lost_shelf', 'What The Shelf Is For', 'exactly as written',
+        'The bridge fell exactly as written. She has a shelf of true pages, and three people drowned beside one of them.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_ORACLE: readonly UnifiedActionTemplate[] = [
   ORACLE_THE_REST_OF_IT,
   ORACLE_THE_KEY,
   ORACLE_WHY_SHE_WATCHES,
   ORACLE_READ_IT_TO_ME,
+  ORACLE_THE_EMPTY_PLACE,
+  ORACLE_THE_BRIDGE,
 ];

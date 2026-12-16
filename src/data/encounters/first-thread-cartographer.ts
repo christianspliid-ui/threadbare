@@ -16,10 +16,16 @@
  * The half-measure (the pass drawn, the village left off) goes the first way, so those
  * scenes speak of the road and never say the village is already on the map.
  * Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_hill_survey` (drew it: the king's surveyor offers him
+ * every hill pass in the west, where there will be more villages like Ilse's) and
+ * `below_the_rockfall` (left it blank: the surveyor went up to test the word "impassable"
+ * and is lying under the pass with a broken leg).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -35,6 +41,8 @@ export const CARTOGRAPHER_THE_SECOND_COMMISSION_ID = 'first.cartographer.the_sec
 export const CARTOGRAPHER_A_MAP_FOR_ILSE_ID = 'first.cartographer.a_map_for_ilse';
 export const CARTOGRAPHER_BLACK_HANDS_ID = 'first.cartographer.black_hands';
 export const CARTOGRAPHER_THE_PACES_ID = 'first.cartographer.the_paces';
+export const CARTOGRAPHER_THE_HILL_SURVEY_ID = 'first.cartographer.the_hill_survey';
+export const CARTOGRAPHER_BELOW_THE_ROCKFALL_ID = 'first.cartographer.below_the_rockfall';
 
 /** Refusing the best commission he has ever been offered. */
 const THE_SECOND_COMMISSION_DIFFICULTY = 0.55;
@@ -44,6 +52,10 @@ const A_MAP_FOR_ILSE_DIFFICULTY = 0.55;
 const BLACK_HANDS_DIFFICULTY = 0.6;
 /** Burning the truest thing he has made. */
 const THE_PACES_DIFFICULTY = 0.6;
+/** Putting a condition on the best commission he will ever be offered. */
+const HILL_SURVEY_DIFFICULTY = 0.5;
+/** Three days carrying a man the long way, with warm fires an hour off in the other direction. */
+const BELOW_THE_ROCKFALL_DIFFICULTY = 0.6;
 
 const ilse = threadPerson('ilse', 'Ilse Varga', 'elder', 'headwoman_of_the_hidden_village');
 const tam = threadPerson('tam', 'Tam Varga', 'civilian', 'grandson_of_the_headwoman');
@@ -199,12 +211,14 @@ export const CARTOGRAPHER_A_MAP_FOR_ILSE: UnifiedActionTemplate = threadScene({
     failure: '{name} refused to draw a map for the village his first map had exposed.',
   },
   onWon: [
+    threadSeed(CARTOGRAPHER_THE_HILL_SURVEY_ID, THREAD_AFTER_DELAY_TICKS, 'The king liked his new road. He wants the rest of the western hills drawn by the same hand.'),
     threadBond('ilse', true),
     threadBond('tam', true),
     { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
     threadEvent('{name} swore in the king\'s court to a map of {cast:ilse}\'s valley, drawn under the village\'s own names.'),
   ],
   onLost: [
+    threadSeed(CARTOGRAPHER_THE_HILL_SURVEY_ID, THREAD_AFTER_DELAY_TICKS, 'The king liked his new road. He wants the rest of the western hills drawn by the same hand.'),
     threadBond('ilse', false),
     threadMark('debt', 'Would not draw the one map that could have helped the village he exposed'),
     threadEvent('{cast:ilse} walked back up the pass without a map. The lord\'s grant to her valley stands unchallenged.'),
@@ -396,12 +410,14 @@ export const CARTOGRAPHER_THE_PACES: UnifiedActionTemplate = threadScene({
     failure: '{name} burned the wrong book in front of the headwoman and kept his notes of the pass.',
   },
   onWon: [
+    threadSeed(CARTOGRAPHER_BELOW_THE_ROCKFALL_ID, THREAD_AFTER_DELAY_TICKS, 'The king\'s surveyor does not like the word "impassable". He has gone to look at it himself.'),
     threadBond('ilse', true),
     threadBond('tam', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} burned his field book in front of {cast:ilse}. No record of the eastern pass exists.'),
   ],
   onLost: [
+    threadSeed(CARTOGRAPHER_BELOW_THE_ROCKFALL_ID, THREAD_AFTER_DELAY_TICKS, 'The king\'s surveyor does not like the word "impassable". He has gone to look at it himself.'),
     threadBond('ilse', false),
     threadMark('secret_knowledge', 'Keeps the paced notes of the hidden pass in the lining of his map case'),
     threadEvent('{name} burned a field book in front of {cast:ilse}. It was not the one she asked for.'),
@@ -444,9 +460,209 @@ export const CARTOGRAPHER_THE_PACES: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const CARTOGRAPHER_THE_HILL_SURVEY: UnifiedActionTemplate = threadScene({
+  id: CARTOGRAPHER_THE_HILL_SURVEY_ID,
+  name: 'The Hill Survey',
+  reach: 'eye',
+  difficulty: HILL_SURVEY_DIFFICULTY,
+  stakes: {
+    goal: 'make the king wait while each village is told first',
+    risk: 'draw the western hills and tell nobody in them',
+    won: 'made the king wait while each village was told first',
+    lost: 'drew the western hills and told nobody in them',
+  },
+  description: 'The king wants every pass in the western hills drawn, by the hand that found the last one. There will be other villages.',
+  purposeLine: 'Set his condition',
+  cast: [pym, ilse],
+  scene:
+    '{cast:pym} has unrolled a sheet as long as the table. It is the western hills, and most of it is white. The king was pleased with his new road. He wants the rest, and he wants it from the same hand. ' +
+    'It is four years\' work at a royal wage, with a chain crew and his name in the corner of every sheet. Nobody will offer {name} better in his life. ' +
+    'There will be more valleys like {cast:ilse}\'s up there. He knows what a true line does to such a place. He also knows what a sworn map can do for one, in a court, if its people have it before the lord does. ' +
+    'So there is a condition he could set: that each village he finds is told first, and has its own bounds drawn and sworn, before its sheet goes to the king. ' +
+    '{cast:pym} is a decent man and will think it mad. It would double the time. The king may simply send someone else.',
+  won: '{name} wrote the condition on the commission in his own hand before he signed it. {cast:pym} read it twice, sighed, and said that he would carry it up, and that he would not call it mad until the king did.',
+  lost: '{name} signed. He told himself he would see what could be done for each place when he came to it. {cast:pym} shook his hand and gave him the chain crew\'s names.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'cartographer.the_white_of_the_sheet',
+      name: 'The White Of The Sheet',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Put smoke from a few chimneys into the white of the sheet, where only he can see it.',
+      won: 'He saw chimney smoke in the white, here and here and here. He could not sign over it.',
+      lost: 'He saw chimney smoke in the white. He told himself they were not there until he had paced them.',
+    },
+    {
+      id: 'cartographer.three_days_at_her_table',
+      name: 'Three Days At Her Table',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.warmth',
+      effect: 'Give him back the taste of the food he was given for three days before he drew the pass.',
+      won: 'He tasted her bread and remembered whose it was. He picked up the pen and wrote the condition.',
+      lost: 'He tasted her bread. He had eaten it and drawn the pass all the same. He knew that about himself.',
+    },
+  ],
+  told: {
+    initiation: 'The king\'s surveyor has offered {name} the whole of the western hills to draw.',
+    success: '{name} took the survey of the western hills on condition that every village in them is told and mapped for itself first.',
+    failure: '{name} took the survey of the western hills with no condition on it.',
+  },
+  onWon: [
+    threadBond('ilse', true),
+    threadBond('pym', true),
+    { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
+    threadEvent('{name} would only draw the western hills for the king if each village in them was told first and given its own sworn bounds.'),
+  ],
+  onLost: [
+    threadBond('ilse', false),
+    threadMark('debt', 'Signed for the western hills with nothing in it for the people who live there'),
+    threadEvent('{name} has signed to draw the western hills for the king. The commission says nothing about who lives in them.'),
+  ],
+  wonEnding: {
+    overview:
+      'The king did not send someone else. He struck out "sworn" and left "told", and {cast:pym} says that from the king this is a great deal. ' +
+      'So {name} walks into each valley a season ahead of his own chain, and says what is coming, and draws the people their fields before he draws the king his road. It is slow. Two villages have thrown stones. ' +
+      '{cast:ilse} heard of it on the new road. She sent word that he should say her name in the next valley, and that it might spare him a stone.',
+    changes: [
+      personChange(
+        'cartographer_survey_won_ilse', 'ilse', 'say her name in the next valley',
+        '{cast:ilse} told him to say her name in the next valley. It is the nearest thing to her blessing he will get.',
+        'gain',
+      ),
+      hookChange(
+        'cartographer_survey_won_ahead', 'A Season Ahead Of The Chain', 'a season ahead of his own chain',
+        'He walks a season ahead of his own chain. The western hills will be found, and they will know it first.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The first sheet went up in the spring: two passes, a tarn, and a hamlet of nine houses that had not known it was in a kingdom. It is beautifully drawn. ' +
+      'He meant to do something for them. The chain crew moves on the day a sheet is done, and there was the next valley. ' +
+      '{cast:ilse} heard of it on the new road. She has told every carter who comes through what the mapmaker\'s name is, and what follows him.',
+    changes: [
+      personChange(
+        'cartographer_survey_lost_ilse', 'ilse', 'what follows him',
+        '{cast:ilse} tells every carter the mapmaker\'s name and what follows him. The hills will hear it before he arrives.',
+        'loss',
+      ),
+      hookChange(
+        'cartographer_survey_lost_hamlet', 'Nine Houses', 'had not known it was in a kingdom',
+        'A hamlet of nine houses had not known it was in a kingdom. It is on a sheet now with his name in the corner.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const CARTOGRAPHER_BELOW_THE_ROCKFALL: UnifiedActionTemplate = threadScene({
+  id: CARTOGRAPHER_BELOW_THE_ROCKFALL_ID,
+  name: 'Below The Rockfall',
+  reach: 'eye',
+  difficulty: BELOW_THE_ROCKFALL_DIFFICULTY,
+  stakes: {
+    goal: 'carry the surveyor out by the long way round',
+    risk: 'carry the surveyor to the village\'s fires',
+    won: 'carried the surveyor out by the long way round',
+    lost: 'carried the surveyor to the village\'s fires',
+  },
+  description: 'The king\'s surveyor went up to look at the corner {name} marked impassable. He is lying under it with a broken leg.',
+  purposeLine: 'Take the long way',
+  cast: [pym, tam, ilse],
+  scene:
+    '{cast:pym} did not like the word "impassable". He went up alone to look at it, as a thorough man would, and a slab turned under him. ' +
+    '{cast:tam} found him. The boy has run down the outer side to fetch {name}, since he could think of nobody else who knew both the pass and the man. ' +
+    'The surveyor is lying under the rockfall with a leg broken below the knee. He has not seen the village. It is an hour above him, with fires, and a woman who can set a bone. ' +
+    'The other way is three days down the outer side on a hurdle, in the cold, with a boy to help. He may not last it. ' +
+    '{cast:ilse} has sent one sentence down with her grandson: that it is his word on the sheet, and so it is his to keep.',
+  won: '{name} splinted the leg with his own chain staves and took the long way. It was three days. {cast:tam} carried the foot of the hurdle and did not complain once. {cast:pym} was out of his head for most of it, and saw nothing but sky.',
+  lost: '{name} looked at the man\'s colour and turned the hurdle uphill. They were at the fires in an hour. {cast:pym} woke in a house that was on no map, with forty people looking at him.',
+  dealTags: ['presence', 'journey'],
+  cards: [
+    {
+      id: 'cartographer.the_feet_remember',
+      name: 'The Feet Remember',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Put the outer path back under his feet, pace for pace, whatever became of the book.',
+      won: 'His feet knew the outer path, turn by turn. He did not need to look at anything but the man on the hurdle.',
+      lost: 'His feet knew the outer path, and knew how long it was.',
+    },
+    {
+      id: 'cartographer.hold_the_cold_off',
+      name: 'Hold The Cold Off',
+      sphere: 'energy',
+      cost: 2,
+      picture: 'generic.warmth',
+      effect: 'Keep a little warmth in the injured man through the first night, so that three days is possible.',
+      won: 'The surveyor was warm to the touch at dawn. It could be done. He lifted the hurdle.',
+      lost: 'The surveyor was warm at dawn, and still grey. He did not trust a warmth he could not account for.',
+    },
+  ],
+  told: {
+    initiation: 'The king\'s surveyor has broken his leg under the pass {name} marked impassable, an hour below the hidden village.',
+    success: '{name} carried the king\'s surveyor three days down the outer side, and the village above was never seen.',
+    failure: '{name} carried the king\'s surveyor up to the hidden village to save his leg.',
+  },
+  onWon: [
+    threadBond('tam', true),
+    threadBond('ilse', true),
+    { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
+    threadEvent('{name} and {cast:tam} carried {cast:pym} three days down a mountain on a hurdle, the long way.'),
+  ],
+  onLost: [
+    threadBond('ilse', false),
+    threadMark('betrayal', 'Carried the king\'s surveyor into the village he had kept off the map'),
+    threadEvent('{cast:pym}, surveyor to the king, woke by a fire in a village that is on no map. {name} carried him there.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:pym} kept the leg, by a little. He will limp. He remembers a slab turning and then a great deal of sky. ' +
+      'When he could sit up he asked for the sheet and wrote a second word beside "impassable", in his own hand: "confirmed". He said that he had tested it personally. ' +
+      '{cast:ilse} has sent no message. {cast:tam} came down in the spring with a cheese, which he said was from nobody.',
+    changes: [
+      personChange(
+        'cartographer_rockfall_won_pym', 'pym', 'wrote a second word',
+        '{cast:pym} wrote a second word beside "impassable" in his own hand. He owes {name} a leg and does not know what else.',
+        'gain',
+      ),
+      personChange(
+        'cartographer_rockfall_won_tam', 'tam', 'a cheese, which he said was from nobody',
+        '{cast:tam} brought a cheese, which he said was from nobody. He carried the foot of the hurdle for three days.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:ilse} set the leg herself, and set it well. She did not look at {name} while she did it. ' +
+      '{cast:pym} is a decent man. He lay by their fire for a month and ate their food, and he has promised to say nothing. He means it. ' +
+      'He is also a surveyor to the king, and he has seen a pass, a spring and forty people, and he will be asked on oath what is in that corner.',
+    changes: [
+      personChange(
+        'cartographer_rockfall_lost_pym', 'pym', 'promised to say nothing',
+        '{cast:pym} has promised to say nothing, and means it. He has never yet lied on oath.',
+        'loss',
+      ),
+      hookChange(
+        'cartographer_rockfall_lost_seen', 'Seen', 'has seen a pass',
+        'A king\'s surveyor has seen a pass, a spring and forty people. The blank corner is only as safe as one honest man\'s silence.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_CARTOGRAPHER: readonly UnifiedActionTemplate[] = [
   CARTOGRAPHER_THE_SECOND_COMMISSION,
   CARTOGRAPHER_A_MAP_FOR_ILSE,
   CARTOGRAPHER_BLACK_HANDS,
   CARTOGRAPHER_THE_PACES,
+  CARTOGRAPHER_THE_HILL_SURVEY,
+  CARTOGRAPHER_BELOW_THE_ROCKFALL,
 ];

@@ -16,10 +16,15 @@
  * The half-measure (half the fever, and both of them sick in one room) goes the first
  * way: the fever went through her, which is what those scenes turn on.
  * Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `five_in_one_house` (took it: a whole household is down at
+ * once, more than one body can carry) and `sitting_with_agnes` (did not: the herbwife is
+ * dying of nothing that can be taken, and asks only to be sat with).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -35,6 +40,8 @@ export const EMPATH_THE_DOOR_ID = 'first.empath.the_door';
 export const EMPATH_A_LITTLE_OF_IT_ID = 'first.empath.a_little_of_it';
 export const EMPATH_THE_SLOW_WAY_ID = 'first.empath.the_slow_way';
 export const EMPATH_THE_FATHER_AGAIN_ID = 'first.empath.the_father_again';
+export const EMPATH_FIVE_IN_ONE_HOUSE_ID = 'first.empath.five_in_one_house';
+export const EMPATH_SITTING_WITH_AGNES_ID = 'first.empath.sitting_with_agnes';
 
 /** Letting somebody else say no for her. */
 const THE_DOOR_DIFFICULTY = 0.55;
@@ -44,6 +51,10 @@ const A_LITTLE_OF_IT_DIFFICULTY = 0.55;
 const THE_SLOW_WAY_DIFFICULTY = 0.5;
 /** A night of cloths and water with the quick way in her hands. */
 const THE_FATHER_AGAIN_DIFFICULTY = 0.6;
+/** Doing a fifth of it herself and trusting frightened people with the rest. */
+const FIVE_IN_ONE_HOUSE_DIFFICULTY = 0.55;
+/** Keeping her hands in her lap beside someone she could give a month to. */
+const SITTING_WITH_AGNES_DIFFICULTY = 0.5;
 
 const joss = threadPerson('joss', 'Joss Tanner', 'laborer', 'father_of_the_tenth_child');
 const pia = threadPerson('pia', 'Pia Tanner', 'civilian', 'the_tenth_child');
@@ -198,12 +209,14 @@ export const EMPATH_A_LITTLE_OF_IT: UnifiedActionTemplate = threadScene({
     failure: '{name} forbade the girl she healed ever to take a fever.',
   },
   onWon: [
+    threadSeed(EMPATH_FIVE_IN_ONE_HOUSE_ID, THREAD_AFTER_DELAY_TICKS, "The fever has gone through the Tanners' lane. One house has five down at once."),
     threadBond('pia', true),
     threadBond('joss', true),
     { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
     threadEvent('{cast:pia} took a thimbleful of fever out of {name} and closed her hands on it. There are two in the village who can do it now.'),
   ],
   onLost: [
+    threadSeed(EMPATH_FIVE_IN_ONE_HOUSE_ID, THREAD_AFTER_DELAY_TICKS, "The fever has gone through the Tanners' lane. One house has five down at once."),
     threadBond('pia', false),
     threadMark('secret_knowledge', 'Knows the girl has the gift, and has left her to find its limits alone'),
     threadEvent('{name} forbade {cast:pia} to use what the fever left in her. The girl has not stopped feeling it.'),
@@ -395,11 +408,13 @@ export const EMPATH_THE_FATHER_AGAIN: UnifiedActionTemplate = threadScene({
     failure: '{name} took a boy\'s fever into her own blood so that his father would forgive her.',
   },
   onWon: [
+    threadSeed(EMPATH_SITTING_WITH_AGNES_ID, THREAD_AFTER_DELAY_TICKS, 'The herbwife two villages over has taken to her bed. She has asked for her last pupil.'),
     threadBond('joss', true),
     { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
     threadEvent('{name} and {cast:joss} sat up all night with his son. The fever broke at dawn, and nobody carried it away.'),
   ],
   onLost: [
+    threadSeed(EMPATH_SITTING_WITH_AGNES_ID, THREAD_AFTER_DELAY_TICKS, 'The herbwife two villages over has taken to her bed. She has asked for the healer who would not learn.'),
     threadBond('joss', false),
     threadMark('soul_diminishment', 'Took a fever she could have nursed, to buy a father\'s good opinion'),
     threadEvent('{name} took the fever out of {cast:joss}\'s son in an hour, and was carried to her own bed.'),
@@ -442,9 +457,207 @@ export const EMPATH_THE_FATHER_AGAIN: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const EMPATH_FIVE_IN_ONE_HOUSE: UnifiedActionTemplate = threadScene({
+  id: EMPATH_FIVE_IN_ONE_HOUSE_ID,
+  name: 'Five In One House',
+  reach: 'heart',
+  difficulty: FIVE_IN_ONE_HOUSE_DIFFICULTY,
+  stakes: {
+    goal: 'take one fever and set the lane to nurse the rest',
+    risk: 'take all five fevers into her own blood',
+    won: 'took one fever and set the lane to nurse the rest',
+    lost: 'took all five fevers into her own blood',
+  },
+  description: 'A whole household is down with the fever at once. It is more than {name} can carry, and she has never carried less than all of it.',
+  purposeLine: 'Take only one',
+  cast: [joss, pia],
+  scene:
+    'The cooper\'s house at the end of the lane has five down at once: the cooper, his wife, her mother and both boys. {cast:joss} has come running, since he knows the way. ' +
+    '{name} has stood in the doorway and counted. One fever she can take and be on her feet in three days. Two would put her in bed for a month. Nobody has taken five. ' +
+    'The grandmother is the worst and will not last the night without it. The other four might be nursed through, with cloths and water and somebody awake in every room. ' +
+    'There are neighbours in the lane, standing well back, who would do it if they were told how. {cast:pia} is at her elbow and must not be let near any of them. ' +
+    'Every one of the five has a face. She would have to walk past four of them with her hands down.',
+  won: '{name} took the grandmother\'s fever and nothing else. Then she sat on the stairs, grey, and gave orders: who boils, who wrings, who wakes whom. {cast:joss} ran the lane like a foreman. All five saw the morning.',
+  lost: '{name} took the grandmother\'s, and then the smaller boy\'s, because he was crying. She was reaching for the third when she went down. The neighbours stood in the lane, having been told nothing.',
+  dealTags: ['presence', 'peril'],
+  cards: [
+    {
+      id: 'empath.hands_in_the_lane',
+      name: 'Hands In The Lane',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.crowd',
+      effect: 'Turn her head toward the neighbours standing in the lane, and let her count their hands.',
+      won: 'She counted eleven pairs of hands in the lane doing nothing. She had never once thought to use them.',
+      lost: 'She saw the neighbours in the lane. They looked frightened. She did not want to ask it of them.',
+    },
+    {
+      id: 'empath.the_sum_of_five',
+      name: 'The Sum Of Five',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.focus',
+      effect: 'Make her feel all five fevers at once for a single heartbeat, so that her body knows the sum.',
+      won: 'For one heartbeat she had all five. Her knees went. When it passed she knew exactly what she could carry, and it was one.',
+      lost: 'For one heartbeat she had all five, and came through it, and thought that perhaps it could be done.',
+    },
+  ],
+  told: {
+    initiation: 'Five in one house on the lane are down with fever, and {name} has been sent for.',
+    success: '{name} took one fever of five and set the neighbours to nurse the other four through the night.',
+    failure: '{name} tried to take five fevers into herself, and fell at the third.',
+  },
+  onWon: [
+    threadBond('joss', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} took one fever in the cooper\'s house and taught the lane to nurse the rest. {cast:joss} kept the cloths going till dawn.'),
+  ],
+  onLost: [
+    threadBond('joss', false),
+    threadMark('soul_diminishment', 'Tried to carry five fevers alone and told the neighbours nothing'),
+    threadEvent('{name} fell in the cooper\'s house with two fevers in her and three untouched. {cast:joss} carried her out.'),
+  ],
+  wonEnding: {
+    overview:
+      'She was on her feet in three days, as she had reckoned. The cooper\'s wife is weak yet, and the bigger boy has a cough that will last the winter. They are all alive. ' +
+      'The lane knows how to do it now. Eleven households have boiled willow bark and sat up with a stranger\'s child. ' +
+      '{cast:joss} said he had never seen her leave anything for anyone else. He said it as if she had given the lane a present, and perhaps she had.',
+    changes: [
+      personChange(
+        'empath_five_won_joss', 'joss', 'ran the lane like a foreman',
+        '{cast:joss} ran the lane like a foreman that night. He knows what she can carry now, and will not let her be asked for more.',
+        'gain',
+      ),
+      hookChange(
+        'empath_five_won_lane', 'A Lane That Can Nurse', 'knows how to do it now',
+        'The lane knows how to do it now. The next fever does not have to come to one door.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The grandmother lived, and the smaller boy. The cooper died on the second night, with nobody in the room who knew what to do for him. ' +
+      '{name} was a month in bed and her hair came in white at the front. ' +
+      'Eleven households had stood in the lane ready to be told. {cast:joss} said so at the burial. He was not unkind about it. He only said that she had never asked.',
+    changes: [
+      personChange(
+        'empath_five_lost_joss', 'joss', 'she had never asked',
+        '{cast:joss} says she had never asked. He would have boiled water all night, and so would the lane.',
+        'loss',
+      ),
+      hookChange(
+        'empath_five_lost_cooper', 'The Cooper', 'nobody in the room',
+        'The cooper died with nobody in the room who knew what to do. She was on the floor below, carrying two fevers and no use to the third.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const EMPATH_SITTING_WITH_AGNES: UnifiedActionTemplate = threadScene({
+  id: EMPATH_SITTING_WITH_AGNES_ID,
+  name: 'Sitting With Agnes',
+  reach: 'heart',
+  difficulty: SITTING_WITH_AGNES_DIFFICULTY,
+  stakes: {
+    goal: 'sit with the herbwife and take nothing from her',
+    risk: 'pull the herbwife\'s sickness into herself',
+    won: 'sat with the herbwife and took nothing from her',
+    lost: 'pulled the herbwife\'s sickness into herself',
+  },
+  description: 'The herbwife who offered to teach {name} the slow way is dying, and has asked for her.',
+  purposeLine: 'Only sit with her',
+  cast: [agnes],
+  scene:
+    '{cast:agnes} is in her bed with the shutters open, two villages over. She is eighty and it is not a fever. She is simply stopping, a little each day, like a clock. ' +
+    'She has sent for {name}, and she has been plain about why. She has buried two pupils who had the gift and spent it. She does not want anything taken. She wants somebody in the chair who knows what she is looking at. ' +
+    '{name} can feel it from the door. It is not a sickness that could be cured. But it could be carried, some of it. A month of it. Perhaps two. ' +
+    'The old woman\'s hand is on the blanket, palm up. It would be the easiest thing in the world. ' +
+    '{cast:agnes} is watching her hands, and has said that she will know.',
+  won: '{name} sat down and put her hands in her lap. She stayed four days. She changed the cloths and read the labels on the jars aloud when asked, and took nothing. {cast:agnes} died on the fourth evening, in the middle of correcting her.',
+  lost: '{name} took the old hand, and took a month with it, before she had decided to. {cast:agnes} drew one easy breath, and then opened her eyes and said: you stupid girl.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'empath.willow_bark',
+      name: 'Willow Bark',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.warmth',
+      effect: 'Fill the room with the smell of willow bark boiling, so that her hands remember the other thing they know.',
+      won: 'The room smelled of willow bark. Her hands went looking for a cloth to wring.',
+      lost: 'The room smelled of willow bark. It was a slow smell, and the old woman had so little time.',
+    },
+    {
+      id: 'empath.the_two_before_her',
+      name: 'The Two Before Her',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Let her see the two pupils the herbwife buried, as the old woman last saw them.',
+      won: 'She saw two young women with white hair, laid out. The old woman had sat with each of them. She could sit with her.',
+      lost: 'She saw two young women with white hair, laid out, and thought that they had at least not sat on their hands.',
+    },
+  ],
+  told: {
+    initiation: 'The herbwife two villages over is dying, and has asked {name} to sit with her and take nothing.',
+    success: '{name} sat four days with the dying herbwife and took nothing from her.',
+    failure: '{name} took a month of the herbwife\'s dying into herself, against the old woman\'s wish.',
+  },
+  onWon: [
+    threadBond('agnes', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} sat with {cast:agnes}, the herbwife, until she died, and did not use her gift.'),
+  ],
+  onLost: [
+    threadBond('agnes', false),
+    threadMark('soul_diminishment', 'Took a dying woman\'s sickness after being asked not to'),
+    threadEvent('{cast:agnes}, the herbwife, was given another month by {name}. She had asked not to be.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:agnes} left her the jars, the drying racks and a book of receipts in a hand like barbed wire. ' +
+      'Two villages have no herbwife now. They have started sending to {name} for things that are not fevers: a bad tooth, a slow birth, an old man who will not eat. ' +
+      'She cannot take any of those into her blood. She has to look them up. It is slower, and she is still standing at the end of the day.',
+    changes: [
+      personChange(
+        'empath_agnes_won_agnes', 'agnes', 'left her the jars',
+        '{cast:agnes} left her the jars and the book. She died with somebody in the chair who took nothing.',
+        'gain',
+      ),
+      hookChange(
+        'empath_agnes_won_book', 'A Book Of Receipts', 'has to look them up',
+        'She has to look them up now, in a dead woman\'s book. She is the herbwife for three villages, and has all her own blood.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:agnes} lived five more weeks and was angry for all of them. She said she had been ready, and that {name} had made her do it twice. ' +
+      'She left the jars and the book to the miller\'s girl, who cannot read yet. ' +
+      '{name} was in her own bed when the old woman died the second time. The month she took is still in her, in her knees and her breath, and it will not come out.',
+    changes: [
+      personChange(
+        'empath_agnes_lost_agnes', 'agnes', 'made her do it twice',
+        '{cast:agnes} said {name} had made her do it twice. She left her book to someone else.',
+        'loss',
+      ),
+      hookChange(
+        'empath_agnes_lost_month', 'A Month Of Dying', 'still in her',
+        'A month of an old woman\'s dying is still in her. It cured nobody. She could not leave a hand lying open.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_EMPATH: readonly UnifiedActionTemplate[] = [
   EMPATH_THE_DOOR,
   EMPATH_A_LITTLE_OF_IT,
   EMPATH_THE_SLOW_WAY,
   EMPATH_THE_FATHER_AGAIN,
+  EMPATH_FIVE_IN_ONE_HOUSE,
+  EMPATH_SITTING_WITH_AGNES,
 ];
