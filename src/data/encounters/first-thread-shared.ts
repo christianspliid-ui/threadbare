@@ -7,6 +7,9 @@
  *
  * - **Seed-only** (`drawable: false`): `firstThread.ts` plants the opener once after
  *   the bond, and each scene plants the next.
+ * - **Starts from the opening scene.** The cold-open scene (`cold-open-scenes.ts`) ends
+ *   on one of two poles, and a thread has a return for each, so the choice the god
+ *   leaned on is the thing that comes back. Names and facts follow that scene.
  * - **About elsewhere**: a scene fires wherever the mortal stands, so the people in it
  *   have travelled, the prose never names the place, and no effect targets `$here`.
  * - **One step, with its own cards.** The cards are the god's acts and each answers in
@@ -24,6 +27,7 @@ import type {
   ActionStepOutcomeMetadata,
   DealContextTag,
   EncounterAftermathChange,
+  HiddenMarkCategory,
   StepNudge,
   UnifiedActionTemplate,
 } from '../../types/unifiedAction';
@@ -32,14 +36,15 @@ import type { ReachDomain } from '../../types/traits';
 import type { SphereName } from '../../types/index';
 
 /**
- * From a thread's opener to the scene that answers it. The opener comes about tick 45
- * and a season is 90 ticks, so the answer lands in the first autumn.
+ * From a thread's return to the scene that answers it, in a thread that has a middle.
+ * The return comes about tick 45 and a season is 90, so the answer lands in the first autumn.
  * @range 60–320
  */
 export const THREAD_ANSWER_DELAY_TICKS = 150;
 /**
- * From the answer to the thread's close. The answer lands near tick 200, so the close
- * comes in the second year, well before the age ends near tick 850.
+ * From a thread's return (or its middle) to its close. The return comes about tick 45 and a year is
+ * 360 ticks, so the close lands near the end of the first year, well before the age
+ * ends near tick 850.
  * @range 120–400
  */
 export const THREAD_CLOSE_DELAY_TICKS = 260;
@@ -58,14 +63,18 @@ export const THREAD_EVENT_SIGNIFICANCE = 0.6;
 
 export type ThreadEffect = NonNullable<ActionStepOutcomeMetadata['effects']>[number];
 
-/** A person from the mortal's past: minted once under a role nobody else holds. */
-export function threadPerson(key: string, spawnName: string, spawnNpcRole: string): EncounterSupportActorSpec {
+/**
+ * A person from the mortal's past: minted once, under a role specific enough that nobody
+ * else holds it. `role` is shown under the name (`supportRoleWords.ts` turns
+ * `dismissed_guard` into "Dismissed guard"), so write it as plain words.
+ */
+export function threadPerson(key: string, spawnName: string, spawnNpcRole: string, role: string): EncounterSupportActorSpec {
   return {
     kind: 'actor',
     key,
     delivery: 'lazy-materialize-on-trigger',
     persistence: 'must-persist',
-    supportRole: `first_thread.${key}`,
+    supportRole: role,
     spawnNpcRole,
     spawnName,
   };
@@ -93,6 +102,11 @@ export function threadBond(castKey: string, won: boolean): ThreadEffect {
 /** A line for the chronicle. */
 export function threadEvent(message: string): ThreadEffect {
   return { kind: 'recent_event', eventType: 'narrative', message, significance: THREAD_EVENT_SIGNIFICANCE };
+}
+
+/** What a lost thread scene leaves on the mortal, for a later scene to find. */
+export function threadMark(category: HiddenMarkCategory, label: string): ThreadEffect {
+  return { kind: 'hidden_mark', category, severity: THREAD_LOSS_MARK_SEVERITY, label, revealFamilies: ['investigation'] };
 }
 
 /** One card written for the scene: something the god does, and how the prose answers it. */

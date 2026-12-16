@@ -4,19 +4,41 @@
  * One row per candidate vignette that has a thread authored. A vignette without a
  * row simply has no thread yet (`firstThread.ts` plants nothing). Add a row when
  * its scenes exist under `src/data/encounters/first-thread-*.ts`.
+ *
+ * A row has one opener per pole of the mortal's opening scene (`cold-open-scenes.ts`),
+ * so what returns is what she did there. `firstThreadOpener` picks one from the
+ * record of that scene.
  */
 
 import type { UnifiedActionTemplate } from '../types/unifiedAction';
+import type { MeetingChoiceRecord } from '../types/meetingEncounter';
 import { FIRST_THREAD_SENTINEL, SENTINEL_WORD_FROM_THE_WALL_ID } from './encounters/first-thread-sentinel';
-import { FIRST_THREAD_SABOTEUR, SABOTEUR_THE_THIRD_BOLT_ID } from './encounters/first-thread-saboteur';
-import { FIRST_THREAD_ORATOR, ORATOR_WITHOUT_A_CROWD_ID } from './encounters/first-thread-orator';
-import { CHAMPION_THE_THIRD_ROW_ID, FIRST_THREAD_CHAMPION } from './encounters/first-thread-champion';
+import { FIRST_THREAD_SABOTEUR, SABOTEUR_THE_MEN_WHO_PAID_ID, SABOTEUR_THE_THIRD_BOLT_ID } from './encounters/first-thread-saboteur';
+import { FIRST_THREAD_ORATOR, ORATOR_HIS_OLD_CRATE_ID, ORATOR_WITHOUT_A_CROWD_ID } from './encounters/first-thread-orator';
+import { CHAMPION_THE_THIRD_ROW_ID, CHAMPION_THREE_PURSES_ID, FIRST_THREAD_CHAMPION } from './encounters/first-thread-champion';
+import { FIRST_THREAD_TACTICIAN, TACTICIAN_ONE_OF_THE_FORTY_ID, TACTICIAN_THE_TALLY_SHE_BURNED_ID } from './encounters/first-thread-tactician';
+import { DIVINER_ONE_SILVER_ID, DIVINER_PAID_TO_ANSWER_ID, FIRST_THREAD_DIVINER } from './encounters/first-thread-diviner';
 
-export interface FirstThreadStory {
+export type FirstThreadPole = 'a' | 'b';
+
+export interface FirstThreadOpener {
   /** The seed-only scene that opens the thread. */
   readonly templateId: string;
   /** What the chronicle says when the thread is planted. */
   readonly seedLabel: string;
+}
+
+export interface FirstThreadStory {
+  /** The return when the opening scene ended on pole a, and on pole b. */
+  readonly a: FirstThreadOpener;
+  readonly b: FirstThreadOpener;
+  /**
+   * The opening scene's half-measure (a near miss) commits to neither pole. This names
+   * the return whose prose still holds after it.
+   */
+  readonly tempered: FirstThreadPole;
+  /** A First with no opening scene on record (the long opening, a seeded game). */
+  readonly unknown: FirstThreadPole;
 }
 
 /**
@@ -29,24 +51,90 @@ export const FIRST_THREAD_DELAY_TICKS = 45;
 /** Above an ordinary sequel (1.0), so her own story is not crowded out when it comes due. @range 1–3 */
 export const FIRST_THREAD_SEED_PRIORITY = 2;
 
+const SENTINEL_OPENER: FirstThreadOpener = {
+  templateId: SENTINEL_WORD_FROM_THE_WALL_ID,
+  seedLabel: 'Something is still moving below the wall she used to watch.',
+};
+
 export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = {
-  'vignette.iron.sentinel': {
-    templateId: SENTINEL_WORD_FROM_THE_WALL_ID,
-    seedLabel: 'Something is still moving below the wall she used to watch.',
-  },
+  // Went down the rope, or named the place at dawn: either way the wall wants it again.
+  'vignette.iron.sentinel': { a: SENTINEL_OPENER, b: SENTINEL_OPENER, tempered: 'a', unknown: 'a' },
   'vignette.shadow.saboteur': {
-    templateId: SABOTEUR_THE_THIRD_BOLT_ID,
-    seedLabel: 'Somebody walked out of the town behind the gate he opened.',
+    a: {
+      templateId: SABOTEUR_THE_MEN_WHO_PAID_ID,
+      seedLabel: 'The men who paid for an open gate have heard that it held.',
+    },
+    b: {
+      templateId: SABOTEUR_THE_THIRD_BOLT_ID,
+      seedLabel: 'Somebody walked out of the town behind the gate he opened.',
+    },
+    tempered: 'b',
+    unknown: 'b',
   },
   'vignette.heart.demagogue': {
-    templateId: ORATOR_WITHOUT_A_CROWD_ID,
-    seedLabel: 'The market square did something with his words after the guards moved him along.',
+    a: {
+      templateId: ORATOR_WITHOUT_A_CROWD_ID,
+      seedLabel: 'The market square did something with his words after he left it.',
+    },
+    b: {
+      templateId: ORATOR_HIS_OLD_CRATE_ID,
+      seedLabel: 'There is a new man on the crate in the market square, and he talks about the old one.',
+    },
+    tempered: 'a',
+    unknown: 'a',
   },
   'vignette.iron.champion': {
-    templateId: CHAMPION_THE_THIRD_ROW_ID,
-    seedLabel: 'The woman in the third row won that night, and the pit has not forgiven her.',
+    a: {
+      templateId: CHAMPION_THE_THIRD_ROW_ID,
+      seedLabel: 'The woman in the third row kept her stake that night, and the pit has not forgiven her.',
+    },
+    b: {
+      templateId: CHAMPION_THREE_PURSES_ID,
+      seedLabel: 'The woman who bet everything on him in the fourth round is hauling for other people now.',
+    },
+    tempered: 'a',
+    unknown: 'a',
+  },
+  'vignette.iron.tactician': {
+    a: {
+      templateId: TACTICIAN_THE_TALLY_SHE_BURNED_ID,
+      seedLabel: 'Somebody in her old company has been counting what the east gate cost.',
+    },
+    b: {
+      templateId: TACTICIAN_ONE_OF_THE_FORTY_ID,
+      seedLabel: 'One of the forty she counted at the north gate is still walking.',
+    },
+    tempered: 'b',
+    unknown: 'b',
+  },
+  'vignette.veil.diviner': {
+    a: {
+      templateId: DIVINER_PAID_TO_ANSWER_ID,
+      seedLabel: 'The village that stoned her moved its grain on her word, and people have started to come.',
+    },
+    b: {
+      templateId: DIVINER_ONE_SILVER_ID,
+      seedLabel: 'The reeve who would not pay a silver has found one.',
+    },
+    tempered: 'a',
+    unknown: 'b',
   },
 };
+
+/** The return owed to a First, from the record of her opening scene. Undefined when her vignette has no thread. */
+export function firstThreadOpener(record: MeetingChoiceRecord | undefined): FirstThreadOpener | undefined {
+  const story = record?.vignetteId ? FIRST_THREAD_STORIES[record.vignetteId] : undefined;
+  if (!story) return undefined;
+  const outcome = record?.formativeOutcomes?.[0];
+  if (!outcome) return story[story.unknown];
+  if (outcome.band === 'near_miss') return story[story.tempered];
+  return story[outcome.writtenPole];
+}
+
+/** Every scene a thread can open on. `seedOnlySequels.ts` lets the engine plant them. */
+export const FIRST_THREAD_OPENER_IDS: readonly string[] = [
+  ...new Set(Object.values(FIRST_THREAD_STORIES).flatMap(story => [story.a.templateId, story.b.templateId])),
+];
 
 /** Every thread's scenes, in one list. `unified-action-templates.ts` registers it. */
 export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
@@ -54,6 +142,8 @@ export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
   ...FIRST_THREAD_SABOTEUR,
   ...FIRST_THREAD_ORATOR,
   ...FIRST_THREAD_CHAMPION,
+  ...FIRST_THREAD_TACTICIAN,
+  ...FIRST_THREAD_DIVINER,
 ];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */

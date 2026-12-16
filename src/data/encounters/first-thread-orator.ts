@@ -1,32 +1,34 @@
 /**
- * The Street Orator's own thread: what the words were for.
+ * The Street Orator's own thread: what a crowd does with his words, and what he does
+ * with a seat.
  *
- * The opening shows him (`vignette.heart.demagogue`) on a crate in the market square,
- * talking about bread and dignity while the guards stop to listen. "He knows they will
- * move him along tomorrow." These scenes are what the words did after he left:
+ * His opening scene (`CO-DEMAGOGUE`) has guildmaster Orsolo offering a council seat, a
+ * house and a wage through a man in a good coat. He tells the square about the offer
+ * (pole a) or takes the coat (pole b).
  *
- * - `first.orator.without_a_crowd`: one of the guards who listened, Bram Holt, lost his
- *   post for not drawing on the bakers' street. Forty people are locked up over the
- *   speech. Bram needs it said again, exactly, to write it down for the hearing.
- * - `first.orator.pay_for_the_door`, the **said** branch: a baker, Sela Marsh, is out,
- *   six are not, and the square has to pay for the granary door.
- * - `first.orator.the_other_crate`, the **garbled** branch: a man called Dace Orrin is
- *   on a crate with the orator's words, and a new ending.
- * - `first.orator.the_painted_square`, the close on either branch: the town offers him
- *   a licence to speak, in a painted square, at set hours.
+ * - Told the square: `without_a_crowd` (a dismissed guard, Bram Holt, needs the speech
+ *   said again for a hearing). Said, `pay_for_the_door` (a baker, Sela Marsh, wants
+ *   him to raise money). Not said, `the_other_crate` (Dace Orrin is giving the speech
+ *   with a worse ending). Either way `the_painted_square` closes it: Orsolo's second
+ *   offer, a licence.
+ * - Took the coat: `his_old_crate` (an apprentice, Hob Farrow, stands on the crate and
+ *   talks about him), then `forty_marks` (Sela brings the bakers' petition to the
+ *   chamber door, and Orsolo's man would rather it went through the guild).
  *
- * Shape and rules: `first-thread-shared.ts`.
+ * The half-measure ("he will think about it") goes the first way, so those scenes say
+ * he last spoke in the square and never that he was moved along. Shape:
+ * `first-thread-shared.ts`.
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
   THREAD_ANSWER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
-  THREAD_LOSS_MARK_SEVERITY,
   hookChange,
   personChange,
   threadBond,
   threadEvent,
+  threadMark,
   threadPerson,
   threadScene,
   threadSeed,
@@ -36,6 +38,8 @@ export const ORATOR_WITHOUT_A_CROWD_ID = 'first.orator.without_a_crowd';
 export const ORATOR_PAY_FOR_THE_DOOR_ID = 'first.orator.pay_for_the_door';
 export const ORATOR_THE_OTHER_CRATE_ID = 'first.orator.the_other_crate';
 export const ORATOR_THE_PAINTED_SQUARE_ID = 'first.orator.the_painted_square';
+export const ORATOR_HIS_OLD_CRATE_ID = 'first.orator.his_old_crate';
+export const ORATOR_FORTY_MARKS_ID = 'first.orator.forty_marks';
 
 /** Saying a speech again, exactly, to one man in a quiet room. */
 const WITHOUT_A_CROWD_DIFFICULTY = 0.5;
@@ -45,10 +49,15 @@ const PAY_FOR_THE_DOOR_DIFFICULTY = 0.55;
 const OTHER_CRATE_DIFFICULTY = 0.55;
 /** Turning down the first comfortable thing anyone has offered him. */
 const PAINTED_SQUARE_DIFFICULTY = 0.45;
+/** Climbing back onto the crate in the coat he was bought with. */
+const HIS_OLD_CRATE_DIFFICULTY = 0.55;
+/** Spending the seat on the first thing it was ever asked for. */
+const FORTY_MARKS_DIFFICULTY = 0.5;
 
-const bram = threadPerson('bram', 'Bram Holt', 'guard');
-const sela = threadPerson('sela', 'Sela Marsh', 'civilian');
-const dace = threadPerson('dace', 'Dace Orrin', 'wanderer');
+const bram = threadPerson('bram', 'Bram Holt', 'guard', 'dismissed_guard');
+const sela = threadPerson('sela', 'Sela Marsh', 'civilian', 'baker');
+const dace = threadPerson('dace', 'Dace Orrin', 'wanderer', 'man_on_a_crate');
+const hob = threadPerson('hob', 'Hob Farrow', 'laborer', 'apprentice_on_the_crate');
 
 const SEED_THE_PAINTED_SQUARE = (seedLabel: string) =>
   threadSeed(ORATOR_THE_PAINTED_SQUARE_ID, THREAD_CLOSE_DELAY_TICKS, seedLabel);
@@ -68,7 +77,7 @@ export const ORATOR_WITHOUT_A_CROWD: UnifiedActionTemplate = threadScene({
   purposeLine: 'Say it again, exactly',
   cast: [bram],
   scene:
-    '{cast:bram} was one of the guards who stopped to listen. The morning after they moved {name} along, the bakers\' street marched on the granary with his words in their mouths. ' +
+    '{cast:bram} was one of the guards who stopped to listen. The morning after {name} last spoke in the market square, the bakers\' street marched on the granary with his words in their mouths. ' +
     'The captain ordered the line to draw. {cast:bram} did not draw, and he is not a guard any more. ' +
     'Forty people from that market are in the lock-house. At the hearing the captain will say the speech told them to break the granary door. ' +
     '{cast:bram} has ink and a board. He wants the speech said again, exactly, so that it can be read out as it was. ' +
@@ -113,13 +122,7 @@ export const ORATOR_WITHOUT_A_CROWD: UnifiedActionTemplate = threadScene({
     threadEvent('{cast:bram}, a guard dismissed for not drawing on a bread march, carries {name}\'s speech to the hearing in his own handwriting.'),
   ],
   onLost: [
-    {
-      kind: 'hidden_mark',
-      category: 'debt',
-      severity: THREAD_LOSS_MARK_SEVERITY,
-      label: 'Forty people are held for a speech he could not repeat',
-      revealFamilies: ['investigation'],
-    },
+    threadMark('debt', 'Forty people are held for a speech he could not repeat'),
     threadSeed(
       ORATOR_THE_OTHER_CRATE_ID,
       THREAD_ANSWER_DELAY_TICKS,
@@ -213,26 +216,20 @@ export const ORATOR_PAY_FOR_THE_DOOR: UnifiedActionTemplate = threadScene({
     threadBond('sela', true),
     threadBond('bram', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
-    SEED_THE_PAINTED_SQUARE('The town that moved the street orator along has noticed that he can fill a hat as well as a square.'),
+    SEED_THE_PAINTED_SQUARE('Guildmaster Orsolo has noticed that the street orator can fill a hat as well as a square.'),
     threadEvent('{name} raised the price of a granary door from a market crowd, and six people came out of a lock-house.'),
   ],
   onLost: [
     threadBond('sela', false),
-    {
-      kind: 'hidden_mark',
-      category: 'debt',
-      severity: THREAD_LOSS_MARK_SEVERITY,
-      label: 'Six people are held through the winter for his speech',
-      revealFamilies: ['investigation'],
-    },
-    SEED_THE_PAINTED_SQUARE('The street orator could not raise the price of a door. The town that moved him along has noticed that too.'),
+    threadMark('debt', 'Six people are held through the winter for his speech'),
+    SEED_THE_PAINTED_SQUARE('The street orator could not raise the price of a door. Guildmaster Orsolo has noticed that too.'),
     threadEvent('{cast:sela} took a hat of coppers back to the bakers\' street. Six people will winter in the lock-house.'),
   ],
   wonEnding: {
     overview:
       'With the bakers\' four it came to thirteen. {cast:sela} said the extra two would buy the six a meal on the way out, and that she was keeping the button. ' +
       '{cast:bram} carried the money, since a magistrate would rather take silver from a man who used to be a guard. ' +
-      '{name} was hoarse for two days. Nobody had moved him along.',
+      '{name} was hoarse for two days. Nobody had told him to stop.',
     changes: [
       personChange(
         'orator_door_won_sela', 'sela', 'paid for the door',
@@ -241,7 +238,7 @@ export const ORATOR_PAY_FOR_THE_DOOR: UnifiedActionTemplate = threadScene({
       ),
       hookChange(
         'orator_door_won_town', 'A Voice That Fills A Hat', 'has noticed',
-        'The town has noticed that the man it moved along can raise money as well as noise. It is deciding what to do about that.',
+        'The town has noticed that the man on the crate can raise money as well as noise. It is deciding what to do about that.',
         'mixed',
       ),
     ],
@@ -307,7 +304,7 @@ export const ORATOR_THE_OTHER_CRATE: UnifiedActionTemplate = threadScene({
       picture: 'generic.strength',
       effect: 'Clear him a way through the crowd and put him on the crate before the last line.',
       won: 'The crowd opened without knowing why, and he was up there in six steps.',
-      lost: 'The crowd opened, and he stopped halfway, as a man does who has been moved along too often.',
+      lost: 'The crowd opened, and he stopped halfway, as a man does who has been told to stop too often.',
     },
   ],
   told: {
@@ -318,18 +315,12 @@ export const ORATOR_THE_OTHER_CRATE: UnifiedActionTemplate = threadScene({
   onWon: [
     threadBond('bram', true),
     threadBond('dace', false),
-    SEED_THE_PAINTED_SQUARE('The street orator talked a crowd out of a granary. The town that moved him along has heard.'),
+    SEED_THE_PAINTED_SQUARE('The street orator talked a crowd out of a granary. Guildmaster Orsolo has heard.'),
     threadEvent('{name} climbed onto a crate beside a man giving his speech, and finished it differently. A granary stood through the night.'),
   ],
   onLost: [
     threadBond('bram', false),
-    {
-      kind: 'hidden_mark',
-      category: 'reputation_note',
-      severity: THREAD_LOSS_MARK_SEVERITY,
-      label: 'A granary burned on his words',
-      revealFamilies: ['investigation'],
-    },
+    threadMark('reputation_note', 'A granary burned on his words'),
     SEED_THE_PAINTED_SQUARE('A granary burned on the street orator\'s words. The town has thought of a way to keep him where it can see him.'),
     threadEvent('A granary burned after a speech in the market. The speech was {name}\'s. The man who gave it was {cast:dace}.'),
   ],
@@ -381,14 +372,14 @@ export const ORATOR_THE_PAINTED_SQUARE: UnifiedActionTemplate = threadScene({
     won: 'turned down the square the town painted for him',
     lost: 'took the licence and the hours that came with it',
   },
-  description: 'The town that moved {name} along has offered him a licence to speak: a painted square, at set hours.',
+  description: 'Guildmaster Orsolo has a second offer for {name}: a licence to speak, in a painted square, at set hours.',
   purposeLine: 'Answer the town',
   cast: [bram],
   scene:
     '{cast:bram} has work again. He is warden of the market, with a stick and a ledger, and he has come on the town\'s business and is not proud of it. ' +
     'The town has painted a square on the flagstones by the fountain. On market days, from noon until the second bell, {name} may stand in it and speak, and no guard will move him along. ' +
     'There is a small fee to the town. There is a list of things the square is not for, and the price of bread is first on it. ' +
-    '{cast:bram} holds out the licence. He says it is more than the town has ever offered anyone, and waits to hear what {name} makes of that.',
+    '{cast:bram} holds out the licence. It has guildmaster Orsolo\'s seal on it. He says it is the second thing that man has offered {name}, and waits to hear what he makes of this one.',
   won: '{name} had {cast:bram} read him the list, to the end. Then he asked whether the paint came off in the rain, and said he would stand wherever bread was dear.',
   lost: '{name} said it was a fair offer. At noon on market day he stood in the square. The guards did not stop to listen, because there was no longer any need to.',
   dealTags: ['presence', 'insight'],
@@ -415,7 +406,7 @@ export const ORATOR_THE_PAINTED_SQUARE: UnifiedActionTemplate = threadScene({
     },
   ],
   told: {
-    initiation: 'The town that moved {name} along has painted him a square to speak in, with hours and a list.',
+    initiation: 'Guildmaster Orsolo has had a square painted for {name} to speak in, with hours and a list.',
     success: '{name} turned down the town\'s painted square, and went on speaking where he chose.',
     failure: '{name} took the town\'s licence, and speaks at noon in a painted square about what the town allows.',
   },
@@ -426,13 +417,7 @@ export const ORATOR_THE_PAINTED_SQUARE: UnifiedActionTemplate = threadScene({
   ],
   onLost: [
     threadBond('bram', false),
-    {
-      kind: 'hidden_mark',
-      category: 'mystical_contract',
-      severity: THREAD_LOSS_MARK_SEVERITY,
-      label: 'Licensed by the town to speak at noon, about what the town allows',
-      revealFamilies: ['investigation'],
-    },
+    threadMark('mystical_contract', 'Licensed by the town to speak at noon, about what the town allows'),
     threadEvent('{name} speaks from a painted square now, from noon until the second bell. The price of bread is not mentioned.'),
   ],
   wonEnding: {
@@ -473,9 +458,204 @@ export const ORATOR_THE_PAINTED_SQUARE: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const ORATOR_HIS_OLD_CRATE: UnifiedActionTemplate = threadScene({
+  id: ORATOR_HIS_OLD_CRATE_ID,
+  name: 'His Old Crate',
+  reach: 'heart',
+  difficulty: HIS_OLD_CRATE_DIFFICULTY,
+  stakes: {
+    goal: 'tell the square what is said in the council chamber',
+    risk: 'walk past his old crate in the good coat',
+    won: 'told the square what is said in the council chamber',
+    lost: 'walked past his old crate in the good coat',
+  },
+  description: 'There is a new man on the crate {name} used to stand on, and what he talks about is {name}.',
+  purposeLine: 'Climb up beside him',
+  cast: [hob],
+  scene:
+    '{name} took what guildmaster Orsolo offered. He has sat in the council chamber through a season of meetings, and the price of bread has not come up. ' +
+    'There is a new man on the crate in the market square. {cast:hob} is a cooper\'s apprentice with a thin voice, and his subject is {name}: the coat, the house, the wage, and what the bakers\' street got for them. ' +
+    'People stop for him. {name} is crossing the square in the good coat. {cast:hob} has seen him, and is pointing.',
+  won: '{name} climbed onto the crate beside him and told the square what is said in the chamber when bread comes up: nothing, and who says it. {cast:hob} moved over to make room.',
+  lost: '{name} kept walking. {cast:hob} described the coat to the square until it was out of sight, and the square laughed.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'orator.turn_his_feet',
+      name: 'Turn His Feet',
+      sphere: 'force',
+      cost: 1,
+      picture: 'generic.strength',
+      effect: 'Turn his feet toward the crate, the way they turned every morning for years.',
+      won: 'His feet knew the way and took it.',
+      lost: 'His feet turned, and he stood at the foot of the crate and did not climb.',
+    },
+    {
+      id: 'orator.weigh_the_coat',
+      name: 'Weigh The Coat',
+      sphere: 'matter',
+      cost: 2,
+      picture: 'generic.matter',
+      effect: 'Make the good coat hang on him like a wet sack, so that he feels what he is carrying.',
+      won: 'The coat hung on him like a debt, and he took it off to speak.',
+      lost: 'The coat hung heavy, and he pulled it closer against the wind.',
+    },
+  ],
+  told: {
+    initiation: 'A new man stands on {name}\'s old crate and tells the square what {name} was bought for.',
+    success: '{name} climbed back onto his old crate and told the square what the council says about bread.',
+    failure: '{name} walked past his old crate in the guildmaster\'s coat while the square laughed.',
+  },
+  onWon: [
+    threadBond('hob', true),
+    threadSeed(ORATOR_FORTY_MARKS_ID, THREAD_CLOSE_DELAY_TICKS, 'The bakers\' street has heard that the man in the good coat still has a voice. It is writing something down.'),
+    threadEvent('{name} stood on a crate beside {cast:hob} and told the market what is said about bread in the council chamber.'),
+  ],
+  onLost: [
+    threadBond('hob', false),
+    threadMark('reputation_note', 'Walked past his old crate in the guildmaster\'s coat'),
+    threadSeed(ORATOR_FORTY_MARKS_ID, THREAD_CLOSE_DELAY_TICKS, 'The bakers\' street has one councillor it knows by name. It is writing something down.'),
+    threadEvent('{cast:hob} speaks in the market square most mornings. His subject is {name}, and a coat.'),
+  ],
+  wonEnding: {
+    overview:
+      'Orsolo\'s man was at the back of the crowd by the end, writing. {name} still has the seat, until somebody takes it from him, and the square knows what is said there. ' +
+      '{cast:hob} asked him afterwards how he made his voice carry. {name} showed him.',
+    changes: [
+      personChange(
+        'orator_crate_b_won_hob', 'hob', 'made room on the crate',
+        '{cast:hob} made room on the crate. He has been shown how to make a thin voice carry.',
+        'gain',
+      ),
+      hookChange(
+        'orator_crate_b_won_seat', 'A Seat That Talks', 'what is said in the chamber',
+        'The square has heard what is said in the chamber from a man who sits there. Guildmaster Orsolo knows who told it.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The house is warm and the wage comes every month. {cast:hob} is on the crate most mornings. He is not good, but he is getting better, and he has a subject. ' +
+      'The children of the bakers\' street have a game now. One of them wears a sack for a coat, and the others walk behind him and ask the price of bread.',
+    changes: [
+      personChange(
+        'orator_crate_b_lost_hob', 'hob', 'has a subject',
+        '{cast:hob} has a subject, and it is {name}. He is getting better at it.',
+        'loss',
+      ),
+      hookChange(
+        'orator_crate_b_lost_game', 'The Coat', 'have a game',
+        'The children of the bakers\' street have a game about a man in a good coat. It will outlast the coat.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const ORATOR_FORTY_MARKS: UnifiedActionTemplate = threadScene({
+  id: ORATOR_FORTY_MARKS_ID,
+  name: 'Forty Marks',
+  reach: 'heart',
+  difficulty: FORTY_MARKS_DIFFICULTY,
+  stakes: {
+    goal: 'carry the bakers\' petition in and read it aloud',
+    risk: 'send the bakers\' petition through the guild',
+    won: 'carried the bakers\' petition in and read it aloud',
+    lost: 'sent the bakers\' petition through the guild',
+  },
+  description: 'A baker has waited since morning at the door of the council chamber. She needs a councillor to carry a petition in.',
+  purposeLine: 'Carry it in',
+  cast: [sela],
+  scene:
+    '{cast:sela} is a baker. When {name} spoke in the square she used to bring him a heel of bread. ' +
+    'She has waited at the door of the council chamber since morning with a petition: forty marks and thumbprints from the bakers\' street, asking the council to fix the price of a loaf. ' +
+    'It is not heard unless a councillor carries it in. ' +
+    'Guildmaster Orsolo\'s man is standing behind her in his good coat. He says, pleasantly, that petitions go through the guild, and that the guild will give it every attention. ' +
+    '{cast:sela} holds it out to {name}.',
+  won: '{name} took the petition into the chamber and read it aloud, all forty names, in the voice he used on the crate. Nobody had told the council he still had it.',
+  lost: '{name} said the guild was the proper way. Orsolo\'s man took the petition from {cast:sela} himself, and thanked her.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'orator.his_old_voice',
+      name: 'His Old Voice',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.crowd',
+      effect: 'Give him back the voice that carried across the square, for the length of forty names.',
+      won: 'The old voice came, and the chamber had no crate to move him off.',
+      lost: 'The old voice came up as far as his throat, and he cleared it and spoke softly.',
+    },
+    {
+      id: 'orator.warm_the_paper',
+      name: 'Warm The Paper',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.warmth',
+      effect: 'Make the petition warm in his hands like a loaf, so that he cannot hold it as a piece of paper.',
+      won: 'The paper was warm as bread, and he carried it in with both hands.',
+      lost: 'The paper was warm, and he handed it on before it could burn him.',
+    },
+  ],
+  told: {
+    initiation: 'The bakers\' street has brought a petition on the price of bread to the one councillor it knows.',
+    success: '{name} read the bakers\' petition aloud in the council chamber, all forty names.',
+    failure: '{name} sent the bakers\' petition through the guild, and it has not been heard of since.',
+  },
+  onWon: [
+    threadBond('sela', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} read a petition from the bakers\' street in the council chamber. It was the first time the price of bread was put to a vote.'),
+  ],
+  onLost: [
+    threadBond('sela', false),
+    threadMark('betrayal', 'Sent the bakers\' petition through the guild'),
+    threadEvent('{cast:sela} gave a petition with forty marks on it to guildmaster Orsolo\'s man, because {name} would not carry it.'),
+  ],
+  wonEnding: {
+    overview:
+      'The council did not fix the price. It voted to consider it, eleven to four, which is the first time bread has been voted on at all. ' +
+      'Guildmaster Orsolo did not look at him. The seat will be gone at the next election, and the man in the good coat has already said so. ' +
+      '{cast:sela} heard the reading from the door. She said it was the same voice, and that it was about time.',
+    changes: [
+      personChange(
+        'orator_marks_won_sela', 'sela', 'heard the reading from the door',
+        '{cast:sela} heard the reading from the door. The bakers\' street has a councillor, for as long as he lasts.',
+        'gain',
+      ),
+      hookChange(
+        'orator_marks_won_seat', 'A Seat He Will Lose', 'at the next election',
+        'Guildmaster Orsolo will have the seat back at the next election. Until then it votes on bread.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The petition went through the guild. It has not come out. ' +
+      '{cast:sela} did not argue. She said she had told the street he would carry it, and that she would go and tell them something else now. ' +
+      'The bakers\' street sends nothing to the council any more. It sends people to the square, to listen to whoever is on the crate.',
+    changes: [
+      personChange(
+        'orator_marks_lost_sela', 'sela', 'tell them something else',
+        '{cast:sela} has gone to tell them something else about him. She will not wait at that door again.',
+        'loss',
+      ),
+      hookChange(
+        'orator_marks_lost_drawer', 'Forty Marks In A Drawer', 'has not come out',
+        'A petition with forty marks on it went into the guild and has not come out. The bakers\' street knows who let it go there.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_ORATOR: readonly UnifiedActionTemplate[] = [
   ORATOR_WITHOUT_A_CROWD,
   ORATOR_PAY_FOR_THE_DOOR,
   ORATOR_THE_OTHER_CRATE,
   ORATOR_THE_PAINTED_SQUARE,
+  ORATOR_HIS_OLD_CRATE,
+  ORATOR_FORTY_MARKS,
 ];

@@ -20,11 +20,14 @@
  * **Seed-only** (`drawable: false`): `firstThread.ts` plants the first one once, after
  * the bond, for a First with this vignette, and the first scene plants one of the two
  * sequels. All five fire wherever she stands, so the prose never names the place she
- * is in and no effect targets `$here`. There is no cast: the watch is far away and
- * speaks through a runner, so nothing binds a bystander at her feet into her past.
+ * is in and no effect targets `$here`. The cast is the two people who come to her: the
+ * runner, Pell Ostry, and at the close the sergeant, Dorn Hask. Each is minted when he
+ * first arrives and carried on by `inheritContext`, so nothing binds a bystander at her
+ * feet into her past. Every loss has its own ending.
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
+import { hookChange, personChange, threadBond, threadMark, threadPerson } from './first-thread-shared';
 
 export const SENTINEL_WORD_FROM_THE_WALL_ID = 'first.sentinel.word_from_the_wall';
 export const SENTINEL_THE_DRAIN_SEALED_ID = 'first.sentinel.the_drain_sealed';
@@ -60,12 +63,16 @@ const SENTINEL_THIRD_WATCH_DELAY_TICKS = 100;
  */
 const SENTINEL_CLOSE_DELAY_TICKS = 350;
 
+const runner = threadPerson('runner', 'Pell Ostry', 'guard', 'runner_from_the_wall');
+const sergeant = threadPerson('sergeant', 'Dorn Hask', 'guard_captain', 'sergeant_of_the_wall');
+
 /** The sergeant's visit follows the watch's answer however that answer went. */
 const SEED_THE_EMPTY_POST = {
   kind: 'encounter_seed',
   templateId: SENTINEL_THE_EMPTY_POST_ID,
   targetAgentId: '$actor',
   delayTicks: SENTINEL_CLOSE_DELAY_TICKS,
+  inheritContext: true,
   seedLabel: 'The third post on the wall-watcher\'s old wall stands empty, and the sergeant has not filled it.',
 } as const;
 
@@ -75,6 +82,7 @@ const SEED_THE_THIRD_WATCH = {
   templateId: SENTINEL_THE_THIRD_WATCH_ID,
   targetAgentId: '$actor',
   delayTicks: SENTINEL_THIRD_WATCH_DELAY_TICKS,
+  inheritContext: true,
   seedLabel: 'The wall-watcher has not slept through a third watch since the runner came.',
 } as const;
 
@@ -90,6 +98,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
   drawable: false,
   aboutElsewhere: true,
   name: 'Word from the Wall',
+  supportBundle: [runner],
   description: 'A runner from the wall {name} used to watch has found her. What she heard on the night watch was real.',
   rarityTier: 2,
   intrinsicTier: 'shaping',
@@ -109,14 +118,14 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
       onFailure: [],
       purposeLine: 'Tell them where to dig',
       narrativeTemplate:
-        'A runner from the wall {name} used to watch has found her. He is still out of breath. ' +
+        '{cast:runner} has run four days from the wall {name} used to watch, and he is still out of breath. ' +
         'Three nights ago something came up from below the third post and killed two of the watch before it went back down. ' +
-        'The sergeant who told {name} she was hearing rats wants to know exactly where she heard it. ' +
-        'The runner holds out a wax tablet with the wall scratched on it and waits for her to mark the place.',
+        'The sergeant who told {name} she was hearing rats kept no note of what she told him. He wants the place again, exactly. ' +
+        '{cast:runner} holds out a wax tablet with the wall scratched on it and waits for her to mark the place.',
       successAfterimage:
-        '{name} marked the tablet a spear-length left of the third post, at the old drain, and the runner left with it before dark.',
+        '{name} marked the tablet a spear-length left of the third post, at the old drain, and {cast:runner} left with it before dark.',
       failureAfterimage:
-        '{name} marked the tablet at the foot of the third post. She was not sure, and the runner saw that she was not sure.',
+        '{name} marked the tablet at the foot of the third post. She was not sure, and {cast:runner} saw that she was not sure.',
       deal: {
         count: 3,
         tags: ['insight', 'peril'],
@@ -156,6 +165,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
             templateId: SENTINEL_THE_DRAIN_SEALED_ID,
             targetAgentId: '$actor',
             delayTicks: SENTINEL_SEQUEL_DELAY_TICKS,
+            inheritContext: true,
             seedLabel: 'The watch is digging at the old drain where the wall-watcher marked the tablet.',
           },
           SEED_THE_THIRD_WATCH,
@@ -168,6 +178,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
             templateId: SENTINEL_THE_WRONG_STONES_ID,
             targetAgentId: '$actor',
             delayTicks: SENTINEL_SEQUEL_DELAY_TICKS,
+            inheritContext: true,
             seedLabel: 'The watch is digging at the foot of the third post, where the wall-watcher marked the tablet.',
           },
           SEED_THE_THIRD_WATCH,
@@ -184,8 +195,36 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
     branchOnStep: 0,
     variants: {},
     fallback: {
-      overview: 'A runner from her old wall found {name} and left with a mark on a wax tablet.',
-      changes: [],
+      overview:
+        '{cast:runner} wrapped the tablet in his shirt and said the sergeant would dig where it said. He did not rest. ' +
+        'At the edge of sight he turned and held the tablet up, to show he still had it. It is four days back to the wall.',
+      changes: [
+        personChange(
+          'sentinel_word_won_runner', 'runner', 'carrying her mark',
+          '{cast:runner} is carrying her mark back to the wall: the old drain, a spear-length left of the third post.',
+          'gain',
+        ),
+      ],
+      byOutcome: {
+        failure: {
+          overview:
+            '{cast:runner} looked at the mark and then at her. He did not ask whether she was sure, because he could see. ' +
+            'He wrapped the tablet and said the sergeant would dig where it said. It is four days back to the wall. ' +
+            'The drain is a spear-length to the left of her mark. She will know that by the time he is out of sight.',
+          changes: [
+            personChange(
+              'sentinel_word_lost_runner', 'runner', 'the wrong mark',
+              '{cast:runner} is carrying the wrong mark back to the wall. He saw that she was not sure, and took it anyway.',
+              'loss',
+            ),
+            hookChange(
+              'sentinel_word_lost_dig', 'The Wrong Stones', 'the foot of the third post',
+              'The watch will dig at the foot of the third post, on her word. Whatever is below the wall will still have its way up.',
+              'loss',
+            ),
+          ],
+        },
+      },
     },
   },
 };
@@ -202,6 +241,7 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
   drawable: false,
   aboutElsewhere: true,
   name: 'The Drain Sealed',
+  supportBundle: [runner],
   description: 'The watch dug where {name} marked the tablet. They have sent her what they found.',
   rarityTier: 2,
   intrinsicTier: 'shaping',
@@ -221,12 +261,12 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
       onFailure: [],
       purposeLine: 'Read what the watch sent',
       narrativeTemplate:
-        'The same runner has found {name} again, slower this time, with a sack over his shoulder. ' +
+        '{cast:runner} has found {name} again, slower this time, with a sack over his shoulder. ' +
         'The watch dug at the old drain and found it open all the way under the wall. They have filled it with rubble and lime. ' +
         'In the sack is the sergeant\'s own lantern, which he says is hers now, and a claw as long as a hand that was wedged in the drain mouth. ' +
-        'The runner asks whether she knows what it came from. The watch does not.',
+        '{cast:runner} asks whether she knows what it came from. The watch does not.',
       successAfterimage:
-        '{name} turned the claw over and named the thing it came from, and the runner wrote the name down to carry back to the wall.',
+        '{name} turned the claw over and named the thing it came from, and {cast:runner} wrote the name down to carry back to the wall.',
       failureAfterimage:
         '{name} turned the claw over and could not name the thing it came from. She kept the lantern and the claw both.',
       deal: {
@@ -273,8 +313,37 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
     branchOnStep: 0,
     variants: {},
     fallback: {
-      overview: 'The watch sealed the drain {name} pointed them to and sent her the sergeant\'s lantern.',
-      changes: [],
+      overview:
+        '{cast:runner} said the name twice to be sure of it, and wrote it on the tablet under her old mark. ' +
+        'He said the watch would sleep better for having a name, though it was not a comfortable one. ' +
+        'The lantern is the sergeant\'s own. He has never before given anyone anything.',
+      changes: [
+        personChange(
+          'sentinel_drain_won_runner', 'runner', 'a name',
+          '{cast:runner} is taking a name back to the wall for the thing in the drain. She gave it to him.',
+          'gain',
+        ),
+      ],
+      byOutcome: {
+        failure: {
+          overview:
+            '{cast:runner} waited, and then said it did not matter, since the drain was shut. He left her the claw. Nobody at the wall wanted it. ' +
+            'She has the sergeant\'s lantern, a claw as long as a hand, and no name for what she listened to for three nights. ' +
+            'The drain is sealed. The thing that used it has found another way or it has not, and nobody can tell her which.',
+          changes: [
+            hookChange(
+              'sentinel_drain_lost_claw', 'A Claw With No Name', 'no name for it',
+              '{name} carries a claw from the drain under her old wall, and has no name for it. Something lost its way in. It may know another.',
+              'loss',
+            ),
+            personChange(
+              'sentinel_drain_lost_runner', 'runner', 'nothing to tell the wall',
+              '{cast:runner} has gone back with nothing to tell the wall except that the drain is shut.',
+              'loss',
+            ),
+          ],
+        },
+      },
     },
   },
 };
@@ -291,6 +360,7 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
   drawable: false,
   aboutElsewhere: true,
   name: 'The Wrong Stones',
+  supportBundle: [runner],
   description: 'The watch dug where {name} marked the tablet and found nothing. The wall was breached again.',
   rarityTier: 2,
   intrinsicTier: 'shaping',
@@ -310,7 +380,7 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
       onFailure: [],
       purposeLine: 'Mark the tablet again',
       narrativeTemplate:
-        'A different runner has found {name}. The first one is dead. ' +
+        'A different runner has found {name}. {cast:runner} would not come. He carried her first mark to the wall, and the wall has not forgiven either of them. ' +
         'The watch pulled up the paving at the foot of the third post and found solid rock, and four nights later the thing came up again somewhere behind them. ' +
         'This runner does not hold the tablet out. She puts it on the ground between them, with the old mark still on it, and says the sergeant wants a better answer.',
       successAfterimage:
@@ -361,8 +431,36 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
     branchOnStep: 0,
     variants: {},
     fallback: {
-      overview: 'The watch dug in the wrong place on {name}\'s word, and sent a second runner.',
-      changes: [],
+      overview:
+        'The new runner checked the mark against the old one before she put the tablet away, and measured the gap between them with her thumb. A spear-length. ' +
+        'She said two of the watch died for that gap. Then she said the sergeant would dig at the drain, and went.',
+      changes: [
+        hookChange(
+          'sentinel_stones_won_drain', 'The Right Mark, The Second Time', 'dig at the drain',
+          'The watch will dig at the drain now. It cost a second breach to get the right mark out of her.',
+          'mixed',
+        ),
+      ],
+      byOutcome: {
+        failure: {
+          overview:
+            'The new runner walked back with nothing. On the wall they will say the wall-watcher heard rats after all, twice. ' +
+            'The tablet is still lying where the runner put it. ' +
+            '{name} picked it up that evening and looked at it for a long time. The drain is a spear-length to the left. She knows that now, with nobody there to tell.',
+          changes: [
+            hookChange(
+              'sentinel_stones_lost_drain', 'The Drain Still Open', 'still open',
+              'The old drain under the wall is still open. The only person who knows where it is has twice marked the wrong place.',
+              'loss',
+            ),
+            personChange(
+              'sentinel_stones_lost_runner', 'runner', 'blamed on the wall',
+              '{cast:runner} is blamed on the wall for carrying her first mark. Now there is a second one.',
+              'loss',
+            ),
+          ],
+        },
+      },
     },
   },
 };
@@ -438,8 +536,19 @@ export const SENTINEL_THE_THIRD_WATCH: UnifiedActionTemplate = {
           },
         },
       ],
-      successMetadata: { effects: [] },
-      failureMetadata: { effects: [] },
+      successMetadata: {
+        effects: [
+          {
+            kind: 'intelligence',
+            category: 'cultural_knowledge',
+            label: 'A sound, and the memory of one',
+            detail: 'She can tell what she hears at the third watch from what she remembers hearing.',
+            reliability: 0.9,
+            targetAgentId: '$actor',
+          },
+        ],
+      },
+      failureMetadata: { effects: [threadMark('soul_diminishment', 'Cannot tell what she hears at the third watch from what she remembers')] },
     },
   ],
   narrativeTemplates: {
@@ -451,8 +560,31 @@ export const SENTINEL_THE_THIRD_WATCH: UnifiedActionTemplate = {
     branchOnStep: 0,
     variants: {},
     fallback: {
-      overview: '{name} woke at the third watch, far from any wall, and listened to the dark.',
-      changes: [],
+      overview:
+        'It was water, running downhill under a stone. {name} found the place in the morning to be sure, and it was where she had put it in the dark. ' +
+        'She has not woken at the third watch since. She thinks she would, if there were something to hear.',
+      changes: [
+        hookChange(
+          'sentinel_watch_won_ear', 'An Ear She Trusts', 'knows the difference',
+          '{name} knows the difference now between a sound and a remembered one. Nobody had to believe her but herself.',
+          'gain',
+        ),
+      ],
+      byOutcome: {
+        failure: {
+          overview:
+            'In the morning she walked the ground where the sound had been and found nothing. No water, no tracks. ' +
+            'On the wall she was right and nobody believed her. Out here she is the only watch there is, and she is no longer sure that she believes herself. ' +
+            'She has started sleeping with her back to something solid.',
+          changes: [
+            hookChange(
+              'sentinel_watch_lost_ear', 'A Sound She Could Not Name', 'still wakes',
+              '{name} still wakes at the third watch. She can no longer tell what she hears from what she remembers hearing.',
+              'loss',
+            ),
+          ],
+        },
+      },
     },
   },
 };
@@ -469,6 +601,7 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
   drawable: false,
   aboutElsewhere: true,
   name: 'The Empty Post',
+  supportBundle: [sergeant],
   description: 'The sergeant who told {name} she was hearing rats has come himself. The third post is hers if she wants it.',
   rarityTier: 2,
   intrinsicTier: 'shaping',
@@ -488,14 +621,14 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
       onFailure: [],
       purposeLine: 'Answer the sergeant',
       narrativeTemplate:
-        'No runner this time. The sergeant from the wall has walked out himself, and the walk has cost him. ' +
+        'No runner this time. The sergeant from the wall has walked out himself, and the walk has cost him. His name is {cast:sergeant}. On the wall nobody used it. ' +
         'He does not say whether he came to thank {name} or to blame her. He says the third post has stood empty since she left it. ' +
         'Nobody he puts there hears anything, and he no longer believes that means there is nothing to hear. ' +
         'The post is hers if she wants it. He stands and waits, the way he never waited for her to finish a sentence on the wall.',
       successAfterimage:
-        '{name} told him she keeps a different watch now, and for whom. The sergeant looked at her for a while, nodded once as he would to an equal, and started the long walk back.',
+        '{name} told him she keeps a different watch now, and for whom. {cast:sergeant} looked at her for a while, nodded once as he would to an equal, and started the long walk back.',
       failureAfterimage:
-        '{name} said she would think on it. The sergeant took that for a yes, and said the post would be kept for her. She watched him go and did not call him back.',
+        '{name} said she would think on it. {cast:sergeant} took that for a yes, and said the post would be kept for her. She watched him go and did not call him back.',
       deal: {
         count: 3,
         tags: ['insight', 'peril'],
@@ -540,7 +673,7 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
           },
         ],
       },
-      failureMetadata: { effects: [] },
+      failureMetadata: { effects: [threadBond('sergeant', false), threadMark('debt', 'Let the sergeant keep the third post empty for her')] },
     },
   ],
   narrativeTemplates: {
@@ -552,8 +685,36 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
     branchOnStep: 0,
     variants: {},
     fallback: {
-      overview: 'The sergeant who once told {name} she was hearing rats came to offer her the third post.',
-      changes: [],
+      overview:
+        '{cast:sergeant} did not argue. He said he had come a long way to be told no by someone who was right, and that it was the second time. ' +
+        'Before he left he asked what she listens for now. She told him. He said the wall could use someone who listened for that, and that he supposed everywhere could.',
+      changes: [
+        personChange(
+          'sentinel_post_won_sergeant', 'sergeant', 'an equal',
+          '{cast:sergeant} went back to the wall without her. He nodded to her as he would to an equal.',
+          'gain',
+        ),
+      ],
+      byOutcome: {
+        failure: {
+          overview:
+            '{cast:sergeant} will tell the wall she is coming. They will keep the third post empty for her, and the wall will be a watcher short for as long as he believes it. ' +
+            'She did not say yes. She watched him out of sight. ' +
+            'She has had a year to learn to say plainly what she hears, and she let him leave with the wrong thing.',
+          changes: [
+            personChange(
+              'sentinel_post_lost_sergeant', 'sergeant', 'keeping the third post',
+              '{cast:sergeant} is keeping the third post empty for her. She is not coming, and has not told him.',
+              'loss',
+            ),
+            hookChange(
+              'sentinel_post_lost_wall', 'A Watcher Short', 'a watcher short',
+              'Her old wall stands a watcher short, waiting for her. What comes up from below it has never waited for anyone.',
+              'loss',
+            ),
+          ],
+        },
+      },
     },
   },
 };
