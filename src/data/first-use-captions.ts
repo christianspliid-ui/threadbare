@@ -99,6 +99,7 @@ export const FIRST_USE_CAPTION_SPOT: Partial<Record<FirstUseCaptionId, string>> 
   // One line under Threads at a time: how to bind another waits until the first is read.
   threads: 'threads_block',
   threads_next: 'threads_block',
+  asks_you: 'threads_block',
   reaches: 'reaches_block',
   dominion: 'reaches_block',
 };
