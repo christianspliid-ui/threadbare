@@ -251,8 +251,19 @@ const UNLOCK_CARD_ROW_MAX = 4;
  */
 const UNLOCK_CARD_GAP_PX = 12;
 
-/** A card row never runs wider than `UNLOCK_CARD_ROW_MAX` cards; more wrap to the next row. */
-const UNLOCK_CARD_ROW_MAX_WIDTH_PX = UNLOCK_CARD_ROW_MAX * CARD_WIDTH_PX + (UNLOCK_CARD_ROW_MAX - 1) * UNLOCK_CARD_GAP_PX;
+/**
+ * A gift of more than `UNLOCK_CARD_ROW_MAX` cards opens at L and holds this many in one
+ * row (5 × 210 + 4 × 12 = 1,098 px inside L's 1,280). At M the fifth card wrapped to a
+ * second row that ran under the pinned Receive button (agent players, 2026-12-14).
+ */
+const UNLOCK_CARD_ROW_MAX_WIDE = 5;
+
+const rowWidthPx = (cards: number): number => cards * CARD_WIDTH_PX + (cards - 1) * UNLOCK_CARD_GAP_PX;
+
+/** A card row never runs wider than `UNLOCK_CARD_ROW_MAX` cards (five at L); more wrap to the next row. */
+const UNLOCK_CARD_ROW_MAX_WIDTH_PX = rowWidthPx(UNLOCK_CARD_ROW_MAX);
+const unlockRowMaxWidthPx = (cardCount: number): number =>
+  cardCount > UNLOCK_CARD_ROW_MAX ? rowWidthPx(UNLOCK_CARD_ROW_MAX_WIDE) : UNLOCK_CARD_ROW_MAX_WIDTH_PX;
 
 /**
  * Build a display-only WheelSlot from an action template so the real focused
@@ -298,9 +309,11 @@ export function templateToPreviewSlot(template: UnifiedActionTemplate): WheelSlo
 
 /**
  * The dialog tier for a beat showing `cardCount` cards (THR-1820): S below
- * `BEAT_MODAL_M_MIN_CARDS`, M from there — M holds a row of `UNLOCK_CARD_ROW_MAX`.
+ * `BEAT_MODAL_M_MIN_CARDS`, M from there — M holds a row of `UNLOCK_CARD_ROW_MAX` — and L
+ * past that, so five cards stand in one row instead of wrapping under the button.
  */
 export function beatModalSize(cardCount: number): DialogSize {
+  if (cardCount > UNLOCK_CARD_ROW_MAX) return 'l';
   return cardCount >= BEAT_MODAL_M_MIN_CARDS ? 'm' : 's';
 }
 
@@ -338,7 +351,7 @@ function UnlockCardRow({
         flexWrap: 'wrap',
         gap: `${UNLOCK_CARD_GAP_PX}px`,
         justifyContent: 'center',
-        maxWidth: UNLOCK_CARD_ROW_MAX_WIDTH_PX,
+        maxWidth: unlockRowMaxWidthPx(actionIds.length),
         marginInline: 'auto',
         alignItems: 'flex-start',
       }}
@@ -427,7 +440,7 @@ function OfferingRow({
         flexWrap: 'wrap',
         gap: `${UNLOCK_CARD_GAP_PX}px`,
         justifyContent: 'center',
-        maxWidth: UNLOCK_CARD_ROW_MAX_WIDTH_PX,
+        maxWidth: unlockRowMaxWidthPx(cards.length),
         marginInline: 'auto',
         alignItems: 'flex-start',
       }}

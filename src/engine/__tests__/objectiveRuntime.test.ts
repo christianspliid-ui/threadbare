@@ -198,7 +198,7 @@ describe('remembered objective runtime', () => {
     expect(result.doomClock?.currentStage).toBe(2);
     expect(result.doomClock?.resolvedEvents).toHaveLength(1);
     expect(result.pendingSpherePressures?.length).toBe(6);
-    const unrestValues = graph.getNodesByType('location').map((node) => node.properties.unrest as number);
-    expect(unrestValues.some((value) => value > 0)).toBe(true);
+    // Breach's stage two ("Reality Cracks") is the Hairline Rifts card: hexes begin to rot.
+    expect(result.pendingHexMutations?.length ?? 0).toBeGreaterThan(0);
   });
 });
