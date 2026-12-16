@@ -15,10 +15,16 @@
  *
  * The half-measure (half the debts bought) goes the second way, so those scenes say
  * "his doors" and never how many. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `received` (gave it away: he is ill and has no roof, and
+ * the street has made up a room for a man who has never taken anything) and
+ * `the_moneylender_on_the_step` (bought the street: Halbrecht is ruined and sitting in the
+ * cold where he used to wait with a purse).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +40,8 @@ export const PATRON_NOTHING_LEFT_TO_GIVE_ID = 'first.patron.nothing_left_to_give
 export const PATRON_THE_STREETS_PURSE_ID = 'first.patron.the_streets_purse';
 export const PATRON_RENT_DAY_ID = 'first.patron.rent_day';
 export const PATRON_HIS_DOORS_ID = 'first.patron.his_doors';
+export const PATRON_RECEIVED_ID = 'first.patron.received';
+export const PATRON_THE_MONEYLENDER_ON_THE_STEP_ID = 'first.patron.the_moneylender_on_the_step';
 
 /** Asking, for a man who has only ever given. */
 const NOTHING_LEFT_TO_GIVE_DIFFICULTY = 0.55;
@@ -43,6 +51,10 @@ const THE_STREETS_PURSE_DIFFICULTY = 0.5;
 const RENT_DAY_DIFFICULTY = 0.55;
 /** Refusing a sum that would feed a district. */
 const HIS_DOORS_DIFFICULTY = 0.6;
+/** Taking something, for the first time, from people who have less than he once had. */
+const RECEIVED_DIFFICULTY = 0.5;
+/** Being generous to the one man the street would thank him for refusing. */
+const MONEYLENDER_ON_THE_STEP_DIFFICULTY = 0.55;
 
 const ilse = threadPerson('ilse', 'Ilse Brandt', 'laborer', 'mother_on_the_third_step');
 const halbrecht = threadPerson('halbrecht', 'Halbrecht', 'broker', 'moneylender');
@@ -196,12 +208,14 @@ export const PATRON_THE_STREETS_PURSE: UnifiedActionTemplate = threadScene({
     failure: '{name} gave the street\'s savings away over the winter, a coin at a time.',
   },
   onWon: [
+    threadSeed(PATRON_RECEIVED_ID, THREAD_AFTER_DELAY_TICKS, 'The man who gave his fortune away on the steps has been sleeping in a doorway. The street has noticed his cough.'),
     threadBond('ilse', true),
     threadBond('halbrecht', true),
     { kind: 'reputation_tally', key: 'gold.positive', delta: 1 },
     threadEvent('The lower street bought back its own debts from a purse {name} kept all winter. {cast:halbrecht} counted it twice.'),
   ],
   onLost: [
+    threadSeed(PATRON_RECEIVED_ID, THREAD_AFTER_DELAY_TICKS, 'The man who gave his fortune away on the steps has been sleeping in a doorway. The street has noticed his cough.'),
     threadBond('ilse', false),
     threadMark('debt', 'Gave away a purse that was the street\'s, not his'),
     threadEvent('The lower street\'s savings were gone by spring. {name} had given them to the street\'s own children, a coin at a time.'),
@@ -393,12 +407,14 @@ export const PATRON_HIS_DOORS: UnifiedActionTemplate = threadScene({
     failure: '{name} sold the street he owned and gave the money away to the lower district.',
   },
   onWon: [
+    threadSeed(PATRON_THE_MONEYLENDER_ON_THE_STEP_ID, THREAD_AFTER_DELAY_TICKS, 'The moneylender lent too much to a river merchant whose ships did not come in.'),
     threadBond('ilse', true),
     threadBond('halbrecht', false),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{cast:halbrecht} offered {name} four times the price of his street, and carried the purse away again.'),
   ],
   onLost: [
+    threadSeed(PATRON_THE_MONEYLENDER_ON_THE_STEP_ID, THREAD_AFTER_DELAY_TICKS, 'The moneylender lent too much to a river merchant whose ships did not come in.'),
     threadBond('ilse', false),
     threadMark('betrayal', 'Sold the street he had bought so that nobody on it could be thrown out'),
     threadEvent('{name} sold the lower street to a river merchant and gave away the price. The notices to quit went up within the month.'),
@@ -441,9 +457,208 @@ export const PATRON_HIS_DOORS: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const PATRON_RECEIVED: UnifiedActionTemplate = threadScene({
+  id: PATRON_RECEIVED_ID,
+  name: 'Received',
+  reach: 'heart',
+  difficulty: RECEIVED_DIFFICULTY,
+  stakes: {
+    goal: 'take the room the street has made up for him',
+    risk: 'say he needs nothing and go back to the doorway',
+    won: 'took the room the street had made up for him',
+    lost: 'said he needed nothing and went back to the doorway',
+  },
+  description: '{name} gave away everything he had. He is ill, and the street he gave it to has made up a room for him.',
+  purposeLine: 'Take the room',
+  cast: [ilse],
+  scene:
+    '{name} has had a cough since the first frost. He has been sleeping in the chandler\'s doorway, since a man who gave his last purse away on the steps has no door of his own. ' +
+    '{cast:ilse} has come to fetch him. The street has cleared the room over the cooper\'s. There is a bed with three families\' blankets on it, and a rota for his supper, chalked on the wall, a door for each night. ' +
+    'Nobody on the street has anything to spare. He knows the sum of every one of those blankets. ' +
+    'He has been the one who gives for forty years. He has never once stood where they have stood every time he opened his hand. ' +
+    '{cast:ilse} says the stairs are steep and she is not going to carry him.',
+  won: '{name} climbed the stairs. He sat on the bed and could not speak. When the first supper came up he ate all of it and said thank you, which he had never needed to learn to say.',
+  lost: '{name} said they must keep the blankets for the children, and that he wanted for nothing. {cast:ilse} said that was a lie, and that it was the first one she had ever heard him tell.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'patron.the_other_side_of_the_hand',
+      name: 'The Other Side Of The Hand',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Show him every face that ever took a coin from him, and what it cost each of them to take it.',
+      won: 'He saw forty years of people taking what he held out, and how hard some of them had found it. He owed them the same.',
+      lost: 'He saw forty years of people taking what he held out. He had always thought it was the easy part.',
+    },
+    {
+      id: 'patron.the_cough',
+      name: 'The Cough',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.vigor',
+      effect: 'Let the cough take him now, in front of her, so that he cannot say he is well.',
+      won: 'The cough bent him double on the step. When it was over he did not have the breath to refuse.',
+      lost: 'The cough bent him double on the step. When it was over he smiled at her and said it was nothing.',
+    },
+  ],
+  told: {
+    initiation: 'The street {name} gave his fortune to has made up a room for him, and sent Ilse Brandt to bring him to it.',
+    success: '{name} took the room and the suppers the lower street had made ready for him.',
+    failure: '{name} told the lower street he needed nothing, and went back to the chandler\'s doorway.',
+  },
+  onWon: [
+    threadBond('ilse', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name}, who gave away everything he owned, has let the lower street give him a bed and a supper.'),
+  ],
+  onLost: [
+    threadBond('ilse', false),
+    threadMark('soul_diminishment', 'Would not let the people he gave to give anything back'),
+    threadEvent('{cast:ilse} offered {name} a room on behalf of the lower street. He said he wanted for nothing, and coughed.'),
+  ],
+  wonEnding: {
+    overview:
+      'The cough went by midwinter. The rota is still on the wall and nobody will rub it out. ' +
+      'He has found that the street stands straighter when it passes his window. It had been in his debt for years and could not pay, and now it has. ' +
+      '{cast:ilse} told him he was a bad guest who thanked people too often, and that he would learn.',
+    changes: [
+      personChange(
+        'patron_received_won_ilse', 'ilse', 'a bad guest',
+        '{cast:ilse} says he is a bad guest who thanks people too often. Her door is on the rota twice.',
+        'gain',
+      ),
+      hookChange(
+        'patron_received_won_room', 'A Room Over The Cooper\'s', 'has a door of his own',
+        '{name} has a door of his own, given to him. The street is no longer in his debt, and likes him better for it.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The room over the cooper\'s stayed made up for a week, and then the blankets went back to the three families. ' +
+      'He is still in the doorway. People leave bread there when he is asleep, because he will not take it awake. ' +
+      '{cast:ilse} said that he had only ever let the street be poor in front of him. She said it was a thing rich men did.',
+    changes: [
+      personChange(
+        'patron_received_lost_ilse', 'ilse', 'a thing rich men did',
+        '{cast:ilse} says it was a thing rich men did. She leaves bread in the doorway and does not wake him.',
+        'loss',
+      ),
+      hookChange(
+        'patron_received_lost_cough', 'The Doorway', 'will not take it awake',
+        'He will not take it awake, and the cough is worse. The street is afraid of what the winter will do, and he has left it nothing to do about it.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const PATRON_THE_MONEYLENDER_ON_THE_STEP: UnifiedActionTemplate = threadScene({
+  id: PATRON_THE_MONEYLENDER_ON_THE_STEP_ID,
+  name: 'The Moneylender On The Step',
+  reach: 'heart',
+  difficulty: MONEYLENDER_ON_THE_STEP_DIFFICULTY,
+  stakes: {
+    goal: 'bring the moneylender in out of the cold',
+    risk: 'leave the moneylender where he sits',
+    won: 'brought the moneylender in out of the cold',
+    lost: 'left the moneylender where he sat',
+  },
+  description: 'The moneylender who sold {name} the lower street has lost everything, and is sitting at the end of it in the cold.',
+  purposeLine: 'Bring him in',
+  cast: [halbrecht, ilse],
+  scene:
+    '{cast:halbrecht} lent too much to a river merchant, and the river merchant\'s ships did not come in. His own creditors have his house, his books and his chair. ' +
+    'He is sitting at the end of the lower street, where he used to wait with a purse. He has a good coat and nothing under it. He has not asked anyone for anything. He would not know how. ' +
+    '{cast:ilse} has come down to look at him. She says every door in the district has paid that man interest, and that there is a kind of justice in a frost. ' +
+    '{name} has given to drunkards, liars and thieves without asking what they were. He has never before been asked to give to someone who was owed the cold. ' +
+    'He has a roof tonight, and a fire. That is all he has.',
+  won: '{name} took him by the elbow and walked him indoors, past {cast:ilse}, who did not move aside. He gave him the place by the fire and half the supper. {cast:halbrecht} ate without looking up.',
+  lost: '{name} looked at {cast:ilse}, and at the doors behind her, and went in alone. {cast:halbrecht} nodded, as a man does when an account comes out the way he expected.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'patron.frost_on_a_good_coat',
+      name: 'Frost On A Good Coat',
+      sphere: 'entropy',
+      cost: 1,
+      picture: 'generic.decay',
+      effect: 'Let him see the frost already forming on the old man\'s shoulders.',
+      won: 'There was frost on the good coat. He had seen it on children. It looked the same.',
+      lost: 'There was frost on the good coat. It was a very good coat, he told himself. It would do.',
+    },
+    {
+      id: 'patron.no_sums_tonight',
+      name: 'No Sums Tonight',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.mercy',
+      effect: 'Take from him, for one hour, the count of who deserves what.',
+      won: 'For an hour he could not remember who was owed and who owed. There was only a cold man and a fire.',
+      lost: 'He lost the count for a moment. The street behind him had not lost it, and he could feel it at his back.',
+    },
+  ],
+  told: {
+    initiation: 'The moneylender who once sold {name} a street has been ruined, and is sitting at the end of it in the frost.',
+    success: '{name} took the ruined moneylender in to his own fire, with the street watching.',
+    failure: '{name} left the ruined moneylender on the step in the frost.',
+  },
+  onWon: [
+    threadBond('halbrecht', true),
+    threadBond('ilse', false),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} gave {cast:halbrecht}, the moneylender, a place by his fire on the night the frost came.'),
+  ],
+  onLost: [
+    threadBond('halbrecht', false),
+    threadMark('soul_diminishment', 'Left a ruined man in the frost because he had it coming'),
+    threadEvent('{cast:halbrecht}, the moneylender, spent the first night of the frost on a step. {name} went past him.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:halbrecht} stayed nine days. He was a poor guest and said so. On the tenth he went to a cousin upriver, in the good coat. ' +
+      'Before he left he wrote out, from memory, which debts in the district were long since paid twice over and could be struck off if anyone took them to a magistrate. It filled four pages. ' +
+      '{cast:ilse} did not speak to {name} for those nine days. She read the four pages standing up, and then she asked him how he had known. He had not known.',
+    changes: [
+      personChange(
+        'patron_step_won_halbrecht', 'halbrecht', 'wrote out, from memory',
+        '{cast:halbrecht} wrote out, from memory, the debts that were paid twice over. It was the only thing he had left to give.',
+        'gain',
+      ),
+      personChange(
+        'patron_step_won_ilse', 'ilse', 'asked him how he had known',
+        '{cast:ilse} asked him how he had known. She still thinks the frost would have been just.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'A carter found {cast:halbrecht} in the morning and took him to the almshouse, where he lived, and lost two fingers. ' +
+      'Nobody in the district blamed {name}. Several people said it was the first sensible thing he had done with his charity. ' +
+      'He had always given without asking who deserved it. He asked once, and the answer he got was the street\'s and not his own.',
+    changes: [
+      personChange(
+        'patron_step_lost_halbrecht', 'halbrecht', 'lost two fingers',
+        '{cast:halbrecht} lost two fingers to the frost. He does not hold it against {name}. He would have done the same.',
+        'loss',
+      ),
+      hookChange(
+        'patron_step_lost_count', 'Who Deserves It', 'asked once',
+        'He asked once who deserved it. Now he asks every time, and his hand is slower than it was.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_PATRON: readonly UnifiedActionTemplate[] = [
   PATRON_NOTHING_LEFT_TO_GIVE,
   PATRON_THE_STREETS_PURSE,
   PATRON_RENT_DAY,
   PATRON_HIS_DOORS,
+  PATRON_RECEIVED,
+  PATRON_THE_MONEYLENDER_ON_THE_STEP,
 ];

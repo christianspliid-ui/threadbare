@@ -15,10 +15,17 @@
  *
  * The half-measure (she said there was a seller and would not name him) goes the second
  * way, so those scenes never say where the duke sits. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_princes_question` (named him: the king's son, Prince
+ * Osmund, asks her why his uncle left, and the king has forbidden the subject) and
+ * `at_the_river_fort` (asked a question: she is sent to the burial ground at the river
+ * crossing, where a sergeant who lived, Mabyn Rook, asks who knew).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
+  THREAD_BOND_LOSS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +41,8 @@ export const COUNSELOR_A_SECOND_ANSWER_ID = 'first.counselor.a_second_answer';
 export const COUNSELOR_THE_DUKES_LETTER_ID = 'first.counselor.the_dukes_letter';
 export const COUNSELOR_THE_DUKES_QUESTION_ID = 'first.counselor.the_dukes_question';
 export const COUNSELOR_ASKED_AGAIN_ID = 'first.counselor.asked_again';
+export const COUNSELOR_THE_PRINCES_QUESTION_ID = 'first.counselor.the_princes_question';
+export const COUNSELOR_AT_THE_RIVER_FORT_ID = 'first.counselor.at_the_river_fort';
 
 /** Giving advice she will be held to, about a man the king loves. */
 const A_SECOND_ANSWER_DIFFICULTY = 0.5;
@@ -43,9 +52,15 @@ const THE_DUKES_LETTER_DIFFICULTY = 0.55;
 const THE_DUKES_QUESTION_DIFFICULTY = 0.6;
 /** Saying the name with the man standing there. */
 const ASKED_AGAIN_DIFFICULTY = 0.6;
+/** Answering a child plainly, against the king's wish and her own habit. */
+const PRINCES_QUESTION_DIFFICULTY = 0.5;
+/** Saying "a season" to people who are counting graves. */
+const AT_THE_RIVER_FORT_DIFFICULTY = 0.6;
 
 const edric = threadPerson('edric', 'King Edric', 'noble', 'the_king');
 const aurel = threadPerson('aurel', 'Duke Aurel', 'noble', 'the_kings_brother');
+const osmund = threadPerson('osmund', 'Prince Osmund', 'noble', 'the_kings_son');
+const mabyn = threadPerson('mabyn', 'Mabyn Rook', 'soldier', 'sergeant_of_the_river_fort');
 
 export const COUNSELOR_A_SECOND_ANSWER: UnifiedActionTemplate = threadScene({
   id: COUNSELOR_A_SECOND_ANSWER_ID,
@@ -196,12 +211,14 @@ export const COUNSELOR_THE_DUKES_LETTER: UnifiedActionTemplate = threadScene({
     failure: '{name} kept the duke\'s secret letter and wrote back to him.',
   },
   onWon: [
+    threadSeed(COUNSELOR_THE_PRINCES_QUESTION_ID, THREAD_AFTER_DELAY_TICKS, "The king's son is fourteen. Nobody will tell him why his uncle left the city."),
     threadBond('edric', true),
     threadBond('aurel', false),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} put a secret letter from {cast:aurel} into {cast:edric}\'s hand. The king read it through twice.'),
   ],
   onLost: [
+    threadSeed(COUNSELOR_THE_PRINCES_QUESTION_ID, THREAD_AFTER_DELAY_TICKS, "The king's son is fourteen. Nobody will tell him why his uncle left the city."),
     threadBond('aurel', true),
     threadMark('forbidden_contact', 'Writes in secret to the king\'s exiled brother'),
     threadEvent('A rider left the city with {name}\'s reply to {cast:aurel}. The king does not know that there was a letter.'),
@@ -393,12 +410,14 @@ export const COUNSELOR_ASKED_AGAIN: UnifiedActionTemplate = threadScene({
     failure: '{name} was asked in open council who sold the king\'s plans, and asked a question in return.',
   },
   onWon: [
+    threadSeed(COUNSELOR_AT_THE_RIVER_FORT_ID, THREAD_AFTER_DELAY_TICKS, "What is said in the council chamber does not reach the river. The fort's dead are being buried."),
     threadBond('edric', true),
     threadBond('aurel', false),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} named {cast:aurel} in open council as the seller of the king\'s plans, and said how long she had known.'),
   ],
   onLost: [
+    threadSeed(COUNSELOR_AT_THE_RIVER_FORT_ID, THREAD_AFTER_DELAY_TICKS, "The fort's dead are being buried, and the council is to send someone to stand at the graves."),
     threadBond('edric', false),
     threadMark('secret_knowledge', 'Knew who sold the river fort, and would not say it in council'),
     threadEvent('{cast:edric} asked his council who had sold the river fort. {name} answered with a question, and eleven men fell under suspicion.'),
@@ -441,9 +460,208 @@ export const COUNSELOR_ASKED_AGAIN: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const COUNSELOR_THE_PRINCES_QUESTION: UnifiedActionTemplate = threadScene({
+  id: COUNSELOR_THE_PRINCES_QUESTION_ID,
+  name: 'The Prince\'s Question',
+  reach: 'veil',
+  difficulty: PRINCES_QUESTION_DIFFICULTY,
+  stakes: {
+    goal: 'tell the prince plainly why his uncle left',
+    risk: 'ask the prince what he has heard',
+    won: 'told the prince plainly why his uncle left',
+    lost: 'asked the prince what he had heard',
+  },
+  description: 'The king\'s son wants to know why his uncle left the city. The king has forbidden anyone to tell him. He has asked {name}.',
+  purposeLine: 'Answer him plainly',
+  cast: [osmund, edric],
+  scene:
+    '{cast:osmund} is fourteen and the king\'s only son. His uncle taught him to ride and to play at tables, and then one morning his uncle was gone, and the court stopped saying his name. ' +
+    '{cast:edric} has forbidden the subject. He says the boy will learn it when he is older. ' +
+    'The boy has asked his tutors, his mother\'s women and the master of horse, and has been lied to kindly by each of them. He has come to {name} last, because he has heard that she is the one who knows. ' +
+    'He asks it straight out, as his father once did: why did my uncle leave? ' +
+    'She has a question ready. She always has. It would send him away satisfied for a month.',
+  won: '{name} told him: your uncle sold your father\'s plans, and I was the one who said his name. She told him what it had cost men he would never meet. {cast:osmund} did not cry. He asked whether his uncle had been paid much.',
+  lost: '{name} asked him what he thought a man like his uncle might leave a city for. {cast:osmund} thought, and offered three guesses, each kinder than the truth. She let him keep the second.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'counselor.the_kings_own_voice',
+      name: 'The King\'s Own Voice',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Let her hear the father\'s question under the son\'s, in the same words and the same voice.',
+      won: 'She heard the king in him, asking straight out. She had answered the father. She owed the son no less.',
+      lost: 'She heard the king in him, and remembered what answering the father had led to.',
+    },
+    {
+      id: 'counselor.no_question_ready',
+      name: 'No Question Ready',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Take the ready question out of her mouth, so that there is nothing there but the answer.',
+      won: 'She reached for her question and it was gone. The answer was the only thing left to say.',
+      lost: 'She reached for her question and it was gone. She made another. She has always been quick.',
+    },
+  ],
+  told: {
+    initiation: 'The king\'s son has asked {name} why his uncle the duke left the city.',
+    success: '{name} told the king\'s son that his uncle sold the king\'s plans, against the king\'s wish that he not be told.',
+    failure: '{name} answered the king\'s son with a question, and let him go on believing something kinder.',
+  },
+  onWon: [
+    threadBond('osmund', true),
+    { kind: 'bond_change', withAgentId: '$cast:edric', sentimentDelta: THREAD_BOND_LOSS, trustDelta: 0 },
+    { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
+    threadEvent('{name} told {cast:osmund} the truth about his uncle the duke, which the king had forbidden.'),
+  ],
+  onLost: [
+    threadBond('osmund', false),
+    threadMark('concealed_action', 'Let the king\'s son believe a kinder story about his uncle'),
+    threadEvent('{cast:osmund} asked {name} why his uncle left. He came away with a guess of his own and no answer.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:edric} was angry for a day. He said she had taken a thing that was his to tell. She said he had been going to tell it when the boy was older, and that the duke writes letters. ' +
+      'On the second day the king sent for his son and told him the rest himself. ' +
+      '{cast:osmund} comes to her now with his questions. He has told her that when he is king she is not to answer him with one of hers.',
+    changes: [
+      personChange(
+        'counselor_prince_won_osmund', 'osmund', 'comes to her now with his questions',
+        '{cast:osmund} comes to her now with his questions. He expects answers, and he will be king.',
+        'gain',
+      ),
+      personChange(
+        'counselor_prince_won_edric', 'edric', 'angry for a day',
+        '{cast:edric} was angry for a day. He has told his son the rest himself.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'In the spring a letter came for {cast:osmund} with a plain seal. His uncle wrote that he had been driven out by a jealous councillor, and that one day the boy would understand. ' +
+      'The boy had nothing to weigh it against but a guess she had let him keep. ' +
+      'He has stopped asking her things. He writes back.',
+    changes: [
+      personChange(
+        'counselor_prince_lost_osmund', 'osmund', 'writes back',
+        '{cast:osmund} writes back to his uncle. The only account he has of the matter is the duke\'s.',
+        'loss',
+      ),
+      hookChange(
+        'counselor_prince_lost_letters', 'Letters With A Plain Seal', 'a jealous councillor',
+        'The heir has been told he lost his uncle to a jealous councillor. He knows which councillor is meant.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const COUNSELOR_AT_THE_RIVER_FORT: UnifiedActionTemplate = threadScene({
+  id: COUNSELOR_AT_THE_RIVER_FORT_ID,
+  name: 'At The River Fort',
+  reach: 'veil',
+  difficulty: AT_THE_RIVER_FORT_DIFFICULTY,
+  stakes: {
+    goal: 'tell the fort\'s survivors how long she knew',
+    risk: 'tell them the council is looking into it',
+    won: 'told the fort\'s survivors how long she knew',
+    lost: 'told them the council was looking into it',
+  },
+  description: 'The council has sent {name} to stand at the graves of the river fort. A sergeant who lived has a question for it.',
+  purposeLine: 'Tell them how long',
+  cast: [mabyn],
+  scene:
+    'Sixty of the garrison died at the river crossing. The council sends someone to stand at the graves, as councils do, and this time it has sent {name}. ' +
+    'Nothing that is said in the council chamber reaches the river. Whatever has become of the seller, these people have been told only that the matter is in hand. ' +
+    '{cast:mabyn} was a sergeant of the fort. She held the weak gate for an hour with nine men and came out with two. ' +
+    'She does not ask who sold the plans. She has stopped expecting to be told that. She asks a smaller thing: did anybody up there know, before the night? ' +
+    '{name} knew for a season.',
+  won: '{name} said yes. She said: I knew, for a season, and I was choosing my moment. {cast:mabyn} asked her to say it again, louder, so that the ones at the back could hear. She did.',
+  lost: '{name} said the council was looking into exactly that question. {cast:mabyn} said they had been told the same about the gate, the year before it fell.',
+  dealTags: ['presence', 'peril'],
+  cards: [
+    {
+      id: 'counselor.sixty_names',
+      name: 'Sixty Names',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.oath',
+      effect: 'Let her read the sixty markers at once, each name as clearly as if it were said to her.',
+      won: 'She read all sixty in a breath. After that a season was not a number she could keep to herself.',
+      lost: 'She read all sixty in a breath, and thought of what sixty families would do with what she could tell them.',
+    },
+    {
+      id: 'counselor.the_day_she_knew',
+      name: 'The Day She Knew',
+      sphere: 'time',
+      cost: 1,
+      picture: 'generic.memory',
+      effect: 'Put the exact day she first knew into her mouth, so that "a season" has a date on it.',
+      won: 'She gave them the date. It was easier to say than she had feared, and worse to hear.',
+      lost: 'The date came into her mouth. She turned it into "for some time, it now appears".',
+    },
+  ],
+  told: {
+    initiation: 'A sergeant who lived through the fall of the river fort has asked {name} whether anyone on the council knew beforehand.',
+    success: '{name} told the survivors of the river fort that she had known of the selling for a season before it fell.',
+    failure: '{name} told the survivors of the river fort that the council was looking into it.',
+  },
+  onWon: [
+    threadBond('mabyn', true),
+    { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
+    threadEvent('{name} stood at the graves of the river fort and told {cast:mabyn} and the rest that she had known for a season.'),
+  ],
+  onLost: [
+    threadBond('mabyn', false),
+    threadMark('concealed_action', 'Stood at sixty graves and said the council was looking into it'),
+    threadEvent('{cast:mabyn} asked at the graves of the river fort whether the council had known. {name} said it was being looked into.'),
+  ],
+  wonEnding: {
+    overview:
+      'Nobody touched her. An old man spat. A woman asked what she had been waiting for, and {name} said: to be sure of being believed. The woman said that she hoped it had been worth sixty. ' +
+      '{cast:mabyn} walked her to her horse. She said it was the first true thing the council had ever sent down the river, and that it changed nothing, and that she would rather have had it than not. ' +
+      'There is a second fort upriver. {cast:mabyn} is to command its gate. She asked who she should write to, and {name} gave her own name.',
+    changes: [
+      personChange(
+        'counselor_fort_won_mabyn', 'mabyn', 'asked who she should write to',
+        '{cast:mabyn} asked who she should write to. She has one name on the council that she expects the truth from.',
+        'gain',
+      ),
+      hookChange(
+        'counselor_fort_won_known', 'What The River Knows', 'knew for a season',
+        'The river garrisons know that she knew for a season. They also know she rode down and said so.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'She stood at the graves for the proper time and rode back. It was a correct visit. ' +
+      'A month later a clerk\'s copy of the council\'s minutes was being read aloud in the river taverns. Clerks are poorly paid. ' +
+      'The garrisons learned how long she had known from a stranger, after she had stood in front of them and not said it.',
+    changes: [
+      personChange(
+        'counselor_fort_lost_mabyn', 'mabyn', 'learned it from a tavern',
+        '{cast:mabyn} learned it from a tavern. She had asked {name} to her face, at the graves.',
+        'loss',
+      ),
+      hookChange(
+        'counselor_fort_lost_garrisons', 'The Second Fort', 'do not believe',
+        'The river garrisons do not believe what the council sends them now. There is a second fort upriver, and it has stopped waiting for orders.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_COUNSELOR: readonly UnifiedActionTemplate[] = [
   COUNSELOR_A_SECOND_ANSWER,
   COUNSELOR_THE_DUKES_LETTER,
   COUNSELOR_THE_DUKES_QUESTION,
   COUNSELOR_ASKED_AGAIN,
+  COUNSELOR_THE_PRINCES_QUESTION,
+  COUNSELOR_AT_THE_RIVER_FORT,
 ];

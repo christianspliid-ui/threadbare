@@ -16,10 +16,16 @@
  * The half-measure (half a closing sign, the humming lower but still there) goes the
  * second way, so those scenes speak only of the humming and never of what it did in the
  * valley. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_girls_stone` (closed it: Tilly Orme has cut the
+ * twelfth sign on a boulder by the stream, from what she saw under the turf, and it is
+ * humming wrong) and `the_other_hill` (left it awake: another valley's stone has woken and
+ * the old closing sign does nothing to it).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -35,6 +41,8 @@ export const RUNECASTER_UNDER_THE_TURF_ID = 'first.runecaster.under_the_turf';
 export const RUNECASTER_OFF_THE_STONE_ID = 'first.runecaster.off_the_stone';
 export const RUNECASTER_WHAT_SHE_CUT_ID = 'first.runecaster.what_she_cut';
 export const RUNECASTER_A_SIGN_OF_HER_OWN_ID = 'first.runecaster.a_sign_of_her_own';
+export const RUNECASTER_THE_GIRLS_STONE_ID = 'first.runecaster.the_girls_stone';
+export const RUNECASTER_THE_OTHER_HILL_ID = 'first.runecaster.the_other_hill';
 
 /** Admitting to a child what she hid. */
 const UNDER_THE_TURF_DIFFICULTY = 0.5;
@@ -44,6 +52,10 @@ const OFF_THE_STONE_DIFFICULTY = 0.55;
 const WHAT_SHE_CUT_DIFFICULTY = 0.55;
 /** Cutting a second untaught sign with the first still humming. */
 const A_SIGN_OF_HER_OWN_DIFFICULTY = 0.65;
+/** Finishing her own sign at last, on somebody else's stone, with a child watching. */
+const GIRLS_STONE_DIFFICULTY = 0.55;
+/** Listening to a stone that is not hers, with nothing she was taught to fall back on. */
+const OTHER_HILL_DIFFICULTY = 0.55;
 
 const tilly = threadPerson('tilly', 'Tilly Orme', 'civilian', 'girl_from_the_valley');
 const brida = threadPerson('brida', 'Brida Holloway', 'elder', 'her_grandmothers_oldest_friend');
@@ -198,11 +210,13 @@ export const RUNECASTER_OFF_THE_STONE: UnifiedActionTemplate = threadScene({
     failure: '{name} chiselled her own unfinished sign off the stone, down to clean rock.',
   },
   onWon: [
+    threadSeed(RUNECASTER_THE_GIRLS_STONE_ID, THREAD_AFTER_DELAY_TICKS, 'The valley girl saw the half-cut sign once, under the turf. She has a good eye and a borrowed chisel.'),
     threadBond('brida', true),
     { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
     threadEvent('{name} kept her half-cut sign on the stone, against {cast:brida}\'s advice, and cut the closing sign fresh beside it.'),
   ],
   onLost: [
+    threadSeed(RUNECASTER_THE_GIRLS_STONE_ID, THREAD_AFTER_DELAY_TICKS, 'The valley girl saw the half-cut sign once, under the turf. She has a good eye and a borrowed chisel.'),
     threadBond('brida', true),
     threadMark('soul_diminishment', 'Cut the only sign of her own off the stone'),
     threadEvent('{name} cut the twelfth sign off the stone. There are eleven signs in the valley, as there have always been.'),
@@ -394,12 +408,14 @@ export const RUNECASTER_A_SIGN_OF_HER_OWN: UnifiedActionTemplate = threadScene({
     failure: '{name} closed the humming stone for good with her grandmother\'s sign.',
   },
   onWon: [
+    threadSeed(RUNECASTER_THE_OTHER_HILL_ID, THREAD_AFTER_DELAY_TICKS, 'Two valleys over, a standing stone has started to hum. Nobody there cut anything.'),
     threadBond('brida', false),
     threadBond('aldric', true),
     { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
     threadEvent('{name} settled the humming stone with a sign that is on no gatepost in the valley. {cast:aldric} saw it done.'),
   ],
   onLost: [
+    threadSeed(RUNECASTER_THE_OTHER_HILL_ID, THREAD_AFTER_DELAY_TICKS, 'Two valleys over, a standing stone has started to hum. Nobody there cut anything.'),
     threadBond('brida', true),
     threadMark('soul_diminishment', 'Closed with her grandmother\'s sign the stone she had begun to understand'),
     threadEvent('{name} closed the humming stone with the old sign, all the way across. The hill is silent.'),
@@ -442,9 +458,207 @@ export const RUNECASTER_A_SIGN_OF_HER_OWN: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const RUNECASTER_THE_GIRLS_STONE: UnifiedActionTemplate = threadScene({
+  id: RUNECASTER_THE_GIRLS_STONE_ID,
+  name: 'The Girl\'s Stone',
+  reach: 'stone',
+  difficulty: GIRLS_STONE_DIFFICULTY,
+  stakes: {
+    goal: 'finish the sign properly and show the girl how',
+    risk: 'cut it off the boulder and forbid her the chisel',
+    won: 'finished the sign properly and showed the girl how',
+    lost: 'cut it off the boulder and forbade her the chisel',
+  },
+  description: 'The valley girl has cut {name}\'s unfinished sign on a boulder of her own, from memory. It is humming wrong.',
+  purposeLine: 'Finish it with her',
+  cast: [tilly],
+  scene:
+    '{cast:tilly} saw the twelfth sign once, half-cut, when the turf was off it. She has a good eye. ' +
+    'She has cut it on a boulder down by the stream with a chisel from her father\'s shed: the half she saw, and then the half she guessed. ' +
+    'The guessed half is wrong. The boulder has a note in it like a wet finger on a cup, and the stream runs oddly past it, and the girl has not slept. ' +
+    'She did not cut a closing sign, because whatever {name} did or did not teach her, nobody showed her this. ' +
+    'There are two ways to stop it. {name} can take it off, down to clean rock. Or she can cut the true second half over the false one, which she has never once cut all the way through, on any stone.',
+  won: '{name} put the girl\'s hand on the chisel under her own and cut the true line over the guessed one, stroke by stroke, saying why. The note cleared. Then she made her cut the closing sign beside it, twice.',
+  lost: '{name} cut the boulder clean in an hour and took the chisel back to the girl\'s father herself. {cast:tilly} stood in the stream to her ankles and watched it go.',
+  dealTags: ['insight', 'craft'],
+  cards: [
+    {
+      id: 'runecaster.the_line_she_never_cut',
+      name: 'The Line She Never Cut',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.focus',
+      effect: 'Lay the whole finished sign in front of her eyes for a breath, as clear as a thing already cut.',
+      won: 'She saw it finished. Her hand had known it for years. She had only never let it.',
+      lost: 'She saw it finished, and it frightened her as much as it had the first night.',
+    },
+    {
+      id: 'runecaster.steady_the_small_hand',
+      name: 'Steady The Small Hand',
+      sphere: 'force',
+      cost: 1,
+      picture: 'generic.strength',
+      effect: 'Take the shake out of the girl\'s hand, so that it can be guided.',
+      won: 'The girl\'s hand went steady under hers. It was a hand that could be taught.',
+      lost: 'The girl\'s hand went steady. She took the chisel out of it all the same.',
+    },
+  ],
+  told: {
+    initiation: 'A valley girl has cut {name}\'s unfinished sign on a boulder, half from memory and half by guess.',
+    success: '{name} cut her own sign whole for the first time, over a child\'s mistake, and taught the child the closing sign.',
+    failure: '{name} cut the girl\'s sign off the boulder and took her chisel away.',
+  },
+  onWon: [
+    threadBond('tilly', true),
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} finished the twelfth sign on a boulder by the stream, with {cast:tilly}\'s hand under hers.'),
+  ],
+  onLost: [
+    threadBond('tilly', false),
+    threadMark('secret_knowledge', 'Took a sign off a child\'s stone and did not say what it was'),
+    threadEvent('{name} cut a boulder by the stream clean, and told {cast:tilly} she was not to hold a chisel again.'),
+  ],
+  wonEnding: {
+    overview:
+      'The boulder sits in the stream with two signs on it, one deep and one fresh. The water runs straight. On a warm evening it gives off a low, easy note, and the valley children sit on it. ' +
+      '{name} has cut her own sign whole now, once, and nothing ended. ' +
+      '{cast:tilly} comes up the hill twice a week. She is not allowed past the fourth sign yet, and complains about it.',
+    changes: [
+      personChange(
+        'runecaster_girl_won_tilly', 'tilly', 'comes up the hill twice a week',
+        '{cast:tilly} comes up the hill twice a week to learn the signs in their order. She already knows there is a twelfth.',
+        'gain',
+      ),
+      hookChange(
+        'runecaster_girl_won_sign', 'The Twelfth, Whole', 'cut her own sign whole',
+        '{name} has cut her own sign whole, on a boulder in a stream. Somebody after her will know how it goes.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The boulder is clean and the stream runs straight. The girl\'s father thanked {name} and clipped the girl\'s ear. ' +
+      'It was her grandmother\'s rule, kept exactly: never a sign you were not taught. ' +
+      '{cast:tilly} has the half she saw and the half she guessed in her head, and she is eleven, and there are a great many stones in the valley.',
+    changes: [
+      personChange(
+        'runecaster_girl_lost_tilly', 'tilly', 'still has the shape in her head',
+        '{cast:tilly} still has the shape in her head. Nobody has taught her the closing sign.',
+        'loss',
+      ),
+      hookChange(
+        'runecaster_girl_lost_stones', 'A Great Many Stones', 'a borrowed chisel',
+        'The next time it will be a borrowed chisel, and a stone further from the hill, and nobody to hear it.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const RUNECASTER_THE_OTHER_HILL: UnifiedActionTemplate = threadScene({
+  id: RUNECASTER_THE_OTHER_HILL_ID,
+  name: 'The Other Hill',
+  reach: 'stone',
+  difficulty: OTHER_HILL_DIFFICULTY,
+  stakes: {
+    goal: 'listen to the strange stone and cut what it asks',
+    risk: 'cut the old closing sign deeper and go home',
+    won: 'listened to the strange stone and cut what it asked',
+    lost: 'cut the old closing sign deeper and went home',
+  },
+  description: 'A stone has woken on a hill two valleys over. The old closing sign does nothing to it. They have sent for {name}.',
+  purposeLine: 'Listen first',
+  cast: [aldric, brida],
+  scene:
+    'Two valleys over there is a standing stone that nobody has cut in living memory, and it has begun to hum. ' +
+    '{cast:aldric} has brought the message himself: they have sent for the cutter whose own hill went quiet. ' +
+    '{cast:brida} went first, being the eldest. She cut the old closing sign across it, clean and deep, and it did nothing at all. She has come back grey, and will not say more than that it is not one of ours. ' +
+    'So there is no rule for it. Not her grandmother\'s, and not her own. ' +
+    '{name} can cut the closing sign again, deeper, and say she did what is done. Or she can sit down with her back against a stranger\'s stone for as many nights as it takes, and find out what it is asking.',
+  won: '{name} sat four nights against the stone before she lifted a chisel. On the fifth morning she cut one short line, low down, that was no sign anybody had a name for. The note steadied.',
+  lost: '{name} cut the closing sign beside the old woman\'s, a finger deeper. It did nothing. She told the valley it would settle by midsummer, and went home.',
+  dealTags: ['insight', 'lore'],
+  cards: [
+    {
+      id: 'runecaster.four_nights',
+      name: 'Four Nights',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.focus',
+      effect: 'Give her the patience of the stone for as long as she sits against it.',
+      won: 'The nights went by like one long breath. On the fourth she heard where the note wanted to go.',
+      lost: 'The first night went by like one long breath. On the second she began to think about her own hill.',
+    },
+    {
+      id: 'runecaster.a_humming_in_her_palm',
+      name: 'A Humming In Her Palm',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Bring the stone\'s note up through her hand, the way her own stone first spoke to her.',
+      won: 'It came up through her palm as the first one had. She knew the feeling, and this time she did not pull away.',
+      lost: 'It came up through her palm as the first one had. She took her hand off the stone.',
+    },
+  ],
+  told: {
+    initiation: 'A stone has woken two valleys from {name}\'s hill, and the old closing sign has failed on it.',
+    success: '{name} sat four nights with a strange stone and cut the one line it wanted.',
+    failure: '{name} cut the old closing sign deeper into a strange stone, and it went on humming.',
+  },
+  onWon: [
+    threadBond('aldric', true),
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} quieted a standing stone two valleys from her own with a line nobody had taught her.'),
+  ],
+  onLost: [
+    threadBond('aldric', false),
+    threadMark('reputation_note', 'Told a valley its stone would settle, and went home'),
+    threadEvent('{name} cut the closing sign into a strange stone, as {cast:brida} had. The stone went on humming.'),
+  ],
+  wonEnding: {
+    overview:
+      'The stone still sounds, but it sounds like weather now, and the valley\'s sheep have come back to that side of the hill. ' +
+      '{name} does not know why it woke. She has begun a tally of the things she does not know, cut small on a slate, and it is longer than the list of signs. ' +
+      '{cast:brida} asked to be shown the line. She looked at it for some time and said only that her friend\'s granddaughter had a good ear. From her that was a great deal.',
+    changes: [
+      personChange(
+        'runecaster_hill_won_brida', 'brida', 'has a good ear',
+        '{cast:brida} says she has a good ear. It is the first thing {name} ever cut untaught that the old woman asked to see.',
+        'gain',
+      ),
+      hookChange(
+        'runecaster_hill_won_stones', 'Stones That Wake', 'does not know why it woke',
+        '{name} does not know why it woke. Valleys with a humming stone now know who to send for.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'It had not settled by midsummer. The valley two over has moved its flock off that hill and stopped sending word. ' +
+      '{cast:aldric} did not reproach her. He said that he had told them she was the one who would know, and that he supposed nobody did. ' +
+      'There are two closing signs on that stone, the old woman\'s and hers, and it hums through both.',
+    changes: [
+      personChange(
+        'runecaster_hill_lost_aldric', 'aldric', 'told them she was the one who would know',
+        '{cast:aldric} told them she was the one who would know. He will not send her name over the hill again.',
+        'loss',
+      ),
+      hookChange(
+        'runecaster_hill_lost_hum', 'Still Humming', 'hums through both',
+        'A stone two valleys over hums through both closing signs. What is done did not work, and nobody has tried anything else.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_RUNECASTER: readonly UnifiedActionTemplate[] = [
   RUNECASTER_UNDER_THE_TURF,
   RUNECASTER_OFF_THE_STONE,
   RUNECASTER_WHAT_SHE_CUT,
   RUNECASTER_A_SIGN_OF_HER_OWN,
+  RUNECASTER_THE_GIRLS_STONE,
+  RUNECASTER_THE_OTHER_HILL,
 ];
