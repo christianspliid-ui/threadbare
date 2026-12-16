@@ -112,13 +112,14 @@ describe('FirstUseCaption', () => {
     render(
       <FirstUseCaptionZone id="threads">
         <FirstUseCaption id="threads" />
-        <FirstUseCaption id="asks_you" name="Elara" />
+        {/* Any caption with a spot of its own: the lines under Threads now share one. */}
+        <FirstUseCaption id="chapter_ledger" />
       </FirstUseCaptionZone>,
     );
-    const inner = screen.getByTestId('first-use-caption-asks_you-dismiss');
+    const inner = screen.getByTestId('first-use-caption-chapter_ledger-dismiss');
     fireEvent.pointerDown(inner);
     fireEvent.click(inner);
-    expect(getFirstUseCaptionSnapshot().dismissed).toEqual(['asks_you']);
+    expect(getFirstUseCaptionSnapshot().dismissed).toEqual(['chapter_ledger']);
     expect(screen.getByTestId('first-use-caption-threads')).toBeTruthy();
   });
 

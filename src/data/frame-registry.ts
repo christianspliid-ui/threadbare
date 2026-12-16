@@ -140,7 +140,7 @@ export interface GodRailSectionDef {
  */
 export const GOD_RAIL_SECTIONS: readonly GodRailSectionDef[] = [
   { id: 'identity', place: 'pinned', order: 1, label: GOD_RAIL_LABELS.identity, tooltipId: 'ui.ascendant_name', revealSurfaces: ['identity'], rendersWhenEmpty: true, icon: null },
-  { id: 'essence', place: 'pinned', order: 2, label: GOD_RAIL_LABELS.essence, tooltipId: null, revealSurfaces: ['essence', 'attention'], rendersWhenEmpty: true, icon: 'essence' },
+  { id: 'essence', place: 'pinned', order: 2, label: GOD_RAIL_LABELS.essence, tooltipId: null, revealSurfaces: ['essence', 'attention', 'essence_all'], rendersWhenEmpty: true, icon: 'essence' },
   { id: 'hand', place: 'fill', order: 3, label: GOD_RAIL_LABELS.hand, tooltipId: 'ui.your_cards', revealSurfaces: ['hand', 'investiture'], rendersWhenEmpty: true, icon: 'cards' },
   { id: 'reaches', place: 'folded', order: 4, label: GOD_RAIL_LABELS.reaches, tooltipId: 'ui.reaches', revealSurfaces: ['reaches', 'dominion'], rendersWhenEmpty: true, icon: null },
   { id: 'mandate', place: 'folded', order: 5, label: GOD_RAIL_LABELS.mandate, tooltipId: 'ui.mandate', revealSurfaces: ['mandate'], rendersWhenEmpty: true, icon: 'mandate' },

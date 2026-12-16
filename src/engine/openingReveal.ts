@@ -39,6 +39,7 @@ import {
   OPENING_REVEAL_CEILING_TICKS,
   OPENING_REVEAL_CHAPTERS_PER_ARRIVAL,
   OPENING_REVEAL_ARRIVAL_IDLE_TICKS,
+  QUIET_FIRST_MAP,
   type OpeningArrivalLedger,
   type OpeningRevealRow,
   type OpeningRevealSurfaceId,
@@ -57,6 +58,7 @@ export type OpeningRevealReason =
   | 'ceiling'
   | 'spine_done'
   | 'first_chapter'
+  | 'first_chapter_closed'
   | 'rival_acted'
   /** THR-2265: the game has named the Mandate (`mandateNamed`). */
   | 'mandate_named'
@@ -170,7 +172,7 @@ export function firstChaptersClosedSince(state: GameState, firstId: string | nul
 function rowState(
   row: OpeningRevealRow,
   state: GameState,
-  ctx: { ceilingPassed: boolean; firstChapter: boolean; resolvedBeats: ReadonlySet<string> | null; spineDone: boolean },
+  ctx: { ceilingPassed: boolean; firstChapter: boolean; firstChapterClosed: boolean; resolvedBeats: ReadonlySet<string> | null; spineDone: boolean },
 ): OpeningRevealRowState {
   const t = row.trigger;
   if (t.kind === 'bond') return { revealed: true, reason: 'at_bond' };
@@ -178,7 +180,9 @@ function rowState(
   // gated on the same act (`useFirstScreenReveal`), so an earlier arrival would
   // announce a panel that cannot show.
   if (t.kind === 'rival_acted') {
-    return hasRivalActed(state)
+    // The quiet first map: no panel is announced before her first story has closed.
+    const storyHeard = !QUIET_FIRST_MAP || ctx.firstChapterClosed || ctx.ceilingPassed;
+    return hasRivalActed(state) && storyHeard
       ? { revealed: true, reason: 'rival_acted' }
       : { revealed: false, reason: 'waiting:rival_acted' };
   }
@@ -194,6 +198,11 @@ function rowState(
     return ctx.firstChapter
       ? { revealed: true, reason: 'first_chapter' }
       : { revealed: false, reason: 'waiting:first_chapter' };
+  }
+  if (t.kind === 'first_chapter_closed') {
+    return ctx.firstChapterClosed
+      ? { revealed: true, reason: 'first_chapter_closed' }
+      : { revealed: false, reason: 'waiting:first_chapter_closed' };
   }
   if (!SPINE_IDS.has(t.beatId)) return { revealed: true, reason: 'unknown_beat' };
   if (!state.ascendantBeats || ctx.resolvedBeats === null) return { revealed: true, reason: 'no_beat_state' };
@@ -242,7 +251,7 @@ export function selectOpeningReveal(state: GameState, opts: SelectOpeningRevealO
     for (const row of OPENING_REVEAL_TABLE) {
       rows[row.surface] = showAll
         ? { revealed: true, reason: 'not_staged' }
-        : rowState(row, state, { ceilingPassed, firstChapter, resolvedBeats, spineDone });
+        : rowState(row, state, { ceilingPassed, firstChapter, firstChapterClosed: chapterResolved, resolvedBeats, spineDone });
     }
 
     const direction: OpeningDirection = {

@@ -149,11 +149,48 @@ export function subscribePricedSpheres(listener: () => void): () => void {
   };
 }
 
+// ─── Pools in use (the quiet first map, 2026-12-16) ────────────────────────
+//
+// While the opening still holds pools back (`essence_all` in the reveal table), a
+// pool shows as a full row once it is in use. A spend is remembered here so the row
+// stays after the movement window that recorded it has rolled away. Shares the
+// priced store's version and listeners: both answer "has the player met this pool".
+
+const spentSpheres = new Set<SphereName>();
+
+/** Record that the player has spent from `sphere`. Idempotent. */
+export function announceSpentSphere(sphere: SphereName): void {
+  if (spentSpheres.has(sphere)) return;
+  spentSpheres.add(sphere);
+  pricedVersion += 1;
+  for (const listener of pricedListeners) listener();
+}
+
+/** Whether the player has spent from `sphere` this session. */
+export function hasSpentSphere(sphere: SphereName): boolean {
+  return spentSpheres.has(sphere);
+}
+
+/** Whether the player has spent from any pool this session. */
+export function hasSpentAnySphere(): boolean {
+  return spentSpheres.size > 0;
+}
+
+/** A pool under this share of its limit reads as running low. */
+export const ESSENCE_LOW_FRACTION = 0.34;
+
+/** True when a pool is under {@link ESSENCE_LOW_FRACTION} of its limit. */
+export function essenceRunsLow(level: number, cap: number = ESSENCE_BAR_CEILING): boolean {
+  const limit = cap > 0 ? cap : ESSENCE_BAR_CEILING;
+  return level < limit * ESSENCE_LOW_FRACTION;
+}
+
 /** Test seam — restores the module to its initial state. */
 export function resetEssencePreview(): void {
   previewSphere = null;
   listeners.clear();
   pricedSpheres.clear();
+  spentSpheres.clear();
   pricedVersion = 0;
   pricedListeners.clear();
 }

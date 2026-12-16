@@ -101,3 +101,19 @@ export function essenceRefillAriaLabel(band: EssenceRefillBand): string {
   const words = ESSENCE_REFILL_WORDS[band];
   return `${words.row}, ${words.rung} of ${ESSENCE_REFILL_RUNG_STEPS}`;
 }
+
+/**
+ * A pool under `ESSENCE_LOW_FRACTION` of its limit (2026-12-16: an agent player ran
+ * Mind dry with no warning). The balance turns the warning colour; this sentence is
+ * added to the row's hover.
+ */
+export const ESSENCE_LOW_HOVER = 'Running low. It refills by itself; the dots show how fast.';
+
+/** The accessible name of a low balance, after the number. */
+export const ESSENCE_LOW_ARIA = 'running low';
+
+/**
+ * The hover of a pool that waits as a small mark on the quiet first map: nothing has
+ * priced or spent it yet. `{balance}` is the pool's "35 / 40".
+ */
+export const ESSENCE_ASLEEP_HOVER = '{balance}. No card has asked for it yet.';
