@@ -89,7 +89,7 @@ From pictures, played runs and agent players. Fix when the screen is open anyway
 - Scene: the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors"; again 12-14 as "The Skoto").
 - Rail and notices: "Needs you" rows stuck on "after this" for a season; upkeep is invisible; three seconds of bare map after pressing Needs you.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First, then again each season (`ASPECT_REOFFER_COOLDOWN_TICKS`); whether other mortals may ascend is Christian's call; with two mortals a routine scene came twice.
-- Opening: the typed god name is never shown; the name screen's memory text is drawn over its buttons; the sphere screen's warning line moves the layout; one meeting portrait has its title painted into the picture.
+- Opening: one meeting portrait has its title painted into the picture.
 - Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.
 
 ## The director's loop
