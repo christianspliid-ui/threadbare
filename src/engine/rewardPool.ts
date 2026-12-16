@@ -1186,7 +1186,11 @@ function instantiateRewardInternal(
     );
   }
 
-  const instanceId = `${REWARD_INSTANTIATE_PREFIX}_${recipientAgentId}_${tick}_${templateNodeId}`;
+  // The same reward can reach the same mortal twice in one tick (two scenes resolving
+  // together); the second copy takes the next free id instead of throwing on a duplicate.
+  const baseInstanceId = `${REWARD_INSTANTIATE_PREFIX}_${recipientAgentId}_${tick}_${templateNodeId}`;
+  let instanceId = baseInstanceId;
+  for (let copy = 2; graph.getNode(instanceId); copy += 1) instanceId = `${baseInstanceId}_${copy}`;
 
   // Clone node with new ID and reward metadata
   graph.addNode({
