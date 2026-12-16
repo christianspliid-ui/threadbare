@@ -547,6 +547,7 @@ export function NudgePhaseShell({
   // silently diverge from the one the header is reading.
   const ownHand = useNudgeHand(externalHand ? undefined : phase);
   const hand = externalHand ?? ownHand;
+  const glyphLegend = nudgeGlyphLegendForHand(hand.cards.map((c) => c.forecastDelta));
   const { testPanel } = phase;
   const shellRef = useRef<HTMLDivElement>(null);
   const handOverflow = useColumnOverflow(shellRef);
@@ -750,17 +751,6 @@ export function NudgePhaseShell({
             {missLine}
           </p>
         )}
-        {/* THR-2218 — which step the hand lands on, in the tracker's words, on
-            the bar the hand is played from. Cards always count for the current
-            step; the god should know that before paying, not read it after. */}
-        {stepLine && hand.cards.length > 0 && (
-          <p
-            data-testid="nudge-hand-step"
-            style={{ fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic', margin: '0 0 8px' }}
-          >
-            {stepLine}
-          </p>
-        )}
         {/* THR-1942 — a two-row hand scrolls under this bar; the bar says how
             many cards are hidden, and one click scrolls them into view. Quiet,
             where the miss line sits, after it when both show. While nothing is
@@ -809,6 +799,18 @@ export function NudgePhaseShell({
           <Tooltip id={`ui.forecast.${hand.forecast.tier}`}>
             <ForecastWedge tier={hand.forecast.tier} word={hand.forecast.word} compact />
           </Tooltip>
+          {/* THR-2218 — which step the hand lands on, in the tracker's words, on
+              the bar the hand is played from. 2026-12-16 — it sits beside the
+              wedge it is the odds of: on lines of their own the wedge hung alone
+              under the sentence, a mark with nothing to say what it was. */}
+          {stepLine && hand.cards.length > 0 && (
+            <span
+              data-testid="nudge-hand-step"
+              style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}
+            >
+              {stepLine}
+            </span>
+          )}
           {(hand.forecastMoved || hand.selectedIds.length > 0) && (
             <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
               {hand.forecastMoved
@@ -893,7 +895,7 @@ export function NudgePhaseShell({
 
           {/* No cards, no glyphs on screen to explain — the empty hand keeps
               its commit (let fate decide) and drops the key. */}
-          {hand.cards.length > 0 && (
+          {hand.cards.length > 0 && glyphLegend.length > 0 && (
             <>
               {/* ── Glyph legend (THR-972 directive 5) ────────────────
                   *"help me understand which is which."* Naming the three vocabularies
@@ -908,7 +910,7 @@ export function NudgePhaseShell({
                   style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', flexWrap: 'wrap' }}
                 >
                   {/* THR-2061 (U6) — only the pip shapes this hand carries, and ○ named. */}
-                  {nudgeGlyphLegendForHand(hand.cards.map((c) => c.forecastDelta)).map((entry) => (
+                  {glyphLegend.map((entry) => (
                     <span
                       key={entry.id}
                       data-testid={`nudge-legend-${entry.id}`}

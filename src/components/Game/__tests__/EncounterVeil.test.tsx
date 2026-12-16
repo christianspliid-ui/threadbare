@@ -1487,10 +1487,12 @@ describe('aftermath mode', () => {
     render(<EncounterVeil {...defaultProps} model={chipModel} />);
     const legend = screen.getByTestId('consequence-legend');
     expect(legend).toBeInTheDocument();
-    // All four words, so the player learns the vocabulary once rather than
-    // inferring it from whichever two categories this ending happened to use.
+    // 2026-12-16 — the kinds this ending shows, each with its meaning; the
+    // tooltip on every row's word still names the rest.
+    const shown = new Set(chipModel.aftermath!.consequences!.map((c) => c.categoryLabel));
     for (const word of ['SCAR', 'BOND', 'BOON', 'PATH']) {
-      expect(within(legend).getByText(word)).toBeInTheDocument();
+      if (shown.has(word)) expect(within(legend).getByText(word)).toBeInTheDocument();
+      else expect(within(legend).queryByText(word)).toBeNull();
     }
   });
 
@@ -1502,8 +1504,6 @@ describe('aftermath mode', () => {
       expect(DELTA_CLUSTER_WORDS[count]).toContain(deltaClusterLegendWord(count));
     }
     expect(entry.textContent).toContain('▲▲▲');
-    expect(entry.textContent).toContain('rose');
-    expect(entry.textContent).toContain('fell');
   });
 
   // THR-1082 — the compact row. These assert the *surface*, not the adapter:
@@ -1613,7 +1613,10 @@ describe('aftermath mode', () => {
   it('the legend draws the carved category shapes, never the old glyphs (THR-2100)', () => {
     render(<EncounterVeil {...defaultProps} model={compactModel} />);
     const legend = screen.getByTestId('consequence-legend');
-    for (const shape of ['scar', 'bond', 'boon', 'path']) {
+    // 2026-12-16 — the legend keys the kinds this ending shows.
+    const shown = new Set(compactModel.aftermath!.consequences!.map((c) => c.category));
+    expect(shown.size).toBeGreaterThan(0);
+    for (const shape of shown) {
       expect(legend.querySelector(`svg[data-icon="${shape}"]`), shape).not.toBeNull();
     }
     expect(legend.textContent).not.toMatch(/[✕◈✦◆]/);

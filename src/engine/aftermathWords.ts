@@ -1153,8 +1153,10 @@ export const CAUSE_ALONE = (actorName: string): string => `${actorName} faced it
 /**
  * THR-2139 — the clause when the god's hand was on another step of the chapter but
  * not the deciding one. "Faced it alone" there contradicted the essence the god paid.
+ * 2026-12-16 — "your cards were on another step, and this one was faced alone" ran
+ * three clauses on one "and"; the short form says the same.
  */
-export const CAUSE_GOD_ELSEWHERE = 'your cards were on another step, and this one was faced alone';
+export const CAUSE_GOD_ELSEWHERE = 'none of your cards were on it';
 /**
  * THR-2218 — on a chapter that was won, the step the god's hand was on, named in
  * its own sentence after the deciding step. "Your cards were on another step"
@@ -1427,7 +1429,9 @@ export function foldGrowthOnLoss<T extends Pick<EncounterAftermathChange, 'id' |
     concepts: names.map(n => reaches.find(c => c.text === n)!),
     ...(first ? { stateNoun: first } : {}),
     direction: 'gain',
-    storyWeight: crossed ? 'beat' : 'incidental',
+    // 2026-12-16 — always a beat: as incidental drift the row drew no sentence and
+    // read "BOON · EYE" with nothing after it, on the ending that most needs a why.
+    storyWeight: 'beat',
   };
   const out: (T | EncounterAftermathChange)[] = [];
   let placed = false;

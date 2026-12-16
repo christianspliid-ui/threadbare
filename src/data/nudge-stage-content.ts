@@ -244,10 +244,10 @@ export const NUDGE_READING_LEGEND_ENTRIES: readonly NudgeReadingLegendEntry[] = 
   {
     id: 'forecast',
     tooltipId: 'ui.nudge_forecast',
-    label: `The circle fills as far as the step tends to win; hover it for the word, worst to best: ${FORECAST_TIER_LADDER.map((t) => FORECAST_TIER_WORDS[t]).join(', ')}. ${NUDGE_LEGEND_EVEN_FATED_MISSES}`,
+    label: `The circle fills with the odds, worst to best: ${FORECAST_TIER_LADDER.map((t) => FORECAST_TIER_WORDS[t]).join(', ')}. ${NUDGE_LEGEND_EVEN_FATED_MISSES}`,
   },
   // THR-1713 D6 — the key names the kind tags the lines now carry.
-  { id: 'balance', tooltipId: 'ui.nudge_factors', label: 'Green lines help, red lines hinder.' },
+  { id: 'balance', tooltipId: 'ui.nudge_factors', label: 'Green lines help, red hinder.' },
 ];
 
 /** The whole legend as the player reads it — one sentence (THR-1985). */

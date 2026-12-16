@@ -522,7 +522,8 @@ export function NudgeBalance({ testPanel, onOpenEntity }: NudgeBalanceProps) {
             gap: 12,
             marginTop: 10,
             fontSize: 'var(--text-xs)',
-            letterSpacing: '0.1em',
+            // 2026-12-16 — no tracking: spaced out, the key ran to two lines of its own.
+            letterSpacing: 'normal',
             color: TEXT_WHISPER,
           }}
         >
