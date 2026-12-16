@@ -29,6 +29,9 @@ import { COUNSELOR_A_SECOND_ANSWER_ID, COUNSELOR_THE_DUKES_QUESTION_ID, FIRST_TH
 import { FIRST_THREAD_RUNECASTER, RUNECASTER_UNDER_THE_TURF_ID, RUNECASTER_WHAT_SHE_CUT_ID } from './encounters/first-thread-runecaster';
 import { EMPATH_THE_DOOR_ID, EMPATH_THE_SLOW_WAY_ID, FIRST_THREAD_EMPATH } from './encounters/first-thread-empath';
 import { FIRST_THREAD_MARTYR, MARTYR_HOW_LONG_HE_CALLED_ID, MARTYR_ON_DOVS_ROPE_ID } from './encounters/first-thread-martyr';
+import { CARTOGRAPHER_BLACK_HANDS_ID, CARTOGRAPHER_THE_SECOND_COMMISSION_ID, FIRST_THREAD_CARTOGRAPHER } from './encounters/first-thread-cartographer';
+import { FIRST_THREAD_ORACLE, ORACLE_THE_REST_OF_IT_ID, ORACLE_WHY_SHE_WATCHES_ID } from './encounters/first-thread-oracle';
+import { FIRST_THREAD_MASON, MASON_NOT_SURE_ID, MASON_THE_SOUTHERNER_ID } from './encounters/first-thread-mason';
 
 export type FirstThreadPole = 'a' | 'b';
 
@@ -205,6 +208,24 @@ export const FIRST_THREAD_STORIES: Readonly<Record<string, FirstThreadStory>> = 
     tempered: 'a',
     unknown: 'a',
   },
+  'vignette.eye.cartographer': {
+    a: { templateId: CARTOGRAPHER_THE_SECOND_COMMISSION_ID, seedLabel: 'The king liked the pass. He wants the rest of that corner drawn.' },
+    b: { templateId: CARTOGRAPHER_BLACK_HANDS_ID, seedLabel: 'The king\'s surveyor has been looking at the one blank corner on the sheet.' },
+    tempered: 'a',
+    unknown: 'a',
+  },
+  'vignette.eye.oracle': {
+    a: { templateId: ORACLE_THE_REST_OF_IT_ID, seedLabel: 'The boy\'s mother believed a stranger and ran. She has questions now.' },
+    b: { templateId: ORACLE_WHY_SHE_WATCHES_ID, seedLabel: 'The boy in the doorway has noticed who looks at him.' },
+    tempered: 'b',
+    unknown: 'a',
+  },
+  'vignette.stone.mason': {
+    a: { templateId: MASON_THE_SOUTHERNER_ID, seedLabel: 'The steward has not forgiven a late wall. He is sending a second pair of hands.' },
+    b: { templateId: MASON_NOT_SURE_ID, seedLabel: 'The wall is finished and looks right. The steward is coming with the purse and a paper.' },
+    tempered: 'a',
+    unknown: 'a',
+  },
   'vignette.gold.smuggler': {
     a: { templateId: SMUGGLER_HER_OWN_GARRISON_ID, seedLabel: 'The captain who wrote his face down has the fever on her own side of the river.' },
     b: { templateId: SMUGGLER_WHERE_HE_WAS_ID, seedLabel: 'Someone on the far side wants to know where the medicine was for three nights.' },
@@ -249,6 +270,9 @@ export const FIRST_THREAD_SCENES: readonly UnifiedActionTemplate[] = [
   ...FIRST_THREAD_RUNECASTER,
   ...FIRST_THREAD_EMPATH,
   ...FIRST_THREAD_MARTYR,
+  ...FIRST_THREAD_CARTOGRAPHER,
+  ...FIRST_THREAD_ORACLE,
+  ...FIRST_THREAD_MASON,
 ];
 
 /** Every scene that belongs to a First's own thread, by id. The ending reads it. */
