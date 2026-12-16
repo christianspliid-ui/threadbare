@@ -69,7 +69,7 @@ import {
 } from './subjects/godSheet';
 import type { GodRailSectionId } from '../../data/frame-registry';
 import { shownRaceState } from '../raceForecast';
-import { RACE_TOOLTIP_ID } from '../../data/race-content';
+import { RACE_TOOLTIP_ID, RACE_HOVER_LABEL } from '../../data/race-content';
 
 // ─── Shapes ──────────────────────────────────────────────────────────
 
@@ -161,6 +161,12 @@ export interface GodRailRow {
   summary: string;
   /** THR-2252 — a hover on the summary word itself (the Mandate row's race word: `ui.race`). */
   summaryTooltipId?: string;
+  /**
+   * The reason behind the summary word, in a hover: the race's own sentence ("Your
+   * Mandate has not risen lately. At this pace, Doom ends the age first."). The word
+   * alone flipped to "Doom lands first" with no reason one hover away.
+   */
+  summaryHover?: { label: string; desc: string };
 }
 
 export interface GodRailBodies {
@@ -292,6 +298,18 @@ export function mandateSummary(mandate: MandateRowView | null): string {
   return firstFittingStep(GOD_RAIL_MANDATE_SUMMARY_STEPS, (t) => t.replace('{trend}', trend));
 }
 
+/**
+ * The folded Mandate row. While the race is shown its word ("Doom lands first") carries
+ * the reason in its hover: the race's own sentence, not only what the race is.
+ */
+export function mandateRailRow(mandate: MandateRowView | null): GodRailRow {
+  return {
+    id: 'mandate', renders: true, summary: mandateSummary(mandate),
+    ...(mandate?.race ? { summaryTooltipId: RACE_TOOLTIP_ID } : {}),
+    ...(mandate?.race?.sentence ? { summaryHover: { label: RACE_HOVER_LABEL, desc: mandate.race.sentence } } : {}),
+  };
+}
+
 // ─── Attention ───────────────────────────────────────────────────────
 
 const ATTENTION_WORD: Record<AttentionState, string> = {
@@ -393,7 +411,7 @@ export function buildGodRail(state: GameState, rawArgs: GodRailArgs): GodRailVM 
     },
     rows: {
       reaches: { id: 'reaches', renders: true, summary: primaryReach ? reachSummary(primaryReach.label, primaryReach.tierWord) : '' },
-      mandate: { id: 'mandate', renders: true, summary: mandateSummary(mandate), ...(mandate?.race ? { summaryTooltipId: RACE_TOOLTIP_ID } : {}) },
+      mandate: mandateRailRow(mandate),
       covenants: { id: 'covenants', renders: covenants.length > 0, summary: countWords(covenants.length, GOD_RAIL_ROW_SUMMARIES.covenants) },
       signatures: { id: 'signatures', renders: yourSignatures > 0, summary: settledSignatures > 0
         ? countWords(settledSignatures, GOD_RAIL_ROW_SUMMARIES.signatures)

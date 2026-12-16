@@ -35,7 +35,15 @@ import {
 } from './revelationHooks';
 import { getAnyEncounterById } from '../data/encounter-content';
 import { emitTrace } from './traceBuffer';
-import { reachDisplayName } from './aftermathWords';
+import { reachDisplayName, reachTooltipId } from './aftermathWords';
+import type { EncounterAftermathChange } from '../types/unifiedAction';
+import { getCapabilityWord } from '../data/domain-words';
+import { TARGET_REACH_READ_TITLE, TARGET_REACH_READ_DETAIL, fillReceiptSlots } from '../data/receipt-content';
+import type { WorldGraph } from './graph';
+import type { FamiliarityMap } from '../types/familiarity';
+import { computeCapability } from './domainCapability';
+import { getFamiliarity, getKnowledgeLevel } from './familiarity';
+import { REACH_ROWS_BY_LEVEL } from '../types/agentKnowledge';
 
 // ─── ID Generator ──────────────────────────────────────────────────
 
@@ -73,19 +81,108 @@ export const OBSERVE_DEPTH_CEILING = Math.max(
   AMBITION_SECONDARY_INTERACTIONS,
 );
 
+/** What an observe cast needs to know about the sheet: the mortal's Reaches and how well the god knows them. */
+export interface ObserveSight {
+  readonly graph: WorldGraph;
+  readonly familiarityMap?: FamiliarityMap;
+}
+
+/**
+ * A mortal's Reaches strongest first, ties in `OBSERVE_DOMAIN_ORDER` — the order the
+ * sheet lists them by level (`agentDetail` `domainCount`). Fail-soft: a Reach whose
+ * capability throws reads 0.
+ */
+function reachesStrongestFirst(graph: WorldGraph, agentId: string): ReachDomain[] {
+  const value = (reach: ReachDomain): number => {
+    try {
+      const v = computeCapability(graph, agentId, reach);
+      return Number.isFinite(v) ? v : 0;
+    } catch {
+      return 0;
+    }
+  };
+  const scored = OBSERVE_DOMAIN_ORDER.map((reach, index) => ({ reach, index, v: value(reach) }));
+  scored.sort((a, b) => b.v - a.v || a.index - b.index);
+  return scored.map(s => s.reach);
+}
+
+/** The Reaches the sheet already shows by knowledge level alone (the strongest few, or all). */
+function reachesShownByLevel(sight: ObserveSight, agentId: string, ordered: readonly ReachDomain[]): Set<ReachDomain> {
+  const level = getKnowledgeLevel(sight.familiarityMap ? getFamiliarity(sight.familiarityMap, agentId) : 0);
+  if (level === 'intimate' || level === 'transparent') return new Set(ordered);
+  const count = level === 'known' ? REACH_ROWS_BY_LEVEL.known
+    : level === 'recognised' ? REACH_ROWS_BY_LEVEL.recognised
+      : REACH_ROWS_BY_LEVEL.stranger;
+  return new Set(ordered.slice(0, count));
+}
+
+/**
+ * The Reach the next Piercing Gaze reads: the strongest one the sheet does not show
+ * yet, neither read before nor shown by knowledge level. Null when every Reach shows.
+ * Without `sight` it falls back to the first unread Reach in `OBSERVE_DOMAIN_ORDER`.
+ */
+export function observeNextReach(
+  agentKnowledge: GameState['agentKnowledge'] | undefined,
+  agentId: string,
+  sight?: ObserveSight,
+): ReachDomain | null {
+  const revealed = agentKnowledge?.get(agentId)?.revealedDomains;
+  const read = (d: ReachDomain) => revealed?.has(d) === true;
+  if (!sight) return OBSERVE_DOMAIN_ORDER.find(d => !read(d)) ?? null;
+  const ordered = reachesStrongestFirst(sight.graph, agentId);
+  const shown = reachesShownByLevel(sight, agentId, ordered);
+  return ordered.find(d => !read(d) && !shown.has(d)) ?? null;
+}
+
 /**
  * THR-2142 — true when an observe cast (Piercing Gaze) would show this mortal nothing
- * new: every Reach it reveals is known, and the depth it adds opens no further row
+ * new: every Reach already shows on the sheet (read, or shown by knowledge level when
+ * `sight` is given), and the depth it adds opens no further row
  * (`OBSERVE_DEPTH_CEILING`). Player surfaces lock the card on it.
  */
 export function observeHasNothingLeft(
   agentKnowledge: GameState['agentKnowledge'] | undefined,
   agentId: string,
+  sight?: ObserveSight,
 ): boolean {
   const knowledge = agentKnowledge?.get(agentId);
   if (!knowledge?.revealedDomains) return false;
-  return OBSERVE_DOMAIN_ORDER.every(d => knowledge.revealedDomains.has(d))
+  return observeNextReach(agentKnowledge, agentId, sight) === null
     && (knowledge.interactionDepth ?? 0) >= OBSERVE_DEPTH_CEILING;
+}
+
+/**
+ * The receipt line for a Reach Piercing Gaze read: the Reach and its rank word, on the
+ * target. Without it the cast's result named only the god's own Eye growing.
+ */
+export function observeRevealChange(
+  graph: WorldGraph,
+  actionId: string,
+  targetId: string,
+  reach: ReachDomain,
+): EncounterAftermathChange | null {
+  const target = graph.getNode(targetId);
+  if (!target?.name) return null;
+  let capability = 0;
+  try { capability = computeCapability(graph, targetId, reach); } catch { capability = 0; }
+  const reachName = reachDisplayName(reach);
+  const word = getCapabilityWord(reach, Number.isFinite(capability) ? capability : 0);
+  const tooltipId = reachTooltipId(reach);
+  return {
+    id: `${actionId}:target:${targetId}:reach_read:${reach}`,
+    kind: 'trait',
+    title: TARGET_REACH_READ_TITLE,
+    detail: fillReceiptSlots(TARGET_REACH_READ_DETAIL, { target: target.name, reach: reachName, word }),
+    polarity: 'info',
+    stateNoun: { text: reachName, ...(tooltipId ? { tooltipId } : {}) },
+    concepts: [
+      { text: target.name, entityId: targetId, visualKind: 'agent', visualName: target.name },
+      { text: reachName, ...(tooltipId ? { tooltipId } : {}) },
+    ],
+    actorId: targetId,
+    actorName: target.name,
+    subjectId: targetId,
+  };
 }
 
 /** THR-2142 — the Chronicle line an observe cast leaves: the spell's name and the Reach, in words. */
@@ -395,13 +492,19 @@ export function emitDilemmaRevelations(state: GameState): void {
  *
  * Fail-soft: errors caught and logged, never crash the tick loop (NFP #4).
  */
+/** What a revelation cast showed, for its receipt. `revealedReach`: the Reach Piercing Gaze read. */
+export interface RevelationOutcome {
+  readonly revealedReach?: ReachDomain;
+}
+
 export function resolveRevelationAction(
   actionType: string,
   state: GameState,
   targetAgentId: string,
-): void {
+): RevelationOutcome {
+  const outcome: { revealedReach?: ReachDomain } = {};
   try {
-    if (!state.agentKnowledge) return;
+    if (!state.agentKnowledge) return outcome;
 
     const knowledge = getOrCreateKnowledge(state.agentKnowledge, targetAgentId);
     const agentNode = state.graph.getNode(targetAgentId);
@@ -410,11 +513,16 @@ export function resolveRevelationAction(
 
     switch (actionType) {
       case 'observe': {
-        // Reveal the first domain in canonical order that isn't yet revealed
-        const unrevealed = OBSERVE_DOMAIN_ORDER.find(d => !knowledge.revealedDomains.has(d));
+        // The strongest Reach the sheet does not show yet (THR-2142 follow-up): the
+        // canonical order revealed Iron first on everyone, often a Reach already shown.
+        const unrevealed = observeNextReach(state.agentKnowledge, targetAgentId, {
+          graph: state.graph,
+          familiarityMap: state.familiarityMap,
+        });
 
         if (unrevealed) {
           revealDomain(knowledge, unrevealed);
+          outcome.revealedReach = unrevealed;
 
           state.tickEvents.push({
             id: nextRevEventId(state.tick),
@@ -657,6 +765,7 @@ export function resolveRevelationAction(
   } catch (err) {
     console.warn('[revelationEmitter] resolveRevelationAction error:', err);
   }
+  return outcome;
 }
 
 // ─── Emitter 3: Colocation Revelations ────────────────────────────

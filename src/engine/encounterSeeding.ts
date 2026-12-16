@@ -742,8 +742,9 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
     // it attempts, silently. Discard it here instead. This is the backstop for the
     // unbound-sentinel class (an aftermath sentinel the bind pass could not resolve stays
     // a literal token, e.g. the bare string `$actor`), and equally for a target that has
-    // simply died between plant and eligibility.
-    if (!state.graph.getNode(seed.targetAgentId)) {
+    // simply died between plant and eligibility — including a death that keeps the body
+    // (`deceased`), which only node absence used to catch: the dead walked on into scenes.
+    if (isAgentGone(state.graph.getNode(seed.targetAgentId))) {
       const orphanEvent: TickEvent = {
         id: `${seed.seedId}_orphaned`,
         tick,

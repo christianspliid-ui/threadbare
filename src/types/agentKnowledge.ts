@@ -92,6 +92,13 @@ export const OVERVIEW_OBSERVATION_THRESHOLD = 3;
 /** Minimum interactionDepth to unlock overheard gossip overview notes */
 export const OVERVIEW_GOSSIP_THRESHOLD = 2;
 
+/**
+ * How many of a mortal's strongest Reaches the sheet shows by knowledge level alone
+ * (strongest first). `intimate` and above show every Reach. Piercing Gaze reads the
+ * next strongest Reach past these, so each cast adds a row the player can see.
+ */
+export const REACH_ROWS_BY_LEVEL = { stranger: 0, recognised: 1, known: 3 } as const;
+
 /** Minimum interactionDepth for a character quote to appear */
 export const OVERVIEW_QUOTE_PER_INTERACTION = 1;
 

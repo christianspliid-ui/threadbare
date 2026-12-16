@@ -15,6 +15,7 @@
  * readable (`canReadIntention`, THR-1433), a reading with at least one road. Otherwise
  * null — nothing renders (Law 25). Pure: reads state, writes nothing.
  */
+import { isAgentGone } from '../../groups/groupQueries';
 import type { CardActOffer, CardTile, CardsSection, SentencePart } from '../../../types/detailPage';
 import type { GameState } from '../../../types/gameState';
 import type { WorldRef } from '../../../types/worldRef';
@@ -132,7 +133,8 @@ function offerFor(
 /** Is the reading open to the god for this mortal? The action's own gates, in its order. */
 export function crossroadsReadable(state: GameState, agentId: string): boolean {
   if (!CROSSROADS_ENABLED) return false;
-  if (!state.graph.getNode(agentId)) return false;
+  // The dead have no roads ahead: a death that keeps the body left the last ones showing.
+  if (isAgentGone(state.graph.getNode(agentId))) return false;
   if (!godThreadsMortal(state, agentId)) return false;
   return canReadIntention(state, state.ascendantId, agentId).readable;
 }

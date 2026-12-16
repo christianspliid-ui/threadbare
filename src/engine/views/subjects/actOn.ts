@@ -162,7 +162,7 @@ export function actOnSlots(
     controlOwnerId: state.ascendantId,
     pendingActions: state.unifiedActions,
     spellTeachingPreview: teachSpellPreview(graph, state.ascendantId, ctx.nodeId, Number(state.seed ?? 0)),
-    observeNothingLeft: observeHasNothingLeft(state.agentKnowledge, ctx.nodeId),
+    observeNothingLeft: observeHasNothingLeft(state.agentKnowledge, ctx.nodeId, { graph: state.graph, familiarityMap: state.familiarityMap }),
     // THR-2209 — Rebuke is offered only on a place a rival just pressed.
     rebukeTargets: rebukablePlaceIds(state),
     selfAvatarIds: getAvatarsOf(graph, state.ascendantId).map(n => n.id),

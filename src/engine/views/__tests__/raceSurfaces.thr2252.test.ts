@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { WorldGraph } from '../../graph';
 import { selectRaceLever, selectRaceView, type MandateRowView } from '../subjects/godSheet';
-import { mandateSummary } from '../godRail';
+import { mandateSummary, mandateRailRow } from '../godRail';
 import { buildWarmRecap, snapshotWarmRecap, warmRecapLineText } from '../warmRecap';
 import {
   RACE_FORECAST_LINES,
@@ -78,6 +78,12 @@ describe('THR-2252 — the folded rail row', () => {
     expect(mandateSummary(row({ state: 'doom_first', sentence: '', word: 'Doom lands first' }))).toBe('Goal · Doom lands first');
     expect(mandateSummary(row({ state: 'mandate_first', sentence: '', word: 'Lands first' }))).toBe('Goal · Lands first');
     expect(mandateSummary(row({ state: 'close', sentence: '', word: 'Close finish' }))).toBe('Goal · Close finish');
+  });
+
+  it('the race word carries its reason in the hover, so "Doom lands first" never comes bare', () => {
+    const stalled = mandateRailRow(row({ state: 'stalled', sentence: RACE_FORECAST_LINES.stalled, word: RACE_RAIL_WORDS.stalled }));
+    expect(stalled.summaryHover?.desc).toBe(RACE_FORECAST_LINES.stalled);
+    expect(mandateRailRow(row(null)).summaryHover).toBeUndefined();
   });
 
   it('the longest word fits the row cap, so it never falls back to the bare word', () => {

@@ -152,7 +152,7 @@ import type { SpherePressureEvent } from '../types/sphereAffinity';
 import { ACTION_PRESSURE_SUCCESS, ACTION_PRESSURE_FAILURE, GOD_PUSH_ESSENCE_CAP } from '../types/sphereAffinity';
 import { castTargetBand, dominionSphereFactor, placeOf, shiftBreakSphere } from './dominion';
 import { DOMINION_BREAK_PRESSURE, DOMINION_SHIFT_TEMPLATE_ID } from '../data/dominion-content';
-import { resolveRevelationAction } from './revelationEmitter';
+import { resolveRevelationAction, observeRevealChange } from './revelationEmitter';
 import { resolvePerceiveRelayAction, PERCEIVE_RELAY_TEMPLATE_IDS } from './ruins/perceiveRelay';
 import { getAvatarsOf, getFactionMembershipEdges } from './graphQueries';
 import {
@@ -4892,7 +4892,12 @@ export function phaseUnifiedActionProgress(
     // to resolveRevelationAction on successful resolution. Fail-soft wrapped.
     if (updatedAction.resolved && isActionSuccess(updatedAction.outcome) && template.revelationAction) {
       try {
-        resolveRevelationAction(template.revelationAction, state, completing_action.targetId);
+        const revelation = resolveRevelationAction(template.revelationAction, state, completing_action.targetId);
+        // Piercing Gaze's result names the Reach it read, not only the god's Eye growing.
+        const read = revelation.revealedReach
+          ? observeRevealChange(state.graph, completing_action.actionId, completing_action.targetId, revelation.revealedReach)
+          : null;
+        if (read) updatedAction = appendAftermathChanges(updatedAction, [read]);
       } catch (revelationErr) {
         console.warn('[unifiedActionResolution] revelation action error:', revelationErr);
       }
