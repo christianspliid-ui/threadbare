@@ -237,11 +237,30 @@ const repeat = await tryPart('repeat', async () => {
   };
 });
 
+/**
+ * The opening behind each played age's First. The seeded First has none, so her own
+ * returning story (`src/data/first-thread-stories.ts`) never started in a played age and
+ * the scorecard could not see it. One opening per seed, in turn: the vignette, and the
+ * way its opening scene ended.
+ */
+const PLAYED_OPENINGS = [
+  ['vignette.iron.sentinel', 'a'],
+  ['vignette.shadow.saboteur', 'b'],
+  ['vignette.heart.demagogue', 'a'],
+  ['vignette.iron.champion', 'b'],
+  ['vignette.iron.tactician', 'a'],
+  ['vignette.veil.diviner', 'b'],
+];
+const openingArgs = seed => {
+  const [vignette, pole] = PLAYED_OPENINGS[seeds.indexOf(seed) % PLAYED_OPENINGS.length];
+  return ['--vignette', vignette, '--pole', pole];
+};
+
 const played = await tryPart('played', async () => {
   const dir = `${work}/played`;
   mkdirSync(dir, { recursive: true });
   const jobs = seeds.flatMap(seed => PLAYED_ARMS.map(arm => async () => {
-    const r = await run('node', [`${work}/agency-census.mjs`, '--seed', String(seed), ...armArgs(arm), '--warm', '0', '--ticks', String(playedTicks), '--out', `${dir}/${seed}-${arm}.json`]);
+    const r = await run('node', [`${work}/agency-census.mjs`, '--seed', String(seed), ...armArgs(arm), ...openingArgs(seed), '--warm', '0', '--ticks', String(playedTicks), '--out', `${dir}/${seed}-${arm}.json`]);
     if (r.code !== 0) problems.push({ part: `played ${seed} ${arm}`, error: r.err.slice(-600) });
   }));
   await pool(jobs);

@@ -51,6 +51,9 @@ export const FIRST_THREAD_DELAY_TICKS = 45;
 /** Above an ordinary sequel (1.0), so her own story is not crowded out when it comes due. @range 1–3 */
 export const FIRST_THREAD_SEED_PRIORITY = 2;
 
+/** Every mortal's opening scene in `cold-open-scenes.ts` has an id of this form (`CO-SABOTEUR`). */
+export const OPENING_SCENE_ID_PREFIX = 'CO-';
+
 const SENTINEL_OPENER: FirstThreadOpener = {
   templateId: SENTINEL_WORD_FROM_THE_WALL_ID,
   seedLabel: 'Something is still moving below the wall she used to watch.',
@@ -126,7 +129,9 @@ export function firstThreadOpener(record: MeetingChoiceRecord | undefined): Firs
   const story = record?.vignetteId ? FIRST_THREAD_STORIES[record.vignetteId] : undefined;
   if (!story) return undefined;
   const outcome = record?.formativeOutcomes?.[0];
-  if (!outcome) return story[story.unknown];
+  // Only her own opening scene says which way she went. Any other first test (a First
+  // met before those scenes existed, the long opening) is about something else.
+  if (!outcome || !outcome.templateId?.startsWith(OPENING_SCENE_ID_PREFIX)) return story[story.unknown];
   if (outcome.band === 'near_miss') return story[story.tempered];
   return story[outcome.writtenPole];
 }

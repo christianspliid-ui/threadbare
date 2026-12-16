@@ -252,7 +252,7 @@ if (VIGNETTE) {
   if (e) state.graph.updateEdge(e.id, { properties: { meetingChoiceRecord: {
     ...(e.properties.meetingChoiceRecord ?? {}),
     vignetteId: VIGNETTE,
-    ...(POLE === 'a' || POLE === 'b' ? { formativeOutcomes: [{ testIndex: 0, writtenPole: POLE, band: 'success' }] } : {}),
+    ...(POLE === 'a' || POLE === 'b' ? { formativeOutcomes: [{ testIndex: 0, templateId: 'CO-CENSUS', writtenPole: POLE, band: 'success' }] } : {}),
   } } });
 }
 let toggledForWarm = false;

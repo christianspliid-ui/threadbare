@@ -74,8 +74,8 @@ describe("the First's own thread", () => {
 
   it('the return follows the way the opening scene ended', () => {
     const story = FIRST_THREAD_STORIES['vignette.shadow.saboteur'];
-    const record = (outcome?: { writtenPole: 'a' | 'b'; band: string }): MeetingChoiceRecord =>
-      ({ vignetteId: 'vignette.shadow.saboteur', ...(outcome ? { formativeOutcomes: [outcome] } : {}) }) as unknown as MeetingChoiceRecord;
+    const record = (outcome?: { writtenPole: 'a' | 'b'; band: string; templateId?: string }): MeetingChoiceRecord =>
+      ({ vignetteId: 'vignette.shadow.saboteur', ...(outcome ? { formativeOutcomes: [{ templateId: 'CO-SABOTEUR', ...outcome }] } : {}) }) as unknown as MeetingChoiceRecord;
     expect(story.a.templateId).not.toBe(story.b.templateId);
     expect(firstThreadOpener(record({ writtenPole: 'a', band: 'success' }))).toBe(story.a);
     expect(firstThreadOpener(record({ writtenPole: 'b', band: 'success' }))).toBe(story.b);
@@ -86,13 +86,15 @@ describe("the First's own thread", () => {
     expect(firstThreadOpener(record({ writtenPole: 'b', band: 'near_miss' }))).toBe(story[story.tempered]);
     // The long opening and a seeded game have no opening scene on record.
     expect(firstThreadOpener(record())).toBe(story[story.unknown]);
+    // A first test that was not her opening scene says nothing about the bolt.
+    expect(firstThreadOpener(record({ writtenPole: 'a', band: 'success', templateId: 'dilemma.mercy.other' }))).toBe(story[story.unknown]);
     expect(firstThreadOpener(undefined)).toBeUndefined();
   });
 
   it('plants the return for the pole on record', () => {
     const state = makeState('vignette.shadow.saboteur');
     const edge = state.graph.getEdge('e1')!;
-    (edge.properties.meetingChoiceRecord as Record<string, unknown>).formativeOutcomes = [{ writtenPole: 'a', band: 'success' }];
+    (edge.properties.meetingChoiceRecord as Record<string, unknown>).formativeOutcomes = [{ templateId: 'CO-SABOTEUR', writtenPole: 'a', band: 'success' }];
     expect(noteFirstThread(state)).toBe(true);
     expect(state.pendingEncounterSeeds?.[0].templateId).toBe(FIRST_THREAD_STORIES['vignette.shadow.saboteur'].a.templateId);
   });
