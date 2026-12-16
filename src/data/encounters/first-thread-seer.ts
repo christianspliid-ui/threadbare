@@ -16,10 +16,17 @@
  * The half-measure (three trusted families told, and the rest caught by the frost) goes
  * the second way, so those scenes never say whom she told, only that the village was
  * not. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `not_sure` (said it: the stars half-say a hard winter, and
+ * she can speak now, unsure, or wait until she is certain) and `the_pole_on_the_hill`
+ * (kept it from the feast: Hanne Brock wants a signal pole on the hill that every roof can
+ * read at once, with no headman in between).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
+  THREAD_BOND_LOSS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -35,6 +42,8 @@ export const SEER_TELL_ME_FIRST_ID = 'first.seer.tell_me_first';
 export const SEER_THE_LOW_FIELD_ID = 'first.seer.the_low_field';
 export const SEER_WHOSE_BARLEY_ID = 'first.seer.whose_barley';
 export const SEER_THE_SPRING_FAIR_ID = 'first.seer.the_spring_fair';
+export const SEER_NOT_SURE_ID = 'first.seer.not_sure';
+export const SEER_THE_POLE_ON_THE_HILL_ID = 'first.seer.the_pole_on_the_hill';
 
 /** Turning down the only friendly offer the village has made her. */
 const TELL_ME_FIRST_DIFFICULTY = 0.5;
@@ -44,6 +53,10 @@ const THE_LOW_FIELD_DIFFICULTY = 0.55;
 const WHOSE_BARLEY_DIFFICULTY = 0.55;
 /** Standing up where she sat down before. */
 const THE_SPRING_FAIR_DIFFICULTY = 0.6;
+/** Standing up to say "perhaps" when she has only ever been believed, late, for "certainly". */
+const SEER_NOT_SURE_DIFFICULTY = 0.5;
+/** Putting every reading where the whole valley will see it, including the wrong ones. */
+const POLE_ON_THE_HILL_DIFFICULTY = 0.5;
 
 const gerrit = threadPerson('gerrit', 'Gerrit', 'elder', 'the_headman');
 const hanne = threadPerson('hanne', 'Hanne Brock', 'laborer', 'farmer_of_the_late_barley');
@@ -197,12 +210,14 @@ export const SEER_THE_LOW_FIELD: UnifiedActionTemplate = threadScene({
     failure: '{name} said nothing, and the village raised its barn in the low field.',
   },
   onWon: [
+    threadSeed(SEER_NOT_SURE_ID, THREAD_AFTER_DELAY_TICKS, 'The autumn stars are not clear this year. They might be saying a long winter.'),
     threadBond('gerrit', true),
     threadBond('hanne', true),
     { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
     threadEvent('{name} told the barn supper that the low field will flood. The posts have been carried up to the dry ground above the lane.'),
   ],
   onLost: [
+    threadSeed(SEER_NOT_SURE_ID, THREAD_AFTER_DELAY_TICKS, 'The autumn stars are not clear this year. They might be saying a long winter.'),
     threadBond('hanne', false),
     threadMark('secret_knowledge', 'Knows the spring flood will take the new barn, and let it be raised'),
     threadEvent('The village raised its new barn in the low field. {name} was not at the supper.'),
@@ -394,12 +409,14 @@ export const SEER_THE_SPRING_FAIR: UnifiedActionTemplate = threadScene({
     failure: '{name} left the flood warning with the headman, to give when he judged best.',
   },
   onWon: [
+    threadSeed(SEER_THE_POLE_ON_THE_HILL_ID, THREAD_AFTER_DELAY_TICKS, 'The farmer of the late barley has been thinking about how a reading gets from the hill to the roofs.'),
     threadBond('hanne', true),
     threadBond('gerrit', false),
     { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
     threadEvent('{name} warned the spring fair from the auctioneer\'s block. The stock was on the high road before the river came over.'),
   ],
   onLost: [
+    threadSeed(SEER_THE_POLE_ON_THE_HILL_ID, THREAD_AFTER_DELAY_TICKS, 'The farmer of the late barley has been thinking about how a reading gets from the hill to the roofs.'),
     threadBond('hanne', false),
     threadMark('debt', 'Left a flood warning with the headman, and he kept it until the fair was done'),
     threadEvent('{name} told {cast:gerrit} about the flood and nobody else. He kept it until the last day of the fair.'),
@@ -442,9 +459,208 @@ export const SEER_THE_SPRING_FAIR: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const SEER_NOT_SURE: UnifiedActionTemplate = threadScene({
+  id: SEER_NOT_SURE_ID,
+  name: 'Not Sure',
+  reach: 'star',
+  difficulty: SEER_NOT_SURE_DIFFICULTY,
+  stakes: {
+    goal: 'tell the village now, and say she is not sure',
+    risk: 'wait to speak until the stars are certain',
+    won: 'told the village early, and said she was not sure',
+    lost: 'waited to speak until the stars were certain',
+  },
+  description: 'The stars half-say a long winter. {name} has never told the village a reading she was not sure of.',
+  purposeLine: 'Say it, unsure',
+  cast: [gerrit, hanne],
+  scene:
+    'The stars are not clear this autumn. Three nights running they have half-said a long winter: snow before the solstice, and lying until the lambs. Half-said. On the fourth night there was cloud. ' +
+    'If it is true, the village should be cutting bracken for bedding now, and salting down more than it likes to, and it has a fortnight to do it in. ' +
+    'If she waits for a clear night she will be sure. That might be a week. It might be three. ' +
+    '{name} has only ever stood up with a certainty. The village has seen what her certainties are worth, one way or the other. It has never heard her say perhaps. ' +
+    '{cast:gerrit} and {cast:hanne} are both at the well. Either of them would do to begin with.',
+  won: '{name} went down to the well and told them both: a long winter, perhaps. Three nights in four. She said she would not swear to it, and that a wasted week of cutting bracken was cheaper than the other thing. {cast:hanne} asked how many nights in four she usually had.',
+  lost: '{name} waited for a clear sky. It came sixteen days later, and it said snow before the solstice, plainly. She went down and told them at once. The bracken was already black with frost.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'seer.three_nights_in_four',
+      name: 'Three Nights In Four',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Give her the plain odds in a form she can say aloud.',
+      won: 'She found she could put it as a number: three in four. A number can be told to a farmer.',
+      lost: 'She found she could put it as a number, and that the number was not four in four.',
+    },
+    {
+      id: 'seer.lambs_in_snow',
+      name: 'Lambs In Snow',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.decay',
+      effect: 'Show her the lambing as it would be if the reading is true and nobody was told.',
+      won: 'She saw lambs dropped onto snow with no bedding under them. She would sooner be laughed at.',
+      lost: 'She saw lambs dropped onto snow, and told herself that she would know for certain long before then.',
+    },
+  ],
+  told: {
+    initiation: 'The stars have half-said a long winter, and {name} is not sure of it.',
+    success: '{name} told the village that a long winter was likely, and that she was not certain.',
+    failure: '{name} kept a likely long winter to herself until she was certain, and by then the frost had come.',
+  },
+  onWon: [
+    threadBond('hanne', true),
+    { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
+    threadEvent('{name} told the village a reading she was only three parts sure of. {cast:hanne} started cutting bracken that afternoon.'),
+  ],
+  onLost: [
+    threadBond('hanne', false),
+    threadMark('secret_knowledge', 'Sat on a likely hard winter for sixteen days, waiting to be sure'),
+    threadEvent('{name} waited sixteen days for a clear sky before she told the village the winter would be long.'),
+  ],
+  wonEnding: {
+    overview:
+      'About half the village cut bracken on a perhaps, and half said they would wait and see. The snow came nine days before the solstice. ' +
+      'The half that cut lent bedding to the half that had not, and were smug about it until the thaw. ' +
+      '{cast:gerrit} has asked whether she could give the odds every time, since a man can plan on three in four. Nobody had told her that a reading could be useful before it was certain.',
+    changes: [
+      personChange(
+        'seer_unsure_won_gerrit', 'gerrit', 'give the odds every time',
+        '{cast:gerrit} has asked her to give the odds every time. He can plan on three in four.',
+        'gain',
+      ),
+      hookChange(
+        'seer_unsure_won_perhaps', 'Perhaps', 'cut bracken on a perhaps',
+        'Half the village cut bracken on a perhaps, and was right to. She can say what she half-knows now, and be heard.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'She was certain, and she was right, and she said it the hour she knew. Nobody could fault any of that. ' +
+      'The snow lay until the lambs. There was not enough bedding, and they lost one lamb in three. ' +
+      '{cast:hanne} worked out the dates. She asked what the stars had looked like a fortnight earlier, and {name} told her. {cast:hanne} said she would have cut bracken on that.',
+    changes: [
+      personChange(
+        'seer_unsure_lost_hanne', 'hanne', 'would have cut bracken on that',
+        '{cast:hanne} would have cut bracken on that. She knows now that the seer holds a reading back until it is no use.',
+        'loss',
+      ),
+      hookChange(
+        'seer_unsure_lost_lambs', 'One Lamb In Three', 'one lamb in three',
+        'The village lost one lamb in three for want of a fortnight\'s warning. She had the fortnight, and wanted to be sure.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const SEER_THE_POLE_ON_THE_HILL: UnifiedActionTemplate = threadScene({
+  id: SEER_THE_POLE_ON_THE_HILL_ID,
+  name: 'The Pole On The Hill',
+  reach: 'star',
+  difficulty: POLE_ON_THE_HILL_DIFFICULTY,
+  stakes: {
+    goal: 'raise a signal on the hill that every roof can read',
+    risk: 'go on carrying her readings down to the headman',
+    won: 'raised a signal on the hill that every roof could read',
+    lost: 'went on carrying her readings down to the headman',
+  },
+  description: 'A farmer wants {name} to fly her readings from a pole on the hill, where the whole valley sees them at once.',
+  purposeLine: 'Raise the pole',
+  cast: [hanne, gerrit],
+  scene:
+    '{cast:hanne} has carried a larch pole up the hill on her shoulder, and three rags: white, red and black. ' +
+    'She has thought it out. White for frost within three nights. Red for the river. Black for wind. Run up at dusk, where all three villages can see it from their doors. ' +
+    'No feast to interrupt. No headman to ask. Nobody choosing the moment. She says a reading ought to get to a roof the way weather does, all at once and to everyone. ' +
+    '{cast:gerrit} has followed her up, out of breath. He says it will frighten people. He says there will be a white rag one night and no frost, and then where will they be. ' +
+    'He is right about that. {name} has been wrong before. It has always been in private.',
+  won: '{name} held the pole while {cast:hanne} tamped the earth. She ran up no rag that night, since the sky said nothing, and told {cast:gerrit} that an empty pole was a reading too.',
+  lost: '{name} said that a rag could not explain itself, and that a reading wanted a person to carry it. {cast:hanne} said that the person had carried the last two to the wrong door. She took the pole back down.',
+  dealTags: ['presence', 'craft'],
+  cards: [
+    {
+      id: 'seer.every_door_at_dusk',
+      name: 'Every Door At Dusk',
+      sphere: 'energy',
+      cost: 1,
+      picture: 'generic.light',
+      effect: 'Let her see the valley from the hill at dusk, with a face in every doorway looking up.',
+      won: 'She saw every door in the valley with someone in it, looking at her hill. That was who the readings were for.',
+      lost: 'She saw every door in the valley with someone in it, looking at her hill, and wanted to go indoors.',
+    },
+    {
+      id: 'seer.the_wrong_rag',
+      name: 'The Wrong Rag',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.luck',
+      effect: 'Show her the morning after a white rag and no frost, and let her live through it once.',
+      won: 'She saw the morning after a wrong rag. People grumbled, and brought their washing in, and looked up again the next dusk.',
+      lost: 'She saw the morning after a wrong rag, and every face that would be turned up at her.',
+    },
+  ],
+  told: {
+    initiation: 'A farmer has carried a signal pole up to {name}\'s hill, so that her readings can be seen from every roof.',
+    success: '{name} raised a signal pole on her hill, for frost, flood and wind, where three villages can see it.',
+    failure: '{name} would not fly her readings from a pole, and went on taking them down to the headman.',
+  },
+  onWon: [
+    threadBond('hanne', true),
+    { kind: 'bond_change', withAgentId: '$cast:gerrit', sentimentDelta: THREAD_BOND_LOSS, trustDelta: 0 },
+    { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
+    threadEvent('{name} and {cast:hanne} set a signal pole on the seer\'s hill. A white rag means frost within three nights.'),
+  ],
+  onLost: [
+    threadBond('hanne', false),
+    threadMark('reputation_note', 'Kept her readings for the headman\'s door'),
+    threadEvent('{cast:hanne} carried a signal pole up the seer\'s hill and carried it down again.'),
+  ],
+  wonEnding: {
+    overview:
+      'The white rag has gone up four times and been wrong once. The morning after the wrong one, somebody left a cabbage at her door with a rude note, and looked up again at dusk all the same. ' +
+      'Children in three villages know the colours. A reading reaches the furthest roof in the time it takes to look up. ' +
+      '{cast:gerrit} was asked at the well what he thought of it. He said that it had taken a weight off him that he had not known he was carrying, and then looked annoyed at having said so.',
+    changes: [
+      personChange(
+        'seer_pole_won_hanne', 'hanne', 'know the colours',
+        '{cast:hanne} taught the valley children so that they know the colours. Her barley will not be caught a second time.',
+        'gain',
+      ),
+      hookChange(
+        'seer_pole_won_rag', 'A Rag At Dusk', 'wrong once',
+        'The rag has been wrong once, in front of everyone, and the valley still looks up. Nobody stands between the stars and a roof now.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:hanne} put the pole up on her own strip. She runs up a white rag when her knee aches, which is right rather more than half the time. ' +
+      'The far villages have started to watch the farmer\'s knee. ' +
+      '{name} reads better than a knee. She takes it down the hill to {cast:gerrit}, as before, and he tells whom he thinks fit, when he thinks fit.',
+    changes: [
+      personChange(
+        'seer_pole_lost_gerrit', 'gerrit', 'when he thinks fit',
+        '{cast:gerrit} tells whom he thinks fit, when he thinks fit. He has her readings first, as he always wanted.',
+        'loss',
+      ),
+      hookChange(
+        'seer_pole_lost_knee', 'The Farmer\'s Knee', 'watch the farmer\'s knee',
+        'Two villages watch the farmer\'s knee for frost. It is worse than the stars, and it is where they can see it.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_SEER: readonly UnifiedActionTemplate[] = [
   SEER_TELL_ME_FIRST,
   SEER_THE_LOW_FIELD,
   SEER_WHOSE_BARLEY,
   SEER_THE_SPRING_FAIR,
+  SEER_NOT_SURE,
+  SEER_THE_POLE_ON_THE_HILL,
 ];

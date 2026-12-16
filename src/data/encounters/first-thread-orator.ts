@@ -18,11 +18,16 @@
  * The half-measure ("he will think about it") goes the first way, so those scenes say
  * he last spoke in the square and never that he was moved along. Shape:
  * `first-thread-shared.ts`.
+ *
+ * A season after `forty_marks`, whichever way it went: `the_licence` (took the coat: the
+ * council is to vote on licensing speakers in the square, which would take Hob Farrow off
+ * the crate, and he still has a vote and a voice).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
   THREAD_ANSWER_DELAY_TICKS,
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -40,6 +45,7 @@ export const ORATOR_THE_OTHER_CRATE_ID = 'first.orator.the_other_crate';
 export const ORATOR_THE_PAINTED_SQUARE_ID = 'first.orator.the_painted_square';
 export const ORATOR_HIS_OLD_CRATE_ID = 'first.orator.his_old_crate';
 export const ORATOR_FORTY_MARKS_ID = 'first.orator.forty_marks';
+export const ORATOR_THE_LICENCE_ID = 'first.orator.the_licence';
 
 /** Saying a speech again, exactly, to one man in a quiet room. */
 const WITHOUT_A_CROWD_DIFFICULTY = 0.5;
@@ -53,6 +59,8 @@ const PAINTED_SQUARE_DIFFICULTY = 0.45;
 const HIS_OLD_CRATE_DIFFICULTY = 0.55;
 /** Spending the seat on the first thing it was ever asked for. */
 const FORTY_MARKS_DIFFICULTY = 0.5;
+/** Defending, from a council seat, the right of a boy to stand on a crate and insult him. */
+const THE_LICENCE_DIFFICULTY = 0.55;
 
 const bram = threadPerson('bram', 'Bram Holt', 'guard', 'dismissed_guard');
 const sela = threadPerson('sela', 'Sela Marsh', 'civilian', 'baker');
@@ -604,11 +612,13 @@ export const ORATOR_FORTY_MARKS: UnifiedActionTemplate = threadScene({
     failure: '{name} sent the bakers\' petition through the guild, and it has not been heard of since.',
   },
   onWon: [
+    threadSeed(ORATOR_THE_LICENCE_ID, THREAD_AFTER_DELAY_TICKS, 'Guildmaster Orsolo has had enough of crates. He has a by-law drafted.'),
     threadBond('sela', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} read a petition from the bakers\' street in the council chamber. It was the first time the price of bread was put to a vote.'),
   ],
   onLost: [
+    threadSeed(ORATOR_THE_LICENCE_ID, THREAD_AFTER_DELAY_TICKS, 'Guildmaster Orsolo has had enough of crates. He has a by-law drafted.'),
     threadBond('sela', false),
     threadMark('betrayal', 'Sent the bakers\' petition through the guild'),
     threadEvent('{cast:sela} gave a petition with forty marks on it to guildmaster Orsolo\'s man, because {name} would not carry it.'),
@@ -651,6 +661,105 @@ export const ORATOR_FORTY_MARKS: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const ORATOR_THE_LICENCE: UnifiedActionTemplate = threadScene({
+  id: ORATOR_THE_LICENCE_ID,
+  name: 'The Licence',
+  reach: 'heart',
+  difficulty: THE_LICENCE_DIFFICULTY,
+  stakes: {
+    goal: 'speak against the licence, from his old crate',
+    risk: 'vote for the licence with the guild',
+    won: 'spoke against the licence, from his old crate',
+    lost: 'voted for the licence with the guild',
+  },
+  description: 'The council is to vote on licensing speakers in the square. It would silence the apprentice who stands on {name}\'s old crate.',
+  purposeLine: 'Speak against it',
+  cast: [hob, sela],
+  scene:
+    'Guildmaster Orsolo has a by-law before the council: no person to address a crowd in the market square without a licence from the guild, on pain of the stocks. It will pass by two votes if {name} votes with his coat. ' +
+    'Everybody knows whom it is for. {cast:hob} is on the crate every market day now, and half of what he says is about a man who sold his voice for a seat. He is not kind, and he is not wholly wrong, and the crowd is growing. ' +
+    'It would be pleasant not to hear it any more. Orsolo\'s man has pointed that out. ' +
+    '{name} began on that crate. Nobody licensed him. ' +
+    'The vote is at noon. The crate is in the square, and it is market day, and {cast:hob} has not arrived yet.',
+  won: '{name} walked out of the chamber before the vote, in the coat, and got up on the crate. He told the square what was being voted on upstairs, and by whom. When {cast:hob} arrived he found his place taken, and stood and listened.',
+  lost: '{name} voted with the guild. It passed by two. He told himself the boy would get a licence if he asked civilly. Orsolo\'s man shook his hand in the corridor.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'orator.the_first_morning',
+      name: 'The First Morning',
+      sphere: 'time',
+      cost: 1,
+      picture: 'generic.memory',
+      effect: 'Give him back his own first morning on the crate: the splinters, and nobody stopping him.',
+      won: 'He remembered the first morning, with his knees shaking and no one\'s leave. He owed that to whoever came next.',
+      lost: 'He remembered the first morning. He had been saying something worth hearing, he thought. This boy only sneers.',
+    },
+    {
+      id: 'orator.the_coat_is_only_a_coat',
+      name: 'Only A Coat',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.oath',
+      effect: 'Take the weight out of the good coat, so that it sits on him like any other.',
+      won: 'The coat was only cloth. A man could climb onto a crate in it.',
+      lost: 'The coat was only cloth. It was also warm, and he had got used to it.',
+    },
+  ],
+  told: {
+    initiation: 'The council is to vote on a licence for speakers in the square, and {name} has the deciding voice.',
+    success: '{name} left the council chamber and spoke against the speakers\' licence from his old crate.',
+    failure: '{name} voted with the guild to license speakers in the market square.',
+  },
+  onWon: [
+    threadBond('hob', true),
+    threadBond('sela', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} spoke from his old crate against the guild\'s licence for speakers. {cast:hob}, who was its target, stood in the crowd.'),
+  ],
+  onLost: [
+    threadBond('hob', false),
+    threadMark('betrayal', 'Voted to license the crate he started on'),
+    threadEvent('The council licensed speaking in the square by two votes. {name}\'s was one of them, and {cast:hob} was in the stocks within the month.'),
+  ],
+  wonEnding: {
+    overview:
+      'The by-law failed, since half the council could hear the square from the chamber windows and lost its nerve. Orsolo has let it be known that the seat is finished, if it was not before. ' +
+      '{cast:hob} got up after him and said that it changed nothing about the coat. Then he said that it changed something. He is not a graceful speaker yet. ' +
+      '{cast:sela} sent a heel of bread up to the crate by a child. He ate it standing there, in front of everyone, as he used to.',
+    changes: [
+      personChange(
+        'orator_licence_won_hob', 'hob', 'changed something',
+        '{cast:hob} said from the crate that it changed something. He still talks about the coat, and now about the day its owner climbed up in it.',
+        'gain',
+      ),
+      hookChange(
+        'orator_licence_won_crate', 'An Unlicensed Crate', 'failed',
+        'The by-law failed. Anybody may stand on a crate in that square and say what they like about him, and he saw to it.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:hob} did not ask civilly for a licence. He spoke on the next market day, without one, and was put in the stocks for it, which drew a larger crowd than he had ever had on the crate. ' +
+      'The square is quiet on market days now. The bakers\' street says what it has to say indoors. ' +
+      '{name} passes the stocks on his way to the chamber. The crate has been taken away for firewood. He did not see who took it.',
+    changes: [
+      personChange(
+        'orator_licence_lost_hob', 'hob', 'put in the stocks',
+        '{cast:hob} was put in the stocks for speaking without a licence. He has a great deal more to say about the man in the coat.',
+        'loss',
+      ),
+      hookChange(
+        'orator_licence_lost_square', 'A Quiet Square', 'taken away for firewood',
+        'The crate has been taken away for firewood, and the square is quiet. He began there, and he voted it shut.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_ORATOR: readonly UnifiedActionTemplate[] = [
   ORATOR_WITHOUT_A_CROWD,
   ORATOR_PAY_FOR_THE_DOOR,
@@ -658,4 +767,5 @@ export const FIRST_THREAD_ORATOR: readonly UnifiedActionTemplate[] = [
   ORATOR_THE_PAINTED_SQUARE,
   ORATOR_HIS_OLD_CRATE,
   ORATOR_FORTY_MARKS,
+  ORATOR_THE_LICENCE,
 ];
