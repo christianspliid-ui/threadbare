@@ -255,6 +255,12 @@ const PLAYED_OPENINGS = [
   ['vignette.star.templar', 'a'],
   ['vignette.shadow.manipulator', 'b'],
   ['vignette.gold.smuggler', 'a'],
+  ['vignette.gold.merchant', 'b'],
+  ['vignette.gold.patron', 'a'],
+  ['vignette.heart.counselor', 'b'],
+  ['vignette.veil.runecaster', 'a'],
+  ['vignette.veil.empath', 'b'],
+  ['vignette.heart.martyr', 'a'],
 ];
 const openingArgs = seed => {
   const [vignette, pole] = PLAYED_OPENINGS[seeds.indexOf(seed) % PLAYED_OPENINGS.length];
