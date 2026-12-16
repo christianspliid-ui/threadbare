@@ -44,8 +44,13 @@ describe('THR-2196 item 1 — a lost join test is not a joining', () => {
     expect(t, `${id} is registered`).toBeDefined();
     for (const outcome of LOSING) {
       const v = resolveAftermathVariant(t!.aftermathConfig!, [], outcome);
-      expect((v.reactions ?? []).map(r => r.id), `${id} ${outcome}`).toEqual(['join_deferred']);
-      expect((v.reactions ?? []).flatMap(r => r.effects), `${id} ${outcome}`).toEqual([]);
+      // A loss may leave a mark or a way back (ag.join, 2026-12-16), but never a joining:
+      // the "go on without them" reaction writes nothing, and no reaction moves standing.
+      const reactions = v.reactions ?? [];
+      expect(reactions.map(r => r.id), `${id} ${outcome}`).toContain('join_deferred');
+      expect(reactions.find(r => r.id === 'join_deferred')!.effects, `${id} ${outcome}`).toEqual([]);
+      const kinds = reactions.flatMap(r => r.effects).map(e => e.kind);
+      expect(kinds.filter(k => k.startsWith('faction') || k.startsWith('reputation')), `${id} ${outcome}`).toEqual([]);
     }
   });
 

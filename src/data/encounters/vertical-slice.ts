@@ -2234,13 +2234,52 @@ export const SLICE_BARGAIN_AT_CROSSROADS: UnifiedActionTemplate = {
           // path: the offer fading is not a write, so it stays in the overview.
           // `reactions` omitted, so the base repute gain survives — they did keep
           // their word, clumsily or not.
+          // 2026-12-16 — a clumsy no is still a loss, and a loss leaves something: he
+          // heard the hesitation, so the offer comes round again (the fallback's own
+          // return seed, the same stranger). The reaction restates the repute gain,
+          // because a band's reactions replace the base's.
           failure: {
             overview:
               'The no was said and kept, and it came out clumsier than they meant it to. The ' +
-              'offer walked beside them a mile or two past the treeline before it faded, and ' +
-              'then the road was only a road again. He did not follow. Nothing was promised, ' +
-              'and nothing was taken.',
-            changes: [],
+              'offer walked beside them a mile or two past the treeline before it faded. He did not ' +
+              'follow. He did not need to. He had heard the hesitation in the no, and a man like that ' +
+              'comes back for a hesitation.',
+            changes: [
+              {
+                id: 'slice.crossroads.the_hesitation_heard',
+                kind: 'shell_state',
+                title: 'He Heard the Hesitation',
+                causeClause: 'A clumsy no',
+                detail: 'The offer will come round again.',
+                polarity: 'loss',
+                category: 'path',
+                direction: 'opens',
+                stateNoun: { text: 'seed', tooltipId: 'ui.aftermath_seed' },
+                concepts: [{ text: 'come round again', tooltipId: 'ui.aftermath_seed' }],
+              },
+            ],
+            reactions: [
+              {
+                id: 'slice.crossroads.walk_on_hesitant',
+                label: 'Walk on',
+                intent: 'They kept their word, clumsily. The stranger kept the hesitation.',
+                effects: [
+                  {
+                    kind: 'reputation_tally',
+                    key: SLICE_ROAD_REPUTE_KEY,
+                    delta: SLICE_REPUTE_GAIN,
+                  },
+                  {
+                    kind: 'encounter_seed',
+                    templateId: SLICE_TEMPLATE_IDS.crossroads,
+                    targetAgentId: '$actor',
+                    delayTicks: SLICE_CROSSROADS_RETURN_DELAY_TICKS,
+                    seedLabel: 'The stranger from the crossroads heard a hesitation in the no, and the offer is coming round again.',
+                    inheritContext: true,
+                  },
+                ],
+              },
+            ],
           },
           critical_failure: {
             overview:

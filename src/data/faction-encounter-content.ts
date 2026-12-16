@@ -1350,6 +1350,7 @@ function buildAftermathConfig(templateId: string, templateName: string): BranchA
       // THR-2196: a lost register signing is not a joining. Only ag.join carries
       // the band; the shared contract ending of the other ag templates is unchanged.
       ...(templateId === 'ag.join' ? {
+        outcomeEffects: AG_JOIN_OUTCOME_EFFECTS,
         byOutcome: {
           failure: AG_JOIN_DEFERRED_BAND,
           critical_failure: AG_JOIN_DEFERRED_BAND,
@@ -1360,20 +1361,70 @@ function buildAftermathConfig(templateId: string, templateName: string): BranchA
   };
 }
 
+/** How heavily the veteran's objection weighs when a later scene looks for it (2026-12-16). */
+const AG_JOIN_OBJECTION_SEVERITY = 0.35;
+/** Ticks before a refused petitioner may be called back to the register. */
+const AG_JOIN_RETRY_DELAY_TICKS = 90;
+
 /**
- * THR-2196 — the ending of a lost ag.join. Nothing is written on a deferral,
- * so there is no tally and no chip (Law 56).
+ * The veteran's objection (2026-12-16). A lost signing used to leave nothing behind;
+ * now the guild keeps a note of who spoke against the mortal, and the god may send
+ * them back to the register a season later.
+ */
+const AG_JOIN_OBJECTION_MARK = {
+  kind: 'hidden_mark' as const,
+  category: 'reputation_note' as const,
+  severity: AG_JOIN_OBJECTION_SEVERITY,
+  label: 'A guild veteran objected at the register and had the charter withdrawn',
+  targetAgentId: '$actor',
+  revealFamilies: ['ag.quest', 'ag.social', 'social'],
+};
+
+const AG_JOIN_OUTCOME_EFFECTS = {
+  failure: [AG_JOIN_OBJECTION_MARK],
+  critical_failure: [AG_JOIN_OBJECTION_MARK],
+};
+
+/**
+ * THR-2196 — the ending of a lost ag.join. The veteran's objection is written as a
+ * hidden mark by the fallback's outcome effects, which backs the chip (Law 56).
  */
 const AG_JOIN_DEFERRED_BAND: AftermathOutcomeOverride = {
   overview:
-    'A veteran objected and the clerk withdrew the charter. {name} leaves without a Guild name.',
-  changes: [],
+    'A veteran objected and the clerk withdrew the charter. {name} leaves without a Guild name, '
+    + 'and the veteran has told the hall why.',
+  changes: [
+    {
+      id: 'ag.join.objection',
+      kind: 'reputation',
+      title: 'Spoken Against',
+      detail: 'A guild veteran objected at the register. The hall remembers.',
+      polarity: 'loss',
+      concepts: [{ text: 'objected', tooltipId: 'ui.hidden_mark' }],
+    },
+  ],
   reactionPrompt: 'The Guild said not yet.',
   reactions: [
     {
+      id: 'join_ask_again',
+      label: 'Send them back next season',
+      intent: 'The god does not let a veteran have the last word. In a season the mortal stands at the '
+        + 'register again, and this time the hall knows what was said.',
+      effects: [
+        {
+          kind: 'encounter_seed',
+          templateId: 'ag.join',
+          targetAgentId: '$actor',
+          delayTicks: AG_JOIN_RETRY_DELAY_TICKS,
+          seedLabel: 'The guild register opens again next season, and the veteran who objected will be there.',
+        },
+      ],
+      closeAfterSelection: true,
+    },
+    {
       id: 'join_deferred',
-      label: 'The charter is withdrawn.',
-      intent: 'Not a member yet. The clerk can be asked again another season.',
+      label: 'Let them walk away from it',
+      intent: 'Not every door is worth a second knock. The mortal goes on without the Guild.',
       effects: [],
       closeAfterSelection: true,
     },

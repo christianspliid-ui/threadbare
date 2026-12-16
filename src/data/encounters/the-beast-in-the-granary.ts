@@ -568,6 +568,63 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
               },
             ],
           },
+          failure: {
+            overview: 'The bear went in the end, but not before it went through {name}. It took the far door off '
+              + 'its hinges and a sack of seed corn with it. {cast:keeper} kept the rest of the winter and has not '
+              + 'stopped looking at the blood on the boards.',
+            changes: [
+              {
+                id: 'granary.pos.failure.wound',
+                kind: 'trait',
+                category: 'scar',
+                direction: 'loss',
+                polarity: 'loss',
+                title: 'A Wound',
+                causeClause: 'The bear went through them first',
+                detail: '{actor} carries the marks.',
+                stateNoun: {
+                  text: 'a wound',
+                  entityId: 'trait.condition.wounded',
+                  visualKind: 'attachment',
+                },
+                concepts: [
+                  {
+                    text: 'a wound',
+                    entityId: 'trait.condition.wounded',
+                    visualKind: 'attachment',
+                  },
+                ],
+              },
+            ],
+            reactions: [
+              {
+                id: 'granary.pos.close_it_clean',
+                label: 'Let the wound close clean',
+                intent: 'The store stands and the god takes the hurt off them. The bill is paid in full.',
+                effects: [
+                  {
+                    kind: 'remove_condition',
+                    conditionTraitId: 'trait.condition.wounded',
+                    targetAgentId: '$actor',
+                  },
+                ],
+              },
+              {
+                id: 'granary.pos.keep_the_scar',
+                label: 'Let them keep the scar',
+                intent: 'The wound stays, and so does the story. The keeper will tell it at every harvest, and the '
+                  + 'mortal will carry the proof.',
+                effects: [
+                  {
+                    kind: 'recent_event',
+                    eventType: 'narrative',
+                    message: 'Took a bear off a settlement\'s winter with their own body and kept the scar.',
+                    significance: 0.5,
+                  },
+                ],
+              },
+            ],
+          },
           critical_failure: {
             overview: 'A bear that will not be moved moves the one who tries. {name} came out of the store on their '
               + 'back, the far door standing open and the animal gone into the dark past it. {cast:keeper} put '
@@ -991,6 +1048,34 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       overview: 'The store is open again, however it went. What is left inside it is the settlement\'s to count.',
       changes: [],
       byOutcome: {
+        failure: {
+          overview: '{name} did not get clear of the store cleanly. The bear is still on {location}\'s winter, and '
+            + 'now there is blood on the boards beside it.',
+          changes: [
+                {
+                  id: 'granary.fallback.failure.wound',
+                  kind: 'trait',
+                  category: 'scar',
+                  direction: 'loss',
+                  polarity: 'loss',
+                  title: 'A Wound',
+                  causeClause: 'A bad night in the store',
+                  detail: '{actor} left the store bleeding.',
+                  stateNoun: {
+                    text: 'a wound',
+                    entityId: 'trait.condition.wounded',
+                    visualKind: 'attachment',
+                  },
+                  concepts: [
+                    {
+                      text: 'a wound',
+                      entityId: 'trait.condition.wounded',
+                      visualKind: 'attachment',
+                    },
+                  ],
+                },
+          ],
+        },
         success: {
           overview: 'The store is open again, however it went. What is left inside it is the settlement\'s to count.',
           changes: [],
