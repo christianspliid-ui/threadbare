@@ -15,10 +15,17 @@
  *
  * The half-measure (one priest told quietly, and a wall that cracked in front of
  * everyone) goes the first way: the town knows. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `nothing_but_footings` (stopped it: a woman from the hills,
+ * Ysane Thorn, asks the priests about the spring under the temple, and the priest calls on
+ * him to say there is none) and `bertils_bank` (shored it quietly: the river bank under the
+ * mason's own house is going).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
+  THREAD_BOND_LOSS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +41,8 @@ export const GEOMANCER_A_DATE_FOR_MIDSUMMER_ID = 'first.geomancer.a_date_for_mid
 export const GEOMANCER_THE_OLD_CHAMBER_ID = 'first.geomancer.the_old_chamber';
 export const GEOMANCER_WHAT_THE_TIMBER_WILL_BEAR_ID = 'first.geomancer.what_the_timber_will_bear';
 export const GEOMANCER_THE_NEXT_FESTIVAL_ID = 'first.geomancer.the_next_festival';
+export const GEOMANCER_NOTHING_BUT_FOOTINGS_ID = 'first.geomancer.nothing_but_footings';
+export const GEOMANCER_BERTILS_BANK_ID = 'first.geomancer.bertils_bank';
 
 /** Refusing the priests the one word they sent for him to say. */
 const A_DATE_FOR_MIDSUMMER_DIFFICULTY = 0.55;
@@ -43,9 +52,14 @@ const THE_OLD_CHAMBER_DIFFICULTY = 0.55;
 const WHAT_THE_TIMBER_WILL_BEAR_DIFFICULTY = 0.6;
 /** The same door, with nothing changed but him. */
 const THE_NEXT_FESTIVAL_DIFFICULTY = 0.65;
+/** Contradicting a priest, in his own temple, in front of the town. */
+const NOTHING_BUT_FOOTINGS_DIFFICULTY = 0.55;
+/** Telling a proud mason, to his face, that he has built on the wrong ground. */
+const BERTILS_BANK_DIFFICULTY = 0.5;
 
 const sorrel = threadPerson('sorrel', 'Aldwin Sorrel', 'priest', 'priest_who_warned_him_off');
 const bertil = threadPerson('bertil', 'Bertil', 'laborer', 'the_mason');
+const ysane = threadPerson('ysane', 'Ysane Thorn', 'elder', 'woman_from_the_hill_farms');
 
 export const GEOMANCER_A_DATE_FOR_MIDSUMMER: UnifiedActionTemplate = threadScene({
   id: GEOMANCER_A_DATE_FOR_MIDSUMMER_ID,
@@ -196,12 +210,14 @@ export const GEOMANCER_THE_OLD_CHAMBER: UnifiedActionTemplate = threadScene({
     failure: '{name} filled the old chamber under the temple with rubble, as the priests asked.',
   },
   onWon: [
+    threadSeed(GEOMANCER_NOTHING_BUT_FOOTINGS_ID, THREAD_AFTER_DELAY_TICKS, 'In the hill farms they still tell of a spring the temple was built over. Somebody there heard that the priests have been digging.'),
     threadBond('bertil', true),
     threadBond('sorrel', false),
     { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
     threadEvent('{name} and {cast:bertil} left the old chamber under the temple standing, with a drain and a stair. The footings have stopped moving.'),
   ],
   onLost: [
+    threadSeed(GEOMANCER_NOTHING_BUT_FOOTINGS_ID, THREAD_AFTER_DELAY_TICKS, 'In the hill farms they still tell of a spring the temple was built over. Somebody there heard that the priests have been digging.'),
     threadBond('sorrel', true),
     threadMark('secret_knowledge', 'Knows there is a buried spring under the temple, still running into the rubble'),
     threadEvent('The room under the temple has been filled and bricked up. {cast:bertil} scratched the date in the mortar.'),
@@ -394,12 +410,14 @@ export const GEOMANCER_THE_NEXT_FESTIVAL: UnifiedActionTemplate = threadScene({
     failure: '{name} went under the temple floor again while the harvest festival sang above him.',
   },
   onWon: [
+    threadSeed(GEOMANCER_BERTILS_BANK_ID, THREAD_AFTER_DELAY_TICKS, 'The mason has been building himself a house by the river, on his own time. The bank there is clay over sand.'),
     threadBond('sorrel', true),
     threadBond('bertil', true),
     { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
     threadEvent('{name} stopped the harvest festival at the temple door and told the square what the floor stood on.'),
   ],
   onLost: [
+    threadSeed(GEOMANCER_BERTILS_BANK_ID, THREAD_AFTER_DELAY_TICKS, 'The mason has been building himself a house by the river, on his own time. The bank there is clay over sand.'),
     threadBond('bertil', false),
     threadMark('debt', 'Let three hundred people sing on a floor he was wedging from below'),
     threadEvent('The harvest festival was kept in the temple. {name} and {cast:bertil} were under the floor with wedges throughout.'),
@@ -442,9 +460,206 @@ export const GEOMANCER_THE_NEXT_FESTIVAL: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const GEOMANCER_NOTHING_BUT_FOOTINGS: UnifiedActionTemplate = threadScene({
+  id: GEOMANCER_NOTHING_BUT_FOOTINGS_ID,
+  name: 'Nothing But Footings',
+  reach: 'stone',
+  difficulty: NOTHING_BUT_FOOTINGS_DIFFICULTY,
+  stakes: {
+    goal: 'say before the town that the spring is there',
+    risk: 'say there is nothing under the temple but footings',
+    won: 'said before the town that the spring was there',
+    lost: 'said there was nothing under the temple but footings',
+  },
+  description: 'A woman from the hills has asked the priests about the old spring under the temple. The priest has called on {name} to say there is none.',
+  purposeLine: 'Say it is there',
+  cast: [ysane, sorrel],
+  scene:
+    '{cast:ysane} has walked down from the hill farms with a jar. She is very old. Her people have a story of a spring in a stone basin, where children were brought to be named, before there was a temple on top of it. ' +
+    'She has heard that the priests have been digging under the north footing. She has come to the temple steps, on a market day, to ask whether the water is still running, and whether she may fill her jar. ' +
+    '{cast:sorrel} has answered her kindly, in front of a good many people. He says it is a pretty story. He says there is nothing under the temple but footings, and that the town\'s own geomancer, who has had his palm on every stone of the cellar, will tell her so. ' +
+    'He has turned to {name}. So has the market. ' +
+    '{name} knows exactly what is under the north footing. He can feel it from here.',
+  won: '{name} said that there was a spring, and a basin, older than the temple by a long way, and that the water was running now. {cast:sorrel} closed his eyes. {cast:ysane} nodded, as if she had been told the time.',
+  lost: '{name} said that he had found footings, and old workings, and damp, as one does. Every word was true. {cast:ysane} looked at him for a while, and then at the jar, and thanked the priest for his trouble.',
+  dealTags: ['presence', 'lore'],
+  cards: [
+    {
+      id: 'geomancer.water_under_the_steps',
+      name: 'Water Under The Steps',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Bring the sound of the spring up through the temple steps, loud enough for him alone.',
+      won: 'He could hear it under the steps, plain as a tap. It was absurd to stand on it and say it was not there.',
+      lost: 'He could hear it under the steps, plain as a tap. Nobody else could. That made it easy.',
+    },
+    {
+      id: 'geomancer.older_hands',
+      name: 'Older Hands',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Let him feel through his palm the hands that cut the basin, and how carefully.',
+      won: 'He felt the cutting of the basin: slow, exact, done by someone who loved the place. He could not call that damp.',
+      lost: 'He felt the cutting of the basin. They were three hundred years dead, he told himself, and the priest was standing next to him.',
+    },
+  ],
+  told: {
+    initiation: 'A woman from the hill farms has asked on the temple steps whether the old spring still runs, and the priest has called {name} to answer.',
+    success: '{name} told the town, on the temple steps, that an older holy spring runs under the north footing.',
+    failure: '{name} told a woman from the hills that he had found footings and damp under the temple, and no more.',
+  },
+  onWon: [
+    threadBond('ysane', true),
+    { kind: 'bond_change', withAgentId: '$cast:sorrel', sentimentDelta: THREAD_BOND_LOSS, trustDelta: THREAD_BOND_LOSS },
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} said on the temple steps that the temple stands on an older spring. {cast:ysane} of the hill farms had asked.'),
+  ],
+  onLost: [
+    threadBond('ysane', false),
+    threadMark('concealed_action', 'Told the town there was only damp under the temple'),
+    threadEvent('{cast:ysane} walked down from the hill farms to ask after a spring. {name} told her there was damp under the temple, as one finds.'),
+  ],
+  wonEnding: {
+    overview:
+      'The priests held a chapter about it that lasted two days. In the end they could not unsay what the town had heard, and {cast:sorrel}, of all of them, argued that a temple which stands on a spring had better be on good terms with it. ' +
+      'The hill people may come down on the first day of each month and fill their jars. They are civil to the priests and the priests are civil back. ' +
+      '{cast:ysane} filled hers first. She told {name} the water tasted as her grandmother had said it would, which was of nothing at all.',
+    changes: [
+      personChange(
+        'geomancer_footings_won_ysane', 'ysane', 'filled hers first',
+        '{cast:ysane} filled hers first. The hill farms have their spring back one day a month, on his word.',
+        'gain',
+      ),
+      personChange(
+        'geomancer_footings_won_sorrel', 'sorrel', 'on good terms with it',
+        '{cast:sorrel} argued that the temple had better be on good terms with it. He has not forgiven {name}, and he has changed his mind.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:ysane} went home with an empty jar. She was too old to make the walk a second time, and she did not. ' +
+      '{cast:sorrel} thanked {name} afterwards, privately, for his discretion. He said the town was not ready. ' +
+      'The water is still running. He can feel it under the square whenever he crosses. It is the one thing in the town that he knows for certain, and he has said in public that it is damp.',
+    changes: [
+      personChange(
+        'geomancer_footings_lost_sorrel', 'sorrel', 'thanked him for his discretion',
+        '{cast:sorrel} thanked him for his discretion. The priests know now that the geomancer will keep a thing quiet if he is asked in front of people.',
+        'loss',
+      ),
+      hookChange(
+        'geomancer_footings_lost_jar', 'An Empty Jar', 'an empty jar',
+        'An old woman went home to the hills with an empty jar. Her people\'s story of the spring now ends with the town saying it was never there.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const GEOMANCER_BERTILS_BANK: UnifiedActionTemplate = threadScene({
+  id: GEOMANCER_BERTILS_BANK_ID,
+  name: 'Bertil\'s Bank',
+  reach: 'stone',
+  difficulty: BERTILS_BANK_DIFFICULTY,
+  stakes: {
+    goal: 'tell the mason to his face that his bank is going',
+    risk: 'shore the mason\'s bank quietly, at night',
+    won: 'told the mason to his face that his bank was going',
+    lost: 'shored the mason\'s bank quietly, at night',
+  },
+  description: 'The mason who propped the temple with {name} has built himself a house by the river. The bank under it is moving.',
+  purposeLine: 'Tell him to his face',
+  cast: [bertil],
+  scene:
+    '{cast:bertil} has built himself a house, at last, on a plot by the river that he got cheaply. It is good work. He laid every stone of it in the evenings, and his wife has hung the door. ' +
+    '{name} walked past it this morning and stopped. The bank is clay over running sand. It has begun to go, a finger\'s width, at the upstream corner. One wet spring will take the corner, and then the wall. ' +
+    'He knows what {cast:bertil} is like about his own work. He knows what the two of them have already been through under a floor. The man will not want to hear from him, of all people, that he chose bad ground. ' +
+    'There is another way, and it is one {name} is practised at. A dozen stakes and a bag of wedges, driven at night from the river side, would hold that corner for a year or two. Nobody would have to be told anything.',
+  won: '{name} knocked on the new door and said it straight: the upstream corner, clay over sand, a finger gone already. {cast:bertil} went red, and then went out with him in his shirtsleeves to look.',
+  lost: '{name} came back after dark with stakes and a mallet wrapped in sacking. He drove them from the river side, between the hours when the dog barks. The corner stopped moving.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'geomancer.the_door_she_hung',
+      name: 'The Door She Hung',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.warmth',
+      effect: 'Let him hear the children inside the house, through the new door, as he stands deciding.',
+      won: 'He heard the two children laughing behind the door. He was not going to leave them over a thing only he knew about.',
+      lost: 'He heard the two children laughing behind the door. He could not be the one to stop that.',
+    },
+    {
+      id: 'geomancer.sand_running',
+      name: 'Sand Running',
+      sphere: 'entropy',
+      cost: 2,
+      picture: 'generic.decay',
+      effect: 'Let him feel the sand under the clay move a whole spring\'s worth in one breath.',
+      won: 'He felt a whole wet spring go through the bank at once, and where the corner ended up. Stakes would not have held it. He knocked.',
+      lost: 'He felt a whole wet spring go through the bank at once. He thought: stakes, and more of them.',
+    },
+  ],
+  told: {
+    initiation: '{name} has felt the river bank moving under the house the mason built for himself.',
+    success: '{name} told the mason to his face that the bank under his new house was going.',
+    failure: '{name} staked the bank under the mason\'s house at night and told him nothing.',
+  },
+  onWon: [
+    threadBond('bertil', true),
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} told {cast:bertil} the mason that his own house stood on a failing bank, and the two of them dug it out.'),
+  ],
+  onLost: [
+    threadMark('concealed_action', 'Staked a friend\'s river bank at night and said nothing'),
+    threadEvent('Somebody drove a dozen stakes into the river bank under {cast:bertil}\'s house at night. {name} has not mentioned it.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:bertil} swore for a quarter of an hour, mostly at the man who sold him the plot. Then he asked what it wanted. ' +
+      'They took the upstream corner down between them and carried the footing through the sand to gravel, on a pier, which {name} placed and {cast:bertil} built. It took a month of evenings. ' +
+      '{cast:bertil} said that he would rather be told a hard thing at his own door than find a stranger\'s wedges under his floor. He said he had had enough of the second for one lifetime.',
+    changes: [
+      personChange(
+        'geomancer_bank_won_bertil', 'bertil', 'rather be told a hard thing',
+        '{cast:bertil} would rather be told a hard thing at his own door. His house stands on gravel, and he knows why.',
+        'gain',
+      ),
+      hookChange(
+        'geomancer_bank_won_knock', 'He Knocked', 'placed and',
+        'A pier he placed and the mason built holds the corner. He has told someone to their face, once, before it was a matter of minutes.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The stakes held through the spring. In the summer {cast:bertil} found them, when the river dropped: a dozen, driven by someone who knew exactly where. ' +
+      'He knew whose work it was. He did not come to say thank you. He came to ask how long {name} had known, and whether there was anything else under his family that he had not been told. ' +
+      'There is a second weak place, further down the bank. {name} had been meaning to see to it.',
+    changes: [
+      personChange(
+        'geomancer_bank_lost_bertil', 'bertil', 'found them',
+        '{cast:bertil} found them when the river dropped. He does not want his house held up by a man who will not knock.',
+        'loss',
+      ),
+      hookChange(
+        'geomancer_bank_lost_second', 'A Second Weak Place', 'further down the bank',
+        'There is a second weak place, further down the bank. He props things for people and does not tell them, and he cannot stop.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_GEOMANCER: readonly UnifiedActionTemplate[] = [
   GEOMANCER_A_DATE_FOR_MIDSUMMER,
   GEOMANCER_THE_OLD_CHAMBER,
   GEOMANCER_WHAT_THE_TIMBER_WILL_BEAR,
   GEOMANCER_THE_NEXT_FESTIVAL,
+  GEOMANCER_NOTHING_BUT_FOOTINGS,
+  GEOMANCER_BERTILS_BANK,
 ];

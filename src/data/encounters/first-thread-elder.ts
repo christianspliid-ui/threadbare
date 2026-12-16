@@ -15,10 +15,17 @@
  * The half-measure (she sent them away to think, and a boy was hurt in the dark) goes
  * the second way: nothing was settled, and it is being settled without her.
  * Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `who_keeps_the_tellings` (the old rule: a girl from the
+ * burned valley, Edie Burnley, asks to learn the tellings, which have always gone to the
+ * village-born) and `the_drover` (a new rule: a drover, Corin Tash, brings two hundred
+ * thirsty cattle to the well in a dry month).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
+  THREAD_BOND_LOSS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +41,8 @@ export const ELDER_NO_MORE_THAN_THAT_ID = 'first.elder.no_more_than_that';
 export const ELDER_THE_SECOND_WELL_ID = 'first.elder.the_second_well';
 export const ELDER_UNINVITED_ID = 'first.elder.uninvited';
 export const ELDER_SET_IT_DOWN_ID = 'first.elder.set_it_down';
+export const ELDER_WHO_KEEPS_THE_TELLINGS_ID = 'first.elder.who_keeps_the_tellings';
+export const ELDER_THE_DROVER_ID = 'first.elder.the_drover';
 
 /** Telling a widow that her dead bought her only so much. */
 const NO_MORE_THAN_THAT_DIFFICULTY = 0.55;
@@ -43,9 +52,15 @@ const THE_SECOND_WELL_DIFFICULTY = 0.6;
 const UNINVITED_DIFFICULTY = 0.6;
 /** Making a rule, having only ever remembered them. */
 const SET_IT_DOWN_DIFFICULTY = 0.55;
+/** Giving the village's memory to a child the village did not bear. */
+const WHO_KEEPS_THE_TELLINGS_DIFFICULTY = 0.5;
+/** Holding to her own words when the whole village, for once united, wants her to take them back. */
+const THE_DROVER_DIFFICULTY = 0.55;
 
 const marit = threadPerson('marit', 'Marit Harrow', 'elder', 'widow_of_old_harrow');
 const wat = threadPerson('wat', 'Wat Burnley', 'laborer', 'speaker_for_the_burned_valley');
+const edie = threadPerson('edie', 'Edie Burnley', 'civilian', 'girl_from_the_burned_valley');
+const corin = threadPerson('corin', 'Corin Tash', 'wanderer', 'drover_on_the_dry_road');
 
 export const ELDER_NO_MORE_THAN_THAT: UnifiedActionTemplate = threadScene({
   id: ELDER_NO_MORE_THAN_THAT_ID,
@@ -196,12 +211,14 @@ export const ELDER_THE_SECOND_WELL: UnifiedActionTemplate = threadScene({
     failure: '{name} gave the newcomers\' well to the Harrows, saying water follows the land.',
   },
   onWon: [
+    threadSeed(ELDER_WHO_KEEPS_THE_TELLINGS_ID, THREAD_AFTER_DELAY_TICKS, 'She is old, and nobody has been taught the tellings after her. A child has been listening at the bench.'),
     threadBond('wat', true),
     threadBond('marit', false),
     { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
     threadEvent('{name} named the burned-valley families as diggers of the well above the mill. The old rule was used against the Harrows for the first time.'),
   ],
   onLost: [
+    threadSeed(ELDER_WHO_KEEPS_THE_TELLINGS_ID, THREAD_AFTER_DELAY_TICKS, 'She is old, and nobody has been taught the tellings after her. A child has been listening at the bench.'),
     threadBond('wat', false),
     threadMark('betrayal', 'Bent the old rule to keep a well for the Harrows that others dug'),
     threadEvent('{name} ruled that the well above the mill is Harrow water. The families who dug it must ask leave to draw from it.'),
@@ -393,12 +410,14 @@ export const ELDER_SET_IT_DOWN: UnifiedActionTemplate = threadScene({
     failure: '{name} settled who mends the rope this year and left the new rule unsaid.',
   },
   onWon: [
+    threadSeed(ELDER_THE_DROVER_ID, THREAD_AFTER_DELAY_TICKS, 'It has not rained in seven weeks. There is dust on the drove road.'),
     threadBond('marit', true),
     threadBond('wat', true),
     { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
     threadEvent('{name} made a rule: whoever drinks, keeps the well. It is the first rule in the village with a living name on it.'),
   ],
   onLost: [
+    threadSeed(ELDER_THE_DROVER_ID, THREAD_AFTER_DELAY_TICKS, 'It has not rained in seven weeks. There is dust on the drove road.'),
     threadBond('marit', false),
     threadBond('wat', false),
     threadMark('reputation_note', 'Broke an old rule and would not put her name to a new one'),
@@ -442,9 +461,209 @@ export const ELDER_SET_IT_DOWN: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const ELDER_WHO_KEEPS_THE_TELLINGS: UnifiedActionTemplate = threadScene({
+  id: ELDER_WHO_KEEPS_THE_TELLINGS_ID,
+  name: 'Who Keeps The Tellings',
+  reach: 'stone',
+  difficulty: WHO_KEEPS_THE_TELLINGS_DIFFICULTY,
+  stakes: {
+    goal: 'teach the tellings to the girl from the burned valley',
+    risk: 'say the tellings are for the village-born',
+    won: 'taught the tellings to the girl from the burned valley',
+    lost: 'said the tellings were for the village-born',
+  },
+  description: 'Nobody has been taught the village\'s rules after {name}. A girl from the burned valley has asked to learn them.',
+  purposeLine: 'Teach her',
+  cast: [edie, marit, wat],
+  scene:
+    '{cast:edie} is ten. She came with the twelve families, and she has sat in the dust beside the bench at every hearing since, where the village children do not bother to. Nobody sent her. ' +
+    'Today she has said the well rule back to {name}, word for word, with the name of the man who made it and the year. She has it right. Then she asked for the next one. ' +
+    'The tellings have always gone to a child of the village, chosen by the elder. {name} has chosen nobody. The village children are not interested, and she is seventy-one. ' +
+    '{cast:marit} has heard about it already and has come to say what everyone knows: that the memory of this place is not for a child who arrived last year on a cart. ' +
+    '{cast:wat} is standing behind his daughter. He has not said a word. He looks as if he expects very little.',
+  won: '{name} told the girl to sit on the bench, beside her and not in the dust, and began with the oldest rule, the one about the boundary oak. {cast:marit} stood and listened to the whole of it with her mouth shut.',
+  lost: '{name} said that the tellings went to the village-born, and that this too was a rule. {cast:edie} asked who had made it, and in what year. {name} found that she did not know.',
+  dealTags: ['presence', 'lore'],
+  cards: [
+    {
+      id: 'elder.the_empty_bench',
+      name: 'The Empty Bench',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Show her the bench twenty years on, with nobody on it, and two families shouting at the well.',
+      won: 'She saw the bench empty and the rules gone with her. A child who could say them back was worth more than a child born in the right house.',
+      lost: 'She saw the bench empty. She told herself there was time yet to find a Harrow child who would listen.',
+    },
+    {
+      id: 'elder.word_for_word',
+      name: 'Word For Word',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Let her hear the girl\'s recital again, slowly, and how exact it was.',
+      won: 'She heard it again. Not a word was out of place. She had been fifteen before she could do that.',
+      lost: 'She heard it again. Not a word was out of place, and the voice was not a village voice.',
+    },
+  ],
+  told: {
+    initiation: 'A girl from the burned valley has asked {name} to teach her the village\'s tellings.',
+    success: '{name} sat a girl from the burned valley on the elder\'s bench and began to teach her the tellings.',
+    failure: '{name} told a girl from the burned valley that the tellings were only for the village-born.',
+  },
+  onWon: [
+    threadBond('edie', true),
+    threadBond('wat', true),
+    { kind: 'bond_change', withAgentId: '$cast:marit', sentimentDelta: THREAD_BOND_LOSS, trustDelta: 0 },
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} has chosen {cast:edie}, a child of the burned valley, to learn the village\'s tellings after her.'),
+  ],
+  onLost: [
+    threadBond('edie', false),
+    threadMark('reputation_note', 'Turned away the only child who wanted the tellings'),
+    threadEvent('{cast:edie} of the burned valley asked to learn the tellings. {name} said they were for the village-born.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:edie} has eleven of the rules now and wants them faster than {name} can say them. She asks who was wronged each time, which no pupil ever asked before. ' +
+      '{cast:marit} has sent her own grandson to the bench, to sit on the other side, so that it should not all go to one valley. He fidgets. He is learning three. ' +
+      'There will be somebody on the bench when {name} is gone. It will not be anyone the village expected, and the rules will be the same rules.',
+    changes: [
+      personChange(
+        'elder_tellings_won_edie', 'edie', 'has eleven of the rules',
+        '{cast:edie} has eleven of the rules and asks who was wronged each time. The village\'s memory will outlive its elder.',
+        'gain',
+      ),
+      personChange(
+        'elder_tellings_won_marit', 'marit', 'sent her own grandson',
+        '{cast:marit} sent her own grandson to the bench so that it should not all go to one valley. He is learning three.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:edie} went on sitting in the dust for a week, and then did not come. {cast:wat} has her minding goats. ' +
+      'No village child has asked. {name} has started saying the rules over to herself at night, in order, to be sure they are all still there. ' +
+      'Last week she reached the one about the mill leat and could not find the year.',
+    changes: [
+      personChange(
+        'elder_tellings_lost_edie', 'edie', 'minding goats',
+        '{cast:edie} is minding goats. She still has the well rule by heart, and nobody to say it to.',
+        'loss',
+      ),
+      hookChange(
+        'elder_tellings_lost_year', 'A Year She Cannot Find', 'could not find the year',
+        'She reached the rule about the mill leat and could not find the year. The tellings are in one old head, and it has begun to drop them.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const ELDER_THE_DROVER: UnifiedActionTemplate = threadScene({
+  id: ELDER_THE_DROVER_ID,
+  name: 'The Drover',
+  reach: 'stone',
+  difficulty: THE_DROVER_DIFFICULTY,
+  stakes: {
+    goal: 'give the drover water, for a day\'s work on the shaft',
+    risk: 'say the well was only ever for the village',
+    won: 'gave the drover water, for a day\'s work on the shaft',
+    lost: 'said the well was only ever for the village',
+  },
+  description: 'In a dry month a drover has brought two hundred thirsty cattle to the well {name} said belonged to whoever needs it.',
+  purposeLine: 'Keep her word',
+  cast: [corin, marit, wat],
+  scene:
+    'It has not rained in seven weeks. {cast:corin} is a drover, three days from the last water, with two hundred head of cattle and four men. The beasts can smell the well from the road. ' +
+    'He has heard, as far off as the market town, that there is a village where the water belongs to whoever needs it. He has come to ask whether that is so. ' +
+    'The well is a third down already. Two hundred cattle would take it to the mud. ' +
+    '{cast:marit} and {cast:wat} are standing shoulder to shoulder in front of the well-head, which {name} has never seen before. They both say the same thing: she never meant strangers. She never meant cattle. ' +
+    'She said: whoever needs it. They are waiting to hear what she meant.',
+  won: '{name} said she had meant what she said, and that it had a second half: whoever drinks, keeps the well. The cattle would drink in lots of twenty, a lot each dawn, and the drover\'s four men would spend the days deepening the shaft. {cast:corin} spat on his hand.',
+  lost: '{name} said that the rule had been made for neighbours. {cast:corin} said nothing. He looked at the well, and at the twelve families who had been strangers at it a year ago, and turned his cattle back onto the road.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'elder.twelve_families_at_the_well',
+      name: 'Twelve Families At The Well',
+      sphere: 'time',
+      cost: 1,
+      picture: 'generic.memory',
+      effect: 'Lay last year\'s twelve families over the drover\'s herd, standing in the same dust with the same look.',
+      won: 'For a breath it was the burned valley at the well again. She had not turned them back. She could not turn this back and still be the one who had not.',
+      lost: 'For a breath it was the burned valley at the well again. Those had been people, she told herself, and these were cows.',
+    },
+    {
+      id: 'elder.deeper_water',
+      name: 'Deeper Water',
+      sphere: 'matter',
+      cost: 2,
+      picture: 'generic.matter',
+      effect: 'Let her feel how much water lies under the shaft\'s floor, a man\'s height further down.',
+      won: 'She felt cold water a man\'s height under the mud. Four strong men could reach it in three days. It made the rule possible to keep.',
+      lost: 'She felt cold water a man\'s height under the mud. Nobody else could feel it, and she did not think they would take her word.',
+    },
+  ],
+  told: {
+    initiation: 'A drover with two hundred thirsty cattle has asked {name} whether her well belongs to whoever needs it.',
+    success: '{name} gave a drover\'s herd water from the village well, in return for his men deepening the shaft.',
+    failure: '{name} told a drover that the well\'s rule was for neighbours, and sent his herd back onto the dry road.',
+  },
+  onWon: [
+    threadBond('corin', true),
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} held the village well open to {cast:corin}\'s herd in the dry month. His men dug the shaft a man\'s height deeper.'),
+  ],
+  onLost: [
+    threadBond('wat', false),
+    threadMark('reputation_note', 'Said "whoever needs it" and then said she had meant neighbours'),
+    threadEvent('{cast:corin} the drover was turned from the village well in the dry month, with two hundred head.'),
+  ],
+  wonEnding: {
+    overview:
+      'The drover\'s men went down a man\'s height and struck a second spring. The well stands fuller now than it did before the drought. Eleven beasts died waiting their turn, and {cast:corin} did not complain of it. ' +
+      'He has told the drove road that there is a village where the water costs a day\'s digging. Two more herds have come since, and the shaft is lined in stone. ' +
+      '{cast:marit} says it is a ruinous rule. She says it with her bucket full.',
+    changes: [
+      personChange(
+        'elder_drover_won_corin', 'corin', 'told the drove road',
+        '{cast:corin} has told the drove road that the water there costs a day\'s digging. Drovers come to the village now with shovels.',
+        'gain',
+      ),
+      hookChange(
+        'elder_drover_won_rule', 'Whoever Drinks, Keeps The Well', 'fuller now than it did',
+        'The well stands fuller now than it did before the drought. Her rule was tried by two hundred cattle, and it held.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The herd reached the river four days on with sixty head fewer. Drovers remember that kind of thing, and they are the ones who carry the village\'s wool to market. ' +
+      '{cast:wat} had stood against the drover with the rest. Afterwards he said to {name} that he had been waiting a year to hear where the rule stopped, and that now he knew it stopped just past him. ' +
+      'The well held out the dry month. Nobody deepened it.',
+    changes: [
+      personChange(
+        'elder_drover_lost_wat', 'wat', 'stopped just past him',
+        '{cast:wat} knows now that the rule stopped just past him. He is glad of it and ashamed, and trusts it less.',
+        'loss',
+      ),
+      hookChange(
+        'elder_drover_lost_road', 'What The Drove Road Says', 'Drovers remember',
+        'Drovers remember a closed well. The village\'s wool goes to market on their carts, or it did.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_ELDER: readonly UnifiedActionTemplate[] = [
   ELDER_NO_MORE_THAN_THAT,
   ELDER_THE_SECOND_WELL,
   ELDER_UNINVITED,
   ELDER_SET_IT_DOWN,
+  ELDER_WHO_KEEPS_THE_TELLINGS,
+  ELDER_THE_DROVER,
 ];

@@ -15,10 +15,17 @@
  *
  * The half-measure (five courses with his own mortar, late, docked a quarter) goes the
  * first way. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_southerners_wall` (kept to the old way: the steward
+ * asks him to pass or condemn a granary wall Lodd has built with a new sand, and he does
+ * not know) and `the_bridge_contract` (laid six: the lord's bridge is offered to him on
+ * the steward's timetable, with his own warranty on it).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
+  THREAD_BOND_LOSS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +41,8 @@ export const MASON_THE_SOUTHERNER_ID = 'first.mason.the_southerner';
 export const MASON_A_TRIAL_PIER_ID = 'first.mason.a_trial_pier';
 export const MASON_NOT_SURE_ID = 'first.mason.not_sure';
 export const MASON_HIS_OWN_COURSES_ID = 'first.mason.his_own_courses';
+export const MASON_THE_SOUTHERNERS_WALL_ID = 'first.mason.the_southerners_wall';
+export const MASON_THE_BRIDGE_CONTRACT_ID = 'first.mason.the_bridge_contract';
 
 /** Teaching somebody who thinks he already knows. */
 const THE_SOUTHERNER_DIFFICULTY = 0.5;
@@ -43,6 +52,10 @@ const A_TRIAL_PIER_DIFFICULTY = 0.55;
 const NOT_SURE_DIFFICULTY = 0.55;
 /** Pulling down his own work with the town watching. */
 const HIS_OWN_COURSES_DIFFICULTY = 0.6;
+/** Saying "I do not know" with his grandfather's mark behind him. */
+const SOUTHERNERS_WALL_DIFFICULTY = 0.5;
+/** Turning down the best work in the district over two courses a day. */
+const BRIDGE_CONTRACT_DIFFICULTY = 0.55;
 
 const lodd = threadPerson('lodd', 'Lodd Brenner', 'laborer', 'young_mason_from_the_south');
 const hamon = threadPerson('hamon', 'Hamon Vale', 'clerk', 'steward_to_the_lord');
@@ -197,11 +210,13 @@ export const MASON_A_TRIAL_PIER: UnifiedActionTemplate = threadScene({
     failure: '{name} refused to let the quick mortar be tried in his yard.',
   },
   onWon: [
+    threadSeed(MASON_THE_SOUTHERNERS_WALL_ID, THREAD_AFTER_DELAY_TICKS, 'The young southerner has found a different sand. The steward has let him build a granary wall with it.'),
     threadBond('lodd', true),
     { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
     threadEvent('Two piers stand behind {name}\'s yard, one of each mortar, with the same date chalked on both.'),
   ],
   onLost: [
+    threadSeed(MASON_THE_SOUTHERNERS_WALL_ID, THREAD_AFTER_DELAY_TICKS, 'The young southerner has found a different sand. The steward has let him build a granary wall with it.'),
     threadBond('lodd', false),
     threadMark('reputation_note', 'Would not test what he was already sure of'),
     threadEvent('{name} would not have the southern lime mixed in his yard. {cast:lodd} has built his trial pier elsewhere, alone.'),
@@ -393,12 +408,14 @@ export const MASON_HIS_OWN_COURSES: UnifiedActionTemplate = threadScene({
     failure: '{name} had the crack in his wall cramped with iron and rendered over it.',
   },
   onWon: [
+    threadSeed(MASON_THE_BRIDGE_CONTRACT_ID, THREAD_AFTER_DELAY_TICKS, 'The lord wants a bridge over the mill race before the spring floods. The steward has drawn up the terms.'),
     threadBond('lodd', true),
     threadBond('hamon', false),
     { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
     threadEvent('{name} took down the top of his own wall, at his own cost, and stacked the stones in the road.'),
   ],
   onLost: [
+    threadSeed(MASON_THE_BRIDGE_CONTRACT_ID, THREAD_AFTER_DELAY_TICKS, 'The lord wants a bridge over the mill race before the spring floods. The steward has drawn up the terms.'),
     threadBond('hamon', true),
     threadMark('concealed_action', 'Hid a crack in his own wall under iron cramps and render'),
     threadEvent('The crack in the lord\'s new wall has been cramped and rendered over. Three people know that it is there.'),
@@ -441,9 +458,206 @@ export const MASON_HIS_OWN_COURSES: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const MASON_THE_SOUTHERNERS_WALL: UnifiedActionTemplate = threadScene({
+  id: MASON_THE_SOUTHERNERS_WALL_ID,
+  name: 'The Southerner\'s Wall',
+  reach: 'stone',
+  difficulty: SOUTHERNERS_WALL_DIFFICULTY,
+  stakes: {
+    goal: 'tell the steward he cannot judge it before a winter',
+    risk: 'condemn the southerner\'s wall on his own say-so',
+    won: 'told the steward he could not judge it before a winter',
+    lost: 'condemned the southerner\'s wall on his own say-so',
+  },
+  description: 'The steward wants {name} to pass or condemn a wall the young southerner built with a mortar nobody here has seen.',
+  purposeLine: 'Say he does not know',
+  cast: [hamon, lodd],
+  scene:
+    '{cast:lodd} has not given up on the quick mortar. He has found a sharper sand, up the river, and the steward has let him build the lord\'s new granary wall with it. Six courses a day. It is up already. ' +
+    '{cast:hamon} has brought {name} to look at it. He wants one word, from the man whose family has built here for ninety years: sound or not. If it is not, it comes down and the southerner goes home. ' +
+    '{name} has put his palm on it. It is not his grandfather\'s mortar. It is not the stuff that sheds its face in a frost, either. It is a third thing, and he has never seen it through a winter. Nobody has. ' +
+    'His grandfather would have had a word ready. The steward is waiting for it. {cast:lodd} is standing a little way off, not looking at either of them.',
+  won: '{name} said that he did not know. He said it was not the mortar that failed, and not his own, and that anyone who gave a word on it before the thaw was guessing. He told the steward to load nothing on it until then, and to ask him again.',
+  lost: '{name} said it was southern work and would go the way southern work goes. {cast:hamon} nodded, since that was a word he could act on. {cast:lodd} began, quite calmly, to ask what he had felt under his palm, and got no answer.',
+  dealTags: ['insight', 'craft'],
+  cards: [
+    {
+      id: 'mason.an_honest_palm',
+      name: 'An Honest Palm',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Let his palm tell him only what is in the wall, and nothing about who built it.',
+      won: 'His palm told him it was a mortar he had never met. That was all it told him, and he said so.',
+      lost: 'His palm told him it was a mortar he had never met. He took that for a fault.',
+    },
+    {
+      id: 'mason.grandfather_silent',
+      name: 'His Grandfather, Silent',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Take the old man\'s voice out of his head for as long as his hand is on the stone.',
+      won: 'For once the old man had nothing to say. In the quiet he found he had an opinion of his own, and it was that he did not know.',
+      lost: 'The old man went quiet, and he felt the lack of him, and said what the old man would have said.',
+    },
+  ],
+  told: {
+    initiation: 'The steward has asked {name} to pass or condemn a granary wall the young southerner built with a new mortar.',
+    success: '{name} told the steward he could not judge the southerner\'s wall until it had stood a winter.',
+    failure: '{name} condemned the southerner\'s granary wall without knowing what was in it.',
+  },
+  onWon: [
+    threadBond('lodd', true),
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} would not pass or condemn {cast:lodd}\'s granary wall. He said nobody could know before the thaw.'),
+  ],
+  onLost: [
+    threadBond('lodd', false),
+    threadMark('reputation_note', 'Condemned a wall on whose hands had built it'),
+    threadEvent('{cast:lodd}\'s granary wall was pulled down on {name}\'s word, before it had stood a single frost.'),
+  ],
+  wonEnding: {
+    overview:
+      'The wall stood the winter empty, with {name}\'s chalk marks on it at every course. In the thaw he went over it with a bar and a line. Four courses in the middle had moved a hair. The rest had not moved at all. ' +
+      'He told the steward exactly that: good, with a fault he could point to, and worth building again with the fault left out. ' +
+      '{cast:lodd} said that it was the first time anyone in the north had told him what was wrong and not merely that something was. They are mixing the next batch together.',
+    changes: [
+      personChange(
+        'mason_wall_won_lodd', 'lodd', 'mixing the next batch together',
+        '{cast:lodd} and he are mixing the next batch together. There will be a mortar in this district that neither of their grandfathers knew.',
+        'gain',
+      ),
+      hookChange(
+        'mason_wall_won_word', 'A Word That Waits', 'ask him again',
+        'The steward has learned to ask him again after a winter. His "I do not know" is worth more to the lord than another man\'s "sound".',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The granary wall came down in a week. The stones were clean and the mortar had to be chiselled off them, which is not what bad mortar does. The labourers remarked on it. ' +
+      '{cast:lodd} went south before the frost. He took a bag of the upriver sand with him. ' +
+      '{name} rebuilt the wall at four courses a day. It is sound. He will never find out whether the other one was.',
+    changes: [
+      personChange(
+        'mason_wall_lost_lodd', 'lodd', 'went south before the frost',
+        '{cast:lodd} went south before the frost, with a bag of upriver sand. What he had found went with him.',
+        'loss',
+      ),
+      hookChange(
+        'mason_wall_lost_chisel', 'Chiselled Off The Stones', 'had to be chiselled off',
+        'The condemned mortar had to be chiselled off the stones. The labourers noticed, and so did the steward.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const MASON_THE_BRIDGE_CONTRACT: UnifiedActionTemplate = threadScene({
+  id: MASON_THE_BRIDGE_CONTRACT_ID,
+  name: 'The Bridge Contract',
+  reach: 'stone',
+  difficulty: BRIDGE_CONTRACT_DIFFICULTY,
+  stakes: {
+    goal: 'refuse the bridge unless it goes up at his own pace',
+    risk: 'sign for the bridge on the steward\'s timetable',
+    won: 'refused the bridge unless it went up at his own pace',
+    lost: 'signed for the bridge on the steward\'s timetable',
+  },
+  description: 'The lord wants a bridge before the spring floods. The steward has offered it to {name}, with a date on it.',
+  purposeLine: 'Name his own pace',
+  cast: [hamon, lodd],
+  scene:
+    '{cast:hamon} has brought the best piece of work the district will see in twenty years: a stone bridge over the mill race, two arches, the lord\'s arms on the keystone. ' +
+    'It is to be open before the spring floods. He has worked out what that means in courses a day, and the number is six, and there is quick lime ordered. ' +
+    'There is a clause. The mason warrants it for ten years at his own cost. {cast:hamon} says pleasantly that after the business with the wall the lord would like the mason\'s purse to stand behind the mason\'s word. ' +
+    '{name} knows what he knows about six courses. He has had his palm on a crack that came of them. ' +
+    'If he says four, the bridge will not be open by the floods, and {cast:lodd} is in the next room with a clean apron.',
+  won: '{name} said four courses, his own mortar, and open by midsummer, or the lord could find another mason. He said he would warrant that for twenty years and not ten. {cast:hamon} stopped being pleasant and started doing sums.',
+  lost: '{name} signed. He told himself that a bridge is not a wall, that he would watch it closely, that he knew the fault now and could lay around it. {cast:hamon} sanded the ink.',
+  dealTags: ['presence', 'craft'],
+  cards: [
+    {
+      id: 'mason.the_crack_in_his_palm',
+      name: 'The Crack In His Palm',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Put the feel of that hairline crack back under his palm as he reaches for the pen.',
+      won: 'He felt the crack under his palm again, a hair wide. He put the pen down to rub his hand.',
+      lost: 'He felt the crack under his palm again. He signed with the other hand.',
+    },
+    {
+      id: 'mason.flood_water',
+      name: 'Flood Water',
+      sphere: 'force',
+      cost: 2,
+      picture: 'generic.strength',
+      effect: 'Show him the mill race in spate, brown and fast, leaning on two green arches.',
+      won: 'He saw the race in spate against arches a month old. He knew what he would be warranting, and it was not a bridge.',
+      lost: 'He saw the race in spate against arches a month old. They held, in the picture. He let himself believe the picture.',
+    },
+  ],
+  told: {
+    initiation: 'The steward has offered {name} the lord\'s bridge, to be built at six courses a day and warranted from his own purse.',
+    success: '{name} told the steward he would build the lord\'s bridge at four courses a day or not at all.',
+    failure: '{name} signed to build the lord\'s bridge at six courses a day, under his own warranty.',
+  },
+  onWon: [
+    { kind: 'bond_change', withAgentId: '$cast:hamon', sentimentDelta: THREAD_BOND_LOSS, trustDelta: 0.2 },
+    { kind: 'reputation_tally', key: 'stone.positive', delta: 1 },
+    threadEvent('{name} named his own pace for the lord\'s bridge and offered {cast:hamon} twenty years\' warranty on it.'),
+  ],
+  onLost: [
+    threadBond('hamon', true),
+    threadMark('debt', 'Warranted a bridge built faster than he trusts'),
+    threadEvent('{name} has signed {cast:hamon}\'s contract for the lord\'s bridge: six courses a day, and his own purse behind it.'),
+  ],
+  wonEnding: {
+    overview:
+      'The lord was angry for a fortnight and then did his own sums. A bridge that is late is cheaper than a bridge twice. {name} has the work, at four, to midsummer. ' +
+      '{cast:lodd} has been sent to labour on it. He asked, on the first morning, why twenty years and not ten. ' +
+      '{name} said that he was only sure of things he had been given time to be sure of, and that he had learned to charge for the time.',
+    changes: [
+      personChange(
+        'mason_bridge_won_hamon', 'hamon', 'did his own sums',
+        '{cast:hamon} did his own sums and gave way. He does not like the mason, and has stopped setting his pace.',
+        'mixed',
+      ),
+      hookChange(
+        'mason_bridge_won_pace', 'Four Courses, By Contract', 'charge for the time',
+        'He has learned to charge for the time. Four courses a day is written into a lord\'s contract, where the next steward will find it.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The bridge was open a week before the floods, and the lord rode over it with his arms on the keystone. It is handsome. ' +
+      'The floods came and it stood. {name} was down at the race every night of them with a lantern, with his hand on the upstream pier. ' +
+      'It has nine more springs to stand before the warranty runs out. He will be at the race for every one. He is not sure. He has signed that he is.',
+    changes: [
+      personChange(
+        'mason_bridge_lost_hamon', 'hamon', 'has his bridge',
+        '{cast:hamon} has his bridge on his date. He knows now that the mason will sign for six if the work is good enough.',
+        'loss',
+      ),
+      hookChange(
+        'mason_bridge_lost_springs', 'Nine More Springs', 'nine more springs',
+        'The bridge has nine more springs to stand under his warranty. He goes down to it with a lantern whenever the water rises.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_MASON: readonly UnifiedActionTemplate[] = [
   MASON_THE_SOUTHERNER,
   MASON_A_TRIAL_PIER,
   MASON_NOT_SURE,
   MASON_HIS_OWN_COURSES,
+  MASON_THE_SOUTHERNERS_WALL,
+  MASON_THE_BRIDGE_CONTRACT,
 ];
