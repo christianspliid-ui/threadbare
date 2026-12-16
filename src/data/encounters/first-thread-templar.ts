@@ -14,10 +14,16 @@
  * The half-measure (he held, then broke and ran, and it cost the miller's family) goes
  * the second way, so those scenes never say that nobody died. Shape:
  * `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_next_one_to_run` (stood: a deserter from the levy, Coll
+ * Harrow, claims the shrine ground, and this time the men at the gate have the law with
+ * them) and `the_words` (led them: Edda's grandmother is dying and wants the shrine's
+ * words said, and there is no priest).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -33,6 +39,8 @@ export const TEMPLAR_THREE_DEAD_MEN_ID = 'first.templar.three_dead_men';
 export const TEMPLAR_SANCTUARY_ID = 'first.templar.sanctuary';
 export const TEMPLAR_ASH_ID = 'first.templar.ash';
 export const TEMPLAR_THE_TREELINE_AGAIN_ID = 'first.templar.the_treeline_again';
+export const TEMPLAR_THE_NEXT_ONE_TO_RUN_ID = 'first.templar.the_next_one_to_run';
+export const TEMPLAR_THE_WORDS_ID = 'first.templar.the_words';
 
 /** Refusing a village the miracle it wants. */
 const THREE_DEAD_MEN_DIFFICULTY = 0.5;
@@ -42,9 +50,14 @@ const SANCTUARY_DIFFICULTY = 0.55;
 const ASH_DIFFICULTY = 0.5;
 /** Standing where his legs once would not. */
 const TREELINE_AGAIN_DIFFICULTY = 0.6;
+/** Holding a gate against men who are in the right by every law but the shrine's. */
+const NEXT_ONE_TO_RUN_DIFFICULTY = 0.55;
+/** Praying aloud for someone else, to a silence he knows well. */
+const THE_WORDS_DIFFICULTY = 0.5;
 
 const edda = threadPerson('edda', 'Edda Thorn', 'civilian', 'shepherd_girl');
 const rusk = threadPerson('rusk', 'Rusk Varrow', 'mercenary', 'wounded_bandit');
+const coll = threadPerson('coll', 'Coll Harrow', 'soldier', 'deserter_from_the_levy');
 
 export const TEMPLAR_THREE_DEAD_MEN: UnifiedActionTemplate = threadScene({
   id: TEMPLAR_THREE_DEAD_MEN_ID,
@@ -193,12 +206,14 @@ export const TEMPLAR_SANCTUARY: UnifiedActionTemplate = threadScene({
     failure: '{name} stepped out of the shrine gate and let the village take a man who had claimed sanctuary.',
   },
   onWon: [
+    threadSeed(TEMPLAR_THE_NEXT_ONE_TO_RUN_ID, THREAD_AFTER_DELAY_TICKS, 'Word has gone down the valley that the shrine ground held for a bandit. Somebody else needs it.'),
     threadBond('rusk', true),
     threadBond('edda', false),
     { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
     threadEvent('{name} held a shrine gate for {cast:rusk}, a bandit, against the village the bandit had raided.'),
   ],
   onLost: [
+    threadSeed(TEMPLAR_THE_NEXT_ONE_TO_RUN_ID, THREAD_AFTER_DELAY_TICKS, 'Somebody is running for the shrine ground who has not heard what happened at its gate.'),
     threadBond('edda', false),
     threadMark('betrayal', 'Let a man be taken off shrine ground with the words of sanctuary in his mouth'),
     threadEvent('{cast:rusk} claimed sanctuary at a shrine. {name} stepped aside, and the village hanged him from its gate.'),
@@ -388,11 +403,13 @@ export const TEMPLAR_THE_TREELINE_AGAIN: UnifiedActionTemplate = threadScene({
     failure: '{name} led the village up the goat track a second time, and the riders pulled down what it had built.',
   },
   onWon: [
+    threadSeed(TEMPLAR_THE_WORDS_ID, THREAD_AFTER_DELAY_TICKS, 'An old woman in the village is dying, and the shrine has no priest.'),
     threadBond('edda', true),
     { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
     threadEvent('{name} held a half-built shrine with a sword and a dozen men with scythes. The riders did not press it.'),
   ],
   onLost: [
+    threadSeed(TEMPLAR_THE_WORDS_ID, THREAD_AFTER_DELAY_TICKS, 'An old woman in the village is dying, and the shrine has no priest.'),
     threadBond('edda', false),
     threadMark('reputation_note', 'Led the village to the hills a second time'),
     threadEvent('The village followed {name} to the hills a second time. The riders pulled down the new shrine with ropes.'),
@@ -435,9 +452,207 @@ export const TEMPLAR_THE_TREELINE_AGAIN: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const TEMPLAR_THE_NEXT_ONE_TO_RUN: UnifiedActionTemplate = threadScene({
+  id: TEMPLAR_THE_NEXT_ONE_TO_RUN_ID,
+  name: 'The Next One To Run',
+  reach: 'iron',
+  difficulty: NEXT_ONE_TO_RUN_DIFFICULTY,
+  stakes: {
+    goal: 'hold the shrine gate against the reeve\'s men',
+    risk: 'hand the deserter over to the reeve\'s men',
+    won: 'held the shrine gate against the reeve\'s men',
+    lost: 'handed the deserter over to the reeve\'s men',
+  },
+  description: 'A deserter has claimed the shrine ground {name} once stood on, and the reeve\'s men have come for him.',
+  purposeLine: 'Hold the gate',
+  cast: [coll, edda],
+  scene:
+    '{cast:coll} is nineteen. He walked away from the lord\'s levy with a spear that was not his, and he has run two days to put his hand on the shrine stones and say the old words. ' +
+    'He says them wrong. He does not know what happened to the last man who said them here. ' +
+    'Four of the reeve\'s men are at the gate. They are not a mob. They have a warrant with a seal on it, they are polite, and the law is on their side in every court but this one. ' +
+    '{cast:edda} has come up the path behind them. She does not say anything. She wants to see whether the ground is the same for a boy she has no quarrel with. ' +
+    '{name} is in the gate. It is the same gate.',
+  won: '{name} read the warrant, handed it back, and said the ground did not answer to seals. He did not draw. The reeve\'s men looked at the three old graves by the wall and decided to wait outside it.',
+  lost: '{name} read the warrant and found nothing wrong with it. He stepped aside. {cast:coll} was still holding on to the stones when they took him by the collar.',
+  dealTags: ['presence', 'peril'],
+  cards: [
+    {
+      id: 'templar.the_same_gate',
+      name: 'The Same Gate',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Lay the morning of the twenty riders over this one, so that he is standing in both.',
+      won: 'For a breath there were twenty riders in the road, not four men with a paper. Four men with a paper were nothing.',
+      lost: 'For a breath there were twenty riders in the road. Then there were four decent men doing their work, and he had no quarrel with them.',
+    },
+    {
+      id: 'templar.root_his_heels',
+      name: 'Root His Heels',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Make the threshold stone hold his boots the way it holds the gateposts.',
+      won: 'His heels would not lift. By the time they would, he had already said no.',
+      lost: 'His heels held for a moment. Then he found that a man can step aside without lifting them much.',
+    },
+  ],
+  told: {
+    initiation: 'A deserter has claimed sanctuary at the shrine {name} once held, and the reeve\'s men are at its gate with a warrant.',
+    success: '{name} held the shrine gate against the reeve\'s warrant, without drawing his sword.',
+    failure: '{name} read the reeve\'s warrant and stepped out of the shrine gate.',
+  },
+  onWon: [
+    threadBond('coll', true),
+    threadBond('edda', true),
+    { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
+    threadEvent('{name} kept the reeve\'s men out of a shrine for {cast:coll}, a deserter he had never seen before.'),
+  ],
+  onLost: [
+    threadBond('edda', false),
+    threadMark('reputation_note', 'Let the reeve\'s men take a boy off the shrine ground'),
+    threadEvent('{cast:coll} claimed sanctuary at the old shrine and was taken from it by the reeve\'s men. {name} let them pass.'),
+  ],
+  wonEnding: {
+    overview:
+      'The reeve came himself on the third day, annoyed, and agreed that the boy would give back the spear and serve out his term digging the lord\'s ditches and not in his line. ' +
+      'It is not mercy. It is what a reeve does when a gate will not open and he has a harvest to see to. ' +
+      '{cast:edda} said that she had thought it was only bandits he was stubborn about. She brought {cast:coll} bread. She said somebody once did that for a stranger on a wall.',
+    changes: [
+      personChange(
+        'templar_next_won_coll', 'coll', 'digging the lord\'s ditches',
+        '{cast:coll} is digging the lord\'s ditches and not hanging from his gallows. He still says the old words wrong.',
+        'gain',
+      ),
+      hookChange(
+        'templar_next_won_ground', 'Ground That Holds', 'holds against a warrant',
+        'The shrine ground holds against a warrant now, as well as against riders. The reeve has made a note of who stands in its gate.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'A deserter with a stolen spear is hanged; that is the law, and it was done properly, in the market town, a week later. ' +
+      'Nobody could say {name} did wrong. The warrant was good. ' +
+      '{cast:edda} said the shrine was a wall with a gate in it now, and that the village already had one of those.',
+    changes: [
+      personChange(
+        'templar_next_lost_edda', 'edda', 'a wall with a gate in it',
+        '{cast:edda} says the shrine is a wall with a gate in it. She watched it open for a seal.',
+        'loss',
+      ),
+      hookChange(
+        'templar_next_lost_words', 'The Old Words', 'old words bought him nothing',
+        'A boy ran two days to that shrine, and the old words bought him nothing. People will stop teaching them.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const TEMPLAR_THE_WORDS: UnifiedActionTemplate = threadScene({
+  id: TEMPLAR_THE_WORDS_ID,
+  name: 'The Words',
+  reach: 'star',
+  difficulty: THE_WORDS_DIFFICULTY,
+  stakes: {
+    goal: 'say the shrine\'s words over a dying woman',
+    risk: 'tell her he is not the one to say them',
+    won: 'said the shrine\'s words over a dying woman',
+    lost: 'told her he was not the one to say them',
+  },
+  description: 'An old woman of the village is dying and wants the shrine\'s words. There is no priest. They have sent for {name}.',
+  purposeLine: 'Say the words',
+  cast: [edda],
+  scene:
+    '{cast:edda} has not run this time. She walked, and she knocked. ' +
+    'Her grandmother is dying, slowly and in her right mind, and wants the shrine\'s words said over her before she goes. The shrine has not had a priest since before the first fire. ' +
+    '{name} is the only one left who kept its hours. He knows the words. He has said them every dawn for years, to a god who has never once answered, and he has never said them for anyone but himself. ' +
+    '{cast:edda} says her grandmother does not need him to be sure. She needs him to be loud enough to hear.',
+  won: '{name} knelt by the bed and said them, all of them, in the voice he uses for giving orders. Halfway through, the old woman began saying them with him.',
+  lost: '{name} said the words should come from someone they would be true from. {cast:edda} said her grandmother had asked for him by name, and went home to say them herself, as much as she knew.',
+  dealTags: ['presence', 'lore'],
+  cards: [
+    {
+      id: 'templar.the_dawn_hours',
+      name: 'The Dawn Hours',
+      sphere: 'time',
+      cost: 1,
+      picture: 'generic.memory',
+      effect: 'Stack every dawn he has said them alone behind his voice, so that the words come without his deciding.',
+      won: 'The words came the way they come at dawn, before he was awake enough to doubt them.',
+      lost: 'The words rose as they do at dawn, and he was awake, and he stopped them.',
+    },
+    {
+      id: 'templar.an_answer_this_once',
+      name: 'An Answer, This Once',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.blessing',
+      effect: 'Let the room go still around him for a moment, as a room does when something is listening.',
+      won: 'The room went still. He had waited years for that and it frightened him badly. He kept going.',
+      lost: 'The room went still. He told himself it was the wind dropping, and that he would not lie to a dying woman about it.',
+    },
+  ],
+  told: {
+    initiation: 'A dying woman has asked for the shrine\'s words, and {name} is the only one left who knows them all.',
+    success: '{name} said the shrine\'s words over a dying woman, aloud, to the end.',
+    failure: '{name} would not say the shrine\'s words over a dying woman, because he did not know that anyone heard them.',
+  },
+  onWon: [
+    threadBond('edda', true),
+    { kind: 'reputation_tally', key: 'star.positive', delta: 1 },
+    threadEvent('{name} said the shrine\'s rites at a deathbed in the village. He is not a priest. Nobody else knew the words.'),
+  ],
+  onLost: [
+    threadBond('edda', false),
+    threadMark('soul_diminishment', 'Kept his prayers to himself when a dying woman asked for them'),
+    threadEvent('{cast:edda} said what she knew of the shrine\'s words over her grandmother. {name}, who knows them all, was not there.'),
+  ],
+  wonEnding: {
+    overview:
+      'She died two nights later, easily. The village has asked him since for a naming and for a blessing on the seed corn, and he has done both, badly at first. ' +
+      'He still does not know that anything hears him. He has found that this is not the question people are asking. ' +
+      '{cast:edda} said her grandmother\'s last sensible remark was that he gabbled the middle part.',
+    changes: [
+      personChange(
+        'templar_words_won_edda', 'edda', 'sends people to him',
+        '{cast:edda} sends people to him now when they want the words said. She tells them he gabbles the middle.',
+        'gain',
+      ),
+      hookChange(
+        'templar_words_won_hours', 'The Hours, Kept Aloud', 'for other people',
+        'He says the shrine\'s words for other people now. It has had no priest in a generation, and it has him.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:edda} knew the first part and the last line. Her grandmother died between them, patiently. ' +
+      '{name} said the whole of it at dawn, as he always does, alone, facing the hill. ' +
+      'He has kept faith for years with a god who does not answer, and when someone asked him for a little of it he would not answer either.',
+    changes: [
+      personChange(
+        'templar_words_lost_edda', 'edda', 'said them herself',
+        '{cast:edda} said them herself, the part she knew. She will not knock on his door again.',
+        'loss',
+      ),
+      hookChange(
+        'templar_words_lost_dawn', 'Said To Nobody', 'alone, at dawn',
+        'He still says the words alone, at dawn. When he is gone nobody in the village will know the middle part.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_TEMPLAR: readonly UnifiedActionTemplate[] = [
   TEMPLAR_THREE_DEAD_MEN,
   TEMPLAR_SANCTUARY,
   TEMPLAR_ASH,
   TEMPLAR_THE_TREELINE_AGAIN,
+  TEMPLAR_THE_NEXT_ONE_TO_RUN,
+  TEMPLAR_THE_WORDS,
 ];

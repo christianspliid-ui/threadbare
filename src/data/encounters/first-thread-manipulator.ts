@@ -14,11 +14,17 @@
  * The half-measure (she sold him something true and worthless) goes the first way, so
  * those scenes say he did not get what he came for and never that Tamsin was warned.
  * Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `his_own_entry` (sent him away: the ferryman, Perrin Vole,
+ * brings a coin to buy silence about himself, which would be a new trade for her) and
+ * `how_he_got_the_mill` (sold the mill: the reeve's clerk, Alder Wynn, asks how Gault came
+ * by it).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
   THREAD_BOND_LOSS,
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +40,8 @@ export const MANIPULATOR_ON_SOMEONES_LIST_ID = 'first.manipulator.on_someones_li
 export const MANIPULATOR_WHAT_SHE_KNOWS_ID = 'first.manipulator.what_she_knows';
 export const MANIPULATOR_WHO_SOLD_HER_ID = 'first.manipulator.who_sold_her';
 export const MANIPULATOR_WOULD_KILL_TO_BURY_ID = 'first.manipulator.would_kill_to_bury';
+export const MANIPULATOR_HIS_OWN_ENTRY_ID = 'first.manipulator.his_own_entry';
+export const MANIPULATOR_HOW_HE_GOT_THE_MILL_ID = 'first.manipulator.how_he_got_the_mill';
 
 /** Refusing when the price is her own secret. */
 const ON_SOMEONES_LIST_DIFFICULTY = 0.55;
@@ -43,9 +51,15 @@ const WHAT_SHE_KNOWS_DIFFICULTY = 0.5;
 const WHO_SOLD_HER_DIFFICULTY = 0.55;
 /** Turning down the second purse after taking the first. */
 const WOULD_KILL_TO_BURY_DIFFICULTY = 0.55;
+/** Turning down money that is being pressed on her for doing nothing. */
+const HIS_OWN_ENTRY_DIFFICULTY = 0.5;
+/** Putting her own name into an account, in front of a man who writes things down. */
+const HOW_HE_GOT_THE_MILL_DIFFICULTY = 0.55;
 
 const gault = threadPerson('gault', 'Marten Gault', 'broker', 'man_with_the_purse');
 const tamsin = threadPerson('tamsin', 'Tamsin', 'civilian', 'widow_of_the_miller');
+const perrin = threadPerson('perrin', 'Perrin Vole', 'laborer', 'ferryman');
+const alder = threadPerson('alder', 'Alder Wynn', 'clerk', 'clerk_of_the_reeve');
 
 export const MANIPULATOR_ON_SOMEONES_LIST: UnifiedActionTemplate = threadScene({
   id: MANIPULATOR_ON_SOMEONES_LIST_ID,
@@ -195,11 +209,13 @@ export const MANIPULATOR_WHAT_SHE_KNOWS: UnifiedActionTemplate = threadScene({
     failure: '{name} told the miller\'s widow about the mill and kept the worse secret back.',
   },
   onWon: [
+    threadSeed(MANIPULATOR_HIS_OWN_ENTRY_ID, THREAD_AFTER_DELAY_TICKS, 'The widow has told people that she asked the listener what was known about her, and was answered.'),
     threadBond('tamsin', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} gave {cast:tamsin} back two secrets about herself, and the names of everyone who holds them.'),
   ],
   onLost: [
+    threadSeed(MANIPULATOR_HIS_OWN_ENTRY_ID, THREAD_AFTER_DELAY_TICKS, 'The widow has told people that the listener warned her. Others have started to wonder what is on the list.'),
     threadMark('secret_knowledge', 'Kept back from the miller\'s widow the secret that could cost her life'),
     threadEvent('{cast:tamsin} was told by {name} that her mill is at risk. She was not told the rest.'),
   ],
@@ -383,12 +399,14 @@ export const MANIPULATOR_WOULD_KILL_TO_BURY: UnifiedActionTemplate = threadScene
     failure: '{name} sold the secret that could cost the miller\'s widow her life.',
   },
   onWon: [
+    threadSeed(MANIPULATOR_HOW_HE_GOT_THE_MILL_ID, THREAD_AFTER_DELAY_TICKS, "The reeve has started to wonder how a stranger came to own a widow's mill so cheaply."),
     { kind: 'bond_change', withAgentId: '$cast:gault', sentimentDelta: THREAD_BOND_LOSS, trustDelta: THREAD_BOND_LOSS },
     threadBond('tamsin', true),
     { kind: 'reputation_tally', key: 'shadow.positive', delta: 1 },
     threadEvent('{cast:gault} offered {name} a heavier purse for the rest of what she knew about {cast:tamsin}, and left with it unspent.'),
   ],
   onLost: [
+    threadSeed(MANIPULATOR_HOW_HE_GOT_THE_MILL_ID, THREAD_AFTER_DELAY_TICKS, "The reeve has started to wonder how a stranger came to own a widow's mill so cheaply."),
     threadBond('tamsin', false),
     threadMark('betrayal', 'Sold the secret that could cost the miller\'s widow her life'),
     threadEvent('{cast:gault} bought from {name} the last thing she knew about {cast:tamsin}.'),
@@ -431,9 +449,206 @@ export const MANIPULATOR_WOULD_KILL_TO_BURY: UnifiedActionTemplate = threadScene
   },
 });
 
+export const MANIPULATOR_HIS_OWN_ENTRY: UnifiedActionTemplate = threadScene({
+  id: MANIPULATOR_HIS_OWN_ENTRY_ID,
+  name: 'His Own Entry',
+  reach: 'veil',
+  difficulty: HIS_OWN_ENTRY_DIFFICULTY,
+  stakes: {
+    goal: 'tell the ferryman what she holds and take no coin',
+    risk: 'take the ferryman\'s coin to keep it quiet',
+    won: 'told the ferryman what she held and took no coin',
+    lost: 'took the ferryman\'s coin to keep it quiet',
+  },
+  description: 'The ferryman has come to {name} with a coin. He wants to buy what she knows about him, so that nobody else can.',
+  purposeLine: 'Take no coin',
+  cast: [perrin, tamsin],
+  scene:
+    '{cast:tamsin} has told people. She did not mean harm by it. She said that she had asked {name} what there was to know about her, and had been answered, and that it had been worth the asking. ' +
+    'So {cast:perrin} is at the table. He is the ferryman. He has a coin in his fist, and he is sweating. ' +
+    'He does not ask what {name} knows. He would rather not hear it said. He puts the coin down and says it is for her to go on not telling anyone, and that there will be another at midsummer. ' +
+    '{name} has sold secrets to strangers all her life. Nobody has ever offered to pay her to keep one. There are sixty names on the list, and every one of them has a coin.',
+  won: '{name} pushed the coin back and told him what she had: one thing, eleven years old, and who told her. She said it was his now. {cast:perrin} sat down heavily and asked if that was all.',
+  lost: '{name} put her hand over the coin. She said it would be safe with her. {cast:perrin} thanked her three times on his way out.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'manipulator.sixty_coins',
+      name: 'Sixty Coins',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Show her the table a year from now: sixty coins at each quarter day, and what the valley calls her.',
+      won: 'She saw sixty coins on the table and sixty people crossing the road to avoid her door. She took her hand away.',
+      lost: 'She saw sixty coins on the table, every quarter day, for nothing. She had been poor a long time.',
+    },
+    {
+      id: 'manipulator.flour_on_her_hands',
+      name: 'Flour On Her Hands',
+      sphere: 'life',
+      cost: 1,
+      picture: 'generic.warmth',
+      effect: 'Put the smell of the widow\'s flour on her fingers as she reaches for the coin.',
+      won: 'Her fingers smelled of bread. She used them to push the coin back.',
+      lost: 'Her fingers smelled of bread. She wiped them on her apron first.',
+    },
+  ],
+  told: {
+    initiation: 'The ferryman has offered {name} a coin every quarter day to keep what she knows about him to herself.',
+    success: '{name} told the ferryman what she knew of him, gave it up, and took no coin for it.',
+    failure: '{name} took the ferryman\'s coin to keep quiet about him.',
+  },
+  onWon: [
+    threadBond('perrin', true),
+    { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
+    threadEvent('{cast:perrin} tried to pay {name} for her silence. She told him what she knew and sent him home with his coin.'),
+  ],
+  onLost: [
+    threadBond('perrin', false),
+    threadMark('debt', 'Took a neighbour\'s coin to keep his secret'),
+    threadEvent('{cast:perrin} pays {name} at each quarter day. Neither of them has said aloud what for.'),
+  ],
+  wonEnding: {
+    overview:
+      'It was a small thing, in the end: a drowned passenger\'s purse, kept, eleven years ago. {cast:perrin} had carried it as if it were a murder. ' +
+      'Three more came that month, and she told each of them what she had and struck it out while they watched. ' +
+      'The list is shorter. People have started to sit at her table and tell her things that are not secrets, which she does not know how to file.',
+    changes: [
+      personChange(
+        'manipulator_entry_won_perrin', 'perrin', 'has his entry back',
+        '{cast:perrin} has his entry back, and has stopped sweating when he ferries her over.',
+        'gain',
+      ),
+      hookChange(
+        'manipulator_entry_won_list', 'A Shorter List', 'struck out while they watched',
+        'Four entries were struck out while they watched. The valley is a little less afraid of her, and she is a little poorer.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The second coin came at midsummer, and a third from the cooper, who had heard that there was an arrangement to be had. ' +
+      'She has never earned so easily. Nobody tells her anything new. ' +
+      '{cast:tamsin} still sends flour. She does not know that she showed the valley how to be afraid of {name} in a regular way.',
+    changes: [
+      personChange(
+        'manipulator_entry_lost_perrin', 'perrin', 'pays at each quarter day',
+        '{cast:perrin} pays at each quarter day. He ferries her over for nothing and does not meet her eye.',
+        'loss',
+      ),
+      hookChange(
+        'manipulator_entry_lost_trade', 'A New Trade', 'an arrangement to be had',
+        'There is an arrangement to be had at her table now. The word for it is an old one, and the reeve knows it.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const MANIPULATOR_HOW_HE_GOT_THE_MILL: UnifiedActionTemplate = threadScene({
+  id: MANIPULATOR_HOW_HE_GOT_THE_MILL_ID,
+  name: 'How He Got The Mill',
+  reach: 'veil',
+  difficulty: HOW_HE_GOT_THE_MILL_DIFFICULTY,
+  stakes: {
+    goal: 'tell the reeve\'s clerk all of it, her own part too',
+    risk: 'sell the clerk half and leave herself out',
+    won: 'told the reeve\'s clerk all of it, her own part too',
+    lost: 'sold the clerk half and left herself out',
+  },
+  description: 'The reeve\'s clerk is asking how a stranger came to own the miller\'s widow\'s mill. He has come to the one who listens.',
+  purposeLine: 'Tell all of it',
+  cast: [alder, gault],
+  scene:
+    '{cast:alder} is the reeve\'s clerk. He is young, and he writes everything down. ' +
+    'A stranger called {cast:gault} holds a mill that a widow held a year ago, and the deed is good, and the price was a third of what a mill is worth. The reeve does not like it. ' +
+    '{cast:alder} has come to {name} because everyone comes to {name}. He opens his purse out of habit and asks what she can tell him about how the man did it. ' +
+    'She can tell him exactly. {cast:gault} did it with one fact, and he bought that fact at this table. ' +
+    'There is a version of the account that is true in every line and has no seller in it.',
+  won: '{name} told him to put his purse away, and then to write. She gave him the fact, the price, the day, and the name of the woman who sold it, which was hers. {cast:alder} looked up at that and she told him to keep writing.',
+  lost: '{name} took his coin and told him what {cast:gault} had held over the widow. She did not say where he got it. {cast:alder} wrote it down and did not think to ask.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'manipulator.the_heavy_purse',
+      name: 'The Heavy Purse',
+      sphere: 'matter',
+      cost: 1,
+      picture: 'generic.matter',
+      effect: 'Give the clerk\'s thin purse, for a moment, the weight of the one she took for the mill.',
+      won: 'The clerk\'s purse sat on the table like the other one had. She would not touch it.',
+      lost: 'The clerk\'s purse sat on the table like the other one had. She had taken that one, too.',
+    },
+    {
+      id: 'manipulator.a_heading_of_her_own',
+      name: 'A Heading Of Her Own',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.focus',
+      effect: 'Make her see her own name on her own list, and the heading she would file it under.',
+      won: 'She read her own entry as she would read anyone\'s, and gave it to him in the same flat voice.',
+      lost: 'She read her own entry and found she already knew what it was worth, and to whom.',
+    },
+  ],
+  told: {
+    initiation: 'The reeve\'s clerk has asked {name} how a stranger came to own the miller\'s widow\'s mill.',
+    success: '{name} told the reeve\'s clerk how the mill was taken, and that she sold the man the means.',
+    failure: '{name} sold the reeve\'s clerk the story of the mill and left her own part out of it.',
+  },
+  onWon: [
+    threadBond('alder', true),
+    { kind: 'bond_change', withAgentId: '$cast:gault', sentimentDelta: THREAD_BOND_LOSS, trustDelta: THREAD_BOND_LOSS },
+    { kind: 'reputation_tally', key: 'veil.positive', delta: 1 },
+    threadEvent('{name} gave the reeve\'s clerk a full account of how {cast:gault} took a widow\'s mill, with her own name in it.'),
+  ],
+  onLost: [
+    threadMark('concealed_action', 'Sold the reeve an account of the mill with her own part left out'),
+    threadEvent('{cast:alder} wrote down how {cast:gault} took the mill. The account does not say who sold him the means.'),
+  ],
+  wonEnding: {
+    overview:
+      'The reeve fined her. It was not a small fine, and it is entered against her name where anyone may read it. ' +
+      'A deed got by threat is no deed, and {cast:gault} has been given until the quarter day to show the court why he should keep the mill. ' +
+      '{cast:alder} said he had never had a witness correct his spelling of her own offence. It is the first thing she has ever put on a record that was not somebody else\'s.',
+    changes: [
+      personChange(
+        'manipulator_mill_won_gault', 'gault', 'has to answer for the mill',
+        '{cast:gault} has to answer for the mill by the quarter day. He knows whose account put him there.',
+        'mixed',
+      ),
+      hookChange(
+        'manipulator_mill_won_record', 'Entered Against Her Name', 'entered against her name',
+        'A fine is entered against her name for selling the widow\'s secret. The valley can read exactly what she is, and that she said so.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The reeve could do nothing with it. A threat nobody can trace is only a hard bargain, and {cast:gault} keeps the mill. ' +
+      '{cast:alder} came back once to ask whether she had remembered anything more. She said no. He paid her for her time. ' +
+      'She has now been paid twice for the widow\'s mill, once by each side.',
+    changes: [
+      personChange(
+        'manipulator_mill_lost_alder', 'alder', 'thinks her a useful woman',
+        '{cast:alder} thinks her a useful woman, and has written her down as a source.',
+        'loss',
+      ),
+      hookChange(
+        'manipulator_mill_lost_twice', 'Paid Twice', 'paid twice',
+        '{name} has been paid twice for one mill. The man who holds it knows she can be bought by anyone, which is a kind of safety for him.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_MANIPULATOR: readonly UnifiedActionTemplate[] = [
   MANIPULATOR_ON_SOMEONES_LIST,
   MANIPULATOR_WHAT_SHE_KNOWS,
   MANIPULATOR_WHO_SOLD_HER,
   MANIPULATOR_WOULD_KILL_TO_BURY,
+  MANIPULATOR_HIS_OWN_ENTRY,
+  MANIPULATOR_HOW_HE_GOT_THE_MILL,
 ];

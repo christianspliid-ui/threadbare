@@ -15,10 +15,16 @@
  *
  * The half-measure (she spilled the cup and stayed) goes the first way, so those
  * scenes never say she left the house. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `no_more_names` (he lived: the paymaster who placed her,
+ * Josse Kell, has the next house and the next name ready) and `what_the_lord_pays` (he
+ * drank: the lord's steward, Aubrey Finch, comes to buy the servant who read the letter).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
+  THREAD_BOND_LOSS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +40,8 @@ export const INFILTRATOR_A_SERVANTS_HAND_ID = 'first.infiltrator.a_servants_hand
 export const INFILTRATOR_A_PLACE_LAID_ID = 'first.infiltrator.a_place_laid';
 export const INFILTRATOR_WHAT_THE_SERVANTS_SAW_ID = 'first.infiltrator.what_the_servants_saw';
 export const INFILTRATOR_HER_OWN_NAME_ID = 'first.infiltrator.her_own_name';
+export const INFILTRATOR_NO_MORE_NAMES_ID = 'first.infiltrator.no_more_names';
+export const INFILTRATOR_WHAT_THE_LORD_PAYS_ID = 'first.infiltrator.what_the_lord_pays';
 
 /** Giving a true name after years of giving none. */
 const SERVANTS_HAND_DIFFICULTY = 0.5;
@@ -43,9 +51,15 @@ const PLACE_LAID_DIFFICULTY = 0.5;
 const SERVANTS_SAW_DIFFICULTY = 0.55;
 /** Standing up in a court with nothing to hide behind. */
 const HER_OWN_NAME_DIFFICULTY = 0.55;
+/** Turning down the only work she has ever been good at. */
+const NO_MORE_NAMES_DIFFICULTY = 0.5;
+/** Carrying a bribe to the one person it was meant to be kept from. */
+const WHAT_THE_LORD_PAYS_DIFFICULTY = 0.55;
 
 const emeric = threadPerson('emeric', 'Emeric Vane', 'noble', 'brother_of_the_lord');
 const odile = threadPerson('odile', 'Odile Vane', 'noble', 'widow_of_the_brother');
+const josse = threadPerson('josse', 'Josse Kell', 'broker', 'her_paymaster');
+const aubrey = threadPerson('aubrey', 'Aubrey Finch', 'clerk', 'steward_of_the_lord');
 
 export const INFILTRATOR_A_SERVANTS_HAND: UnifiedActionTemplate = threadScene({
   id: INFILTRATOR_A_SERVANTS_HAND_ID,
@@ -194,11 +208,13 @@ export const INFILTRATOR_A_PLACE_LAID: UnifiedActionTemplate = threadScene({
     failure: '{name} watched the feast from behind a tray, with her chair at the high table empty.',
   },
   onWon: [
+    threadSeed(INFILTRATOR_NO_MORE_NAMES_ID, THREAD_AFTER_DELAY_TICKS, "The paymaster who placed her in the lord's house has heard that she was seen at a high table."),
     threadBond('emeric', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} sat at {cast:emeric}\'s table as his guest. A cupbearer nobody knew was taken out before the third course.'),
   ],
   onLost: [
+    threadSeed(INFILTRATOR_NO_MORE_NAMES_ID, THREAD_AFTER_DELAY_TICKS, "The paymaster who placed her in the lord's house has another house, and another name ready."),
     threadBond('emeric', false),
     threadMark('reputation_note', 'Left her chair empty and watched the feast from behind a tray'),
     threadEvent('{cast:emeric} laid a place at his table for a guest who did not come. A servant nobody had hired was seen in the hall.'),
@@ -384,11 +400,13 @@ export const INFILTRATOR_HER_OWN_NAME: UnifiedActionTemplate = threadScene({
     failure: '{name} sent the court a statement from a servant who does not exist, and the lord was not charged.',
   },
   onWon: [
+    threadSeed(INFILTRATOR_WHAT_THE_LORD_PAYS_ID, THREAD_AFTER_DELAY_TICKS, 'The lord knows which servant read his letter. He would rather buy her than fight her.'),
     threadBond('odile', true),
     { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
     threadEvent('{name} told a magistrate her true name and what the lord\'s letter said. The lord has been summoned to answer it.'),
   ],
   onLost: [
+    threadSeed(INFILTRATOR_WHAT_THE_LORD_PAYS_ID, THREAD_AFTER_DELAY_TICKS, 'The lord has heard there was a servant who read his letters. He has a use for one.'),
     threadBond('odile', false),
     threadMark('betrayal', 'Sent a widow\'s court a witness who does not exist'),
     threadEvent('The court asked for Tess Arden, kitchen servant, and nobody came. {cast:odile}\'s case was set aside.'),
@@ -431,9 +449,208 @@ export const INFILTRATOR_HER_OWN_NAME: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const INFILTRATOR_NO_MORE_NAMES: UnifiedActionTemplate = threadScene({
+  id: INFILTRATOR_NO_MORE_NAMES_ID,
+  name: 'No More Names',
+  reach: 'shadow',
+  difficulty: NO_MORE_NAMES_DIFFICULTY,
+  stakes: {
+    goal: 'tell the paymaster she is done being other people',
+    risk: 'take the next name the paymaster has ready',
+    won: 'told the paymaster she was done being other people',
+    lost: 'took the next name the paymaster had ready',
+  },
+  description: 'The man who placed {name} in the lord\'s house has the next house ready, and the next name.',
+  purposeLine: 'Refuse the name',
+  cast: [josse, emeric],
+  scene:
+    '{cast:josse} is the paymaster who put {name} in the lord\'s house. He is not angry about how that ended. A servant who spoils one job is still a servant who was never caught. ' +
+    'He has the next house: a wool factor on the coast, a month as a laundress, double again. He has the name ready too, and slides it across on a slip of paper. ' +
+    'It is a good name. It would fit her by the end of a week, as they all have. ' +
+    '{cast:emeric} has seen her face now and will not forget it, whatever name he was given with it. ' +
+    'The real one is still on the scrap in her boot. {cast:josse} is waiting for her to pick up the slip.',
+  won: '{name} pushed the slip back across the table and said she had a name. {cast:josse} asked which one. She told him, and it did not come out hoarse.',
+  lost: '{name} picked up the slip and read it twice, to learn it. {cast:josse} said he had never doubted her.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'infiltrator.the_scrap_in_her_boot',
+      name: 'The Scrap In Her Boot',
+      sphere: 'spirit',
+      cost: 1,
+      picture: 'generic.oath',
+      effect: 'Make the scrap in her boot press against her heel until she has to stand differently.',
+      won: 'She shifted her weight, and felt the scrap, and remembered what was written on it.',
+      lost: 'She shifted her weight and the scrap stopped pressing.',
+    },
+    {
+      id: 'infiltrator.every_face_at_once',
+      name: 'Every Face At Once',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Show her all of them in a row: every laundress, cupbearer and kitchen girl she has been.',
+      won: 'She saw them all in a row and could not find herself among them. That decided it.',
+      lost: 'She saw them all in a row. They looked like company.',
+    },
+  ],
+  told: {
+    initiation: 'The paymaster who placed {name} in the lord\'s house has brought her the next house and the next name.',
+    success: '{name} gave the paymaster his slip of paper back and told him her own name.',
+    failure: '{name} took the next name the paymaster had ready for her.',
+  },
+  onWon: [
+    { kind: 'bond_change', withAgentId: '$cast:josse', sentimentDelta: THREAD_BOND_LOSS, trustDelta: THREAD_BOND_LOSS },
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} told {cast:josse}, who has paid her for years to be other people, that she was finished with it.'),
+  ],
+  onLost: [
+    threadBond('josse', true),
+    threadMark('concealed_action', 'Took another name from the paymaster'),
+    threadEvent('{cast:josse} has a laundress on the coast now. Her name was written for her on a slip of paper.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:josse} folded the slip away. He said a spy who uses her own name is only a woman who listens at doors, and nobody pays for that. ' +
+      'He said he would not be back, and then, at the door, that he had liked the work she did. ' +
+      'She has no trade now. She took the scrap out of her boot that night, read it, and put it in her pocket.',
+    changes: [
+      personChange(
+        'infiltrator_names_won_josse', 'josse', 'will not be back',
+        '{cast:josse} will not be back. He knows her true name and has no use for it.',
+        'mixed',
+      ),
+      hookChange(
+        'infiltrator_names_won_name', 'One Name', 'has one name',
+        '{name} has one name and no trade. It is in her pocket, where she can reach it.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The wool factor\'s house is a month\'s work and she will do it well. {cast:josse} paid half in advance. ' +
+      '{cast:emeric} was the one person who ever went looking for who she was. ' +
+      'By the time the month is out she will answer to the name on the slip without thinking, and the scrap will still be in her boot.',
+    changes: [
+      personChange(
+        'infiltrator_names_lost_josse', 'josse', 'has her for another house',
+        '{cast:josse} has her for another house, and expects to have her for the one after.',
+        'loss',
+      ),
+      hookChange(
+        'infiltrator_names_lost_slip', 'The Name On The Slip', 'a laundress on the coast',
+        'There is a laundress on the coast for a month. She has clean hands, and nobody will find her afterwards.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const INFILTRATOR_WHAT_THE_LORD_PAYS: UnifiedActionTemplate = threadScene({
+  id: INFILTRATOR_WHAT_THE_LORD_PAYS_ID,
+  name: 'What The Lord Pays',
+  reach: 'shadow',
+  difficulty: WHAT_THE_LORD_PAYS_DIFFICULTY,
+  stakes: {
+    goal: 'take the lord\'s offer to the widow, purse and all',
+    risk: 'take the lord\'s purse and a post far away',
+    won: 'took the lord\'s offer to the widow, purse and all',
+    lost: 'took the lord\'s purse and a post far away',
+  },
+  description: 'The lord whose letter {name} read has sent his steward to buy her.',
+  purposeLine: 'Take it to the widow',
+  cast: [aubrey, odile],
+  scene:
+    'The lord has not finished with his brother\'s death. The court has, or it has not; lords are slow to hang either way. ' +
+    'What he knows for certain is that a servant read a letter in his study, and he would rather own her than wonder about her. ' +
+    '{cast:aubrey} is his steward. He puts a purse on the table and says it is four years of a servant\'s wage. ' +
+    'There is a post with it, in a cousin\'s house six days north, under any name she likes. All that is asked is that she is not here. ' +
+    '{cast:odile} would give a great deal to hold that purse in front of a magistrate and say where it came from.',
+  won: '{name} took the purse, thanked him, and carried it straight to {cast:odile} with the steward\'s words still fresh. {cast:odile} weighed it in her hand and smiled for the first time.',
+  lost: '{name} took the purse, and the road north. {cast:aubrey} wrote one line to his lord: the matter of the servant is closed.',
+  dealTags: ['insight', 'presence'],
+  cards: [
+    {
+      id: 'infiltrator.a_steady_tray',
+      name: 'A Steady Tray',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Give her back the steady hands she served the feast with, and put the purse in them.',
+      won: 'She carried the purse across the town as she once carried the wine, and this time she knew what was in it.',
+      lost: 'Her hands were steady. They have always been steady. It has never yet made them hers.',
+    },
+    {
+      id: 'infiltrator.the_wine_she_poured',
+      name: 'The Wine She Poured',
+      sphere: 'entropy',
+      cost: 2,
+      picture: 'generic.decay',
+      effect: 'Put the smell of that night\'s wine in the steward\'s purse when she opens it.',
+      won: 'The coins smelled of the wine she poured. She could not have spent one of them.',
+      lost: 'The coins smelled of the wine she poured. She tied the purse shut and the smell went away.',
+    },
+  ],
+  told: {
+    initiation: 'The lord\'s steward has offered {name} four years\' wages and a post far away, to be gone.',
+    success: '{name} carried the lord\'s purse to his brother\'s widow and told her what it was for.',
+    failure: '{name} took the lord\'s purse and a post six days north.',
+  },
+  onWon: [
+    threadBond('odile', true),
+    { kind: 'bond_change', withAgentId: '$cast:aubrey', sentimentDelta: THREAD_BOND_LOSS, trustDelta: THREAD_BOND_LOSS },
+    { kind: 'reputation_tally', key: 'shadow.positive', delta: 1 },
+    threadEvent('{name} brought {cast:odile} a purse the lord had paid to make a witness disappear.'),
+  ],
+  onLost: [
+    threadBond('odile', false),
+    threadMark('betrayal', 'Took the lord\'s money to be gone'),
+    threadEvent('{cast:aubrey} paid a servant four years\' wages to leave the county. She left.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:odile} has the purse under seal, with the steward\'s name and the day written on the wax. ' +
+      'A lord may explain a letter as a widow\'s grief. It is harder to explain four years\' wages paid to a kitchen servant to go north. ' +
+      '{cast:odile} said that for once {name} had carried something into a house and told the mistress what it was. She said it was an improvement.',
+    changes: [
+      personChange(
+        'infiltrator_pays_won_odile', 'odile', 'has the purse under seal',
+        '{cast:odile} has the purse under seal, and a second thing to put in front of a magistrate.',
+        'gain',
+      ),
+      personChange(
+        'infiltrator_pays_won_aubrey', 'aubrey', 'has to tell his lord',
+        '{cast:aubrey} has to tell his lord where the money went. The lord knows her face and that she cannot be bought.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'The cousin\'s house is comfortable and nobody in it asks her anything. She chose a name for it on the road. ' +
+      '{cast:odile} heard within the week, as widows hear things. She sent no message. ' +
+      'The lord has stopped wondering about the servant who read his letter. He was the only one of them she put at ease.',
+    changes: [
+      personChange(
+        'infiltrator_pays_lost_odile', 'odile', 'heard within the week',
+        '{cast:odile} heard within the week what the servant was paid, and by whom. She has stopped looking for her.',
+        'loss',
+      ),
+      hookChange(
+        'infiltrator_pays_lost_post', 'A Post Six Days North', 'the lord\'s money',
+        '{name} is living on the lord\'s money, six days north, under a name she chose on the road.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_INFILTRATOR: readonly UnifiedActionTemplate[] = [
   INFILTRATOR_A_SERVANTS_HAND,
   INFILTRATOR_A_PLACE_LAID,
   INFILTRATOR_WHAT_THE_SERVANTS_SAW,
   INFILTRATOR_HER_OWN_NAME,
+  INFILTRATOR_NO_MORE_NAMES,
+  INFILTRATOR_WHAT_THE_LORD_PAYS,
 ];

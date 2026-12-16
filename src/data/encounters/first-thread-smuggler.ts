@@ -16,10 +16,16 @@
  *
  * The half-measure (half the barrels through, the rest three days late) goes the
  * second way, so those scenes never say how many died. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `no_trial` (drove through: the headwoman's son has been
+ * taken at the barrier, and the captain will let him go if the man whose face she wrote
+ * down walks in) and `in_the_open` (waited: the captain offers to pass the medicine as
+ * garrison stores if he declares it at the barrier under his own name).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -35,6 +41,8 @@ export const SMUGGLER_HER_OWN_GARRISON_ID = 'first.smuggler.her_own_garrison';
 export const SMUGGLER_THE_BOY_ON_THE_CART_ID = 'first.smuggler.the_boy_on_the_cart';
 export const SMUGGLER_WHERE_HE_WAS_ID = 'first.smuggler.where_he_was';
 export const SMUGGLER_THE_BARRIER_AGAIN_ID = 'first.smuggler.the_barrier_again';
+export const SMUGGLER_NO_TRIAL_ID = 'first.smuggler.no_trial';
+export const SMUGGLER_IN_THE_OPEN_ID = 'first.smuggler.in_the_open';
 
 /** Walking into a checkpoint with contraband because its captain asked. */
 const HER_OWN_GARRISON_DIFFICULTY = 0.55;
@@ -44,6 +52,10 @@ const BOY_ON_THE_CART_DIFFICULTY = 0.5;
 const WHERE_HE_WAS_DIFFICULTY = 0.5;
 /** Driving at the barrier he turned from. */
 const BARRIER_AGAIN_DIFFICULTY = 0.6;
+/** Walking into the one room he has spent seventeen crossings staying out of. */
+const NO_TRIAL_DIFFICULTY = 0.6;
+/** Giving his name to the person he has made a living from not being seen by. */
+const IN_THE_OPEN_DIFFICULTY = 0.5;
 
 const kerr = threadPerson('kerr', 'Ysolde Kerr', 'guard_captain', 'captain_of_the_checkpoint');
 const greta = threadPerson('greta', 'Greta Kell', 'elder', 'headwoman_of_the_far_village');
@@ -198,11 +210,13 @@ export const SMUGGLER_THE_BOY_ON_THE_CART: UnifiedActionTemplate = threadScene({
     failure: '{name} ran the crossing himself again, and the headwoman\'s son learned nothing.',
   },
   onWon: [
+    threadSeed(SMUGGLER_NO_TRIAL_ID, THREAD_AFTER_DELAY_TICKS, "The headwoman's son runs the crossing now. He smiles at the wrong moments."),
     threadBond('greta', true),
     { kind: 'reputation_tally', key: 'gold.positive', delta: 1 },
     threadEvent('The medicine crossed the river tonight on a cart {name} was not driving. {cast:greta}\'s son had the reins.'),
   ],
   onLost: [
+    threadSeed(SMUGGLER_NO_TRIAL_ID, THREAD_AFTER_DELAY_TICKS, "The headwoman's son watched one crossing and thinks it looked easy."),
     threadBond('greta', false),
     threadMark('reputation_note', 'Would not hand on the crossing while there was one more run in him'),
     threadEvent('{name} ran the crossing an eighteenth time. {cast:greta}\'s son rode beside him and was shown nothing.'),
@@ -388,11 +402,13 @@ export const SMUGGLER_THE_BARRIER_AGAIN: UnifiedActionTemplate = threadScene({
     failure: '{name} turned into the reeds a second time, and the widower walked to the barrier with a cask under his arm.',
   },
   onWon: [
+    threadSeed(SMUGGLER_IN_THE_OPEN_ID, THREAD_AFTER_DELAY_TICKS, 'The captain at the barrier knows what is under the salt. She has fever in her own barracks again.'),
     threadBond('hale', true),
     { kind: 'reputation_tally', key: 'gold.positive', delta: 1 },
     threadEvent('{name} drove fever medicine through {cast:kerr}\'s barrier with {cast:hale} on the seat. Nobody on the far side waited this time.'),
   ],
   onLost: [
+    threadSeed(SMUGGLER_IN_THE_OPEN_ID, THREAD_AFTER_DELAY_TICKS, 'The captain at the barrier kept one cask and has smelled what was in it.'),
     threadBond('hale', false),
     threadMark('debt', 'Turned into the reeds a second time and let a widower carry the cask'),
     threadEvent('{cast:hale} walked up to a checkpoint with a cask of contraband medicine. {name} watched from the reeds.'),
@@ -435,9 +451,209 @@ export const SMUGGLER_THE_BARRIER_AGAIN: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const SMUGGLER_NO_TRIAL: UnifiedActionTemplate = threadScene({
+  id: SMUGGLER_NO_TRIAL_ID,
+  name: 'No Trial',
+  reach: 'gold',
+  difficulty: NO_TRIAL_DIFFICULTY,
+  stakes: {
+    goal: 'walk into the guardhouse and answer for the boy',
+    risk: 'send the boy\'s fine by another hand',
+    won: 'walked into the guardhouse and answered for the boy',
+    lost: 'sent the boy\'s fine by another hand',
+  },
+  description: 'The headwoman\'s son has been taken at the barrier with a load. The captain will let him go if {name} comes in himself.',
+  purposeLine: 'Walk in',
+  cast: [kerr, greta],
+  scene:
+    '{cast:greta}\'s son took a load across by himself and smiled at the wrong moment. He learned the crossing from {name}, or learned from watching {name} that it looks easy. ' +
+    '{cast:kerr} has him in the guardhouse with twelve barrels. A first arrest is a fine. But she has opened the barrels, and she has asked him whose road it is, and he is sixteen. ' +
+    'She has sent word across the river, and {cast:greta} has brought it herself: the boy and the load go free the hour the man whose face she wrote down walks through her door. ' +
+    'It would be {name}\'s third time in that room. There is no trial after a third. ' +
+    '{cast:greta} has the fine in her apron. She does not ask him for anything. She only says how old the boy is.',
+  won: '{name} walked up to the barrier in daylight with his hands open and gave the sentry his name. {cast:kerr} looked at him for a while and then told the boy to get his cart off her road.',
+  lost: '{name} added his own silver to the fine and sent it up with a carter. {cast:kerr} took the fine, kept the barrels, and kept the boy another night to ask him the question again.',
+  dealTags: ['presence', 'peril'],
+  cards: [
+    {
+      id: 'smuggler.a_boy_at_sixteen',
+      name: 'A Boy At Sixteen',
+      sphere: 'time',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Give him back his own first crossing: how old he was, and who would have come for him.',
+      won: 'He remembered being sixteen on that road, and that nobody would have come. He went.',
+      lost: 'He remembered being sixteen on that road, and that nobody would have come, and that he had managed.',
+    },
+    {
+      id: 'smuggler.daylight',
+      name: 'Daylight',
+      sphere: 'energy',
+      cost: 1,
+      picture: 'generic.light',
+      effect: 'Burn the mist off the river road, so that there is no way to walk it unseen.',
+      won: 'The mist lifted and he was already on the road. He kept walking, since everyone had seen him anyway.',
+      lost: 'The mist lifted. He stood in the last of the reeds and found he could not step out of them.',
+    },
+  ],
+  told: {
+    initiation: 'The captain at the barrier holds the headwoman\'s son, and will trade him for the smuggler who taught him the road.',
+    success: '{name} walked into the guardhouse a third time, of his own will, to get the boy out of it.',
+    failure: '{name} sent money to the barrier for the boy and did not go himself.',
+  },
+  onWon: [
+    threadBond('greta', true),
+    threadBond('kerr', true),
+    { kind: 'reputation_tally', key: 'gold.positive', delta: 1 },
+    threadEvent('{name} gave himself up at the barrier so that {cast:greta}\'s son and twelve barrels of medicine could cross.'),
+  ],
+  onLost: [
+    threadBond('greta', false),
+    threadMark('debt', 'Sent silver to the barrier in place of himself'),
+    threadEvent('{cast:greta}\'s son was held at the barrier a second night. {name} paid toward the fine and stayed in the reeds.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:kerr} did not hang him. She said the law gave her no trial to hold, which meant it gave her no sentence to pass either, and that she had fever in her own barracks. ' +
+      'He is to bring the medicine through her barrier, by day, under his name, and a tenth of it stays on her side. If he misses a month she will remember the rest of the law. ' +
+      'The boy drove home with all twelve barrels. {cast:greta} has not thanked him. She has put his name in the village book, with the thirty.',
+    changes: [
+      personChange(
+        'smuggler_trial_won_kerr', 'kerr', 'has his name',
+        '{cast:kerr} has his name and his word. She chose to have a use for him.',
+        'mixed',
+      ),
+      personChange(
+        'smuggler_trial_won_greta', 'greta', 'put his name in the village book',
+        '{cast:greta} put his name in the village book. Her son is home, and the road no longer runs at night.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'On the second night the boy told her what she asked. He is sixteen. She let him go in the morning with a fine paid and no barrels. ' +
+      '{cast:kerr} has the reeds, the salt trick and the hour now, in a boy\'s words. The crossing is finished for anyone. ' +
+      '{name} was not caught a third time. There is nothing left on that road to be caught doing.',
+    changes: [
+      personChange(
+        'smuggler_trial_lost_greta', 'greta', 'has her son back',
+        '{cast:greta} has her son back and no medicine. She knows who was sent for, and what he sent.',
+        'loss',
+      ),
+      hookChange(
+        'smuggler_trial_lost_road', 'A Road The Captain Knows', 'in a boy\'s words',
+        'The captain has the whole crossing in a boy\'s words. The far village will meet the next fever with nothing coming.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const SMUGGLER_IN_THE_OPEN: UnifiedActionTemplate = threadScene({
+  id: SMUGGLER_IN_THE_OPEN_ID,
+  name: 'In The Open',
+  reach: 'gold',
+  difficulty: IN_THE_OPEN_DIFFICULTY,
+  stakes: {
+    goal: 'declare the medicine at the barrier by name',
+    risk: 'keep to the reeds and the night road',
+    won: 'declared the medicine at the barrier by name',
+    lost: 'kept to the reeds and the night road',
+  },
+  description: 'The captain who opens every barrel knows what {name} carries under the salt. She has come to him with an offer.',
+  purposeLine: 'Give her his name',
+  cast: [kerr, hale],
+  scene:
+    '{cast:kerr} has come without her soldiers. She knows what is under the salt. She has known since the night of the grey-faced man on the far-village road, and {cast:hale} has told half the river what that road is for. ' +
+    'She says she is tired of it. There is fever in her barracks too, and she is paid to stop contraband, not physic. ' +
+    'She will pass his loads as garrison stores, in daylight, every time. In return he declares each one at the barrier under his own name, and a tenth of it stays on her side. ' +
+    'No reeds. No three days. Also no night road, no smile, and his name in her book for as long as she keeps one. ' +
+    'He has been two people on that road for seventeen years. She is asking him to be one of them.',
+  won: '{name} told her his name. It was not the one on either of his arrest sheets. {cast:kerr} wrote it down and asked him to spell it.',
+  lost: '{name} said he dealt in salt. {cast:kerr} said that was a pity, because salt she would have to go on opening.',
+  dealTags: ['insight', 'social'],
+  cards: [
+    {
+      id: 'smuggler.the_sum_again',
+      name: 'The Sum Again',
+      sphere: 'mind',
+      cost: 1,
+      picture: 'generic.focus',
+      effect: 'Make him do the sum he knows so well with the three days taken out of it.',
+      won: 'He did the sum without the three days in it. It came out to a number of people, and he knew some of their names.',
+      lost: 'He did the sum without the three days in it. It came out right, and he did not trust a sum that easy.',
+    },
+    {
+      id: 'smuggler.the_seat_beside_him',
+      name: 'The Seat Beside Him',
+      sphere: 'spirit',
+      cost: 2,
+      picture: 'generic.oath',
+      effect: 'Let him feel the weight on the cart seat beside him, where the widower sat.',
+      won: 'The seat beside him was heavy with someone who was not there. He answered her for both of them.',
+      lost: 'The seat beside him was heavy. He shifted along it, away, until it was not.',
+    },
+  ],
+  told: {
+    initiation: 'The captain at the barrier has offered to pass {name}\'s medicine openly if he declares it under his own name.',
+    success: '{name} gave the captain at the barrier his true name, and runs the medicine through it by day.',
+    failure: '{name} told the captain at the barrier that he dealt in salt, and kept to the night road.',
+  },
+  onWon: [
+    threadBond('kerr', true),
+    threadBond('hale', true),
+    { kind: 'reputation_tally', key: 'gold.positive', delta: 1 },
+    threadEvent('{name} runs fever medicine through {cast:kerr}\'s barrier in daylight, declared, under his own name.'),
+  ],
+  onLost: [
+    threadBond('kerr', false),
+    threadMark('reputation_note', 'Turned down an open road for the medicine to keep his night one'),
+    threadEvent('{cast:kerr} offered {name} an open road for the medicine. He told her he dealt in salt.'),
+  ],
+  wonEnding: {
+    overview:
+      'The first declared load went through at noon. A sentry helped him with the tailboard. It took a quarter of an hour and he did not know where to look. ' +
+      'The far village gets its medicine the day it is sent for. Nobody over there counts days now. ' +
+      '{cast:hale} met the cart on the far bank and asked what it had cost. {name} said a tenth, and a name. {cast:hale} said he had heard of worse prices.',
+    changes: [
+      personChange(
+        'smuggler_open_won_kerr', 'kerr', 'has his name in her book',
+        '{cast:kerr} has his name in her book, and a tenth of every load. She has stopped opening his barrels.',
+        'gain',
+      ),
+      hookChange(
+        'smuggler_open_won_road', 'A Road By Daylight', 'the day it is sent for',
+        'The medicine arrives the day it is sent for. The road is only as safe as one captain\'s posting, and captains are moved.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'He ran the next load at night, through the reeds, and it was three days late, and he was not caught. ' +
+      '{cast:kerr} made the same offer to a river man from downstream, who took it before she had finished speaking. ' +
+      'The far village buys from him now. {cast:hale} told {name} so himself. He said the new man is a worse driver, and has never been late.',
+    changes: [
+      personChange(
+        'smuggler_open_lost_hale', 'hale', 'buys from the new man',
+        '{cast:hale}\'s village buys from the new man. He came to say so to {name}\'s face.',
+        'loss',
+      ),
+      hookChange(
+        'smuggler_open_lost_reeds', 'Nobody Waiting', 'nobody on the far side',
+        'He still knows the reeds better than any man alive. There is nobody on the far side waiting for what he brings through them.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_SMUGGLER: readonly UnifiedActionTemplate[] = [
   SMUGGLER_HER_OWN_GARRISON,
   SMUGGLER_THE_BOY_ON_THE_CART,
   SMUGGLER_WHERE_HE_WAS,
   SMUGGLER_THE_BARRIER_AGAIN,
+  SMUGGLER_NO_TRIAL,
+  SMUGGLER_IN_THE_OPEN,
 ];
