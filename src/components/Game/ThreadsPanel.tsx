@@ -85,6 +85,9 @@ export const STORY_LINE_CLAMP: React.CSSProperties = {
   minWidth: 0,
 };
 
+/** The narrowest the doing phrase gets beside its progress word before the word wraps below. */
+const DOING_PHRASE_MIN_EM = 10;
+
 /** THR-2165 — the head row of a thread row: its marks wrap below the name when they do not fit. */
 const ROW_HEAD_WRAP: React.CSSProperties = { flexWrap: 'wrap', rowGap: 4 };
 
@@ -849,10 +852,12 @@ function CompactThreadRow({
                 {strategicSummary?.activeProject ? (
                   // THR-2193: phrase and word share an inner box aligned to its bottom, so the
                   // word sits on the phrase's last line however many lines the phrase wraps to.
-                  <span style={{ display: 'flex', alignItems: 'flex-end', gap: 4, minWidth: 0, flex: '1 1 auto' }}>
+                  // A long word used to squeeze the phrase into a column a word or two wide; the
+                  // phrase now keeps DOING_PHRASE_MIN_EM and the word drops below it instead.
+                  <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 4, minWidth: 0, flex: '1 1 auto' }}>
                     {/* THR-1962: the phrase wraps and, past the cap, clamps; the progress word
                         never cuts — it is the part the player needs (Law 57). */}
-                    <span data-testid="thread-doing-phrase" style={STORY_LINE_CLAMP}>{strategicSummary.activeProject.phrase}</span>
+                    <span data-testid="thread-doing-phrase" style={{ ...STORY_LINE_CLAMP, flex: `1 1 ${DOING_PHRASE_MIN_EM}em` }}>{strategicSummary.activeProject.phrase}</span>
                     <span data-testid="thread-doing-word" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
                       — {strategicSummary.activeProject.word}
                     </span>
