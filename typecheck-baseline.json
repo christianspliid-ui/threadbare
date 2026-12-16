@@ -1,5 +1,5 @@
 {
-  "total": 2657,
+  "total": 2656,
   "command": "npx tsc -b --force --pretty false",
   "perFile": {
     "src/__tests__/debug-bridge.test.ts": 3,
@@ -69,7 +69,6 @@
     "src/components/HexMapV2/HexMapV2.tsx": 4,
     "src/components/HexMapV2/HexV2View.tsx": 1,
     "src/components/HexMapV2/hooks/useAgentAnimations.ts": 1,
-    "src/components/HexMapV2/interaction/HexTooltip.tsx": 1,
     "src/components/HexMapV2/lab/TerrainTextureLab.tsx": 12,
     "src/components/HexMapV2/lab/TerrainTextureLabCanvas.tsx": 7,
     "src/components/HexMapV2/lab/terrainTextureLabPresets.ts": 1,

@@ -1,3 +1,4 @@
+import { buildHexPlaceHovers, hexOwnPlaceId } from '../../engine/views/hexPlaceHover';
 import { useState, useCallback, useMemo, useEffect, useRef, type DragEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { CosmologyProfile, SphereName } from '../../types';
@@ -726,9 +727,11 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     if (moveMode) {
       handleHexClickMove(coord); // moves avatar and clears moveMode
     } else {
-      handleHexSelect(coord, true);    // THR-1911: the land page (§ D10)
+      // THR-1911: the land page (§ D10) — or, on a place's hex, the place (2026-12-16).
+      const placeId = hexOwnPlaceId(gameState.graph, coord.col, coord.row);
+      handleHexSelect(coord, true, placeId ? { kind: placeRefKind(gameState, placeId), id: placeId } : null);
     }
-  }, [moveMode, handleHexClickMove, handleHexSelect]);
+  }, [moveMode, handleHexClickMove, handleHexSelect, gameState]);
 
   // ── Anomaly discovery event → reveal flash trigger ──
   // Watch recentEvents for 'anomaly_discovered' and trigger the hex map reveal animation.
@@ -1873,13 +1876,11 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   );
 
   // Re-key by "col,row" for O(1) lookup by hoveredHex in HexMapV2
-  const locationActivityByHex = useMemo(() => {
-    const byHex = new Map<string, import('../../types/locationActivity').LocationActivitySummary>();
-    for (const summary of locationActivitySummaries.values()) {
-      byHex.set(`${summary.hexCol},${summary.hexRow}`, summary);
-    }
-    return byHex;
-  }, [locationActivitySummaries]);
+  // The hex's own place wins over the halls inside it, and everyone on the hex is gathered in.
+  const locationActivityByHex = useMemo(
+    () => buildHexPlaceHovers(locationActivitySummaries.values(), gameState.graph),
+    [locationActivitySummaries, gameState.graph],
+  );
 
   // ── Ambient audio context inputs ──
   /** Active encounter template for audio override (priority 3). */

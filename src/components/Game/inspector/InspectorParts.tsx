@@ -67,6 +67,10 @@ export function ActOnRow({ actOn, targetName, onCast, compact = false }: {
   if (actOn.cards.length === 0) {
     return <QuietSlot data-inspector-act="" label={actOn.heading}>{actOn.emptyLine}</QuietSlot>;
   }
+  // 2026-12-16: one reason that holds every locked card ("Your presence is not here…") is
+  // said once under the row, not under each card.
+  const locked = actOn.cards.filter(c => !c.available && c.reason);
+  const sharedReason = locked.length >= 2 && locked.every(c => c.reason === locked[0].reason) ? locked[0].reason : null;
   return (
     <section data-inspector-act="" style={blockStyle} aria-label={actOn.heading}>
       {/* THR-2123 (decision 3): an ordinary heading — the page's one gold is the Now highlight (Law 31). */}
@@ -76,7 +80,7 @@ export function ActOnRow({ actOn, targetName, onCast, compact = false }: {
           {actOn.cards.map(card => {
             const tint = card.sphere ? { sphere: card.sphere as SphereName } : ('neutral' as const);
             const isArmed = armed === card.actionId;
-            const reason = said?.id === card.actionId ? said.reason : card.reason;
+            const reason = said?.id === card.actionId ? said.reason : card.reason === sharedReason ? null : card.reason;
             return (
               <span key={card.actionId} data-act-card={card.actionId} data-available={card.available ? 'true' : 'false'} data-armed={isArmed ? 'true' : 'false'}
                 className={shaking === card.actionId ? 'anim-shake-no' : undefined}
@@ -110,6 +114,7 @@ export function ActOnRow({ actOn, targetName, onCast, compact = false }: {
           })}
         </div>
       )}
+      {sharedReason && <span data-act-shared-reason="" style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>{sharedReason}</span>}
     </section>
   );
 }
@@ -152,20 +157,23 @@ export function ConnectionsBlock({
   );
 }
 
-/** *In this land* (call 17): People and Holder always, the rest when present; never folded. */
+/**
+ * *In this land* (call 17): its places first, then who and what is here; never folded.
+ * 2026-12-16: an empty row is not drawn ("No one lives here." / "No one holds this land."
+ * stood on every patch of open ground; the header's "Held by no one" already says the
+ * second), and a land with nothing in it draws no section (Law 25).
+ */
 export function InThisLand({ index }: { index: LandIndexVM }) {
+  const rows = index.rows.filter(row => row.rows.length > 0);
+  if (rows.length === 0) return null;
   return (
     <section data-inspector-in-this-land="" style={blockStyle} aria-label={index.title}>
       <SectionLabel label={index.title} gold={false} />
-      {index.rows.map(row => (
+      {rows.map(row => (
         <div key={row.id} data-land-row={row.id} style={{ minWidth: 0 }}>
           {/* THR-2123 (decision 3): a Text 700 row, not a third heading rank. */}
           <div style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)' }}>{row.label}</div>
-          {row.rows.length > 0 ? (
-            <LinkRows rows={row.rows} />
-          ) : (
-            <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', fontStyle: 'italic' }}>{row.emptyLine}</p>
-          )}
+          <LinkRows rows={row.rows} />
         </div>
       ))}
     </section>
