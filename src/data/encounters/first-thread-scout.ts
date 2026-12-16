@@ -15,10 +15,15 @@
  *
  * The half-measure (a dozen horses, and the warband knows it is watched) goes the
  * first way, so those scenes never say how many horses. Shape: `first-thread-shared.ts`.
+ *
+ * A season after either close: `the_valley_after` (cut the lines: she goes to the valley
+ * the warband ate on foot, where Garrick Sloe's sister, Hild, is short of hands before the
+ * snow) and `a_scout_of_her_own` (rode back: Brenna asks to be taught).
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
+  THREAD_AFTER_DELAY_TICKS,
   THREAD_CLOSE_DELAY_TICKS,
   hookChange,
   personChange,
@@ -34,6 +39,8 @@ export const SCOUT_THANK_HER_OR_HANG_HER_ID = 'first.scout.thank_her_or_hang_her
 export const SCOUT_WATCHED_ID = 'first.scout.watched';
 export const SCOUT_WHO_SAW_THEM_ID = 'first.scout.who_saw_them';
 export const SCOUT_THE_FIFTH_NIGHT_ID = 'first.scout.the_fifth_night';
+export const SCOUT_THE_VALLEY_AFTER_ID = 'first.scout.the_valley_after';
+export const SCOUT_A_SCOUT_OF_HER_OWN_ID = 'first.scout.a_scout_of_her_own';
 
 /** Saying a whole night aloud, in order, for a man with a pen. */
 const THANK_OR_HANG_DIFFICULTY = 0.5;
@@ -43,10 +50,15 @@ const WATCHED_DIFFICULTY = 0.55;
 const WHO_SAW_THEM_DIFFICULTY = 0.5;
 /** Going down a ridge alone toward sixty riders. */
 const FIFTH_NIGHT_DIFFICULTY = 0.6;
+/** Staying where she is seen, for weeks, with a rake in her hands. */
+const VALLEY_AFTER_DIFFICULTY = 0.5;
+/** Teaching someone the part the general told her never to do. */
+const SCOUT_OF_HER_OWN_DIFFICULTY = 0.5;
 
 const ivo = threadPerson('ivo', 'Ivo Marrant', 'commander', 'provost_of_the_general');
 const garrick = threadPerson('garrick', 'Garrick Sloe', 'mercenary', 'rider_from_the_warband');
 const brenna = threadPerson('brenna', 'Brenna Ashdown', 'civilian', 'survivor_of_the_village');
+const hild = threadPerson('hild', 'Hild Sloe', 'civilian', 'farmer_in_the_valley');
 
 export const SCOUT_THANK_HER_OR_HANG_HER: UnifiedActionTemplate = threadScene({
   id: SCOUT_THANK_HER_OR_HANG_HER_ID,
@@ -196,11 +208,13 @@ export const SCOUT_WATCHED: UnifiedActionTemplate = threadScene({
     failure: '{name} slipped away from a rider of the warband before he could say what he had come to say.',
   },
   onWon: [
+    threadSeed(SCOUT_THE_VALLEY_AFTER_ID, THREAD_AFTER_DELAY_TICKS, 'She knows which valley the warband ate when it had to walk. She has not seen it.'),
     threadBond('garrick', true),
     { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
     threadEvent('{name} let {cast:garrick} of the warband tell her to her face what loosing its horses did to the valley it was camped in.'),
   ],
   onLost: [
+    threadSeed(SCOUT_THE_VALLEY_AFTER_ID, THREAD_AFTER_DELAY_TICKS, "A strip of a child's cloth came from somewhere. She can find anything."),
     threadBond('garrick', false),
     threadMark('debt', 'Would not hear what her raid cost from the man who came to tell her'),
     threadEvent('{cast:garrick} lay three days on a ridge to speak to {name}. She was gone before he opened his mouth.'),
@@ -383,11 +397,13 @@ export const SCOUT_THE_FIFTH_NIGHT: UnifiedActionTemplate = threadScene({
     failure: '{name} counted the warband a second time and rode for the general, and it was gone when he came.',
   },
   onWon: [
+    threadSeed(SCOUT_A_SCOUT_OF_HER_OWN_ID, THREAD_AFTER_DELAY_TICKS, 'The woman from the ford has learned to lie still. She wants the rest of it.'),
     threadBond('brenna', true),
     { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
     threadEvent('{name} cut a warband\'s horse lines alone, at night, with nobody\'s orders. {cast:brenna} of the ford watched from the ridge.'),
   ],
   onLost: [
+    threadSeed(SCOUT_A_SCOUT_OF_HER_OWN_ID, THREAD_AFTER_DELAY_TICKS, 'The woman from the ford has learned to lie still. She wants the rest of it.'),
     threadBond('brenna', false),
     threadMark('debt', 'Counted the warband a second time and let it go a second time'),
     threadEvent('{name} brought the general an exact count of a warband that was gone when his riders arrived, for the second time.'),
@@ -430,9 +446,208 @@ export const SCOUT_THE_FIFTH_NIGHT: UnifiedActionTemplate = threadScene({
   },
 });
 
+export const SCOUT_THE_VALLEY_AFTER: UnifiedActionTemplate = threadScene({
+  id: SCOUT_THE_VALLEY_AFTER_ID,
+  name: 'The Valley After',
+  reach: 'heart',
+  difficulty: VALLEY_AFTER_DIFFICULTY,
+  stakes: {
+    goal: 'stay in the valley until the roots are in',
+    risk: 'count what the valley lost and ride on',
+    won: 'stayed in the valley until the roots were in',
+    lost: 'counted what the valley lost and rode on',
+  },
+  description: '{name} has gone to see the valley a warband ate when she left it without horses.',
+  purposeLine: 'Stay and work',
+  cast: [hild, garrick],
+  scene:
+    '{name} knows which valley it was now. The rider from the warband told her, or she found it the slow way, from a strip of cloth and a month of asking. ' +
+    'A warband with no horses cannot ride to its food, so it stayed and ate this place to the fences. ' +
+    '{cast:hild} farms the top of the valley. She is {cast:garrick}\'s sister. She has two children, one cow that was hidden in a gully, and a field of late roots that must be lifted before the ground freezes. ' +
+    'She takes {name} for a traveller and asks whether she can dig. ' +
+    '{name} could have the whole valley counted by noon: the burned ricks, the empty byres, the graves. She has never stayed anywhere long enough to be asked a second question.',
+  won: '{name} got down, hobbled her horse and took the fork. She was bad at it for two days. On the third {cast:hild} stopped telling her how.',
+  lost: '{name} rode the valley end to end and had it exact by noon. She left the count with {cast:hild}, written fair, and was over the ridge by dark.',
+  dealTags: ['presence', 'social'],
+  cards: [
+    {
+      id: 'scout.frost_by_morning',
+      name: 'Frost By Morning',
+      sphere: 'entropy',
+      cost: 1,
+      picture: 'generic.decay',
+      effect: 'Let her feel in the ground under her boots how few days the roots have left.',
+      won: 'She felt the cold coming up through her soles and knew to the day how long the field had.',
+      lost: 'She felt the cold coming up through her soles. It was one more thing she noted.',
+    },
+    {
+      id: 'scout.eyes_that_stay',
+      name: 'Eyes That Stay',
+      sphere: 'life',
+      cost: 2,
+      picture: 'generic.warmth',
+      effect: 'Hold her eyes on the smaller child for as long as she would hold them on a sentry.',
+      won: 'She watched the child for a full minute, the way she watches a sentry, and saw how thin her wrists were.',
+      lost: 'She watched the child for a full minute and learned her height, her gait and which leg she favoured.',
+    },
+  ],
+  told: {
+    initiation: '{name} has ridden into the valley a warband ate after she cut its horses loose.',
+    success: '{name} stayed in the valley and dug roots until the field was in.',
+    failure: '{name} counted what the valley had lost, to the last byre, and rode on.',
+  },
+  onWon: [
+    threadBond('hild', true),
+    threadBond('garrick', true),
+    { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
+    threadEvent('{name} spent three weeks lifting roots on {cast:hild}\'s farm, in the valley her raid left a warband to eat.'),
+  ],
+  onLost: [
+    threadBond('hild', false),
+    threadMark('debt', 'Counted a ruined valley exactly and left it as she found it'),
+    threadEvent('{name} left {cast:hild} an exact count of everything her valley lost, and nothing else.'),
+  ],
+  wonEnding: {
+    overview:
+      'The roots were in the clamp two days before the frost. {name} told {cast:hild} on the last evening who had cut the horse lines. ' +
+      '{cast:hild} said she had worked that out in the first week, from the way {name} never once had her back to the ridge. ' +
+      'She said her brother had spoken of the watcher. She gave {name} a sack of roots for the road and told her to come back for the lambing.',
+    changes: [
+      personChange(
+        'scout_valley_won_hild', 'hild', 'told her to come back for the lambing',
+        '{cast:hild} told her to come back for the lambing. She knew who {name} was before she was told.',
+        'gain',
+      ),
+      hookChange(
+        'scout_valley_won_stayed', 'Somewhere She Stayed', 'stayed three weeks',
+        '{name} stayed three weeks in one place, in plain sight. There is a farm now that expects her.',
+        'gain',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      'It is a very good count. Eleven ricks, four byres, nine graves, two of them short. {cast:hild} cannot read. ' +
+      'She had the smith\'s boy read it to her, and then she used the paper to start the fire, because it was dry. ' +
+      'Half the roots froze in the ground. {name} saw exactly what her night on the ridge had cost and it did not occur to her to pick up a fork.',
+    changes: [
+      personChange(
+        'scout_valley_lost_hild', 'hild', 'lost half her roots',
+        '{cast:hild} lost half her roots to the frost. A rider counted her farm for her and rode away.',
+        'loss',
+      ),
+      hookChange(
+        'scout_valley_lost_count', 'Nine Graves, Two Short', 'two of them short',
+        '{name} knows the valley has nine graves, two of them short. It is in her head with every other count, and will not come out.',
+        'loss',
+      ),
+    ],
+  },
+});
+
+export const SCOUT_A_SCOUT_OF_HER_OWN: UnifiedActionTemplate = threadScene({
+  id: SCOUT_A_SCOUT_OF_HER_OWN_ID,
+  name: 'A Scout Of Her Own',
+  reach: 'eye',
+  difficulty: SCOUT_OF_HER_OWN_DIFFICULTY,
+  stakes: {
+    goal: 'teach the woman from the ford all of it',
+    risk: 'teach her to count and come home',
+    won: 'taught the woman from the ford all of it',
+    lost: 'taught her to count and come home',
+  },
+  description: 'The woman from the ford wants to be a scout. She has asked {name} to teach her.',
+  purposeLine: 'Teach her all of it',
+  cast: [brenna],
+  scene:
+    '{cast:brenna} lay four nights on a ridge beside {name} and learned to keep still. She has been thinking about it since. ' +
+    'She has come from the washing lines with her sleeves still wet. She does not ask to ride with {name}. She asks to be taught. ' +
+    'She says there are more ridges than there are scouts, and that the next village with a ford ought to have somebody above it. ' +
+    'The general\'s rule is three words long: watch, count, come home. {name} can teach that in a month. ' +
+    'The rest is how to go down a slope on your belly toward sixty men, and when. Nobody taught {name} that, and the general would not thank her for passing it on.',
+  won: '{name} taught her the count first. Then she took her out on a moonless night and showed her how to cut a picket line by feel. {cast:brenna} cut her thumb and did not make a sound.',
+  lost: '{name} taught her to watch, count and come home, and taught it well. When {cast:brenna} asked about the rest, {name} said that the rest was not scouting.',
+  dealTags: ['insight', 'lore'],
+  cards: [
+    {
+      id: 'scout.the_ford_in_her_eyes',
+      name: 'The Ford In Her Eyes',
+      sphere: 'mind',
+      cost: 2,
+      picture: 'generic.memory',
+      effect: 'Let her see, for a breath, the ford as the woman beside her last saw it.',
+      won: 'She saw the ford burning for one breath, from the height of someone standing in it. She began with the knife.',
+      lost: 'She saw the ford burning for one breath, and thought that this was exactly why the woman should not be given a knife.',
+    },
+    {
+      id: 'scout.moonless',
+      name: 'Moonless',
+      sphere: 'entropy',
+      cost: 1,
+      picture: 'generic.dark',
+      effect: 'Take the moon out of tonight, so that it is the right night for the lesson she is avoiding.',
+      won: 'The moon went behind cloud and stayed there. It was too good a night to waste on counting.',
+      lost: 'The moon went behind cloud. She said it was too dark to teach anything, and they went in.',
+    },
+  ],
+  told: {
+    initiation: 'The woman from the ford has asked {name} to teach her to scout.',
+    success: '{name} taught the woman from the ford to scout, and to go down the ridge when the count is not enough.',
+    failure: '{name} taught the woman from the ford to watch, count and come home, and nothing more.',
+  },
+  onWon: [
+    threadBond('brenna', true),
+    { kind: 'reputation_tally', key: 'eye.positive', delta: 1 },
+    threadEvent('{name} has taught {cast:brenna} of the ford to scout, including the part the general forbids.'),
+  ],
+  onLost: [
+    threadBond('brenna', false),
+    threadMark('reputation_note', 'Taught a survivor to count a warband and ride away from it'),
+    threadEvent('{cast:brenna} of the ford can now count a warband to the horse. {name} taught her to ride home afterwards.'),
+  ],
+  wonEnding: {
+    overview:
+      '{cast:brenna} is slow on a horse and will never be quiet in dry bracken. She has the patience, which is the part that cannot be taught. ' +
+      'The general has been told he has a second scout. He has not been told what she was taught. ' +
+      '{name} gave her the last of it on the last night: that you go down only when nobody else can come in time, and that you will never be sure. {cast:brenna} said she knew that part already.',
+    changes: [
+      personChange(
+        'scout_own_won_brenna', 'brenna', 'rides out as a scout',
+        '{cast:brenna} rides out as a scout. She knows the count, and what to do when it is not enough.',
+        'gain',
+      ),
+      hookChange(
+        'scout_own_won_ridge', 'Two Ridges Watched', 'somebody above it',
+        'The next village with a ford will have somebody above it. {name} will not be the one who decides what she does there.',
+        'mixed',
+      ),
+    ],
+  },
+  lostEnding: {
+    overview:
+      '{cast:brenna} learned it in six weeks and rides for the general now. Her counts are good. ' +
+      'She came to find {name} after her first one. She had watched a raiding party for two nights above a mill, counted it, and come home, as she was taught, and the general had praised her. ' +
+      'She said she understood {name} now, completely. She did not say it as a kindness.',
+    changes: [
+      personChange(
+        'scout_own_lost_brenna', 'brenna', 'counts and comes home',
+        '{cast:brenna} counts and comes home. She was at the ford, and {name} made her into the scout who was on the ridge.',
+        'loss',
+      ),
+      hookChange(
+        'scout_own_lost_mill', 'A Mill, Two Nights Watched', 'above a mill',
+        'A raiding party was watched for two nights above a mill, and counted. Nobody has said what happened to the mill.',
+        'loss',
+      ),
+    ],
+  },
+});
+
 export const FIRST_THREAD_SCOUT: readonly UnifiedActionTemplate[] = [
   SCOUT_THANK_HER_OR_HANG_HER,
   SCOUT_WATCHED,
   SCOUT_WHO_SAW_THEM,
   SCOUT_THE_FIFTH_NIGHT,
+  SCOUT_THE_VALLEY_AFTER,
+  SCOUT_A_SCOUT_OF_HER_OWN,
 ];

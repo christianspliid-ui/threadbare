@@ -17,6 +17,8 @@
  * - **A cast with names.** A person from the mortal's past is minted once with a fixed
  *   name under a `supportRole` nobody else holds, and carried to the later scenes by
  *   `inheritContext`. No `reuseNpcRoles`: a bystander is never cast into her past.
+ * - **Three chapters.** A return, a close, and a scene a season after the close that
+ *   holds whichever way the close went (`THREAD_AFTER_DELAY_TICKS`).
  * - **A loss with its own ending**: its own closing paragraph, its own changes, and at
  *   least one change that opens something (`future_hook` or `shell_state`).
  *
@@ -50,6 +52,13 @@ export const THREAD_ANSWER_DELAY_TICKS = 70;
  * @range 60–400
  */
 export const THREAD_CLOSE_DELAY_TICKS = 100;
+/**
+ * From a thread's close to the scene a year on: about a season, so it lands in the autumn
+ * or winter of the first year. Added 2026-12-16 after an agent player said he would quit
+ * where her own story ran dry behind its close.
+ * @range 60–400
+ */
+export const THREAD_AFTER_DELAY_TICKS = 100;
 /** Above an ordinary sequel (1.0), so her own story is not crowded out when it comes due. @range 1–3 */
 export const THREAD_SEED_PRIORITY = 2;
 /** What a small card and a large card add to the odds. @range 0.04–0.2 */
