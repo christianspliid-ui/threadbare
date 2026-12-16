@@ -2198,6 +2198,7 @@ export interface DebugBridge {
               | 'no_band_fragments'
               | 'type_already_authored'
               | 'type_excluded'
+              | 'other_moment'
               | 'hand_full'
               | 'delta_budget'
               | 'not_selected';

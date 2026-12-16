@@ -33,6 +33,8 @@
 
 import type { ActionStep, DealContextTag, StepNudge } from '../../types/unifiedAction';
 import type { SphereName } from '../../types/index';
+import type { ReachDomain } from '../../types/traits';
+import { DEALT_NUDGE_ID_PREFIX, isDealtNudgeId } from './dealtNudgeId';
 import type { NudgeCardMember, NudgeCardPlayProfile } from '../../data/nudge-card-library';
 import {
   BAND_FRAGMENTS,
@@ -51,6 +53,7 @@ import {
   DEAL_DEFAULT_COUNT,
   DEAL_HAND_MAX,
   DEAL_HAND_MAX_TOTAL_DELTA,
+  DEAL_MOMENT_CARDS_MAX,
   DEAL_PROVENANCE_BONUS,
   DEAL_SPHERE_COMMON_WEIGHT,
   DEAL_SPHERE_COVERAGE_MIN,
@@ -65,16 +68,14 @@ import {
 } from '../../data/nudge-constants';
 
 /** Namespace every minted id carries, so a dealt card can never collide with an authored one. */
-export const DEALT_NUDGE_ID_PREFIX = 'dealt.';
+export { DEALT_NUDGE_ID_PREFIX };
 
 const LIBRARY_BY_ID: ReadonlyMap<string, NudgeCardMember> = new Map(
   NUDGE_CARD_LIBRARY.map((m) => [m.id, m]),
 );
 
 /** True for an id minted by {@link mintDealtNudge}. Diagnostics and reporting only — never control flow. */
-export function isDealtNudgeId(id: string): boolean {
-  return id.startsWith(DEALT_NUDGE_ID_PREFIX);
-}
+export { isDealtNudgeId };
 
 /**
  * What the dealer knows about the god and the scene.
@@ -117,6 +118,8 @@ export type DealEliminationReason =
   | 'no_band_fragments'
   | 'type_already_authored'
   | 'type_excluded'
+  /** A moment card for another Reach than the step tests. */
+  | 'other_moment'
   | 'hand_full'
   | 'delta_budget'
   | 'not_selected';
@@ -320,7 +323,11 @@ export function dealHandMaxTotalDeltaFor(step: Pick<ActionStep, 'handMaxTotalDel
  *    plan's "deal what exists".
  */
 export function dealHand(
-  step: Pick<ActionStep, 'nudges' | 'deal' | 'handMax' | 'handMaxTotalDelta'> & { readonly difficulty?: number },
+  step: Pick<ActionStep, 'nudges' | 'deal' | 'handMax' | 'handMaxTotalDelta'> & {
+    readonly difficulty?: number;
+    /** The Reach the step tests: which moment cards belong in its hand. */
+    readonly reach?: ReachDomain;
+  },
   repertoire: readonly RepertoireEntry[],
   context: DealContext,
 ): DealResult {
@@ -346,7 +353,7 @@ export function dealHand(
       Number.isFinite(declaration.count) ? declaration.count : DEAL_DEFAULT_COUNT,
     ),
   );
-  const requested = Math.min(asked || DEAL_DEFAULT_COUNT, room);
+  let requested = Math.min(asked || DEAL_DEFAULT_COUNT, room);
   if (requested <= 0) {
     return { nudges: [], report: { ...emptyReport, requested: 0 } };
   }
@@ -384,7 +391,13 @@ export function dealHand(
       rejected.push({ ...base, eliminated: 'type_excluded' });
       continue;
     }
-    if (authoredTypes.has(member.typeId)) {
+    // A moment card is dealt only into its own kind of moment. Asked before the
+    // authored-type rule: a scene that wrote its own Boost still gets the Reach's.
+    if (member.reach !== undefined && member.reach !== step.reach) {
+      rejected.push({ ...base, eliminated: 'other_moment' });
+      continue;
+    }
+    if (member.reach === undefined && authoredTypes.has(member.typeId)) {
       rejected.push({ ...base, eliminated: 'type_already_authored' });
       continue;
     }
@@ -430,8 +443,23 @@ export function dealHand(
     takenIds.add(c.cardId);
     delta += c.profile.forecastDelta;
     if (c.member.sphere) spheresSoFar.add(c.member.sphere);
-    else commonSoFar++;
+    // A moment card is not the god's "one ungated common card": that preference
+    // still reaches into the repertoire exactly as it did before moment cards.
+    else if (c.member.reach === undefined) commonSoFar++;
   };
+
+  // The moment's own cards first, beside what the declaration asked for: they
+  // widen the hand (room allowing) and never take a slot from the god's repertoire.
+  for (const c of scored) {
+    if (c.member.reach === undefined) continue;
+    const momentsTaken = taken.length;
+    if (momentsTaken >= DEAL_MOMENT_CARDS_MAX || requested >= room || !wouldFit(c)) {
+      skipped.set(c.cardId, wouldFit(c) ? 'hand_full' : 'delta_budget');
+      continue;
+    }
+    take(c);
+    requested++;
+  }
 
   // Variety first, inside the same budget: one ungated common card so an
   // essence-poor god always has something playable, then breadth of spheres.

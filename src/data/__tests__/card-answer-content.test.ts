@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { CARD_ANSWERS, cardAnswerLine } from '../card-answer-content';
+import { MOMENT_CARD_ANSWERS } from '../moment-card-answers';
 import { NUDGE_CARD_LIBRARY, PLAY_PROFILES } from '../nudge-card-library';
 import { REACH_DOMAINS } from '../../types/traits';
 import { cardBandLines } from '../../engine/encounters/nudges';
@@ -29,7 +30,8 @@ describe('card answers', () => {
 
   it('writes each line as plain prose', () => {
     const bad: string[] = [];
-    for (const [type, byReach] of Object.entries(CARD_ANSWERS)) {
+    const all: Record<string, Record<string, { held: string; broke: string }>> = { ...CARD_ANSWERS, moment: MOMENT_CARD_ANSWERS };
+    for (const [type, byReach] of Object.entries(all)) {
       for (const [reach, row] of Object.entries(byReach ?? {})) {
         for (const [side, line] of Object.entries(row)) {
           const at = `${type}/${reach}/${side}`;
@@ -48,7 +50,7 @@ describe('card answers', () => {
 
   it('says no line twice', () => {
     const seen = new Map<string, number>();
-    for (const byReach of Object.values(CARD_ANSWERS)) {
+    for (const byReach of [...Object.values(CARD_ANSWERS), MOMENT_CARD_ANSWERS]) {
       for (const row of Object.values(byReach ?? {})) {
         for (const line of [row.held, row.broke]) seen.set(line, (seen.get(line) ?? 0) + 1);
       }
@@ -72,7 +74,7 @@ describe('card answers', () => {
     const step = {
       nudges: [
         { id: 'dealt.card.boost.core', libraryCardId: 'card.boost.core', name: 'Press The Odds', bandProse: { success: 'generic' } },
-        { id: 'scene.own', name: 'Own', bandProse: { success: 'The scene wrote this.' } },
+        { id: 'scene.own', libraryCardId: 'card.boost.core', name: 'Own', bandProse: { success: 'The scene wrote this.' } },
       ],
     } as unknown as ActionStep;
     const lines = cardBandLines(step, ['dealt.card.boost.core', 'scene.own'], 'success', true, 'iron');

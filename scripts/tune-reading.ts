@@ -10,7 +10,10 @@
  * order (the agency census's greedy arm), for every held mortal.
  *
  * One short game, one question, so a sweep (`npm run sweep`) can ask it many times.
- * The last line printed is one JSON object: `{ seed, play, held, lost, firstLost, ends }`.
+ * The last line printed is one JSON object: `{ seed, play, held, lost, firstLost, ends }`,
+ * with `rolledWithCards` and `cardsTurned` (rolls the played cards turned from lost to held).
+ * `--steps` also prints one JSON line per held step: its hand, the chance without and with
+ * the cards, the roll, the outcome and the card lines the player read.
  * A mortal is lost when they are dead, pruned, or have let go of the thread.
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
@@ -84,6 +87,8 @@ for (const seed of seeds) {
 
   const primary = identity.sphereAlignment.primary as string;
   let heldSteps = 0, cardsPlayed = 0;
+  /** Steps that rolled with cards played, and how many of those rolls the cards turned (`StepProseRecord.cardSwing`). */
+  const swings = new Map<string, string>();
   const stepLog = new Map<string, any>();
   /** Every held step: play each card the pool can still pay for, then let the step go. */
   function playHeldSteps(): void {
@@ -140,6 +145,9 @@ for (const seed of seeds) {
       const chore = isRoutineTemplate(a.templateId);
       scenes[chore ? (lostIt ? 'choresLost' : 'choresWon') : (lostIt ? 'lost' : 'won')]++;
     }
+    for (const a of (state.unifiedActions ?? []) as any[]) for (const r of (a.stepProseHistory ?? []) as any[]) {
+      if (held.has(a.actorId) && r.fate && r.fate.cardFreeProbability !== undefined) swings.set(`${a.actionId}:${r.index}`, r.cardSwing ?? 'same');
+    }
     if (stepsOut) for (const a of (state.unifiedActions ?? []) as any[]) for (const r of (a.stepProseHistory ?? []) as any[]) {
       const row = stepLog.get(`${a.actionId}:${r.index}`);
       if (!row || row.outcome) continue;
@@ -164,6 +172,7 @@ for (const seed of seeds) {
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
     scenes, heldSteps, cardsPlayed,
+    rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
   }));
 }

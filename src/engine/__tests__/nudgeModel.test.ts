@@ -6,6 +6,7 @@
  * to the pacing the design was reviewed on, and the broken state has hysteresis.
  */
 
+import { CARD_ODDS_SCALE } from '../godsHandWeight';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { ActionStep, StepNudge, StepOutcome, UnifiedActionTemplate } from '../../types/unifiedAction';
 import {
@@ -155,10 +156,10 @@ describe('nudge forecast modifiers', () => {
     ]);
     const mods = collectNudgeModifiers(step, ['steady_hand', 'borrowed_luck']);
     expect(mods).toEqual([
-      { source: 'nudge:steady_hand', delta: 0.12 },
-      { source: 'nudge:borrowed_luck', delta: 0.05 },
+      { source: 'nudge:steady_hand', delta: 0.12 * CARD_ODDS_SCALE },
+      { source: 'nudge:borrowed_luck', delta: 0.05 * CARD_ODDS_SCALE },
     ]);
-    expect(sumModifiers(mods)).toBeCloseTo(0.17);
+    expect(sumModifiers(mods)).toBeCloseTo(0.17 * CARD_ODDS_SCALE);
   });
 
   it('is byte-equivalent to the pre-nudge path when nothing is committed', () => {

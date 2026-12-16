@@ -29,6 +29,7 @@ import type { SphereName } from '../../types/index';
 import type { ForecastModifier } from './outcomeForecast';
 import { cardOddsShift } from '../godsHandWeight';
 import { cardAnswerLine } from '../../data/card-answer-content';
+import { isDealtNudgeId } from './dealtNudgeId';
 import type { ReachDomain } from '../../types/traits';
 import {
   NUDGE_RIDER_PRIORITY,
@@ -610,7 +611,8 @@ export function cardBandLines(
     const nudge = byId.get(id);
     if (!nudge) continue;
     // Same lookup as collectNudgeBandProse, one card at a time, then the fallback.
-    const answer = cardAnswerLine(nudge.libraryCardId, reach, outcome);
+    // Only a card dealt from the repertoire: a card the scene authored keeps the line it wrote.
+    const answer = isDealtNudgeId(id) ? cardAnswerLine(nudge.libraryCardId, reach, outcome) : undefined;
     const exact = answer ?? collectNudgeBandProse(step, [id], outcome)[0];
     const line = exact ?? (fallback ? collectNudgeBandProse(step, [id], fallback)[0] : undefined);
     if (line && line.trim()) lines.push({ name: nudge.name, line: line.trim() });

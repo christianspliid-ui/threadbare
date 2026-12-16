@@ -11,6 +11,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import type { NudgeCardMember } from '../../data/nudge-card-library';
 import {
+  MOMENT_MEMBERS,
   BAND_FRAGMENTS,
   HUNGER_UNIQUE_CARDS,
   NUDGE_CARD_LIBRARY,
@@ -208,6 +209,7 @@ describe('library liveness', () => {
  */
 const RESOLVABLE_FRAGMENT_PLACEHOLDERS: ReadonlySet<string> = new Set([
   '{actor}', '{Actor}',
+  '{name}', // an alias of {actor}: the moment cards name the mortal with it
   '{they}', '{They}',
   '{them}', '{Them}',
   '{their}', '{Their}',
@@ -457,7 +459,7 @@ describe('unlock resolution', () => {
 
   it('a god with no identity at all still holds a playable hand', () => {
     const ids = startingRepertoire({}).map((e) => e.member.id);
-    expect(ids.length).toBe(UNIVERSAL_CORE_TYPES.length);
+    expect(ids.length).toBe(UNIVERSAL_CORE_TYPES.length + MOMENT_MEMBERS.length);
     expect(ids).toContain('card.mercy.core');
   });
 });
@@ -640,7 +642,8 @@ describe('Foundation discovery — elder magic is found, not chosen (THR-1753)',
   const ALL_FOUND = ['chaos', 'order', 'light', 'darkness'] as const;
 
   const heldTypes = (entries: ReturnType<typeof buildRepertoire>) =>
-    new Set(entries.map((e) => e.member.typeId));
+    // A moment card is held by every god whatever its type; the six are sphere-signed.
+    new Set(entries.filter((e) => e.member.reach === undefined).map((e) => e.member.typeId));
 
   it('a Creation-only god holds none of the six before any find', () => {
     const held = heldTypes(buildRepertoire({ ...CREATION_GOD }));

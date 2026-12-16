@@ -27,6 +27,7 @@
 import type { ReachDomain } from '../types/traits';
 import type { StepOutcome } from '../types/unifiedAction';
 import { nudgeCardMember, type NudgeCardTypeId } from './nudge-card-library';
+import { MOMENT_CARD_ANSWERS } from './moment-card-answers';
 
 /** Kill switch: `false` restores the scene-neutral band fragment for every dealt card. */
 export const CARD_ANSWERS_ENABLED: boolean = true;
@@ -703,8 +704,10 @@ export function cardAnswerLine(
   enabled: boolean = CARD_ANSWERS_ENABLED,
 ): string | undefined {
   if (!enabled || !libraryCardId || !reach) return undefined;
-  const typeId = nudgeCardMember(libraryCardId)?.typeId;
-  const answer = typeId ? CARD_ANSWERS[typeId]?.[reach] : undefined;
+  const member = nudgeCardMember(libraryCardId);
+  // A moment card speaks for itself, in the Reach it was written for.
+  const own = member?.reach === reach ? MOMENT_CARD_ANSWERS[libraryCardId] : undefined;
+  const answer = own ?? (member ? CARD_ANSWERS[member.typeId]?.[reach] : undefined);
   if (!answer) return undefined;
   const line = HELD_OUTCOMES.has(outcome) ? answer.held : answer.broke;
   return line && line.trim() ? line : undefined;
