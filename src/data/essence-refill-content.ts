@@ -96,6 +96,21 @@ export const ESSENCE_ROW_BALANCE_ARIA = '{balance} of {cap}';
  */
 export const ESSENCE_REFILL_KEY = 'how fast each pool refills';
 
+/**
+ * Christian, 2026-12-17: explanations live in hovers. The key line under the pools is
+ * not drawn; each pool's hover already says "Refills steadily". `true` draws it again.
+ */
+export const ESSENCE_REFILL_KEY_ON_SCREEN = false;
+
+/** The Essence heading's hover: what the panel is, once, for whoever asks. */
+export const ESSENCE_HEADING_HOVER = {
+  label: 'Essence',
+  desc: 'What your cards cost. Each pool refills by itself; the dots under a pool show how fast, and its number turns amber when it runs low. A pool nothing has spent yet is a small mark under the rows.',
+};
+
+/** Added to the hover of the god's own pool, in place of a line on the panel. */
+export const ESSENCE_PRIMARY_HOVER = 'Your primary sphere.';
+
 /** The rung's accessible name, e.g. "Refills fast, 3 of 3". */
 export function essenceRefillAriaLabel(band: EssenceRefillBand): string {
   const words = ESSENCE_REFILL_WORDS[band];
@@ -116,4 +131,4 @@ export const ESSENCE_LOW_ARIA = 'running low';
  * The hover of a pool that waits as a small mark on the quiet first map: nothing has
  * priced or spent it yet. `{balance}` is the pool's "35 / 40".
  */
-export const ESSENCE_ASLEEP_HOVER = '{balance}. No card has asked for it yet.';
+export const ESSENCE_ASLEEP_HOVER = '{balance}. You have not spent from it yet.';

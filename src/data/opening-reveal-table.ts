@@ -21,8 +21,8 @@
  * | OPENING_REVEAL_TABLE         | 23 rows   | Which surface waits for which trigger |
  * | QUIET_FIRST_MAP              | true      | The Chronicle, the Crossroads and the unused pools wait (2026-12-16); false restores the full first map |
  * | OPENING_REVEAL_CEILING_TICKS | 200       | Ticks after the bond when every row is ready (THR-2060: they still arrive one at a time) |
- * | OPENING_REVEAL_CHAPTERS_PER_ARRIVAL | 1   | Closed First chapters between two arrivals (THR-2060) |
- * | OPENING_REVEAL_ARRIVAL_IDLE_TICKS   | 36  | Running ticks after which the next arrival comes without a chapter |
+ * | OPENING_REVEAL_CHAPTERS_PER_ARRIVAL | 2   | Closed First chapters between two arrivals (THR-2060) |
+ * | OPENING_REVEAL_ARRIVAL_IDLE_TICKS   | 72  | Running ticks after which the next arrival comes without a chapter |
  * | ATTENTION_GAUGE_SHOWN        | true      | Master switch; the gauge shows while `attentionCanBeSpent` holds (THR-2062) |
  * | OPENING_REVEAL_HIGHLIGHT_MS  | 6000      | Gold ring on a newly revealed panel (0 = off) |
  * | OPENING_REVEAL_SHOW_ALL_KEY  | localStorage key for "Show every panel" |
@@ -163,13 +163,13 @@ export const OPENING_REVEAL_TABLE: readonly OpeningRevealRow[] = [
 export const OPENING_REVEAL_CEILING_TICKS = 200;
 
 /** Closed First chapters between two arrivals (THR-2060). */
-export const OPENING_REVEAL_CHAPTERS_PER_ARRIVAL = 1;
+export const OPENING_REVEAL_CHAPTERS_PER_ARRIVAL = 2;
 
 /**
  * Running ticks after the last arrival when the next ready row arrives without a
  * chapter (THR-2060). Mirrors `SPINE_IDLE_FALLBACK_TICKS` (36), the spine's own idle pace.
  */
-export const OPENING_REVEAL_ARRIVAL_IDLE_TICKS = SPINE_IDLE_FALLBACK_TICKS;
+export const OPENING_REVEAL_ARRIVAL_IDLE_TICKS = SPINE_IDLE_FALLBACK_TICKS * 2;
 
 /** How long a newly revealed panel keeps its gold ring. 0 disables the ring. */
 export const OPENING_REVEAL_HIGHLIGHT_MS = 6000;

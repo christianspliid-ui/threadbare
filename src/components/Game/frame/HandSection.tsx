@@ -100,7 +100,7 @@ function CardRow({ card, rest, armed }: { card: HandCardVM; rest: HandRest; arme
   // shortcut that chooses a target and never casts; the click always works.
   const dragStart = useHandDragStart();
   const draggable = !!dragStart && !rest;
-  const tint = getSphereColor(card.paySphere);
+  const tint = card.anyPool ? 'var(--border-default, var(--border-subtle))' : getSphereColor(card.paySphere);
   // THR-1975 — the full card face on hover, closing on leave and Esc. Over the price the
   // price's own hover answers instead, so one surface shows at a time (Law 3).
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
