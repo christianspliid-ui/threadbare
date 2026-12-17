@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WorldGraph } from '../graph';
-import { exploreTown, placeUnveilReason, veiledPlaceCount } from '../placeUnveiling';
-import { PLACES_PER_EXPLORE } from '../../data/place-unveiling-content';
+import { abandonTownWalk, exploreTown, placeUnveilReason, townWalk, veiledPlaceCount } from '../placeUnveiling';
+import { EXPLORE_TICKS, PLACES_PER_EXPLORE } from '../../data/place-unveiling-content';
 import { PLACE_ROW_RESOLVERS } from '../views/subjects/placeRows';
 import type { LinksSection } from '../../types/detailPage';
 
@@ -61,19 +61,44 @@ describe('exploring a town', () => {
     expect(veiledPlaceCount(g, state, 'town')).toBe(5);
   });
 
-  it('finds a few Places each walk, keeps them, and the same world finds the same ones', () => {
+  it('a walk takes a day: its finds show when the day is out, and stay found', () => {
     const a = town(true);
     const r = exploreTown(a.g, a.state, 'town');
     expect(r.ok).toBe(true);
     expect(r.found).toHaveLength(PLACES_PER_EXPLORE);
-    expect(r.message).toMatch(/^Walking Ardenmor Keep, you find /);
-    expect(r.message).not.toContain('(Ardenmor Keep)');
-    for (const id of r.found) expect(placeUnveilReason(a.g, a.state, a.g.getNode(id)!)).toBe('explored');
-    expect(veiledPlaceCount(a.g, a.state, 'town')).toBe(5 - PLACES_PER_EXPLORE);
+    expect(r.message).toBe('You set out through Ardenmor Keep. What you find shows in a day.');
+    // Not yet: the day runs.
+    for (const id of r.found) expect(placeUnveilReason(a.g, a.state, a.g.getNode(id)!)).toBeNull();
+    expect(townWalk(a.g, a.state, 'town')).not.toBeNull();
+    expect(exploreTown(a.g, a.state, 'town')).toMatchObject({ ok: false, message: 'You are already walking Ardenmor Keep.' });
+    const later = { ...a.state, tick: a.state.tick + EXPLORE_TICKS };
+    for (const id of r.found) expect(placeUnveilReason(a.g, later, a.g.getNode(id)!)).toBe('explored');
+    expect(veiledPlaceCount(a.g, later, 'town')).toBe(5 - PLACES_PER_EXPLORE);
+    // The same world finds the same ones.
     const b = town(true);
     expect(exploreTown(b.g, b.state, 'town').found).toEqual(r.found);
-    exploreTown(a.g, a.state, 'town');
-    expect(veiledPlaceCount(a.g, a.state, 'town')).toBe(0);
-    expect(exploreTown(a.g, a.state, 'town')).toMatchObject({ ok: false, message: 'You know every place in Ardenmor Keep.' });
+    // A second walk finds the rest; then there is nothing left.
+    expect(exploreTown(a.g, later, 'town').ok).toBe(true);
+    const done = { ...later, tick: later.tick + EXPLORE_TICKS };
+    expect(veiledPlaceCount(a.g, done, 'town')).toBe(0);
+    expect(exploreTown(a.g, done, 'town')).toMatchObject({ ok: false, message: 'You know every place in Ardenmor Keep.' });
+  });
+
+  it('moving off before the day is out loses the walk', () => {
+    const a = town(true);
+    const r = exploreTown(a.g, a.state, 'town');
+    abandonTownWalk(a.g, 'avatar', a.state.tick + 3);
+    const later = { ...a.state, tick: a.state.tick + EXPLORE_TICKS };
+    for (const id of r.found) expect(placeUnveilReason(a.g, later, a.g.getNode(id)!)).toBeNull();
+    expect(veiledPlaceCount(a.g, later, 'town')).toBe(5);
+    expect(townWalk(a.g, later)).toBeNull();
+  });
+
+  it('moving off after the day keeps what was found', () => {
+    const a = town(true);
+    const r = exploreTown(a.g, a.state, 'town');
+    const later = { ...a.state, tick: a.state.tick + EXPLORE_TICKS };
+    abandonTownWalk(a.g, 'avatar', later.tick);
+    for (const id of r.found) expect(placeUnveilReason(a.g, later, a.g.getNode(id)!)).toBe('explored');
   });
 });

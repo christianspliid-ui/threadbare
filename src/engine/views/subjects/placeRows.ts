@@ -83,7 +83,7 @@ import { sizeLine, livelihoodParts } from '../../settlementEconomy/describe';
 import { godHoldsRebuke, rivalPressedNowLine, rivalPressedOn } from '../rivalEntry';
 import { doomFedLead } from '../doomFeedings';
 import { placesWithinRows } from '../connections';
-import { placeUnveilReason, presenceInTown, veiledPlaceCount } from '../../placeUnveiling';
+import { placeUnveilReason, presenceInTown, townWalk, veiledPlaceCount } from '../../placeUnveiling';
 
 // ─── Shared ──────────────────────────────────────────────────────────────────
 
@@ -155,9 +155,16 @@ const placesWithin: SectionResolver = (ctx) => {
       fact: r.fact === INSPECTOR_WORDS.factEmpty ? '' : r.fact,
     }));
   const veiled = parent ? 0 : veiledPlaceCount(ctx.graph, p.state, host.id);
-  if (rows.length === 0 && veiled === 0) return null;
-  const explore = veiled > 0
-    ? { townId: host.id, townName: host.name, veiled, presenceHere: presenceInTown(ctx.graph, p.state.ascendantId, host) }
+  const walking = !parent && townWalk(ctx.graph, p.state, host.id) !== null;
+  if (rows.length === 0 && veiled === 0 && !walking) return null;
+  const explore = veiled > 0 || walking
+    ? {
+      townId: host.id,
+      townName: host.name,
+      veiled,
+      presenceHere: presenceInTown(ctx.graph, p.state.ascendantId, host),
+      ...(walking ? { walking: true } : {}),
+    }
     : undefined;
   const label = (parent ? SUBJECT_ROW_LABELS.placesAlongside : SUBJECT_ROW_LABELS.placesWithin).replace('{name}', host.name);
   return { kind: 'links', typeId: 'places_within', label, gold: false, tier: 'routine', source: 'placesWithinRows', rows, foldAfter: PLACES_WITHIN_FOLD_AFTER, ...(explore ? { explore } : {}) };

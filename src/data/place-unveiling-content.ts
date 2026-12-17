@@ -14,6 +14,13 @@ export const PLACE_UNVEILING_ON = true;
 /** How many unseen Places one walk through a town turns up. */
 export const PLACES_PER_EXPLORE = 3;
 
+/**
+ * How long a walk takes: one day (`TICKS_PER_DAY` 12). Christian, 2026-12-17: "exploring
+ * just costs time and opportunity cost." What it finds shows when the day is out; the god
+ * walks one town at a time, and moving away before then loses the walk.
+ */
+export const EXPLORE_TICKS = 12;
+
 /** Why a Place is shown. The order is the order the rule checks them in. */
 export type UnveilReason =
   | 'explored'  // the god walked the town and found it
@@ -44,7 +51,13 @@ export const EXPLORE_WORDS = {
   hover: '{n} more places in {town} you have not found. Each walk turns up a few.',
   /** Why it cannot be pressed: the god's presence is elsewhere. */
   notHere: 'Your presence must be in {town} to explore it.',
-  /** After a walk: `{names}` the Places found. */
+  /** Its hover while a walk is under way. */
+  walking: 'You are walking the streets of {town}. What you find shows when the day is out; leave before then and the walk is lost.',
+  /** The press answer when a walk sets out. */
+  setOut: 'You set out through {town}. What you find shows in a day.',
+  /** A second walk while one is under way. */
+  busy: 'You are already walking {town}.',
+  /** Kept for the found line a walk's places are named by. */
   found: 'Walking {town}, you find {names}.',
   /** Nothing left to find. */
   none: 'You know every place in {town}.',

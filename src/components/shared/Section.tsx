@@ -521,11 +521,14 @@ function ExploreTown({ explore }: { explore: NonNullable<LinksSection['explore']
   const [said, setSaid] = useState<string | null>(null);
   if (!handler) return null;
   const hover = EXPLORE_WORDS.hover.replace('{n}', String(explore.veiled)).replace('{town}', explore.townName);
-  const desc = explore.presenceHere ? hover : `${EXPLORE_WORDS.notHere.replace('{town}', explore.townName)} ${hover}`;
+  const desc = explore.walking
+    ? EXPLORE_WORDS.walking.replace('{town}', explore.townName)
+    : explore.presenceHere ? hover : `${EXPLORE_WORDS.notHere.replace('{town}', explore.townName)} ${hover}`;
+  const live = explore.presenceHere && !explore.walking;
   return (
     <div data-explore-town={explore.townId} style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
       <Tooltip label={EXPLORE_WORDS.button} desc={desc}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', opacity: explore.presenceHere ? 1 : 0.6 }}>
+        <span data-explore-walking={explore.walking ? 'true' : undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', opacity: live ? 1 : 0.6 }}>
           <Button variant="ghost" size="sm" data-explore-press="" onClick={() => setSaid(handler.explore(explore.townId).message || null)}>
             <Icon name="place-within" size="floor" decorative /> {EXPLORE_WORDS.button}
           </Button>
