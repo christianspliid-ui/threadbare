@@ -29,6 +29,7 @@
  */
 
 import { cardOddsScaleFor } from '../../godsHandWeight';
+import { circleHandScaleFor, godsCircleTooltip, readGodsCircle } from '../../godsCircle';
 import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import { formatEssenceLabel } from '../../../data/essence-format';
@@ -827,9 +828,11 @@ export function buildNudgePhaseModel(
     return resultLine ? { ...card, resultLine } : card;
   };
 
+  // The god's circle: the same scale the roll reads (godsCircle.ts).
+  const circleScale = circleHandScaleFor(gameState, activeAction.actorId);
   for (const entry of hand.playable) {
     cards.push(withResultLine(
-      buildNudgeCardModel(entry.nudge, discountSpheres, 'playable', enrich, undefined, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step, entry.nudge)),
+      buildNudgeCardModel(entry.nudge, discountSpheres, 'playable', enrich, undefined, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step, entry.nudge, circleScale)),
       entry.nudge,
     ));
   }
@@ -841,7 +844,7 @@ export function buildNudgePhaseModel(
       continue;
     }
     cards.push(withResultLine(
-      buildNudgeCardModel(nudge, discountSpheres, 'dimmed', enrich, blocked, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step, nudge)),
+      buildNudgeCardModel(nudge, discountSpheres, 'dimmed', enrich, blocked, repertoireSources, NUDGE_ESSENCE_COST_SCALE, cardOddsScaleFor(step, nudge, circleScale)),
       nudge,
     ));
   }
@@ -1066,11 +1069,20 @@ export function buildNudgePhaseModel(
     graph.getNode(actorId)?.properties?.gender,
   );
 
+  // The god's circle: shown only where it scales the hand (a step fitted to its own hand keeps its numbers).
+  const circleReading = cardOddsScaleFor(step, { essenceCost: 1 }, 2) !== cardOddsScaleFor(step, { essenceCost: 1 }, 1)
+    ? readGodsCircle(gameState, actorId)
+    : null;
+  const circleMark = circleReading
+    ? { inside: circleReading.inside, tooltip: godsCircleTooltip(circleReading, graph.getNode(actorId)?.name ?? 'She') }
+    : null;
+
   return {
     actionId: activeAction.actionId,
     templateId: template.id,
     stepIndex: activeAction.currentStep,
     ...(climaxLine ? { climaxLine } : {}),
+    ...(circleMark ? { godsCircle: circleMark } : {}),
     motive,
     testPanel: {
       reach: stepReach,
