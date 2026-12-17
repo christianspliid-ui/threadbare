@@ -1024,12 +1024,27 @@ export function buildFalloutPreview(
   // ("Reputation may increase on success", "Reputation may decrease on failure")
   // said "Reputation may" twice for one fact.
   const arrow = (delta: number): string => (delta > 0 ? FALLOUT_UP : FALLOUT_DOWN);
-  const parts: string[] = [];
+  // 2026-12-17 — the words went to the hover: on screen, the stat and a mark per
+  // ending, the win's first ("Reputation ▲ ▼").
+  const marks: string[] = [];
+  const words: string[] = [];
   const winDelta = currentStep.successMetadata?.reputationDelta;
-  if (winDelta) parts.push(`${arrow(winDelta)} on success`);
+  if (winDelta) {
+    marks.push(arrow(winDelta));
+    words.push(`${winDelta > 0 ? 'rises' : 'falls'} if this step succeeds`);
+  }
   const lossDelta = currentStep.failureMetadata?.reputationDelta;
-  if (lossDelta) parts.push(`${arrow(lossDelta)} on failure`);
-  if (parts.length > 0) fallout.push({ kind: 'reputation', label: `Reputation ${parts.join(', ')}` });
+  if (lossDelta) {
+    marks.push(arrow(lossDelta));
+    words.push(`${lossDelta > 0 ? 'rises' : 'falls'} if it fails`);
+  }
+  if (marks.length > 0) {
+    fallout.push({
+      kind: 'reputation',
+      label: `Reputation ${marks.join(' ')}`,
+      hover: `Their reputation ${words.join(', and ')}.`,
+    });
+  }
 
   return fallout;
 }

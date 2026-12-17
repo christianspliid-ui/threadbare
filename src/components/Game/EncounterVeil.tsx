@@ -61,6 +61,7 @@ import {
 } from '../../data/nudge-stage-content';
 import { getDurationWord } from '../../data/domain-words';
 import { CONSEQUENCE_LEGEND_MEANINGS, CONSEQUENCE_LEGEND_SEPARATOR } from '../../data/aftermath-legend-words';
+import { SCENE_KEYS_ON_SCREEN } from '../../data/nudge-stage-content';
 import { Z_BAND } from '../shared/zBands';
 import { ChapterWaitWordBadge } from './ChapterWaitWord';
 
@@ -880,7 +881,8 @@ export function EncounterVeil({
     const aftermath = model.aftermath;
     // Law 12 — introduce the category vocabulary on first contact, and only
     // where there is something to introduce it against.
-    const showConsequenceLegend = !legendDismissed && (aftermath.consequences?.length ?? 0) > 0;
+    // 2026-12-17 — the key is not drawn (SCENE_KEYS_ON_SCREEN); each row's word and triangles carry its hover.
+    const showConsequenceLegend = SCENE_KEYS_ON_SCREEN && !legendDismissed && (aftermath.consequences?.length ?? 0) > 0;
 
     /**
      * Edge-only tone: every caller below applies this to a `border`, never to
@@ -3607,8 +3609,10 @@ function FalloutPreview({ fallout }: { fallout: EncounterStageFalloutModel[] }) 
         At stake
       </span>
       {fallout.map((entry, index) => (
+        // 2026-12-17 — marks on screen, the sentence in the hover (Christian: explanations are tooltips).
+        <Tooltip key={`${entry.kind}-${index}`} label={entry.label} desc={entry.hover ?? ''}>
         <span
-          key={`${entry.kind}-${index}`}
+          data-testid="veil-fallout-entry"
           style={{
             fontFamily: FONT_PROSE,
             fontStyle: 'italic',
@@ -3622,6 +3626,7 @@ function FalloutPreview({ fallout }: { fallout: EncounterStageFalloutModel[] }) 
         >
           {entry.label}
         </span>
+        </Tooltip>
       ))}
     </div>
   );

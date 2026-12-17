@@ -376,6 +376,8 @@ export interface EncounterStageStepCastModel {
 export interface EncounterStageFalloutModel {
   kind: 'reputation' | 'faction' | 'suspicion' | 'burden' | 'future_hook';
   label: string;
+  /** The line in words, for the hover; the label itself is the stat and its marks. */
+  hover?: string;
 }
 
 export interface EncounterStageAftermathChangeModel {

@@ -44,6 +44,7 @@ import {
   NUDGE_HEADER_TEST_LABEL,
   FORECAST_TIER_CHANCE_WORDS,
   nudgeHeaderActorShortName,
+  SCENE_KEYS_ON_SCREEN,
 } from '../../../../data/nudge-stage-content';
 import {
   FORECAST_TIER_DOOMED_MAX,
@@ -437,7 +438,8 @@ export function NudgeBalance({ testPanel, onOpenEntity }: NudgeBalanceProps) {
     }
   }, []);
 
-  if (testPanel.factors.length === 0 && legendDismissed) return null;
+  const showLegend = SCENE_KEYS_ON_SCREEN && !legendDismissed;
+  if (testPanel.factors.length === 0 && !showLegend) return null;
 
   return (
     <div data-testid="nudge-balance" style={{ marginTop: 8 }}>
@@ -512,7 +514,7 @@ export function NudgeBalance({ testPanel, onOpenEntity }: NudgeBalanceProps) {
           out. `CONSEQUENCE_LEGEND_ENTRIES` on the aftermath is the pattern this
           follows: glyph beside noun, each hovering into the same tooltip the
           mark itself uses, dismissed once and remembered (Law 51). */}
-      {!legendDismissed && (
+      {showLegend && (
         <div
           data-testid="nudge-reading-legend"
           style={{

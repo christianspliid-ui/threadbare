@@ -237,6 +237,14 @@ export interface NudgeReadingLegendEntry {
  * stay two hover targets so each keeps its registry tooltip (Law 17). Built from
  * the ladder and the tier words, never typed twice.
  */
+/**
+ * Christian, 2026-12-17: "Explanatory text should be tooltips ... it doesn't fill up
+ * the UI, and I mouse over the particular element if I want to." The first-contact
+ * keys on the scene (the reading key, the card key, the aftermath key) stay built
+ * but are not drawn; each mark they named carries the same words in its hover.
+ */
+export const SCENE_KEYS_ON_SCREEN = false;
+
 /** THR-2180 — the legend's last words on the ladder: the best word is still a roll. */
 export const NUDGE_LEGEND_EVEN_FATED_MISSES = 'Even Fated can miss.';
 

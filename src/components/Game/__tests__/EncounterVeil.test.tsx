@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SCENE_KEYS_ON_SCREEN } from '../../../data/nudge-stage-content';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
@@ -1485,6 +1486,11 @@ describe('aftermath mode', () => {
 
   it('LAW 12: introduces the category vocabulary on first contact (THR-1082)', () => {
     render(<EncounterVeil {...defaultProps} model={chipModel} />);
+    // 2026-12-17 — Christian: explanations are hovers; each row's word and triangles carry it.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('consequence-legend')).toBeNull();
+      return;
+    }
     const legend = screen.getByTestId('consequence-legend');
     expect(legend).toBeInTheDocument();
     // 2026-12-16 — the kinds this ending shows, each with its meaning; the
@@ -1498,6 +1504,11 @@ describe('aftermath mode', () => {
 
   it('THR-1789: the legend teaches the ▲ cluster with the three size words from DELTA_CLUSTER_WORDS', () => {
     render(<EncounterVeil {...defaultProps} model={chipModel} />);
+    // 2026-12-17 — Christian: explanations are hovers; each row's word and triangles carry it.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('consequence-legend')).toBeNull();
+      return;
+    }
     const entry = within(screen.getByTestId('consequence-legend')).getByTestId('consequence-legend-delta');
     for (const count of [1, 2, 3]) {
       expect(within(entry).getByText(deltaClusterLegendWord(count))).toBeInTheDocument();
@@ -1612,6 +1623,11 @@ describe('aftermath mode', () => {
 
   it('the legend draws the carved category shapes, never the old glyphs (THR-2100)', () => {
     render(<EncounterVeil {...defaultProps} model={compactModel} />);
+    // 2026-12-17 — Christian: explanations are hovers; each row's word and triangles carry it.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('consequence-legend')).toBeNull();
+      return;
+    }
     const legend = screen.getByTestId('consequence-legend');
     // 2026-12-16 — the legend keys the kinds this ending shows.
     const shown = new Set(compactModel.aftermath!.consequences!.map((c) => c.category));

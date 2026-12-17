@@ -27,6 +27,7 @@ import { formatEssencePool, sphereWord } from '../../../shared/formatEssence';
 import { gradientIndexForId } from '../../../../data/entity-visual-fallbacks';
 import { resolveEncounterImagePath } from '../../../../data/encounterImageResolver';
 import { nudgeGlyphLegendForHand } from '../../../../data/nudge-card-display';
+import { getUITooltip } from '../../../../data/ui-content';
 import {
   NUDGE_BLOCKED_REASONS,
   NUDGE_COMMIT_LABEL,
@@ -38,6 +39,7 @@ import {
   FORECAST_TIER_WEDGE_SHARE,
   nudgeHandSharedHintLine,
   nudgeHandStepLine,
+  SCENE_KEYS_ON_SCREEN,
 } from '../../../../data/nudge-stage-content';
 import { usePrefersReducedMotion } from '../../../../hooks/usePrefersReducedMotion';
 import { ForecastWedge, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
@@ -788,40 +790,41 @@ export function NudgePhaseShell({
             {nudgeHandSharedHintLine(sharedMandateHint)}
           </p>
         )}
-        {/* The odds, where the choice is made: the chance wedge, its word and
-            chance in the hover. The header's wedge scrolls away with the story once
-            the god goes down to the hand, and the hand is what moves it. */}
-        <div
-          data-testid="nudge-bar-odds"
-          data-forecast-tier={hand.forecast.tier}
-          style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 10px', flexWrap: 'wrap' }}
-        >
-          <Tooltip id={`ui.forecast.${hand.forecast.tier}`}>
-            <ForecastWedge tier={hand.forecast.tier} word={hand.forecast.word} compact />
-          </Tooltip>
-          {/* THR-2218 — which step the hand lands on, in the tracker's words, on
-              the bar the hand is played from. 2026-12-16 — it sits beside the
-              wedge it is the odds of: on lines of their own the wedge hung alone
-              under the sentence, a mark with nothing to say what it was. */}
-          {stepLine && hand.cards.length > 0 && (
-            <span
-              data-testid="nudge-hand-step"
-              style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}
-            >
-              {stepLine}
-            </span>
-          )}
-          {(hand.forecastMoved || hand.selectedIds.length > 0) && (
-            <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
-              {hand.forecastMoved
-                ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
-                : NUDGE_BAR_ODDS_UNMOVED}
-            </span>
-          )}
-        </div>
         {/* THR-2057 — in a narrow column the row wraps (the legend drops to its own
             line) instead of crushing the count and the button to a word per line. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', rowGap: 8 }}>
+          {/* 2026-12-17 — the wedge leads the commit row: alone on a line of its own it said nothing. */}
+            {/* The odds, where the choice is made: the chance wedge, its word and
+                chance in the hover. The header's wedge scrolls away with the story once
+                the god goes down to the hand, and the hand is what moves it. */}
+            <div
+              data-testid="nudge-bar-odds"
+              data-forecast-tier={hand.forecast.tier}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
+            >
+              {/* THR-2218 — which step the hand lands on. 2026-12-17 (Christian: explanations
+                  go in hovers) — said in the wedge's hover, after the odds word. */}
+              <Tooltip
+                id={`ui.forecast.${hand.forecast.tier}`}
+                {...(stepLine && hand.cards.length > 0
+                  ? { desc: `${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
+                  : {})}
+              >
+                <span
+                  {...(stepLine && hand.cards.length > 0 ? { 'data-testid': 'nudge-hand-step', 'data-step-line': stepLine } : {})}
+                  style={{ display: 'inline-flex' }}
+                >
+                  <ForecastWedge tier={hand.forecast.tier} word={hand.forecast.word} compact />
+                </span>
+              </Tooltip>
+              {(hand.forecastMoved || hand.selectedIds.length > 0) && (
+                <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
+                  {hand.forecastMoved
+                    ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
+                    : NUDGE_BAR_ODDS_UNMOVED}
+                </span>
+              )}
+            </div>
           {/* Rounded down: promising essence the player cannot actually spend
               is worse than under-reporting a fraction of it. */}
           <Tooltip id="ui.nudge_essence">
@@ -895,7 +898,7 @@ export function NudgePhaseShell({
 
           {/* No cards, no glyphs on screen to explain — the empty hand keeps
               its commit (let fate decide) and drops the key. */}
-          {hand.cards.length > 0 && glyphLegend.length > 0 && (
+          {SCENE_KEYS_ON_SCREEN && hand.cards.length > 0 && glyphLegend.length > 0 && (
             <>
               {/* ── Glyph legend (THR-972 directive 5) ────────────────
                   *"help me understand which is which."* Naming the three vocabularies
