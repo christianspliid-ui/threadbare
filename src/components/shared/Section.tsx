@@ -1,4 +1,4 @@
-import { Fragment, createContext, useCallback, useContext, useId, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, createContext, useCallback, useContext, useId, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import type {
   CardsSection,
   ChipDescriptor,
@@ -29,6 +29,7 @@ import {
   type OpenByRef,
 } from '../../contexts/DetailPageOpenerContext';
 import { Tooltip } from './Tooltip';
+import { INSPECTOR_WORDS } from '../../data/view-content';
 import { StepDots } from './StepDots';
 import { CardActStripHead, CardActTileControls, liveOfferKeys, useCardActArming } from './CardActStrip';
 import { FIGHT_CLOCK_PIP_SIZE, FIGHT_TOOLTIP_IDS } from '../../data/fight-screen-content';
@@ -507,19 +508,30 @@ function PanelValue({ row, color }: { row: PanelRow; color: string }) {
  */
 function LinksSectionRenderer({ section }: { section: LinksSection }) {
   const groups = section.groups ?? [{ label: '', rows: section.rows, total: section.rows.length }];
+  // 2026-12-17: a long list (a town's Places) keeps its first rows and offers the rest.
+  const [open, setOpen] = useState(false);
+  const fold = section.foldAfter;
   return (
     <SectionShell section={section} shape="links">
-      {groups.map((group, gi) => (
-        <div key={`${group.label}-${gi}`} style={{ marginBottom: 'var(--space-3)' }}>
-          {group.label && (
-            // THR-2122 (U3.5): a Text 700 row over its group, not a second label rank.
-            <div data-links-group-label="" style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)' }}>
-              {group.total > 1 ? `${group.label} · ${group.total}` : group.label}
-            </div>
-          )}
-          <LinkRows rows={group.rows} />
-        </div>
-      ))}
+      {groups.map((group, gi) => {
+        const folded = !open && fold !== undefined && group.rows.length > fold;
+        return (
+          <div key={`${group.label}-${gi}`} style={{ marginBottom: 'var(--space-3)' }}>
+            {group.label && (
+              // THR-2122 (U3.5): a Text 700 row over its group, not a second label rank.
+              <div data-links-group-label="" style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)' }}>
+                {group.total > 1 ? `${group.label} · ${group.total}` : group.label}
+              </div>
+            )}
+            <LinkRows rows={folded ? group.rows.slice(0, fold) : group.rows} />
+            {folded && (
+              <Button variant="ghost" size="sm" data-links-show-all="" onClick={() => setOpen(true)} style={{ marginTop: '4px' }}>
+                {INSPECTOR_WORDS.showAll.replace('{n}', String(group.rows.length))}
+              </Button>
+            )}
+          </div>
+        );
+      })}
     </SectionShell>
   );
 }

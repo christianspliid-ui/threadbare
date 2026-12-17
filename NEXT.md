@@ -59,8 +59,8 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
    - **Met when:** Christian looks at the map and wants to browse it.
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
    - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-12 each card has its own range from the god's presence (`card-reach-content.ts`: own hex by default, 2 or 5 hexes or anywhere for sight, dreams, whispers, a herald, a strike; Christian: "like dnd spells the answer depends on the 'spell'"), except through a thread (Christian: leaning for mortals, direct control for the god, "the ability to play cards on hexes you are in").
-   - **Now (details, 12-16):** the hover names a place and its kind beside the hex; a click on a place opens it; land pages list their Places and drop empty rows and repeats.
-   - **Next:** a place page opens on dictionary text; a land's name and its "At" line name two places; does walking the god feel like a chore; range-extending abilities; the range mark on the card face; the Crossroads panel covers the lower left; unknown land cannot be clicked in Move; roads cut corners.
+   - **Now (details, 12-17):** hover names place, kind, ground; a town's hex opens the town, whose page opens on its Places; other hexes open their land, Places first; no dictionary line.
+   - **Next:** towns hold 30 to 40 Places, most empty; a Place's title repeats its town; a land's name and its "At" line name two places; does walking the god feel like a chore; range-extending abilities; the range mark on the card face; the Crossroads panel covers the lower left; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
    - **Met when:** a played age shows a vow, a chase and its end to the player.

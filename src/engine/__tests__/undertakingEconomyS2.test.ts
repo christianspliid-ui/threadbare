@@ -15,7 +15,7 @@ import {
   readBuildings,
 } from '../settlementEconomy/building';
 import { buildingFact } from '../settlementEconomy/describe';
-import { buildConnections } from '../views/connections';
+import { placesWithinRows } from '../views/connections';
 import { getUndertakingObjectType, eligibilityRefusal } from '../../data/undertaking-objects';
 import type { ObjectVerbContext, ObjectVerbSemantic } from '../../data/undertaking-objects';
 import { pickRaisedBuilding, stampLegacyPlace } from '../undertakingEconomy';
@@ -103,11 +103,10 @@ describe('THR-1966 — a mortal raises the town\'s own next building, never a wo
     });
   }
 
-  it('the town page\'s Connections row for the building reads "built by Kael Thornweaver"', () => {
+  it('the town page\'s "Inside" row for the building reads "built by Kael Thornweaver"', () => {
     const { graph } = world('grassland');
     const op = raise(graph);
-    const vm = buildConnections(graph, null, { cls: 'location', id: TOWN });
-    const row = vm.groups.flatMap(g => g.rows).find(r => r.ref && 'id' in r.ref && r.ref.id === op.createdId);
+    const row = placesWithinRows(graph, TOWN).find(r => r.ref && 'id' in r.ref && r.ref.id === op.createdId);
     expect(row?.fact).toBe('built by Kael Thornweaver');
   });
 

@@ -368,6 +368,13 @@ export const SPHERE_LOCATION_PROSE: Record<string, string[]> = {
 // ─── Subtype Establishing Prose ──────────────────────────────────────────────
 // Location type establishing prose, can include {name} placeholder.
 
+/**
+ * 2026-12-17 (Spliid: "Just cut it, the dictionary line until further notice"): a place's
+ * prose no longer opens on what its kind of place is ("The shrine marks a location made
+ * holy…"). True brings the line back.
+ */
+export const PLACE_PROSE_OPENS_ON_KIND = false;
+
 export const SUBTYPE_ESTABLISHING_PROSE: Record<string, string[]> = {
   hamlet: [
     '{name} is barely a place — a handful of structures that claim the land more through habit than permanence. It exists because leaving is harder than staying.',

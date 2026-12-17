@@ -50,11 +50,15 @@ describe('the hex tooltip names the hex\'s own place', () => {
   });
 });
 
-describe('a click on a place\'s hex opens the place', () => {
+describe('a click on a city\'s hex opens the city', () => {
   it('the city, not its hall; open land opens nothing', () => {
     const g = world();
     expect(hexOwnPlaceId(g, 3, 4)).toBe('hawkgate');
     expect(hexOwnPlaceId(g, 9, 9)).toBeNull();
+  });
+
+  it('a hex with no settlement opens its land, where its places are picked', () => {
+    expect(hexOwnPlaceId(world(), 5, 5)).toBeNull();
   });
 
   it('an undiscovered place or a waypoint is not opened', () => {

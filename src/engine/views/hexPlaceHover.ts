@@ -85,16 +85,16 @@ export function buildHexPlaceHovers(
 }
 
 /**
- * The place a click on this hex opens: the hex's own discovered place (a settlement first,
- * then any named place, by name), never a waypoint or a room inside it. Null on open land,
- * whose click opens the land page. The place page links back to its land.
+ * The settlement a click on this hex opens (Spliid, 2026-12-17: "a city just fills out the
+ * entire hex … so it confuses people to get a full land hex when they click the city"). Any
+ * other hex can hold several places, so its click opens the land page, whose Places row
+ * lets you pick one. Null when the hex holds no discovered settlement.
  */
 export function hexOwnPlaceId(graph: WorldGraph, col: number, row: number): string | null {
   const onHex = graph.getNodesByType('location')
-    .filter(n => isLocationNode(n)
+    .filter(n => isLocationNode(n) && isSettlementNode(n)
       && n.properties.hexCol === col && n.properties.hexRow === row
-      && n.name && n.properties.discovered !== false
-      && n.properties.locationSubtype !== WAYPOINT_SUBTYPE)
-    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+      && n.name && n.properties.discovered !== false)
+    .sort((a, b) => a.name.localeCompare(b.name));
   return onHex[0]?.id ?? null;
 }

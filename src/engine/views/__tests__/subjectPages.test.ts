@@ -180,7 +180,9 @@ describe('Connections (THR-1822 § D8)', () => {
     const linksOf = (vm: ReturnType<typeof open>) => vm.connections.groups.flatMap(g => g.rows.map(r => `${r.ref.kind}:${r.ref.id}`));
     const quarter = open({ kind: 'location', id: 'quarter' });
     expect(linksOf(quarter)).toContain('area:coast');
-    expect(linksOf(quarter)).toContain('sublocation:shrine');
+    // 2026-12-17: the Places inside it lead its page ("Inside …"), not its Connections.
+    const inside = quarter.body.find(s => s.typeId === 'places_within');
+    expect(inside && inside.kind === 'links' ? inside.rows.map(r => `${r.ref.kind}:${r.ref.id}`) : []).toContain('sublocation:shrine');
     const shrine = open({ kind: 'sublocation', id: 'shrine' });
     expect(linksOf(shrine)).toContain('agent:shutash');
     const shutash = open({ kind: 'agent', id: 'shutash' });
