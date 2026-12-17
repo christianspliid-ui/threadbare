@@ -15,7 +15,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { ThreadsPanel, nextThreadCaption, countMortalThreads } from '../ThreadsPanel';
 import { ReadTheThreadsPanel, untouchedLives } from '../ReadTheThreadsPanel';
 import { SensingBeat } from '../../MeetTheFirst/SensingBeat';
-import { resetFirstUseCaptions } from '../../shared/firstUseCaptionStore';
+import { resetFirstUseCaptions, setFirstUseCaptionsOnScreen } from '../../shared/firstUseCaptionStore';
 import {
   FIRST_USE_CAPTION_STORE_PREFIX,
   getFirstUseCaptionText,
@@ -54,9 +54,10 @@ function panel(nodes: ThreadedNode[]) {
 
 beforeEach(() => {
   localStorage.clear();
-  act(() => resetFirstUseCaptions());
+  // The lines are off the screen by default (Christian, 2026-12-17); these tests pin how they behave when on.
+  act(() => { setFirstUseCaptionsOnScreen(true); resetFirstUseCaptions(); });
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); act(() => setFirstUseCaptionsOnScreen()); });
 
 describe('THR-2155 — the Threads panel says how to bind another', () => {
   it('the predicate holds for exactly one mortal thread; a relic is not a mortal', () => {

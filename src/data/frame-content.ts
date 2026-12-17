@@ -101,6 +101,12 @@ export const GOD_RAIL_ARIA = 'Ascendant status';
 export const ESSENCE_LABEL = 'Essence';
 /** "Your primary sphere is Mind." — its own line under the Essence heading (THR-2125, Law 16). */
 export const ESSENCE_PRIMARY_LEAD = 'Your primary sphere is';
+
+/**
+ * Christian, 2026-12-17: explanations live in hovers. The sentence is not drawn; the
+ * god's own pool is the bright first row and its hover says "Your primary sphere."
+ */
+export const ESSENCE_PRIMARY_LINE_ON_SCREEN = false;
 export const ATTENTION_LABEL = 'Attention';
 /** "Your First is Kael Thorne" — a sentence, after the bond only (Laws 16, 56; THR-2125). */
 export const YOUR_FIRST_LEAD = 'Your First is';
@@ -179,6 +185,9 @@ export const GOD_RAIL_LABELS = {
 export const HAND_PRICE_TOOLTIP = 'The price on {par} ground: {parLine} {sovereign}. {hostile}. A target\'s own price shows when you choose it.';
 /** Added for the two cards whose price follows the target's tier. */
 export const HAND_PRICE_TIER_SCALED = 'A rarer target costs more.';
+
+/** A card with no sphere of its own: the rail shows its price alone, and the hover says where it is paid from. */
+export const HAND_PRICE_ANY_POOL = 'Any essence pays for it: it draws on your fullest pool, {sphere} now.';
 
 // ─── The top bar and Needs you (slice 3, THR-1875; plan § F3–F5) ──────
 

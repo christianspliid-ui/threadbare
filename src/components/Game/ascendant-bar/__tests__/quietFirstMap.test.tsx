@@ -37,11 +37,11 @@ afterEach(() => {
 });
 
 describe('the quiet first map: pools wake on use', () => {
-  it('without the switch every pool is a row and the refill key shows, as before', () => {
+  it('without the switch every pool is a row; the refill key is in the hovers, not on a line', () => {
     render(<EssenceBlock rows={rows()} />);
     expect(fullRows()).toEqual(SPHERES);
     expect(screen.queryByTestId('essence-asleep')).toBeNull();
-    expect(screen.queryByTestId('essence-refill-key')).not.toBeNull();
+    expect(screen.queryByTestId('essence-refill-key')).toBeNull();
   });
 
   it('opens on the god\'s own pool; the other seven are marks that keep their balance in the hover', () => {
@@ -53,13 +53,27 @@ describe('the quiet first map: pools wake on use', () => {
     expect(screen.queryByTestId('essence-refill-key')).toBeNull();
   });
 
-  it('a card that prices a pool, or a spend from it, makes it a row for good', () => {
+  it('a spend makes a pool a row for good; a price on a card does not (it moved with the fullest pool)', () => {
     render(<EssenceBlock rows={rows()} wakeOnUse />);
     act(() => announcePricedSphere('mind'));
-    expect(fullRows()).toEqual(['force', 'mind']);
+    expect(fullRows()).toEqual(['force']);
     act(() => announceSpentSphere('time'));
-    expect(fullRows()).toEqual(['force', 'time', 'mind']);
-    expect(screen.queryByTestId('essence-refill-key')).not.toBeNull();
+    expect(fullRows()).toEqual(['force', 'time']);
+  });
+
+  it('elder powers stay out of sight until one is spent from, and the fold stays closed', () => {
+    const elder = { ...row('order' as SphereName), isElder: true, isPrimary: false } as EssenceRowView;
+    render(<EssenceBlock rows={[...rows(), elder]} wakeOnUse />);
+    act(() => announcePricedSphere('order' as SphereName));
+    expect(screen.queryByTestId('essence-elder-fold')).toBeNull();
+    act(() => announceSpentSphere('order' as SphereName));
+    expect(screen.getByTestId('essence-elder-fold').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByTestId('essence-row-order')).toBeNull();
+  });
+
+  it('the god\'s own pool says so in its hover data, not on a line', () => {
+    render(<EssenceBlock rows={rows()} wakeOnUse />);
+    expect(screen.queryByText(/Your primary sphere is/)).toBeNull();
   });
 
   it('a pool that runs low is a row whatever else, and its balance is marked', () => {

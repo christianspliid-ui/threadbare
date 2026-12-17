@@ -74,14 +74,14 @@ describe('THR-2265 · the rail row arrives with the first credited Aftermath (us
     );
     expect(result.current.show.mandate).toBe(false);
 
-    // The First Word lands; one closed chapter since — Notables arrives normally.
-    rerender({ s: staged({ tick: 17, beats, chapters: [14, 16] }), v: 2 });
+    // The First Word lands; two closed chapters since — Notables arrives normally.
+    rerender({ s: staged({ tick: 17, beats, chapters: [14, 15.5, 16] }), v: 2 });
     expect(result.current.show.notables).toBe(true);
     expect(result.current.show.mandate).toBe(false);
     toasts.length = 0;
 
     // The next chapter credits the Mandate: it arrives now, alone.
-    rerender({ s: staged({ tick: 20, beats, chapters: [14, 16, 19], credited: true }), v: 3 });
+    rerender({ s: staged({ tick: 20, beats, chapters: [14, 15.5, 16, 19], credited: true }), v: 3 });
     expect(result.current.show.mandate).toBe(true);
     expect(result.current.reveal.rows.mandate).toEqual({ revealed: true, reason: 'queued', readyReason: 'mandate_named' });
     expect(result.current.show.doom).toBe(false);

@@ -26,8 +26,9 @@ import { AttentionPoolIndicator } from '../AttentionPoolIndicator';
 import { EntityLink } from '../../shared/EntityLink';
 import { Tooltip } from '../../shared/Tooltip';
 import { sphereWord } from '../../../data/essence-format';
+import { ESSENCE_HEADING_HOVER } from '../../../data/essence-refill-content';
 import { REACH_EMPTY_COPY } from '../../../data/ascendant-bar-content';
-import { ESSENCE_LABEL, ESSENCE_PRIMARY_LEAD, YOUR_FIRST_LEAD } from '../../../data/frame-content';
+import { ESSENCE_LABEL, ESSENCE_PRIMARY_LEAD, ESSENCE_PRIMARY_LINE_ON_SCREEN, YOUR_FIRST_LEAD } from '../../../data/frame-content';
 import { SectionLabel } from '../../shared/Section';
 import { HandSection, type HandRest } from './HandSection';
 import { NEWLY_REVEALED_STYLE } from '../GameView/openingReveal';
@@ -88,9 +89,11 @@ function EssenceBody({ vm, shown, newly, onCenterOnSeat }: GodRailBag): ReactEle
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
       {/* THR-2099 (R2) — the heading's carved shape, read from its rail row.
           THR-2125 R1.2 — Legibility 1's one section heading, not a local label style. */}
-      <SectionLabel label={ESSENCE_LABEL} icon={icon ?? undefined} flush />
+      <Tooltip label={ESSENCE_HEADING_HOVER.label} desc={ESSENCE_HEADING_HOVER.desc} focusable={false}>
+        <span data-testid="god-rail-essence-heading"><SectionLabel label={ESSENCE_LABEL} icon={icon ?? undefined} flush /></span>
+      </Tooltip>
       {/* THR-2125 R1.3 — "Your primary sphere is Mind." on its own line (Law 16). */}
-      {primary && (
+      {ESSENCE_PRIMARY_LINE_ON_SCREEN && primary && (
         <div data-testid="god-rail-primary" style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
           {ESSENCE_PRIMARY_LEAD}{' '}
           <Tooltip id={`sphere.${primary}`} focusable={false}>
