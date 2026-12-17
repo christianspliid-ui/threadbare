@@ -23,6 +23,7 @@
  * "the die is on screen" while looking exactly like the bug.
  */
 
+import { SCENE_KEYS_ON_SCREEN } from '../../../data/nudge-stage-content';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { EncounterVeil } from '../EncounterVeil';
@@ -304,6 +305,11 @@ describe('THR-1478 — one header block above the prose', () => {
   it('names the three marks at first contact (Law 12)', () => {
     localStorage.removeItem('threadbare.ui.nudgeReadingLegendSeen');
     renderVeil();
+    // 2026-12-17 — Christian: explanations are hovers. The key is built, not drawn.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('nudge-reading-legend')).toBeNull();
+      return;
+    }
 
     const legend = screen.getByTestId('nudge-reading-legend');
     expect(screen.getByTestId('encounter-context-block').contains(legend)).toBe(true);
@@ -386,6 +392,10 @@ describe('THR-1791 — one odds word per chapter step', () => {
   it("the legend's sample pill prints no tier word", () => {
     localStorage.removeItem('threadbare.ui.nudgeReadingLegendSeen');
     renderVeil();
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('nudge-reading-legend')).toBeNull();
+      return;
+    }
     const legend = screen.getByTestId('nudge-reading-legend');
     const words = Object.values(FORECAST_TIER_WORDS).map((w) => w.toLowerCase());
     const pills = legend.querySelectorAll('[data-forecast-tier]');

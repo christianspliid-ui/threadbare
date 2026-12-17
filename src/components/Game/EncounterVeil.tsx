@@ -14,7 +14,6 @@ import {
   DeltaCluster,
   DELTA_CLUSTER_MAX,
   DELTA_GAIN_GLYPH,
-  DELTA_LOSS_GLYPH,
 } from '../shared/DeltaCluster';
 import { ReachIcon, REACH_TO_SPHERE } from '../icons';
 import {
@@ -62,6 +61,7 @@ import {
 } from '../../data/nudge-stage-content';
 import { getDurationWord } from '../../data/domain-words';
 import { CONSEQUENCE_LEGEND_MEANINGS, CONSEQUENCE_LEGEND_SEPARATOR } from '../../data/aftermath-legend-words';
+import { SCENE_KEYS_ON_SCREEN } from '../../data/nudge-stage-content';
 import { Z_BAND } from '../shared/zBands';
 import { ChapterWaitWordBadge } from './ChapterWaitWord';
 
@@ -881,7 +881,8 @@ export function EncounterVeil({
     const aftermath = model.aftermath;
     // Law 12 — introduce the category vocabulary on first contact, and only
     // where there is something to introduce it against.
-    const showConsequenceLegend = !legendDismissed && (aftermath.consequences?.length ?? 0) > 0;
+    // 2026-12-17 — the key is not drawn (SCENE_KEYS_ON_SCREEN); each row's word and triangles carry its hover.
+    const showConsequenceLegend = SCENE_KEYS_ON_SCREEN && !legendDismissed && (aftermath.consequences?.length ?? 0) > 0;
 
     /**
      * Edge-only tone: every caller below applies this to a `border`, never to
@@ -1512,11 +1513,15 @@ export function EncounterVeil({
                     marginTop: 2,
                     fontFamily: 'var(--font-body)',
                     fontSize: 'var(--text-xs)',
-                    letterSpacing: '0.12em',
+                    letterSpacing: '0.04em',
                     color: TEXT_WHISPER,
                   }}
                 >
-                  {CONSEQUENCE_LEGEND_ENTRIES.map((entry) => (
+                  {/* 2026-12-16 — only the kinds this ending shows: a key to four
+                      words over three rows ran to two lines under them. */}
+                  {CONSEQUENCE_LEGEND_ENTRIES.filter((entry) =>
+                    aftermath.consequences!.some((chip) => chip.category === entry.category),
+                  ).map((entry) => (
                     <Tooltip key={entry.category} id={entry.tooltipId}>
                       <span
                         className="focus-ring"
@@ -1540,11 +1545,7 @@ export function EncounterVeil({
                     // THR-2061 (U7) — the size words read lower case after their glyphs.
                     style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, textTransform: 'none', letterSpacing: '0.02em' }}
                   >
-                    <span style={{ whiteSpace: 'nowrap' }}>
-                      <span aria-hidden="true">{DELTA_GAIN_GLYPH}</span> rose
-                      {' · '}
-                      <span aria-hidden="true">{DELTA_LOSS_GLYPH}</span> fell
-                    </span>
+                    {/* 2026-12-16 — "▲ rose · ▼ fell" dropped: a triangle's way is its own word. */}
                     {CONSEQUENCE_LEGEND_DELTA_ENTRIES.map((entry, i) => (
                       <span key={entry.count} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
                         {i > 0 && <span aria-hidden="true">{CONSEQUENCE_LEGEND_SEPARATOR.trim()}</span>}
@@ -3608,8 +3609,10 @@ function FalloutPreview({ fallout }: { fallout: EncounterStageFalloutModel[] }) 
         At stake
       </span>
       {fallout.map((entry, index) => (
+        // 2026-12-17 — marks on screen, the sentence in the hover (Christian: explanations are tooltips).
+        <Tooltip key={`${entry.kind}-${index}`} label={entry.label} desc={entry.hover ?? ''}>
         <span
-          key={`${entry.kind}-${index}`}
+          data-testid="veil-fallout-entry"
           style={{
             fontFamily: FONT_PROSE,
             fontStyle: 'italic',
@@ -3623,6 +3626,7 @@ function FalloutPreview({ fallout }: { fallout: EncounterStageFalloutModel[] }) 
         >
           {entry.label}
         </span>
+        </Tooltip>
       ))}
     </div>
   );

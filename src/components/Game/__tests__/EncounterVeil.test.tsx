@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SCENE_KEYS_ON_SCREEN } from '../../../data/nudge-stage-content';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
@@ -1485,25 +1486,35 @@ describe('aftermath mode', () => {
 
   it('LAW 12: introduces the category vocabulary on first contact (THR-1082)', () => {
     render(<EncounterVeil {...defaultProps} model={chipModel} />);
+    // 2026-12-17 — Christian: explanations are hovers; each row's word and triangles carry it.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('consequence-legend')).toBeNull();
+      return;
+    }
     const legend = screen.getByTestId('consequence-legend');
     expect(legend).toBeInTheDocument();
-    // All four words, so the player learns the vocabulary once rather than
-    // inferring it from whichever two categories this ending happened to use.
+    // 2026-12-16 — the kinds this ending shows, each with its meaning; the
+    // tooltip on every row's word still names the rest.
+    const shown = new Set(chipModel.aftermath!.consequences!.map((c) => c.categoryLabel));
     for (const word of ['SCAR', 'BOND', 'BOON', 'PATH']) {
-      expect(within(legend).getByText(word)).toBeInTheDocument();
+      if (shown.has(word)) expect(within(legend).getByText(word)).toBeInTheDocument();
+      else expect(within(legend).queryByText(word)).toBeNull();
     }
   });
 
   it('THR-1789: the legend teaches the ▲ cluster with the three size words from DELTA_CLUSTER_WORDS', () => {
     render(<EncounterVeil {...defaultProps} model={chipModel} />);
+    // 2026-12-17 — Christian: explanations are hovers; each row's word and triangles carry it.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('consequence-legend')).toBeNull();
+      return;
+    }
     const entry = within(screen.getByTestId('consequence-legend')).getByTestId('consequence-legend-delta');
     for (const count of [1, 2, 3]) {
       expect(within(entry).getByText(deltaClusterLegendWord(count))).toBeInTheDocument();
       expect(DELTA_CLUSTER_WORDS[count]).toContain(deltaClusterLegendWord(count));
     }
     expect(entry.textContent).toContain('▲▲▲');
-    expect(entry.textContent).toContain('rose');
-    expect(entry.textContent).toContain('fell');
   });
 
   // THR-1082 — the compact row. These assert the *surface*, not the adapter:
@@ -1612,8 +1623,16 @@ describe('aftermath mode', () => {
 
   it('the legend draws the carved category shapes, never the old glyphs (THR-2100)', () => {
     render(<EncounterVeil {...defaultProps} model={compactModel} />);
+    // 2026-12-17 — Christian: explanations are hovers; each row's word and triangles carry it.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('consequence-legend')).toBeNull();
+      return;
+    }
     const legend = screen.getByTestId('consequence-legend');
-    for (const shape of ['scar', 'bond', 'boon', 'path']) {
+    // 2026-12-16 — the legend keys the kinds this ending shows.
+    const shown = new Set(compactModel.aftermath!.consequences!.map((c) => c.category));
+    expect(shown.size).toBeGreaterThan(0);
+    for (const shape of shown) {
       expect(legend.querySelector(`svg[data-icon="${shape}"]`), shape).not.toBeNull();
     }
     expect(legend.textContent).not.toMatch(/[✕◈✦◆]/);

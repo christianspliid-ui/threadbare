@@ -151,7 +151,10 @@ export function wornRowFor(actorId: string, actorName: string, ratioAfter: numbe
     actorId,
     actorName,
     concepts: [chip],
-    stateNoun: chip,
+    // 2026-12-16 — the row names what happened ("Worn down"); the portrait (from
+    // `concepts`) says to whom. With the actor as the noun the row read
+    // "SCAR · KAEL THORNWEAVER", a name where the change should be.
+    stateNoun: { text: WORN_ROW_TITLE },
     direction: 'loss',
     storyWeight: 'beat',
   };

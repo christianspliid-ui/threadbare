@@ -389,28 +389,30 @@ export const JourneyVignetteModal = memo(function JourneyVignetteModal({
         {/* Choices — or, once one is picked, its answer (THR-1854) */}
         {answered ? (
           <div data-testid="journey-consequence" style={{ marginTop: 'var(--space-2)' }}>
-            <div style={{
-              color: 'var(--text-muted)',
-              fontSize: 'var(--text-xs)',
-              marginBottom: 'var(--space-1)',
+            {/* 2026-12-16 — the answer is the payoff of the choice, so it reads at the
+                story's size, under the choice as it was shown. It was the smallest
+                grey text on the screen, under a full-width gold slab. */}
+            <div data-testid="journey-chosen" style={{
+              color: 'var(--text-secondary)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 600,
+              marginBottom: 'var(--space-2)',
             }}>
               {answered.text}
             </div>
-            <div style={{
+            <div data-testid="journey-answer" style={{
+              font: 'var(--type-body-prose)',
               color: 'var(--text-primary)',
-              fontSize: 'var(--text-xs)',
-              lineHeight: 1.7,
-              fontStyle: 'italic',
+              maxWidth: 'var(--measure-prose)',
               paddingLeft: 'var(--space-3)',
               borderLeft: '2px solid var(--accent-gold)',
-              marginBottom: 'var(--space-3)',
+              marginBottom: 'var(--space-4)',
             }}>
               {answeredLine}
             </div>
             <Button
               variant="primary"
               size="md"
-              fullWidth
               autoFocus
               data-testid="journey-continue"
               onClick={handleContinue}

@@ -63,11 +63,12 @@ describe('THR-2218 · the hand says which step it plays into', () => {
     const first = setup(0);
     expect(first.cards.length).toBeGreaterThan(0);
     const { unmount } = render(<NudgePhaseShell phase={first} onCommit={() => {}} totalSteps={2} />);
-    expect(screen.getByTestId('nudge-hand-step').textContent).toBe('These cards go to step 1 of 2.');
+    // 2026-12-17 — the line is the bar wedge's hover, not text on the bar.
+    expect(screen.getByTestId('nudge-hand-step').getAttribute('data-step-line')).toBe('These cards go to step 1 of 2.');
     unmount();
 
     render(<NudgePhaseShell phase={setup(1)} onCommit={() => {}} totalSteps={2} />);
-    expect(screen.getByTestId('nudge-hand-step').textContent).toBe('These cards go to step 2 of 2.');
+    expect(screen.getByTestId('nudge-hand-step').getAttribute('data-step-line')).toBe('These cards go to step 2 of 2.');
   });
 
   it('a host that passes no step count shows nothing', () => {

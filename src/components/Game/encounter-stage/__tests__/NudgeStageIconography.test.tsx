@@ -15,6 +15,7 @@
  * verify fiction (the "fixture invents both sides" trap).
  */
 
+import { SCENE_KEYS_ON_SCREEN } from '../../../../data/nudge-stage-content';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { WorldGraph } from '../../../../engine/graph';
@@ -290,8 +291,10 @@ describe('THR-972 · test panel', () => {
     render(<NudgePhaseShell phase={phase} onCommit={() => {}} />);
 
     // Three glyph-only readings landed on one row; a vocabulary the player has
-    // to infer from context is the failure Law 12 names.
-    for (const entry of NUDGE_READING_LEGEND_ENTRIES) {
+    // to infer from context is the failure Law 12 names. 2026-12-17 — the words
+    // now live in each mark's hover; the key is not drawn.
+    if (!SCENE_KEYS_ON_SCREEN) expect(screen.queryByTestId('nudge-reading-legend')).toBeNull();
+    else for (const entry of NUDGE_READING_LEGEND_ENTRIES) {
       expect(
         screen.getByTestId(`nudge-reading-legend-${entry.id}`).textContent,
       ).toContain(entry.label);
@@ -349,8 +352,13 @@ describe('THR-972 · card iconography', () => {
     const phase = buildPhase();
     render(<NudgePhaseShell phase={phase} onCommit={() => {}} />);
 
-    const legend = screen.getByTestId('nudge-glyph-legend');
     expect(NUDGE_GLYPH_LEGEND.length).toBe(3);
+    // 2026-12-17 — Christian: explanations are hovers. The key is built, not drawn.
+    if (!SCENE_KEYS_ON_SCREEN) {
+      expect(screen.queryByTestId('nudge-glyph-legend')).toBeNull();
+      return;
+    }
+    const legend = screen.getByTestId('nudge-glyph-legend');
 
     // THR-2061 (U6) — the legend is this hand's: its odds entry shows only the
     // pip shapes the hand's cards carry.

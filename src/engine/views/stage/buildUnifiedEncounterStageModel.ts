@@ -1007,6 +1007,10 @@ function buildAftermath(
   };
 }
 
+/** The At stake line's direction marks, the aftermath's own triangles. */
+export const FALLOUT_UP = '▲';
+export const FALLOUT_DOWN = '▼';
+
 /** Exported for THR-2257's agreement test: the "At Stake" line against the applied total. */
 export function buildFalloutPreview(
   args: BuildUnifiedEncounterStageModelArgs,
@@ -1015,24 +1019,30 @@ export function buildFalloutPreview(
   const currentStep = getCurrentStep(template, activeAction);
   const fallout: EncounterStageFalloutModel[] = [];
 
-  // Extract hints from success/failure metadata
-  const metadata = currentStep.successMetadata;
-  if (metadata?.reputationDelta && metadata.reputationDelta !== 0) {
-    fallout.push({
-      kind: 'reputation',
-      label: metadata.reputationDelta > 0
-        ? 'Reputation may increase on success'
-        : 'Reputation may decrease on success',
-    });
+  // Extract hints from success/failure metadata.
+  // 2026-12-16 — one line per stat, the direction as a mark: two boxed sentences
+  // ("Reputation may increase on success", "Reputation may decrease on failure")
+  // said "Reputation may" twice for one fact.
+  const arrow = (delta: number): string => (delta > 0 ? FALLOUT_UP : FALLOUT_DOWN);
+  // 2026-12-17 — the words went to the hover: on screen, the stat and a mark per
+  // ending, the win's first ("Reputation ▲ ▼").
+  const marks: string[] = [];
+  const words: string[] = [];
+  const winDelta = currentStep.successMetadata?.reputationDelta;
+  if (winDelta) {
+    marks.push(arrow(winDelta));
+    words.push(`${winDelta > 0 ? 'rises' : 'falls'} if this step succeeds`);
   }
-
-  const failMeta = currentStep.failureMetadata;
-  if (failMeta?.reputationDelta && failMeta.reputationDelta !== 0) {
+  const lossDelta = currentStep.failureMetadata?.reputationDelta;
+  if (lossDelta) {
+    marks.push(arrow(lossDelta));
+    words.push(`${lossDelta > 0 ? 'rises' : 'falls'} if it fails`);
+  }
+  if (marks.length > 0) {
     fallout.push({
       kind: 'reputation',
-      label: failMeta.reputationDelta > 0
-        ? 'Reputation may increase on failure'
-        : 'Reputation may decrease on failure',
+      label: `Reputation ${marks.join(' ')}`,
+      hover: `Their reputation ${words.join(', and ')}.`,
     });
   }
 
