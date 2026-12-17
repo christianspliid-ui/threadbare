@@ -16,6 +16,7 @@
  * Plan: `Docs/plans/2026-10-04-thr-1732-five-card-hand-fit.md`
  */
 
+import { SCENE_KEYS_ON_SCREEN } from '../../../../data/nudge-stage-content';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { WorldGraph } from '../../../../engine/graph';
@@ -126,13 +127,13 @@ function buildPhase(withNudges: boolean) {
 // ─── Tests ────────────────────────────────────────────────────────
 
 describe('hand bar (THR-1732)', () => {
-  it('holds the commit, the essence counter and the glyph legend', () => {
+  it('holds the commit and the essence counter; the glyph key is a hover, not a line (2026-12-17)', () => {
     render(<NudgePhaseShell phase={buildPhase(true)} onCommit={() => {}} />);
     const bar = screen.getByTestId('nudge-hand-bar');
 
     expect(bar.contains(screen.getByTestId('nudge-commit'))).toBe(true);
     expect(bar.contains(screen.getByTestId('nudge-remaining-essence'))).toBe(true);
-    expect(bar.contains(screen.getByTestId('nudge-glyph-legend'))).toBe(true);
+    expect(screen.queryByTestId('nudge-glyph-legend')).toBe(SCENE_KEYS_ON_SCREEN ? screen.getByTestId('nudge-glyph-legend') : null);
   });
 
   /**
@@ -144,7 +145,7 @@ describe('hand bar (THR-1732)', () => {
   it('draws the counter and the legend once — nothing left above the cards', () => {
     render(<NudgePhaseShell phase={buildPhase(true)} onCommit={() => {}} />);
     expect(screen.getAllByTestId('nudge-remaining-essence')).toHaveLength(1);
-    expect(screen.getAllByTestId('nudge-glyph-legend')).toHaveLength(1);
+    expect(screen.queryAllByTestId('nudge-glyph-legend')).toHaveLength(SCENE_KEYS_ON_SCREEN ? 1 : 0);
 
     // Document order: the cards come before the bar, so the bar is under them.
     const row = screen.getByTestId('nudge-card-row');

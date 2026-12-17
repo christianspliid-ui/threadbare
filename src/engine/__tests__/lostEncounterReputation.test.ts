@@ -284,8 +284,8 @@ describe('THR-2257 — a lost two-step encounter never nets a rise', () => {
 
     // What the player read on the step that lost it.
     const fallout = buildFalloutPreview({ template, activeAction: beforeLast } as BuildUnifiedEncounterStageModelArgs);
-    const failureLine = fallout.find(f => f.kind === 'reputation' && /on failure/.test(f.label));
-    expect(failureLine?.label).toBe('Reputation may decrease on failure');
+    const failureLine = fallout.find(f => f.kind === 'reputation' && /if it fails/.test(f.hover ?? ''));
+    expect(failureLine?.hover).toMatch(/falls if it fails/);
 
     // What the ending applied: a fall, on the sheet and on the row.
     expect(scoreOf(state)).toBeLessThan(START_SCORE);

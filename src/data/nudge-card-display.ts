@@ -140,7 +140,7 @@ export interface NudgeGlyphLegendEntry {
 }
 
 /** THR-2061 — the odds entry's words: the hollow pip is named by what filling it means. */
-export const NUDGE_ODDS_LEGEND_LABEL = 'odds: the bright slice is what the card adds';
+export const NUDGE_ODDS_LEGEND_LABEL = 'bright slice: what the card adds';
 
 /** 2026-12-11 — odds are wedges everywhere; the legend draws the wedge as text. */
 export const NUDGE_ODDS_LEGEND_GLYPH = '◔';
@@ -179,16 +179,23 @@ export const NUDGE_GLYPH_LEGEND: readonly NudgeGlyphLegendEntry[] = [
  */
 export function nudgeGlyphLegendForHand(forecastDeltas: readonly number[]): NudgeGlyphLegendEntry[] {
   const tierIndexes: number[] = [];
+  let anySetback = false;
   for (const delta of forecastDeltas) {
     const reading = oddsPips(delta);
+    if (reading?.polarity === 'penalty') anySetback = true;
     if (reading?.polarity !== 'gain') continue;
     const index = PIP_ODDS_TIERS.indexOf(reading.tier);
     if (index >= 0) tierIndexes.push(index);
   }
   const glyph = nudgeOddsLegendGlyph(tierIndexes);
-  return glyph
-    ? [PRICE_ENTRY, { id: 'odds', glyph, label: NUDGE_ODDS_LEGEND_LABEL }, SETBACK_ENTRY]
-    : [PRICE_ENTRY, SETBACK_ENTRY];
+  // 2026-12-16 — the key names only what this hand draws. The price is a number in
+  // a badge that says its sphere, so it needs no key; a setback is keyed only when a
+  // card here carries one. Three entries on every hand made a third legend on a
+  // screen that already had two.
+  const entries: NudgeGlyphLegendEntry[] = [];
+  if (glyph) entries.push({ id: 'odds', glyph, label: NUDGE_ODDS_LEGEND_LABEL });
+  if (anySetback) entries.push(SETBACK_ENTRY);
+  return entries;
 }
 
 // ─── Result line (THR-2147) ──────────────────────────────────────────
