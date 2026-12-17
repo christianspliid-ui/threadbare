@@ -322,11 +322,23 @@ An agent created as a physical manifestation of the Ascendant's divine presence.
 
 **Aliases:** Range, card range
 **Also see:** `[[Avatar]]`, `[[Thread]]`
-**Status:** canonical (Christian, 2026-12-12: "default should be the hex the god stands on, but some cards and some abilities should allow for extension of range ... like dnd spells the answer depends on the 'spell'")
+**Status:** canonical (Christian, 2026-12-12: "default should be the hex the god stands on, but some cards and some abilities should allow for extension of range ... like dnd spells the answer depends on the 'spell'"; 2026-12-11: "LEANING WORKS ON AGENTS, direct control on god", the presence gives "the ability to play cards on hexes you are in")
 
 How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of four: **touch** (the god's own hex, the default), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.
 
 **Display rule:** on screen the word is "Range", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere), and no mark for touch. Never "Reach", which names the eight Reaches.
+
+---
+
+### Circle of influence
+
+**Aliases:** the god's circle, sphere of influence
+**Also see:** `[[Avatar]]`, `[[Cast range]]`, `[[Thread]]`
+**Status:** canonical (Christian, 2026-12-17: "the gods movement around the board allows them to perceive and influence within their sphere of influence")
+
+The hexes around the god's presence where its hand is strongest. Its radius grows with the god's rungs (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. Not the same as Cast range, which is how far a map card can land.
+
+**Display rule:** on the map, one pale gold line around the circle's hexes. On a scene, a ringed dot (◎) above the hand, gold when the mortal is inside and dim when outside, with the name and what it does in the tooltip. Never "sphere of influence" on screen, because Sphere names the eight essences.
 
 ---
 

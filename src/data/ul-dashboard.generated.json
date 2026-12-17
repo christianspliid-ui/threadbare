@@ -6,7 +6,7 @@
       "filename": "Cosmology.md",
       "title": "Cosmology",
       "contentAdjacent": true,
-      "termCount": 27,
+      "termCount": 29,
       "blurb": "Content-adjacent shard. Terms covering the cosmic system: Reaches, Spheres, domain capability, prerequisites."
     },
     {
@@ -14,7 +14,7 @@
       "filename": "Agents.md",
       "title": "Agents",
       "contentAdjacent": true,
-      "termCount": 68,
+      "termCount": 70,
       "blurb": "Content-adjacent shard. Terms covering entities in the simulation: agents, actors, Ascendant, factions, and their relationships."
     },
     {
@@ -22,7 +22,7 @@
       "filename": "Encounters.md",
       "title": "Encounters",
       "contentAdjacent": true,
-      "termCount": 65,
+      "termCount": 66,
       "blurb": "Content-adjacent shard. Terms covering the encounter pipeline: templates, resolution, aftermath, awareness, and causation."
     },
     {
@@ -579,6 +579,59 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Cosmology.md#run",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "cold-open",
+      "name": "Cold Open",
+      "aliases": [
+        "Open on the wall (the name of the storyboard Christian chose",
+        "2026-12-11)"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "how a run begins: three mortals, the one chosen is the First and decides the god's hunger; the god starts as The Unnamed",
+      "body": "How a run begins since 2026-12-11. The game opens on three mortals, one for each awake hunger; the one the player reaches for becomes `[[The First]]` and decides the god's hunger and spheres. Her opening scene has three cards, the map then runs clear for `COLD_OPEN_QUIET_TICKS`, and the god starts as *The Unnamed*. The older long Remembrance stays reachable at `/?opening=long`. Code anchor: `src/engine/coldOpen.ts`, `src/data/cold-open-content.ts`.",
+      "seeAlso": [
+        {
+          "raw": "Remembering",
+          "termName": "Remembering",
+          "resolvedSlug": "cosmology#remembering"
+        },
+        {
+          "raw": "The First",
+          "termName": "The First",
+          "resolvedSlug": "agents#the-first"
+        },
+        {
+          "raw": "Run",
+          "termName": "Run",
+          "resolvedSlug": "cosmology#run"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#cold-open",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "remembering",
+      "name": "Remembering",
+      "aliases": [
+        "a memory of your own (the hold line); `RememberingPiece`"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "one of three screens that give the god of a cold open its origin, grudge and name back, between the First's stories",
+      "body": "One of three short screens in which the god of a `[[Cold Open]]` gets a piece of its past back: its origin, what it could not release, and its name, in that order. Each comes due a set number of ticks after the bond (`REMEMBERING_DUE_AFTER_BOND_TICKS`) and waits for a moment between two of the First's stories. The option that fits the hunger is offered first and the player may choose another. **Collision:** *Remembrance* is the old opening flow and a way to win; a *Remembering* is one screen of the new opening.",
+      "seeAlso": [
+        {
+          "raw": "Cold Open",
+          "termName": "Cold Open",
+          "resolvedSlug": "cosmology#cold-open"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#remembering",
       "contentAdjacent": true
     },
     {
@@ -1647,6 +1700,65 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Agents.md#avatar",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "cast-range",
+      "name": "Cast range",
+      "aliases": [
+        "Range",
+        "card range"
+      ],
+      "status": "canonical",
+      "statusNote": "Christian, 2026-12-12: \"default should be the hex the god stands on, but some cards and some abilities should allow for extension of range ... like dnd spells the answer depends on the 'spell'\"; 2026-12-11: \"LEANING WORKS ON AGENTS, direct control on god\", the presence gives \"the ability to play cards on hexes you are in\"",
+      "oneLiner": "how far from the god's presence a card lands: touch (default), near, far, anywhere",
+      "body": "How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of four: **touch** (the god's own hex, the default), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.\n\n**Display rule:** on screen the word is \"Range\", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere), and no mark for touch. Never \"Reach\", which names the eight Reaches.",
+      "seeAlso": [
+        {
+          "raw": "Avatar",
+          "termName": "Avatar",
+          "resolvedSlug": "agents#avatar"
+        },
+        {
+          "raw": "Thread",
+          "termName": "Thread",
+          "resolvedSlug": "agents#thread"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#cast-range",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "circle-of-influence",
+      "name": "Circle of influence",
+      "aliases": [
+        "the god's circle",
+        "sphere of influence"
+      ],
+      "status": "canonical",
+      "statusNote": "Christian, 2026-12-17: \"the gods movement around the board allows them to perceive and influence within their sphere of influence\"",
+      "oneLiner": "the hexes around the god's presence where its cards land harder for a held mortal; grows with the god's rungs",
+      "body": "The hexes around the god's presence where its hand is strongest. Its radius grows with the god's rungs (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. Not the same as Cast range, which is how far a map card can land.\n\n**Display rule:** on the map, one pale gold line around the circle's hexes. On a scene, a ringed dot (◎) above the hand, gold when the mortal is inside and dim when outside, with the name and what it does in the tooltip. Never \"sphere of influence\" on screen, because Sphere names the eight essences.",
+      "seeAlso": [
+        {
+          "raw": "Avatar",
+          "termName": "Avatar",
+          "resolvedSlug": "agents#avatar"
+        },
+        {
+          "raw": "Cast range",
+          "termName": "Cast range",
+          "resolvedSlug": "agents#cast-range"
+        },
+        {
+          "raw": "Thread",
+          "termName": "Thread",
+          "resolvedSlug": "agents#thread"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#circle-of-influence",
       "contentAdjacent": true
     },
     {
@@ -4945,6 +5057,32 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Encounters.md#forecast-tier",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "fate-needle",
+      "name": "Fate needle",
+      "aliases": [
+        "`FateNeedle`; where fate landed; the spark"
+      ],
+      "status": "canonical",
+      "statusNote": "Christian chose \"Needle on the wedge\", 2026-12-11",
+      "oneLiner": "the spark that circles the chance wedge when a scene reopens and stops where the step's roll landed; inside the fill it held, outside it broke",
+      "body": "The moment a scene step's roll is shown. When a scene reopens on its next step, a spark circles the step's chance wedge and stops where the d100 landed: inside the fill the step held, outside it broke. The fill is the chance the roll really met (not the tier's share the header wedge draws), and the god's cards' share of it is a gold slice, or a red one when they cost the step, so a card that won the roll is seen winning it. A rare double inside is brilliance (gold rays), outside is disaster.\n\n**It never contradicts the band.** A floor or a resist can move a step to the other side of the edge after the roll; the spark then stops just across the edge on the band's side. A step held at a price is shown where it fell.\n\n**Paced by stakes, not by a setting.** One quick pass on an ordinary step; the long pass, with a held breath at the edge, for near misses, doubles, a step the cards decided, and the first needles of a session. A click skips; reduced motion shows where it landed at once. The word lives in the hover.\n\nCode anchors: `src/components/shared/fateNeedlePlan.ts` (the pure plan and its constants), `src/components/shared/FateNeedle.tsx`, `StepProseRecord.fate` in `src/types/stepProseRecord.ts` (the frozen roll), `cardFreeProbe` in `src/engine/unifiedActionResolution.ts`.",
+      "seeAlso": [
+        {
+          "raw": "Forecast tier",
+          "termName": "Forecast tier",
+          "resolvedSlug": "encounters#forecast-tier"
+        },
+        {
+          "raw": "Nudge",
+          "termName": "Nudge",
+          "resolvedSlug": "encounters#nudge"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#fate-needle",
       "contentAdjacent": true
     },
     {

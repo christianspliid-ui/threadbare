@@ -961,6 +961,12 @@ export interface EncounterStageForecastModel {
 
 export interface EncounterStageNudgePhaseModel {
   actionId: string;
+  /**
+   * The god's circle of influence (`godsCircle.ts`): whether this mortal stands inside it, and the
+   * hover that says what that does to the hand. Absent when there is no circle, or the step keeps
+   * its own numbers.
+   */
+  godsCircle?: { readonly inside: boolean; readonly tooltip: string };
   templateId: string;
   stepIndex: number;
   /**

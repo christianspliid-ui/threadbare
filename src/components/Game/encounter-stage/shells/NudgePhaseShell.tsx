@@ -42,6 +42,7 @@ import {
   SCENE_KEYS_ON_SCREEN,
 } from '../../../../data/nudge-stage-content';
 import { usePrefersReducedMotion } from '../../../../hooks/usePrefersReducedMotion';
+import { GODS_CIRCLE_MARK, GODS_CIRCLE_NAME } from '../../../../engine/godsCircle';
 import { ForecastWedge, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
 import {
   isNudgeDesignerViewEnabled,
@@ -817,6 +818,26 @@ export function NudgePhaseShell({
                   <ForecastWedge tier={hand.forecast.tier} word={hand.forecast.word} compact />
                 </span>
               </Tooltip>
+              {/* The god's circle of influence: a ringed dot beside the odds it moves, lit when this
+                  mortal stands inside it. The word and what it does are in the hover (symbols over words). */}
+              {phase.godsCircle && (
+                <Tooltip label={GODS_CIRCLE_NAME} desc={phase.godsCircle.tooltip}>
+                  <span
+                    data-testid={`nudge-gods-circle-${phase.godsCircle.inside ? 'inside' : 'outside'}`}
+                    aria-label={`${GODS_CIRCLE_NAME}. ${phase.godsCircle.tooltip}`}
+                    style={{
+                      display: 'inline-flex',
+                      fontSize: 'var(--text-md)',
+                      lineHeight: 1,
+                      color: phase.godsCircle.inside ? GOLD : TEXT_WHISPER,
+                      opacity: phase.godsCircle.inside ? 1 : 0.7,
+                      cursor: 'help',
+                    }}
+                  >
+                    {GODS_CIRCLE_MARK}
+                  </span>
+                </Tooltip>
+              )}
               {(hand.forecastMoved || hand.selectedIds.length > 0) && (
                 <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
                   {hand.forecastMoved

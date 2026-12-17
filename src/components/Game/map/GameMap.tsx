@@ -44,6 +44,7 @@ import { hexKey } from '../../../lib/hexKey';
 import { MAP_PAN_DIRECTIONS, type MapCommandId } from '../../../data/map-commands';
 import { resolveFirstHex, resolveMortalHex, resolveSeatHex } from '../../../engine/views/map/focusTargets';
 import { buildStoryScenes, storyScenesSignature, type MapStorySceneVM } from '../../../engine/views/map/storyMarkers';
+import { GODS_CIRCLE_ENABLED, godsCircleRadius, presenceHex } from '../../../engine/godsCircle';
 import { buildHeldMortals, heldMortalsSignature, type MapHeldMortalVM } from '../../../engine/views/map/heldMortals';
 import { MoveModeBanner } from './MoveModeBanner';
 import { buildMapCrossroads, mapCrossroadsSignature, type MapCrossroadsVM } from '../../../engine/views/map/crossroadsRoads';
@@ -255,6 +256,15 @@ export function GameMap({
     return heldMortalsRef.current.mortals;
   }, [gameState.graph, gameState.ascendantId, gameState.tick]);
 
+  // The god's circle of influence — where the presence stands and how far its hand is strongest.
+  const godsCircleCentre = presenceHex(gameState.graph, gameState.ascendantId);
+  const godsCircleRadiusNow = godsCircleRadius(gameState);
+  const godsCircle = useMemo(
+    () => (GODS_CIRCLE_ENABLED && godsCircleCentre ? { centre: { col: godsCircleCentre.col, row: godsCircleCentre.row }, radius: godsCircleRadiusNow } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the hex's numbers, not the object read each render
+    [godsCircleCentre?.col, godsCircleCentre?.row, godsCircleRadiusNow],
+  );
+
   // The Crossroads on the map — the roads of the held mortal whose page is open, else the
   // First's. Built from the page's own row, and handed on only when what it shows changed.
   const { state: screenForRoads } = useGameScreenState();
@@ -371,6 +381,7 @@ export function GameMap({
         storyFirstHex={storyFirstHex}
         storyScenes={storyScenes}
         heldMortals={heldMortals}
+        godsCircle={godsCircle}
         pickingHex={moveMode}
         crossroadsMarks={armedHighlight ? null : crossroadsMarks}
         crossroadsHoveredRank={crossroadsHover}
