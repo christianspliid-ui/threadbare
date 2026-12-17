@@ -346,6 +346,11 @@ export interface LinksSection extends SectionBase {
   groups?: Array<{ label: string; rows: LinkRow[]; total: number }>;
   /** Rows a docked page keeps before "Show all N", when it must fold to fit. */
   foldAfter?: number;
+  /**
+   * 2026-12-17 (additive): a town's Places — how many are still unfound, and whether the
+   * god's presence is there to explore. Present only on a town's own "Inside" row.
+   */
+  explore?: { townId: string; townName: string; veiled: number; presenceHere: boolean };
 }
 
 /** One tile of a `cards` section. */

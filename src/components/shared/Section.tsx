@@ -30,6 +30,7 @@ import {
 } from '../../contexts/DetailPageOpenerContext';
 import { Tooltip } from './Tooltip';
 import { INSPECTOR_WORDS } from '../../data/view-content';
+import { EXPLORE_WORDS } from '../../data/place-unveiling-content';
 import { StepDots } from './StepDots';
 import { CardActStripHead, CardActTileControls, liveOfferKeys, useCardActArming } from './CardActStrip';
 import { FIGHT_CLOCK_PIP_SIZE, FIGHT_TOOLTIP_IDS } from '../../data/fight-screen-content';
@@ -506,6 +507,36 @@ function PanelValue({ row, color }: { row: PanelRow; color: string }) {
  * The shape Connections and *In this land* render through. A grouped section shows each
  * group under its own label and count.
  */
+/**
+ * 2026-12-17 — what a host offers a town's "Inside" row: a walk through the town that finds
+ * more Places. Absent (every surface but the game's Inspector), the row has no button.
+ */
+export interface PlaceExploreHandler {
+  explore: (townId: string) => { ok: boolean; message: string };
+}
+export const PlaceExploreContext = createContext<PlaceExploreHandler | null>(null);
+
+function ExploreTown({ explore }: { explore: NonNullable<LinksSection['explore']> }) {
+  const handler = useContext(PlaceExploreContext);
+  const [said, setSaid] = useState<string | null>(null);
+  if (!handler) return null;
+  const hover = EXPLORE_WORDS.hover.replace('{n}', String(explore.veiled)).replace('{town}', explore.townName);
+  const desc = explore.presenceHere ? hover : `${EXPLORE_WORDS.notHere.replace('{town}', explore.townName)} ${hover}`;
+  return (
+    <div data-explore-town={explore.townId} style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
+      <Tooltip label={EXPLORE_WORDS.button} desc={desc}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', opacity: explore.presenceHere ? 1 : 0.6 }}>
+          <Button variant="ghost" size="sm" data-explore-press="" onClick={() => setSaid(handler.explore(explore.townId).message || null)}>
+            <Icon name="place-within" size="floor" decorative /> {EXPLORE_WORDS.button}
+          </Button>
+          <span data-explore-veiled={explore.veiled} style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>{explore.veiled}</span>
+        </span>
+      </Tooltip>
+      {said && <span role="status" style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>{said}</span>}
+    </div>
+  );
+}
+
 function LinksSectionRenderer({ section }: { section: LinksSection }) {
   const groups = section.groups ?? [{ label: '', rows: section.rows, total: section.rows.length }];
   // 2026-12-17: a long list (a town's Places) keeps its first rows and offers the rest.
@@ -532,6 +563,7 @@ function LinksSectionRenderer({ section }: { section: LinksSection }) {
           </div>
         );
       })}
+      {section.explore && <ExploreTown explore={section.explore} />}
     </SectionShell>
   );
 }

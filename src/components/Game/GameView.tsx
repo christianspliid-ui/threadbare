@@ -232,6 +232,7 @@ import type { UnifiedAction } from '../../types/unifiedAction';
 import { isActionStepBranch } from '../../types/unifiedAction';
 import type { ClearanceGateRuntimeState } from '../../types/contentShells';
 import { touchStructure, touchWorld } from '../../engine/simulationRuntime';
+import { exploreTown } from '../../engine/placeUnveiling';
 import { emitTrace } from '../../engine/traceBuffer';
 import {
   applyEncounterAftermathReaction,
@@ -1992,6 +1993,18 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   useEffect(() => { _gameStateRef.current = gameState; });
   // THR-1928 — the Crossroads row's lean and lift (the `handleCompulsionChoice` pattern).
   const crossroadsActs = useCrossroadsActs({ gameStateRef: _gameStateRef, runtime, setGameState, pushToast: handlePushToast });
+  // 2026-12-17: the god walks a town and finds more of its Places (`exploreTown`).
+  const placeExplore = useMemo(() => ({
+    explore: (townId: string) => {
+      const live = _gameStateRef.current;
+      const result = exploreTown(live.graph, live, townId);
+      if (result.ok) {
+        if (runtime) touchWorld(runtime);
+        setGameState(prev => ({ ...prev }));
+      }
+      return result;
+    },
+  }), [runtime, setGameState]);
   // ── Ascendant beat: offer → enter → resolve (THR-517) ─────────────────────
   const pendingBeat = gameState.ascendantBeats?.pending ?? null;
 
@@ -5042,6 +5055,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
           onShowOnMap={(hex) => hexMapRef.current?.focusOn(hex)}
           onReport={handleInspectorReport}
           actHandlers={crossroadsActs}
+          placeExplore={placeExplore}
           meetTheFirst={meetTheFirstOpenable ? { actionId: MEET_THE_FIRST_SLOT_ID, sphere: archetype.sphereAlignment.primary } : null}
         />
         </div>

@@ -11,7 +11,8 @@ function world(): WorldGraph {
     g.addNode({ id, type: 'location', name, properties: { locationSubtype: 'workshop', parentLocationId: 'hawkgate', hexCol: 3, hexRow: 4, ...extra } });
     g.addEdge({ id: `c-${id}`, source: 'hawkgate', target: id, type: 'contains', properties: {} });
   };
-  sub('hall', "Gem-cutter's hall (Hawkgate)");
+  // Found on a walk through the town (`placeUnveiling.ts`); quiet Places stay unfound.
+  sub('hall', "Gem-cutter's hall (Hawkgate)", { unveiled: 'explored' });
   sub('house', 'Counting House');
   sub('vault', 'Hidden vault', { hidden: true });
   g.addNode({ id: 'p1', type: 'actor', name: 'Skosharash', properties: { actorType: 'individual' } });

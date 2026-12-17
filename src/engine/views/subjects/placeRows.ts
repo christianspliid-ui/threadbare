@@ -83,6 +83,7 @@ import { sizeLine, livelihoodParts } from '../../settlementEconomy/describe';
 import { godHoldsRebuke, rivalPressedNowLine, rivalPressedOn } from '../rivalEntry';
 import { doomFedLead } from '../doomFeedings';
 import { placesWithinRows } from '../connections';
+import { placeUnveilReason, presenceInTown, veiledPlaceCount } from '../../placeUnveiling';
 
 // ─── Shared ──────────────────────────────────────────────────────────────────
 
@@ -140,16 +141,26 @@ const placesWithin: SectionResolver = (ctx) => {
   // Inside the town its name is said once, in the label: "Armory", not "Armory (Hawkgate)".
   // An empty Place says nothing about it (text economy); a busy or built one keeps its fact.
   const suffix = ` (${host.name})`;
+  // 2026-12-17: only the Places the game needs, the hooks and those the god has found
+  // (`placeUnveilReason`); the rest wait for a walk through the town.
+  const unveiled = (id: string) => {
+    const n = ctx.graph.getNode(id);
+    return !!n && placeUnveilReason(ctx.graph, p.state, n) !== null;
+  };
   const rows = placesWithinRows(ctx.graph, host.id)
-    .filter(r => r.ref.id !== p.node.id)
+    .filter(r => r.ref.id !== p.node.id && unveiled(r.ref.id))
     .map(r => ({
       ...r,
       name: r.name.endsWith(suffix) ? r.name.slice(0, -suffix.length) : r.name,
       fact: r.fact === INSPECTOR_WORDS.factEmpty ? '' : r.fact,
     }));
-  if (rows.length === 0) return null;
+  const veiled = parent ? 0 : veiledPlaceCount(ctx.graph, p.state, host.id);
+  if (rows.length === 0 && veiled === 0) return null;
+  const explore = veiled > 0
+    ? { townId: host.id, townName: host.name, veiled, presenceHere: presenceInTown(ctx.graph, p.state.ascendantId, host) }
+    : undefined;
   const label = (parent ? SUBJECT_ROW_LABELS.placesAlongside : SUBJECT_ROW_LABELS.placesWithin).replace('{name}', host.name);
-  return { kind: 'links', typeId: 'places_within', label, gold: false, tier: 'routine', source: 'placesWithinRows', rows, foldAfter: PLACES_WITHIN_FOLD_AFTER };
+  return { kind: 'links', typeId: 'places_within', label, gold: false, tier: 'routine', source: 'placesWithinRows', rows, foldAfter: PLACES_WITHIN_FOLD_AFTER, ...(explore ? { explore } : {}) };
 };
 
 /** The place's past line (THR-1656), as the player's fog knows it. */
