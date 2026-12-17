@@ -36,6 +36,7 @@ const SURFACE_FILES: Record<string, string> = {
   EmergenceDilemmaModal: 'ruins/EmergenceDilemmaModal.tsx',
   DivineReceiptModal: 'Game/DivineReceiptModal.tsx',
   MomentCard: 'Game/MomentCard.tsx',
+  WorldIntro: 'WorldIntro/WorldIntro.tsx',
 };
 
 const panelOf = () => document.querySelector('[role="dialog"] > div') as HTMLElement;

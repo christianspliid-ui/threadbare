@@ -230,6 +230,16 @@ How a run begins since 2026-12-11. The game opens on three mortals, one for each
 
 ---
 
+### World Introduction
+
+**Aliases:** The world you woke in (the words on screen); a look at the world (the hold line)
+**Also see:** `[[Cold Open]]`, `[[Remembering]]`
+**Status:** canonical
+
+Four short pages shown once, right after the bond of a `[[Cold Open]]` and before the map's first clear day: where `[[The First]]` stands, what stood here before, what the living remember, what is coming. It says nothing new; every line is one the Chronicle's "Before you woke" already holds, picked and ordered. Christian, 2026-12-17: "now i also want an introduction to the world in some way." Code anchor: `src/engine/worldIntro.ts`, `src/data/world-intro-content.ts`.
+
+---
+
 ### Remembering
 
 **Aliases:** a memory of your own (the hold line); `RememberingPiece`

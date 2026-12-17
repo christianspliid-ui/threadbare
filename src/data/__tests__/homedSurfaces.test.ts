@@ -81,7 +81,7 @@ describe(`the home list — ${LIST}`, () => {
   it('holds the sixteen surfaces of plan D1, the end of the age (THR-1381), the live answering card (THR-2151) and the cold open\'s remembering, in render-priority order', () => {
     expect(entries.map(e => e.kind), `the order of ${LIST} changed`).toEqual([
       'warm-start', 'meet-the-first', 'threading-rite', 'remembering', 'encounter', 'encounter-answering', 'premonition',
-      'journey-vignette', 'story-beat', 'ascendant-beat', 'choice-set', 'emergence-dilemma',
+      'journey-vignette', 'story-beat', 'world-intro', 'ascendant-beat', 'choice-set', 'emergence-dilemma',
       'divine-receipt', 'chapter-ledger', 'divine-court', 'undertaking-moment', 'event-popup',
       'age-twilight', 'cycle-harvest',
     ]);

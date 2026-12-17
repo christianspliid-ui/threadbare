@@ -46,8 +46,8 @@
         "world-moves",
         "reading-share"
       ],
-      "said": null,
-      "verdict": null
+      "said": "i think it makes sense, but now i also want an introduction to the world in some way",
+      "verdict": "maybe-yes"
     },
     {
       "build": "cards land where you stand",
@@ -75,6 +75,21 @@
       ],
       "aimed": [
         "cards-turn",
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "the world you woke in",
+      "date": "2026-12-17",
+      "commit": "8d63309d6",
+      "changed": [
+        "Right after the bond, four short pages over the map introduce the world: where she stands, what stood here before, what the living remember, what is coming.",
+        "Every line is one the Chronicle already holds, and every name in it is a link.",
+        "The map turns to her for the first page and pulls back to all known land when the pages close."
+      ],
+      "aimed": [
         "christian-verdict"
       ],
       "said": null,
