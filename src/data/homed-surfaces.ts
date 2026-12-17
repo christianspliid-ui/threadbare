@@ -76,6 +76,8 @@ export const HOMED_SURFACES = [
   { kind: 'premonition', surfaceId: 'PremonitionModal', home: 'stage', stopsTime: true, arrival: true, palette: 'divine', holderName: 'a premonition', heldLine: 'A premonition about {subject}' },
   { kind: 'journey-vignette', surfaceId: 'JourneyVignetteModal', home: 'stage', stopsTime: true, arrival: true, palette: 'story', holderName: 'a vision', heldLine: "A vision on {subject}'s road" },
   { kind: 'story-beat', surfaceId: 'StoryBeatModal', home: 'stage', stopsTime: true, arrival: true, palette: 'story', holderName: 'a story beat', heldLine: "A turn in {subject}'s story" },
+  // The cold open (2026-12-17): a short look at the world, once, right after the bond.
+  { kind: 'world-intro', surfaceId: 'WorldIntro', home: 'dialog', stopsTime: true, palette: 'story', holderName: 'a look at the world' },
   { kind: 'ascendant-beat', surfaceId: 'AscendantBeatModal', home: 'dialog', stopsTime: true, palette: 'story', holderName: 'a beat of your story' },
   { kind: 'choice-set', surfaceId: 'ChoiceSetModal', home: 'dialog', stopsTime: true, holderName: 'a choice' },
   { kind: 'emergence-dilemma', surfaceId: 'EmergenceDilemmaModal', home: 'stage', stopsTime: true, arrival: true, palette: 'elder', holderName: 'a new power', heldLine: 'A new power at {subject}' },
@@ -108,6 +110,7 @@ export const ARRIVAL_EXEMPT_REASONS: Readonly<Partial<Record<HomedSurfaceKind, s
   'meet-the-first': "opens once, straight off the player's own resolve of the opening beat (THR-1716); an arrival steps back for any non-arrival surface, and that would unmount its multi-step flow",
   'encounter': "a chapter the player opens (badge, row, Needs you) mounts at once; a chapter the world opens has its own hold (worldOpenedEncounterHeldBy, THR-2053)",
   'encounter-answering': 'the live answering card of a chapter already on screen (THR-2151); it stops no time',
+  'world-intro': "opens once, straight off the bond the player has just made in a cold open; it is the first thing the map shows, so there is nothing for it to wait behind",
   'ascendant-beat': "entered only by the gift-delivery quiet hold (resolveGiftDelivery, THR-1809) or the player's own press; once entered it must mount at once",
   'choice-set': "opens from the player's own intervention confirm (a choice_set effect in player mode)",
   'chapter-ledger': 'the player opens it',

@@ -448,6 +448,7 @@ export function useStageDebugBridge(args: {
       premonition,
       'journey-vignette': journeyVignette,
       'story-beat': storyBeat,
+      'world-intro': later('world-intro', 'it opens once after the bond of a cold open (the front door)'),
       'ascendant-beat': ascendantBeat,
       'choice-set': choiceSet,
       'emergence-dilemma': emergenceDilemma,
