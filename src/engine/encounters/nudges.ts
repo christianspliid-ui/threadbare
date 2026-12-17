@@ -390,6 +390,8 @@ export function collectNudgeModifiers(
   variants: readonly TraitVariant[] = [],
   priorOutcome?: StepOutcome,
   supportBindings?: readonly EncounterSupportBinding[],
+  /** The god's circle: the scale its priced cards gain for this mortal (`circleHandScaleFor`). Absent ⇒ 1. */
+  circleScale: number = 1,
 ): ForecastModifier[] {
   const modifiers: ForecastModifier[] = [];
 
@@ -405,7 +407,7 @@ export function collectNudgeModifiers(
         source: opposed
           ? `${CAST_MODIFIER_SOURCE_PREFIX}${opposed}`
           : `${NUDGE_MODIFIER_SOURCE_PREFIX}${id}`,
-        delta: cardOddsShift(nudge.forecastDelta, step, nudge),
+        delta: cardOddsShift(nudge.forecastDelta, step, nudge, circleScale),
       });
     }
   }

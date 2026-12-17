@@ -13,7 +13,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 | Shard | Content | Content-adjacent |
 |---|---|---|
 | [Cosmology.md](./Cosmology.md) | Reaches, Spheres, Foundation/Creation, Tradition, domain capability, prerequisites | ✅ |
-| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar, Cast range | ✅ |
+| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar, Cast range, Circle of influence | ✅ |
 | [Encounters.md](./Encounters.md) | Encounter, Template, UAT, Aftermath, Reaction, Seed, Hidden Mark, Awareness | ✅ |
 | [Traits.md](./Traits.md) | Trait, Trait Category, Destiny, Trait Ref, TraitPredicate, Trait Hook, Visibility — plus the attachment layer: Attachment, Effect, Power, Spell, Bestowal, Innate Power, Temper, Strained | ✅ |
 | [Prose.md](./Prose.md) | IPK, Enrichment Placeholder, Resolver, Strata, Narrative Lexicon, Chronicle | ✅ |
@@ -82,6 +82,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Portfolio Pin](./Agents.md#portfolio-pin)** — player-marked agent (`isPortfolioPinned: true`) with elevated narrative prominence
 - **[Avatar](./Agents.md#avatar)** — a physical Ascendant manifestation connected via `avatar_of` edge
 - **[Cast range](./Agents.md#cast-range)** — how far from the god's presence a card lands: touch (default), near, far, anywhere
+- **[Circle of influence](./Agents.md#circle-of-influence)** — the hexes around the god's presence where its cards land harder for a held mortal; grows with the god's rungs
 - **[AxiologicalProfile](./Agents.md#axiologicalprofile)** — signed score across every ValuePair; drives epithet, social response, ambition selection
 - **[ValuePair](./Agents.md#valuepair)** — a single virtue/flaw axis (e.g. mercy_ruthlessness); nine pairs total, eight Reach-bound plus one meta
 - **[mentor](./Agents.md#mentor)** — agent at Domain Capability tier ≥ `MENTOR_MIN_TIER` (6) on the source end of an active `mentors` edge; teaches via Train Apprentice
