@@ -42,13 +42,14 @@ import {
   GOD_RAIL_ROW_SUMMARIES,
   GOD_RAIL_SUMMARY_MAX_CH,
   HAND_PRICE_TIER_SCALED,
+  HAND_PRICE_ANY_POOL,
   HAND_PRICE_TOOLTIP,
   HAND_UNPAYABLE_REASON,
   countWords,
 } from '../../data/frame-content';
 import { getFirstId } from '../meetingEncounter';
 import { mortalFace, type EntityVisualDescriptor } from './entityVisualResolver';
-import { payingSphere } from '../targetActions';
+import { payingSphere, UNSPHERED_CARDS_PAY_FROM_FULLEST } from '../targetActions';
 import {
   selectAscendantIdentityView,
   selectCovenantRows,
@@ -136,6 +137,8 @@ export interface HandCardVM {
   line2: string;
   /** `ui.hand_price`'s description, built from the par band's line and the cast clause; null when free. */
   priceTooltip: string | null;
+  /** True for a card with no sphere of its own, paid from whichever pool is fullest: the rail names no pool for it. */
+  anyPool?: boolean;
   /** The pool can pay the card's cheapest (sovereign) price. A free card is always payable. */
   payable: boolean;
   /** "Not enough Life essence", or null while payable. */
@@ -228,6 +231,7 @@ export function buildHandCard(
   const sovereign = dominionScaledCost(par.base, 'sovereign');
   const pool = (state.essencePool as Record<string, number> | undefined)?.[paySphere] ?? 0;
   const free = par.cost === 0;
+  const anyPool = !template.sphereAffinity && UNSPHERED_CARDS_PAY_FROM_FULLEST;
   const payable = sovereign <= 0 || pool >= sovereign;
   const parPriceLabel = essencePriceLabel(par.cost);
   return {
@@ -239,8 +243,14 @@ export function buildHandCard(
     paySphereWord,
     parPriceLabel,
     parCost: par.cost,
-    line2: free ? parPriceLabel : `${paySphereWord} · ${parPriceLabel}`,
-    priceTooltip: free ? null : handPriceTooltipDesc(template.essenceCostContext === 'target_tier_scaled'),
+    // A card with no sphere of its own names no pool: the fullest one changes from tick to
+    // tick, and the label changed with it (all three agent players, 2026-12-17).
+    line2: free || anyPool ? parPriceLabel : `${paySphereWord} · ${parPriceLabel}`,
+    priceTooltip: free ? null : [
+      anyPool ? HAND_PRICE_ANY_POOL.replace('{sphere}', paySphereWord) : null,
+      handPriceTooltipDesc(template.essenceCostContext === 'target_tier_scaled'),
+    ].filter(Boolean).join(' '),
+    anyPool,
     payable,
     reason: payable ? null : HAND_UNPAYABLE_REASON.replace('{sphere}', paySphereWord),
     codexEntryId: template.id,

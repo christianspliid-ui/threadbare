@@ -10,6 +10,7 @@
 import {
   FIRST_USE_CAPTIONS,
   FIRST_USE_CAPTIONS_MAX_VISIBLE,
+  FIRST_USE_CAPTIONS_ON_SCREEN,
   FIRST_USE_CAPTION_SPOT,
   FIRST_USE_CAPTION_STORE_PREFIX,
   type FirstUseCaptionId,
@@ -27,6 +28,7 @@ const KNOWN = new Set(ORDER);
 const dismissedInMemory = new Set<string>();
 const mounted = new Map<string, number>();
 const listeners = new Set<() => void>();
+let captionsOnScreen = FIRST_USE_CAPTIONS_ON_SCREEN;
 let warned = false;
 let snapshot: FirstUseCaptionSnapshot | null = null;
 
@@ -58,7 +60,7 @@ export function getFirstUseCaptionSnapshot(): FirstUseCaptionSnapshot {
   const visible: string[] = [];
   const columns = new Set<string>();
   for (const id of waiting) {
-    if (visible.length >= FIRST_USE_CAPTIONS_MAX_VISIBLE) break;
+    if (!captionsOnScreen || visible.length >= FIRST_USE_CAPTIONS_MAX_VISIBLE) break;
     const column = FIRST_USE_CAPTION_SPOT[id as FirstUseCaptionId] ?? id;
     if (columns.has(column)) continue;
     columns.add(column);
@@ -98,6 +100,12 @@ export function dismissFirstUseCaption(id: string): void {
   } catch {
     // In memory only — the session still remembers.
   }
+  notify();
+}
+
+/** Test seam: draw the lines (or not) whatever `FIRST_USE_CAPTIONS_ON_SCREEN` says; no argument restores it. */
+export function setFirstUseCaptionsOnScreen(on: boolean = FIRST_USE_CAPTIONS_ON_SCREEN): void {
+  captionsOnScreen = on;
   notify();
 }
 

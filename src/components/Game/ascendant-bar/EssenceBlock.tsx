@@ -35,6 +35,8 @@ import {
   ESSENCE_LOW_HOVER,
   ESSENCE_LOW_ARIA,
   ESSENCE_ASLEEP_HOVER,
+  ESSENCE_PRIMARY_HOVER,
+  ESSENCE_REFILL_KEY_ON_SCREEN,
   essenceRefillAriaLabel,
 } from '../../../data/essence-refill-content';
 import type { SphereName } from '../../../types';
@@ -166,7 +168,8 @@ function EssenceRow({ row, previewed }: EssenceRowProps) {
 
   const refillWords = row.refill ? ESSENCE_REFILL_WORDS[row.refill.band] : null;
   const low = essenceRunsLow(row.level, row.cap);
-  const hover = row.hoverDesc ?? sphereCopy?.role ?? '';
+  const baseHover = row.hoverDesc ?? sphereCopy?.role ?? '';
+  const hover = row.isPrimary ? `${ESSENCE_PRIMARY_HOVER} ${baseHover}`.trim() : baseHover;
 
   return (
     <div>
@@ -295,16 +298,17 @@ interface EssenceBlockProps {
 }
 
 /** A pool nothing has asked for yet: its mark alone, the balance in its hover. */
-function AsleepPool({ row }: { row: EssenceRowView }) {
+function AsleepPool({ row, previewed }: { row: EssenceRowView; previewed: boolean }) {
   const label = SPHERE_COPY[row.sphere as SphereName]?.label ?? row.sphere;
   const balance = essenceBalanceText(row.level, row.cap);
   return (
     <Tooltip label={label} desc={ESSENCE_ASLEEP_HOVER.replace('{balance}', balance.text)} focusable={false}>
       <span
         data-testid={`essence-asleep-${row.sphere}`}
+        data-previewed={previewed || undefined}
         role="img"
         aria-label={`${label}, ${balance.aria}`}
-        style={{ display: 'inline-flex', opacity: 0.6, cursor: 'help' }}
+        style={{ display: 'inline-flex', opacity: previewed ? 1 : 0.6, cursor: 'help' }}
       >
         <SphereIcon sphere={row.sphere} size={14} />
       </span>
@@ -361,8 +365,8 @@ export function EssenceBlock({ rows, wakeOnUse = false }: EssenceBlockProps) {
   // the player may fold it again afterwards.
   const elderCharged = useElderCharge(elderRows);
   useEffect(() => {
-    if (elderCharged) setElderOpen(true);
-  }, [elderCharged]);
+    if (elderCharged && !wakeOnUse) setElderOpen(true);
+  }, [elderCharged, wakeOnUse]);
   const [elderHeaderLatched, setElderHeaderLatched] = useState(readElderHeaderLatch);
   const elderHoveredNow = elderRows.some((r) => r.sphere === preview);
   // THR-2231 — a card face that prices its cost in an elder pool ("✦2 Order")
@@ -399,18 +403,23 @@ export function EssenceBlock({ rows, wakeOnUse = false }: EssenceBlockProps) {
   // A hovered card that draws on an elder power opens the fold for as long as it
   // is hovered — the preview must land on a row the player can see.
   const elderHovered = elderRows.some((r) => r.sphere === preview);
-  const elderShown = elderOpen || elderHovered;
+  // On the quiet first map the fold opens by the player's hand alone.
+  const elderShown = wakeOnUse ? elderOpen : elderOpen || elderHovered;
   // THR-1986 — the header itself waits for the first elder charge or elder-card
   // hover, then stays (latched, Law 51).
-  const elderHeaderShown = elderHeaderLatched || elderCharged || elderHovered || elderPricedNow;
+  // On the quiet first map it waits for a spend from an elder pool, and nothing else.
+  const elderHeaderShown = wakeOnUse
+    ? elderCharged || elderRows.some((r) => hasSpentSphere(r.sphere))
+    : elderHeaderLatched || elderCharged || elderHovered || elderPricedNow;
 
   const awake = (r: EssenceRowView) =>
-    !wakeOnUse || r.isPrimary || r.sphere === preview || hasPricedSphere(r.sphere)
-    || hasSpentSphere(r.sphere) || essenceRunsLow(r.level, r.cap);
+    // A price on a card does not wake a pool (agent players, 2026-12-17: a card with no
+    // sphere of its own prices in whichever pool is fullest, so every pool woke in turn).
+    !wakeOnUse || r.isPrimary || hasSpentSphere(r.sphere) || essenceRunsLow(r.level, r.cap);
   const awakeRows = ownRows.filter(awake);
   const asleepRows = ownRows.filter((r) => !awake(r));
   // The refill dots are named once the player has a spend to watch come back.
-  const refillKeyShown = rows.some((r) => r.refill) && (!wakeOnUse || hasSpentAnySphere());
+  const refillKeyShown = ESSENCE_REFILL_KEY_ON_SCREEN && rows.some((r) => r.refill) && (!wakeOnUse || hasSpentAnySphere());
 
   return (
     // THR-1894 (frame plan § F6): the spheres held, two to a row, so the hand keeps the rail's height.
@@ -423,7 +432,7 @@ export function EssenceBlock({ rows, wakeOnUse = false }: EssenceBlockProps) {
           data-testid="essence-asleep"
           style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, padding: '4px 6px' }}
         >
-          {asleepRows.map((row) => <AsleepPool key={row.sphere} row={row} />)}
+          {asleepRows.map((row) => <AsleepPool key={row.sphere} row={row} previewed={row.sphere === preview} />)}
         </div>
       )}
       {elderRows.length > 0 && elderHeaderShown && (
