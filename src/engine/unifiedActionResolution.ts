@@ -16,6 +16,7 @@
 
 import { openingColorationReach } from './openingColoration';
 import { heldStoryDifficultyRise } from './godsHandWeight';
+import { circleHandScaleFor } from './godsCircle';
 import { buildTierUpProse } from './chronicleGrowth';
 import type { GameState, TickEvent } from '../types/gameState';
 import type { WorldGraph } from './graph';
@@ -582,6 +583,8 @@ function deriveStepRollInputs(
     // THR-1179 — a Stumble attributes its delta to the cast member it works
     // against, which is only resolvable from this action's own bindings.
     action.supportBindings,
+    // The god's circle: a held mortal inside it takes the god's cards harder; the hand shows the same.
+    circleHandScaleFor(state, action.actorId),
   );
   const nudgeModifierTotal = sumModifiers(nudgeModifiers);
   // The played cards' own share of that total (a Stumble's delta is sourced from

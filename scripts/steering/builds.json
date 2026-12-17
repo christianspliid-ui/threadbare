@@ -63,6 +63,22 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "the god's circle of influence",
+      "date": "2026-12-17",
+      "commit": "13b142f",
+      "changed": [
+        "Your presence has a circle of influence, drawn as one pale gold line on the map; it is one hex and its neighbours at first and widens with each rung.",
+        "A priced card played for a held mortal who stands inside the circle moves the odds one and a half times as far; a thread still reaches her from anywhere.",
+        "A ringed dot beside the odds on a scene is gold when she is inside the circle and dim when she is outside, with the word in its hover."
+      ],
+      "aimed": [
+        "cards-turn",
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

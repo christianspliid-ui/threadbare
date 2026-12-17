@@ -77,6 +77,7 @@ import { isWaterTerrain } from '../../engine/coastline';
 import { LensNameTags } from './overlay/LensNameTags';
 import { StoryMarksOverlay, type StoryFirstMark } from './overlay/StoryMarksOverlay';
 import { MortalRoadsOverlay } from './overlay/MortalRoadsOverlay';
+import { createGodsCircleLayer, type GodsCircleLayer, type GodsCircleMapVM } from './scene/GodsCircleLayer';
 import { CrossroadsMarksOverlay, type CrossroadsMapMarks } from './overlay/CrossroadsMarksOverlay';
 import type { MapHeldMortalVM } from '../../engine/views/map/heldMortals';
 import type { MapStorySceneVM } from '../../engine/views/map/storyMarkers';
@@ -400,6 +401,8 @@ export interface HexMapV2Props {
   storyFirstHex?: HexCoord | null;
   /** The mortals the god holds a thread to, each with the road ahead of them (`map.heldMortals`). */
   heldMortals?: readonly MapHeldMortalVM[];
+  /** The god's circle of influence around its presence (`map.godsCircle`), or null. */
+  godsCircle?: GodsCircleMapVM | null;
   /** The roads a held mortal weighs, numbered on their hexes (`map.crossroadsRoads`), or null. */
   crossroadsMarks?: CrossroadsMapMarks | null;
   crossroadsHoveredRank?: number | null;
@@ -677,7 +680,7 @@ export const LENS_LAYER_FACTORIES = {
 
 const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
   function HexMapV2(
-    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
+    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, godsCircle = null, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -716,6 +719,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     // THR-1878 — the generic hex lens layer, and the agents it draws one step up.
     const hexLensLayerRef = useRef<HexLensLayer | null>(null);
     const armedTargetsLayerRef = useRef<ArmedTargetsLayer | null>(null);
+    const godsCircleLayerRef = useRef<GodsCircleLayer | null>(null);
     const lensStepIdsRef = useRef<ReadonlySet<string>>(new Set());
     // THR-1892 — the Stage's dim and ring, built on a focus and disposed on null.
     const stageFocusLayerRef = useRef<StageFocusLayer | null>(null);
@@ -2218,6 +2222,27 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
       if (!layer) return;
       updateHexLensZoom(layer, ZOOM_BAND_OF_TIER[zoomTier], zoomK);
     }, [zoomTier, zoomK, hexLens]);
+
+    // ── The god's circle of influence: rebuilt when the presence moves or the circle grows ──
+    const godsCircleCol = godsCircle?.centre.col;
+    const godsCircleRow = godsCircle?.centre.row;
+    const godsCircleRadius = godsCircle?.radius;
+    useEffect(() => {
+      const scene = sceneRef.current;
+      if (godsCircleLayerRef.current) {
+        godsCircleLayerRef.current.group.parent?.remove(godsCircleLayerRef.current.group);
+        godsCircleLayerRef.current.dispose();
+        godsCircleLayerRef.current = null;
+      }
+      if (!scene || godsCircleCol == null || godsCircleRow == null || godsCircleRadius == null) return;
+      try {
+        const layer = createGodsCircleLayer({ centre: { col: godsCircleCol, row: godsCircleRow }, radius: godsCircleRadius }, cols, rows);
+        scene.add(layer.group);
+        godsCircleLayerRef.current = layer;
+      } catch (err) {
+        console.warn('[HexMapV2] gods-circle build failed; the map is left without it', err);
+      }
+    }, [godsCircleCol, godsCircleRow, godsCircleRadius, cols, rows, sceneEpoch]);
 
     // ── An armed card (THR-1914, Inspector plan § D9 way 3): built while armed, never alpha-hidden ──
     useEffect(() => {
