@@ -157,7 +157,9 @@ describe('U6 — the card legend shows this hand\'s pips and names ○', () => {
     // 2026-12-11 — odds are wedges everywhere: one glyph, whatever the tier.
     expect(odds.glyph).toBe('◔');
     expect(odds.label).toBe(NUDGE_ODDS_LEGEND_LABEL);
-    expect(legend.map((e) => e.id)).toEqual(['price', 'odds', 'setback']);
+    // 2026-12-16 — only what the hand draws: no price key, no setback without one.
+    expect(legend.map((e) => e.id)).toEqual(['odds']);
+    expect(nudgeGlyphLegendForHand([0.08, -0.1]).map((e) => e.id)).toEqual(['odds', 'setback']);
   });
 
   it('a mixed hand lists its tiers weakest first; ○ is the lowest tier\'s hollow', () => {
@@ -166,9 +168,9 @@ describe('U6 — the card legend shows this hand\'s pips and names ○', () => {
     expect(nudgeGlyphLegendForHand([0.4]).find((e) => e.id === 'odds')!.glyph).toBe('◔');
   });
 
-  it('a hand with no odds pips shows price and setback only', () => {
-    expect(nudgeGlyphLegendForHand([0, -0.1]).map((e) => e.id)).toEqual(['price', 'setback']);
-    expect(nudgeGlyphLegendForHand([]).map((e) => e.id)).toEqual(['price', 'setback']);
+  it('a hand with no odds pips keys only a setback it carries', () => {
+    expect(nudgeGlyphLegendForHand([0, -0.1]).map((e) => e.id)).toEqual(['setback']);
+    expect(nudgeGlyphLegendForHand([]).map((e) => e.id)).toEqual([]);
   });
 });
 

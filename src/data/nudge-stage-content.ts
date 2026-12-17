@@ -237,6 +237,14 @@ export interface NudgeReadingLegendEntry {
  * stay two hover targets so each keeps its registry tooltip (Law 17). Built from
  * the ladder and the tier words, never typed twice.
  */
+/**
+ * Christian, 2026-12-17: "Explanatory text should be tooltips ... it doesn't fill up
+ * the UI, and I mouse over the particular element if I want to." The first-contact
+ * keys on the scene (the reading key, the card key, the aftermath key) stay built
+ * but are not drawn; each mark they named carries the same words in its hover.
+ */
+export const SCENE_KEYS_ON_SCREEN = false;
+
 /** THR-2180 — the legend's last words on the ladder: the best word is still a roll. */
 export const NUDGE_LEGEND_EVEN_FATED_MISSES = 'Even Fated can miss.';
 
@@ -244,10 +252,10 @@ export const NUDGE_READING_LEGEND_ENTRIES: readonly NudgeReadingLegendEntry[] = 
   {
     id: 'forecast',
     tooltipId: 'ui.nudge_forecast',
-    label: `The circle fills as far as the step tends to win; hover it for the word, worst to best: ${FORECAST_TIER_LADDER.map((t) => FORECAST_TIER_WORDS[t]).join(', ')}. ${NUDGE_LEGEND_EVEN_FATED_MISSES}`,
+    label: `The circle fills with the odds, worst to best: ${FORECAST_TIER_LADDER.map((t) => FORECAST_TIER_WORDS[t]).join(', ')}. ${NUDGE_LEGEND_EVEN_FATED_MISSES}`,
   },
   // THR-1713 D6 — the key names the kind tags the lines now carry.
-  { id: 'balance', tooltipId: 'ui.nudge_factors', label: 'Green lines help, red lines hinder.' },
+  { id: 'balance', tooltipId: 'ui.nudge_factors', label: 'Green lines help, red hinder.' },
 ];
 
 /** The whole legend as the player reads it — one sentence (THR-1985). */

@@ -44,7 +44,7 @@ Rules for this file, checked by `npm run check:steering`:
 6. **The first year pulls you in and is quiet enough to hear the story.**
    - **Met when:** a new player meets a scene and a moving world early, is never stuck, and the first year does not talk over the story.
    - **Scorecard:** `first-scene`, `world-moves`, `reading-share`, `longest-wait`, `trips`
-   - **Now:** the game opens on three mortals, the First's first scene is three cards written for her own moment, the map opens clear and running, and the god's origin, grudge and name come back in spring (`src/engine/coldOpen.ts`). The first map is quiet since 2026-12-16 (`QUIET_FIRST_MAP`; a story player nearly quit there and again when Mind ran dry unwarned): it opens on the First, her thread, the hand and the god's own pool; the other pools are marks until a card prices them, a low pool turns amber and says so once, and no panel is announced before her first story closes. After that a new panel still arrives with every story, and the scene hand wakes five pools in the first story. The rows were last read before the new opening (first scene 3:45 in, 97% reading); read them again. Agent players 12-17, all three: the worst moment was the wall of pools (11 or 12 by the third story, each with refill dots), lenses and a new panel note after every story; the story player nearly quit on the first full map, the skimmer on the second chapter. The origin and grudge pictures arrive mid-game after a scene with no frame. Whether 97% reading is a fault is Christian's call.
+   - **Now:** the game opens on three mortals, the First's first scene is three cards written for her own moment, the map opens clear and running, and the god's origin, grudge and name come back in spring (`src/engine/coldOpen.ts`). The first map is quiet since 2026-12-16 (`QUIET_FIRST_MAP`): the First, her thread, the hand and one pool; a low pool turns amber; a new panel arrives with every story. Rows last read before the new opening (first scene 3:45 in, 97% reading); read again. Agent players 12-17, all three: the worst moment was the wall of pools (11 or 12 by the third story), lenses and a panel note after every story; the story player nearly quit on the first full map, the skimmer at the second chapter. The origin and grudge pictures arrive mid-game with no frame. Whether 97% reading is a fault is Christian's call.
    - **Next:** agree the targets with Christian, and whether the quiet first map is right (he was asked 12-16); slow the queue after the first story (`OPENING_REVEAL_CHAPTERS_PER_ARRIVAL`) or tie Doom, Investiture and the lenses to their first use instead of a turn in line; "Your primary sphere is Force." and the Threads lines are still sentences on the first map; a hint that is never pressed holds its slot for good.
 
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
@@ -82,7 +82,7 @@ Scorecard rows with no goal. Promote one when it turns red and matters more than
 
 ## Small things seen, not yet fixed
 
-From pictures, played runs and agent players. Fix when the screen is open anyway.
+Fix when the screen is open anyway.
 
 - Scene: the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors"; again 12-14 as "The Skoto").
 - Rail and notices: "Needs you" rows stuck on "after this" for a season; upkeep is invisible; three seconds of bare map after pressing Needs you.
@@ -106,9 +106,9 @@ Open on the loop itself:
 - `npm run play:smoke` only boots the seeded game; teach it the front door and one scene.
 - The second ending screen is not captured well by `play:run`.
 - Add a check when a played build shows a new kind of problem (`scripts/lib/play-transcript-checks.mjs`), and a scorecard row when a number could have caught it (`public/dashboards/evals.js`).
-- The test suite earns its keep or goes: about 1,900 test files were green while a full run met repeated stories and a leaked name key. Measure cost against catches and tell Christian before cutting.
+- The test suite earns its keep or goes: 1,900 green files missed repeated stories and a leaked name key. Weigh cost against catches; tell Christian before cutting.
 - Confirm headless screenshots of the Three.js map are faithful, or find a setup that is.
-- The scorecard's targets are guesses until Christian agrees them (`TARGETS_AGREED` in `public/dashboards/evals.js`). Agreed so far: the First's journey completes, and an age fits in four hours.
+- The scorecard's targets are guesses until Christian agrees them (`TARGETS_AGREED`). Agreed so far: the First's journey completes, and an age fits in four hours.
 
 ## Housekeeping (not player-facing, do when cheap)
 
