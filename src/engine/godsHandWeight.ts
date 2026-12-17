@@ -78,15 +78,17 @@ export function isFreeCard(card: CardPrice | undefined): boolean {
 }
 
 /** The scale a card's `forecastDelta` is multiplied by on this step (a free card's: see {@link FREE_CARDS_COUNT_DOUBLE}). */
-export function cardOddsScaleFor(step: WeightStep | undefined, card?: CardPrice): number {
+export function cardOddsScaleFor(step: WeightStep | undefined, card?: CardPrice, circleScale: number = 1): number {
   if (stepKeepsOwnNumbers(step)) return 1;
   if (!FREE_CARDS_COUNT_DOUBLE && isFreeCard(card)) return 1;
-  return CARD_ODDS_SCALE;
+  // A mortal inside the god's circle takes a priced card harder (godsCircle.ts).
+  const circle = Number.isFinite(circleScale) && circleScale > 0 ? circleScale : 1;
+  return CARD_ODDS_SCALE * circle;
 }
 
 /** A card's odds shift on this step, as the roll adds it and the hand shows it. */
-export function cardOddsShift(forecastDelta: number, step: WeightStep | undefined, card?: CardPrice): number {
-  return Number.isFinite(forecastDelta) ? forecastDelta * cardOddsScaleFor(step, card) : 0;
+export function cardOddsShift(forecastDelta: number, step: WeightStep | undefined, card?: CardPrice, circleScale: number = 1): number {
+  return Number.isFinite(forecastDelta) ? forecastDelta * cardOddsScaleFor(step, card, circleScale) : 0;
 }
 
 /** Is the actor held on a live "Asks you" thread? Missing thread or unreadable → false. */

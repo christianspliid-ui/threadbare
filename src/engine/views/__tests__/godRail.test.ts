@@ -99,7 +99,11 @@ describe('godRail view model', () => {
     expect(inspire.line2).toMatch(/^Life · \d+(\.\d+)? essence$/);
     const focus = buildHandCard(state, tpl('divine.self.focus'), 'spirit');
     expect(focus.paySphere).toBe('spirit');
-    expect(focus.line2).toBe('Spirit · 5 essence');
+    // No sphere of its own: the rail names no pool (it changes with the fullest), the hover does.
+    expect(focus.line2).toBe('5 essence');
+    expect(focus.anyPool).toBe(true);
+    expect(focus.priceTooltip).toContain('it draws on your fullest pool, Spirit now.');
+    expect(inspire.anyPool).toBe(false);
     const still = buildHandCard(state, tpl('divine.self.stillness'), 'spirit');
     expect(still.line2).toBe('Free');
     expect(still.payable).toBe(true);

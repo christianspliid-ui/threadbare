@@ -84,6 +84,14 @@ export const FIRST_USE_CAPTIONS: readonly FirstUseCaptionEntry[] = [
   { id: 'crossroads', text: 'The roads {name} weighs next. Pay to lean them toward one.' },
 ];
 
+/**
+ * Christian, 2026-12-17: "Explanatory text should be tooltips ... I mouse over the
+ * particular element if I want to." `false` draws no first-use line anywhere: each
+ * panel's words live in its own hover, and these texts still close its arrival notice.
+ * `true` brings the "got it" lines back.
+ */
+export const FIRST_USE_CAPTIONS_ON_SCREEN = false;
+
 /** Captions on screen at once; further captions wait in table order. */
 export const FIRST_USE_CAPTIONS_MAX_VISIBLE = 2;
 

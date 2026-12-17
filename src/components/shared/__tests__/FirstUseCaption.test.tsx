@@ -5,12 +5,13 @@
  * captions: at most two at once in table order, dismissed by a tooltip hover, a
  * press inside the panel or "got it", and remembered across a reload (Law 51).
  */
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { FirstUseCaption, FirstUseCaptionZone, isOverCaptionGround } from '../FirstUseCaption';
 import {
   getFirstUseCaptionSnapshot,
   resetFirstUseCaptions,
+  setFirstUseCaptionsOnScreen,
   dismissFirstUseCaption,
 } from '../firstUseCaptionStore';
 import {
@@ -20,7 +21,9 @@ import {
   getFirstUseCaptionText,
 } from '../../../data/first-use-captions';
 
+beforeEach(() => { act(() => setFirstUseCaptionsOnScreen(true)); });
 afterEach(() => {
+  act(() => setFirstUseCaptionsOnScreen());
   cleanup();
   act(() => resetFirstUseCaptions());
 });
@@ -41,6 +44,13 @@ describe('first-use caption content', () => {
 });
 
 describe('FirstUseCaption', () => {
+  it('draws no line by default: explanations live in hovers (Christian, 2026-12-17)', () => {
+    act(() => setFirstUseCaptionsOnScreen());
+    render(<FirstUseCaption id="essence" />);
+    expect(screen.queryByTestId('first-use-caption-essence')).toBeNull();
+    expect(getFirstUseCaptionSnapshot().visible).toEqual([]);
+  });
+
   it('after the bond, essence and threads show; a third waits for a slot', () => {
     render(
       <>

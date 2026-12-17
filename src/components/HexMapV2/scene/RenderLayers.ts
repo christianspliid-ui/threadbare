@@ -26,6 +26,7 @@ export const RENDER_ORDER = {
   DOMINION_GLOW:  8.96,  // THR-1750 Sovereign glow (the lens's only hue)
   LOCATIONS:      9,
   DOMINION_FRONTIER: 9.2, // THR-1750 gold frontier line — above locations, below threads
+  GODS_CIRCLE:       9.3,   // The god's circle of influence — above the frontier line, below threads
   THREADS:           9.5,   // Relationship thread lines — below agent sprites
   LENS_ARROWS:       9.55,  // THR-1878 lens arrows (Threads' heading) — above threads, below agents
   COMPANY_CLUSTER:   9.6,   // Company enclosing ring + bond glyph — below agent dots (THR-74)
@@ -66,6 +67,7 @@ export const LAYER_Z = {
   LOCATIONS:       0.080,
   TRAILS:          0.085,
   DOMINION_FRONTIER: 0.090, // THR-1750 — above locations, below threads
+  GODS_CIRCLE:       0.095,  // The god's circle of influence — above the frontier, below threads
   THREADS:           5.500,  // Relationship thread lines — below agent sprites
   LENS_ARROWS:       5.520,  // THR-1878 lens arrows — above threads, below company rings
   COMPANY_CLUSTER:   5.550,  // Company ring + bond glyph — below agent dots (THR-74)

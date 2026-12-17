@@ -172,7 +172,7 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle']);
     expect(revealToastFor(new Set(['chronicle', 'chapter_ledger']), applyArrivalLedger(closed, l)))
       .toBe('New beside the map: the Chronicle and the Chapter Ledger. What the world remembers, and each chapter your mortals close.');
-    l = releaseOpeningArrivals(l, ready, at(BOND_TICK + 9, [BOND_TICK + 8]));
+    l = releaseOpeningArrivals(l, ready, at(BOND_TICK + 9, [BOND_TICK + 7, BOND_TICK + 8]));
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads']);
   });
 
@@ -341,15 +341,17 @@ describe('the arrival queue (THR-2060 E1–E2)', () => {
   const arrivedOf = (l: OpeningArrivalLedger) => Object.keys(l.arrived).sort();
 
   // THR-2265: Mandate jumps the queue, so these use rows that queue normally.
-  it('three rows ready at once arrive on three successive chapter closes', () => {
+  it('three rows ready at once arrive one at a time, each after two more chapter closes', () => {
     const ready: OpeningRevealSurfaceId[] = ['doom', 'investiture', 'lens_threads'];
     let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(20));
     expect(arrivedOf(l)).toEqual(['doom']);
     expect(releaseOpeningArrivals(l, ready, at(21))).toBe(l);
-    l = releaseOpeningArrivals(l, ready, at(26, [25]));
+    // One closed chapter is not enough: a panel arrives every second story (2026-12-17).
+    expect(releaseOpeningArrivals(l, ready, at(24, [23]))).toBe(l);
+    l = releaseOpeningArrivals(l, ready, at(26, [23, 25]));
     expect(arrivedOf(l)).toEqual(['doom', 'investiture']);
-    expect(releaseOpeningArrivals(l, ready, at(27, [25]))).toBe(l);
-    l = releaseOpeningArrivals(l, ready, at(31, [25, 30]));
+    expect(releaseOpeningArrivals(l, ready, at(29, [23, 25, 28]))).toBe(l);
+    l = releaseOpeningArrivals(l, ready, at(31, [23, 25, 28, 30]));
     expect(l.arrived).toEqual({ doom: 20, investiture: 26, lens_threads: 31 });
   });
 
@@ -382,11 +384,11 @@ describe('the arrival queue (THR-2060 E1–E2)', () => {
     let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(210));
     expect(arrivedOf(l)).toEqual(['mandate']);
     expect(releaseOpeningArrivals(l, ready, at(211))).toBe(l);
-    l = releaseOpeningArrivals(l, ready, at(212, [211]));
+    l = releaseOpeningArrivals(l, ready, at(213, [211, 212]));
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'mandate']);
-    l = releaseOpeningArrivals(l, ready, at(214, [211, 213]));
+    l = releaseOpeningArrivals(l, ready, at(216, [211, 212, 214, 215]));
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads', 'mandate']);
-    l = releaseOpeningArrivals(l, ready, at(216, [211, 213, 215]));
+    l = releaseOpeningArrivals(l, ready, at(219, [211, 212, 214, 215, 217, 218]));
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads', 'mandate', 'notables']);
     const read = applyArrivalLedger(r, l);
     expect(read.rows.notables).toEqual({ revealed: true, reason: 'queued', readyReason: 'ceiling' });
@@ -402,7 +404,7 @@ describe('the arrival queue (THR-2060 E1–E2)', () => {
     expect(read().rows.doom).toEqual({ revealed: false, reason: 'waiting:queue', readyReason: 'gift:beat.spine.the_seat' });
     const chapters: number[] = [];
     for (let tick = BOND_TICK + 10; tick <= BOND_TICK + 20; tick += 5) {
-      chapters.push(tick - 1);
+      chapters.push(tick - 2, tick - 1);
       l = releaseOpeningArrivals(l, readyQueuedSurfaces(selectOpeningReveal(base)), at(tick, chapters));
     }
     expect(new Set([l.arrived.doom, l.arrived.mandate, l.arrived.investiture]).size).toBe(3);

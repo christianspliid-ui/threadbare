@@ -72,7 +72,7 @@ describe('THR-2125 R1 — the god rail', () => {
     expect(el.style.textAlign).toBe('right');
   });
 
-  it('(b) "Your First is" with no colon, and "Your primary sphere is Mind."', () => {
+  it('(b) "Your First is" with no colon; the primary sphere is said in the pool\'s hover, not on a line (Christian, 2026-12-17)', () => {
     const Identity = GOD_RAIL_COMPONENTS.identity;
     const Essence = GOD_RAIL_COMPONENTS.essence;
     render(
@@ -85,7 +85,8 @@ describe('THR-2125 R1 — the god rail', () => {
     expect(first.textContent).toMatch(/^Your First is/);
     expect(first.textContent).not.toContain(':');
     expect(first.style.paddingLeft).toBe('');
-    expect(screen.getByTestId('god-rail-primary').textContent).toBe('Your primary sphere is Mind.');
+    expect(screen.queryByTestId('god-rail-primary')).toBeNull();
+    expect(screen.getByTestId('god-rail-essence-heading')).toBeTruthy();
   });
 
   it('draws no primary line without a primary sphere (fail-soft)', () => {

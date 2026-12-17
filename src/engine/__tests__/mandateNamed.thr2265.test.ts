@@ -144,13 +144,14 @@ describe('THR-2265 · the rail row arrives with the first mention', () => {
     expect(read.rows.rivals.revealed).toBe(false);
   });
 
-  it('(c) after the Mandate arrives, the next row still waits one closed chapter', () => {
+  it('(c) after the Mandate arrives, the next row still waits its closed chapters', () => {
     const seat = makeState({ tick: 16, resolvedBeats: ['beat.spine.opening', MANDATE_NAMED_GIFT_BEAT] });
     const ready = readyQueuedSurfaces(selectOpeningReveal(seat));
     let l = releaseOpeningArrivals({ arrived: { chapter_ledger: 15 }, lastArrivalTick: 15 }, ready, at(16));
     expect(releaseOpeningArrivals(l, ready, at(17))).toBe(l);
     expect(releaseOpeningArrivals(l, ready, at(20, [15]))).toBe(l); // a chapter before the arrival does not count
-    l = releaseOpeningArrivals(l, ready, at(22, [21]));
+    expect(releaseOpeningArrivals(l, ready, at(21, [20]))).toBe(l);
+    l = releaseOpeningArrivals(l, ready, at(22, [20, 21]));
     expect(l.arrived.doom).toBe(22);
   });
 
