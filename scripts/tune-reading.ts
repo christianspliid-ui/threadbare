@@ -37,6 +37,7 @@ import { addMandateSphereSpend } from '../src/engine/mandateLedger';
 import { LOSS_OUTCOMES } from '../src/types/unifiedAction';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
 import { heldPlaces } from '../src/engine/heldGround';
+import { readCircleGrowth } from '../src/engine/godsCircle';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -144,10 +145,13 @@ for (const seed of seeds) {
   const seen = new Set<string>();
   const scenes = { won: 0, lost: 0, choresWon: 0, choresLost: 0 };
   let ranTo = 0;
+  /** Every 60 ticks: the circle's radius, its ceiling and the places held (`readCircleGrowth`). */
+  const circleLog: string[] = [];
   for (let i = 1; i <= ticks; i++) {
     state = runTick(state, [], runtime);
     if (play) playHeldSteps(); else state = unattended(state);
     ranTo = state.tick;
+    if (state.tick % 60 === 0) { const g = readCircleGrowth(state); circleLog.push(`${state.tick}:r${g.radius}/c${g.ceiling}/p${g.placesHeld}`); }
     for (const a of (state.unifiedActions ?? []) as any[]) {
       if (!a.resolved || !a.outcome || !held.has(a.actorId) || seen.has(a.actionId)) continue;
       seen.add(a.actionId);
@@ -185,7 +189,7 @@ for (const seed of seeds) {
   quietLog(JSON.stringify({
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
-    scenes, heldSteps, cardsPlayed, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length,
+    scenes, heldSteps, cardsPlayed, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length, circle: readCircleGrowth(state), rung: state.godProgression?.rung ?? 0, circleLog,
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
   }));
