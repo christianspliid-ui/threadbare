@@ -62,10 +62,11 @@ export const CONNECTIONS_BLOCK_TITLE: Readonly<Record<'default' | 'land', string
 
 /** *In this land* (call 17): row labels and the two always-rows' empty lines. */
 export const LAND_INDEX_ALWAYS_ROWS = ['people', 'holder'] as const;
-export const LAND_INDEX_WHEN_PRESENT_ROWS = ['lair', 'ruins', 'halls', 'resources', 'covenants'] as const;
+export const LAND_INDEX_WHEN_PRESENT_ROWS = ['places', 'lair', 'ruins', 'halls', 'resources', 'covenants'] as const;
 export type LandIndexRowId = (typeof LAND_INDEX_ALWAYS_ROWS)[number] | (typeof LAND_INDEX_WHEN_PRESENT_ROWS)[number];
 
 export const LAND_INDEX_LABELS: Readonly<Record<LandIndexRowId, string>> = {
+  places: 'Places',
   people: 'People',
   holder: 'Holder',
   lair: 'Lair',
@@ -120,8 +121,6 @@ export const INSPECTOR_WORDS = {
   castOdds: 'Odds: {word}',
   /** THR-1913 — a world-ref row's card count, spoken and in its tooltip: "2 cards". */
   rowCards: { one: '1 card', many: '{n} cards' },
-  /** THR-2182 — the count chip's visible noun after its number: "4 cards". */
-  rowCardsNoun: { one: 'card', many: 'cards' },
   /** THR-2223 — a Story row that stands for several runs of one chapter: "twice", "five times". */
   storyRepeat: { twice: 'twice', many: '{n} times', moreThan: 'more than {n} times' },
   /**

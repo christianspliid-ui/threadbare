@@ -11,6 +11,7 @@ import { QuietSlot } from '../../shared/QuietSlot';
 import { LinkRows, SectionLabel } from '../../shared/Section';
 import { INSPECTOR_WORDS } from '../../../data/view-content';
 import { bandAccentColor } from '../outcomeBandAccent';
+import { Tooltip } from '../../shared/Tooltip';
 
 const blockStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', minWidth: 0 };
 
@@ -67,6 +68,9 @@ export function ActOnRow({ actOn, targetName, onCast, compact = false }: {
   if (actOn.cards.length === 0) {
     return <QuietSlot data-inspector-act="" label={actOn.heading}>{actOn.emptyLine}</QuietSlot>;
   }
+  // 2026-12-17 (Christian: "Explanatory text should be tooltips"): why a card is locked
+  // ("Your presence is not here…") is the dimmed card's hover, not a line under the row.
+  // A press on a locked card still says it, since that answers the press.
   return (
     <section data-inspector-act="" style={blockStyle} aria-label={actOn.heading}>
       {/* THR-2123 (decision 3): an ordinary heading — the page's one gold is the Now highlight (Law 31). */}
@@ -76,19 +80,24 @@ export function ActOnRow({ actOn, targetName, onCast, compact = false }: {
           {actOn.cards.map(card => {
             const tint = card.sphere ? { sphere: card.sphere as SphereName } : ('neutral' as const);
             const isArmed = armed === card.actionId;
-            const reason = said?.id === card.actionId ? said.reason : card.reason;
+            const reason = said?.id === card.actionId ? said.reason : null;
+            const chip = (
+              <Chip
+                role="state"
+                size="sm"
+                label={card.name}
+                tint={tint}
+                onOpen={onCast ? () => press(card.actionId, card.available, card.reason) : undefined}
+                style={isArmed ? { outline: '2px solid var(--border-gold)', outlineOffset: '2px' } : undefined}
+              />
+            );
             return (
               <span key={card.actionId} data-act-card={card.actionId} data-available={card.available ? 'true' : 'false'} data-armed={isArmed ? 'true' : 'false'}
                 className={shaking === card.actionId ? 'anim-shake-no' : undefined}
                 style={{ display: 'inline-flex', flexDirection: 'column', gap: '4px', opacity: card.available ? 1 : 0.6, minWidth: 0 }}>
-                <Chip
-                  role="state"
-                  size="sm"
-                  label={card.name}
-                  tint={tint}
-                  onOpen={onCast ? () => press(card.actionId, card.available, card.reason) : undefined}
-                  style={isArmed ? { outline: '2px solid var(--border-gold)', outlineOffset: '2px' } : undefined}
-                />
+                {!card.available && card.reason
+                  ? <Tooltip label={card.name} desc={card.reason}>{chip}</Tooltip>
+                  : chip}
                 {card.fate && (
                   <span data-act-fate={card.fate.word} style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: bandAccentColor(card.fate.band, 'var(--accent-gold)') }}>
                     {card.fate.word}
@@ -152,20 +161,23 @@ export function ConnectionsBlock({
   );
 }
 
-/** *In this land* (call 17): People and Holder always, the rest when present; never folded. */
+/**
+ * *In this land* (call 17): its places first, then who and what is here; never folded.
+ * 2026-12-16: an empty row is not drawn ("No one lives here." / "No one holds this land."
+ * stood on every patch of open ground; the header's "Held by no one" already says the
+ * second), and a land with nothing in it draws no section (Law 25).
+ */
 export function InThisLand({ index }: { index: LandIndexVM }) {
+  const rows = index.rows.filter(row => row.rows.length > 0);
+  if (rows.length === 0) return null;
   return (
     <section data-inspector-in-this-land="" style={blockStyle} aria-label={index.title}>
       <SectionLabel label={index.title} gold={false} />
-      {index.rows.map(row => (
+      {rows.map(row => (
         <div key={row.id} data-land-row={row.id} style={{ minWidth: 0 }}>
           {/* THR-2123 (decision 3): a Text 700 row, not a third heading rank. */}
           <div style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)' }}>{row.label}</div>
-          {row.rows.length > 0 ? (
-            <LinkRows rows={row.rows} />
-          ) : (
-            <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', fontStyle: 'italic' }}>{row.emptyLine}</p>
-          )}
+          <LinkRows rows={row.rows} />
         </div>
       ))}
     </section>

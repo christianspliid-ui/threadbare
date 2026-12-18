@@ -232,7 +232,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
 
   <div class="key"><div class="shot"><img src="img/rail-range.png" alt="Left rail: Piercing Gaze with a hex mark and the number 5 before its price"></div>
   <div><h3>15. Range</h3><dl>
-    <dt>Looks</dt><dd>A small hex mark and a number: how many hexes from your presence the card lands. An infinity sign for a card that lands anywhere. No mark at all for a card that lands only on the hex you stand on, which is most cards.</dd>
+    <dt>Looks</dt><dd>A small hex mark and a number: how many hexes from your presence the card lands. An infinity sign for a card that lands anywhere. The circle of influence's ringed dot for a card that lands anywhere inside your circle (the four cards that take and keep a place). No mark at all for a card that lands only on the hex you stand on, which is most cards.</dd>
     <dt>Where</dt><dd>The cards list in the left rail. Not yet on the card face.</dd>
     <dt>Hover</dt><dd>Yes: "Range", then the sentence for that card.</dd>
     <dt>Verdict</dt><dd><span class="v mix">mixed</span> A mark and a number with the word in the hover, as the rule asks. The hex shape is also the place chip's shape, and the card face does not show it yet.</dd>
@@ -241,12 +241,21 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
 
   <div class="key"><div class="shot"><img src="img/gods-circle-map.png" alt="The map: a pale gold line around the hexes near the god's presence"><img src="img/gods-circle-scene.png" alt="A scene: a ringed dot above the hand"></div>
   <div><h3>16. Circle of influence</h3><dl>
-    <dt>Looks</dt><dd>On the map, one pale gold line around the hexes near your presence; it widens as the god climbs its rungs. On a scene, a ringed dot above the hand: gold when the mortal stands inside the circle, dim when outside.</dd>
+    <dt>Looks</dt><dd>On the map, one pale gold line around the hexes near your presence; it widens as you hold more places, up to a ceiling each season raises. On a scene, a ringed dot above the hand: gold when the mortal stands inside the circle, dim when outside.</dd>
     <dt>Where</dt><dd>The map, always. Every scene step that offers a hand.</dd>
-    <dt>Hover</dt><dd>On the scene: "Circle of influence", where the mortal stands, and that priced cards move the odds 1.5 times as far inside it. The line on the map has no hover yet.</dd>
+    <dt>Hover</dt><dd>On the scene: "Circle of influence", where the mortal stands, that priced cards move the odds 1.5 times as far inside it, how far it reaches and how many more places would widen it. The line on the map has no hover yet.</dd>
     <dt>Verdict</dt><dd><span class="v mix">mixed</span> A mark with the word in the hover. The ringed dot is new and means one thing; the map line is gold like the frontier line of the Dominion lens, and has no hover.</dd>
     <dt>Word list</dt><dd><a href="/?view=ul">Circle of influence</a></dd>
     <dt>Measured</dt><dd>Not measured</dd></dl></div></div>
+
+  <div class="key"><div class="shot"><img src="img/held-ground-map.png" alt="The map: a thin clay line around a held place and its neighbours, beside the pale gold circle"><img src="img/held-ground-scene.png" alt="A scene: a small keep beside the odds"></div>
+  <div><h3>17. Held ground</h3><dl>
+    <dt>Looks</dt><dd>On the map, one thin clay-coloured line around each place held for the god and the hexes beside it. On a scene, a small keep beside the odds: gold when the mortal is on held ground, dim when not.</dd>
+    <dt>Where</dt><dd>The map, once anything is held. Every held story step that offers a hand, once anything is held.</dd>
+    <dt>Hover</dt><dd>On the scene: "Held ground", the place, who holds it, how far away it is, and that story steps are easier there. The line on the map has no hover yet.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> A mark with the word in the hover. The keep is new and means one thing. A mortal standing in a place they own also gets the older "holds this ground" help line, so the same fact shows twice on that scene.</dd>
+    <dt>Word list</dt><dd><a href="/?view=ul">Held ground</a></dd>
+    <dt>Measured</dt><dd><code>npm run tune:reading</code> prints <code>onHeldGround</code> and <code>placesHeld</code></dd></dl></div></div>
 </div></section>
 
 <section class="band" id="kinds" style="background:#0f0f14"><div class="wrap">

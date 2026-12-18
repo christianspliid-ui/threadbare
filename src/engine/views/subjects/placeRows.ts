@@ -40,7 +40,7 @@ import { getAvatarsOf } from '../../graphQueries';
 import { getStreamYieldWord } from '../../../data/ruin-words';
 import { getDurationWord } from '../../../data/domain-words';
 import { areaFeatureWord, areaSizeWord } from '../../../data/geo-word-bands';
-import { positionalDangerWord } from '../../../data/view-content';
+import { INSPECTOR_WORDS, positionalDangerWord } from '../../../data/view-content';
 import { getHexSphereInfluence } from '../../hexZoom';
 import { selectGuildPostings, ADVENTURING_GUILD_LABEL } from '../../ruins/guildPostings';
 import { getEncountersForLocation } from '../../../data/encounter-content';
@@ -56,6 +56,7 @@ import {
   PLACE_OF_POWER_LINES,
   SOURCE_DRAIN_LINES,
   SUBJECT_ROW_LABELS,
+  PLACES_WITHIN_FOLD_AFTER,
   SUBJECT_SENTENCE_CLAUSES,
   SUBJECT_GALLERY_LABELS,
   AREA_SPHERES_LABEL,
@@ -81,6 +82,8 @@ import { buildLairMonsterCardModel } from '../stage/buildLairMonsterCardModel';
 import { sizeLine, livelihoodParts } from '../../settlementEconomy/describe';
 import { godHoldsRebuke, rivalPressedNowLine, rivalPressedOn } from '../rivalEntry';
 import { doomFedLead } from '../doomFeedings';
+import { placesWithinRows } from '../connections';
+import { placeUnveilReason, presenceInTown, townWalk, veiledPlaceCount } from '../../placeUnveiling';
 
 // ─── Shared ──────────────────────────────────────────────────────────────────
 
@@ -121,6 +124,50 @@ const placeProse: SectionResolver = (ctx) => {
   // place reads `place-within`, any other place `place`.
   const icon = ICON_FOR_WORLD_REF_KIND[isPlaceNode(p.node) ? 'sublocation' : 'location'];
   return { kind: 'prose', typeId: 'place_prose', label: SUBJECT_ROW_LABELS.placeProse, gold: true, tier: 'routine', source: 'generateEntityProse', prose: paragraphs.map(proseMarkupToHtml).join('\n\n'), icon };
+};
+
+/**
+ * 2026-12-17 (Spliid: "as you go into the city, there should be different quarters and
+ * different places you can go to"): a town's Places within it, near the top of its page;
+ * on a Place within a town, the town's other Places, so you can step between them. The
+ * header's "At" chip leads back to the town.
+ */
+const placesWithin: SectionResolver = (ctx) => {
+  const p = placeOf(ctx);
+  if (!p) return null;
+  const parentId = typeof p.node.properties.parentLocationId === 'string' ? p.node.properties.parentLocationId : null;
+  const parent = parentId ? ctx.graph.getNode(parentId) : undefined;
+  const host = parent ?? p.node;
+  // Inside the town its name is said once, in the label: "Armory", not "Armory (Hawkgate)".
+  // An empty Place says nothing about it (text economy); a busy or built one keeps its fact.
+  const suffix = ` (${host.name})`;
+  // 2026-12-17: only the Places the game needs, the hooks and those the god has found
+  // (`placeUnveilReason`); the rest wait for a walk through the town.
+  const unveiled = (id: string) => {
+    const n = ctx.graph.getNode(id);
+    return !!n && placeUnveilReason(ctx.graph, p.state, n) !== null;
+  };
+  const rows = placesWithinRows(ctx.graph, host.id)
+    .filter(r => r.ref.id !== p.node.id && unveiled(r.ref.id))
+    .map(r => ({
+      ...r,
+      name: r.name.endsWith(suffix) ? r.name.slice(0, -suffix.length) : r.name,
+      fact: r.fact === INSPECTOR_WORDS.factEmpty ? '' : r.fact,
+    }));
+  const veiled = parent ? 0 : veiledPlaceCount(ctx.graph, p.state, host.id);
+  const walking = !parent && townWalk(ctx.graph, p.state, host.id) !== null;
+  if (rows.length === 0 && veiled === 0 && !walking) return null;
+  const explore = veiled > 0 || walking
+    ? {
+      townId: host.id,
+      townName: host.name,
+      veiled,
+      presenceHere: presenceInTown(ctx.graph, p.state.ascendantId, host),
+      ...(walking ? { walking: true } : {}),
+    }
+    : undefined;
+  const label = (parent ? SUBJECT_ROW_LABELS.placesAlongside : SUBJECT_ROW_LABELS.placesWithin).replace('{name}', host.name);
+  return { kind: 'links', typeId: 'places_within', label, gold: false, tier: 'routine', source: 'placesWithinRows', rows, foldAfter: PLACES_WITHIN_FOLD_AFTER, ...(explore ? { explore } : {}) };
 };
 
 /** The place's past line (THR-1656), as the player's fog knows it. */
@@ -620,6 +667,7 @@ const doomFed: SectionResolver = (ctx) => {
 /** The place rows, by `typeId` (the registry's `placeRow` reads this). */
 export const PLACE_ROW_RESOLVERS = {
   place_prose: placeProse,
+  places_within: placesWithin,
   past_line: pastLine,
   fortunes,
   settlement_size: settlementSize,

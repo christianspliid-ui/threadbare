@@ -89,7 +89,8 @@ export const CONNECTION_RECIPES: Readonly<Record<ConnectionSubjectClass, Partial
     ],
     friendsAndFoes: [{ helper: 'factionHallsHere' }],
     holdsKnows: [
-      { edge: 'contains', dir: 'out', fact: 'occupancy', only: 'place' },
+      // 2026-12-17: the Places within a place moved to the page's own "Inside" row
+      // (`placesWithinRows`), near the top, so a city's quarters are where you enter it.
       // THR-2030: an unborne artifact lies at its place (`lies_at`); none is ever `located_at`.
       { edge: 'lies_at', dir: 'in', fact: 'kind', only: 'artifact' },
       { edge: 'located_at', dir: 'in', fact: 'factHere', only: 'army' },
@@ -324,6 +325,21 @@ function rowOf(graph: WorldGraph, n: GraphNode, fact: string): LinkRowVM | null 
   if (!named) return null;
   const hk = n.type === 'event' ? null : hexOf(graph, n);
   return { ref: named.ref, name: named.name, fact, mapLocated: hk !== null, hexKey: hk, staleFact: null };
+}
+
+/**
+ * 2026-12-17 — the Places within a place (`contains`), busiest first: a city's halls and
+ * quarters, each with its occupancy fact. Hidden and undiscovered Places are left out.
+ */
+export function placesWithinRows(graph: WorldGraph, placeId: string): LinkRowVM[] {
+  const rows: Array<{ row: LinkRowVM; n: number }> = [];
+  for (const e of graph.getOutgoingEdges(placeId, 'contains')) {
+    const n = graph.getNode(e.target);
+    if (!n || !matches(n, 'place')) continue;
+    const row = rowOf(graph, n, occupancyFact(graph, n));
+    if (row) rows.push({ row, n: graph.getIncomingEdges(n.id, 'located_at').length });
+  }
+  return rows.sort((a, b) => b.n - a.n || a.row.name.localeCompare(b.row.name)).map(r => r.row);
 }
 
 // ─── Helpers (the steps an edge alone cannot say) ────────────────────────────

@@ -9,6 +9,8 @@ Rules for this file, checked by `npm run check:steering`:
 - When a goal is done, delete it. What was built is in the pull requests and in `git log -p NEXT.md`; this file holds only what is open.
 - A scorecard row that is not met and belongs to no goal is watched, not worked on. Promote it by giving it a goal.
 
+Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never told twice".
+
 ## Goals
 
 1. **The First stays a person after the opening.** What the opening said about her and what you chose for her come back in her scenes, and her age reads as a story a player could retell, not a list of chores.
@@ -39,7 +41,7 @@ Rules for this file, checked by `npm run check:steering`:
    - **Met when:** every played age carries the First through Call, Trials, Crisis, Ordeal and Return (`journeyEngine.ts`), the god climbs all four rungs (`godProgression.ts`) on the way, a person could play it within four hours, and at least three of the four ways to win are seen.
    - **Scorecard:** `journey-complete`, `cycle-hours`, `win-paths`
    - **Now:** the journey is paced by the Doom. A won Mandate no longer closes the age while the First's journey is open (`ageCloses.ts`, PR 2967): seeds 42 and 99 won by Legend at Doom 0.55 and 0.65 and played on through the Ordeal and Return to close at 0.80. An arc today is about 30 to 40 scene steps in 13 to 20 stories plus 7 journey visions for the First, about 50 stops in all, which is roughly two hours for a person holding one to three mortals (an estimate at two minutes a stop; a bot's minutes are not a person's). Only Legend and Apotheosis are ever won.
-   - **Next:** the god's map loop (Christian, 12-17: moving lets the god "perceive and influence within their sphere of influence" and build up places "to support your agents"): built: a circle on the map, wider each rung; priced cards count 1.5 times for a mortal inside (`godsCircle.ts`); next: a cost to being elsewhere, held places that pay her back, rungs earned by influence; one decision a chapter; Legend is won before halfway with four mortals; calibrate Dominion; estimate the stops against the four hours.
+   - **Next:** the god's map loop (Christian, 12-17: moving lets the god "perceive and influence within their sphere of influence" and build up places "to support your agents"): built: a circle where priced cards count 1.5×, sized by held places under a rung cap (`godsCircle.ts`); a story by a held place is easier (`heldGround.ts`); claim cards land in it; next: absence costs; one decision a chapter; Legend is won before halfway with four mortals; calibrate Dominion; estimate the stops against the four hours.
 
 6. **The first year pulls you in and is quiet enough to hear the story.**
    - **Met when:** a new player meets a scene and a moving world early, is never stuck, and the first year does not talk over the story.
@@ -58,7 +60,8 @@ Rules for this file, checked by `npm run check:steering`:
    - **Met when:** Christian looks at the map and wants to browse it.
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
    - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-12 each card has its own range from the god's presence (`card-reach-content.ts`: own hex by default, 2 or 5 hexes or anywhere for sight, dreams, whispers, a herald, a strike; Christian: "like dnd spells the answer depends on the 'spell'"), except through a thread.
-   - **Next:** abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
+   - **Now (details, 12-17):** hover names place and kind; a town's hex opens the town, whose page lists the Places that matter; Explore (a day, lost if the god leaves) finds more; other hexes open their land.
+   - **Next:** a Place's title repeats its town; a land's name and its "At" line name two places; abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
    - **Met when:** a played age shows a vow, a chase and its end to the player.
@@ -104,11 +107,10 @@ Christian, 2026-12-04: "you need an inner loop that runs super effectively."
 
 Open on the loop itself:
 
-- `npm run play:smoke` only boots the seeded game; teach it the front door and one scene.
+- `npm run play:smoke` does not yet play one scene.
 - The second ending screen is not captured well by `play:run`.
 - Add a check when a played build shows a new kind of problem (`scripts/lib/play-transcript-checks.mjs`), and a scorecard row when a number could have caught it (`public/dashboards/evals.js`).
 - The test suite earns its keep or goes: 1,900 green files missed repeated stories and a leaked name key. Weigh cost against catches; tell Christian before cutting.
-- Confirm headless screenshots of the Three.js map are faithful, or find a setup that is.
 - The scorecard's targets are guesses until Christian agrees them (`TARGETS_AGREED`). Agreed so far: the First's journey completes, and an age fits in four hours.
 
 ## Housekeeping (not player-facing, do when cheap)

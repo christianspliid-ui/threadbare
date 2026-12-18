@@ -77,8 +77,8 @@
         "cards-turn",
         "christian-verdict"
       ],
-      "said": null,
-      "verdict": null
+      "said": "cool! keep going",
+      "verdict": "yes"
     },
     {
       "build": "the world you woke in",
@@ -108,6 +108,51 @@
         "christian-verdict"
       ],
       "said": null,
+      "verdict": null
+    },
+    {
+      "build": "held ground",
+      "date": "2026-12-18",
+      "commit": "aeb4488",
+      "changed": [
+        "A place you hold, or that a mortal on your thread owns or keeps, is held ground: a thin clay line on the map around it and the hexes beside it.",
+        "A held mortal's story step on held ground is easier, so where your mortals have their stories against where you hold places starts to matter.",
+        "A small keep beside the odds on a scene is gold when she is on held ground and dim when she is not, with the place and its keeper in the hover."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "claim a place inside your circle",
+      "date": "2026-12-18",
+      "commit": "67b4dcc",
+      "changed": [
+        "The four cards that take and keep a place (First Devotion, Taken for a God, Tended Ground, Held Against Them) land anywhere inside your circle of influence instead of only on the hex you stand on, so a god that has grown claims further.",
+        "Those cards show the circle's ringed dot beside their price, with the range in the hover.",
+        "First Devotion and Taken for a God now say that the place becomes held ground, where your mortals' stories are easier."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "the circle grows by places held",
+      "date": "2026-12-18",
+      "commit": "8192218",
+      "changed": [
+        "Your circle of influence now grows by the places held for you, up to a ceiling each season raises: 2 places for two hexes, 5 for three, 9 for four.",
+        "A god who holds nothing but its seat stays at one hex all game, so claiming ground and binding landed mortals is how you grow.",
+        "The circle mark's hover on a scene says how far the circle reaches and how many more places would widen it."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": "Chose \"Both\" on the decision card: each season sets a ceiling and held places fill it.",
       "verdict": null
     }
   ]

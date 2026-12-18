@@ -324,9 +324,9 @@ An agent created as a physical manifestation of the Ascendant's divine presence.
 **Also see:** `[[Avatar]]`, `[[Thread]]`
 **Status:** canonical (Christian, 2026-12-12: "default should be the hex the god stands on, but some cards and some abilities should allow for extension of range ... like dnd spells the answer depends on the 'spell'"; 2026-12-11: "LEANING WORKS ON AGENTS, direct control on god", the presence gives "the ability to play cards on hexes you are in")
 
-How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of four: **touch** (the god's own hex, the default), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.
+How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of five: **touch** (the god's own hex, the default), **circle** (anywhere inside the Circle of influence, so 1 to 4 hexes by rung: the four cards that take and keep a place, First Devotion among them), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.
 
-**Display rule:** on screen the word is "Range", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere), and no mark for touch. Never "Reach", which names the eight Reaches.
+**Display rule:** on screen the word is "Range", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere, the circle's ringed dot ◎ for circle), and no mark for touch. Never "Reach", which names the eight Reaches.
 
 ---
 
@@ -336,9 +336,21 @@ How far from the god's presence (the Avatar's hex, moved with the Move button) a
 **Also see:** `[[Avatar]]`, `[[Cast range]]`, `[[Thread]]`
 **Status:** canonical (Christian, 2026-12-17: "the gods movement around the board allows them to perceive and influence within their sphere of influence")
 
-The hexes around the god's presence where its hand is strongest. Its radius grows with the god's rungs (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. Not the same as Cast range, which is how far a map card can land.
+The hexes around the god's presence where its hand is strongest. Each rung of the god sets the widest the circle may be (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung), and the places held for the god fill it up to that ceiling (`GODS_CIRCLE_PLACES_FOR_RADIUS`: 2 places for 2 hexes, 5 for 3, 9 for 4; see Held ground), so a god who holds nothing stays at 1 hex (Christian, 2026-12-18, chose "Both" over places alone or seasons alone). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. Not the same as Cast range, which is how far a map card can land.
 
-**Display rule:** on the map, one pale gold line around the circle's hexes. On a scene, a ringed dot (◎) above the hand, gold when the mortal is inside and dim when outside, with the name and what it does in the tooltip. Never "sphere of influence" on screen, because Sphere names the eight essences.
+**Display rule:** on the map, one pale gold line around the circle's hexes. On a scene, a ringed dot (◎) above the hand, gold when the mortal is inside and dim when outside, with the name, what it does, how far it reaches and how many more places would widen it in the tooltip. Never "sphere of influence" on screen, because Sphere names the eight essences.
+
+---
+
+### Held ground
+
+**Aliases:** held place, home ground
+**Also see:** `[[Circle of influence]]`, `[[Thread]]`, `[[Avatar]]`
+**Status:** canonical (Christian, 2026-12-17: "taking control of and 'building up' economy, power and resources on the board to support your agents")
+
+A place held for the god, and the hexes within `HELD_GROUND_REACH` (1) of it. A place is held when the god controls it (its seat, or a place it claimed with First Devotion or Taken for a God) or a mortal on the god's Thread owns or controls it: the same edges the Dominion way to win counts, locations only (`src/engine/heldGround.ts`). A held mortal's story step on held ground is easier by `HELD_GROUND_EASE` (0.1 of the 0.25 a held story is harder by); the roll and the odds on screen read the same number. Chores, fights and The Apotheosis are not eased. Not the same as the Circle of influence, which moves with the presence and makes cards land harder.
+
+**Display rule:** on the map, one thin clay-coloured line around held ground, thinner and dimmer than the circle's. On a scene, a small keep (♜) beside the odds once anything is held, gold when the mortal is on held ground and dim when not, with the place, its keeper and the distance in the tooltip.
 
 ---
 

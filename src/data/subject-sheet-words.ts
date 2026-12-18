@@ -8,9 +8,16 @@
  */
 
 /** Section labels, sentence case (THR-1833 label rule). */
+/** 2026-12-17: a town's Places list keeps this many rows before "Show all N". */
+export const PLACES_WITHIN_FOLD_AFTER = 6;
+
 export const SUBJECT_ROW_LABELS = {
   // Place (§ D7.2)
   placeProse: 'This place',
+  /** 2026-12-17: the Places within a city or town, near the top of its page. */
+  placesWithin: 'Inside {name}',
+  /** 2026-12-17: on a Place within a town, the town's other Places. */
+  placesAlongside: 'Also in {name}',
   pastLine: 'Before you woke',
   fortunes: 'Fortunes',
   // THR-1923 — the settlement economy's size line.

@@ -36,6 +36,8 @@ import { withEssenceSpend } from '../src/engine/essenceMovement';
 import { addMandateSphereSpend } from '../src/engine/mandateLedger';
 import { LOSS_OUTCOMES } from '../src/types/unifiedAction';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
+import { heldPlaces } from '../src/engine/heldGround';
+import { readCircleGrowth } from '../src/engine/godsCircle';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -90,6 +92,8 @@ for (const seed of seeds) {
 
   const primary = identity.sphereAlignment.primary as string;
   let heldSteps = 0, cardsPlayed = 0;
+  /** Held steps that showed the held-ground mark, and those where the mortal was on held ground (`heldGround.ts`). */
+  let groundShown = 0, onHeldGround = 0;
   /** Steps that rolled with cards played, and how many of those rolls the cards turned (`StepProseRecord.cardSwing`). */
   const swings = new Map<string, string>();
   const stepLog = new Map<string, any>();
@@ -109,6 +113,7 @@ for (const seed of seeds) {
           const step = resolveStepDefinition(template, live.currentStep, live.choiceHistory, live.climaxFit);
           phase = buildNudgePhaseModel({ template, activeAction: live, step, graph: state.graph, gameState: state, allowEmptyHand: true } as any);
         } catch { phase = undefined; }
+        if (phase?.heldGround) { groundShown++; if (phase.heldGround.on) onHeldGround++; }
         const budget = phase?.budgetSphere ?? primary;
         const stepKey = `${live.actionId}:${live.currentStep}`;
         // A step held a second time is a step the player is asked twice.
@@ -140,10 +145,13 @@ for (const seed of seeds) {
   const seen = new Set<string>();
   const scenes = { won: 0, lost: 0, choresWon: 0, choresLost: 0 };
   let ranTo = 0;
+  /** Every 60 ticks: the circle's radius, its ceiling and the places held (`readCircleGrowth`). */
+  const circleLog: string[] = [];
   for (let i = 1; i <= ticks; i++) {
     state = runTick(state, [], runtime);
     if (play) playHeldSteps(); else state = unattended(state);
     ranTo = state.tick;
+    if (state.tick % 60 === 0) { const g = readCircleGrowth(state); circleLog.push(`${state.tick}:r${g.radius}/c${g.ceiling}/p${g.placesHeld}`); }
     for (const a of (state.unifiedActions ?? []) as any[]) {
       if (!a.resolved || !a.outcome || !held.has(a.actorId) || seen.has(a.actionId)) continue;
       seen.add(a.actionId);
@@ -181,7 +189,7 @@ for (const seed of seeds) {
   quietLog(JSON.stringify({
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
-    scenes, heldSteps, cardsPlayed,
+    scenes, heldSteps, cardsPlayed, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length, circle: readCircleGrowth(state), rung: state.godProgression?.rung ?? 0, circleLog,
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
   }));

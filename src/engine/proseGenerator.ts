@@ -32,11 +32,12 @@ import {
   settlementGenomeResolver,
   locationTraitResolver,
 } from './proseResolvers';
+import { PLACE_PROSE_OPENS_ON_KIND } from '../data/prose-layer-content';
 
 // ─── Resolver Registry ──────────────────────────────────────────────
 
 const LOCATION_RESOLVERS: ProseResolver[] = [
-  subtypeResolver,
+  ...(PLACE_PROSE_OPENS_ON_KIND ? [subtypeResolver] : []),
   biomeResolver,
   settlementGenomeResolver,
   // THR-1522 — registered before cultureResolver: both sit at priority 80 and the
