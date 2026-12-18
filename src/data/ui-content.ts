@@ -12,6 +12,7 @@ import type { CampbellianPhase } from '../types/influence';
 import { buildReachTierTooltips } from './ascendant-reach-register';
 import { REACH_COPY } from './ascendant-bar-content';
 import { NUDGE_CARD_TYPES } from './nudge-card-library';
+import { CARD_OFFER_TOOLTIP, DECK_COUNT_TOOLTIP } from './card-offer-content';
 import { CARD_JOB_DISPLAY } from './nudge-card-display';
 import { SPHERE_POUR_REFILL_SENTENCE } from './sphere-points-content';
 import { DOMINION_BAND_WORDS, DOMINION_BAND_LINES } from './dominion-content';
@@ -1578,6 +1579,10 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
     label: 'Essence cost',
     desc: 'Each ✦ is one measure of essence, drawn from the pool of the sphere named after it. Your pools are listed under Essence on your bar.',
   },
+
+  // 2026-12-18 — the deck: three cards offered by a won story, and the deck's count.
+  'ui.card.offer': CARD_OFFER_TOOLTIP,
+  'ui.card.deck': DECK_COUNT_TOOLTIP,
 
   // THR-2147 — the result line on a card that does not move the odds.
   'ui.card.result': {

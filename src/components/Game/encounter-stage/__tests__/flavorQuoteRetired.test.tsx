@@ -53,7 +53,7 @@ const NUDGES: StepNudge[] = [
   },
   {
     id: 'force_it',
-    name: 'Throw Full Weight',
+    name: 'Full Weight',
     essenceCost: 1,
     forecastDelta: 0.05,
     effectLine: 'The bar gives where her shoulder meets it.',

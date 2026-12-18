@@ -626,11 +626,11 @@ export const DEAL_PROVENANCE_BONUS = 1;
  * own tags still outrank it on a tie.
  *
  * - easy (below {@link DEAL_STAKES_EASY_BELOW}): the protective riders, Buy The
- *   Floor (insurance) and Spare The Worst (mercy) — the odds are already good,
+ *   Floor (insurance) and Reprieve (mercy) — the odds are already good,
  *   so the question is what a bad roll costs;
- * - middle: Draw On Character (trait_card);
+ * - middle: True to Form (trait_card);
  * - hard (from {@link DEAL_STAKES_HARD_FROM}): the cards that move the odds,
- *   Press The Odds (boost) and Draw On Character.
+ *   Fair Wind (boost) and True to Form.
  *
  * Census arm D on `proto/thr-2203-deal-census`: modal hand share 0.67 → 0.27,
  * mean distinct hands 8.1 → 25.1. Pinned by `dealCensus.thr2212.test.ts`.

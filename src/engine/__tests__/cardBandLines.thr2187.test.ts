@@ -34,7 +34,7 @@ function card(id: string, name: string, bandProse: Partial<Record<StepOutcome, s
   } as StepNudge;
 }
 
-const FULL = card('n.full', 'Press The Odds', {
+const FULL = card('n.full', 'Fair Wind', {
   critical_success: 'full crit success',
   success: 'full success',
   success_at_cost: 'full at cost',
@@ -42,7 +42,7 @@ const FULL = card('n.full', 'Press The Odds', {
   failure: 'full failure',
   critical_failure: 'full crit failure',
 });
-const PLAIN = card('n.plain', 'Loosen Their Footing', { success: 'plain success', failure: 'plain failure' });
+const PLAIN = card('n.plain', 'Loose Footing', { success: 'plain success', failure: 'plain failure' });
 const NONE = card('n.none', 'Silent Card', {});
 const THIRD = card('n.third', 'Third Card', { success: 'third success', failure: 'third failure' });
 
@@ -63,7 +63,7 @@ describe('THR-2187 — cardBandLines', () => {
   it('a card with a line for every band uses the exact band, at all six', () => {
     for (const band of ALL_BANDS) {
       expect(cardBandLines(step, ['n.full'], band)).toEqual([
-        { name: 'Press The Odds', line: FULL.bandProse![band] },
+        { name: 'Fair Wind', line: FULL.bandProse![band] },
       ]);
     }
   });
@@ -79,12 +79,12 @@ describe('THR-2187 — cardBandLines', () => {
 
   it('caps at two, in commit order, skipping cards with no line', () => {
     const lines = cardBandLines(step, ['n.third', 'n.none', 'n.plain', 'n.full'], 'failure');
-    expect(lines.map(l => l.name)).toEqual(['Third Card', 'Loosen Their Footing']);
+    expect(lines.map(l => l.name)).toEqual(['Third Card', 'Loose Footing']);
   });
 
   it('a retired id is skipped, and no hand means no lines', () => {
     expect(cardBandLines(step, ['n.retired', 'n.plain'], 'failure')).toEqual([
-      { name: 'Loosen Their Footing', line: 'plain failure' },
+      { name: 'Loose Footing', line: 'plain failure' },
     ]);
     expect(cardBandLines(step, [], 'failure')).toEqual([]);
     expect(cardBandLines(step, undefined, 'failure')).toEqual([]);
@@ -96,8 +96,8 @@ describe('THR-2187 — cardBandLines', () => {
   });
 
   it('formats as "<card name> — <line>"', () => {
-    expect(formatCardLine('Press The Odds', 'The odds had been quietly widened.'))
-      .toBe('Press The Odds — The odds had been quietly widened.');
+    expect(formatCardLine('Fair Wind', 'The odds had been quietly widened.'))
+      .toBe('Fair Wind — The odds had been quietly widened.');
   });
 
   it('every dealable library card has a line at every band through the fallback', () => {
@@ -182,7 +182,7 @@ describe('THR-2187 — executeStepResult freezes cardLines', () => {
     graph.addNode({ id: 'agent-1', type: 'actor', name: 'Kael', properties: {} });
     const state = { tick: 5, graph, unifiedActions: [] } as unknown as GameState;
     const template = makeTemplate([
-      card('n.press', 'Press The Odds', { success: 'The odds had been widened, and {actor} walked through.', failure: 'Nothing gave.' }),
+      card('n.press', 'Fair Wind', { success: 'The odds had been widened, and {actor} walked through.', failure: 'Nothing gave.' }),
     ]);
     const rng = () => 0.5;
     const created = createUnifiedAction({
@@ -200,13 +200,13 @@ describe('THR-2187 — executeStepResult freezes cardLines', () => {
   it('a played card freezes its enriched line, with the fallback on a critical failure', () => {
     const { updatedAction } = resolveWith(['n.press'], 'critical_failure');
     const records = (updatedAction.stepProseHistory ?? []) as readonly StepProseRecord[];
-    expect(records[0].cardLines).toEqual(['Press The Odds — Nothing gave.']);
+    expect(records[0].cardLines).toEqual(['Fair Wind — Nothing gave.']);
   });
 
   it('placeholders in the line resolve', () => {
     const { updatedAction } = resolveWith(['n.press'], 'success');
     const line = ((updatedAction.stepProseHistory ?? []) as readonly StepProseRecord[])[0].cardLines?.[0];
-    expect(line).toMatch(/^Press The Odds — The odds had been widened, and .+ walked through\.$/);
+    expect(line).toMatch(/^Fair Wind — The odds had been widened, and .+ walked through\.$/);
     expect(line).not.toContain('{');
   });
 
@@ -219,7 +219,7 @@ describe('THR-2187 — executeStepResult freezes cardLines', () => {
   it('the chapter archive copies the frozen lines word for word', () => {
     const { updatedAction } = resolveWith(['n.press'], 'failure');
     const frozen = ((updatedAction.stepProseHistory ?? []) as readonly StepProseRecord[])[0].cardLines;
-    expect(frozen).toEqual(['Press The Odds — Nothing gave.']);
+    expect(frozen).toEqual(['Fair Wind — Nothing gave.']);
     const rec = buildChapterRecord(archiveAction(updatedAction.stepProseHistory as readonly StepProseRecord[]), archiveState());
     expect(rec?.steps[0].cardLines).toEqual(frozen);
   });

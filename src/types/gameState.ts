@@ -5,6 +5,7 @@
  * hidden state, no manager singletons. Every engine function takes pieces
  * of this state in and returns updated pieces out.
  */
+import type { CardOffer } from '../engine/cardDeck';
 import type { CosmologyProfile, HexTile, SphereName } from './index';
 import type { SimulationClock, ActionInProgress } from './temporal';
 import type { EssenceEarnedBySphere, EssenceMovementBySphere, EssencePool } from './influence';
@@ -495,6 +496,12 @@ export interface GameState {
 
   // Pending quintessence events — accumulated by overchannel/encounter failure phases, consumed by phaseQuintessence
   pendingQuintessenceEvents?: QuintessenceEvent[];
+
+  // The deck (2026-12-18, engine/cardDeck.ts): cards won from finished stories, and the
+  // offers of three still waiting for a pick.
+  wonCardIds?: readonly string[];
+  pendingCardOffers?: readonly CardOffer[];
+  lastCardOfferTick?: number;
 
   // Journey vignettes — queued by journey beat phase, consumed by UI
   pendingVignettes?: PendingVignette[];

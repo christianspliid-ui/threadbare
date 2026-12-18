@@ -139,7 +139,7 @@ describe('attunement reaches the encounter stage', () => {
     expect(MARK).toBeGreaterThan(0);
     // Renamed to imperative verb + noun by THR-1224 (doctrine v2 card-name
     // shape); the id is what stayed stable, which is the point of the rename.
-    expect(cardDisplayTitle(ATTUNED)).toBe('Widen The Swing');
+    expect(cardDisplayTitle(ATTUNED)).toBe('Wild Swing');
   });
 
   it('withholds the card below the mark', () => {

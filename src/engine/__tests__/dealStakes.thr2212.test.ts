@@ -90,7 +90,7 @@ describe('THR-2212 stakes lean — the term itself', () => {
     expect(stakesBandFor(Number.NaN)).toBeUndefined();
   });
 
-  it('easy favours the guard cards, hard the odds cards, middle Draw On Character', () => {
+  it('easy favours the guard cards, hard the odds cards, middle True to Form', () => {
     expect(stakesTermFor(insurance, 0.1)).toBe(DEAL_STAKES_WEIGHT);
     expect(stakesTermFor(mercy, 0.1)).toBe(DEAL_STAKES_WEIGHT);
     expect(stakesTermFor(boost, 0.1)).toBe(0);

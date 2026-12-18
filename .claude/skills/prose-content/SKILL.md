@@ -36,3 +36,14 @@ Plain and concrete, one idea per sentence, dry wit over ornament. No archaic dic
 - The low-knowledge sentence already gets a hedge added; do not hedge inside the clause as well.
 - `composeReceipt.test.ts` sweeps every pool for agreement and case. A new pool must be added to its sweep arrays or it ships unchecked.
 - Check the result with `window.__DEBUG.getForeshadowing(name)`.
+
+## Card names
+
+Christian, 2026-12-18: "look at cards from other games magic the gathering, arkham horror lcg, and look at the grammar they use in naming cards. lets learn from that." Read from Magic's Foundations set and Arkham Horror's events and skills; the 54 library cards (`src/data/nudge-card-library.ts`) were renamed by it.
+
+- **Name the thing, not the instruction.** Both games name most spells and events as a noun phrase: Deadly Riposte, Moment of Triumph, Hiding Spot, Eidetic Memory. Ours were all "Verb The Noun" (Read The Pattern, Read The Architecture, Mark The Place), so every name had one rhythm and none stuck.
+- **Mix the shapes.** One noun (Reprieve, Ambush), adjective and noun (Keen Eye, Heroic Rescue), noun of noun (Stroke of Midnight, Blaze of Glory), an idiom (All or Nothing, By the Book, Fight or Flight, No Stone Unturned). An imperative is the rare one, kept for a card that is a blunt act.
+- **One to three words, four at most.** No two library cards open on the same word.
+- **A picture you can see, that hints at the job.** "Soft Landing" is a floor, "Second Wind" is one more push, "Borrowed Time" is paid for later. The effect stays in the hover.
+- **Plain words.** No invented compounds, no high-fantasy coinage. Small words lowercase inside a name (Thumb on the Scale).
+- **Not yet done:** cards a scene writes for itself still follow the older "imperative verb + noun" rule that `cardNameShapeProblem` checks (`src/data/content-eval/doctrineV2Checks.ts`). Change that rule and those names together, not one by one.

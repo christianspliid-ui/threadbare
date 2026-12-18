@@ -1024,6 +1024,8 @@ export interface EncounterStageNudgePhaseModel {
    * Absent on a run with no sphere identity — the line falls back to the pooled
    * total and the commit to the archetype's primary, exactly as before.
    */
+  /** 2026-12-18: the god's deck this hand was dealt from: how many cards, and their names for the hover. */
+  deck?: { readonly count: number; readonly names: readonly string[] };
   budgetSphere?: SphereName;
   /** THR-1706 — `budgetSphere`'s own pool right now. Present iff `budgetSphere` is. */
   budgetSphereEssence?: number;

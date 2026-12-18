@@ -31,6 +31,7 @@
  * Plan: `Docs/plans/2026-08-25-thr-1247-dealt-hands.md`
  */
 
+import { repertoireContextOf } from '../cardDeck';
 import type { ActionStep, DealContextTag, StepNudge } from '../../types/unifiedAction';
 import type { SphereName } from '../../types/index';
 import type { ReachDomain } from '../../types/traits';
@@ -46,10 +47,9 @@ import {
 import { cardJob } from './cardJob';
 import type { CardJob } from './cardJob';
 import type { RepertoireEntry } from '../nudgeCardRepertoire';
-import { buildRepertoire, echoCardsFromDefinitions } from '../nudgeCardRepertoire';
+import { buildRepertoire } from '../nudgeCardRepertoire';
 import type { EssenceEarnedBySphere } from '../../types/influence';
 import type { EchoDefinition } from '../../types/echo';
-import { toHungerId } from '../../types/hunger';
 import {
   DEAL_COMMON_OPTIONS_MIN,
   DEAL_DEFAULT_COUNT,
@@ -568,6 +568,8 @@ export interface DealStateSlice {
   /** THR-1753 — Foundation spheres found in ruins; open their signed cards. */
   readonly foundationSpheresFound?: readonly SphereName[];
   readonly echoDefinitions?: readonly EchoDefinition[];
+  /** 2026-12-18: cards won from finished stories (engine/cardDeck.ts). */
+  readonly wonCardIds?: readonly string[];
 }
 
 /**
@@ -618,15 +620,7 @@ export function composeDealtStepFromState<T extends Pick<ActionStep, 'nudges' | 
   // identity has no repertoire to deal *from*; defaulting to "deal anyway"
   // would hand out cards nobody earned.
   if (!identity) return { step };
-  const repertoire = buildRepertoire({
-    primary: identity.sphereAlignment?.primary,
-    secondary: identity.sphereAlignment?.secondary,
-    hunger: toHungerId(identity.hungerId),
-    unlockedActionIds: new Set(state?.unlockedActionIds ?? []),
-    essenceEarnedBySphere: state?.essenceEarnedBySphere,
-    discovered: state?.foundationSpheresFound,
-    echoCards: echoCardsFromDefinitions(state?.echoDefinitions ?? []),
-  });
+  const repertoire = buildRepertoire(repertoireContextOf(state)!);
   return composeDealtStep(step, repertoire, {
     primarySphere: identity.sphereAlignment?.primary,
     secondarySphere: identity.sphereAlignment?.secondary,

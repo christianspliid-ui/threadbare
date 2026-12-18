@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { EntityVisual } from '../../../shared/EntityVisual';
 import { Tooltip } from '../../../shared/Tooltip';
+import { Icon } from '../../../shared/Icon';
 import { ChanceWedge } from '../../../shared/ChanceWedge';
 import { PIP_ODDS_TIERS } from '../../../../data/nudge-pip-vocabulary';
 import type { ForecastTier } from '../../../../types/traces/encounter-traces';
@@ -28,6 +29,7 @@ import { gradientIndexForId } from '../../../../data/entity-visual-fallbacks';
 import { resolveEncounterImagePath } from '../../../../data/encounterImageResolver';
 import { CARD_JOB_DISPLAY, CARD_JOB_PICTURE_TAGS, nudgeGlyphLegendForHand } from '../../../../data/nudge-card-display';
 import { getUITooltip } from '../../../../data/ui-content';
+import { DECK_COUNT_TOOLTIP } from '../../../../data/card-offer-content';
 import {
   NUDGE_BLOCKED_REASONS,
   NUDGE_COMMIT_LABEL,
@@ -874,6 +876,17 @@ export function NudgePhaseShell({
                 </span>
               )}
             </div>
+          {phase.deck && (
+            <Tooltip id="ui.card.deck" desc={`${DECK_COUNT_TOOLTIP.desc} Now: ${phase.deck.names.join(', ')}.`}>
+              <span
+                data-testid="nudge-deck-count"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, whiteSpace: 'nowrap', flexShrink: 0 }}
+              >
+                <Icon name="cards" size="floor" label={DECK_COUNT_TOOLTIP.label} />
+                {phase.deck.count}
+              </span>
+            </Tooltip>
+          )}
           {/* Rounded down: promising essence the player cannot actually spend
               is worse than under-reporting a fraction of it. */}
           <Tooltip id="ui.nudge_essence">

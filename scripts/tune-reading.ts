@@ -18,6 +18,7 @@
  * A mortal is lost when they are dead, pruned, or have let go of the thread.
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
+import { takeOfferedCard } from '../src/engine/cardDeck';
 import { initializeGameStateFromIdentity, devSeedTheFirst, devSeedAscendantTestPackage, DEV_ASCENDANT_IDENTITY } from '../src/engine/gameInit';
 import type { MapSizePreset } from '../src/engine/gameInit';
 import { deriveCosmologyFromIdentity } from '../src/engine/remembrance';
@@ -143,6 +144,11 @@ for (const seed of seeds) {
   for (let i = 1; i <= ticks; i++) {
     state = runTick(state, [], runtime);
     if (play) playHeldSteps(); else state = unattended(state);
+    // The bot takes the first card of every offer a won story makes (engine/cardDeck.ts).
+    if (play) for (const offer of (state.pendingCardOffers ?? []) as any[]) {
+      const { taken, ...patch } = takeOfferedCard(state, offer.id, offer.cardIds[0] ?? null);
+      state = { ...state, ...patch };
+    }
     ranTo = state.tick;
     for (const a of (state.unifiedActions ?? []) as any[]) {
       if (!a.resolved || !a.outcome || !held.has(a.actorId) || seen.has(a.actionId)) continue;
@@ -181,7 +187,7 @@ for (const seed of seeds) {
   quietLog(JSON.stringify({
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
-    scenes, heldSteps, cardsPlayed,
+    scenes, heldSteps, cardsPlayed, cardsWon: (state.wonCardIds ?? []).length,
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
   }));

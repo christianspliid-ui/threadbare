@@ -28,6 +28,8 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
+import { repertoireContextOf } from '../../cardDeck';
+import { cardDisplayTitle } from '../../../data/nudge-card-library';
 import { cardOddsScaleFor } from '../../godsHandWeight';
 import { circleHandScaleFor, godsCircleTooltip, readGodsCircle } from '../../godsCircle';
 import { openingColorationReach } from '../../openingColoration';
@@ -35,11 +37,7 @@ import type { WorldGraph } from '../../graph';
 import { formatEssenceLabel } from '../../../data/essence-format';
 import type { GameState } from '../../../types/gameState';
 import type { SphereName } from '../../../types/index';
-import { toHungerId } from '../../../types/hunger';
-import {
-  buildRepertoire,
-  echoCardsFromDefinitions,
-} from '../../nudgeCardRepertoire';
+import { buildRepertoire } from '../../nudgeCardRepertoire';
 import type { RepertoireEntry } from '../../nudgeCardRepertoire';
 import type { ForecastTier } from '../../../types/traces/encounter-traces';
 import type {
@@ -730,26 +728,9 @@ export function buildNudgePhaseModel(
   // member's provenance (`entry.source`) as well as its sphere, so it needs the
   // repertoire rows themselves; the id set below is derived from them rather
   // than built by a second `buildRepertoire` call.
-  const repertoireEntries = identity
-    ? buildRepertoire({
-          primary: identity.sphereAlignment?.primary,
-          secondary: identity.sphereAlignment?.secondary,
-          // THR-891 — `hungerId` is stored dotted (`hunger.witness`) while the
-          // library keys on the bare id. This was an `as HungerId` cast, which
-          // type-checks and is false: the lookup missed for every god, so no
-          // hunger unique was ever dealt. `toHungerId` is the real conversion.
-          hunger: toHungerId(identity.hungerId),
-          unlockedActionIds: new Set(gameState?.unlockedActionIds ?? []),
-          // THR-1180 — passed straight through, absent and all. An absent
-          // counter is a legacy run that never earned anything, and the unlock
-          // reads it as all-zero, so attunement members stay locked rather than
-          // falling open on the saves least able to have earned them.
-          essenceEarnedBySphere: gameState?.essenceEarnedBySphere,
-          // THR-1753 — Foundation spheres found in ruins open their signed cards.
-          discovered: gameState?.foundationSpheresFound,
-        echoCards: echoCardsFromDefinitions(gameState?.echoDefinitions ?? []),
-      })
-    : undefined;
+  // 2026-12-18: one context for every reader, small deck included (engine/cardDeck.ts).
+  const repertoireContext = repertoireContextOf(gameState);
+  const repertoireEntries = repertoireContext ? buildRepertoire(repertoireContext) : undefined;
   const repertoireCardIds = repertoireEntries
     ? new Set(repertoireEntries.map((entry) => entry.member.id))
     : undefined;
@@ -1121,6 +1102,10 @@ export function buildNudgePhaseModel(
     // Reading the authored step here would show a dealt card's price on its face
     // and then charge nothing for it.
     committedCost: totalNudgeCost(composedStep, committedIds, discountSpheres, NUDGE_ESSENCE_COST_SCALE),
+    // 2026-12-18: the deck this hand was dealt from, for the hand bar's count.
+    ...(repertoireContext?.wonCardIds && repertoireEntries
+      ? { deck: { count: repertoireEntries.length, names: repertoireEntries.map((entry) => cardDisplayTitle(entry.member)) } }
+      : {}),
     ...(budgetSphere
       ? { budgetSphere, budgetSphereEssence: availableEssenceFor(budgetSphere) }
       : {}),

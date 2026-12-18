@@ -424,7 +424,7 @@ Every nudge must carry at least one fragment in a failure band (`near_miss`, `fa
 
 ### Repertoire
 
-**Aliases:** card repertoire, RepertoireEntry, buildRepertoire
+**Aliases:** deck (the word a player reads), card repertoire, RepertoireEntry, buildRepertoire
 **Also see:** `[[Nudge]]`, `[[Sphere Attunement]]`, `[[Sphere]]`, `[[Rider]]`, `[[Dealt Hand]]`, `[[Play Profile]]`
 **Status:** canonical
 
@@ -489,6 +489,22 @@ The portion of an attended step's nudge hand supplied by the god's `[[Repertoire
 **Dealt never means random.** Selection is score-and-select with **zero PRNG** — ranked on sphere identity, the step's declared context tags, and provenance (an attunement or echo member outranks its core sibling, because progression must be felt), with a deterministic tie-break by member id. The same god meeting the same step is dealt the same cards, every time and after any reload; a dealt hand replays from a save exactly as an authored one does. Shuffle-feel would be a *new decision* requiring a seeded stream.
 
 **Not the rejected fixed-action-count model.** Dealing fills *within* the existing open hand window (`NUDGE_HAND_MIN..MAX`, 4–8) under the existing hand rules and total-delta cap — it does not fix how many cards a step offers. Nor does it retire authored hands: a fully-authored hand stays legal forever, and a step that declares no fill behaves byte-identically to before dealing existed.
+
+---
+
+### Card Offer
+
+**Aliases:** offer, `CardOffer`, `pendingCardOffers`, `wonCardIds`
+**Also see:** `[[Repertoire]]`, `[[Card job]]`, `[[Dealt Hand]]`
+**Status:** canonical
+
+The three cards a won story offers, of which the player keeps one (`src/engine/cardDeck.ts`). Christian, 2026-12-18: "you start the game with a set of generics based on your god type and you can aquire more cards as you play the game"; chose "Small deck, win a card per story".
+
+**The deck starts small** (`SMALL_STARTER_DECK`, `starterDeckIds`): the four cards every god has, one card per sphere of the god, the hunger's own card, and the cards of any Foundation sphere found in a ruin. Moment cards and every other sphere's cards are won. `[[Repertoire]]` is the code's word for the deck.
+
+**An offer is made** when a held mortal's story (not a chore) is won, at most once every `CARD_OFFER_MIN_TICKS_APART` ticks. Its first card is of the story's own Reach when one is left; the three do three different jobs where the pool allows; another sphere's card is offered only once the god's own run short. Chosen by a hash of the story's id, never rolled.
+
+**The pick** is on the story's aftermath ("Take one card"). The taken card is held at full price whatever its sphere; the other two are gone. The scene's hand bar shows the deck's count, with the card names in its hover.
 
 ---
 
