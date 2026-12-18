@@ -73,6 +73,8 @@ import { DoomClockDetail } from '../DoomClockDetail';
 import { MandateDetail } from '../MandateDetail';
 import { selectWinPaths } from '../../../engine/views/subjects/godSheet';
 import { EventPopup } from '../EventPopup';
+import { WorldIntro } from '../../WorldIntro/WorldIntro';
+import type { WorldIntroPage } from '../../../engine/worldIntro';
 import { doomStayNotice, DOOM_STAY_NOTICE_EVENT_TYPE, type DoomStayNotice } from '../../../engine/views/doomStayNotice';
 import { selectRaceLever, selectRaceView } from '../../../engine/views/subjects/godSheet';
 import { selectDoomFeedings } from '../../../engine/views/doomFeedings';
@@ -152,6 +154,10 @@ export interface DialogHostProps {
   currentPopup: PopupItem | null;
   notificationState: NotificationState;
   handleDismissPopup: () => void;
+  /** The cold open's look at the world: its pages while it is owed, else null. */
+  worldIntroPages?: readonly WorldIntroPage[] | null;
+  handleWorldIntroPage?: (page: WorldIntroPage) => void;
+  handleWorldIntroDone?: () => void;
   handlePopupChoice: (effect: string) => void;
   // THR-1877 — a rendering dialog kind this host has no case for (only data drift).
   onHomedSurfaceSkip?: (kind: HomedSurfaceKind) => void;
@@ -196,6 +202,9 @@ export function DialogHost({
   currentPopup,
   notificationState,
   handleDismissPopup,
+  worldIntroPages = null,
+  handleWorldIntroPage,
+  handleWorldIntroDone,
   handlePopupChoice,
   onHomedSurfaceSkip,
   onHomedSurfaceFallback,
@@ -296,6 +305,10 @@ export function DialogHost({
           targetVisual={receiptTargetVisual(gameState, activeReceipt)}
           changeArt={receiptChangeArt(gameState, activeReceipt.changes)}
         />
+      );
+
+    case 'world-intro': return renders.has(kind) && worldIntroPages && worldIntroPages.length > 0 && handleWorldIntroDone && (
+        <WorldIntro pages={worldIntroPages} onPage={handleWorldIntroPage} onDone={handleWorldIntroDone} />
       );
 
     case 'ascendant-beat': return renders.has(kind) && pendingBeat && beatEntered && (
@@ -419,6 +432,8 @@ export function DialogHost({
       {renderDialog('divine-receipt')}
 
       {/* THR-1875: the beat offer is a Needs-you Waiting row in the top bar; its floating pill retired. */}
+      {renderDialog('world-intro')}
+
       {renderDialog('ascendant-beat')}
 
       {/* The Codex — the full three-state path catalog (THR-613 Slice 3b-tail), an XL

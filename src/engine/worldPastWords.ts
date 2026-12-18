@@ -47,6 +47,7 @@ import {
   ELDER_WAR_LINES,
   ELDER_WAR_SITES_LINES,
   EMPIRE_LINES,
+  EMPIRE_RUIN_LINES,
   FALLEN_COMMANDER_FOGGED_LINE,
   FALLEN_COMMANDER_LINE,
   LIVING_WAR_LINES,
@@ -106,7 +107,7 @@ export interface PastSegment {
 export interface PastLine {
   id: string;
   segments: PastSegment[];
-  /** A dead empire's own words (`legacyFlavor`), quoted under its line. */
+  /** An optional second line under the first, in a quieter colour. */
   quote?: string;
 }
 
@@ -282,6 +283,18 @@ export function ruinKindsPhrase(counts: Record<ElderRuinArchetype, number>): str
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
 
+/** How much of an empire still stands, as one short sentence. */
+export function empireRuinsLine(counts: Record<ElderRuinArchetype, number>): string {
+  const total = (counts.temple ?? 0) + (counts.vault ?? 0) + (counts.battlefield ?? 0);
+  return (EMPIRE_RUIN_LINES.find(b => total >= b.from) ?? EMPIRE_RUIN_LINES[EMPIRE_RUIN_LINES.length - 1]).line;
+}
+
+/** The one fact told about a dead empire: its authored line, or how much of it still stands. */
+function empireFactLine(graph: WorldGraph, empire: WorldPastEmpire): string {
+  const fact = graph.getNode(empire.cultureId)?.properties.legacyFlavor;
+  return typeof fact === 'string' && fact.trim() ? fact : empireRuinsLine(empire.ruinCounts);
+}
+
 // ─── Wonder legends ────────────────────────────────────────────────────────
 
 /**
@@ -319,15 +332,12 @@ function wonderLegend(graph: WorldGraph, wonderId: string, legends: Map<string, 
 // ─── The chapter: "Before you woke" ────────────────────────────────────────
 
 function empireLine(graph: WorldGraph, empire: WorldPastEmpire): PastLine {
-  const node = graph.getNode(empire.cultureId);
-  const quote = typeof node?.properties.legacyFlavor === 'string' ? node.properties.legacyFlavor : undefined;
   return {
     id: `empire:${empire.cultureId}`,
     segments: renderPastTemplate(pick(EMPIRE_LINES, empire.cultureId), {
       empire: empireSeg(graph, empire.cultureId),
-      kinds: ruinKindsPhrase(empire.ruinCounts),
+      ruins: empireFactLine(graph, empire),
     }),
-    ...(quote ? { quote } : {}),
   };
 }
 

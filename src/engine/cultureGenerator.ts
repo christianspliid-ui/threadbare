@@ -13,7 +13,7 @@ import type { SphereName, TerrainType, CosmologyProfile, HexTile } from '../type
 import { SPHERE_NAMES } from '../types/index';
 import type { CultureIdentity, CulturePhoneticSignature } from '../types/culture';
 import type { ReachDomain } from '../types/traits';
-import { buildPhoneticSignature, generatePhoneticName } from './culturePhonetics';
+import { buildPhoneticSignature } from './culturePhonetics';
 import { REACH_DOMAINS } from '../types/traits';
 import { REACH_VALUE_PAIR, ARCHETYPE_NAMES } from '../types/agent';
 import {
@@ -32,7 +32,8 @@ import {
   getFoundationModifier,
   getCreationSphereModifier,
   getBiomeModifier,
-  CULTURE_NAME_FRAGMENTS,
+  PEOPLE_NAMES_BY_FOUNDATION,
+  PEOPLE_NAME_FOUNDATION_ORDER,
   BIOME_MODIFIERS,
 } from '../data/culture-content';
 import type { CultureForWorldgen } from './worldgen/types';
@@ -48,11 +49,6 @@ import { getLocationNodes } from './sublocationShape';
 /** Merge arrays and deduplicate */
 function mergeUnique(...arrays: string[][]): string[] {
   return [...new Set(arrays.flat())];
-}
-
-/** Pick a random element from an array using the provided rng */
-function pick<T>(rng: () => number, arr: readonly T[]): T {
-  return arr[Math.floor(rng() * arr.length)];
 }
 
 // ─── Foundation & Sphere Selection ──────────────────────────────────
@@ -231,31 +227,34 @@ export function composeCultureIdentity(
   };
 }
 
+/** How many numbers `generateCultureName` takes from the stream, whatever it returns. */
+const CULTURE_NAME_RNG_DRAWS = 4;
+
 /**
- * Generate a culture name from modifier fragments.
- * Uses pattern templates filled with foundation/sphere/biome name fragments.
+ * The name of a people: one short proper name, "The Varn". The foundation picks the
+ * pool (its sound); `taken` keeps two peoples of one world from sharing a name.
+ *
+ * Always takes `CULTURE_NAME_RNG_DRAWS` numbers from `rng`, as the older fragment
+ * generator did, so everything seeded after a culture's name is unchanged.
  */
 export function generateCultureName(
   identity: CultureIdentity,
   rng: () => number,
+  taken?: ReadonlySet<string>,
 ): string {
-  // THR-1622: every slot falls back to a humanised word, never the raw id — a missing
-  // fragment entry must degrade to "Mountain Pass", not leak "mountain_pass" into a name.
-  const foundFrags = CULTURE_NAME_FRAGMENTS.foundation[identity.foundationBias];
-  const foundFrag = foundFrags ? pick(rng, foundFrags) : humaniseId(identity.foundationBias);
+  const draws: number[] = [];
+  for (let i = 0; i < CULTURE_NAME_RNG_DRAWS; i++) draws.push(rng());
 
-  const sphereFrags = CULTURE_NAME_FRAGMENTS.sphere[identity.veneratedSpheres[0]];
-  const sphereFrag = sphereFrags ? pick(rng, sphereFrags) : humaniseId(identity.veneratedSpheres[0] ?? '');
-
-  const biomeFrags = CULTURE_NAME_FRAGMENTS.biome[identity.primaryBiome];
-  const biomeFrag = biomeFrags ? pick(rng, biomeFrags) : humaniseId(identity.primaryBiome);
-
-  const pattern = pick(rng, CULTURE_NAME_FRAGMENTS.patterns);
-
-  return pattern
-    .replace('{foundation}', foundFrag)
-    .replace('{sphere}', sphereFrag)
-    .replace('{biome}', biomeFrag);
+  const own = PEOPLE_NAMES_BY_FOUNDATION[identity.foundationBias] ?? [];
+  const others = PEOPLE_NAME_FOUNDATION_ORDER
+    .filter(f => f !== identity.foundationBias)
+    .flatMap(f => PEOPLE_NAMES_BY_FOUNDATION[f] ?? []);
+  // The own pool is walked from a drawn start, then the other pools in order.
+  const start = own.length > 0 ? Math.floor(draws[0] * own.length) % own.length : 0;
+  const candidates = [...own.slice(start), ...own.slice(0, start), ...others];
+  const free = candidates.find(n => !taken?.has(`The ${n}`)) ?? candidates[0];
+  // Fail-soft: an unknown foundation with empty pools still yields a readable name.
+  return `The ${free ?? humaniseId(identity.foundationBias)}`;
 }
 
 // ─── Culture & Location Assignment ──────────────────────────────────
@@ -567,6 +566,7 @@ export function generateCultureIdentities(
 
   const cultures: PregenCulture[] = [];
   const usedBiomes = new Set<string>();
+  const usedNames = new Set<string>();
 
   // Shuffle habitable biomes for unique selection per culture
   const shuffledBiomes = [...HABITABLE_BIOME_TERRAINS].sort(() => rng() - 0.5);
@@ -587,7 +587,8 @@ export function generateCultureIdentities(
     }
 
     const identity = composeCultureIdentity(foundationId, spheres, biome);
-    const name = generateCultureName(identity, rng);
+    const name = generateCultureName(identity, rng, usedNames);
+    usedNames.add(name);
 
     // Derive demonym from culture name (first word or short form)
     const demonym = name.replace(/^The\s+/i, '').split(/[\s-]+/)[0];
@@ -609,7 +610,7 @@ export function generateCultureIdentities(
     };
     const suffixes = PLACE_SUFFIXES[foundationId] ?? ['-ton', '-bury', '-ford'];
     const suffixIdx = Math.abs(demonym.charCodeAt(0) * 31 + demonym.charCodeAt(Math.min(1, demonym.length - 1))) % suffixes.length;
-    const homePlaceName = demonym + suffixes[suffixIdx];
+    const homePlaceName = demonym + suffixes[suffixIdx].replace(/^-/, '');
 
     identity.demonym = demonym;
     identity.homePlaceName = homePlaceName;
@@ -626,25 +627,9 @@ export function generateCultureIdentities(
       // Fail-soft: signature build failure falls back to pool-only naming
     }
 
-    // Route demonym + homePlaceName through the phonetic signature when available (THR-15)
-    if (phoneticSignature) {
-      let s = (cultureSeed ^ 0xDEAD) | 0;
-      const sigRng = () => {
-        s = (s + 0x6d2b79f5) | 0;
-        let t = Math.imul(s ^ (s >>> 15), 1 | s);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-      const usedHomePlaceNames = new Set<string>();
-      try {
-        const phoneticDemonym = generatePhoneticName(phoneticSignature, 'personal', sigRng, usedHomePlaceNames, id, 0);
-        if (phoneticDemonym) identity.demonym = phoneticDemonym;
-        const phoneticHomePlaceName = generatePhoneticName(phoneticSignature, 'homeland', sigRng, usedHomePlaceNames, id, 0);
-        if (phoneticHomePlaceName) identity.homePlaceName = phoneticHomePlaceName;
-      } catch {
-        // Fail-soft: keep the charCode-derived demonym/homePlaceName
-      }
-    }
+    // The demonym stays the people's own name ("Varn" for the Varn) and the homeland is
+    // built from it. Both were once re-rolled from the sound tables, which gave one people
+    // two unrelated names ("the Witness Skyfield" on the map, "the Skattut" in a scene).
 
     cultures.push({ id, name, identity, flagSvg, phoneticSignature });
   }
@@ -784,6 +769,7 @@ export function generateCultures(
 
   const cultureIds: string[] = [];
   const usedBiomes = new Set<string>();
+  const usedNames = new Set<string>();
 
   for (let i = 0; i < cultureCount; i++) {
     const id = `culture_${i}`;
@@ -805,7 +791,8 @@ export function generateCultures(
     }
 
     const identity = composeCultureIdentity(foundationId, spheres, biome);
-    const name = generateCultureName(identity, rng);
+    const name = generateCultureName(identity, rng, usedNames);
+    usedNames.add(name);
 
     // Generate deterministic flag from seeded PRNG
     const flagSeed = Math.floor(rng() * 0xFFFFFFFF);

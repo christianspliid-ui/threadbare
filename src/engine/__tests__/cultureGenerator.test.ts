@@ -156,12 +156,22 @@ describe('generateCultureName', () => {
     expect(missingSpheres).toEqual([]);
   });
 
-  it('never emits a raw id when a fragment is missing — falls back to a humanised word', () => {
+  it('never emits a raw id for an unknown biome: the name comes from the people pool', () => {
     const rng = () => 0;
     const identity = composeCultureIdentity('chaos', ['force'], 'not_a_real_biome' as TerrainType);
     const name = generateCultureName(identity, rng);
     expect(name).not.toContain('_');
-    expect(name).toContain('Not A Real Biome');
+    expect(name).toMatch(/^The [A-Z][a-z]+$/);
+  });
+
+  it('does not give two peoples the same name while the pool lasts', () => {
+    const taken = new Set<string>();
+    const identity = composeCultureIdentity('chaos', ['force'], 'plains' as TerrainType);
+    for (let i = 0; i < 8; i++) {
+      const name = generateCultureName(identity, () => 0, taken);
+      expect(taken.has(name)).toBe(false);
+      taken.add(name);
+    }
   });
 
   it('no culture name across a 200-seed sweep contains "_" or a raw biome id', () => {

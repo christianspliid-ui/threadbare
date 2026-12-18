@@ -261,6 +261,20 @@ async function play(page) {
     const held = Boolean(screen.held && /held by/.test(screen.held));
     if (!held) holdTries = 0;
 
+    // The look at the world after the bond: read each page, then go on.
+    const worldIntro = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="world-intro"]');
+      if (!root || !root.offsetParent) return null;
+      return { key: root.getAttribute('data-world-intro-page'), text: root.innerText };
+    });
+    if (worldIntro) {
+      await shot(page, 'world-intro', worldIntro.key ?? 'page');
+      record('opening', { date, title: 'the world', text: oneLine(worldIntro.text, 1200), played: null });
+      if (!(await clickTestId(page, 'world-intro-continue'))) await clickTestId(page, 'world-intro-done');
+      await page.waitForTimeout(1200);
+      continue;
+    }
+
     // A memory of the god's own comes back: take the first one offered, then its Continue.
     const remembering = await page.evaluate(() => {
       const root = document.querySelector('[data-testid="remembering"]');

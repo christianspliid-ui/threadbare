@@ -104,6 +104,8 @@ export interface InterruptSnapshot {
   twilightPending?: boolean;
   /** The cold open (2026-12-11): a piece of the god's past is due to be remembered. Optional: absent = false. */
   rememberingPending?: boolean;
+  /** The cold open (2026-12-17): the world's introduction is owed (`worldIntroPending`). Optional: absent = false. */
+  worldIntroPending?: boolean;
   /**
    * THR-1853 — a surface the player opened is on screen and is not itself in this
    * registry (Rivals, Notables, Doom, a sheet, the drawer...). Holds arrivals.
@@ -156,6 +158,7 @@ export const HOMED_SURFACE_OPEN_WHEN: Record<HomedSurfaceKind, (s: InterruptSnap
   'threading-rite': s => s.threadingRitePending === true,
   // The cold open: a piece of the god's past is due (`dueRemembering`). An arrival, so it waits for quiet.
   remembering: s => s.rememberingPending === true,
+  'world-intro': s => s.worldIntroPending === true,
   encounter: s => s.encounterOpen && s.encounterAnsweringLive !== true,
   'encounter-answering': s => s.encounterOpen && s.encounterAnsweringLive === true,
   premonition: s => s.premonitionPending && !s.interruptsSuppressed,

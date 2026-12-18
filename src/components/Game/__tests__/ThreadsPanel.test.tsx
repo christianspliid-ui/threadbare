@@ -149,7 +149,7 @@ describe('ThreadsPanel', () => {
       />
     );
     expect(screen.getByText('No Threads')).toBeTruthy();
-    expect(screen.getByText(/threads of fate lie still/i)).toBeTruthy();
+    expect(screen.getByText(/Play Mortal Thread on a mortal/i)).toBeTruthy();
   });
 
   it('renders Agents section with correct count badge', () => {

@@ -28,7 +28,7 @@ describe('RemembranceFlow — opens on Origin (THR-1989)', () => {
   it('the first screen is Origin, with the "What echoes?" line over a stirring backdrop', async () => {
     render(<RemembranceFlow seed={42} onComplete={vi.fn()} />);
     expect(screen.queryAllByTestId(/^stirring-stirring\./)).toHaveLength(0);
-    expect(screen.getByTestId('origin-stirring-prompt').textContent).toMatch(/what echoes\?/i);
+    expect(screen.getByTestId('origin-stirring-prompt').textContent).toMatch(/what do you remember\?/i);
     expect(screen.getByText('You remember...')).toBeInTheDocument();
 
     const backdrop = drawStirringBackdrop(STIRRING_IMAGES, 42)!;
@@ -72,7 +72,7 @@ describe('RemembranceFlow — the stirring pick restored (flag on)', () => {
 
   it('renders the Stirring beat initially', () => {
     render(<RemembranceFlow seed={42} onComplete={vi.fn()} stirringPickEnabled />);
-    expect(screen.getByText(/something stirs in the void/i)).toBeInTheDocument();
+    expect(screen.getByText(/you were someone once/i)).toBeInTheDocument();
     expect(screen.getAllByTestId(/^stirring-/).length).toBeGreaterThanOrEqual(4);
     expect(screen.queryByTestId('origin-stirring-prompt')).toBeNull();
   });
