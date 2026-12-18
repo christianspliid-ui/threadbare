@@ -143,7 +143,7 @@
     {
       "build": "the circle grows by places held",
       "date": "2026-12-18",
-      "commit": "pending",
+      "commit": "8192218",
       "changed": [
         "Your circle of influence now grows by the places held for you, up to a ceiling each season raises: 2 places for two hexes, 5 for three, 9 for four.",
         "A god who holds nothing but its seat stays at one hex all game, so claiming ground and binding landed mortals is how you grow.",
