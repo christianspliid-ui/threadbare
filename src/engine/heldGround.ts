@@ -110,6 +110,27 @@ export function readHeldGround(graph: WorldGraph, ascendantId: string, actorId: 
   }
 }
 
+/** The held place a hex is within reach of (nearest first, ties on the place id); null when it is not on held ground. */
+export function heldGroundAtHex(graph: WorldGraph, ascendantId: string, hex: HexCoord | null | undefined): HeldPlace | null {
+  if (!HELD_GROUND_ENABLED || HELD_GROUND_EASE === 0 || !hex) return null;
+  try {
+    let best: { place: HeldPlace; distance: number } | null = null;
+    for (const place of heldPlaces(graph, ascendantId)) {
+      const distance = hexDistance(hex, place.hex);
+      if (distance > HELD_GROUND_REACH) continue;
+      if (!best || distance < best.distance || (distance === best.distance && place.placeId < best.place.placeId)) best = { place, distance };
+    }
+    return best?.place ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** A road's hover: the road ends on held ground. */
+export function heldGroundRoadTooltip(place: HeldPlace): string {
+  return `This road ends on held ground, by ${place.placeName}. Story steps are easier there.`;
+}
+
 /** The god whose thread holds this actor; null when unheld. */
 function threadHolderOf(graph: WorldGraph, actorId: string): string | null {
   try {

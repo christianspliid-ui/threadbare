@@ -154,6 +154,21 @@
       ],
       "said": "Chose \"Both\" on the decision card: each season sets a ceiling and held places fill it.",
       "verdict": null
+    },
+    {
+      "build": "see where your circle will count, before the story",
+      "date": "2026-12-18",
+      "commit": null,
+      "changed": [
+        "Each road your mortal weighs now shows the ringed dot of your circle: gold when the road ends inside it, dim when outside, with the distance in the hover.",
+        "A road that ends on held ground shows the small keep.",
+        "Your presence comes to stand where your First is when you bond her, so her first stories happen inside your circle."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

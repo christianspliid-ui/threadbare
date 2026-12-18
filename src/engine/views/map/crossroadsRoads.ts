@@ -22,6 +22,8 @@ import type { SimulationRuntime } from '../../simulationRuntime';
 import { hexDistance } from '../../../lib/hexMath';
 import { buildCrossroadsSection } from '../subjects/crossroadsRow';
 import { resolveMortalHex, resolvePlaceHex } from './focusTargets';
+import { godsCircleRoadTooltip, readGodsCircleAtHex } from '../../godsCircle';
+import { heldGroundAtHex, heldGroundRoadTooltip } from '../../heldGround';
 
 export interface MapCrossroadsRoadVM {
   /** 0-based position in the reading: the first road is the one the mortal favours. */
@@ -33,6 +35,10 @@ export interface MapCrossroadsRoadVM {
   placeName: string | null;
   /** Hexes from the mortal to `hex`; 0 = where they stand; null with no hex. */
   hexesAway: number | null;
+  /** Whether the road ends inside the god's circle of influence, with its hover; null with no hex or no circle. */
+  circle: { inside: boolean; tooltip: string } | null;
+  /** The hover when the road ends on held ground; null when it does not. */
+  heldGround: { tooltip: string } | null;
 }
 
 export interface MapCrossroadsVM {
@@ -69,12 +75,16 @@ export function buildMapCrossroads(
   const roads = section.tiles.map((tile, rank): MapCrossroadsRoadVM => {
     const ref = tile.byLine?.ref;
     const hex = ref ? targetHex(state, ref.id) : null;
+    const circleAt = readGodsCircleAtHex(state, hex);
+    const groundAt = heldGroundAtHex(state.graph, state.ascendantId, hex);
     return {
       rank,
       tile,
       hex,
       placeName: tile.byLine?.name || null,
       hexesAway: hex && mortalHex ? hexDistance(mortalHex, hex) : null,
+      circle: circleAt ? { inside: circleAt.inside, tooltip: godsCircleRoadTooltip(circleAt) } : null,
+      heldGround: groundAt ? { tooltip: heldGroundRoadTooltip(groundAt) } : null,
     };
   });
   return {
@@ -99,7 +109,7 @@ export function mapCrossroadsSignature(vm: MapCrossroadsVM | null): string {
   if (!vm) return '';
   const roads = vm.roads.map(r => {
     const offers = (r.tile.offers ?? []).map(o => `${o.direction}:${o.cost}:${o.forecast}:${o.blockedReason ?? ''}`).join(',');
-    return `${r.tile.title}|${r.tile.lines?.[0] ?? ''}|${r.hex ? `${r.hex.col},${r.hex.row}` : ''}|${r.hexesAway ?? ''}|${r.tile.marked ? 1 : 0}|${offers}`;
+    return `${r.tile.title}|${r.tile.lines?.[0] ?? ''}|${r.hex ? `${r.hex.col},${r.hex.row}` : ''}|${r.hexesAway ?? ''}|${r.circle ? (r.circle.inside ? 'in' : r.circle.tooltip) : ''}|${r.heldGround?.tooltip ?? ''}|${r.tile.marked ? 1 : 0}|${offers}`;
   }).join('\n');
   const mortal = vm.mortalHex ? `${vm.mortalHex.col},${vm.mortalHex.row}` : '';
   return `${vm.agentId}|${vm.heading}|${mortal}|${vm.act.held?.line ?? ''}|${(vm.act.intro ?? []).map(p => (typeof p === 'string' ? p : p.text)).join('')}\n${roads}`;

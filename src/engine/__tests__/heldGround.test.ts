@@ -26,4 +26,21 @@ describe('held ground', () => {
     expect(heldGroundTooltip({ on: true, place, distance: 1 }, 'Kael', 'Kael'))
       .toBe('Kael is beside Stonebridge, held in their own name. Story steps are easier here.');
   });
+
+  it('finds the held place a road ends beside, and none when it ends far off', () => {
+    const nodes: Record<string, unknown> = {
+      near: { id: 'near', type: 'location', name: 'Stonebridge', properties: { hexCol: 4, hexRow: 4 } },
+      far: { id: 'far', type: 'location', name: 'Blackwood', properties: { hexCol: 20, hexRow: 20 } },
+    };
+    const graph = {
+      getNode: (id: string) => nodes[id],
+      getOutgoingEdges: (id: string) => (id === 'god' ? [{ target: 'near', type: 'controls' }, { target: 'far', type: 'controls' }] : []),
+      getIncomingEdges: () => [],
+    } as never;
+    expect(heldGround.heldGroundAtHex(graph, 'god', { col: 4, row: 5 })?.placeName).toBe('Stonebridge');
+    expect(heldGround.heldGroundAtHex(graph, 'god', { col: 10, row: 10 })).toBeNull();
+    expect(heldGround.heldGroundAtHex(graph, 'god', null)).toBeNull();
+    expect(heldGround.heldGroundRoadTooltip({ placeId: 'near', placeName: 'Stonebridge', keeperId: 'god', hex: { col: 4, row: 4 } }))
+      .toBe('This road ends on held ground, by Stonebridge. Story steps are easier there.');
+  });
 });

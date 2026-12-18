@@ -92,6 +92,7 @@ import { ARCHETYPE_NAME_MAP } from '../data/meeting-content';
 import { mulberry32 } from '../lib/prng';
 import { giveBirthMeans } from './mortalMeans';
 import { writeFirstTrade } from './firstTrade';
+import { standPresenceBeside } from './godsCircle';
 import { pickCulturalName, pickGenderedName } from '../data/culture-name-pools';
 
 // ─── Per-tick Meeting Counter ─────────────────────────────────────
@@ -1081,6 +1082,10 @@ export function createAgentFromMeeting(
       beatHistory: [],
     },
   });
+
+  // The god's presence comes to stand where the First is, so her first stories fall
+  // inside the circle of influence (`PRESENCE_STARTS_BESIDE_FIRST`).
+  standPresenceBeside(graph, ascendantId, agentId);
 
   // THR-1644 S1 (D1): create, then apply — the meeting is the first and richest
   // rite, landed by the same writer as every other. The tests and the spark are
