@@ -7,7 +7,7 @@ import { MAP_OVERLAY_Z } from '../overlay/mapOverlayZ';
 import { terrainDisplayName } from '../palette/terrainPalette';
 import type { BattleHexLine } from './battleHexLine';
 import type { LensLine } from '../../../engine/views/lenses/lensTypes';
-import { useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   isNudgeDesignerViewEnabled,
   subscribeNudgeDesignerView,
@@ -27,6 +27,53 @@ export const TOOLTIP_TITLE_LINE_PX = 27;
 const TOOLTIP_PADDING_X = 20;
 
 /**
+ * 2026-12-16 — where the box goes. It used to sit centred above the hex and, near the
+ * top, flip onto it — covering the very place it described, or hiding under the lens
+ * bar that sits over the map's top edge. Now it sits beside the hex (right, else left),
+ * level with it, and never above this inset from the map's top.
+ */
+export const TOOLTIP_TOP_INSET_PX = 64;
+/** The gap kept to the map's other edges. */
+export const TOOLTIP_EDGE_MARGIN_PX = 4;
+/** A hex's on-screen radius when the map has not said (tests, a first frame). */
+export const TOOLTIP_DEFAULT_HEX_RADIUS_PX = 24;
+/** The widest the box grows before its lines wrap. */
+export const TOOLTIP_MAX_WIDTH_PX = 280;
+
+export interface TooltipPlacementInput {
+  /** The hovered hex's centre on screen. */
+  x: number;
+  y: number;
+  /** The hex's on-screen radius. */
+  hexRadius: number;
+  /** The box's size. */
+  width: number;
+  height: number;
+  canvasWidth: number;
+  canvasHeight: number;
+}
+
+/**
+ * Where the box's top-left goes: beside the hex on the right, else on the left, level
+ * with its centre; only on a map too narrow for either, above (or below) it. Clamped
+ * inside the map, below the top inset. Pure.
+ */
+export function placeHexTooltip(p: TooltipPlacementInput): { left: number; top: number; side: 'right' | 'left' | 'above' | 'below' } {
+  const gap = INTERACTION_CONSTANTS.TOOLTIP_OFFSET_Y;
+  const m = TOOLTIP_EDGE_MARGIN_PX;
+  const clampTop = (t: number) => Math.max(TOOLTIP_TOP_INSET_PX, Math.min(t, p.canvasHeight - p.height - m));
+  const level = clampTop(p.y - p.height / 2);
+  const right = p.x + p.hexRadius + gap;
+  if (right + p.width <= p.canvasWidth - m) return { left: right, top: level, side: 'right' };
+  const left = p.x - p.hexRadius - gap - p.width;
+  if (left >= m) return { left, top: level, side: 'left' };
+  const centred = Math.max(m, Math.min(p.x - p.width / 2, p.canvasWidth - p.width - m));
+  const above = p.y - p.hexRadius - gap - p.height;
+  if (above >= TOOLTIP_TOP_INSET_PX) return { left: centred, top: above, side: 'above' };
+  return { left: centred, top: clampTop(p.y + p.hexRadius + gap), side: 'below' };
+}
+
+/**
  * THR-1818 — the river feature reads as a word, the same "River" the hex detail
  * panel's Feature row shows. No icon vocabulary owns map features, and an emoji
  * is outside every one (Law 9), so the word is the honest glyph.
@@ -34,6 +81,10 @@ const TOOLTIP_PADDING_X = 20;
 export const HEX_TOOLTIP_RIVER_LABEL = 'River';
 
 interface HexTooltipProps {
+  /** The hovered hex's radius on screen, so the box sits beside it (default {@link TOOLTIP_DEFAULT_HEX_RADIUS_PX}). */
+  hexRadiusPx?: number;
+  /** The place's kind ("Shrine", "City"), drawn under its name with the ground it stands on. */
+  placeKind?: string;
   /**
    * Terrain name fallback when no `terrainKey` is given. Always passed through
    * `terrainDisplayName`, so a raw engine key here still renders Title Case.
@@ -99,6 +150,12 @@ interface HexTooltipProps {
 // that ladder rather than the numeral. `f2` goes with it: a two-decimal float is
 // the same Law 13 violation wearing a different format.
 
+/** The threads whose line no earlier thread already says, in order. */
+export function uniqueLines(threads: readonly AgentActivityThread[]): AgentActivityThread[] {
+  const seen = new Set<string>();
+  return threads.filter(t => (seen.has(t.visibleActivity) ? false : (seen.add(t.visibleActivity), true)));
+}
+
 /** Movement phase badge for agent thread entries */
 function MovementBadge({ phase }: { phase: AgentActivityThread['movementPhase'] }) {
   if (!phase || phase === 'present') return null;
@@ -113,8 +170,8 @@ function MovementBadge({ phase }: { phase: AgentActivityThread['movementPhase'] 
 /**
  * HTML tooltip overlay for the hex map canvas.
  *
- * Positioned absolutely above the hovered hex's screen position.
- * Clamps to canvas bounds so it never overflows the map panel.
+ * Positioned beside the hovered hex (`placeHexTooltip`), never on it, and clamped inside
+ * the map below the lens bar.
  * No animation on show/hide — tooltip is a data readout, not a dramatic element.
  *
  * When locationActivity is provided, shows:
@@ -128,6 +185,8 @@ function MovementBadge({ phase }: { phase: AgentActivityThread['movementPhase'] 
  * pointer-events: none so it never intercepts mouse events.
  */
 export function HexTooltip({
+  hexRadiusPx = TOOLTIP_DEFAULT_HEX_RADIUS_PX,
+  placeKind,
   terrainName,
   coord,
   screenX,
@@ -170,7 +229,6 @@ export function HexTooltip({
       : 46;
   const avatarLineHeight = (avatarLine ? 20 : 0) + (anomalyLine ? 36 : 0);
   const battleLineHeight = (battleLines?.length ?? 0) * 18;
-  const offsetY = INTERACTION_CONSTANTS.TOOLTIP_OFFSET_Y;
 
   // Resolve terrain display name through the one display-name map (THR-1818)
   const displayTerrainName = terrainDisplayName(terrainKey || terrainName);
@@ -181,13 +239,27 @@ export function HexTooltip({
   const titleCharsPerLine = Math.max(1, Math.floor((estimatedWidth - TOOLTIP_PADDING_X) / TOOLTIP_TITLE_CHAR_PX));
   const titleExtraLines = Math.max(0, Math.ceil(titleRenderedLength / titleCharsPerLine) - 1);
   const titleExtraHeight = titleExtraLines * TOOLTIP_TITLE_LINE_PX;
+  // What the place is and the ground it stands on: "Shrine · Plateau".
+  const kindLine = locationActivity && placeKind ? `${placeKind} · ${displayTerrainName}` : null;
 
-  let left = screenX - estimatedWidth / 2;
-  let top  = screenY - offsetY - estimatedHeight - avatarLineHeight - battleLineHeight - titleExtraHeight;
-
-  if (left < 4) left = 4;
-  if (left + estimatedWidth > canvasWidth - 4) left = canvasWidth - estimatedWidth - 4;
-  if (top < 4) top = screenY + offsetY;
+  // The estimate places the first frame; the box's real size replaces it before paint.
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [measured, setMeasured] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    if (w > 0 && h > 0 && (measured?.w !== w || measured?.h !== h)) setMeasured({ w, h });
+  });
+  const size = measured ?? {
+    w: estimatedWidth,
+    h: estimatedHeight + avatarLineHeight + battleLineHeight + titleExtraHeight + (kindLine ? 18 : 0),
+  };
+  const { left, top } = placeHexTooltip({
+    x: screenX, y: screenY, hexRadius: hexRadiusPx,
+    width: size.w, height: size.h, canvasWidth, canvasHeight,
+  });
 
   const dimStyle = {
     color:      'var(--text-tertiary)',
@@ -198,11 +270,15 @@ export function HexTooltip({
   };
 
   // Familiarity-gated agent threads (max named + overflow line)
-  const namedThreads = locationActivity?.agentThreads.slice(0, LOCATION_ACTIVITY_CONSTANTS.TOOLTIP_MAX_NAMED_AGENTS) ?? [];
-  const overflowCount = Math.max(0, (locationActivity?.agentThreads.length ?? 0) - LOCATION_ACTIVITY_CONSTANTS.TOOLTIP_MAX_NAMED_AGENTS);
+  // 2026-12-16: a line said once — three strangers "going about their business" read as
+  // one line said three times; the rest join the count.
+  const namedThreads = uniqueLines(locationActivity?.agentThreads ?? []).slice(0, LOCATION_ACTIVITY_CONSTANTS.TOOLTIP_MAX_NAMED_AGENTS);
+  const overflowCount = Math.max(0, (locationActivity?.agentThreads.length ?? 0) - namedThreads.length);
 
   return (
     <div
+      ref={boxRef}
+      data-testid="hex-tooltip"
       style={{
         position:      'absolute',
         left:          `${left}px`,
@@ -215,7 +291,7 @@ export function HexTooltip({
         padding:       '6px 10px',
         whiteSpace:    'nowrap',
         userSelect:    'none',
-        maxWidth:      `${estimatedWidth}px`,
+        maxWidth:      `${TOOLTIP_MAX_WIDTH_PX}px`,
       }}
     >
       {/* Primary line: location name (when available) or terrain name */}
@@ -243,6 +319,15 @@ export function HexTooltip({
           </span>
         )}
       </div>
+
+      {kindLine && (
+        <div
+          data-testid="hex-tooltip-kind"
+          style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)', fontFamily: 'var(--font-body)', lineHeight: 1.4 }}
+        >
+          {kindLine}
+        </div>
+      )}
 
       {/* THR-1847 — the siege ring / crossed swords on this hex, in words */}
       {battleLines?.map(line => (
@@ -380,7 +465,6 @@ export function HexTooltip({
                 fontFamily: 'var(--font-body)',
                 lineHeight: 1.5,
                 whiteSpace: 'normal',
-                maxWidth:   `${estimatedWidth - 20}px`,
               }}
             >
               {murmur}
@@ -401,12 +485,14 @@ export function HexTooltip({
                 fontFamily: 'var(--font-body)',
                 lineHeight: 1.4,
                 display:    'flex',
-                alignItems: 'center',
+                alignItems: 'baseline',
                 gap:        4,
+                whiteSpace: 'normal',
               }}
             >
               <span style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>●</span>
-              <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {/* A line wraps rather than ending in "…" — "going about their b…" said nothing. */}
+              <span data-testid="hex-tooltip-person" style={{ flex: 1 }}>
                 {thread.visibleActivity}
               </span>
               <MovementBadge phase={thread.movementPhase} />

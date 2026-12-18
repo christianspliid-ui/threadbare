@@ -41,7 +41,7 @@ import { hexContentsSelector } from '../hexContents';
 import { buildActOn, type ActOnTarget } from './actOn';
 import { landNameFor } from './landName';
 import { biomeParagraphs, landHexSeed } from './landProse';
-import { tileAt } from './pageResolvers';
+import { proseMarkupToHtml, tileAt } from './pageResolvers';
 import { pickConceptArt } from '../../../data/concept-art-assets';
 import { getOwnLocationConceptArtUrl } from '../../../data/location-concept-art';
 import { attachmentDetailFromNode } from '../../attachmentTemplateDetail';
@@ -383,6 +383,22 @@ export function landHeroArt(
   return pickConceptArt(terrain, locations, null);
 }
 
+/**
+ * 2026-12-16: the header's lede is the land prose's first sentence, so *The land* opened
+ * by saying it again. The section starts after it.
+ */
+export function withoutLede<T extends { kind: string; typeId: string }>(sections: T[], lede: string | null): T[] {
+  if (!lede) return sections;
+  const said = proseMarkupToHtml(lede);
+  return sections.map(sec => {
+    if (sec.typeId !== 'the_land' || sec.kind !== 'prose') return sec;
+    const prose = (sec as unknown as { prose: string }).prose;
+    if (!prose.startsWith(said)) return sec;
+    const rest = prose.slice(said.length).replace(/^\s+/, '');
+    return rest ? { ...sec, prose: rest } : sec;
+  });
+}
+
 function landPage(state: GameState, col: number, row: number, runtimeState: { runtime: Parameters<typeof readView>[0] }): LandPageVM {
   const key = toHexKey(col, row);
   const tile = tileAt(state, col, row);
@@ -395,7 +411,8 @@ function landPage(state: GameState, col: number, row: number, runtimeState: { ru
   const holder = inThisLand.rows.find(r => r.id === 'holder');
   if (holder && holder.rows.length === 0) standing.push({ label: INSPECTOR_WORDS.heldByNoOne, tooltipId: 'ui.land.holder' });
   const region = tile?.regionId ? getHexRegionData(state.graph, tile.regionId) : null;
-  const whereLine: RefRow[] = region ? [{ ref: { kind: 'area', id: region.regionId, name: region.regionName }, name: region.regionName }] : [];
+  // A land named after its Area ("Dust Hollows") is not also "At Dust Hollows".
+  const whereLine: RefRow[] = region && region.regionName !== name ? [{ ref: { kind: 'area', id: region.regionId, name: region.regionName }, name: region.regionName }] : [];
   const subject: ConnectionSubject = { cls: 'land', col, row };
   return {
     pageKind: 'land',
@@ -413,7 +430,7 @@ function landPage(state: GameState, col: number, row: number, runtimeState: { ru
       hexKey: key,
     }),
     actOn: buildActOn(state, { kind: 'hex', col, row }, name, true),
-    body: generateLandPage({ state, col, row }).sections,
+    body: withoutLede(generateLandPage({ state, col, row }).sections, lede),
     connections: buildConnections(state.graph, state, subject),
     inThisLand,
   };

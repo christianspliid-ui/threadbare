@@ -9,7 +9,7 @@ Rules for this file, checked by `npm run check:steering`:
 - When a goal is done, delete it. What was built is in the pull requests and in `git log -p NEXT.md`; this file holds only what is open. (The long history this file carried until 2026-12-11 is at `git show cf89ea3:NEXT.md`.)
 - A scorecard row that is not met and belongs to no goal is watched, not worked on. Promote it by giving it a goal.
 
-Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players and Christian's feedback of the week. Struck as met: "A story is never told twice in one run" (no story repeated in 12 played ages on three worlds; `story-repeats` keeps watching it).
+Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never told twice".
 
 ## Goals
 
@@ -60,7 +60,8 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
    - **Met when:** Christian looks at the map and wants to browse it.
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
    - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-12 each card has its own range from the god's presence (`card-reach-content.ts`: own hex by default, 2 or 5 hexes or anywhere for sight, dreams, whispers, a herald, a strike; Christian: "like dnd spells the answer depends on the 'spell'"), except through a thread.
-   - **Next:** abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
+   - **Now (details, 12-17):** hover names place and kind; a town's hex opens the town, whose page lists the Places that matter; Explore (a day, lost if the god leaves) finds more; other hexes open their land.
+   - **Next:** a Place's title repeats its town; a land's name and its "At" line name two places; abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
    - **Met when:** a played age shows a vow, a chase and its end to the player.
@@ -106,11 +107,10 @@ Christian, 2026-12-04: "you need an inner loop that runs super effectively."
 
 Open on the loop itself:
 
-- `npm run play:smoke` only boots the seeded game; teach it the front door and one scene.
+- `npm run play:smoke` does not yet play one scene.
 - The second ending screen is not captured well by `play:run`.
 - Add a check when a played build shows a new kind of problem (`scripts/lib/play-transcript-checks.mjs`), and a scorecard row when a number could have caught it (`public/dashboards/evals.js`).
 - The test suite earns its keep or goes: 1,900 green files missed repeated stories and a leaked name key. Weigh cost against catches; tell Christian before cutting.
-- Confirm headless screenshots of the Three.js map are faithful, or find a setup that is.
 - The scorecard's targets are guesses until Christian agrees them (`TARGETS_AGREED`). Agreed so far: the First's journey completes, and an age fits in four hours.
 
 ## Housekeeping (not player-facing, do when cheap)

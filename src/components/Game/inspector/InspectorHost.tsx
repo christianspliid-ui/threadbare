@@ -45,6 +45,7 @@ import { InspectorPage, type InspectorPageReport } from './InspectorPage';
 import type { ActCastResult } from './InspectorParts';
 import { RowCardsProvider } from './RowCards';
 import { CardActContext, type CardActHandlers } from '../../shared/CardActStrip';
+import { PlaceExploreContext, type PlaceExploreHandler } from '../../shared/Section';
 import { ArmedBanner, ArmedRowsProvider, isCardDrag, refFromDrop, useArmedCardState } from './ArmedCard';
 import {
   currentEntry,
@@ -88,6 +89,8 @@ export interface InspectorHostProps {
    * strips draw their words and no controls.
    */
   actHandlers?: CardActHandlers;
+  /** 2026-12-17: a walk through a town that finds more of its Places. Absent = no button. */
+  placeExplore?: PlaceExploreHandler;
   /** The page reports what it showed (the debug bridge reads it). */
   onReport?: (report: InspectorPageReport & { subjectKey: string; pageKind: string }) => void;
 }
@@ -116,7 +119,7 @@ function ToolButton({ label, icon, onClick, disabled, active }: { label: string;
   );
 }
 
-export function InspectorHost({ gameState, runtime, extras, onCast, onShowOnMap, meetTheFirst, actHandlers, onReport }: InspectorHostProps) {
+export function InspectorHost({ gameState, runtime, extras, onCast, onShowOnMap, meetTheFirst, actHandlers, placeExplore, onReport }: InspectorHostProps) {
   const { state: screen, setInspector, setStage } = useGameScreenState();
   const inspector = screen.inspector;
   const open = isInspectorOpen(inspector);
@@ -272,6 +275,7 @@ export function InspectorHost({ gameState, runtime, extras, onCast, onShowOnMap,
   const pageEl = (
     <RowCardsProvider key={entry.key} cardsFor={rowCardsFor} targetNameFor={rowTargetName} cast={castOnRow}>
       <CardActContext.Provider value={actHandlers ?? null}>
+      <PlaceExploreContext.Provider value={placeExplore ?? null}>
       <ArmedRowsProvider>
         <div onDragOver={onDragOver} onDrop={onDrop} style={{ height: '100%', minHeight: 0 }}>
           <InspectorPage
@@ -288,6 +292,7 @@ export function InspectorHost({ gameState, runtime, extras, onCast, onShowOnMap,
           />
         </div>
       </ArmedRowsProvider>
+      </PlaceExploreContext.Provider>
       </CardActContext.Provider>
     </RowCardsProvider>
   );
