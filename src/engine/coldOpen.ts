@@ -62,6 +62,8 @@ export interface ColdOpenState {
   bondTick: number | null;
   /** Which pieces of its past the god has remembered. */
   remembered: Record<RememberingPiece, boolean>;
+  /** The world's introduction has been shown (`engine/worldIntro.ts`). Absent = not yet. */
+  worldIntroSeen?: boolean;
 }
 
 function shuffled<T>(items: readonly T[], rng: () => number): T[] {

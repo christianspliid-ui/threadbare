@@ -453,7 +453,7 @@ export function phaseAgentLifecycle(
           id: nextEventId(),
           tick: state.tick,
           type: 'agent_death' as any,
-          message: `${actor.name} has departed from the world.`,
+          message: `${actor.name} has died.`,
           significance: 0.7,
           actorId: actor.id,
           notification: { channel: 'toast' },

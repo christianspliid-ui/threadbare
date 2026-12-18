@@ -46,15 +46,25 @@ export const BEFORE_YOU_WOKE_EMPTY = {
 } as const;
 
 /** Rows beyond the capitals that The settling lists; every other town carries its own line. */
-export const CHRONICLE_PAST_SETTLING_ROWS = 10;
+export const CHRONICLE_PAST_SETTLING_ROWS = 3;
 
 // ─── The elder age ──────────────────────────────────────────────────────────
 
 /** One empire and what it left: `{empire}`, `{kinds}` (a word phrase, never a count). */
 export const EMPIRE_LINES: readonly string[] = [
-  '{empire} left {kinds} behind.',
-  '{empire} is gone. It left {kinds}.',
-  'Of {empire}, {kinds} remain.',
+  '{empire} once ruled here. {ruins}',
+];
+
+/**
+ * How much of a dead empire still stands, by its count of ruins: one short sentence,
+ * not a list of kinds. (Christian, 2026-12-17: for history, less is more.)
+ */
+export const EMPIRE_RUIN_LINES: readonly { from: number; line: string }[] = [
+  { from: 10, line: 'Its ruins are everywhere.' },
+  { from: 4, line: 'Several of its ruins still stand.' },
+  { from: 2, line: 'A few of its ruins still stand.' },
+  { from: 1, line: 'One ruin of it still stands.' },
+  { from: 0, line: 'Nothing of it still stands.' },
 ];
 
 /** The elder war: `{war}` (its generated name), `{empireA}`, `{empireB}`, `{ago}`. */

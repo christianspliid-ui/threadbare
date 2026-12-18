@@ -117,6 +117,7 @@ export const DIALOG_SIZE_SURFACES: ReadonlyArray<DialogSizeSurface> = [
   // is an owner-drawn panel on an `Overlay` (its cover stays heavy), sized by `dialogSizeStyle`.
   // THR-2184: the arrival recap (`While you were away`) takes the M tier.
   { surface: 'WarmStartOverlay', file: 'Game/WarmStartOverlay.tsx', sizes: ['s', 'm'] },
+  { surface: 'WorldIntro', file: 'WorldIntro/WorldIntro.tsx', sizes: ['s'] },
   { surface: 'ChoiceSetModal', file: 'Game/ChoiceSetModal.tsx', sizes: ['s'] },
   { surface: 'ScryOverlay', file: 'Game/ScryOverlay.tsx', sizes: ['l'] },
   { surface: 'SettingsPanel', file: 'Game/SettingsPanel.tsx', sizes: ['m'] },

@@ -46,11 +46,6 @@ function pickTwoFromArray(arr: readonly string[], seed: number): [string, string
   return [arr[idx1], arr[idx2]];
 }
 
-/** Strip leading "The " from a name to avoid "The The X" constructions. */
-function stripLeadingThe(name: string): string {
-  return name.replace(/^The\s+/i, '');
-}
-
 /** Map a sphereInfluence value (0-1) to SOUL_PROSE intensity level (HexChronicle's thresholds). */
 function getSoulLevel(value: number): HexSoulLevel {
   if (value >= 0.7) return 'dominant';
@@ -206,7 +201,7 @@ export function ruinsParagraphs(input: LandProseInput): string[] {
   const etymology = regionEtymologyResolver(region.regionId, input.graph, input.seed);
   if (etymology.length > 0 && etymology[0]?.text) out.push(etymology[0].text);
   if (region.historicalCulture.legacyFlavor) {
-    out.push(`“${region.historicalCulture.legacyFlavor}” ~ ${stripLeadingThe(region.historicalCulture.name)}`);
+    out.push(region.historicalCulture.legacyFlavor);
   }
   // A water hex keeps its Area's culture, quote and history (the territory is the culture's),
   // but its ruins lie under the water (THR-2021).

@@ -38,7 +38,7 @@ import {
 import { useScry } from './hooks/useScry';
 import { useAgentInteraction, unthreadedAgentTierName } from './hooks/useAgentInteraction';
 import { useViewNavigation } from './hooks/useViewNavigation';
-import { resolvePlaceHex } from '../../engine/views/map/focusTargets';
+import { resolveMortalHex, resolvePlaceHex } from '../../engine/views/map/focusTargets';
 import { readView } from '../../engine/views/readView';
 import { hoverRowVisual, toastRowVisuals } from '../../engine/views/rowVisual';
 import { stageViewSelector, type StageVM } from '../../engine/views/stage/stageView';
@@ -98,7 +98,8 @@ import { DebugPanel } from './DebugPanel';
 import { getEncounterCacheManager } from '../../engine/orchestrator';
 import { getLatestEncounterDecisionsByAgent } from '../../engine/balanceTelemetry';
 import { readWorldPastForPlayer } from '../../engine/worldPast';
-import { buildBeforeYouWoke, buildEchoGroup, worldHasPast } from '../../engine/worldPastWords';
+import { buildBeforeYouWoke, buildEchoGroup, buildPlacePastLine, worldHasPast } from '../../engine/worldPastWords';
+import { buildWorldIntro, noteWorldIntroSeen, worldIntroPending, type WorldIntroPage } from '../../engine/worldIntro';
 import { ToastStack } from './ToastStack';
 import { useNotificationNavigation, useSheetOpeners } from './hooks/useNotificationNavigation';
 import { useRefRouter } from '../../hooks/useRefRouter';
@@ -170,7 +171,9 @@ import type { CommittedOrdeal, JourneyVignetteData, PendingVignette } from '../.
 import { ORDEAL_SET_ASIDE_MAX, ORDEAL_SET_ASIDE_TICKS } from '../../types/journeyEngine';
 import { readOrdealResult, recordJourneyChoice } from '../../engine/journeyEngine';
 import { recordStoryBeatDismissed } from '../../engine/phaseAttention';
-import { getThreadsFrom } from '../../engine/graphQueries';
+import { getAgentLocationId, getThreadsFrom } from '../../engine/graphQueries';
+import { getFirstId } from '../../engine/meetingEncounter';
+import { resolveToParentLocation } from '../../engine/sublocationShape';
 import type { ThreadEdgeProperties } from '../../types/influence';
 import { createMeetingEncounterState, isMeetTheFirstAvailable, pickMeetingLocation } from '../../engine/meetingEncounter';
 import { bondFirstFromMeeting } from './meetingBond';
@@ -3512,6 +3515,43 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     setGameState(prev => ({ ...prev, ...patch }));
   }, [runtime, setGameState]);
 
+  // ── The cold open: a short look at the world, once, right after the bond ──
+  const worldIntroOwed = worldIntroPending(gameState);
+  const worldIntroPages = useMemo(() => {
+    if (!worldIntroOwed) return null;
+    const firstId = gameState.ascendantId ? getFirstId(gameState.graph, gameState.ascendantId) : null;
+    const firstNode = firstId ? gameState.graph.getNode(firstId) : undefined;
+    const atId = firstId ? getAgentLocationId(gameState.graph, firstId) : undefined;
+    const place = resolveToParentLocation(gameState.graph, atId ? gameState.graph.getNode(atId) : undefined);
+    return buildWorldIntro({
+      groups: beforeYouWoke,
+      first: firstNode ? {
+        id: firstNode.id,
+        name: firstNode.name,
+        place: place ? { id: place.id, name: place.name } : undefined,
+        placeLine: place ? buildPlacePastLine(gameState.graph, place.id, pastKnowledge) : null,
+      } : null,
+      doomName: gameState.doomDefinition?.stages?.[gameState.doomDefinition.stages.length - 1]?.name,
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the graph is mutated in place; the pages are built once, when the introduction comes due
+  }, [worldIntroOwed]);
+  const handleWorldIntroPage = useCallback((page: WorldIntroPage) => {
+    // The first page speaks of where she stands: the map turns to her.
+    if (page.key !== 'here') return;
+    const live = _gameStateRef.current;
+    const firstId = live.ascendantId ? getFirstId(live.graph, live.ascendantId) : null;
+    const hex = firstId ? resolveMortalHex(live.graph, firstId) : null;
+    if (hex) hexMapRef.current?.focusOn(hex);
+  }, []);
+  const handleWorldIntroDone = useCallback(() => {
+    setGameState(prev => ({ ...prev, ...noteWorldIntroSeen(prev) }));
+    hexMapRef.current?.showKnownLand();
+  }, [setGameState]);
+  // No page to show (a world with no past and no place): the introduction is not owed.
+  useEffect(() => {
+    if (worldIntroOwed && worldIntroPages && worldIntroPages.length === 0) setGameState(prev => ({ ...prev, ...noteWorldIntroSeen(prev) }));
+  }, [worldIntroOwed, worldIntroPages, setGameState]);
+
   const handleMeetingClose = useCallback(() => {
     // The central interrupt auto-pause resumes the sim (if it auto-paused)
     // once all interrupt surfaces are closed.
@@ -3925,6 +3965,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     meetingPending: meetingState !== null,
     hasAscendantIdentity: !!ascendantIdentity,
     threadingRitePending: pendingRite !== null && !isRiteAgentMissing(gameState.graph, pendingRite),
+    worldIntroPending: worldIntroOwed && !!worldIntroPages && worldIntroPages.length > 0,
     rememberingPending: rememberingDue !== null && !!ascendantIdentity
       && !rememberingHeldByChapter(chapterOpenSinceTick, gameState.tick),
     premonitionPending: activePremonition !== null,
@@ -5139,6 +5180,9 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       {/* Dialogs and ceremonies (THR-1881 split step b). DialogHost first, then
           CeremonyHost: the non-portal z-50 overlays keep their inline DOM order. */}
       <DialogHost
+        worldIntroPages={worldIntroPages}
+        handleWorldIntroPage={handleWorldIntroPage}
+        handleWorldIntroDone={handleWorldIntroDone}
         gameState={gameState}
         onHomedSurfaceSkip={handleHomedSurfaceSkip}
         onHomedSurfaceFallback={handleHomedSurfaceFallback}

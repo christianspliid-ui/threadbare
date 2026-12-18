@@ -52,14 +52,15 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
    - **Met when:** the [symbol page](https://threadbearer.co/symbols/) shows no scale that is words only and no mark with two meanings.
    - **Scorecard:** by picture: the symbol page's verdict column, retaken with `npm run symbols:capture`.
-   - **Now:** 15 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list. An unsphered card pays from the fullest pool, elder ones included (`UNSPHERED_CARDS_PAY_FROM_FULLEST`); the rail now shows its price alone, but the scene hand still names the pool: one "any essence" mark there too. The Bargain mark has no hover.
+   - **Now:** 15 scales, 6 words only, the dot does six jobs. The page's "What I'd change first" is this goal's work list. An unsphered card pays from the fullest pool; the rail now shows its price alone, but the scene hand still names the pool: one "any essence" mark there too. The Bargain mark has no hover.
+   - **Words (Christian, 2026-12-17):** story "less poetic", history "less is more", UI "more technical". `npm run text:plain` ranks ornate files; CI holds the count. Next: notices, scene header, journey visions, rival scheme results.
    - **Next:** each scale its own shape; the scene screen first; one hover system; a mark for rarity and quintessence; a check that fails when a label repeats on one screen (then this goal gets a scorecard row).
 
 8. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening.
    - **Met when:** Christian looks at the map and wants to browse it.
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
    - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-12 each card has its own range from the god's presence (`card-reach-content.ts`: own hex by default, 2 or 5 hexes or anywhere for sight, dreams, whispers, a herald, a strike; Christian: "like dnd spells the answer depends on the 'spell'"), except through a thread.
-   - **Now (details, 12-17):** hover names place, kind, ground; a town's hex opens the town, whose page lists the Places that matter; Explore (a day, lost if the god leaves) finds more; other hexes open their land, Places first.
+   - **Now (details, 12-17):** hover names place and kind; a town's hex opens the town, whose page lists the Places that matter; Explore (a day, lost if the god leaves) finds more; other hexes open their land, Places first.
    - **Next:** a Place's title repeats its town; a land's name and its "At" line name two places; abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
@@ -117,4 +118,4 @@ Open on the loop itself:
 - Trim `package.json`; many census and measure commands are unused.
 - Remove `.github/workflows/linear-autoclose.yml` once the pull requests still carrying ticket numbers have merged.
 - The required check named "Docs gates" is an empty job in `ci.yml`. Drop it from the branch ruleset, then delete the job.
-- The word list's Process chapter still describes the ticket-era closeout; trim when an entry is touched.
+- The word list's Process chapter still describes the ticket-era closeout (Definition of Done, Implementation Plan); 231 entries cite ticket numbers. Trim when an entry is touched.

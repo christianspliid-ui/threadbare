@@ -30,7 +30,10 @@ import { GRIEVANCE_OTHER_QUARREL_SHARE } from '../../data/grievance-constants';
 import type { GameState } from '../../types/gameState';
 import type { GraphNode } from '../../types/graph';
 
-const SEED = 42;
+// A world whose biggest crowd has an avenger, a culprit, a rival and two items in reach.
+// The test needs that shape and most seeds do not have it (42 did until names changed
+// the world's draws on 2026-12-17).
+const SEED = 11;
 const TICKS = 10;
 const ROTATION_CYCLE_TICKS = 24;
 const REVENGE = 'ambition_seek_revenge';

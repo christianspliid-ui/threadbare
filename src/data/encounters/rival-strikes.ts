@@ -532,7 +532,7 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
         '{name} wakes because the dark has a smell. There is smoke coming under the door, low and fast, and a light in the gap that is not a lamp. ' +
         'The door is warm. Somebody wedged it from outside: there is a wooden peg in the frame that was not there at supper. ' +
         'This is not an accident and it is not meant to look like one. Someone {name} crossed wants {name} to know who did it, afterward, if there is an afterward. ' +
-        'Through the wall, {cast:neighbour} is coughing. {cast:neighbour}\'s children sleep in the loft.',
+        'Through the wall, {cast:neighbour} is coughing. {cast:neighbour}\'s children sleep in the loft: Tam, who is twelve and pretends not to like {name}, and Wenna, who is six and last week gave {name} a bird she carved herself.',
       successAfterimage: '{name} put a shoulder through the shutter and dropped into the yard with the skin of both hands still on.',
       failureAfterimage: '{name} got the door open by burning both hands on it, and came out through the smoke half-blind.',
       successAtCostAfterimage: '{name} got the shutter open and dropped into the yard on a turned ankle.',
@@ -577,12 +577,12 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
       onFailure: [],
       purposeLine: 'Go back for the others',
       narrativeTemplate:
-        'The yard is full of people in their nightclothes and nobody is going in. {cast:neighbour} is out, on the ground, coughing. The children are not. ' +
+        'The yard is full of people in their nightclothes and nobody is going in. {cast:neighbour} is out, on the ground, coughing. The children are not. Someone says Tam went back up the ladder for Wenna. ' +
         'The loft ladder is inside the main door, and the main door is the part of the house that is burning best. ' +
         'Whoever set this is somewhere in the dark watching, because that is the point of a fire like this. ' +
         'There is a well, a bucket chain that has not started, and a loft window that someone could reach from the woodpile.',
       successAfterimage: '{name} went up the woodpile and in at the loft window, and came back down it with two children and the roof still on.',
-      failureAfterimage: '{name} got one child down from the loft window. The roof came in before the second.',
+      failureAfterimage: '{name} got Tam down from the loft window. The roof came in before Wenna.',
       criticalFailureAfterimage: '{name} could not get past the woodpile, and stood in the yard with everyone else while the roof came in.',
       successAtCostAfterimage: '{name} brought both children down the woodpile and came down last, through the edge of the fire.',
       criticalSuccessAfterimage: '{name} brought both children out, and the bucket chain saved half the house.',
@@ -633,12 +633,12 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
           { kind: 'bond_change', withAgentId: '$cast:neighbour', sentimentDelta: LOCAL_TRUST_LOSS, trustDelta: 0 },
           {
             kind: 'hidden_mark', category: 'debt', severity: 0.55,
-            label: 'A fire meant for {name} took a child of {cast:neighbour}\'s',
+            label: 'A fire meant for {name} took Wenna, the youngest of {cast:neighbour}\'s children',
             revealFamilies: ['shadow.retribution', 'investigation', 'iron'],
           },
           {
             kind: 'recent_event', eventType: 'narrative',
-            message: 'A house burned in the night with a peg in {name}\'s door. One of {cast:neighbour}\'s children did not come out.',
+            message: 'A house burned in the night with a peg in {name}\'s door. Wenna, the youngest of {cast:neighbour}\'s children, did not come out.',
             significance: 0.75,
           },
         ],
@@ -657,7 +657,7 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
       byOutcome: {
         failure: {
           overview:
-            'They found the second child in the morning. {cast:neighbour} sat by the well and did not speak to anyone, and when {name} came near, {cast:neighbour} got up and walked away. ' +
+            'They found Wenna in the morning. {cast:neighbour} sat by the well with Tam and did not speak to anyone, and when {name} came near, {cast:neighbour} got up and walked away. {name} still has the carved bird. ' +
             'The peg is still in what is left of the door frame. Somebody carved it for the job. Whoever paid for it wanted {name}, and got a child instead, and probably counts that as a message delivered.',
           changes: [
             {

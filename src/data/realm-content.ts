@@ -142,13 +142,13 @@ export const REALM_TERRITORY_EVENT_SIGNIFICANCE = 0.85;
 // ─── Naming ───────────────────────────────────────────────────────────────────
 
 /**
- * The nouns a Realm's name is built from — *the hold of Witness Skyfield*, *the march
- * of Shadow-Kept Light*. Moved verbatim from `regionPolitical.ts` (THR-1155) so the
+ * The nouns a Realm's name is built from: *the kingdom of Varn*, *the march of Tessar*.
+ * Plain words for a state a player has met in other fantasy; "kingdom" and "duchy" are
+ * listed twice so most realms are one of those. Moved verbatim from `regionPolitical.ts` (THR-1155) so the
  * Realm and the map's domain label are named by one generator.
  */
 export const REALM_DOMAIN_NOUNS = [
-  'realm', 'dominion', 'throne', 'crown', 'lands', 'hold', 'empire', 'domain',
-  'sovereignty', 'principality', 'duchy', 'march', 'kingdom',
+  'kingdom', 'duchy', 'march', 'principality', 'kingdom', 'hold', 'realm', 'duchy',
 ];
 
 /**

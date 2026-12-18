@@ -26,6 +26,7 @@ export const DIALOG_HOST_KINDS: readonly DialogHomedKind[] = [
   'warm-start',
   'chapter-ledger',
   'divine-receipt',
+  'world-intro',
   'ascendant-beat',
   'event-popup',
   'choice-set',
