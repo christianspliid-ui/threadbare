@@ -342,6 +342,18 @@ The hexes around the god's presence where its hand is strongest. Its radius grow
 
 ---
 
+### Held ground
+
+**Aliases:** held place, home ground
+**Also see:** `[[Circle of influence]]`, `[[Thread]]`, `[[Avatar]]`
+**Status:** canonical (Christian, 2026-12-17: "taking control of and 'building up' economy, power and resources on the board to support your agents")
+
+A place held for the god, and the hexes within `HELD_GROUND_REACH` (1) of it. A place is held when the god controls it (an essence source) or a mortal on the god's Thread owns or controls it: the same edges the Dominion way to win counts, locations only (`src/engine/heldGround.ts`). A held mortal's story step on held ground is easier by `HELD_GROUND_EASE` (0.1 of the 0.25 a held story is harder by); the roll and the odds on screen read the same number. Chores, fights and The Apotheosis are not eased. Not the same as the Circle of influence, which moves with the presence and makes cards land harder.
+
+**Display rule:** on the map, one thin clay-coloured line around held ground, thinner and dimmer than the circle's. On a scene, a small keep (♜) beside the odds once anything is held, gold when the mortal is on held ground and dim when not, with the place, its keeper and the distance in the tooltip.
+
+---
+
 ### AxiologicalProfile
 
 **Aliases:** Axiological Profile, Value Profile, Agent Values

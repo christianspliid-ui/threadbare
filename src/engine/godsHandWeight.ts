@@ -28,6 +28,7 @@ import type { ActionStep, UnifiedActionTemplate } from '../types/unifiedAction';
 import type { ThreadEdgeProperties } from '../types/influence';
 import { resolveAttentionMode } from './attentionCadence';
 import { getThreadTo } from './graphQueries';
+import { heldGroundEaseFor } from './heldGround';
 
 /**
  * Difficulty added to a story step that waits for the god's hand. At `ODDS_GAIN`
@@ -117,5 +118,7 @@ export function heldStoryDifficultyRise(
   if (HELD_STORY_DIFFICULTY_RISE === 0 || !step || !template) return 0;
   if (template.routine === true || step.fightRole || stepKeepsOwnNumbers(step)) return 0;
   if ((step.nudges?.length ?? 0) === 0 && step.deal === undefined) return 0;
-  return heldOnAsksYou(graph, actorId) ? HELD_STORY_DIFFICULTY_RISE : 0;
+  if (!heldOnAsksYou(graph, actorId)) return 0;
+  // Held ground takes some of the rise back, never more than the rise (heldGround.ts).
+  return Math.max(0, HELD_STORY_DIFFICULTY_RISE - heldGroundEaseFor(graph, actorId));
 }

@@ -78,6 +78,7 @@ import { LensNameTags } from './overlay/LensNameTags';
 import { StoryMarksOverlay, type StoryFirstMark } from './overlay/StoryMarksOverlay';
 import { MortalRoadsOverlay } from './overlay/MortalRoadsOverlay';
 import { createGodsCircleLayer, type GodsCircleLayer, type GodsCircleMapVM } from './scene/GodsCircleLayer';
+import { createHeldGroundLayer, type HeldGroundLayer, type HeldGroundMapVM } from './scene/HeldGroundLayer';
 import { CrossroadsMarksOverlay, type CrossroadsMapMarks } from './overlay/CrossroadsMarksOverlay';
 import type { MapHeldMortalVM } from '../../engine/views/map/heldMortals';
 import type { MapStorySceneVM } from '../../engine/views/map/storyMarkers';
@@ -406,6 +407,8 @@ export interface HexMapV2Props {
   heldMortals?: readonly MapHeldMortalVM[];
   /** The god's circle of influence around its presence (`map.godsCircle`), or null. */
   godsCircle?: GodsCircleMapVM | null;
+  /** Ground held for the god (`map.heldGround`), or null. */
+  heldGround?: HeldGroundMapVM | null;
   /** The roads a held mortal weighs, numbered on their hexes (`map.crossroadsRoads`), or null. */
   crossroadsMarks?: CrossroadsMapMarks | null;
   crossroadsHoveredRank?: number | null;
@@ -683,7 +686,7 @@ export const LENS_LAYER_FACTORIES = {
 
 const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
   function HexMapV2(
-    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, godsCircle = null, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
+    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, godsCircle = null, heldGround = null, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -723,6 +726,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     const hexLensLayerRef = useRef<HexLensLayer | null>(null);
     const armedTargetsLayerRef = useRef<ArmedTargetsLayer | null>(null);
     const godsCircleLayerRef = useRef<GodsCircleLayer | null>(null);
+    const heldGroundLayerRef = useRef<HeldGroundLayer | null>(null);
     const lensStepIdsRef = useRef<ReadonlySet<string>>(new Set());
     // THR-1892 — the Stage's dim and ring, built on a focus and disposed on null.
     const stageFocusLayerRef = useRef<StageFocusLayer | null>(null);
@@ -2227,6 +2231,26 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     }, [zoomTier, zoomK, hexLens]);
 
     // ── The god's circle of influence: rebuilt when the presence moves or the circle grows ──
+    // Held ground: rebuilt when the set of held places changes (a key of their hexes).
+    const heldGroundKey = heldGround ? `${heldGround.reach}|${heldGround.places.map(p => `${p.col},${p.row}`).join(';')}` : '';
+    useEffect(() => {
+      const scene = sceneRef.current;
+      if (heldGroundLayerRef.current) {
+        heldGroundLayerRef.current.group.parent?.remove(heldGroundLayerRef.current.group);
+        heldGroundLayerRef.current.dispose();
+        heldGroundLayerRef.current = null;
+      }
+      if (!scene || !heldGround || heldGround.places.length === 0) return;
+      try {
+        const layer = createHeldGroundLayer(heldGround, cols, rows);
+        scene.add(layer.group);
+        heldGroundLayerRef.current = layer;
+      } catch {
+        // NFP #4 — a map without the held-ground line is still a map.
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [heldGroundKey, cols, rows, sceneEpoch]);
+
     const godsCircleCol = godsCircle?.centre.col;
     const godsCircleRow = godsCircle?.centre.row;
     const godsCircleRadius = godsCircle?.radius;

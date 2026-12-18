@@ -36,6 +36,7 @@ import { withEssenceSpend } from '../src/engine/essenceMovement';
 import { addMandateSphereSpend } from '../src/engine/mandateLedger';
 import { LOSS_OUTCOMES } from '../src/types/unifiedAction';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
+import { heldPlaces } from '../src/engine/heldGround';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -90,6 +91,8 @@ for (const seed of seeds) {
 
   const primary = identity.sphereAlignment.primary as string;
   let heldSteps = 0, cardsPlayed = 0;
+  /** Held steps that showed the held-ground mark, and those where the mortal was on held ground (`heldGround.ts`). */
+  let groundShown = 0, onHeldGround = 0;
   /** Steps that rolled with cards played, and how many of those rolls the cards turned (`StepProseRecord.cardSwing`). */
   const swings = new Map<string, string>();
   const stepLog = new Map<string, any>();
@@ -109,6 +112,7 @@ for (const seed of seeds) {
           const step = resolveStepDefinition(template, live.currentStep, live.choiceHistory, live.climaxFit);
           phase = buildNudgePhaseModel({ template, activeAction: live, step, graph: state.graph, gameState: state, allowEmptyHand: true } as any);
         } catch { phase = undefined; }
+        if (phase?.heldGround) { groundShown++; if (phase.heldGround.on) onHeldGround++; }
         const budget = phase?.budgetSphere ?? primary;
         const stepKey = `${live.actionId}:${live.currentStep}`;
         // A step held a second time is a step the player is asked twice.
@@ -181,7 +185,7 @@ for (const seed of seeds) {
   quietLog(JSON.stringify({
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
-    scenes, heldSteps, cardsPlayed,
+    scenes, heldSteps, cardsPlayed, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length,
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
   }));
