@@ -56,7 +56,7 @@ export const TOME_ANCIENT_TAG = '#ancient';
 export const TOME_ARCANE_TAG = '#arcane';
 export const TOME_EXCLUDED_TAG = '#map';
 
-/** Essence price of *Parting Word* (authored in the card library; named here so the number has a home). */
+/** Essence price of *Strange Certainty* (authored in the card library; named here so the number has a home). */
 export const CACHE_WORD_LEFT_BEHIND_ESSENCE = 3;
 
 /** Its forecast delta: the card changes who they are, not this roll. */

@@ -565,7 +565,7 @@ interface NudgeCardContent {
  *    boost is a miss, and this table is where that is caught.
  * 3. **Imperative titles — verb + noun** (Prose Doctrine v2, THR-1224). The
  *    title is a label, and a label's job is to be unmistakable; v2 makes the
- *    *shape* explicit. "Wild Swing", never "The Wider Swing" — a card
+ *    *shape* explicit. "Fool's Luck", never "The Wider Swing" — a card
  *    names the god's move, so it opens with the move. Four words is the budget
  *    (`NUDGE_WORD_BUDGETS.name`); `doctrineV2Checks.ts` reports the shape at
  *    warn level, and its `IMPERATIVE_VERB_LEXICON` is where a verb it does not
@@ -653,7 +653,7 @@ const CARD_CONTENT: Readonly<Record<string, NudgeCardContent>> = {
 
   // Sphere signatures — each reads as its sphere's mode of power.
   'card.gambit.signature.chaos': {
-    title: 'All or Nothing',
+    title: 'Coin in the Air',
   },
   'card.stumble.signature.chaos': {
     title: 'Loose Footing',
@@ -662,19 +662,19 @@ const CARD_CONTENT: Readonly<Record<string, NudgeCardContent>> = {
     title: 'Favor Owed',
   },
   'card.insurance.signature.order': {
-    title: 'By the Book',
+    title: 'Letter of the Law',
   },
   'card.whisper.signature.light': {
     title: 'Plain Sight',
   },
   'card.veil.signature.darkness': {
-    title: 'Clean Hands',
+    title: 'Unseen Hand',
   },
   'card.undertow.signature.darkness': {
-    title: 'The Easy Way',
+    title: 'Unlocked Door',
   },
   'card.heavy_hand.signature.force': {
-    title: 'Full Weight',
+    title: 'Thunderclap',
   },
   'card.cache.signature.matter': {
     title: 'Lucky Find',
@@ -733,28 +733,28 @@ const CARD_CONTENT: Readonly<Record<string, NudgeCardContent>> = {
     title: 'Sent Dream',
   },
   'card.heavy_hand.hunger.illuminate': {
-    title: 'Blaze of Glory',
+    title: 'Pillar of Light',
   },
 
   // Variation members — siblings of a card the god already plays.
   'card.boost.variation.patient': {
-    title: 'Head Start',
+    title: 'Early Thaw',
   },
   'card.insurance.variation.shared': {
     title: 'Shared Burden',
   },
   'card.mercy.variation.witnessed': {
-    title: 'Before Witnesses',
+    title: 'Chance Witness',
   },
   'card.cache.variation.spirit': {
-    title: 'Parting Word',
+    title: 'Strange Certainty',
   },
 
   // Attunement members — each reads as *practice* in its sphere, not as a
   // stronger version of the signature it sits beside. That is the design
   // constraint the faces have to carry: attunement is depth, never power.
   'card.gambit.attunement.chaos': {
-    title: 'Wild Swing',
+    title: "Fool's Luck",
   },
   'card.veil.attunement.darkness': {
     title: 'No Trace',
