@@ -10,6 +10,7 @@
  * Range is unchanged (§ D9): person and place contexts carry no position, so only cards
  * cast on bare land are bound by `PRESENCE_REACH_HEXES`.
  */
+import { godsCircleRadius } from '../../godsCircle';
 import { getAvatarsOf } from '../../graphQueries';
 import type { GameState } from '../../../types/gameState';
 import type { TargetCategory, TargetContext } from '../../../types/targetContext';
@@ -152,6 +153,7 @@ export function actOnSlots(
     pool: state.essencePool,
     primarySphere: spheres.primary,
     avatarPos: getAvatarHexPosition(graph, state.ascendantId) ?? undefined,
+    circleRadius: godsCircleRadius(state),
     accessibleSpheres: [spheres.primary, spheres.secondary],
     hexRevelation: state.hexRevelation,
     existingThreadTier: threadTier,

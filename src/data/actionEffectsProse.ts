@@ -78,7 +78,7 @@ export const ACTION_EFFECTS_PROSE: Record<string, string> = {
   'loc.claim_source':
     'Takes an uncontrolled wellspring for your own, and it begins to feed you the essence of its nature.',
   'loc.consecrate_source':
-    'Dedicates a place to your foremost sphere as a wellspring that feeds you — dormant at first, but yours to raise.',
+    'Makes a place yours. It feeds your foremost sphere, and the stories of your mortals there are easier.',
   'loc.sanctify_source':
     'Pours devotion into a wellspring you hold, drawing it toward its flowering and far greater yield.',
   'loc.defend_source':

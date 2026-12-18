@@ -124,6 +124,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "claim a place inside your circle",
+      "date": "2026-12-18",
+      "commit": "pending",
+      "changed": [
+        "The four cards that take and keep a place (First Devotion, Taken for a God, Tended Ground, Held Against Them) land anywhere inside your circle of influence instead of only on the hex you stand on, so a god that has grown claims further.",
+        "Those cards show the circle's ringed dot beside their price, with the range in the hover.",
+        "First Devotion and Taken for a God now say that the place becomes held ground, where your mortals' stories are easier."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
