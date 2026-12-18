@@ -89,7 +89,8 @@ import {
 import { applyAgentDecidedBranches } from './encounters/branchDecision';
 import { applyLossMark, planLossMark } from './lossMark';
 import { settleEnemyReturn } from './enemyReturns';
-import { applyLossWear } from './lossWear';
+import { applyLossWear, isHeldMortal } from './lossWear';
+import { offerCardsForWonStory } from './cardDeck';
 import { computeCapability, computeCapabilityWithRawBonus } from './domainCapability';
 import { getAscendantDomainAffinities } from './ascendant';
 import { getGroupOf } from './groups/groupQueries';
@@ -4144,6 +4145,10 @@ function withResolvedAftermathSummary(
       ? applyLossWear(world.state, finalAction, template.reach, { actorName: currentActorName, sceneName: title, tick: world.tick })
       : null;
     const endingRows = wear?.row ? [wear.row] : wear?.wornRow ? [wear.wornRow] : [];
+    // 2026-12-18: a won story of a held mortal offers three cards; the player keeps one.
+    if (world) offerCardsForWonStory(world.state, finalAction, template.reach, {
+      actorName: currentActorName, sceneName: title, tick: world.tick, held: isHeldMortal(world.state, finalAction.actorId),
+    });
     const finalSummary: EncounterAftermathSummary = {
       encounterId: action.templateId,
       outcome: finalAction.outcome,

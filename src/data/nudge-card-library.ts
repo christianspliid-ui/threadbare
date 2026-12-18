@@ -565,7 +565,7 @@ interface NudgeCardContent {
  *    boost is a miss, and this table is where that is caught.
  * 3. **Imperative titles — verb + noun** (Prose Doctrine v2, THR-1224). The
  *    title is a label, and a label's job is to be unmistakable; v2 makes the
- *    *shape* explicit. "Widen The Swing", never "The Wider Swing" — a card
+ *    *shape* explicit. "Fool's Luck", never "The Wider Swing" — a card
  *    names the god's move, so it opens with the move. Four words is the budget
  *    (`NUDGE_WORD_BUDGETS.name`); `doctrineV2Checks.ts` reports the shape at
  *    warn level, and its `IMPERATIVE_VERB_LEXICON` is where a verb it does not
@@ -589,178 +589,178 @@ interface NudgeCardContent {
 const CARD_CONTENT: Readonly<Record<string, NudgeCardContent>> = {
   // Moment cards — two for each Reach, named for what the god does in that kind of moment.
   'card.boost.moment.iron': {
-    title: 'Steady The Sword Arm',
+    title: 'Steady Arm',
   },
   'card.mercy.moment.iron': {
-    title: 'Turn The Blade',
+    title: 'Glancing Blow',
   },
   'card.boost.moment.gold': {
-    title: 'Weight The Scale',
+    title: 'Thumb on the Scale',
   },
   'card.insurance.moment.gold': {
-    title: 'Stand Their Surety',
+    title: 'Surety',
   },
   'card.veil.moment.shadow': {
-    title: 'Deepen The Dark',
+    title: 'Deep Shadow',
   },
   'card.stumble.moment.shadow': {
-    title: 'Distract The Watcher',
+    title: 'Misdirection',
   },
   'card.boost.moment.veil': {
-    title: 'Steady The Working',
+    title: 'Firm Grip',
   },
   'card.undertow.moment.veil': {
-    title: 'Feed The Working',
+    title: 'Blood Price',
   },
   'card.boost.moment.heart': {
-    title: 'Find The Word',
+    title: 'The Right Word',
   },
   'card.stumble.moment.heart': {
-    title: 'Tangle Their Tongue',
+    title: 'Tied Tongue',
   },
   'card.boost.moment.eye': {
-    title: 'Sharpen The Eye',
+    title: 'Keen Eye',
   },
   'card.insurance.moment.eye': {
-    title: 'Mark The Place',
+    title: 'Marked Trail',
   },
   'card.heavy_hand.moment.stone': {
-    title: 'Lift Beside Them',
+    title: 'Many Hands',
   },
   'card.insurance.moment.stone': {
-    title: 'Brace The Work',
+    title: 'Sturdy Brace',
   },
   'card.boost.moment.star': {
-    title: 'Carry The Prayer',
+    title: 'Prayer Heard',
   },
   'card.heavy_hand.moment.star': {
-    title: 'Send A Sign',
+    title: 'Sign from Above',
   },
 
   // Universal core — the floor every god holds. Plainest voices in the library.
   'card.boost.core': {
-    title: 'Press The Odds',
+    title: 'Fair Wind',
   },
   'card.insurance.core': {
-    title: 'Buy The Floor',
+    title: 'Soft Landing',
   },
   'card.mercy.core': {
-    title: 'Spare The Worst',
+    title: 'Reprieve',
   },
   'card.trait_card.core': {
-    title: 'Draw On Character',
+    title: 'True to Form',
   },
 
   // Sphere signatures — each reads as its sphere's mode of power.
   'card.gambit.signature.chaos': {
-    title: 'Risk Everything',
+    title: 'Coin in the Air',
   },
   'card.stumble.signature.chaos': {
-    title: 'Loosen Their Footing',
+    title: 'Loose Footing',
   },
   'card.favor.signature.order': {
-    title: 'Open The Ledger',
+    title: 'Favor Owed',
   },
   'card.insurance.signature.order': {
-    title: 'Follow The Book',
+    title: 'Letter of the Law',
   },
   'card.whisper.signature.light': {
-    title: 'Show The Obvious',
+    title: 'Plain Sight',
   },
   'card.veil.signature.darkness': {
-    title: 'Hide The Deed',
+    title: 'Unseen Hand',
   },
   'card.undertow.signature.darkness': {
-    title: 'Offer The Easier Way',
+    title: 'Unlocked Door',
   },
   'card.heavy_hand.signature.force': {
-    title: 'Throw Full Weight',
+    title: 'Thunderclap',
   },
   'card.cache.signature.matter': {
-    title: 'Find What Remains',
+    title: 'Lucky Find',
   },
   'card.boost.signature.energy': {
-    title: 'Rouse The Body',
+    title: 'Second Wind',
   },
   'card.balm.signature.life': {
-    title: 'Ease The Suffering',
+    title: 'Healing Touch',
   },
   'card.compulsion.signature.mind': {
-    title: 'Plant An Urge',
+    title: 'Sudden Urge',
   },
   'card.kindled_ambition.signature.spirit': {
-    title: 'Kindle A Wanting',
+    title: "Heart's Desire",
   },
   'card.omen.signature.time': {
-    title: 'Read The Pattern',
+    title: 'Good Omen',
   },
   'card.bargain.signature.entropy': {
-    title: 'Pay It Elsewhere',
+    title: 'Borrowed Time',
   },
 
   // Hunger uniques — each reads as its hunger's perception style.
   'card.whisper.hunger.witness': {
-    title: 'Read The Architecture',
+    title: 'Cracks in the Wall',
   },
   'card.kindled_ambition.hunger.kindle': {
-    title: 'Fan The Ember',
+    title: 'Fanned Ember',
   },
   'card.long_game.hunger.sever': {
-    title: 'Cut The Thread',
+    title: 'Severed Tie',
   },
   'card.favor.hunger.bind': {
-    title: 'Bind A Debt',
+    title: 'Binding Debt',
   },
   'card.undertow.hunger.consume': {
-    title: 'Take What Is There',
+    title: 'Easy Pickings',
   },
   'card.cache.hunger.gather': {
-    title: 'Set Aside For Them',
+    title: 'Old Cache',
   },
   'card.insurance.hunger.preserve': {
-    title: 'Save What Remains',
+    title: 'Last Refuge',
   },
   'card.balm.hunger.reclaim': {
-    title: 'Mend What Broke',
+    title: 'Mending',
   },
   'card.stumble.hunger.reshape': {
-    title: 'Press The Weak Point',
+    title: 'Weak Point',
   },
   'card.omen.hunger.wander': {
-    title: 'Call Them Onward',
+    title: 'Open Road',
   },
   'card.compulsion.hunger.haunt': {
-    title: 'Send A Dream',
+    title: 'Sent Dream',
   },
   'card.heavy_hand.hunger.illuminate': {
-    title: 'Light The Deed',
+    title: 'Pillar of Light',
   },
 
   // Variation members — siblings of a card the god already plays.
   'card.boost.variation.patient': {
-    title: 'Push Early',
+    title: 'Early Thaw',
   },
   'card.insurance.variation.shared': {
-    title: 'Split The Cost',
+    title: 'Shared Burden',
   },
   'card.mercy.variation.witnessed': {
-    title: 'Send A Witness',
+    title: 'Chance Witness',
   },
   'card.cache.variation.spirit': {
-    title: 'Leave A Word Behind',
+    title: 'Strange Certainty',
   },
 
   // Attunement members — each reads as *practice* in its sphere, not as a
   // stronger version of the signature it sits beside. That is the design
   // constraint the faces have to carry: attunement is depth, never power.
   'card.gambit.attunement.chaos': {
-    title: 'Widen The Swing',
+    title: "Fool's Luck",
   },
   'card.veil.attunement.darkness': {
-    title: 'Clear The Traces',
+    title: 'No Trace',
   },
   'card.whisper.attunement.light': {
-    title: 'Read The Whole Shape',
+    title: 'Whole Picture',
   },
 };
 
@@ -949,7 +949,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
     effectLine: 'Their next blow goes where they meant it.',
   },
   'card.mercy.moment.iron': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0.04,
     rider: 'no_crit_fail',
     effectLine: 'The blow that would end them lands somewhere they can spare.',
@@ -1051,7 +1051,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
     effectLine: 'They come through it paying a price, rather than not coming through it.',
   },
   'card.mercy.core': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0,
     rider: 'no_crit_fail',
     effectLine: 'Takes the worst ending off the table. The ordinary ones stay.',
@@ -1067,7 +1067,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   // ── Sphere signatures — each plays as its sphere's mode of power ─
 
   'card.gambit.signature.chaos': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0,
     rider: 'all_or_nothing',
     contextTags: ['wild', 'peril'],
@@ -1080,7 +1080,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
     effectLine: 'Turns the ground against whoever stands in their way.',
   },
   'card.favor.signature.order': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0.08,
     grants: [
       {

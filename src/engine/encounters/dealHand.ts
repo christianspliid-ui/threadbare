@@ -31,6 +31,7 @@
  * Plan: `Docs/plans/2026-08-25-thr-1247-dealt-hands.md`
  */
 
+import { repertoireContextOf } from '../cardDeck';
 import type { ActionStep, DealContextTag, StepNudge } from '../../types/unifiedAction';
 import type { SphereName } from '../../types/index';
 import type { ReachDomain } from '../../types/traits';
@@ -43,17 +44,19 @@ import {
   cardDisplayTitle,
   nudgeCardType,
 } from '../../data/nudge-card-library';
+import { cardJob } from './cardJob';
+import type { CardJob } from './cardJob';
 import type { RepertoireEntry } from '../nudgeCardRepertoire';
-import { buildRepertoire, echoCardsFromDefinitions } from '../nudgeCardRepertoire';
+import { buildRepertoire } from '../nudgeCardRepertoire';
 import type { EssenceEarnedBySphere } from '../../types/influence';
 import type { EchoDefinition } from '../../types/echo';
-import { toHungerId } from '../../types/hunger';
 import {
   DEAL_COMMON_OPTIONS_MIN,
   DEAL_DEFAULT_COUNT,
-  DEAL_HAND_MAX,
+  SCENE_HAND_MAX,
   DEAL_HAND_MAX_TOTAL_DELTA,
   DEAL_MOMENT_CARDS_MAX,
+  DEAL_ONE_CARD_PER_JOB,
   DEAL_PROVENANCE_BONUS,
   DEAL_SPHERE_COMMON_WEIGHT,
   DEAL_SPHERE_COVERAGE_MIN,
@@ -120,6 +123,8 @@ export type DealEliminationReason =
   | 'type_excluded'
   /** A moment card for another Reach than the step tests. */
   | 'other_moment'
+  /** Another card in the hand already does this card's job (`cardJob`). */
+  | 'job_taken'
   | 'hand_full'
   | 'delta_budget'
   | 'not_selected';
@@ -286,11 +291,11 @@ function tagTermFor(profile: NudgeCardPlayProfile, context: DealContext): number
 
 /**
  * THR-2227 — the dealer's hand ceiling for a step: its own `handMax` when it names
- * one (only the Apotheosis's deciding step does), else `DEAL_HAND_MAX`.
+ * one (only the Apotheosis's deciding step does), else `SCENE_HAND_MAX`.
  */
 export function dealHandMaxFor(step: Pick<ActionStep, 'handMax'>): number {
   const own = step.handMax;
-  return typeof own === 'number' && Number.isFinite(own) && own > 0 ? Math.floor(own) : DEAL_HAND_MAX;
+  return typeof own === 'number' && Number.isFinite(own) && own > 0 ? Math.floor(own) : SCENE_HAND_MAX;
 }
 
 /** THR-2227 — the step's delta budget: its own `handMaxTotalDelta`, else `DEAL_HAND_MAX_TOTAL_DELTA`. */
@@ -316,7 +321,8 @@ export function dealHandMaxTotalDeltaFor(step: Pick<ActionStep, 'handMaxTotalDel
  *    difficulty band, THR-2212) + earned-provenance bonus,
  *    with a deterministic tie-break on member id.
  * 3. **Constrained fill.** Take in score order while the composed hand stays
- *    inside the hand ceiling and under the delta budget. Variety rules (sphere
+ *    inside the hand ceiling and under the delta budget, and never a second card
+ *    for a job the hand already holds (`cardJob`, `DEAL_ONE_CARD_PER_JOB`). Variety rules (sphere
  *    spread, at least one ungated common card) are applied as *preferences
  *    within* that budget rather than as hard gates, because a hard gate on a
  *    thin repertoire would deal nothing at all — the fail-soft reading of the
@@ -435,12 +441,21 @@ export function dealHand(
   );
   let commonSoFar = authored.filter((n) => n.sphere === undefined).length;
 
+  // One card per job: a hand of five cards that all only move the odds is one
+  // decision, not five (Christian, 2026-12-18). The cards the scene authored hold
+  // their jobs first, so the fill never doubles one of them either.
+  const jobsSoFar = new Set<CardJob>(authored.map((n) => cardJob(n)));
+  const jobOf = (c: Scored): CardJob => cardJob(c.profile);
+  const jobFree = (c: Scored): boolean => !DEAL_ONE_CARD_PER_JOB || !jobsSoFar.has(jobOf(c));
+
   const wouldFit = (c: Scored): boolean =>
-    delta + c.profile.forecastDelta <= dealHandMaxTotalDeltaFor(step) + 1e-9;
+    jobFree(c) && delta + c.profile.forecastDelta <= dealHandMaxTotalDeltaFor(step) + 1e-9;
+  const whyNot = (c: Scored): DealEliminationReason => (jobFree(c) ? 'delta_budget' : 'job_taken');
 
   const take = (c: Scored): void => {
     taken.push(c);
     takenIds.add(c.cardId);
+    jobsSoFar.add(jobOf(c));
     delta += c.profile.forecastDelta;
     if (c.member.sphere) spheresSoFar.add(c.member.sphere);
     // A moment card is not the god's "one ungated common card": that preference
@@ -450,15 +465,19 @@ export function dealHand(
 
   // The moment's own cards first, beside what the declaration asked for: they
   // widen the hand (room allowing) and never take a slot from the god's repertoire.
+  // In a hand with no room to widen, a moment card takes one of the fill's slots
+  // instead, as long as one slot is left for the god's own repertoire.
   for (const c of scored) {
     if (c.member.reach === undefined) continue;
     const momentsTaken = taken.length;
-    if (momentsTaken >= DEAL_MOMENT_CARDS_MAX || requested >= room || !wouldFit(c)) {
-      skipped.set(c.cardId, wouldFit(c) ? 'hand_full' : 'delta_budget');
+    const canWiden = requested < room;
+    const canReplace = requested - momentsTaken > 1;
+    if (momentsTaken >= DEAL_MOMENT_CARDS_MAX || (!canWiden && !canReplace) || !wouldFit(c)) {
+      skipped.set(c.cardId, wouldFit(c) ? 'hand_full' : whyNot(c));
       continue;
     }
     take(c);
-    requested++;
+    if (canWiden) requested++;
   }
 
   // Variety first, inside the same budget: one ungated common card so an
@@ -489,7 +508,7 @@ export function dealHand(
       continue;
     }
     if (!wouldFit(c)) {
-      skipped.set(c.cardId, 'delta_budget');
+      skipped.set(c.cardId, whyNot(c));
       continue;
     }
     take(c);
@@ -549,6 +568,8 @@ export interface DealStateSlice {
   /** THR-1753 — Foundation spheres found in ruins; open their signed cards. */
   readonly foundationSpheresFound?: readonly SphereName[];
   readonly echoDefinitions?: readonly EchoDefinition[];
+  /** 2026-12-18: cards won from finished stories (engine/cardDeck.ts). */
+  readonly wonCardIds?: readonly string[];
 }
 
 /**
@@ -599,15 +620,7 @@ export function composeDealtStepFromState<T extends Pick<ActionStep, 'nudges' | 
   // identity has no repertoire to deal *from*; defaulting to "deal anyway"
   // would hand out cards nobody earned.
   if (!identity) return { step };
-  const repertoire = buildRepertoire({
-    primary: identity.sphereAlignment?.primary,
-    secondary: identity.sphereAlignment?.secondary,
-    hunger: toHungerId(identity.hungerId),
-    unlockedActionIds: new Set(state?.unlockedActionIds ?? []),
-    essenceEarnedBySphere: state?.essenceEarnedBySphere,
-    discovered: state?.foundationSpheresFound,
-    echoCards: echoCardsFromDefinitions(state?.echoDefinitions ?? []),
-  });
+  const repertoire = buildRepertoire(repertoireContextOf(state)!);
   return composeDealtStep(step, repertoire, {
     primarySphere: identity.sphereAlignment?.primary,
     secondarySphere: identity.sphereAlignment?.secondary,

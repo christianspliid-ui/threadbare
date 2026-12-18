@@ -34,8 +34,8 @@ import { handStepKey, useNudgeHand } from '../useNudgeHand';
 // The same two cards on both steps — what dealt cards look like (`dealt.<id>`
 // is minted identically on every step), and exactly why the leak matched.
 const NUDGES: StepNudge[] = [
-  { id: 'light_the_deed', name: 'Light The Deed', essenceCost: 3, forecastDelta: 0.05, effectLine: 'The deed is seen.' },
-  { id: 'press_the_odds', name: 'Press The Odds', essenceCost: 2, forecastDelta: 0.05, effectLine: 'The odds lean.' },
+  { id: 'light_the_deed', name: 'Blaze of Glory', essenceCost: 3, forecastDelta: 0.05, effectLine: 'The deed is seen.' },
+  { id: 'press_the_odds', name: 'Fair Wind', essenceCost: 2, forecastDelta: 0.05, effectLine: 'The odds lean.' },
 ];
 
 function step(narrativeTemplate: string): ActionStep {
@@ -85,7 +85,7 @@ const STEP_ONE_COMMITTED: UnifiedAction = {
     stepIndex: 0,
     stepId: `${TEMPLATE.id}.1`,
     choiceId: 'light_the_deed',
-    choiceText: 'Light The Deed, Press The Odds',
+    choiceText: 'Blaze of Glory, Fair Wind',
     interventionType: 'nudge_committed',
     essenceSpent: 5,
     probabilityBoost: 0,

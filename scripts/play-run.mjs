@@ -392,6 +392,14 @@ async function play(page) {
       await shot(page, passAlong === 'Continue' ? 'aftermath' : 'moment', oneLine(screen.content ?? screen.tail.slice(-80), 50));
       if (passAlong === 'Acknowledge') record('moment', { date, text: oneLine(screen.tail.slice(-500)) });
       if (passAlong === 'Continue' && screen.content) record('aftermath', { date, text: oneLine(screen.content, 600) });
+      // A won story offers three cards: take the first before going on (2026-12-18).
+      const offered = page.locator('[data-testid="card-offer"][data-card-offer-taken=""] [data-card-offer-state="open"]').first();
+      if (passAlong === 'Continue' && await offered.isVisible().catch(() => false)) {
+        const name = await offered.getAttribute('aria-label').catch(() => null);
+        await offered.click().catch(() => {});
+        record('card-won', { date, text: oneLine(name ?? 'a card', 80) });
+        await page.waitForTimeout(500);
+      }
       await clickButton(page, passAlong);
       await page.waitForTimeout(1500);
       continue;

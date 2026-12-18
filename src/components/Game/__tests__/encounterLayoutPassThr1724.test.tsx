@@ -17,7 +17,8 @@ import { ReachStanding } from '../../shared/ReachStanding';
 import { DomainCard } from '../../shared/DomainCard';
 import { SimulationControls } from '../SimulationControls';
 import { CARD_PICTURE_BAND_PX, CARD_WIDTH_PX } from '../../shared/CardFace';
-import { CARDS_PER_ROW, NudgeCard } from '../encounter-stage/shells/NudgePhaseShell';
+import { CARDS_PER_ROW, NudgeCard, SCENE_CARD_WIDTH_PX } from '../encounter-stage/shells/NudgePhaseShell';
+import { SCENE_HAND_MAX } from '../../../data/nudge-constants';
 import type { NudgeHandCard } from '../encounter-stage/useNudgeHand';
 import { DOMAIN_WORD_SCALES } from '../../../data/domain-words';
 
@@ -114,10 +115,10 @@ describe('the hand (Laws 5, 23, 25, 33 as amended)', () => {
     const { container } = render(<NudgeCard card={CARD} designerView={false} onToggle={() => {}} />);
     const band = container.querySelector('[data-testid="nudge-card-art-nudge.steady_hand"]') as HTMLElement;
     expect(band.style.aspectRatio).toBe('16 / 9');
-    expect(band.style.height).toBe(`${CARD_PICTURE_BAND_PX}px`);
+    expect(band.style.height).toBe(`${Math.round((SCENE_CARD_WIDTH_PX * 9) / 16)}px`);
   });
 
-  it('caps a row at four cards', () => {
-    expect(CARDS_PER_ROW).toBe(4);
+  it('caps a row at one whole scene hand', () => {
+    expect(CARDS_PER_ROW).toBe(SCENE_HAND_MAX);
   });
 });
