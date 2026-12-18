@@ -28,9 +28,9 @@ import { NUDGE_BLOCKED_REASONS } from '../../../../data/nudge-stage-content';
 import { NudgePhaseShell } from '../shells/NudgePhaseShell';
 import { NUDGE_ESSENCE_COST_SCALE } from '../../../../data/nudge-constants';
 
-const ORDER: StepNudge = { id: 'nothing_breaks', name: 'Nothing Breaks Tonight', sphere: 'order', essenceCost: 3, forecastDelta: 0.05, effectLine: 'The night holds.' };
-const MIND: StepNudge = { id: 'count_the_cost', name: 'Count What It Costs', sphere: 'mind', essenceCost: 3, forecastDelta: 0.05, effectLine: 'She reckons it.' };
-const MIND_SMALL: StepNudge = { id: 'tally', name: 'A Quiet Tally', sphere: 'mind', essenceCost: 2, forecastDelta: 0.03, effectLine: 'She counts twice.' };
+const ORDER: StepNudge = { id: 'nothing_breaks', name: 'Nothing Breaks Tonight', sphere: 'order', essenceCost: 3, forecastDelta: 0.05, effectLine: 'The night holds.', rider: 'no_crit_fail' };
+const MIND: StepNudge = { id: 'count_the_cost', name: 'Count What It Costs', sphere: 'mind', essenceCost: 3, forecastDelta: 0.05, effectLine: 'She reckons it.', rider: 'floor_at_cost' };
+const MIND_SMALL: StepNudge = { id: 'tally', name: 'A Quiet Tally', sphere: 'mind', essenceCost: 2, forecastDelta: 0.03, effectLine: 'She counts twice.', rider: 'all_or_nothing' };
 const COMMON: StepNudge = { id: 'steady_hands', name: 'Steady Hands', essenceCost: 4, forecastDelta: 0.05, effectLine: 'Her hands stop shaking.' };
 
 function step(nudges: StepNudge[]): ActionStep {

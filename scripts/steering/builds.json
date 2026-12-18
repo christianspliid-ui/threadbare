@@ -155,7 +155,7 @@
         "cards-turn",
         "christian-verdict"
       ],
-      "said": null,
+      "said": "\"Merge it all. Keep going\"",
       "verdict": null
     },
     {
@@ -171,6 +171,22 @@
         "christian-verdict"
       ],
       "said": "Chose \"Both\" on the decision card: each season sets a ceiling and held places fill it.",
+      "verdict": null
+    },
+    {
+      "build": "scene cards named as things, one odds card a hand",
+      "date": "2026-12-18",
+      "commit": "a90fd5e",
+      "changed": [
+        "692 of the 847 cards scenes write for themselves are named as things, the god's hand and never the mortal's choice (Still Air, The Old Rite), like the deck cards.",
+        "A scene that wrote several cards that only raise the odds now shows one of them, and the deck fills the other places with one card per job. Before, 19% of hands held two or more plain odds cards and 16 small scenes were five of them; now under 1% repeat a job.",
+        "Cards that lean the mortal toward an answer are untouched: two of them pull opposite ways and are a real choice."
+      ],
+      "aimed": [
+        "cards-turn",
+        "christian-verdict"
+      ],
+      "said": null,
       "verdict": null
     },
     {

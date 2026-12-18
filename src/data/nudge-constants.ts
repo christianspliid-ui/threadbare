@@ -711,6 +711,18 @@ export const DEAL_ONE_CARD_PER_JOB: boolean = true;
  */
 export const SCENE_HAND_MAX: number = 5;
 
+/**
+ * A scene's own cards obey "one card per job" too, for the plainest job: of the
+ * cards a step wrote itself that only raise the odds, the hand keeps one (the god's
+ * own sphere first) and the dealer fills the freed places from the deck, one job
+ * each. Before this, 43 of the 49 steps that write their whole hand repeated a job
+ * and 16 were five odds cards and nothing else (Ward the Camp, Sharpen Blades);
+ * Christian, 2026-12-18: the choices "all need to be distinct". Only the `odds` job
+ * is thinned: cards that lean a choice or carry a rider are different decisions even
+ * when they share a mark. `false` restores every authored card.
+ */
+export const AUTHORED_ONE_ODDS_CARD: boolean = true;
+
 export const DEAL_HAND_MIN = 4;
 export const DEAL_HAND_MAX = 8;
 export const DEAL_HAND_MAX_TOTAL_DELTA = 0.7;
