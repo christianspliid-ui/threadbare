@@ -112,7 +112,7 @@ const step0TheSeer: ActionStep = {
   nudges: [
     {
       id: 'oracle.hear_the_held_words',
-      name: 'Hear The Held Words',
+      name: 'Words Long Carried',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'positive' },
@@ -124,7 +124,7 @@ const step0TheSeer: ActionStep = {
     },
     {
       id: 'oracle.see_the_empty_eyes',
-      name: 'See The Empty Eyes',
+      name: 'Empty Eyes',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'negative' },

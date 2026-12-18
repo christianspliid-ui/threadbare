@@ -89,7 +89,7 @@
         "nudges": [
           {
             "id": "wake.remember_the_dead",
-            "name": "Remember The Dead",
+            "name": "Memory of the Dead",
             "sphere": "time",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -107,7 +107,7 @@
           },
           {
             "id": "wake.stoke_their_pride",
-            "name": "Stoke Their Pride",
+            "name": "Eager Pride",
             "sphere": "energy",
             "essenceCost": 2,
             "forecastDelta": 0.1,

@@ -118,7 +118,7 @@ export const THE_STORY_GOT_HERE_FIRST: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'story.who_bought_the_round',
-          name: 'Find The Sober Cup',
+          name: 'The Sober Cup',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -131,7 +131,7 @@ export const THE_STORY_GOT_HERE_FIRST: UnifiedActionTemplate = {
         },
         {
           id: 'story.ask_the_children',
-          name: 'Ask The Children',
+          name: 'What Children Notice',
           sphere: 'life',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -165,7 +165,7 @@ export const THE_STORY_GOT_HERE_FIRST: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'story.leave_the_bad_parts_in',
-          name: 'Tell The Bad Parts',
+          name: 'Every Mistake Told',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -178,7 +178,7 @@ export const THE_STORY_GOT_HERE_FIRST: UnifiedActionTemplate = {
         },
         {
           id: 'story.the_teller_in_the_room',
-          name: 'Name The Teller',
+          name: 'The Bought Teller',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -333,7 +333,7 @@ export const THE_WRIT: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'writ.count_the_days',
-          name: 'Count The Days',
+          name: 'Dates Against the Road',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -346,7 +346,7 @@ export const THE_WRIT: UnifiedActionTemplate = {
         },
         {
           id: 'writ.the_seal',
-          name: 'Read The Wax',
+          name: 'Strange Wax',
           sphere: 'matter',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -380,7 +380,7 @@ export const THE_WRIT: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'writ.the_new_coat',
-          name: 'Mark The New Coat',
+          name: "The Elder's New Coat",
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -393,7 +393,7 @@ export const THE_WRIT: UnifiedActionTemplate = {
         },
         {
           id: 'writ.plain_words',
-          name: 'Keep To Facts',
+          name: 'Plain Facts',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -542,7 +542,7 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'smoke.the_shutter',
-          name: 'Break The Shutter',
+          name: 'Rusted Shutter',
           sphere: 'force',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -555,7 +555,7 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
         },
         {
           id: 'smoke.breathe_low',
-          name: 'Stay Under The Smoke',
+          name: 'Under the Smoke',
           sphere: 'life',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -590,7 +590,7 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'smoke.start_the_chain',
-          name: 'Rouse The Bucket Chain',
+          name: 'Bucket Chain',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -603,7 +603,7 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
         },
         {
           id: 'smoke.hold_the_roof',
-          name: 'Hold The Roof',
+          name: 'Held Beams',
           sphere: 'matter',
           essenceCost: 3,
           forecastDelta: 0.14,

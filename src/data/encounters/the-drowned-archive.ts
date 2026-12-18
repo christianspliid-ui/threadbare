@@ -104,7 +104,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'archive.clear_the_traces',
     libraryCardId: 'card.veil.attunement.darkness',
-    name: 'Clear The Traces',
+    name: 'No Trace',
     sphere: 'darkness',
     essenceCost: 3,
     forecastDelta: 0.07,
@@ -120,7 +120,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'archive.loosen_their_footing',
     libraryCardId: 'card.stumble.signature.chaos',
-    name: 'Loosen Their Footing',
+    name: 'Loose Footing',
     sphere: 'chaos',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -134,7 +134,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'archive.find_what_remains',
     libraryCardId: 'card.cache.signature.matter',
-    name: 'Find What Remains',
+    name: 'Old Cache',
     sphere: 'matter',
     essenceCost: 2,
     forecastDelta: 0.06,
@@ -155,7 +155,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'archive.read_the_whole_shape',
     libraryCardId: 'card.whisper.attunement.light',
-    name: 'Read The Whole Shape',
+    name: 'Whole Picture',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.1,
@@ -170,7 +170,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'archive.spare_the_worst',
     libraryCardId: 'card.mercy.core',
-    name: 'Spare The Worst',
+    name: 'Reprieve',
     essenceCost: 2,
     forecastDelta: 0.04,
     rider: 'no_crit_fail',
@@ -184,7 +184,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'archive.mend_what_broke',
     libraryCardId: 'card.balm.hunger.reclaim',
-    name: 'Mend What Broke',
+    name: 'Mending',
     essenceCost: 2,
     forecastDelta: 0.05,
     imageTag: 'generic.vigor',
@@ -198,7 +198,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'archive.send_a_dream',
     libraryCardId: 'card.compulsion.hunger.haunt',
-    name: 'Send A Dream',
+    name: 'Sent Dream',
     essenceCost: 2,
     forecastDelta: 0.08,
     imageTag: 'generic.memory',
@@ -230,7 +230,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'archive.open_the_ledger',
     libraryCardId: 'card.favor.signature.order',
-    name: 'Open The Ledger',
+    name: 'Favor Owed',
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.06,
@@ -256,7 +256,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'archive.throw_full_weight',
     libraryCardId: 'card.heavy_hand.signature.force',
-    name: 'Throw Full Weight',
+    name: 'Thunderclap',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.11,
@@ -271,7 +271,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'archive.kindle_a_wanting',
     libraryCardId: 'card.kindled_ambition.signature.spirit',
-    name: 'Kindle A Wanting',
+    name: "Heart's Desire",
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.05,
@@ -297,7 +297,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'archive.plant_an_urge',
     libraryCardId: 'card.compulsion.signature.mind',
-    name: 'Plant An Urge',
+    name: 'Sudden Urge',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.07,
@@ -325,7 +325,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'archive.read_the_architecture',
     libraryCardId: 'card.whisper.hunger.witness',
-    name: 'Read The Architecture',
+    name: 'Cracks in the Wall',
     essenceCost: 2,
     forecastDelta: 0.08,
     reveals: 'next_step_demand',
@@ -344,7 +344,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'archive.offer_the_easier_way',
     libraryCardId: 'card.undertow.signature.darkness',
-    name: 'Offer The Easier Way',
+    name: 'Unlocked Door',
     sphere: 'darkness',
     essenceCost: 2,
     forecastDelta: 0.16,
@@ -362,7 +362,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'archive.risk_everything',
     libraryCardId: 'card.gambit.signature.chaos',
-    name: 'Risk Everything',
+    name: 'Coin in the Air',
     sphere: 'chaos',
     essenceCost: 1,
     forecastDelta: 0.03,
@@ -377,7 +377,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'archive.read_the_pattern',
     libraryCardId: 'card.omen.signature.time',
-    name: 'Read The Pattern',
+    name: 'Good Omen',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.04,
@@ -401,7 +401,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'archive.pay_it_elsewhere',
     libraryCardId: 'card.bargain.signature.entropy',
-    name: 'Pay It Elsewhere',
+    name: 'Borrowed Time',
     sphere: 'entropy',
     essenceCost: 0,
     forecastDelta: 0.09,
@@ -419,7 +419,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
     // one-off here explicitly rather than naming a member that does not
     // exist (the THR-844 rot class).
     id: 'archive.salvage_one_fact',
-    name: 'Salvage One Fact',
+    name: 'One Fact Saved',
     essenceCost: 2,
     forecastDelta: 0.05,
     imageTag: 'generic.blessing',
@@ -442,7 +442,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'archive.light_the_deed',
     libraryCardId: 'card.heavy_hand.hunger.illuminate',
-    name: 'Light The Deed',
+    name: 'Pillar of Light',
     essenceCost: 2,
     forecastDelta: 0.12,
     costs: { detectionDelta: 0.15 },
@@ -457,7 +457,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'archive.draw_on_character',
     libraryCardId: 'card.trait_card.core',
-    name: 'Draw On Character',
+    name: 'True to Form',
     requiredTrait: DROWNED_ARCHIVE_TRAIT_REF,
     essenceCost: 0,
     forecastDelta: 0.06,

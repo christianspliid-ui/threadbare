@@ -144,7 +144,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'caravan.stir_the_memory',
-          name: 'Stir The Memory',
+          name: 'Forgotten Detail',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -217,7 +217,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'caravan.catch_the_low_sun',
-          name: 'Catch The Low Sun',
+          name: 'Low Sun',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -342,7 +342,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'caravan.stiffen_the_resolve',
-          name: 'Stiffen The Resolve',
+          name: 'Stiffened Resolve',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -356,7 +356,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'caravan.clear_the_sky',
-          name: 'Clear The Sky',
+          name: 'Clear Sky',
           sphere: 'energy',
           essenceCost: 2,
           forecastDelta: 0.1,

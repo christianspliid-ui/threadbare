@@ -107,7 +107,7 @@ const step0TheThreadPullsTaut: ActionStep = {
   nudges: [
     {
       id: 'brink.hear_the_voice',
-      name: 'Hear The Voice Inside',
+      name: 'Voice in the Smoke',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'sacrifice_survival', toward: 'positive' },
@@ -119,7 +119,7 @@ const step0TheThreadPullsTaut: ActionStep = {
     },
     {
       id: 'brink.show_the_rope',
-      name: 'Show The Rope',
+      name: 'Coil of Rope',
       sphere: 'order',
       essenceCost: 1,
       forecastDelta: 0.06,

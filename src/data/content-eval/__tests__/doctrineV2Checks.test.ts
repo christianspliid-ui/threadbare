@@ -11,8 +11,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { UnifiedActionTemplate } from '../../../types/unifiedAction';
+import { UNIFIED_ACTION_TEMPLATES } from '../../unified-action-templates';
 import {
-  FRAGMENT_NAME_OPENERS,
+  ORDER_NAMES_KEPT,
+  ORDER_NAMES_KEPT_MAX,
+  ORDER_OBJECT_WORDS,
+  isOrderShapedName,
   IMPERATIVE_VERB_LEXICON,
   cardNameShapeProblem,
   cardNameShapeProblems,
@@ -52,32 +56,41 @@ const IN_SITU_OPENING =
 // ─── Card-name shape ─────────────────────────────────────────────────
 
 describe('cardNameShapeProblem', () => {
-  it('passes an imperative verb + noun name', () => {
-    expect(cardNameShapeProblem('Widen The Swing')).toBeUndefined();
-    expect(cardNameShapeProblem('Cut The Thread')).toBeUndefined();
-    expect(cardNameShapeProblem('Push Early')).toBeUndefined();
+  it('accepts names that are things: noun phrases, idioms, one word', () => {
+    for (const name of ['Still Air', 'Good Omen', 'The Old Rite', 'Coin in the Air', 'Mending', 'Steady Hand']) {
+      expect(cardNameShapeProblem(name), name).toBeUndefined();
+    }
   });
 
-  it('flags the fragment names the doctrine names as wrong', () => {
-    // "Inspire Courage", never "A Little More" — the spec's own example pair.
-    expect(cardNameShapeProblem('A Little More')).toMatch(/fragment\/mood name/u);
-    expect(cardNameShapeProblem('The Easier Way')).toMatch(/fragment\/mood name/u);
-    expect(cardNameShapeProblem('Nothing More Lost')).toMatch(/fragment\/mood name/u);
-    expect(cardNameShapeProblem('In Full View')).toMatch(/fragment\/mood name/u);
+  it('flags the old order shape, verb then determiner or pronoun', () => {
+    expect(cardNameShapeProblem('Still The Wind')).toMatch(/reads as an order/u);
+    expect(cardNameShapeProblem('Read The Pattern')).toMatch(/ORDER_NAMES_KEPT/u);
+    expect(cardNameShapeProblem('Give Her The Words')).toMatch(/reads as an order/u);
+    expect(isOrderShapedName('still the wind')).toBe(true);
   });
 
-  it('flags a participle opener as unrecognised rather than as a fragment', () => {
-    // 'Seen', 'Left' and 'Made' are participles no suffix rule separates from
-    // 'Listen', 'Lift' and 'Mark'. They are not function words, so they get the
-    // softer message — which is also the one that tells a reader how to fix a
-    // false positive.
-    const problem = cardNameShapeProblem('Seen Plainly');
-    expect(problem).toMatch(/not a recognised imperative verb/u);
-    expect(problem).toMatch(/IMPERATIVE_VERB_LEXICON/u);
+  it('does not mistake an adjective spelled like a verb for an order', () => {
+    // 'still', 'steady', 'clean' and 'open' are all in the verb list; what makes
+    // an order is the determiner after them, not the opener by itself.
+    for (const name of ['Still Night', 'Steady Voice', 'Clean Water', 'Open Road']) {
+      expect(isOrderShapedName(name), name).toBe(false);
+    }
   });
 
-  it('reports over-budget length only once the opener is a known verb', () => {
-    const overBudget = `Press ${'The Odds Again Once More'}`;
+  it('lets a kept order through, and only by its exact name', () => {
+    expect(ORDER_NAMES_KEPT).toContain('hold the line');
+    expect(cardNameShapeProblem('Hold the Line')).toBeUndefined();
+    expect(cardNameShapeProblem('Hold the Door')).toMatch(/reads as an order/u);
+  });
+
+  it('keeps the kept orders rare, and every one of them order-shaped', () => {
+    expect(ORDER_NAMES_KEPT.length).toBeLessThanOrEqual(ORDER_NAMES_KEPT_MAX);
+    for (const name of ORDER_NAMES_KEPT) expect(isOrderShapedName(name), name).toBe(true);
+    for (const word of ORDER_OBJECT_WORDS) expect(IMPERATIVE_VERB_LEXICON).not.toContain(word);
+  });
+
+  it('reports a name over the word budget', () => {
+    const overBudget = 'The Bulge in the Old Wall';
     expect(overBudget.split(/\s+/u).length).toBeGreaterThan(NUDGE_WORD_BUDGETS.name);
     expect(cardNameShapeProblem(overBudget)).toMatch(/over the doctrine budget/u);
   });
@@ -86,25 +99,9 @@ describe('cardNameShapeProblem', () => {
     expect(cardNameShapeProblem('   ')).toBe('name is empty');
   });
 
-  it('ignores case and trailing punctuation on the opener', () => {
-    expect(cardNameShapeProblem('press the odds')).toBeUndefined();
-    expect(cardNameShapeProblem('Press, The Odds')).toBeUndefined();
-  });
-
-  it('keeps the two opener lists disjoint', () => {
-    // A word in both lists would make the message depend on check order rather
-    // than on the word, and the two messages tell an author different things.
-    const both = IMPERATIVE_VERB_LEXICON.filter(verb => FRAGMENT_NAME_OPENERS.includes(verb));
-    expect(both).toEqual([]);
-  });
-
-  it('is total — every name is either clean or reported, never silently skipped', () => {
-    // The property that makes this a gate rather than a sample. A name whose
-    // opener is an adjective ("Full Weight") is caught by the unrecognised-verb
-    // arm, not missed: the check has no third outcome.
-    for (const name of ['Full Weight', 'Courage Rising', 'Ashes', 'Left Behind']) {
-      expect(cardNameShapeProblem(name), `${name} slipped through`).toBeDefined();
-    }
+  it('finds no problem in any card a scene writes for itself', () => {
+    const problems = UNIFIED_ACTION_TEMPLATES.flatMap(template => cardNameShapeProblems(template));
+    expect(problems).toEqual([]);
   });
 });
 
@@ -112,14 +109,14 @@ describe('cardNameShapeProblems', () => {
   it('names the offending card by id, and stays silent on a clean hand', () => {
     const dirty = {
       id: 'encounter.test.dirty',
-      steps: [{ nudges: [{ id: 'test.a_little_more', name: 'A Little More' }] }],
+      steps: [{ nudges: [{ id: 'test.a_little_more', name: 'Widen The Swing' }] }],
     } as unknown as UnifiedActionTemplate;
     expect(cardNameShapeProblems(dirty)).toHaveLength(1);
     expect(cardNameShapeProblems(dirty)[0]).toMatch(/^test\.a_little_more: /u);
 
     const clean = {
       id: 'encounter.test.clean',
-      steps: [{ nudges: [{ id: 'test.widen', name: 'Widen The Swing' }] }],
+      steps: [{ nudges: [{ id: 'test.widen', name: 'Fool\'s Luck' }] }],
     } as unknown as UnifiedActionTemplate;
     expect(cardNameShapeProblems(clean)).toEqual([]);
   });
@@ -249,7 +246,7 @@ describe('doctrineV2Warnings', () => {
     const template = {
       id: 'encounter.test.both',
       openings: { ruin: IN_SITU_OPENING },
-      steps: [{ nudges: [{ id: 'test.card', name: 'A Little More' }] }],
+      steps: [{ nudges: [{ id: 'test.card', name: 'Widen The Swing' }] }],
     } as unknown as UnifiedActionTemplate;
 
     const warnings = doctrineV2Warnings(template);
@@ -264,7 +261,7 @@ describe('doctrineV2Warnings', () => {
     const template = {
       id: 'encounter.test.compliant',
       openings: { ruin: EXEMPLAR_OPENING },
-      steps: [{ nudges: [{ id: 'test.card', name: 'Widen The Swing' }] }],
+      steps: [{ nudges: [{ id: 'test.card', name: 'Good Omen' }] }],
     } as unknown as UnifiedActionTemplate;
     expect(doctrineV2Warnings(template)).toEqual([]);
   });

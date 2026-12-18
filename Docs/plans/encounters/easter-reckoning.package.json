@@ -145,7 +145,7 @@
         "nudges": [
           {
             "id": "reckoning.deepen_the_dark",
-            "name": "Deepen The Dark",
+            "name": "Lampless Night",
             "sphere": "darkness",
             "essenceCost": 2,
             "forecastDelta": 0.11,
@@ -160,7 +160,7 @@
           },
           {
             "id": "reckoning.clear_the_dawn",
-            "name": "Clear The Dawn",
+            "name": "Clear Dawn",
             "sphere": "force",
             "essenceCost": 1,
             "forecastDelta": 0.09,
@@ -288,7 +288,7 @@
         "nudges": [
           {
             "id": "reckoning.crack_the_binding",
-            "name": "Crack The Binding",
+            "name": "Cracked Binding",
             "sphere": "entropy",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -304,7 +304,7 @@
           },
           {
             "id": "reckoning.rouse_the_elder",
-            "name": "Rouse The Elder",
+            "name": "The Elder's Strength",
             "sphere": "life",
             "essenceCost": 1,
             "forecastDelta": 0.07,

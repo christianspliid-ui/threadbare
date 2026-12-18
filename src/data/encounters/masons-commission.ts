@@ -134,7 +134,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'commission.stir_the_memory',
-          name: 'Stir The Memory',
+          name: 'What Stood Here',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -148,7 +148,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'commission.loosen_the_spoil',
-          name: 'Loosen The Spoil',
+          name: 'Soft Topsoil',
           sphere: 'matter',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -243,7 +243,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'commission.harden_the_bed',
-          name: 'Harden The Bed',
+          name: 'Firm Footing',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.13,
@@ -256,7 +256,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'commission.hasten_the_rival',
-          name: 'Hasten The Rival',
+          name: 'Hasty Rival',
           sphere: 'chaos',
           essenceCost: 2,
           forecastDelta: 0.11,

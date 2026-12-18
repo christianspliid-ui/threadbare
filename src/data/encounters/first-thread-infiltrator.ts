@@ -86,7 +86,7 @@ export const INFILTRATOR_A_SERVANTS_HAND: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'infiltrator.the_scrap_in_her_boot',
-      name: 'The Scrap In Her Boot',
+      name: 'Scrap in Her Boot',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -96,7 +96,7 @@ export const INFILTRATOR_A_SERVANTS_HAND: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'infiltrator.still_her_faces',
-      name: 'Still Her Faces',
+      name: 'Stilled Faces',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',
@@ -183,7 +183,7 @@ export const INFILTRATOR_A_PLACE_LAID: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'infiltrator.take_the_tray',
-      name: 'Take The Tray',
+      name: 'Heavy Trays',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -193,7 +193,7 @@ export const INFILTRATOR_A_PLACE_LAID: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'infiltrator.light_her_chair',
-      name: 'Light Her Chair',
+      name: 'The Empty Chair',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.light',
@@ -385,7 +385,7 @@ export const INFILTRATOR_HER_OWN_NAME: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'infiltrator.hold_her_in_the_light',
-      name: 'Hold Her In The Light',
+      name: 'Held in the Light',
       sphere: 'spirit',
       cost: 1,
       picture: 'generic.light',
@@ -475,7 +475,7 @@ export const INFILTRATOR_NO_MORE_NAMES: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'infiltrator.the_scrap_in_her_boot',
-      name: 'The Scrap In Her Boot',
+      name: 'Scrap in Her Boot',
       sphere: 'spirit',
       cost: 1,
       picture: 'generic.oath',
@@ -485,7 +485,7 @@ export const INFILTRATOR_NO_MORE_NAMES: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'infiltrator.every_face_at_once',
-      name: 'Every Face At Once',
+      name: 'Every Face at Once',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.memory',

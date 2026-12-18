@@ -82,7 +82,7 @@ const step0TheReckoning: ActionStep = {
   nudges: [
     {
       id: 'wall.show_the_far_side',
-      name: 'Show The Far Side',
+      name: 'Fires Beyond the Pass',
       sphere: 'spirit',
       essenceCost: 1,
       forecastDelta: 0.06,
@@ -95,7 +95,7 @@ const step0TheReckoning: ActionStep = {
     },
     {
       id: 'wall.count_the_valley',
-      name: 'Count The Valley',
+      name: 'Children of the Valley',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'mercy_ruthlessness', toward: 'negative' },

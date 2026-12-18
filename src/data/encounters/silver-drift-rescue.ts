@@ -146,7 +146,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'drift.carry_faint_knocking',
-          name: 'Carry Faint Knocking',
+          name: 'Knocking in the Rock',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -161,7 +161,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'drift.remember_lost_tunnels',
-          name: 'Remember Lost Tunnels',
+          name: 'The Old Workings',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -255,7 +255,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'drift.harden_green_timber',
-          name: 'Harden Green Timber',
+          name: 'Seasoned Props',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -271,7 +271,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'drift.still_loose_rock',
-          name: 'Still Loose Rock',
+          name: 'Held Rock',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -393,7 +393,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'drift.stir_dead_air',
-          name: 'Stir Dead Air',
+          name: 'Moving Air',
           sphere: 'chaos',
           essenceCost: 2,
           forecastDelta: 0.07,
@@ -408,7 +408,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'drift.rouse_weary_bodies',
-          name: 'Rouse Weary Bodies',
+          name: 'Strength to Crawl',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.08,

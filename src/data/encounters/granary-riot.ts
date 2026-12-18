@@ -154,7 +154,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'granary.calm_frightened_people',
-          name: 'Calm Frightened People',
+          name: 'Calmed Crowd',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -169,7 +169,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'granary.hold_the_gate',
-          name: 'Hold The Gate',
+          name: 'Unyielding Gate',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -291,7 +291,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'granary.remember_lean_years',
-          name: 'Remember Lean Years',
+          name: 'Lean Years',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -309,7 +309,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'granary.open_closed_hands',
-          name: 'Open Closed Hands',
+          name: 'Open Hands',
           requiredTrait: 'trait.core.core_warmth.virtue',
           essenceCost: 0,
           forecastDelta: 0.08,

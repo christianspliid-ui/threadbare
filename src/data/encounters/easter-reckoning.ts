@@ -148,7 +148,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'reckoning.deepen_the_dark',
-          name: 'Deepen The Dark',
+          name: 'Lampless Night',
           sphere: 'darkness',
           essenceCost: 2,
           forecastDelta: 0.11,
@@ -164,7 +164,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'reckoning.clear_the_dawn',
-          name: 'Clear The Dawn',
+          name: 'Clear Dawn',
           sphere: 'force',
           essenceCost: 1,
           forecastDelta: 0.09,
@@ -303,7 +303,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'reckoning.crack_the_binding',
-          name: 'Crack The Binding',
+          name: 'Cracked Binding',
           sphere: 'entropy',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -321,7 +321,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'reckoning.rouse_the_elder',
-          name: 'Rouse The Elder',
+          name: "The Elder's Strength",
           sphere: 'life',
           essenceCost: 1,
           forecastDelta: 0.07,

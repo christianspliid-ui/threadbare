@@ -90,7 +90,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bounds.quicken_the_turf',
-          name: 'Quicken The Turf',
+          name: 'Overnight Grass',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -105,7 +105,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bounds.loose_the_wind',
-          name: 'Loose The Wind',
+          name: 'Gust on the Common',
           sphere: 'chaos',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -202,7 +202,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bounds.call_up_the_oath',
-          name: 'Call Up The Oath',
+          name: 'The Sworn Word',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -217,7 +217,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bounds.walk_the_old_line',
-          name: 'Walk The Old Line',
+          name: 'Dream of the Bounds',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.11,

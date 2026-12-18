@@ -142,7 +142,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'cathedral.slow_the_loading',
-          name: 'Slow The Loading',
+          name: 'Slow Loading',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -159,7 +159,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'cathedral.dull_the_silver',
-          name: 'Dull The Silver',
+          name: 'Dull Silver',
           sphere: 'matter',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -265,7 +265,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'cathedral.plant_the_fear',
-          name: 'Plant The Fear',
+          name: 'Cold Worry',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -282,7 +282,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'cathedral.open_the_ledger',
-          name: 'Open The Ledger',
+          name: 'Hidden Charges',
           sphere: 'light',
           essenceCost: 1,
           forecastDelta: 0.08,

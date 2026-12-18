@@ -106,7 +106,7 @@ const step0TheCrossing: ActionStep = {
   nudges: [
     {
       id: 'ferryman.recall_the_letters',
-      name: 'Recall The Letters',
+      name: 'The Sealed Letters',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'sacrifice_survival', toward: 'positive' },
@@ -118,7 +118,7 @@ const step0TheCrossing: ActionStep = {
     },
     {
       id: 'ferryman.name_the_price',
-      name: 'Name The Price',
+      name: "The Ferryman's Price",
       sphere: 'spirit',
       essenceCost: 1,
       forecastDelta: 0.06,

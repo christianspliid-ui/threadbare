@@ -84,7 +84,7 @@ export const TEMPLAR_THREE_DEAD_MEN: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'templar.let_him_feel_you',
-      name: 'Let Him Feel You',
+      name: 'A Presence Behind Him',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.blessing',
@@ -94,7 +94,7 @@ export const TEMPLAR_THREE_DEAD_MEN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'templar.twenty_years_of_silence',
-      name: 'Twenty Years Of Silence',
+      name: 'Twenty Years of Silence',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',
@@ -281,7 +281,7 @@ export const TEMPLAR_ASH: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'templar.weight_of_the_stone',
-      name: 'Weight Of The Stone',
+      name: 'Weight of the Stone',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -291,7 +291,7 @@ export const TEMPLAR_ASH: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'templar.the_people_on_the_track',
-      name: 'The People On The Track',
+      name: 'People on the Track',
       sphere: 'life',
       cost: 2,
       picture: 'generic.crowd',
@@ -378,7 +378,7 @@ export const TEMPLAR_THE_TREELINE_AGAIN: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'templar.stand_behind_him',
-      name: 'Stand Behind Him',
+      name: 'At His Back',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.blessing',
@@ -388,7 +388,7 @@ export const TEMPLAR_THE_TREELINE_AGAIN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'templar.root_his_legs',
-      name: 'Root His Legs',
+      name: 'Rooted Legs',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -488,7 +488,7 @@ export const TEMPLAR_THE_NEXT_ONE_TO_RUN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'templar.root_his_heels',
-      name: 'Root His Heels',
+      name: 'Rooted Heels',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',

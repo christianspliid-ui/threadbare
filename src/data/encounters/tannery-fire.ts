@@ -142,7 +142,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'tannery.still_the_wind',
-          name: 'Still The Wind',
+          name: 'Still Air',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -157,7 +157,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'tannery.steady_the_line',
-          name: 'Steady The Line',
+          name: 'Steady Line',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -270,7 +270,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'tannery.crack_the_timbers',
-          name: 'Crack The Timbers',
+          name: 'Hollow Beams',
           sphere: 'entropy',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -285,7 +285,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'tannery.show_the_danger',
-          name: 'Show The Danger',
+          name: 'Plain Danger',
           sphere: 'light',
           essenceCost: 1,
           forecastDelta: 0.08,

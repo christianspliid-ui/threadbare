@@ -96,7 +96,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'charter.test_the_ink',
-          name: 'Test The Ink',
+          name: 'Damp Air',
           sphere: 'entropy',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -111,7 +111,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'charter.warm_the_wax',
-          name: 'Warm The Wax',
+          name: 'Warm Hearth',
           sphere: 'energy',
           essenceCost: 1,
           forecastDelta: 0.09,
@@ -205,7 +205,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'charter.wake_old_guilt',
-          name: 'Wake Old Guilt',
+          name: 'Bad Dreams',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.11,
@@ -222,7 +222,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'charter.crack_the_inkwell',
-          name: 'Crack The Inkwell',
+          name: 'Spilled Ink',
           sphere: 'chaos',
           essenceCost: 1,
           forecastDelta: 0.09,

@@ -33,7 +33,7 @@ describe('buildGateDutyEncounterStageModel', () => {
           stepIndex: 0,
           stepId: template.steps[0]!.id,
           choiceId: GATE_DUTY_NUDGE_IDS[0].steady,
-          choiceText: 'Steady the courier',
+          choiceText: 'Steady the Courier',
           interventionType: 'supportive',
           essenceSpent: 0.05,
           tick: 11,
@@ -57,7 +57,7 @@ describe('buildGateDutyEncounterStageModel', () => {
       choices: [
         {
           id: 'choice-support',
-          text: 'Steady the courier',
+          text: 'Steady the Courier',
           interventionType: 'supportive',
           probabilityBoost: 0.1,
           essenceCost: 0.05,
@@ -226,7 +226,7 @@ describe('buildGateDutyEncounterStageModel', () => {
       choices: [
         {
           id: 'choice-support',
-          text: 'Steady the courier',
+          text: 'Steady the Courier',
           interventionType: 'supportive',
           probabilityBoost: 0.1,
           essenceCost: 0.05,
@@ -311,7 +311,7 @@ describe('buildGateDutyEncounterStageModel', () => {
           stepIndex: 0,
           stepId: template.steps[0]!.id,
           choiceId: GATE_DUTY_NUDGE_IDS[0].withhold,
-          choiceText: 'Keep your hand folded',
+          choiceText: 'Folded Hand',
           interventionType: 'withdrawn',
           essenceSpent: 0,
           tick: 11,
@@ -320,7 +320,7 @@ describe('buildGateDutyEncounterStageModel', () => {
           stepIndex: 1,
           stepId: template.steps[1]!.id,
           choiceId: GATE_DUTY_NUDGE_IDS[1].force,
-          choiceText: 'Break the courier open before the crowd can invent worse',
+          choiceText: 'Break the Courier Open before the crowd can invent worse',
           interventionType: 'coercive',
           essenceSpent: 0,
           tick: 13,
@@ -341,14 +341,14 @@ describe('buildGateDutyEncounterStageModel', () => {
       choices: [
         {
           id: 'choice-cool',
-          text: 'Cool the gate back into legitimacy',
+          text: 'Cool the Gate back into legitimacy',
           interventionType: 'supportive',
           probabilityBoost: 0.08,
           essenceCost: 0.05,
         },
         {
           id: 'choice-consecrate',
-          text: 'Consecrate authority',
+          text: 'Consecrated Authority',
           interventionType: 'coercive',
           probabilityBoost: 0.12,
           essenceCost: 0.15,
@@ -427,9 +427,9 @@ describe('buildGateDutyEncounterStageModel', () => {
     // THR-1123 — step 2's authored hand. The names carry the retired stances'
     // fiction; the ids are what the consequence tables key on.
     expect(model.nudgePhase?.cards.map(card => card.name).sort()).toEqual([
-      'Cool the gate',
-      'Consecrate authority',
-      'Leave it to the living',
+      'Cool the Gate',
+      'Consecrated Authority',
+      'Left to the Living',
     ].sort());
     expect(model.nudgePhase?.cards.map(card => card.id).sort()).toEqual([
       GATE_DUTY_NUDGE_IDS[2].steady,
@@ -462,7 +462,7 @@ describe('buildGateDutyEncounterStageModel', () => {
       choices: [
         {
           id: 'choice-support',
-          text: 'Steady the courier',
+          text: 'Steady the Courier',
           interventionType: 'supportive',
           probabilityBoost: 0.12,
           essenceCost: 0.05,

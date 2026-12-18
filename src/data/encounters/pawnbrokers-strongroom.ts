@@ -113,7 +113,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'strongroom.tame_the_guard_dog',
-          name: 'Tame The Guard Dog',
+          name: 'Sated Guard Dog',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -129,7 +129,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'strongroom.quiet_the_cellar_stair',
-          name: 'Quiet The Cellar Stair',
+          name: 'Silent Stair',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -204,7 +204,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'strongroom.hold_the_coal_hatch',
-          name: 'Hold The Coal Hatch',
+          name: 'Held Hatch',
           sphere: 'force',
           essenceCost: 0,
           forecastDelta: 0.14,

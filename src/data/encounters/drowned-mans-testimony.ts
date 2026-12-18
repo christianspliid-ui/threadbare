@@ -197,7 +197,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'testimony.loosen_the_rivals_tongue',
-          name: 'Loosen The Rival\'s Tongue',
+          name: "The Rival's Loose Tongue",
           sphere: 'chaos',
           essenceCost: 2,
           forecastDelta: 0.13,
@@ -212,7 +212,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'testimony.call_up_the_dead',
-          name: 'Call Up The Dead',
+          name: 'Voice of the Dead',
           sphere: 'entropy',
           essenceCost: 0,
           forecastDelta: 0.14,

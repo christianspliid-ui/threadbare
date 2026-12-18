@@ -285,7 +285,7 @@ export const ORACLE_WHY_SHE_WATCHES: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'oracle.a_scab_on_his_knee',
-      name: 'A Scab On His Knee',
+      name: 'Scab on His Knee',
       sphere: 'life',
       cost: 1,
       picture: 'generic.mercy',
@@ -295,7 +295,7 @@ export const ORACLE_WHY_SHE_WATCHES: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'oracle.boots_on_the_street',
-      name: 'Boots On The Street',
+      name: 'Boots on the Street',
       sphere: 'force',
       cost: 2,
       picture: 'generic.blade',
@@ -394,7 +394,7 @@ export const ORACLE_READ_IT_TO_ME: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'oracle.two_pages_as_one',
-      name: 'Two Pages As One',
+      name: 'Two Pages as One',
       sphere: 'matter',
       cost: 2,
       picture: 'generic.matter',
@@ -494,7 +494,7 @@ export const ORACLE_THE_EMPTY_PLACE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'oracle.a_page_with_a_blank',
-      name: 'A Page With A Blank',
+      name: 'A Blank Page Ahead',
       sphere: 'time',
       cost: 2,
       picture: 'generic.light',
@@ -592,7 +592,7 @@ export const ORACLE_THE_BRIDGE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'oracle.carts_on_the_pier',
-      name: 'Carts On The Pier',
+      name: 'Carts on the Pier',
       sphere: 'entropy',
       cost: 2,
       picture: 'generic.decay',

@@ -147,7 +147,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'salt.rouse_the_backers',
-          name: 'Rouse The Backers',
+          name: 'Civic Pride',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -163,7 +163,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'salt.cloud_the_tally',
-          name: 'Cloud The Tally',
+          name: 'Tangled Tally',
           sphere: 'chaos',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -272,7 +272,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'salt.weigh_the_coin_true',
-          name: 'Weigh The Coin True',
+          name: 'True Coin',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -289,7 +289,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'salt.stretch_the_hour',
-          name: 'Stretch The Hour',
+          name: 'Late Bell',
           sphere: 'time',
           essenceCost: 1,
           forecastDelta: 0.08,

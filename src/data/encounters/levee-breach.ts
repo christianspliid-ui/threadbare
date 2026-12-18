@@ -136,7 +136,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'levee.stiffen_the_load',
-          name: 'Stiffen The Load',
+          name: 'Firm Load',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -208,7 +208,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'levee.show_the_leak',
-          name: 'Show The Leak',
+          name: 'Shining Seep',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -319,7 +319,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'levee.bolster_the_wall',
-          name: 'Bolster The Wall',
+          name: 'Bolstered Wall',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -333,7 +333,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'levee.hasten_the_dawn',
-          name: 'Hasten The Dawn',
+          name: 'Quick Dawn',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.1,

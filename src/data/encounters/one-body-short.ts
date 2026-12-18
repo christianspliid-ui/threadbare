@@ -112,7 +112,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // `hostSystem` — and this card writes a real `intelligence` record.
     id: 'short.plain_sight',
     libraryCardId: 'card.whisper.signature.light',
-    name: 'Reveal the Fight',
+    name: 'The Fight Laid Bare',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.10,
@@ -152,7 +152,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // keep looking — same verb, different question.
     id: 'short.a_sudden_surge',
     libraryCardId: 'card.boost.signature.energy',
-    name: 'Lend Strength',
+    name: 'Fresh Vigor',
     sphere: 'energy',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -170,7 +170,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // legitimate here because they say different things.
     id: 'short.this_has_happened',
     libraryCardId: 'card.omen.signature.time',
-    name: 'Stir Memory',
+    name: 'Hands That Remember',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.05,
@@ -205,7 +205,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // through this card or not at all. Recorded as a one-off, which the brief
     // permits as a choice; library membership is out of scope for this batch.
     id: 'short.left_for_later',
-    name: 'Bury the Lesson',
+    name: 'Buried Lesson',
     sphere: 'darkness',
     essenceCost: 2,
     forecastDelta: 0.04,
@@ -230,7 +230,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // hand by the traitVariant's addNudgeIds.
     id: 'short.who_they_are',
     libraryCardId: 'card.trait_card.core',
-    name: 'Name the Dead',
+    name: 'Names of the Dead',
     requiredTrait: GRIEF_TRAIT_REF,
     essenceCost: 0,
     forecastDelta: 0.07,

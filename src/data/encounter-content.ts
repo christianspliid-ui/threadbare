@@ -8555,7 +8555,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'sharpen.turn_it_to_the_light',
-            name: 'Tilt it to firelight',
+            name: 'Firelight on Steel',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -8567,7 +8567,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.let_the_flaw_show',
-            name: 'Show the flaw',
+            name: 'Show the Flaw',
             sphere: 'matter',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -8580,7 +8580,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.remember_the_last_edge',
-            name: 'Remember the last edge',
+            name: 'Memory of the Edge',
             sphere: 'mind',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -8592,7 +8592,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.lend_the_dawn_early',
-            name: 'Lend the dawn early',
+            name: 'Early Dawn',
             sphere: 'light',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -8605,7 +8605,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.hold_the_hour',
-            name: 'Hold the hour',
+            name: 'Hold the Hour',
             sphere: 'time',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -8619,7 +8619,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0, the price paid by being this person.
             id: 'sharpen.admit_the_nick',
-            name: 'Admit the nick',
+            name: 'Honest Eye',
             requiredTrait: 'trait.core.core_humility.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -8659,7 +8659,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'sharpen.find_the_rhythm',
-            name: 'Find the rhythm',
+            name: 'Steady Rhythm',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -8671,7 +8671,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.even_the_pressure',
-            name: 'Even the pressure',
+            name: 'Even Pressure',
             sphere: 'force',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -8684,7 +8684,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.take_the_rust_first',
-            name: 'Take the rust first',
+            name: 'Rust Eaten',
             sphere: 'entropy',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -8696,7 +8696,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.keep_the_angle',
-            name: 'Keep the angle',
+            name: 'True Angle',
             sphere: 'order',
             essenceCost: 2,
             forecastDelta: 0.13,
@@ -8709,7 +8709,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'sharpen.warm_the_stone',
-            name: 'Warm the stone',
+            name: 'Warm Stone',
             sphere: 'energy',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -9307,7 +9307,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'ward_camp.steady_the_hand',
-            name: 'Steady the hand',
+            name: 'Steady Hand',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -9319,7 +9319,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.salt_from_the_pack',
-            name: 'Salt from the pack',
+            name: 'Salt from the Pack',
             sphere: 'matter',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -9332,7 +9332,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.hold_the_dark_off',
-            name: 'Hold the dark off',
+            name: 'Hold the Dark Off',
             sphere: 'darkness',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -9344,7 +9344,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.true_the_circle',
-            name: 'True the circle',
+            name: 'True Circle',
             sphere: 'order',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -9357,7 +9357,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.lend_the_line_heat',
-            name: 'Lend the line heat',
+            name: 'Heat in the Line',
             sphere: 'energy',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -9373,7 +9373,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
             // Unlocked either by holding the trait or through the template's
             // traitVariant naming it in `addNudgeIds`.
             id: 'ward_camp.walk_it_again',
-            name: 'Walk it again',
+            name: 'Twice Walked',
             requiredTrait: 'trait.core.core_integrity.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -9412,7 +9412,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `luck` family.
             id: 'ward_camp.a_gap_in_the_wind',
-            name: 'Still the wind',
+            name: 'Still Air',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.luck',
@@ -9424,7 +9424,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.give_it_a_name',
-            name: 'Give it a name',
+            name: 'A Name Spoken',
             sphere: 'spirit',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -9437,7 +9437,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.set_a_star_over_it',
-            name: 'Set a star overhead',
+            name: 'Star Overhead',
             sphere: 'light',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -9449,7 +9449,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.let_it_outlast_dawn',
-            name: 'Outlast the watch',
+            name: 'Outlast the Watch',
             sphere: 'time',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -9462,7 +9462,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'ward_camp.let_the_edges_blur',
-            name: 'Soften the seam',
+            name: 'Hidden Seam',
             sphere: 'chaos',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -10375,7 +10375,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'prayer.steady_the_breath',
-            name: 'Steady the breath',
+            name: 'Steady Breath',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -10387,7 +10387,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.open_the_ear',
-            name: 'Open the ear',
+            name: 'Listening Ear',
             sphere: 'spirit',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -10400,7 +10400,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.lend_the_last_light',
-            name: 'Lend the last light',
+            name: 'Lingering Sun',
             sphere: 'light',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -10413,7 +10413,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.stretch_the_pause',
-            name: 'Stretch the pause',
+            name: 'Long Pause',
             sphere: 'time',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -10426,7 +10426,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.draw_the_dusk_close',
-            name: 'Draw the dusk close',
+            name: 'Gathered Dusk',
             sphere: 'darkness',
             essenceCost: 2,
             forecastDelta: 0.08,
@@ -10439,7 +10439,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0, the price paid by being this person.
             id: 'prayer.expect_an_answer',
-            name: 'Expect an answer',
+            name: 'Hope of an Answer',
             requiredTrait: 'trait.core.core_hope.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -10478,7 +10478,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'prayer.hold_the_quiet',
-            name: 'Hold the quiet',
+            name: 'Hold the Quiet',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -10490,7 +10490,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.set_the_errand_down',
-            name: 'Set the errand down',
+            name: 'Errands Set Down',
             sphere: 'mind',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -10502,7 +10502,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.slow_the_pulse',
-            name: 'Slow the pulse',
+            name: 'Slow Pulse',
             sphere: 'life',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -10514,7 +10514,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.keep_the_hour',
-            name: 'Keep the hour',
+            name: 'Appointed Hour',
             sphere: 'order',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -10527,7 +10527,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'prayer.thin_the_veil',
-            name: 'Thin the veil',
+            name: 'Thin the Veil',
             sphere: 'spirit',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -10541,7 +10541,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0, the price paid by being this person.
             id: 'prayer.take_it_on_faith',
-            name: 'Take it on faith',
+            name: 'Patient Faith',
             requiredTrait: 'trait.core.core_hope.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -11047,7 +11047,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'rest_reflect.steady_the_breath',
-            name: 'Steady the breath',
+            name: 'Easy Breath',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -11059,7 +11059,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.let_the_ache_out',
-            name: 'Loose the ache',
+            name: 'Eased Ache',
             sphere: 'life',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -11072,7 +11072,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.stretch_the_night',
-            name: 'Stretch the night',
+            name: 'Long Night',
             sphere: 'time',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -11085,7 +11085,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.quiet_the_road_behind',
-            name: 'Quiet the road behind',
+            name: 'Quiet Dreams',
             sphere: 'spirit',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -11098,7 +11098,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.bank_the_dark',
-            name: 'Bank the dark',
+            name: 'Deep Dark',
             sphere: 'darkness',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -11113,7 +11113,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
             // Unlocked either by holding the trait or through the template's
             // traitVariant naming it in `addNudgeIds`.
             id: 'rest_reflect.trust_the_morning',
-            name: 'Trust the morning',
+            name: 'Kind Morning',
             requiredTrait: 'trait.core.core_hope.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -11152,7 +11152,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `luck` family.
             id: 'rest_reflect.a_stray_recollection',
-            name: 'Remember one day',
+            name: 'One Clear Day',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.luck',
@@ -11164,7 +11164,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.hold_the_order',
-            name: 'Hold the order',
+            name: 'Hold the Order',
             sphere: 'mind',
             essenceCost: 2,
             forecastDelta: 0.13,
@@ -11177,7 +11177,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.turn_the_coal',
-            name: 'Turn the coal',
+            name: 'Bright Coals',
             sphere: 'light',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -11190,7 +11190,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.let_the_weight_settle',
-            name: 'Settle the weight',
+            name: 'Settle the Weight',
             sphere: 'entropy',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -11203,7 +11203,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'rest_reflect.name_the_dead',
-            name: 'Name the dead',
+            name: 'Names of the Dead',
             sphere: 'spirit',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -11566,7 +11566,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'tend_wounds.steady_the_hands',
-            name: 'Steady the hands',
+            name: 'Steady Hands',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -11578,7 +11578,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.lamp_over_the_table',
-            name: 'Light the table',
+            name: 'Bright Lamp',
             sphere: 'light',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -11591,7 +11591,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.slow_the_bleeding',
-            name: 'Slow the bleeding',
+            name: 'Slowed Bleeding',
             sphere: 'life',
             essenceCost: 3,
             forecastDelta: 0.14,
@@ -11604,7 +11604,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.quiet_the_room',
-            name: 'Quiet the room',
+            name: 'Hushed Room',
             sphere: 'order',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -11617,7 +11617,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.stop_the_clock',
-            name: 'Stop the clock',
+            name: 'Stopped Clock',
             sphere: 'time',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -11630,7 +11630,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0.
             id: 'tend_wounds.hold_them_still',
-            name: 'Hold him still',
+            name: 'Calming Touch',
             requiredTrait: 'trait.core.core_warmth.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -11673,7 +11673,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `strength` family.
             id: 'tend_wounds.one_clean_pull',
-            name: 'Pull it clean',
+            name: 'Clean Pull',
             essenceCost: 1,
             forecastDelta: 0.07,
             imageTag: 'generic.strength',
@@ -11685,7 +11685,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.dull_the_pain',
-            name: 'Dull the pain',
+            name: 'Dulled Pain',
             sphere: 'spirit',
             essenceCost: 3,
             forecastDelta: 0.15,
@@ -11698,7 +11698,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.clean_water',
-            name: 'Clean water',
+            name: 'Clean Water',
             sphere: 'matter',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -11711,7 +11711,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.steady_the_lamp_arm',
-            name: 'Steady the lamp',
+            name: 'Steady Lamp',
             sphere: 'light',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -11723,7 +11723,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'tend_wounds.hold_the_flesh_closed',
-            name: 'Hold the flesh closed',
+            name: 'Closed Wound',
             sphere: 'life',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -11982,7 +11982,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `light` family.
             id: 'scout_perimeter.hold_the_last_light',
-            name: 'Hold the last light',
+            name: 'Late Sunset',
             essenceCost: 1,
             forecastDelta: 0.07,
             imageTag: 'generic.light',
@@ -11994,7 +11994,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.still_the_scrub',
-            name: 'Still the scrub',
+            name: 'Flattened Scrub',
             sphere: 'life',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -12007,7 +12007,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.read_the_prints',
-            name: 'Read the prints',
+            name: 'Tracks in the Earth',
             sphere: 'mind',
             essenceCost: 2,
             forecastDelta: 0.13,
@@ -12020,7 +12020,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.carry_the_sound',
-            name: 'Carry the sound',
+            name: 'Carried Sound',
             sphere: 'energy',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -12033,7 +12033,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.settle_the_dust',
-            name: 'Settle the dust',
+            name: 'Soft Footfall',
             sphere: 'matter',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -12046,7 +12046,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0.
             id: 'scout_perimeter.walk_it_twice',
-            name: 'Walk it twice',
+            name: 'Careful Rounds',
             requiredTrait: 'trait.core.core_humility.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -12085,7 +12085,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `strength` family.
             id: 'scout_perimeter.one_more_pull',
-            name: 'Steady the arms',
+            name: 'Strong Shoulders',
             essenceCost: 1,
             forecastDelta: 0.07,
             imageTag: 'generic.strength',
@@ -12097,7 +12097,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.wake_the_willing',
-            name: 'Wake the willing',
+            name: 'Willing Hands',
             sphere: 'order',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -12110,7 +12110,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.set_the_timber_true',
-            name: 'Set the timber true',
+            name: 'True Timber',
             sphere: 'matter',
             essenceCost: 2,
             forecastDelta: 0.13,
@@ -12123,7 +12123,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.keep_the_arms_warm',
-            name: 'Keep the arms warm',
+            name: 'Warm Arms',
             sphere: 'energy',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -12135,7 +12135,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'scout_perimeter.stretch_the_hours',
-            name: 'Stretch the hours',
+            name: 'Long Hours',
             sphere: 'time',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -13630,7 +13630,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'shrine.count_it_honestly',
-            name: 'Count it honestly',
+            name: 'Honest Count',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -13642,7 +13642,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.feel_the_weight',
-            name: 'Feel the weight',
+            name: 'Weight of Loss',
             sphere: 'spirit',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -13655,7 +13655,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.remember_the_asking',
-            name: 'Remember the asking',
+            name: 'The Asking Remembered',
             sphere: 'mind',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -13674,7 +13674,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
             // permission. Renamed rather than widening the verb list, id and
             // name together so the two cannot drift.
             id: 'shrine.read_the_grain',
-            name: 'Read the grain',
+            name: 'True Grain',
             sphere: 'matter',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -13687,7 +13687,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.count_what_is_going',
-            name: 'Count what is going',
+            name: 'What Will Spoil',
             sphere: 'entropy',
             essenceCost: 2,
             forecastDelta: 0.08,
@@ -13700,7 +13700,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0, the price paid by being this person.
             id: 'shrine.give_the_good_one',
-            name: 'Give the good one',
+            name: 'A Gift That Costs',
             requiredTrait: 'trait.core.core_integrity.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -13739,7 +13739,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'shrine.steady_the_hands',
-            name: 'Steady the hands',
+            name: 'Sure Hands',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -13751,7 +13751,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.keep_the_old_form',
-            name: 'Keep the old form',
+            name: 'The Old Form',
             sphere: 'order',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -13764,7 +13764,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.find_the_hollow',
-            name: 'Find the hollow',
+            name: 'Worn Hollow',
             sphere: 'matter',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -13776,7 +13776,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.warm_it_first',
-            name: 'Warm it first',
+            name: "Body's Warmth",
             sphere: 'life',
             essenceCost: 2,
             forecastDelta: 0.08,
@@ -13793,7 +13793,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
             // permission was standing in for, and keeps the chaos-sphere sense
             // that aiming is the problem.
             id: 'shrine.trust_the_hand',
-            name: 'Trust the hand',
+            name: 'Chance Placing',
             sphere: 'chaos',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -13807,7 +13807,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0, the price paid by being this person.
             id: 'shrine.mean_it_going_down',
-            name: 'Mean it going down',
+            name: 'Plain Sincerity',
             requiredTrait: 'trait.core.core_integrity.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,
@@ -13847,7 +13847,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Shared generic pool — the `focus` family.
             id: 'shrine.outlast_the_cold',
-            name: 'Outlast the cold',
+            name: 'Warm on Cold Stone',
             essenceCost: 1,
             forecastDelta: 0.06,
             imageTag: 'generic.focus',
@@ -13859,7 +13859,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.listen_past_the_wind',
-            name: 'Listen past the wind',
+            name: 'Voice Under the Wind',
             sphere: 'spirit',
             essenceCost: 2,
             forecastDelta: 0.12,
@@ -13872,7 +13872,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.hold_the_last_light',
-            name: 'Hold the last light',
+            name: 'Held Daylight',
             sphere: 'time',
             essenceCost: 2,
             forecastDelta: 0.10,
@@ -13887,7 +13887,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
             // dark come". Same calibration. Waiting for the dark is the act;
             // permitting it was never something the player could do.
             id: 'shrine.wait_for_dark',
-            name: 'Wait for dark',
+            name: 'Early Night',
             sphere: 'darkness',
             essenceCost: 2,
             forecastDelta: 0.09,
@@ -13900,7 +13900,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           },
           {
             id: 'shrine.set_down_the_wanting',
-            name: 'Set down the wanting',
+            name: 'Quiet Wanting',
             sphere: 'mind',
             essenceCost: 2,
             forecastDelta: 0.11,
@@ -13914,7 +13914,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
           {
             // Trait-only card: cost 0, the price paid by being this person.
             id: 'shrine.wait_one_hour_more',
-            name: 'Wait one hour more',
+            name: 'One Hour More',
             requiredTrait: 'trait.core.core_hope.virtue',
             essenceCost: 0,
             forecastDelta: 0.08,

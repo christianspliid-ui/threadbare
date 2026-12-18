@@ -157,7 +157,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'debt.stoke_the_grievance',
-          name: 'Stoke The Grievance',
+          name: 'Burning Debt',
           sphere: 'spirit',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -175,7 +175,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'debt.counsel_patience',
-          name: 'Plant Patience',
+          name: 'Sure Coin',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.06,

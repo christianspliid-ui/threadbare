@@ -119,7 +119,7 @@ const step0TheGodPerceivestheViolence: ActionStep = {
   nudges: [
     {
       id: 'ambush.show_the_driver',
-      name: 'Show The Wounded Driver',
+      name: 'The Wounded Driver',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'mercy_ruthlessness', toward: 'positive' },
@@ -131,7 +131,7 @@ const step0TheGodPerceivestheViolence: ActionStep = {
     },
     {
       id: 'ambush.show_the_cracked_crate',
-      name: 'Show The Cracked Crate',
+      name: 'The Cracked Crate',
       sphere: 'chaos',
       essenceCost: 1,
       forecastDelta: 0.06,

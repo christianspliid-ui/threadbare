@@ -165,7 +165,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bell.remember_the_price',
-          name: 'Remember The Price',
+          name: "Last Season's Price",
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -248,7 +248,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bell.cloud_the_count',
-          name: 'Cloud The Count',
+          name: 'Miscounted Bids',
           sphere: 'chaos',
           essenceCost: 2,
           forecastDelta: 0.13,
@@ -262,7 +262,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bell.hold_the_bell',
-          name: 'Hold The Bell',
+          name: 'Slow Bell',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
