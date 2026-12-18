@@ -949,7 +949,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
     effectLine: 'Their next blow goes where they meant it.',
   },
   'card.mercy.moment.iron': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0.04,
     rider: 'no_crit_fail',
     effectLine: 'The blow that would end them lands somewhere they can spare.',
@@ -1051,7 +1051,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
     effectLine: 'They come through it paying a price, rather than not coming through it.',
   },
   'card.mercy.core': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0,
     rider: 'no_crit_fail',
     effectLine: 'Takes the worst ending off the table. The ordinary ones stay.',
@@ -1067,7 +1067,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   // ── Sphere signatures — each plays as its sphere's mode of power ─
 
   'card.gambit.signature.chaos': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0,
     rider: 'all_or_nothing',
     contextTags: ['wild', 'peril'],
@@ -1080,7 +1080,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
     effectLine: 'Turns the ground against whoever stands in their way.',
   },
   'card.favor.signature.order': {
-    essenceCost: 2,
+    essenceCost: 1,
     forecastDelta: 0.08,
     grants: [
       {

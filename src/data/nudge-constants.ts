@@ -692,6 +692,16 @@ export const DEAL_SPREAD_PRIMARY_ONLY = true;
  */
 export const DEAL_MOMENT_CARDS_MAX = 2;
 
+/**
+ * A dealt hand holds one card for each job (`cardJob` in `engine/encounters/cardJob.ts`):
+ * one that only moves the odds, one floor, one that spares the worst, and so on. The
+ * cards a scene authored hold their jobs first. Christian, 2026-12-18: a scene's
+ * choices "all need to be distinct"; before this 78% of dealt hands held two cards
+ * doing one job (`npm run census:hands`), most often two or three plain odds pushes
+ * at one price. `false` restores the old fill.
+ */
+export const DEAL_ONE_CARD_PER_JOB: boolean = true;
+
 export const DEAL_HAND_MIN = 4;
 export const DEAL_HAND_MAX = 8;
 export const DEAL_HAND_MAX_TOTAL_DELTA = 0.7;

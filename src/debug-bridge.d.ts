@@ -2199,6 +2199,7 @@ export interface DebugBridge {
               | 'type_already_authored'
               | 'type_excluded'
               | 'other_moment'
+              | 'job_taken'
               | 'hand_full'
               | 'delta_budget'
               | 'not_selected';

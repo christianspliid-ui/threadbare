@@ -424,6 +424,7 @@ export function NudgeCard({
           'data-nudge-state': card.selected ? 'selected' : card.state,
           'data-nudge-blocked': card.blockedCode ?? '',
           'data-nudge-keyword': card.keyword ?? '',
+          'data-nudge-job': card.job ?? '',
         },
         picture: {
           tier: artPath ? 'art' : 'fallback',
@@ -438,12 +439,15 @@ export function NudgeCard({
         },
         // THR-1713 D4 — the keyword chip explains itself (Law 12), keyed on the
         // library type; a one-off authored option has no type and no chip.
-        ...(card.keyword
+        // 2026-12-18 — the chip is the card's job mark (`cardJob`): one icon, its word
+        // in the hover. A hand holds one card per job, so no two cards wear one mark.
+        ...(card.job && card.jobLabel
           ? {
               keyword: {
-                label: card.keyword,
-                iconName: card.keywordIconName,
-                ...(card.keywordTypeId ? { tooltipId: `ui.card.keyword.${card.keywordTypeId}` } : {}),
+                label: card.jobLabel,
+                iconName: card.jobIconName,
+                iconOnly: true,
+                tooltipId: `ui.card.job.${card.job}`,
               },
             }
           : {}),

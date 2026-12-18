@@ -119,6 +119,8 @@ import { MANDATE_CARD_HINT } from '../../../data/ascendant-bar-content';
 import { SPHERE_NAMES } from '../../../types/index';
 import { getSpherePoints, rankSpherePoints } from '../../spherePoints';
 import { DEAL_HAND_MAX, NUDGE_ESSENCE_COST_SCALE } from '../../../data/nudge-constants';
+import { cardJob } from '../../encounters/cardJob';
+import { CARD_JOB_DISPLAY } from '../../../data/nudge-card-display';
 import { APOTHEOSIS_ARRIVAL_LINE, APOTHEOSIS_EMPTY_PURSE_LINE } from '../../../data/aspect-content';
 import { fillApotheosisLine } from '../../apotheosisLines';
 import type {
@@ -392,6 +394,8 @@ export function buildNudgeCardModel(
   const cost = effectiveNudgeCost(nudge, accessibleSpheres, costScale);
   const undiscounted = effectiveNudgeCost(nudge, [], costScale);
   const keyword = nudgeCardKeyword(nudge.libraryCardId);
+  const job = cardJob(nudge);
+  const jobMark = job === 'other' ? undefined : CARD_JOB_DISPLAY[job];
   return {
     provenance: dealtProvenanceLine(nudge, repertoireSources),
     id: nudge.id,
@@ -399,6 +403,7 @@ export function buildNudgeCardModel(
     keyword: keyword?.keyword,
     keywordIconName: keyword?.iconName,
     keywordTypeId: keyword?.typeId,
+    ...(jobMark ? { job, jobIconName: jobMark.iconName, jobLabel: jobMark.label } : {}),
     name: enrich(nudge.name),
     effectLine: enrich(nudge.effectLine),
     essenceCost: cost,

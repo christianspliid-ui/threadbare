@@ -210,6 +210,8 @@ export interface CardFaceProvenance {
 /** One chip in the card's kind vocabulary. */
 export interface CardFaceKeyword {
   readonly label: string;
+  /** Draw the icon alone, the label in the hover (`CardKeywordChip.iconOnly`). */
+  readonly iconOnly?: boolean;
   /** The carved icon for the chip's kind (THR-1906). Wins over `icon`. */
   readonly iconName?: IconName;
   /**
@@ -529,6 +531,7 @@ export function CardFace({
                     keyword={model.keyword.label}
                     icon={model.keyword.icon}
                     iconName={model.keyword.iconName}
+                    iconOnly={model.keyword.iconOnly}
                     muted={dimmed}
                     data-testid={`${p}-keyword-${id}`}
                   />
@@ -578,6 +581,7 @@ export function CardFace({
                 keyword={model.keyword.label}
                 icon={model.keyword.icon}
                 iconName={model.keyword.iconName}
+                iconOnly={model.keyword.iconOnly}
                 muted={dimmed}
                 data-testid={`${p}-keyword-${id}`}
               />

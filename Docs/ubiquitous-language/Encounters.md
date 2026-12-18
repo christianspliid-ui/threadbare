@@ -492,6 +492,20 @@ The portion of an attended step's nudge hand supplied by the god's `[[Repertoire
 
 ---
 
+### Card job
+
+**Aliases:** job, job mark, `cardJob`, `CardJob`
+**Also see:** `[[Nudge]]`, `[[Dealt Hand]]`, `[[Rider]]`, `[[Play Profile]]`
+**Status:** canonical
+
+The one thing a scene card does for the player: better odds, a floor, no disaster, all or nothing, in the open, unseen, paid in Doom, wears on them, a debt, a secret learned, a keepsake, healing, an urge, an omen, for later, or (a free card from a trait) their own nature. Read off the card's rules by `cardJob` (`src/engine/encounters/cardJob.ts`), never off its name or type: a Boost and a Stumble both only move the odds, so they do one job.
+
+**A dealt hand holds one card per job** (`DEAL_ONE_CARD_PER_JOB`). The cards a scene authored hold their jobs first; the dealer then never adds a second card for a job the hand already has. Christian, 2026-12-18: a scene's choices "all need to be distinct".
+
+**The job is what the card face shows.** One icon at the top left with the job's name and one plain sentence in its hover (`CARD_JOB_DISPLAY`, `ui.card.job.<job>`). The card type's word (Boost, Insurance) stays in the codex.
+
+---
+
 ### Deal Declaration
 
 **Aliases:** `StepDealDeclaration`, `ActionStep.deal`, the fill declaration

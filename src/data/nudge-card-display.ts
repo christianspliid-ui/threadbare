@@ -22,6 +22,7 @@ import {
   type NudgeCardTypeId,
 } from './nudge-card-library';
 import type { IconName } from './icons/iconRegistry';
+import type { CardJob } from '../engine/encounters/cardJob';
 import type { ArtifactCategory } from '../types/unifiedAction';
 import type { EncounterType } from '../types/encounter';
 import { PIP_ODDS_TIERS, PIP_PENALTY_TIER, oddsPips } from './nudge-pip-vocabulary';
@@ -80,6 +81,33 @@ export const NUDGE_CARD_TYPE_ICON_NAMES: Readonly<Record<NudgeCardTypeId, IconNa
   favor: 'favour',
   fellowship: 'company',
   compulsion: 'compel',
+};
+
+/**
+ * The job mark: what a card does for the player, drawn as one icon on the card with
+ * its words in the hover (`ui.card.job.<job>`). Christian, 2026-12-18: a scene's choices
+ * "all need to be distinct"; 2026-12-11: "move the concept word to the tooltip, use the
+ * icon in the UI". A hand holds one card per job (`DEAL_ONE_CARD_PER_JOB`), so each mark
+ * appears once in a hand. Keyed on `cardJob`, never on the card's type: a Boost and a
+ * Stumble do one job and wear one mark. `'other'` has no mark.
+ */
+export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { readonly label: string; readonly desc: string; readonly iconName: IconName }>> = {
+  odds: { label: 'Better odds', desc: 'Raises the chance this step goes well. Nothing else.', iconName: 'boost' },
+  character: { label: 'Their own nature', desc: 'Raises the chance a little, for free. It comes from a trait this mortal has.', iconName: 'trait' },
+  floor: { label: 'Floor', desc: 'This step cannot end worse than a win at a price.', iconName: 'insurance' },
+  spare: { label: 'No disaster', desc: 'The worst ending cannot happen on this step. An ordinary loss still can.', iconName: 'mercy' },
+  swing: { label: 'All or nothing', desc: 'Removes the middle endings. The step ends very well or very badly.', iconName: 'gambit' },
+  loud: { label: 'In the open', desc: 'Raises the chance a lot. Rivals notice you more.', iconName: 'heavy-hand' },
+  quiet: { label: 'Unseen', desc: 'Raises the chance a little. Rivals notice you less.', iconName: 'veil' },
+  doom: { label: 'Paid in Doom', desc: 'Raises the chance for no essence. The Doom comes sooner.', iconName: 'bargain' },
+  wear: { label: 'Wears on them', desc: 'Raises the chance a lot. The mortal loses some quintessence.', iconName: 'undertow' },
+  debt: { label: 'A debt', desc: 'Raises the chance a little. The mortal then owes someone a favor.', iconName: 'favour' },
+  knowledge: { label: 'A secret learned', desc: 'Raises the chance a little. The mortal learns a secret and keeps it.', iconName: 'reveal' },
+  gift: { label: 'A keepsake', desc: 'Leaves the mortal an item or a spell to keep.', iconName: 'cache' },
+  heal: { label: 'Healing', desc: 'Lifts a wound or weariness the mortal carries.', iconName: 'balm' },
+  drive: { label: 'An urge', desc: 'Changes what the mortal wants or does next.', iconName: 'compel' },
+  omen: { label: 'An omen', desc: 'Changes which stories the world offers next.', iconName: 'omen' },
+  mark: { label: 'For later', desc: 'Plants something hidden that comes out in a later story.', iconName: 'long-game' },
 };
 
 export interface NudgeCardKeyword {

@@ -43,6 +43,8 @@ import {
   cardDisplayTitle,
   nudgeCardType,
 } from '../../data/nudge-card-library';
+import { cardJob } from './cardJob';
+import type { CardJob } from './cardJob';
 import type { RepertoireEntry } from '../nudgeCardRepertoire';
 import { buildRepertoire, echoCardsFromDefinitions } from '../nudgeCardRepertoire';
 import type { EssenceEarnedBySphere } from '../../types/influence';
@@ -54,6 +56,7 @@ import {
   DEAL_HAND_MAX,
   DEAL_HAND_MAX_TOTAL_DELTA,
   DEAL_MOMENT_CARDS_MAX,
+  DEAL_ONE_CARD_PER_JOB,
   DEAL_PROVENANCE_BONUS,
   DEAL_SPHERE_COMMON_WEIGHT,
   DEAL_SPHERE_COVERAGE_MIN,
@@ -120,6 +123,8 @@ export type DealEliminationReason =
   | 'type_excluded'
   /** A moment card for another Reach than the step tests. */
   | 'other_moment'
+  /** Another card in the hand already does this card's job (`cardJob`). */
+  | 'job_taken'
   | 'hand_full'
   | 'delta_budget'
   | 'not_selected';
@@ -316,7 +321,8 @@ export function dealHandMaxTotalDeltaFor(step: Pick<ActionStep, 'handMaxTotalDel
  *    difficulty band, THR-2212) + earned-provenance bonus,
  *    with a deterministic tie-break on member id.
  * 3. **Constrained fill.** Take in score order while the composed hand stays
- *    inside the hand ceiling and under the delta budget. Variety rules (sphere
+ *    inside the hand ceiling and under the delta budget, and never a second card
+ *    for a job the hand already holds (`cardJob`, `DEAL_ONE_CARD_PER_JOB`). Variety rules (sphere
  *    spread, at least one ungated common card) are applied as *preferences
  *    within* that budget rather than as hard gates, because a hard gate on a
  *    thin repertoire would deal nothing at all — the fail-soft reading of the
@@ -435,12 +441,21 @@ export function dealHand(
   );
   let commonSoFar = authored.filter((n) => n.sphere === undefined).length;
 
+  // One card per job: a hand of five cards that all only move the odds is one
+  // decision, not five (Christian, 2026-12-18). The cards the scene authored hold
+  // their jobs first, so the fill never doubles one of them either.
+  const jobsSoFar = new Set<CardJob>(authored.map((n) => cardJob(n)));
+  const jobOf = (c: Scored): CardJob => cardJob(c.profile);
+  const jobFree = (c: Scored): boolean => !DEAL_ONE_CARD_PER_JOB || !jobsSoFar.has(jobOf(c));
+
   const wouldFit = (c: Scored): boolean =>
-    delta + c.profile.forecastDelta <= dealHandMaxTotalDeltaFor(step) + 1e-9;
+    jobFree(c) && delta + c.profile.forecastDelta <= dealHandMaxTotalDeltaFor(step) + 1e-9;
+  const whyNot = (c: Scored): DealEliminationReason => (jobFree(c) ? 'delta_budget' : 'job_taken');
 
   const take = (c: Scored): void => {
     taken.push(c);
     takenIds.add(c.cardId);
+    jobsSoFar.add(jobOf(c));
     delta += c.profile.forecastDelta;
     if (c.member.sphere) spheresSoFar.add(c.member.sphere);
     // A moment card is not the god's "one ungated common card": that preference
@@ -454,7 +469,7 @@ export function dealHand(
     if (c.member.reach === undefined) continue;
     const momentsTaken = taken.length;
     if (momentsTaken >= DEAL_MOMENT_CARDS_MAX || requested >= room || !wouldFit(c)) {
-      skipped.set(c.cardId, wouldFit(c) ? 'hand_full' : 'delta_budget');
+      skipped.set(c.cardId, wouldFit(c) ? 'hand_full' : whyNot(c));
       continue;
     }
     take(c);
@@ -489,7 +504,7 @@ export function dealHand(
       continue;
     }
     if (!wouldFit(c)) {
-      skipped.set(c.cardId, 'delta_budget');
+      skipped.set(c.cardId, whyNot(c));
       continue;
     }
     take(c);

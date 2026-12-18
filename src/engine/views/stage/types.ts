@@ -730,6 +730,16 @@ export interface EncounterStageNudgeCardModel {
    * `ui.card.keyword.<typeId>` hover. Present whenever `keyword` is.
    */
   keywordTypeId?: string;
+  /**
+   * What the card does for the player (`cardJob`): keys the job mark on the face and
+   * its `ui.card.job.<job>` hover. Set on every card, authored one-offs included;
+   * absent only for a card that does nothing a mark can name.
+   */
+  job?: string;
+  /** The job mark's icon. Present whenever `job` is. */
+  jobIconName?: IconName;
+  /** The job mark's word, read by the hover and by assistive tech. Present whenever `job` is. */
+  jobLabel?: string;
   name: string;
   /*
    * The `fiction` carrier is **gone** (THR-1225), together with
