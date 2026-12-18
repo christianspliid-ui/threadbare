@@ -179,6 +179,8 @@ export interface TargetActionParams {
   primarySphere: SphereName;
   /** Avatar position (for range gating) — omit to skip range gating */
   avatarPos?: HexPosition;
+  /** The god's circle of influence in hexes now (`godsCircleRadius`); a `circle` card lands this far. Omit: the god's own hex. */
+  circleRadius?: number;
   /** Player's accessible spheres (for sphere gating) */
   accessibleSpheres: readonly SphereName[];
   /** Per-hex layer revelation state. Key: hexKey(col,row). Omit to skip revelation gating. */
@@ -579,7 +581,7 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
     // A thread carries the god's hand: a threaded target is never out of reach.
     const presenceBinds = TARGET_ACTION_CONSTANTS.PRESENCE_GATES_PEOPLE_AND_PLACES && existingThreadTier == null;
     // The card's own reach: null = anywhere (`card-reach-content.ts`).
-    const cardReach = cardReachHexes(template.id);
+    const cardReach = cardReachHexes(template.id, params.circleRadius);
     const targetPos = target.position ?? (presenceBinds ? target.standsAt ?? null : null);
     if (avatarPos && targetPos) {
       hexDist = hexDistance(avatarPos, targetPos);
