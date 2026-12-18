@@ -30,8 +30,9 @@
 
 import { repertoireContextOf } from '../../cardDeck';
 import { cardDisplayTitle } from '../../../data/nudge-card-library';
-import { cardOddsScaleFor } from '../../godsHandWeight';
+import { cardOddsScaleFor, heldStoryDifficultyRise } from '../../godsHandWeight';
 import { circleHandScaleFor, godsCircleTooltip, readGodsCircle } from '../../godsCircle';
+import { heldGroundTooltip, readHeldGround } from '../../heldGround';
 import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import { formatEssenceLabel } from '../../../data/essence-format';
@@ -1063,12 +1064,25 @@ export function buildNudgePhaseModel(
     ? { inside: circleReading.inside, tooltip: godsCircleTooltip(circleReading, graph.getNode(actorId)?.name ?? 'She') }
     : null;
 
+  // Held ground: shown only on a step it can ease (a held story step) and once the god holds a place.
+  const godId = gameState?.ascendantId;
+  const groundReading = godId && (heldStoryDifficultyRise(graph, actorId, template, step) > 0 || circleReading)
+    ? readHeldGround(graph, godId, actorId)
+    : null;
+  const groundKeeper = groundReading && groundReading.place.keeperId !== godId
+    ? graph.getNode(groundReading.place.keeperId)?.name ?? null
+    : null;
+  const groundMark = groundReading
+    ? { on: groundReading.on, tooltip: heldGroundTooltip(groundReading, graph.getNode(actorId)?.name ?? 'She', groundKeeper) }
+    : null;
+
   return {
     actionId: activeAction.actionId,
     templateId: template.id,
     stepIndex: activeAction.currentStep,
     ...(climaxLine ? { climaxLine } : {}),
     ...(circleMark ? { godsCircle: circleMark } : {}),
+    ...(groundMark ? { heldGround: groundMark } : {}),
     motive,
     testPanel: {
       reach: stepReach,

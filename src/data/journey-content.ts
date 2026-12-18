@@ -78,8 +78,8 @@ const CALL_AWAKENING: JourneyBeatTemplate = {
       key: 'ambitious_call',
       label: 'The Ambitious Awakening',
       score: scoreAmbitious,
-      setupProse: 'Something has changed. Since the thread was woven, the world feels different — sharper, more demanding. Dreams of greatness whisper at the edges of sleep, and every crossroad seems to lead somewhere important.',
-      tensionProse: 'The call comes not as a thunderbolt, but as a quiet certainty: this life was meant for more. The question is not whether to answer, but how.',
+      setupProse: 'The First has started wanting more than {they} {have}. Since you bound {them}, {they} keep{s} track of who holds power here and how it was won.',
+      tensionProse: '{They} mean{s} to rise. What is undecided is how fast, and over whom.',
       choices: [
         {
           id: 'call_embrace',
@@ -93,7 +93,7 @@ const CALL_AWAKENING: JourneyBeatTemplate = {
         },
         {
           id: 'call_cautious',
-          text: 'Accept cautiously — prepare before acting',
+          text: 'Accept cautiously: prepare before acting',
           godVoice: 'Patience is not weakness. Gather your strength.',
           effects: {
             interventionType: 'supportive',
@@ -116,8 +116,8 @@ const CALL_AWAKENING: JourneyBeatTemplate = {
       key: 'reluctant_call',
       label: 'The Reluctant Awakening',
       score: scorePowerLow,
-      setupProse: 'The world has not been kind, and the thread feels like just another burden. Who asks a nobody to save anything? Who threads fate around someone who can barely save themselves?',
-      tensionProse: 'Yet the thread tugs. Not demanding — inviting. As if something vast and patient is saying: you are more than you know.',
+      setupProse: 'The First has had a hard few years and does not see why a god would pick {them}. {They} {have} trouble enough keeping {themselves} fed.',
+      tensionProse: '{They} {have} not refused you. {They} keep{s} looking toward the road out of town.',
       choices: [
         {
           id: 'call_encourage',
@@ -131,7 +131,7 @@ const CALL_AWAKENING: JourneyBeatTemplate = {
         },
         {
           id: 'call_push',
-          text: 'Force {their} hand — create a crisis only {they} can solve',
+          text: 'Force {their} hand: create a crisis only {they} can solve',
           godVoice: 'No more hiding. The world needs you whether you agree or not.',
           effects: {
             interventionType: 'coercive',
@@ -164,8 +164,8 @@ const CALL_FALLBACK: JourneyBeatTemplate = {
       score: scoreGeneric,
       // THR-2198: the beat fires after the first chapters, so it names what has already
       // begun rather than announcing a start ("the journey begins" read out of order).
-      setupProse: 'The thread between god and mortal has hummed since the day it was woven. What began then has grown into a story that will reshape this corner of the world.',
-      tensionProse: 'Since the binding, The First has stood between an old life and a road not yet walked, and the road is calling louder.',
+      setupProse: 'The First has carried your thread since the day you bound {them}, and people nearby have started to notice.',
+      tensionProse: 'The First can go back to the old life or take the road, but not both for much longer.',
       choices: [
         {
           id: 'call_guide',
@@ -194,12 +194,12 @@ const TRIALS_RISING_STAR: JourneyBeatTemplate = {
       scenes: ['conflict', 'court'],
       label: 'Rising Star',
       score: (s) => scorePowerHigh(s) * 0.5 + scoreInfluenceHigh(s) * 0.5,
-      setupProse: 'Word spreads. The First\'s name carries weight now — earned through deeds and sealed by the thread that connects {them} to something greater. But rising stars attract attention, and not all of it welcome.',
-      tensionProse: 'A rival emerges — someone who sees the First not as an ally but as an obstacle. The confrontation is inevitable.',
+      setupProse: 'The First is known now. People repeat what {they} did, and some of the people listening would rather {they} had not done it.',
+      tensionProse: 'One listener has decided to stop {them}. The two will meet soon, and not as friends.',
       choices: [
         {
           id: 'trials_diplomacy',
-          text: 'Counsel diplomacy — turn the rival into an ally',
+          text: 'Counsel diplomacy: turn the rival into an ally',
           godVoice: 'Strength need not crush. Sometimes it embraces.',
           effects: {
             interventionType: 'supportive',
@@ -234,8 +234,8 @@ const TRIALS_RISING_STAR: JourneyBeatTemplate = {
       scenes: ['travel', 'conflict'],
       label: 'The Lonely Climb',
       score: scoreLoneWolf,
-      setupProse: 'Power comes, but at a cost. The First stands taller than those around {them}, and the distance between grows with each victory. Allies are few. The path is solitary.',
-      tensionProse: 'A moment of vulnerability: the First must trust someone, or continue alone into increasingly dangerous territory.',
+      setupProse: 'The First has won more than those around {them}, and it has been noticed. Fewer people sit at {their} table than a year ago.',
+      tensionProse: '{They} need{s} help with what comes next. Asking for it means trusting someone with a weakness.',
       choices: [
         {
           id: 'trials_send_ally',
@@ -280,12 +280,12 @@ const TRIALS_TEMPTATION: JourneyBeatTemplate = {
       scenes: ['court', 'labour'],
       label: 'The Temptation of Power',
       score: (s) => scorePowerHigh(s) * 0.4 + scoreAmbitious(s) * 0.6,
-      setupProse: 'A shortcut presents itself. Power, influence, safety — all within reach. The price is steep, but the First has paid steep prices before.',
-      tensionProse: 'The choice crystallizes: take what is offered and risk corruption, or walk the harder path and keep faith with what {they} believe{s}.',
+      setupProse: 'The First has been offered a shortcut: money, a title or a safe place, for a price {they} would not have paid a year ago.',
+      tensionProse: '{They} can take it and owe a debt of the wrong kind, or refuse and do the work the slow way.',
       choices: [
         {
           id: 'trials_warn',
-          text: 'Send a warning — this gift has teeth',
+          text: 'Send a warning: this gift has teeth',
           godVoice: 'What is freely given is rarely free. Look deeper.',
           effects: {
             interventionType: 'supportive',
@@ -295,7 +295,7 @@ const TRIALS_TEMPTATION: JourneyBeatTemplate = {
         },
         {
           id: 'trials_allow',
-          text: 'Let {them} take it — sometimes the dark path teaches most',
+          text: 'Let {them} take it: sometimes the dark path teaches most',
           godVoice: 'Wisdom sometimes wears thorns.',
           effects: {
             interventionType: 'withdrawn',
@@ -329,8 +329,8 @@ const TRIALS_FALLBACK: JourneyBeatTemplate = {
       key: 'generic_trial',
       label: 'The Road Continues',
       score: scoreGeneric,
-      setupProse: 'Another step on the long road. The First grows through each challenge, though the destination remains unclear.',
-      tensionProse: 'A choice must be made. There is no wrong answer — only different stories.',
+      setupProse: 'The First is on the road again, with the last trouble behind {them} and the next one not yet in sight.',
+      tensionProse: 'There is a fork ahead and no one to ask. Either way will do; each leads somewhere different.',
       choices: [
         {
           id: 'trials_support',
@@ -359,8 +359,8 @@ const CRISIS_SHADOW: JourneyBeatTemplate = {
       scenes: ['court', 'conflict'],
       label: 'The Price of Hubris',
       score: (s) => scorePowerHigh(s) * 0.6 + scoreInfluenceHigh(s) * 0.4,
-      setupProse: 'Success has bred certainty, and certainty has bred blindness. The First stands at the height of {their} power — exactly where the fall begins.',
-      tensionProse: 'Everything comes due at once. Alliances fray, enemies converge, and the First discovers that power without wisdom is a tower built on sand.',
+      setupProse: 'The First has won often enough to stop checking. {They} no longer ask{s} who is unhappy with how things stand.',
+      tensionProse: 'It comes due in one week. An ally leaves, two enemies agree with each other, and the plan that always worked does not.',
       choices: [
         {
           id: 'crisis_shield',
@@ -375,7 +375,7 @@ const CRISIS_SHADOW: JourneyBeatTemplate = {
         },
         {
           id: 'crisis_let_fall',
-          text: 'Let the crisis run its course — {they} need{s} this lesson',
+          text: 'Let the crisis run its course: {they} need{s} this lesson',
           godVoice: 'Pain is a teacher I cannot replace.',
           effects: {
             interventionType: 'withdrawn',
@@ -400,12 +400,12 @@ const CRISIS_SHADOW: JourneyBeatTemplate = {
       scenes: ['conflict', 'travel', 'rest'],
       label: 'The Desperate Hour',
       score: scorePowerLow,
-      setupProse: 'The journey has taken everything. Strength is spent, allies are scattered, and the darkness that has always been waiting finally closes in.',
-      tensionProse: 'This is the bottom. The First must find something — anything — to keep going, or the thread will unravel.',
+      setupProse: 'The First has nothing left. {Their} strength is spent, {their} allies are gone, and the people hunting {them} are close.',
+      tensionProse: '{They} need{s} one reason to get up tomorrow. If {they} find{s} none, your thread ends here.',
       choices: [
         {
           id: 'crisis_surge',
-          text: 'Pour divine energy into {them} — {they} must survive',
+          text: 'Pour divine energy into {them}: {they} must survive',
           godVoice: 'I chose you. I will not let you end here.',
           effects: {
             interventionType: 'supportive',
@@ -426,7 +426,7 @@ const CRISIS_SHADOW: JourneyBeatTemplate = {
         },
         {
           id: 'crisis_silence',
-          text: 'Say nothing — this crucible will forge {them} or break {them}',
+          text: 'Say nothing: this crucible will forge {them} or break {them}',
           effects: {
             interventionType: 'withdrawn',
             consequenceProse: 'Silence from the heavens. The First faces {their} darkest hour truly alone.',
@@ -447,8 +447,8 @@ const CRISIS_FALLBACK: JourneyBeatTemplate = {
       key: 'generic_crisis',
       label: 'The Crucible',
       score: scoreGeneric,
-      setupProse: 'The journey darkens. What seemed like progress reveals itself as preparation — preparation for this, the moment where everything hangs in the balance.',
-      tensionProse: 'The First must face what {they} fear{s} most. There is no path around it, only through.',
+      setupProse: 'The First sees now that everything so far was practice. The real test is in front of {them}.',
+      tensionProse: 'It is the thing {they} fear{s} most, and there is no road around it.',
       choices: [
         {
           id: 'crisis_help',
@@ -477,8 +477,8 @@ const ORDEAL_PEAK: JourneyBeatTemplate = {
       scenes: ['conflict', 'court'],
       label: 'The Ordeal of the Mighty',
       score: (s) => scorePowerHigh(s) * 0.5 + scoreInfluenceHigh(s) * 0.3 + scoreDivineBond(s) * 0.2,
-      setupProse: 'Everything has led to this. The First stands at the culmination of {their} journey — powerful, tested, and facing the one challenge that all {their} strength may not be enough to overcome.',
-      tensionProse: 'The ordeal demands everything. Not just strength but wisdom, not just courage but sacrifice. The thread between god and mortal strains under the weight of what must be decided.',
+      setupProse: 'The First has reached the end of the road {they} set out on. {They} {is} stronger than {they} {have} ever been, and it may not be enough.',
+      tensionProse: 'Strength alone will not do it. Something has to be given up, and {they} must choose what.',
       choices: [
         // THR-2226 — each choice is a lean on the roll, never a result (Law 10).
         {
@@ -534,8 +534,8 @@ const ORDEAL_PEAK: JourneyBeatTemplate = {
       scenes: ['worship', 'labour', 'rest'],
       label: 'The Ordeal of the Humble',
       score: (s) => scorePowerLow(s) * 0.4 + scoreDistant(s) * 0.3 + scoreGeneric(s) * 0.3,
-      setupProse: 'The ordeal comes not as a great battle but as a quiet reckoning. The First, who has never been mighty, faces something that requires not power but heart.',
-      tensionProse: 'This is the moment that defines {them}. Not strength against strength, but will against despair. The thread is thin here — the god\'s reach barely extends this far.',
+      setupProse: 'The First\'s hardest day is not a battle. {They} {have} never been strong, and today strength is no use anyway.',
+      tensionProse: '{They} must keep going when stopping would be easier. {They} {is} far from you here, and your reach is thin.',
       choices: [
         // THR-2226 — each choice is a lean on the roll, never a result (Law 10).
         {
@@ -600,12 +600,12 @@ const RETURN_CONVERGENCE: JourneyBeatTemplate = {
       key: 'triumphant_return',
       label: 'Triumphant Return',
       score: (s) => scorePowerHigh(s) * 0.3 + scoreInfluenceHigh(s) * 0.3 + scoreDivineBond(s) * 0.4,
-      setupProse: 'The journey is complete. The First returns not as the uncertain soul who answered the call, but as something more — forged by trial, tempered by crisis, defined by the ordeal.',
-      tensionProse: 'The world has changed in {their} absence, and {they} {have} changed more. The question now is not what {they} {have} become, but what {they} will do with it.',
+      setupProse: 'The First comes home. {They} left unsure of {themselves}; {they} come{s} back having been tested and having held.',
+      tensionProse: 'Home has changed while {they} travelled, and {they} {have} changed more. What happens now is up to {them}.',
       choices: [
         {
           id: 'return_bless',
-          text: 'Bless {their} return — let the world know your champion',
+          text: 'Bless {their} return: let the world know your champion',
           godVoice: 'You have exceeded even my hopes. Go now, and be magnificent.',
           effects: {
             interventionType: 'supportive',
@@ -614,7 +614,7 @@ const RETURN_CONVERGENCE: JourneyBeatTemplate = {
         },
         {
           id: 'return_release',
-          text: 'Release {them} from the intensity of the thread — {they} {have} earned {their} freedom',
+          text: 'Release {them} from the intensity of the thread: {they} {have} earned {their} freedom',
           effects: {
             interventionType: 'withdrawn',
             consequenceProse: 'The thread loosens. Not severed, but relaxed. The First is free to choose {their} own path, carrying the journey\'s lessons.',
@@ -626,12 +626,12 @@ const RETURN_CONVERGENCE: JourneyBeatTemplate = {
       key: 'bittersweet_return',
       label: 'Bittersweet Return',
       score: (s) => scoreDistant(s) * 0.4 + scoreLoneWolf(s) * 0.3 + scoreGeneric(s) * 0.3,
-      setupProse: 'The journey ends, but not as anyone imagined. The First has survived — grown, even — but the cost is written in every line of {their} face, every scar {they} bear{s}.',
-      tensionProse: 'What remains is enough. Not the triumph {they} might have won, but something quieter: wisdom, endurance, and the knowledge that {they} faced the worst and did not break entirely.',
+      setupProse: 'The First comes home alive. It cost more than anyone planned, and it shows in {their} face and {their} scars.',
+      tensionProse: 'It was not a triumph. {They} met the worst of it and did not break, and {they} know{s} it.',
       choices: [
         {
           id: 'return_comfort',
-          text: 'Offer comfort through the thread — {they} {have} done enough',
+          text: 'Offer comfort through the thread: {they} {have} done enough',
           godVoice: 'Rest now. You have carried more than any mortal should.',
           effects: {
             interventionType: 'supportive',
@@ -663,12 +663,12 @@ const CALL_DIVINE_SPARK: JourneyBeatTemplate = {
       scenes: ['worship', 'rest'],
       label: 'The Devoted Spark',
       score: scoreDivineBond,
-      setupProse: 'It begins as warmth. Not physical — something deeper, as though the soul itself has been touched by a hand that spans the cosmos. The First looks up and, for a single heartbeat, sees the world as the divine sees it.',
-      tensionProse: 'The vision fades but the warmth remains. {They} know{s}, now, that {they} {is} not alone — and that this connection comes with a purpose {they} cannot yet fathom.',
+      setupProse: 'The First feels warmth with no fire near. For a moment {they} see{s} the valley from above, every roof and road at once, the way you see it.',
+      tensionProse: 'Then it is gone. {They} know{s} someone is watching, and that it wants something from {them}.',
       choices: [
         {
           id: 'spark_reveal',
-          text: 'Reveal more of yourself — show {them} the scope of what is at stake',
+          text: 'Reveal more of yourself: show {them} the scope of what is at stake',
           godVoice: 'I have watched worlds rise and fall. This one — your world — matters to me.',
           effects: {
             interventionType: 'supportive',
@@ -679,7 +679,7 @@ const CALL_DIVINE_SPARK: JourneyBeatTemplate = {
         },
         {
           id: 'spark_mystery',
-          text: 'Remain mysterious — let wonder drive {them} forward',
+          text: 'Remain mysterious: let wonder drive {them} forward',
           godVoice: '...',
           effects: {
             interventionType: 'withdrawn',
@@ -702,12 +702,12 @@ const CALL_BURDEN: JourneyBeatTemplate = {
       scenes: ['court', 'labour'],
       label: 'The Weight of Expectations',
       score: scoreInfluenceHigh,
-      setupProse: 'The hopes of others already rest on {them}. Now comes another weight: the thread, pulling toward a destiny far grander and more terrible than any mortal obligation.',
-      tensionProse: 'The people who depend on {them} cannot know what this thread means. The call demands a choice between the duties {they} chose and the destiny that chose {them}.',
+      setupProse: 'The First already has people who depend on {them}. Now there is your thread as well, and it pulls the other way.',
+      tensionProse: '{They} cannot say what the thread is. Sooner or later {they} must choose which duty comes first.',
       choices: [
         {
           id: 'burden_ease',
-          text: 'Lighten {their} burden — arrange mortal affairs to free {them}',
+          text: 'Lighten {their} burden: arrange mortal affairs to free {them}',
           godVoice: 'Your old life will not suffer. I have seen to it.',
           effects: {
             interventionType: 'supportive',
@@ -717,7 +717,7 @@ const CALL_BURDEN: JourneyBeatTemplate = {
         },
         {
           id: 'burden_demand',
-          text: 'Demand {they} choose — the thread or the world',
+          text: 'Demand {they} choose: the thread or the world',
           godVoice: 'You cannot serve two masters. Choose.',
           effects: {
             interventionType: 'coercive',
@@ -727,7 +727,7 @@ const CALL_BURDEN: JourneyBeatTemplate = {
         },
         {
           id: 'burden_let_carry',
-          text: 'Let {them} carry both — mortal and divine',
+          text: 'Let {them} carry both: mortal and divine',
           effects: {
             interventionType: 'withdrawn',
             consequenceProse: 'No relief comes. The First must find a way to hold two worlds together — or watch one collapse.',
@@ -748,8 +748,8 @@ const CALL_PROPHECY: JourneyBeatTemplate = {
       scenes: ['rest', 'worship'],
       label: 'The Omen',
       score: (s: StateSnapshot) => scoreGeneric(s) * 0.5 + scoreAmbitious(s) * 0.5,
-      setupProse: 'A dead bird on the threshold. A mirror that shows a stranger\'s face. A dream of fire that leaves ash on the pillow. The omens arrive before the understanding does.',
-      tensionProse: 'The world is speaking in symbols, and the First is learning to listen. The thread hums with the urgency of a message not yet received.',
+      setupProse: 'A dead bird on the threshold. A stranger\'s face in the mirror. A dream of fire, and ash on the pillow in the morning.',
+      tensionProse: 'The First knows these are signs and does not yet know of what. {They} {is} starting to pay attention.',
       choices: [
         {
           id: 'prophecy_interpret',
@@ -763,7 +763,7 @@ const CALL_PROPHECY: JourneyBeatTemplate = {
         },
         {
           id: 'prophecy_obscure',
-          text: 'Deepen the mystery — let the omens grow stranger',
+          text: 'Deepen the mystery: let the omens grow stranger',
           godVoice: 'Not yet. You are not ready to understand.',
           effects: {
             interventionType: 'coercive',
@@ -773,7 +773,7 @@ const CALL_PROPHECY: JourneyBeatTemplate = {
         },
         {
           id: 'prophecy_silence',
-          text: 'Send no guidance — let {them} wrestle with uncertainty',
+          text: 'Send no guidance: let {them} wrestle with uncertainty',
           effects: {
             interventionType: 'withdrawn',
             consequenceProse: 'The omens remain opaque. The First must decide for {themselves} what it all means.',
@@ -796,12 +796,12 @@ const TRIALS_BOND_TEST: JourneyBeatTemplate = {
       scenes: ['travel', 'rest'],
       label: 'The Bond Tested',
       score: scoreDivineBond,
-      setupProse: 'The journey has brought the First close to someone unexpected — a companion whose presence changes the calculus of every decision. Now circumstance conspires to tear them apart.',
-      tensionProse: 'The companion stands at a crossroads that leads away from the First\'s path. To follow would mean abandoning the thread\'s pull. To stay the course means losing something precious.',
+      setupProse: 'The First has found a companion on the road and no longer decides anything alone. The companion has been called away.',
+      tensionProse: 'To follow means leaving the road you set. To stay on it means losing the companion.',
       choices: [
         {
           id: 'bond_preserve',
-          text: 'Bend the thread — allow a detour to preserve the bond',
+          text: 'Bend the thread: allow a detour to preserve the bond',
           godVoice: 'The journey can wait. This cannot.',
           effects: {
             interventionType: 'supportive',
@@ -812,7 +812,7 @@ const TRIALS_BOND_TEST: JourneyBeatTemplate = {
         },
         {
           id: 'bond_break',
-          text: 'Tighten the thread — the mission comes first',
+          text: 'Tighten the thread: the mission comes first',
           godVoice: 'You were chosen for a reason. That reason is not friendship.',
           effects: {
             interventionType: 'coercive',
@@ -822,7 +822,7 @@ const TRIALS_BOND_TEST: JourneyBeatTemplate = {
         },
         {
           id: 'bond_let_choose',
-          text: 'Let {them} decide — this is a mortal choice',
+          text: 'Let {them} decide: this is a mortal choice',
           effects: {
             interventionType: 'withdrawn',
             consequenceProse: 'The First stands at the fork and chooses with nothing but {their} own heart to guide {them}.',
@@ -843,12 +843,12 @@ const TRIALS_DISCOVERY: JourneyBeatTemplate = {
       scenes: ['conflict', 'labour'],
       label: 'The Hidden Talent',
       score: (s: StateSnapshot) => scorePowerHigh(s) * 0.3 + scoreAmbitious(s) * 0.7,
-      setupProse: 'In the heat of a trial, something unexpected happens. A power stirs that the First did not know {they} possessed — raw, untrained, and dangerous.',
-      tensionProse: 'The new ability could change everything, but it comes without a manual. Using it recklessly could destroy as easily as it saves.',
+      setupProse: 'In the middle of a fight, the First does something {they} did not know {they} could do. It is strong, and {they} cannot control it.',
+      tensionProse: 'It could win the next fight for {them}. It could also hurt whoever stands closest.',
       choices: [
         {
           id: 'discovery_guide',
-          text: 'Guide the awakening — shape it before it spirals',
+          text: 'Guide the awakening: shape it before it spirals',
           godVoice: 'Easy. Slowly. Let me show you what you are.',
           effects: {
             interventionType: 'supportive',
@@ -858,7 +858,7 @@ const TRIALS_DISCOVERY: JourneyBeatTemplate = {
         },
         {
           id: 'discovery_unleash',
-          text: 'Let it explode — see what {they} become{s} without limits',
+          text: 'Let it explode: see what {they} become{s} without limits',
           godVoice: 'Let go.',
           effects: {
             interventionType: 'coercive',
@@ -881,12 +881,12 @@ const TRIALS_DISCOVERY: JourneyBeatTemplate = {
       scenes: ['travel', 'worship', 'labour'],
       label: 'The World\'s Secret',
       score: (s: StateSnapshot) => scoreGeneric(s) * 0.5 + scoreLoneWolf(s) * 0.5,
-      setupProse: 'A scroll found in ruins. A dying stranger\'s confession. A pattern in the stars that only the First can see. The world cracks open and reveals a truth that was never meant for mortal eyes.',
-      tensionProse: 'The knowledge is dangerous. Others have died for it, or killed to keep it hidden. The First must decide what to do with a truth that burns.',
+      setupProse: 'The First has learned something not meant for {them}: from a scroll in a ruin, or a dying stranger, or a pattern only {they} can see.',
+      tensionProse: 'People have been killed to keep it quiet. {They} must decide who to tell, if anyone.',
       choices: [
         {
           id: 'secret_protect',
-          text: 'Help {them} understand the danger — and protect the knowledge',
+          text: 'Help {them} understand the danger and protect the knowledge',
           godVoice: 'That truth has teeth. Guard it carefully.',
           effects: {
             interventionType: 'supportive',
@@ -897,7 +897,7 @@ const TRIALS_DISCOVERY: JourneyBeatTemplate = {
         },
         {
           id: 'secret_share',
-          text: 'Encourage {them} to spread the truth — knowledge should be free',
+          text: 'Encourage {them} to spread the truth: knowledge should be free',
           godVoice: 'Secrets are chains. Break them.',
           effects: {
             interventionType: 'coercive',
@@ -930,12 +930,12 @@ const CRISIS_BETRAYAL: JourneyBeatTemplate = {
       scenes: ['court'],
       label: 'The Knife in the Back',
       score: (s: StateSnapshot) => scoreInfluenceHigh(s) * 0.6 + scoreDivineBond(s) * 0.4,
-      setupProse: 'The betrayal comes from the last person the First expected. Someone {they} trusted — someone the thread itself seemed to sanction — reveals their true face.',
-      tensionProse: 'Alliances crumble. The network of trust the First built over countless trials is severed at a critical node. The question is not revenge, but survival.',
+      setupProse: 'The First has been betrayed by someone {they} trusted, someone you had seemed to approve of.',
+      tensionProse: 'Shared friends are choosing sides. Revenge can wait; first {they} {have} to get through the week.',
       choices: [
         {
           id: 'betrayal_heal',
-          text: 'Reveal the betrayer\'s weakness — give the First a chance to understand why',
+          text: 'Reveal the betrayer\'s weakness: give the First a chance to understand why',
           godVoice: 'They did this from fear, not malice. See the whole truth.',
           effects: {
             interventionType: 'supportive',
@@ -946,7 +946,7 @@ const CRISIS_BETRAYAL: JourneyBeatTemplate = {
         },
         {
           id: 'betrayal_strike',
-          text: 'Grant {them} the power to strike back — decisively',
+          text: 'Grant {them} the power to strike back, decisively',
           godVoice: 'Betrayal demands a response. Make it memorable.',
           effects: {
             interventionType: 'coercive',
@@ -957,7 +957,7 @@ const CRISIS_BETRAYAL: JourneyBeatTemplate = {
         },
         {
           id: 'betrayal_endure',
-          text: 'Say nothing — let {them} process the loss alone',
+          text: 'Say nothing: let {them} process the loss alone',
           effects: {
             interventionType: 'withdrawn',
             consequenceProse: 'The silence from above makes the mortal silence louder. The First must rebuild trust from the wreckage on {their} own.',
@@ -978,12 +978,12 @@ const CRISIS_FAITH: JourneyBeatTemplate = {
       scenes: ['worship', 'rest'],
       label: 'The Crisis of Faith',
       score: scoreDistant,
-      setupProse: 'The question arrives like a cold wind: has the thread been a blessing or a leash? The First looks back at every choice made under divine influence and wonders how many were truly {their} own.',
-      tensionProse: 'For the first time, the thread feels heavy. Not warm but binding. The First stands at the precipice of rejecting everything the journey has meant.',
+      setupProse: 'The First has begun to ask whether your thread is a gift or a leash. {They} count{s} back through {their} choices and wonder{s} which were {their} own.',
+      tensionProse: '{They} {is} close to cutting the thread and walking away from all of it.',
       choices: [
         {
           id: 'faith_honest',
-          text: 'Speak honestly through the thread — acknowledge the tension',
+          text: 'Speak honestly through the thread: acknowledge the tension',
           godVoice: 'I have guided you. Sometimes poorly. But never with malice.',
           effects: {
             interventionType: 'supportive',
@@ -993,7 +993,7 @@ const CRISIS_FAITH: JourneyBeatTemplate = {
         },
         {
           id: 'faith_reassert',
-          text: 'Reassert your authority — remind {them} of the stakes',
+          text: 'Reassert your authority: remind {them} of the stakes',
           godVoice: 'You may doubt me, but the Doom does not doubt. We do not have time for this.',
           effects: {
             interventionType: 'coercive',
@@ -1003,7 +1003,7 @@ const CRISIS_FAITH: JourneyBeatTemplate = {
         },
         {
           id: 'faith_release',
-          text: 'Loosen the thread entirely — if {they} stay{s}, it must be by choice',
+          text: 'Loosen the thread entirely: if {they} stay{s}, it must be by choice',
           effects: {
             interventionType: 'withdrawn',
             consequenceProse: 'The divine presence dims to almost nothing. The First is alone with {their} doubt — and must find {their} own reasons to continue.',
@@ -1024,12 +1024,12 @@ const CRISIS_ISOLATION: JourneyBeatTemplate = {
       scenes: ['travel', 'rest'],
       label: 'Alone in the Dark',
       score: scoreLoneWolf,
-      setupProse: 'One by one, the supports have fallen away. The last ally departed, the last safe haven burned. The First stands in darkness, utterly alone save for the thin, trembling line of the thread.',
-      tensionProse: 'This is where heroes are made or unmade. Not in glory but in the silence that comes when everything else is stripped away.',
+      setupProse: 'The First is alone. The last ally has left and the last safe house has burned. Only your thread is left.',
+      tensionProse: 'No one is watching and no one will help. Tonight shows who {they} {is}.',
       choices: [
         {
           id: 'isolation_light',
-          text: 'Blaze the thread to full brightness — be the light in {their} darkness',
+          text: 'Blaze the thread to full brightness: be the light in {their} darkness',
           godVoice: 'I am still here. I will always be here.',
           effects: {
             interventionType: 'supportive',
@@ -1040,7 +1040,7 @@ const CRISIS_ISOLATION: JourneyBeatTemplate = {
         },
         {
           id: 'isolation_ember',
-          text: 'Send the smallest pulse — enough to know {they} {is} not truly alone',
+          text: 'Send the smallest pulse: enough to know {they} {is} not truly alone',
           godVoice: '...',
           effects: {
             interventionType: 'supportive',
@@ -1072,8 +1072,8 @@ const ORDEAL_SACRIFICE: JourneyBeatTemplate = {
       key: 'ordeal_cost',
       label: 'The Ordeal of Sacrifice',
       score: (s: StateSnapshot) => scoreDivineBond(s) * 0.4 + scoreInfluenceHigh(s) * 0.3 + scoreAmbitious(s) * 0.3,
-      setupProse: 'The ordeal\'s shape becomes clear: there is no path through that does not demand something be left behind. A bond, a belief, a part of {themselves} {they} thought was essential.',
-      tensionProse: 'The thread burns with the weight of the moment. This is the pivot on which the entire journey turns. What the First gives up here will define what {they} become{s}.',
+      setupProse: 'The First sees there is no way through that keeps everything. A bond, a belief or a part of {themselves} has to stay behind.',
+      tensionProse: 'The rest of {their} story turns on this choice. What {they} give{s} up here decides who comes out the other side.',
       choices: [
         // THR-2226 — each choice is a lean on the roll, never a result (Law 10).
         {
@@ -1138,12 +1138,12 @@ const RETURN_TRANSFORMATION: JourneyBeatTemplate = {
       key: 'return_changed',
       label: 'The Transformed Return',
       score: (s: StateSnapshot) => scorePowerHigh(s) * 0.3 + scoreDivineBond(s) * 0.4 + scoreAmbitious(s) * 0.3,
-      setupProse: 'The person who returns is not the person who left. The thread has remade {them} — or perhaps revealed who {they} had always been beneath the surface. Those who knew {them} before see a stranger wearing a familiar face.',
-      tensionProse: 'The transformation is complete, but its meaning is not yet settled. The First must decide what to do with who {they} {have} become.',
+      setupProse: 'The First comes home changed. People who knew {them} before look twice and are not sure it is the same person.',
+      tensionProse: '{They} {is} someone new, and {they} must decide what that person does next.',
       choices: [
         {
           id: 'return_crown',
-          text: 'Crown {their} transformation — proclaim {them} as your champion',
+          text: 'Crown {their} transformation: proclaim {them} as your champion',
           godVoice: 'Behold what faith and trial have forged. Be proud.',
           effects: {
             interventionType: 'supportive',
@@ -1164,8 +1164,8 @@ const RETURN_TRANSFORMATION: JourneyBeatTemplate = {
       key: 'return_broken_beauty',
       label: 'The Scarred Return',
       score: (s: StateSnapshot) => scorePowerLow(s) * 0.4 + scoreDistant(s) * 0.3 + scoreLoneWolf(s) * 0.3,
-      setupProse: 'The First comes back broken. Not destroyed — broken in the way that lets the light through. The ordeal took something essential, but what remains is real in a way nothing was before.',
-      tensionProse: 'The First does not return as a conqueror. {They} return{s} as a survivor, carrying scars that tell the story of everything the journey cost.',
+      setupProse: 'The First comes back broken, but not ruined. The ordeal took something {they} needed, and what is left is honest.',
+      tensionProse: '{They} come{s} back a survivor, not a conqueror, and the scars say what it cost.',
       choices: [
         {
           id: 'return_mend',
@@ -1178,7 +1178,7 @@ const RETURN_TRANSFORMATION: JourneyBeatTemplate = {
         },
         {
           id: 'return_honor_scars',
-          text: 'Honor {their} scars — make {them} marks of distinction, not shame',
+          text: 'Honor {their} scars: make {them} marks of distinction, not shame',
           godVoice: 'These wounds are proof that you stood where others would have fled.',
           effects: {
             interventionType: 'supportive',

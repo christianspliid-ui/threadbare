@@ -31,11 +31,11 @@ export type AgendaConsequenceCategory =
   | 'greed';
 
 export const DECAY_HINTS = [
-  'though time will dull the edge',
+  'for a while',
   'for now, at least',
-  'the seed is planted — what grows is uncertain',
-  'how long it lasts, only the fates know',
-  'but mortals are fickle creatures',
+  'it may not last',
+  'how long it lasts is unclear',
+  'until something changes their mind',
   'for a season, perhaps longer',
 ] as const;
 

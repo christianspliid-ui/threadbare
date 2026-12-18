@@ -1,15 +1,12 @@
 /**
  * Region Naming — generates culture-driven or wilderness names for geographic regions.
  *
- * Claimed regions (with a historical culture) get names built from the culture's
- * CULTURE_NAME_FRAGMENTS combined with geographic vocabulary.
- * Unclaimed regions get plain geographic names.
+ * A region a dead empire once held is named after that empire's land ("Korrash Wastes")
+ * or by plain geography. Unclaimed regions get plain geographic names.
  */
 
 import type { WorldGraph } from './graph';
 import type { RegionFeatureType } from './regionDetection';
-import type { CultureIdentity } from '../types/culture';
-import { CULTURE_NAME_FRAGMENTS } from '../data/culture-content';
 import {
   REGION_NAME_FRAGMENTS,
   CLAIMED_NAME_PATTERNS,
@@ -68,6 +65,9 @@ export function generateRegionName(
   return generateWildernessName(featureType, rng);
 }
 
+/** Numbers the older claimed-name generator took after the pattern; kept so later draws do not move. */
+const CLAIMED_NAME_RNG_DRAWS = 4;
+
 function generateClaimedName(
   featureType: RegionFeatureType,
   cultureId: string,
@@ -75,32 +75,22 @@ function generateClaimedName(
   rng: () => number,
 ): string {
   const cultureNode = graph.getNode(cultureId);
-  const identity = cultureNode?.properties.cultureIdentity as CultureIdentity | undefined;
-
-  // Get culture fragments
-  const foundFrags = identity
-    ? CULTURE_NAME_FRAGMENTS.foundation[identity.foundationBias] ?? []
-    : [];
-  const sphereFrags = identity?.veneratedSpheres[0]
-    ? CULTURE_NAME_FRAGMENTS.sphere[identity.veneratedSpheres[0]] ?? []
-    : [];
-  const cultureAdjs = [...foundFrags];
-  const cultureNouns = [...sphereFrags];
-
-  // Fallback if culture has no fragments
-  if (cultureAdjs.length === 0) cultureAdjs.push('Ancient', 'Forgotten', 'Lost');
-  if (cultureNouns.length === 0) cultureNouns.push('Ruin', 'Echo', 'Shadow');
+  const land = typeof cultureNode?.properties.landName === 'string' ? cultureNode.properties.landName : '';
 
   const geoKey = featureType === 'sea' ? 'lake' : featureType;
   const geo = REGION_NAME_FRAGMENTS[geoKey as Exclude<RegionFeatureType, 'sea'>];
 
-  const pattern = pick(rng, CLAIMED_NAME_PATTERNS);
+  // A culture with no land name (an old save, a test fixture) gets the plain patterns only.
+  const patterns = land ? CLAIMED_NAME_PATTERNS : CLAIMED_NAME_PATTERNS.filter(p => !p.includes('{land}'));
+  const pattern = pick(rng, patterns.length > 0 ? patterns : UNCLAIMED_NAME_PATTERNS);
+  const draws: number[] = [];
+  for (let i = 0; i < CLAIMED_NAME_RNG_DRAWS; i++) draws.push(rng());
+  const at = <T,>(arr: readonly T[], n: number): T => arr[Math.floor(n * arr.length)];
 
   return pattern
-    .replace('{culture_adj}', pick(rng, cultureAdjs))
-    .replace('{culture_noun}', pick(rng, cultureNouns))
-    .replace('{geo_noun}', pick(rng, geo.nouns))
-    .replace('{geo_suffix}', pick(rng, geo.suffixes))
+    .replace('{land}', land)
+    .replace('{geo_adj}', at(geo.adjectives, draws[0]))
+    .replace('{geo_noun}', at(geo.nouns, draws[2]))
     .replace('{feature_type}', FEATURE_LABELS[featureType]);
 }
 

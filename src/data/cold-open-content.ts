@@ -51,7 +51,7 @@ export const REMEMBERING_CHAPTER_HOLD_MAX_TICKS = 36;
 /** The line that opens each remembering, over the existing memory screens. */
 export const REMEMBERING_LEAD: Readonly<Record<RememberingPiece, string>> = {
   origin: 'You have reached into a life before. Something in you has done this.',
-  drive: 'It comes back in pieces. This piece still burns.',
+  drive: 'More comes back. This part still hurts.',
   name: 'They have started to speak of you. They will need a name.',
 };
 

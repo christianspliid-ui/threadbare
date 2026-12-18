@@ -977,6 +977,8 @@ export interface EncounterStageNudgePhaseModel {
    * its own numbers.
    */
   godsCircle?: { readonly inside: boolean; readonly tooltip: string };
+  /** Held ground (`heldGround.ts`): whether this mortal is within reach of a place held for the god, and the hover. Absent while nothing is held. */
+  heldGround?: { readonly on: boolean; readonly tooltip: string };
   templateId: string;
   stepIndex: number;
   /**

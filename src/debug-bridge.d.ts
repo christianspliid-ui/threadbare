@@ -2645,6 +2645,10 @@ export interface DebugBridge {
    * or no match. Omitted: one reading per keeper in the world, `[]` when none.
    * Async — `await` it. CLI sibling: `hold [agent|@hero]`.
    */
+  /** Held ground (`engine/heldGround.ts`): the places held for the god and how a mortal (default the First) stands to the nearest. Always `await`. */
+  getHeldGround(agentId?: string): Promise<unknown>;
+  /** Dev: grants a mortal (default the First) the place they stand in, or the place named, through the holdings writer. Always `await`. */
+  grantHoldingHere(agentId?: string, placeName?: string): Promise<unknown>;
   getHoldStanding(agentQuery?: string): Promise<unknown>;
   /**
    * Attention follows ambition (THR-1348) — the spotlight-pull ledger read off the

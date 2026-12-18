@@ -23,6 +23,16 @@ The player is a god who watches through threads and nudges. A choice offered to 
 
 Plain and concrete, one idea per sentence, dry wit over ornament. No archaic diction, no stacked metaphor. Heightened language is for the few designated peak moments only. Settle what is tested, what each outcome costs and what the world remembers first; then state it directly in the fields.
 
+## Names and history
+
+Christian, 2026-12-17: "the hold of witness skyfield? wtf!?" and "when it comes to historical stuff i think less is more."
+
+- A name is a short made-up proper noun or a plain compound ("Korrash", "the Elsin", "Lowmere"). Never build a name from concept words ("Witness Skyfield"), and never from a generator without reading fifty of its results first.
+- A dead empire or a past event gets one plain fact. No quotation, no italics, no list of what it left.
+- Interface text says what a thing does in game terms, in one short sentence. No mood line and no slide talk.
+
+`npm run text:plain` ranks the content files by ornate wording (stock poetic words, dramatic dashes, "not X but Y", vague "something", similes); `-- --file <path>` lists a file's marked lines. CI fails when the total rises, so reword a line in the file you touch rather than raising the kept number.
+
 ## Foreshadowing clauses
 
 `src/data/foreshadowing-content.ts` holds interchangeable clauses that `src/engine/foreshadowing/` assembles from the mortal's real motive. Each clause must stand alone beside any other.

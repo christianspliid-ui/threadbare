@@ -104,7 +104,7 @@ describe('THR-1855 — every rung gift names a card before and after Receive', (
 
   it('names several cards in one line', () => {
     const event = buildGiftCardsEvent('beat.x', ['hex.amplify_flow', 'hex.ward_against_deep'], 5);
-    expect(event?.message).toBe(`New cards are yours: ${faceName('hex.amplify_flow')} and ${faceName('hex.ward_against_deep')}.`);
+    expect(event?.message).toBe(`New cards: ${faceName('hex.amplify_flow')} and ${faceName('hex.ward_against_deep')}.`);
     expect(buildGiftCardsEvent('beat.x', ['no.such.card'], 5)).toBeNull();
   });
 });

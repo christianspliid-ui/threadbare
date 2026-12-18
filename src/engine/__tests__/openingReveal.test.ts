@@ -171,7 +171,7 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
     let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(BOND_TICK + 5));
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle']);
     expect(revealToastFor(new Set(['chronicle', 'chapter_ledger']), applyArrivalLedger(closed, l)))
-      .toBe('New beside the map: the Chronicle and the Chapter Ledger. What the world remembers, and each chapter your mortals close.');
+      .toBe('New: the Chronicle and the Chapter Ledger. What the world remembers, and each chapter your mortals close.');
     l = releaseOpeningArrivals(l, ready, at(BOND_TICK + 9, [BOND_TICK + 7, BOND_TICK + 8]));
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads']);
   });
@@ -230,7 +230,7 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
     expect(r.rows.dominion).toEqual({ revealed: true, reason: 'gift:beat.spine.a_path_opens' });
     expect(r.rows.reaches.revealed).toBe(true);
     expect(revealToastFor(new Set(['reaches', 'dominion', 'world_soul', 'omen']), r))
-      .toBe('New beside the map: your Reaches, Dominion, the World-Soul and Omens. What you can do, and how well. Each Reach grows as you use it.');
+      .toBe('New: your Reaches, Dominion, the World-Soul and Omens. What you can do, and how well. Each Reach grows as you use it.');
   });
 
   it('spine_done reveals gift rows once the spine is finished by any route', () => {
@@ -294,13 +294,13 @@ describe('opening reveal copy (THR-1837 C2–C4)', () => {
   it('one merged reveal line per render, labels in table order', () => {
     const r = selectOpeningReveal(makeState({ activeChapter: true, resolvedBeats: ['beat.spine.opening', 'beat.spine.the_seat'] }));
     expect(revealToastFor(new Set(['investiture', 'doom', 'mandate']), r))
-      .toBe("New beside the map: Doom, Mandates and Investiture. A slow clock toward the world's end. It cannot end the world early.");
+      .toBe("New: Doom, Mandates and Investiture. A slow clock toward the world's end. It cannot end the world early.");
     expect(revealToastFor(new Set(['chapter_ledger', 'doom', 'mandate', 'investiture']), r))
-      .toBe('New beside the map: the Chapter Ledger, Doom, Mandates and Investiture. Every chapter The First has closed, kept to read again.');
+      .toBe('New: the Chapter Ledger, Doom, Mandates and Investiture. Every chapter The First has closed, kept to read again.');
     // THR-2060: the hidden Attention gauge brings no label.
     expect(revealToastFor(new Set(['attention', 'chapter_ledger']), r))
-      .toBe('New beside the map: the Chapter Ledger. Every chapter The First has closed, kept to read again.');
-    expect(formatOpeningRevealToast(['Doom'], false)).toBe('New beside the map: Doom.');
+      .toBe('New: the Chapter Ledger. Every chapter The First has closed, kept to read again.');
+    expect(formatOpeningRevealToast(['Doom'], false)).toBe('New: Doom.');
     expect(formatOpeningRevealToast([], false)).toBeNull();
   });
 
@@ -308,7 +308,7 @@ describe('opening reveal copy (THR-1837 C2–C4)', () => {
     // THR-2060: Rivals wait for a rival's act even past the ceiling, so one has acted here.
     const r = selectOpeningReveal(makeState({ tick: BOND_TICK + OPENING_REVEAL_CEILING_TICKS, rivalActed: true }));
     expect(revealToastFor(new Set(['notables', 'reaches', 'world_soul', 'omen']), r))
-      .toBe('New beside the map: Notables, your Reaches, the World-Soul and Omens. The people this world talks about. Some may be worth a thread. Nothing more is hidden.');
+      .toBe('New: Notables, your Reaches, the World-Soul and Omens. The people this world talks about. Some may be worth a thread. Nothing more is hidden.');
   });
 
   it('THR-2060: a queued ceiling arrival says nothing more is hidden only once the queue is empty', () => {
@@ -318,18 +318,18 @@ describe('opening reveal copy (THR-1837 C2–C4)', () => {
     expect(revealToastFor(new Set([ready[0]]), partial)).not.toContain('Nothing more is hidden');
     const all = applyArrivalLedger(r, seedArrivalLedger(ready, 300));
     expect(revealToastFor(new Set(['lens_trade']), all))
-      .toBe('New beside the map: the Trade lens. Lights the trade roads and what moves along them. Nothing more is hidden.');
+      .toBe('New: the Trade lens. Lights the trade roads and what moves along them. Nothing more is hidden.');
   });
 
   it("THR-2060: each arrival toast ends with that row's caption", () => {
     const r = selectOpeningReveal(makeState({ rivalActed: true }));
-    expect(revealToastFor(new Set(['doom']), r)).toBe("New beside the map: Doom. A slow clock toward the world's end. It cannot end the world early.");
-    expect(revealToastFor(new Set(['rivals']), r)).toBe('New beside the map: Rivals. Other gods at work in this world. They watch for your hand.');
-    expect(revealToastFor(new Set(['mandate']), r)).toBe('New beside the map: Mandates. What you are working toward. Win it before the doom runs out.');
-    expect(revealToastFor(new Set(['investiture']), r)).toBe('New beside the map: Investiture. Your divine court: the mortals you raise to act in your name.');
-    expect(revealToastFor(new Set(['lens_threads']), r)).toBe('New beside the map: the Threads lens. Lights where your threads run.');
+    expect(revealToastFor(new Set(['doom']), r)).toBe("New: Doom. A slow clock toward the world's end. It cannot end the world early.");
+    expect(revealToastFor(new Set(['rivals']), r)).toBe('New: Rivals. Other gods at work in this world. They watch for your hand.');
+    expect(revealToastFor(new Set(['mandate']), r)).toBe('New: Mandates. What you are working toward. Win it before the doom runs out.');
+    expect(revealToastFor(new Set(['investiture']), r)).toBe('New: Investiture. Your divine court: the mortals you raise to act in your name.');
+    expect(revealToastFor(new Set(['lens_threads']), r)).toBe('New: the Threads lens. Lights where your threads run.');
     expect(revealToastFor(new Set(['reaches', 'dominion']), r))
-      .toBe('New beside the map: your Reaches and Dominion. What you can do, and how well. Each Reach grows as you use it.');
+      .toBe('New: your Reaches and Dominion. What you can do, and how well. Each Reach grows as you use it.');
   });
 });
 

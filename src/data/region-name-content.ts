@@ -53,11 +53,17 @@ export const REGION_NAME_FRAGMENTS: Record<
 };
 
 /** Patterns for regions claimed by a historical culture. */
+/**
+ * Names for a region a dead empire once held. `{land}` is that empire's short name
+ * ("Korrash Wastes"), so the map itself says who was here; the other two are plain
+ * geography. No concept words (Christian, 2026-12-17: "Loremead" and "Cipher Crags"
+ * read as jarring).
+ */
 export const CLAIMED_NAME_PATTERNS: string[] = [
-  'The {culture_adj} {geo_noun}',
-  '{culture_noun}{geo_suffix}',
-  'The {culture_adj} {feature_type}',
-  '{culture_noun} {geo_noun}',
+  '{land} {geo_noun}',
+  'The {geo_adj} {feature_type}',
+  '{land} {feature_type}',
+  'The {geo_adj} {geo_noun}',
 ];
 
 /** Patterns for unclaimed wilderness regions. */

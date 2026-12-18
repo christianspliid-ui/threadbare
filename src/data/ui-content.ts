@@ -39,7 +39,7 @@ export const OPENING_DIRECTION_FIRST_FALLBACK = 'The First';
 
 /** THR-1837 — the toast-tier line when panels arrive. `{labels}` joins with ", " and a final " and ". */
 /** THR-2060: the second sentence is the first arrival's first-use caption (one home, Law 58). */
-export const OPENING_REVEAL_TOAST = 'New beside the map: {labels}. {caption}';
+export const OPENING_REVEAL_TOAST = 'New: {labels}. {caption}';
 /** Appended when the 200-tick ceiling, not a gift, revealed the rows (PC-4). */
 export const OPENING_REVEAL_CEILING_SUFFIX = ' Nothing more is hidden.';
 /** How long the reveal toast stays. */

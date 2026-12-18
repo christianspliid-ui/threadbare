@@ -71,7 +71,10 @@ export function generateHistoricalCultures(
     ] as TerrainType[]);
 
     const identity = composeCultureIdentity(foundationId, spheres, biome);
-    const name = generateCultureName(identity, rng);
+    // A dead empire carries its authored name ("the Korrash Empire"). The draw is kept
+    // so the flag and everything seeded after it stay as they were.
+    generateCultureName(identity, rng);
+    const name = template.name;
 
     const flagSeed = Math.floor(rng() * 0xFFFFFFFF);
     const flagSvg = generateCultureFlag(identity, flagSeed);
@@ -87,6 +90,7 @@ export function generateHistoricalCultures(
         flagSvg,
         templateId: template.id,
         templateName: template.name,
+        landName: template.landName,
         ruinDescriptors: template.ruinDescriptors,
         legacyFlavor: template.legacyFlavor,
       },

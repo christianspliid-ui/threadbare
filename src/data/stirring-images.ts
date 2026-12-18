@@ -8,7 +8,7 @@ import type { StirringImage } from '../types/remembrance';
 export const REMEMBRANCE_STIRRING_PICK_ENABLED = false;
 
 /** THR-1989: the opening line, shown on whichever screen opens the flow. */
-export const STIRRING_PROMPT = 'Something stirs in the void. What echoes?';
+export const STIRRING_PROMPT = 'You were someone once. What do you remember?';
 
 /** Placeholder gradients used when image assets haven't been generated yet */
 export const STIRRING_PLACEHOLDERS: Record<string, { gradient: string; label: string }> = {

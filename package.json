@@ -148,7 +148,8 @@
     "dashboard:collect": "node scripts/dashboard/collect.mjs",
     "sweep": "node scripts/sweep.mjs",
     "tune:reading": "esbuild scripts/tune-reading.ts --bundle --platform=node --format=esm --outfile=.cache/tune-reading.mjs --external:fs --external:path --log-level=error && node .cache/tune-reading.mjs",
-    "check:steering": "node scripts/steering/check-steering.mjs"
+    "check:steering": "node scripts/steering/check-steering.mjs",
+    "text:plain": "node scripts/steering/plain-text.mjs"
   },
   "dependencies": {
     "@sentry/react": "^10.49.0",

@@ -35,6 +35,7 @@ import { actionBlockedReason } from '../../data/action-card-display';
 import { ARMED_HOVER_MAX_NAMES, ARMED_SUBTYPE_WORDS, ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
 import { templateIdFromSlotId } from '../targetActions';
 import { CAST_RANGE_HEXES, cardReachHexes } from '../../data/card-reach-content';
+import { godsCircleRadius } from '../godsCircle';
 
 /** How far around the presence a card that lands anywhere lights bare land. */
 const ANYWHERE_LIT_LAND_HEXES = CAST_RANGE_HEXES.far ?? 5;
@@ -287,7 +288,7 @@ export function buildArmedTargetsFrom(
 
   for (const category of cardTargetCategories(template) as readonly (TargetCategory | 'faction')[]) {
     if (category === 'hex') {
-      for (const hexKey of bareLandCandidates(state, tiles, cardReachHexes(actionId))) {
+      for (const hexKey of bareLandCandidates(state, tiles, cardReachHexes(actionId, godsCircleRadius(state)))) {
         if (!isHexKnownFor('armedTargets', state, hexKey)) continue;
         const at = parseKey(hexKey);
         if (!at) continue;

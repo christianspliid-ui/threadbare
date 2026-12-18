@@ -31,6 +31,10 @@ import {
   SYLLABLE_TEMPLATE_BIAS_BY_FOUNDATION,
   ORTHOGRAPHY_OPTIONS,
   ORTHOGRAPHY_WEIGHTS_BY_FOUNDATION,
+  PERSONAL_NAME_STEMS,
+  PERSONAL_NAME_ENDINGS,
+  PERSONAL_NAME_STEM_WINDOW,
+  PERSONAL_NAME_ENDING_WINDOW,
 } from '../data/culture-phonetic-pools';
 import { emitTrace } from './traceBuffer';
 import type { CulturePhoneticSignatureBuiltTrace, PhoneticNameGeneratedTrace, NamingConstrainedRejectTrace } from '../types/trace';
@@ -50,7 +54,7 @@ function mulberry32(seed: number): () => number {
 // ─── Name Constraint Constants (THR-456) ─────────────────────────
 
 /** Hard cap on syllables in a generated personal name */
-export const NAME_MAX_SYLLABLES = 4;
+export const NAME_MAX_SYLLABLES = 3;
 /** Maximum run of consecutive consonant characters */
 export const NAME_MAX_CONSONANT_CLUSTER = 2;
 /** Maximum run of consecutive vowel characters */
@@ -58,9 +62,10 @@ export const NAME_MAX_VOWEL_RUN = 2;
 /**
  * Hard cap on letters in a generated personal name (THR-2170). Four syllables of
  * two-letter clusters still reach 15 letters ("Oetgotkoetgoeyt"); a name a player
- * has to say out loud stops reading as a name well before that.
+ * has to say out loud stops reading as a name well before that. Lowered from 11 to 8 on
+ * 2026-12-17: the history lines were naming founders "Heawhinohil" and "Griatoethoi".
  */
-export const NAME_MAX_LENGTH = 11;
+export const NAME_MAX_LENGTH = 8;
 /**
  * A syllable (onset + nucleus) or letter pair may appear at most this many times in
  * one personal name (THR-2170). Two is a cadence ("Lalla", "Tartan"); three is a
@@ -69,6 +74,32 @@ export const NAME_MAX_LENGTH = 11;
 export const NAME_MAX_REPEATS = 2;
 /** How many times to retry before falling back to curated pool */
 export const NAME_RETRY_BUDGET = 6;
+
+/**
+ * Letter runs a person's name may not hold, and letters it may not open or close on.
+ * The sound tables build these honestly ("Xoikh", "Oknaeg", "Aegirkok"), and a player
+ * cannot say them. Checked on the lower-cased name. Added 2026-12-17.
+ */
+export const NAME_BANNED_SOUNDS: readonly RegExp[] = [
+  /ae|oe|uu|ii|aa|yy|iu|uo/,
+  /kh|gh|kk|zr|vl|ln|ss$|rr$|nd.*nd/,
+  /[xq]/,
+  /(.{2,3})\1/, // "Ardard", "Letheth", "Elel"
+  /^(y[^aeiou]|ly|nd|ss|rr|sc[^aeiou]|wh)/,
+  /(sh|k|g|th|d|t)(k|g|sh|d|t)$/,
+];
+
+/** Common English words the sound tables can land on ("Ashes fell leading the realm"). */
+export const NAME_BANNED_WORDS: ReadonlySet<string> = new Set([
+  'ashes', 'rushes', 'dishes', 'lashes', 'ruins', 'liar', 'sinner', 'loser', 'manure',
+  'anus', 'semen', 'moron', 'lemon', 'melon', 'salmon', 'onion', 'raisin', 'visor', 'loner',
+  'venus', 'jesus', 'koran', 'radar', 'elon', 'basic', 'basin', 'basis', 'tibia', 'madas',
+]);
+
+export function hasBannedSound(word: string): boolean {
+  const lower = word.toLowerCase();
+  return NAME_BANNED_WORDS.has(lower) || NAME_BANNED_SOUNDS.some(re => re.test(lower));
+}
 
 const VOWELS = new Set('aeiouAEIOU');
 
@@ -364,8 +395,9 @@ function buildSyllable(
 /**
  * Apply the culture's orthography style to a raw generated word.
  */
-function applyOrthography(raw: string, signature: CulturePhoneticSignature): string {
-  switch (signature.orthography) {
+function applyOrthography(raw: string, signature: CulturePhoneticSignature, plain = false): string {
+  // A person's name never takes the apostrophe style ("Dadoa'Ido"): it reads as noise.
+  switch (plain && signature.orthography === 'apostrophe' ? 'title' : signature.orthography) {
     case 'title':
       return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
     case 'compound':
@@ -387,6 +419,15 @@ function applyOrthography(raw: string, signature: CulturePhoneticSignature): str
         + "'" + second.charAt(0).toUpperCase() + second.slice(1).toLowerCase();
     }
   }
+}
+
+/** One stem and one ending, each from the stretch of its list this people's seed points at. */
+function personalStemName(signature: CulturePhoneticSignature, rng: () => number): string {
+  const stemStart = signature.seedHash % PERSONAL_NAME_STEMS.length;
+  const endingStart = (signature.seedHash >>> 8) % PERSONAL_NAME_ENDINGS.length;
+  const stemAt = (stemStart + Math.floor(rng() * PERSONAL_NAME_STEM_WINDOW)) % PERSONAL_NAME_STEMS.length;
+  const endingAt = (endingStart + Math.floor(rng() * PERSONAL_NAME_ENDING_WINDOW)) % PERSONAL_NAME_ENDINGS.length;
+  return PERSONAL_NAME_STEMS[stemAt] + PERSONAL_NAME_ENDINGS[endingAt];
 }
 
 /**
@@ -426,28 +467,32 @@ export function generatePhoneticName(
     const syllableCount = range.min + Math.floor(rng() * (range.max - range.min + 1));
     let raw = '';
 
-    for (let s = 0; s < syllableCount; s++) {
-      const template = signature.syllableTemplates[
-        Math.floor(rng() * signature.syllableTemplates.length)
-      ];
-      const syllable = buildSyllable(template, signature, rng);
-      if (syllable === null) break;
-      raw += syllable;
+    if (mode === 'personal') {
+      // A person's name is a stem and an ending from this people's own stretch of the lists.
+      if (signature.vowels.length === 0) continue;
+      raw = personalStemName(signature, rng);
+    } else {
+      for (let s = 0; s < syllableCount; s++) {
+        const template = signature.syllableTemplates[
+          Math.floor(rng() * signature.syllableTemplates.length)
+        ];
+        const syllable = buildSyllable(template, signature, rng);
+        if (syllable === null) break;
+        raw += syllable;
+      }
     }
 
     if (raw.length < 2) continue;
     if (!/[a-zA-Z]/.test(raw[0])) continue;
 
-    // Optional suffix
-    const useSuffix = mode === 'personal'
-      ? rng() < 0.4
-      : rng() < 0.7;
+    // Optional suffix (places and works only; a personal name already carries its ending)
+    const useSuffix = mode !== 'personal' && rng() < 0.7;
     if (useSuffix && suffixPool.length > 0) {
       const suffix = suffixPool[Math.floor(rng() * suffixPool.length)];
       if (suffix) raw += suffix.replace(/^-/, '');
     }
 
-    const candidate = applyOrthography(raw, signature);
+    const candidate = applyOrthography(raw, signature, mode === 'personal');
     if (candidate.length < 2) continue;
 
     // Constraint checks (THR-456)
@@ -462,7 +507,8 @@ export function generatePhoneticName(
       } else if (hasVowelRunLongerThan(candidate, NAME_MAX_VOWEL_RUN)) {
         constraintReason = 'vowels';
       } else if (hasRepeatsMoreThan(candidate, NAME_MAX_REPEATS)) {
-        constraintReason = 'repeats';
+        constraintReason = 'repeats';      } else if (hasBannedSound(candidate)) {
+        constraintReason = 'sound';
       }
       if (constraintReason !== null) {
         emitTrace({

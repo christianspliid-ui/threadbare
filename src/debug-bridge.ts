@@ -3359,6 +3359,43 @@ if (import.meta.env.DEV) {
     },
     // THR-1448 — a held town is a faction position. The reading one mortal's hold
     // opens, through the runtime's one political map; every keeper's when omitted.
+    /**
+     * Held ground (`engine/heldGround.ts`): every place held for the god, and how the
+     * named mortal (default: the First) stands to the nearest one.
+     */
+    getHeldGround: async (agentId?: string) => {
+      const state = _gameStateProvider?.();
+      if (!state) return null;
+      const { heldPlaces, readHeldGround, heldGroundEaseFor } = await import('./engine/heldGround');
+      const { getFirstId } = await import('./engine/meetingEncounter');
+      const id = agentId ?? getFirstId(state.graph, state.ascendantId);
+      return {
+        places: heldPlaces(state.graph, state.ascendantId),
+        mortalId: id,
+        reading: id ? readHeldGround(state.graph, state.ascendantId, id) : null,
+        ease: id ? heldGroundEaseFor(state.graph, id) : 0,
+      };
+    },
+    /**
+     * Dev: the named mortal (default: the First) is granted the place they stand in,
+     * through the real holdings writer. For looking at held ground without playing to it.
+     */
+    grantHoldingHere: async (agentId?: string, placeName?: string) => {
+      const state = _gameStateProvider?.();
+      const runtime = _runtimeProvider?.();
+      if (!state) return null;
+      const { grantHolding } = await import('./engine/holdings');
+      const { placeTierLocationOf } = await import('./engine/warAims/context');
+      const { getFirstId } = await import('./engine/meetingEncounter');
+      const { touchWorld, touchStructure } = await import('./engine/simulationRuntime');
+      const id = agentId ?? getFirstId(state.graph, state.ascendantId);
+      const named = placeName ? state.graph.getNodesByType('location').find(n => n.name === placeName)?.id ?? null : null;
+      const placeId = named ?? (id && !placeName ? placeTierLocationOf(state.graph, id) : null);
+      if (!id || !placeId) return { success: false, error: 'no_mortal_or_place' };
+      const result = grantHolding(state.graph, id, placeId, { tick: state.clock.currentTick });
+      if (runtime) { touchWorld(runtime); touchStructure(runtime); }
+      return { ...result, mortalId: id, placeId };
+    },
     getHoldStanding: async (agentQuery?: string) => {
       const state = _gameStateProvider?.();
       const runtime = _runtimeProvider?.();

@@ -1198,7 +1198,38 @@ export const ARTIFACT_LORE_PATTERNS: ArtifactLorePattern[] = [
   },
 ];
 
+// ─── People Names ───────────────────────────────────────────────
+
+/**
+ * The names a living people can carry, by foundation. One short proper name each: a
+ * people is "the Varn", its land is "Varn", its realm "the kingdom of Varn".
+ *
+ * Christian, 2026-12-17, on "the hold of Witness Skyfield": names of nations read as
+ * jarring when they are built from concept words. So a name here is a made-up proper
+ * noun a person can say, never an adjective and a noun from the sphere tables. The
+ * foundation only picks the sound: rougher for chaos, Latin-like for order, open vowels
+ * for light, darker consonants for darkness.
+ *
+ * Rules for a new entry: one word, two or three syllables, no hyphen or apostrophe, not
+ * an English word, and not the name of a settlement the game seeds by hand.
+ */
+export const PEOPLE_NAMES_BY_FOUNDATION: Record<string, readonly string[]> = {
+  chaos: ['Varn', 'Skarl', 'Tarrow', 'Brask', 'Orrek', 'Hesk', 'Drovan', 'Karth', 'Ulvar', 'Ravik', 'Jorund', 'Tessek'],
+  order: ['Aldmar', 'Castren', 'Meridon', 'Halden', 'Tessar', 'Corwen', 'Valmont', 'Ostran', 'Lennick', 'Bertane', 'Galen', 'Marrec'],
+  light: ['Aurel', 'Solane', 'Lirien', 'Caldis', 'Seren', 'Ilvane', 'Maris', 'Talien', 'Elsin', 'Averin', 'Hollin', 'Sanne'],
+  darkness: ['Morvane', 'Nyss', 'Veshar', 'Dusmar', 'Korvath', 'Sablen', 'Thren', 'Mordane', 'Eskar', 'Umbrin', 'Vosk', 'Ashkel'],
+};
+
+/** The order foundations are tried in when a people's own pool is used up. */
+export const PEOPLE_NAME_FOUNDATION_ORDER: readonly string[] = ['chaos', 'order', 'light', 'darkness'];
+
 // ─── Culture Name Fragments ─────────────────────────────────────
+
+/**
+ * Concept words by foundation, sphere and biome. No longer used for the name of a people
+ * or a realm (see `PEOPLE_NAMES_BY_FOUNDATION`); kept for the tests that check every
+ * biome and sphere has an entry.
+ */
 
 export const CULTURE_NAME_FRAGMENTS: {
   foundation: Record<string, string[]>;

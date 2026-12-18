@@ -6,7 +6,7 @@
       "filename": "Cosmology.md",
       "title": "Cosmology",
       "contentAdjacent": true,
-      "termCount": 29,
+      "termCount": 30,
       "blurb": "Content-adjacent shard. Terms covering the cosmic system: Reaches, Spheres, domain capability, prerequisites."
     },
     {
@@ -14,7 +14,7 @@
       "filename": "Agents.md",
       "title": "Agents",
       "contentAdjacent": true,
-      "termCount": 70,
+      "termCount": 71,
       "blurb": "Content-adjacent shard. Terms covering entities in the simulation: agents, actors, Ascendant, factions, and their relationships."
     },
     {
@@ -611,6 +611,32 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Cosmology.md#cold-open",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "cosmology",
+      "slug": "world-introduction",
+      "name": "World Introduction",
+      "aliases": [
+        "The world you woke in (the words on screen); a look at the world (the hold line)"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "four short pages after the bond of a cold open that introduce the world from the Chronicle's own lines",
+      "body": "Four short pages shown once, right after the bond of a `[[Cold Open]]` and before the map's first clear day: where `[[The First]]` stands, what stood here before, what the living remember, what is coming. It says nothing new; every line is one the Chronicle's \"Before you woke\" already holds, picked and ordered. Christian, 2026-12-17: \"now i also want an introduction to the world in some way.\" Code anchor: `src/engine/worldIntro.ts`, `src/data/world-intro-content.ts`.",
+      "seeAlso": [
+        {
+          "raw": "Cold Open",
+          "termName": "Cold Open",
+          "resolvedSlug": "cosmology#cold-open"
+        },
+        {
+          "raw": "Remembering",
+          "termName": "Remembering",
+          "resolvedSlug": "cosmology#remembering"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Cosmology.md#world-introduction",
       "contentAdjacent": true
     },
     {
@@ -1713,7 +1739,7 @@
       "status": "canonical",
       "statusNote": "Christian, 2026-12-12: \"default should be the hex the god stands on, but some cards and some abilities should allow for extension of range ... like dnd spells the answer depends on the 'spell'\"; 2026-12-11: \"LEANING WORKS ON AGENTS, direct control on god\", the presence gives \"the ability to play cards on hexes you are in\"",
       "oneLiner": "how far from the god's presence a card lands: touch (default), near, far, anywhere",
-      "body": "How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of four: **touch** (the god's own hex, the default), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.\n\n**Display rule:** on screen the word is \"Range\", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere), and no mark for touch. Never \"Reach\", which names the eight Reaches.",
+      "body": "How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of five: **touch** (the god's own hex, the default), **circle** (anywhere inside the Circle of influence, so 1 to 4 hexes by rung: the four cards that take and keep a place, First Devotion among them), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.\n\n**Display rule:** on screen the word is \"Range\", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere, the circle's ringed dot ◎ for circle), and no mark for touch. Never \"Reach\", which names the eight Reaches.",
       "seeAlso": [
         {
           "raw": "Avatar",
@@ -1759,6 +1785,38 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Agents.md#circle-of-influence",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "held-ground",
+      "name": "Held ground",
+      "aliases": [
+        "held place",
+        "home ground"
+      ],
+      "status": "canonical",
+      "statusNote": "Christian, 2026-12-17: \"taking control of and 'building up' economy, power and resources on the board to support your agents\"",
+      "oneLiner": "a place held for the god and the hexes beside it; a held mortal's story step there is easier",
+      "body": "A place held for the god, and the hexes within `HELD_GROUND_REACH` (1) of it. A place is held when the god controls it (its seat, or a place it claimed with First Devotion or Taken for a God) or a mortal on the god's Thread owns or controls it: the same edges the Dominion way to win counts, locations only (`src/engine/heldGround.ts`). A held mortal's story step on held ground is easier by `HELD_GROUND_EASE` (0.1 of the 0.25 a held story is harder by); the roll and the odds on screen read the same number. Chores, fights and The Apotheosis are not eased. Not the same as the Circle of influence, which moves with the presence and makes cards land harder.\n\n**Display rule:** on the map, one thin clay-coloured line around held ground, thinner and dimmer than the circle's. On a scene, a small keep (♜) beside the odds once anything is held, gold when the mortal is on held ground and dim when not, with the place, its keeper and the distance in the tooltip.",
+      "seeAlso": [
+        {
+          "raw": "Circle of influence",
+          "termName": "Circle of influence",
+          "resolvedSlug": "agents#circle-of-influence"
+        },
+        {
+          "raw": "Thread",
+          "termName": "Thread",
+          "resolvedSlug": "agents#thread"
+        },
+        {
+          "raw": "Avatar",
+          "termName": "Avatar",
+          "resolvedSlug": "agents#avatar"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#held-ground",
       "contentAdjacent": true
     },
     {

@@ -77,8 +77,8 @@
         "cards-turn",
         "christian-verdict"
       ],
-      "said": null,
-      "verdict": null
+      "said": "cool! keep going",
+      "verdict": "yes"
     },
     {
       "build": "the world you woke in",
@@ -96,6 +96,51 @@
       "verdict": null
     },
     {
+      "build": "plainer names and history",
+      "date": "2026-12-17",
+      "commit": "42209e4",
+      "changed": [
+        "Peoples, realms and dead empires have short proper names (the Elsin, the principality of Elsin, the Korrash Empire) instead of concept words glued together; towns, lands, ruins and people follow.",
+        "A dead empire gets one plain line of history, and Before you woke lists three settlings instead of ten.",
+        "Plainer hovers, notices and journey visions: a death, the seat, new panels and cards, scene help lines, and every journey vision opening rewritten to say what the mortal does."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "held ground",
+      "date": "2026-12-18",
+      "commit": "aeb4488",
+      "changed": [
+        "A place you hold, or that a mortal on your thread owns or keeps, is held ground: a thin clay line on the map around it and the hexes beside it.",
+        "A held mortal's story step on held ground is easier, so where your mortals have their stories against where you hold places starts to matter.",
+        "A small keep beside the odds on a scene is gold when she is on held ground and dim when she is not, with the place and its keeper in the hover."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "claim a place inside your circle",
+      "date": "2026-12-18",
+      "commit": "67b4dcc",
+      "changed": [
+        "The four cards that take and keep a place (First Devotion, Taken for a God, Tended Ground, Held Against Them) land anywhere inside your circle of influence instead of only on the hex you stand on, so a god that has grown claims further.",
+        "Those cards show the circle's ringed dot beside their price, with the range in the hover.",
+        "First Devotion and Taken for a God now say that the place becomes held ground, where your mortals' stories are easier."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
       "build": "distinct cards",
       "date": "2026-12-18",
       "commit": "a484f3a",
@@ -103,8 +148,8 @@
         "A scene hand holds one card for each job: one that only raises the odds, one floor, one that rules out disaster, one urge and so on. Before, 78% of dealt hands held two or three cards doing the same thing.",
         "Prices follow strength: 3 essence for a small guard, 6 for a push, 9 for a floor.",
         "A hand is at most five picture cards: picture, price, name, and the job as one icon beside the odds wedge. Every sentence is in the icon's hover; the kind word (Boost, Insurance) is off the card.",
-   "You start with a deck of seven cards set by your spheres and hunger. A won story offers three cards and you keep one; the scene's hand bar shows the deck's count.",
-   "The 54 library cards are named as things (Soft Landing, Second Wind, All or Nothing), not instructions, after reading how Magic and Arkham Horror name cards."
+        "You start with a deck of seven cards set by your spheres and hunger. A won story offers three cards and you keep one; the scene's hand bar shows the deck's count.",
+        "The 54 library cards are named as things (Soft Landing, Second Wind, All or Nothing), not instructions, after reading how Magic and Arkham Horror name cards."
       ],
       "aimed": [
         "cards-turn",

@@ -102,9 +102,9 @@ export const WORLDGEN_PAST_WONDER_PULL_MAX_HEXES = WORLD_PAST_DEFAULTS.wonderPul
 
 /** Elder war names, drawn once at worldgen and stored on the event as `pastName`. */
 export const WORLD_PAST_ELDER_WAR_NAMES: readonly string[] = [
-  'the Breaking',
-  'the Long Fall',
-  'the Sundering',
-  'the Ashen Years',
+  'the Long War',
+  'the War of Two Crowns',
+  'the Salt War',
+  'the Hundred Days',
   'the Last Siege',
 ];
