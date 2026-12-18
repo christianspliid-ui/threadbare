@@ -110,6 +110,30 @@ export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { read
   mark: { label: 'For later', desc: 'Plants something hidden that comes out in a later story.', iconName: 'long-game' },
 };
 
+/**
+ * The picture a card wears when its scene gave it none: one per job, from the
+ * generic card pictures (`public/concept-art/nudge/`). A hand holds one card per
+ * job, so no two dealt cards share a picture. A card with its own `imageTag` keeps it.
+ */
+export const CARD_JOB_PICTURE_TAGS: Readonly<Record<Exclude<CardJob, 'other'>, string>> = {
+  odds: 'generic.focus',
+  character: 'generic.vigor',
+  floor: 'generic.ward',
+  spare: 'generic.mercy',
+  swing: 'generic.luck',
+  loud: 'generic.light',
+  quiet: 'generic.dark',
+  doom: 'generic.decay',
+  wear: 'generic.blade',
+  debt: 'generic.oath',
+  knowledge: 'generic.rumor',
+  gift: 'generic.blessing',
+  heal: 'generic.warmth',
+  drive: 'generic.energy',
+  omen: 'generic.time-slow',
+  mark: 'generic.memory',
+};
+
 export interface NudgeCardKeyword {
   readonly typeId: NudgeCardTypeId;
   /** Player-facing keyword, as printed on the card. */

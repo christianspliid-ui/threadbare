@@ -119,10 +119,12 @@ describe('THR-2265 · the card says "Counts toward your Mandate." only once the 
   it('renders no Mandate line before the Mandate is named', () => {
     renderCard(staged({ tick: 15 }));
     expect(screen.queryByLabelText(MANDATE_CARD_HINT)).toBeNull();
+    expect(document.querySelector('[data-nudge-mandate="counts"]')).toBeNull();
   });
 
   it('renders the line once the Seat has named it', () => {
     renderCard(staged({ tick: 15, beats: ['beat.spine.opening', 'beat.spine.the_seat'] }));
-    expect(screen.getAllByLabelText(MANDATE_CARD_HINT)[0]).toBeTruthy();
+    // On a picture card the sentence is in the price's hover; the card is marked as carrying it.
+    expect(document.querySelector('[data-nudge-mandate="counts"]')).not.toBeNull();
   });
 });

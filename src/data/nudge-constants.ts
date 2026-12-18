@@ -702,6 +702,15 @@ export const DEAL_MOMENT_CARDS_MAX = 2;
  */
 export const DEAL_ONE_CARD_PER_JOB: boolean = true;
 
+/**
+ * The most cards a scene hand holds once the dealer has filled it: what the scene
+ * authored plus the fill. Christian, 2026-12-18: "a tighter 4-5 choices"; this is
+ * "the core decision in the loop". The dealer adds nothing past it; a step that names
+ * its own `handMax` (The Apotheosis's deciding step) keeps that. `DEAL_HAND_MAX`
+ * below stays the authoring bound it is pinned to. @range 4–8
+ */
+export const SCENE_HAND_MAX: number = 5;
+
 export const DEAL_HAND_MIN = 4;
 export const DEAL_HAND_MAX = 8;
 export const DEAL_HAND_MAX_TOTAL_DELTA = 0.7;

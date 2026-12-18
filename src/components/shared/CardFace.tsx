@@ -61,7 +61,7 @@ import type { ForecastTier } from '../../types/resolution';
 import type { EntityVisualDescriptor } from './entityVisualResolver';
 import { EntityVisual } from './EntityVisual';
 import { Tooltip } from './Tooltip';
-import { ReachIcon } from '../icons';
+import { ReachIcon, SphereIcon } from '../icons';
 import { CardKeywordChip } from './CardKeywordChip';
 import { Icon } from './Icon';
 import type { IconName } from '../../data/icons/iconRegistry';
@@ -212,6 +212,8 @@ export interface CardFaceKeyword {
   readonly label: string;
   /** Draw the icon alone, the label in the hover (`CardKeywordChip.iconOnly`). */
   readonly iconOnly?: boolean;
+  /** Replaces the registry entry's sentence in the chip's hover (needs `tooltipId`). */
+  readonly tooltipDesc?: string;
   /** The carved icon for the chip's kind (THR-1906). Wins over `icon`. */
   readonly iconName?: IconName;
   /**
@@ -297,6 +299,14 @@ export interface CardFaceModel {
    * picture: five identical pictures tell the cards apart by nothing.
    */
   readonly hidePicture?: boolean;
+  /**
+   * 2026-12-18 — the picture card (Christian: "much clearer less text driven (maybe a
+   * basic image) and icons"). The face is picture, job mark, price, name and marks;
+   * the effect line, the result line and the paying pool's word are not drawn (their
+   * words are in the hovers), a price channel shows its icon alone, and the card takes
+   * this width. Absent ⇒ the face as before.
+   */
+  readonly pictureCard?: { readonly width: number };
   /**
    * 2026-12-06 — seats the odds at the card's foot, so the row reads at one
    * height across a hand. Since 2026-12-11 the mark is a wedge and carries no
@@ -384,8 +394,9 @@ function reachWord(reach: ReachDomain): string {
   return reach.charAt(0).toUpperCase() + reach.slice(1);
 }
 
-function MaybeTooltip({ id, children }: { id?: string; children: React.ReactNode }) {
+function MaybeTooltip({ id, desc, children }: { id?: string; desc?: string; children: React.ReactNode }) {
   if (!id) return <>{children}</>;
+  if (desc) return <Tooltip id={id} desc={desc} fit>{children}</Tooltip>;
   // THR-1713 — `fit`: the wrapper is exactly the mark's height, so turning
   // the hovers on cannot grow the chip row (the nudge face's pinned geometry).
   return <Tooltip id={id} fit>{children}</Tooltip>;
@@ -449,7 +460,7 @@ export function CardFace({
         flexDirection: 'column',
         alignItems: 'stretch',
         gap: 0,
-        width: CARD_WIDTH_PX,
+        width: model.pictureCard?.width ?? CARD_WIDTH_PX,
         // The row does not wrap, so a card must hold its width rather than
         // compressing into illegibility as the hand grows.
         flexShrink: 0,
@@ -488,7 +499,7 @@ export function CardFace({
         style={{
           // THR-1724 — the hero 16:9 band (Law 5). The source art is 1376×768,
           // which the old 78px band cropped by about a third.
-          height: CARD_PICTURE_BAND_PX,
+          height: model.pictureCard ? Math.round((model.pictureCard.width * 9) / 16) : CARD_PICTURE_BAND_PX,
           aspectRatio: '16 / 9',
           borderRadius: 0,
           borderWidth: '0 0 1px 0',
@@ -526,7 +537,7 @@ export function CardFace({
           {(model.keyword && model.secondaryKeyword) || model.reach ? (
             <span style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, flexWrap: 'wrap' }}>
               {model.keyword && (
-                <MaybeTooltip id={model.keyword.tooltipId}>
+                <MaybeTooltip id={model.keyword.tooltipId} desc={model.keyword.tooltipDesc}>
                   <CardKeywordChip
                     keyword={model.keyword.label}
                     icon={model.keyword.icon}
@@ -575,8 +586,8 @@ export function CardFace({
                 </MaybeTooltip>
               )}
             </span>
-          ) : model.keyword ? (
-            <MaybeTooltip id={model.keyword.tooltipId}>
+          ) : model.keyword && !model.pictureCard ? (
+            <MaybeTooltip id={model.keyword.tooltipId} desc={model.keyword.tooltipDesc}>
               <CardKeywordChip
                 keyword={model.keyword.label}
                 icon={model.keyword.icon}
@@ -617,7 +628,7 @@ export function CardFace({
                 when the registry id arrives (Law 17). */}
             {/* 2026-12-11 (Spliid: recurring text should become iconography) — the
                 Mandate hint is a mark beside the price; its words live in the hover. */}
-            {model.costHint && (
+            {model.costHint && !model.pictureCard && (
               <Tooltip id="ui.mandate" desc={model.costHint} fit>
                 <span data-testid={`${p}-cost-hint-${id}`} aria-label={model.costHint} style={{ display: 'inline-flex', color: 'var(--veil-gold)' }}>
                   <Icon name="mandate" size="list" decorative />
@@ -654,7 +665,19 @@ export function CardFace({
                 </span>
               </Tooltip>
             )}
-            {model.costSphere && model.cost > 0 && (
+            {model.costSphere && model.cost > 0 && model.pictureCard && (
+              <MaybeTooltip id={`sphere.${model.costSphere}`}>
+                <span
+                  data-testid={`${p}-cost-sphere-${id}`}
+                  role="img"
+                  aria-label={sphereWord(model.costSphere)}
+                  style={{ display: 'inline-flex' }}
+                >
+                  <SphereIcon sphere={model.costSphere} size={CARD_SPHERE_ICON_PX} />
+                </span>
+              </MaybeTooltip>
+            )}
+            {model.costSphere && model.cost > 0 && !model.pictureCard && (
               <span
                 data-testid={`${p}-cost-sphere-${id}`}
                 style={{
@@ -682,7 +705,8 @@ export function CardFace({
           <span
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'var(--text-lg)',
+              fontSize: model.pictureCard ? 'var(--text-sm)' : 'var(--text-lg)',
+              overflowWrap: 'break-word',
               lineHeight: 1.25,
               color: model.selected ? GOLD : 'var(--veil-text-bright)',
             }}
@@ -735,7 +759,7 @@ export function CardFace({
                   style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--text-xs)', color: TEXT_WARM }}
                 >
                   <span aria-hidden="true">{channel.icon}</span>
-                  {channel.label}
+                  {model.pictureCard ? null : channel.label}
                   {/* Only a worsening delta earns penalty pips; relief is stated
                       in the label alone rather than drawn as a price. */}
                   {channel.delta > 0 && <OddsPips value={-channel.delta} size={CARD_ODDS_PIP_PX} muted={dimmed} />}
@@ -758,7 +782,7 @@ export function CardFace({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {/* 2026-12-11 — a card whose result line says what it does drops the effect
               line, which said the same thing in other words (Spliid: "minimal redundancy"). */}
-          {!(model.resultLine && model.odds?.kind !== 'delta') && (
+          {!(model.resultLine && model.odds?.kind !== 'delta') && !model.pictureCard && (
             <span style={{ fontSize: 'var(--text-xs)', lineHeight: 1.5, color: TEXT_WHISPER }}>
               {model.effectLine}
             </span>
@@ -790,7 +814,7 @@ export function CardFace({
           {/* THR-2147 (U1) — a card that does not move the odds says what it
               does to the world, in the slot the pips would hold. Primary text,
               not whisper: it carries information (Law 45). */}
-          {model.resultLine && model.odds?.kind !== 'delta' && (
+          {model.resultLine && model.odds?.kind !== 'delta' && !model.pictureCard && (
             <MaybeTooltip id={model.markTooltips ? 'ui.card.result' : undefined}>
               <span
                 data-testid={`${p}-result-${id}`}
@@ -842,18 +866,33 @@ export function CardFace({
         {/* ── Named odds, at the foot (2026-12-06) ─────────────────
             The pips said how far a card moves the odds, but nothing on the card
             said they were odds, and they sat at a different height on every card. */}
-        {model.odds?.kind === 'delta' && model.oddsAtFoot && (
+        {(model.pictureCard ? Boolean(model.keyword) || model.odds?.kind === 'delta' : model.odds?.kind === 'delta' && model.oddsAtFoot) && (
           <div
             data-testid={`${p}-odds-row-${id}`}
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'flex-end',
+              // The picture card's foot is what the card does, in marks: its job at
+              // the left, how far it moves the odds at the right.
+              justifyContent: model.pictureCard ? 'space-between' : 'flex-end',
               gap: 8,
               paddingTop: 6,
               borderTop: '1px solid rgb(var(--veil-gold-rgb) / 0.12)',
             }}
           >
+            {model.pictureCard && model.keyword ? (
+              <MaybeTooltip id={model.keyword.tooltipId} desc={model.keyword.tooltipDesc}>
+                <CardKeywordChip
+                  keyword={model.keyword.label}
+                  icon={model.keyword.icon}
+                  iconName={model.keyword.iconName}
+                  iconOnly={model.keyword.iconOnly}
+                  muted={dimmed}
+                  data-testid={`${p}-keyword-${id}`}
+                />
+              </MaybeTooltip>
+            ) : model.pictureCard ? <span /> : null}
+            {model.odds?.kind === 'delta' && (
             <OddsPips
               value={model.odds.value}
               base={model.odds.base}
@@ -862,6 +901,7 @@ export function CardFace({
               tierTooltip={model.markTooltips ?? false}
               data-testid={`${p}-odds-${id}`}
             />
+            )}
           </div>
         )}
 

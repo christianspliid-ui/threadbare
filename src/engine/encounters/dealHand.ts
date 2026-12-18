@@ -53,7 +53,7 @@ import { toHungerId } from '../../types/hunger';
 import {
   DEAL_COMMON_OPTIONS_MIN,
   DEAL_DEFAULT_COUNT,
-  DEAL_HAND_MAX,
+  SCENE_HAND_MAX,
   DEAL_HAND_MAX_TOTAL_DELTA,
   DEAL_MOMENT_CARDS_MAX,
   DEAL_ONE_CARD_PER_JOB,
@@ -291,11 +291,11 @@ function tagTermFor(profile: NudgeCardPlayProfile, context: DealContext): number
 
 /**
  * THR-2227 — the dealer's hand ceiling for a step: its own `handMax` when it names
- * one (only the Apotheosis's deciding step does), else `DEAL_HAND_MAX`.
+ * one (only the Apotheosis's deciding step does), else `SCENE_HAND_MAX`.
  */
 export function dealHandMaxFor(step: Pick<ActionStep, 'handMax'>): number {
   const own = step.handMax;
-  return typeof own === 'number' && Number.isFinite(own) && own > 0 ? Math.floor(own) : DEAL_HAND_MAX;
+  return typeof own === 'number' && Number.isFinite(own) && own > 0 ? Math.floor(own) : SCENE_HAND_MAX;
 }
 
 /** THR-2227 — the step's delta budget: its own `handMaxTotalDelta`, else `DEAL_HAND_MAX_TOTAL_DELTA`. */
@@ -465,15 +465,19 @@ export function dealHand(
 
   // The moment's own cards first, beside what the declaration asked for: they
   // widen the hand (room allowing) and never take a slot from the god's repertoire.
+  // In a hand with no room to widen, a moment card takes one of the fill's slots
+  // instead, as long as one slot is left for the god's own repertoire.
   for (const c of scored) {
     if (c.member.reach === undefined) continue;
     const momentsTaken = taken.length;
-    if (momentsTaken >= DEAL_MOMENT_CARDS_MAX || requested >= room || !wouldFit(c)) {
+    const canWiden = requested < room;
+    const canReplace = requested - momentsTaken > 1;
+    if (momentsTaken >= DEAL_MOMENT_CARDS_MAX || (!canWiden && !canReplace) || !wouldFit(c)) {
       skipped.set(c.cardId, wouldFit(c) ? 'hand_full' : whyNot(c));
       continue;
     }
     take(c);
-    requested++;
+    if (canWiden) requested++;
   }
 
   // Variety first, inside the same budget: one ungated common card so an

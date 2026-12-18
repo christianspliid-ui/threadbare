@@ -22,11 +22,11 @@ import type { ForecastTier } from '../../../../types/traces/encounter-traces';
 import { Button } from '../../../shared/Button';
 import { CostPips } from '../../../shared/OddsPips';
 import { READING_BACKING } from '../../../shared/readingBacking';
-import { CardFace, CARD_WIDTH_PX } from '../../../shared/CardFace';
+import { CardFace } from '../../../shared/CardFace';
 import { formatEssencePool, sphereWord } from '../../../shared/formatEssence';
 import { gradientIndexForId } from '../../../../data/entity-visual-fallbacks';
 import { resolveEncounterImagePath } from '../../../../data/encounterImageResolver';
-import { nudgeGlyphLegendForHand } from '../../../../data/nudge-card-display';
+import { CARD_JOB_DISPLAY, CARD_JOB_PICTURE_TAGS, nudgeGlyphLegendForHand } from '../../../../data/nudge-card-display';
 import { getUITooltip } from '../../../../data/ui-content';
 import {
   NUDGE_BLOCKED_REASONS,
@@ -76,7 +76,12 @@ const FONT_PROSE = 'var(--font-prose)';
  * THR-1724 — the hand wraps into rows of at most this many cards (Law 33,
  * amended 2026-10-04), replacing the sideways-scrolling single row.
  */
-export const CARDS_PER_ROW = 4;
+export const CARDS_PER_ROW = 5;
+/**
+ * A scene card's width: five fit one row of the scene's column at 1920 (Christian,
+ * 2026-12-18: "a tighter 4-5 choices").
+ */
+export const SCENE_CARD_WIDTH_PX = 168;
 
 /**
  * The first-contact reading legend retires once a hand has been committed under
@@ -94,8 +99,19 @@ function retireReadingLegend(): void {
 }
 
 /** The art path a nudge card's picture band draws, or undefined for the designed tile. */
-function nudgeCardArtPath(card: Pick<NudgeHandCard, 'imageTag' | 'sphere'>): string | undefined {
-  return resolveEncounterImagePath({ tag: card.imageTag, kind: 'nudge', sphere: card.sphere }) ?? undefined;
+function nudgeCardArtPath(card: Pick<NudgeHandCard, 'imageTag' | 'sphere' | 'job'>): string | undefined {
+  // A card its scene gave no picture wears its job's picture (one per job, so a
+  // dealt hand of one card per job shares none).
+  const tag = card.imageTag ?? (card.job ? CARD_JOB_PICTURE_TAGS[card.job as keyof typeof CARD_JOB_PICTURE_TAGS] : undefined);
+  return resolveEncounterImagePath({ tag, kind: 'nudge', sphere: card.sphere }) ?? undefined;
+}
+
+/** The hover of a scene card's job mark: what the job does, then the card's own line. */
+export function cardHoverLine(card: Pick<NudgeHandCard, 'job' | 'effectLine' | 'resultLine'>): string | undefined {
+  const job = card.job ? CARD_JOB_DISPLAY[card.job as keyof typeof CARD_JOB_DISPLAY] : undefined;
+  const own = card.resultLine ?? card.effectLine;
+  const parts = [job?.desc, own].filter((part): part is string => Boolean(part && part.trim()));
+  return parts.length > 0 ? parts.join(' ') : undefined;
 }
 
 /** Ids of the cards whose picture another card in the same hand also wears. */
@@ -425,6 +441,8 @@ export function NudgeCard({
           'data-nudge-blocked': card.blockedCode ?? '',
           'data-nudge-keyword': card.keyword ?? '',
           'data-nudge-job': card.job ?? '',
+          // The Mandate hint is words in the price's hover; this names the cards that carry it.
+          'data-nudge-mandate': card.mandateHint && !hintOnBar ? 'counts' : '',
         },
         picture: {
           tier: artPath ? 'art' : 'fallback',
@@ -448,6 +466,9 @@ export function NudgeCard({
                 iconName: card.jobIconName,
                 iconOnly: true,
                 tooltipId: `ui.card.job.${card.job}`,
+                // The card's own line joins the job's sentence in the hover: the face
+                // holds no sentence (2026-12-18).
+                ...(cardHoverLine(card) ? { tooltipDesc: cardHoverLine(card) } : {}),
               },
             }
           : {}),
@@ -462,10 +483,14 @@ export function NudgeCard({
         ...(card.payingSphere ? { costSphere: card.payingSphere } : {}),
         costEmphasised: dimmed && card.blockedCode === 'essence_unavailable',
         // THR-2206 — the price hover says where the price is drawn from.
-        ...(card.costNote ? { costNote: card.costNote } : {}),
+        // The picture card draws no Mandate mark: its sentence joins the price hover.
+        ...(card.costNote || (card.mandateHint && !hintOnBar)
+          ? { costNote: [card.costNote, hintOnBar ? undefined : card.mandateHint].filter(Boolean).join(' ') }
+          : {}),
         // THR-2208 — the spend counts toward the Mandate (only when it will).
         ...(card.mandateHint && !hintOnBar ? { costHint: card.mandateHint } : {}),
         ...(plainFace ? { hidePicture: true } : {}),
+        pictureCard: { width: SCENE_CARD_WIDTH_PX },
         oddsAtFoot: true,
         ...(card.costChannels ? { costChannels: card.costChannels } : {}),
         ...(card.provenance ? { provenance: card.provenance } : {}),
@@ -567,7 +592,6 @@ export function NudgePhaseShell({
   // be able to make choices"). A picture five cards share tells the cards apart
   // by nothing and pushes what does differ off the screen; a line every card
   // repeats is said once, on the bar.
-  const sharedPictures = cardsSharingAPicture(hand.cards);
   const sharedMandateHint = sharedHandHint(hand.cards);
   // Cards wait under the bar and none is staged: the bar's lit button leads to them.
   const handUnseen = cardsBelowBar > 0 && hand.selectedIds.length === 0;
@@ -676,7 +700,7 @@ export function NudgePhaseShell({
               // Cards in a row match the tallest, so quotes line up across it.
               alignItems: 'stretch',
               gap: CARD_GAP_PX,
-              maxWidth: CARDS_PER_ROW * CARD_WIDTH_PX + (CARDS_PER_ROW - 1) * CARD_GAP_PX,
+              maxWidth: CARDS_PER_ROW * SCENE_CARD_WIDTH_PX + (CARDS_PER_ROW - 1) * CARD_GAP_PX,
             }}
           >
             {hand.cards.map((card) => (
@@ -688,7 +712,7 @@ export function NudgePhaseShell({
                   card={card}
                   designerView={designerView}
                   onToggle={() => hand.toggle(card.id)}
-                  plainFace={sharedPictures.has(card.id)}
+                  plainFace={false}
                   hintOnBar={sharedMandateHint !== null}
                   oddsBase={FORECAST_TIER_WEDGE_SHARE[hand.baseForecast.tier as ForecastTier]}
                 />

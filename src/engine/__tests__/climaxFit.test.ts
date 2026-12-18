@@ -20,6 +20,7 @@ import {
   APOTHEOSIS_PAID_CHAPTERS_PER_SLOT,
   CLIMAX_BARE_FORECAST,
   DEAL_HAND_MAX,
+  SCENE_HAND_MAX,
   DEAL_HAND_MAX_TOTAL_DELTA,
 } from '../../data/nudge-constants';
 import type { ActionStep, ClimaxStepFit, UnifiedActionTemplate } from '../../types/unifiedAction';
@@ -121,7 +122,7 @@ describe('no other step changes', () => {
           withOwnCeiling++;
           continue;
         }
-        expect(dealHandMaxFor(step)).toBe(DEAL_HAND_MAX);
+        expect(dealHandMaxFor(step)).toBe(SCENE_HAND_MAX);
         expect(dealHandMaxTotalDeltaFor(step)).toBe(DEAL_HAND_MAX_TOTAL_DELTA);
         expect(step.fitBareForecast === undefined || template.id === APOTHEOSIS_ASCENSION_TEMPLATE.id).toBe(true);
       }

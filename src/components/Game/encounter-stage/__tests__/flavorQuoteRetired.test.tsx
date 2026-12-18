@@ -157,7 +157,9 @@ describe('NudgePhaseShell — the flavor quote is retired (THR-1224, THR-1225)',
     expect(phase.cards.length, 'fixture produced no cards').toBeGreaterThan(0);
     for (const card of phase.cards) {
       expect(screen.getByText(card.name), `card ${card.id} did not render`).toBeTruthy();
-      expect(screen.getByText(card.effectLine), `effect line for ${card.id}`).toBeTruthy();
+      // A picture card keeps its effect line in the hover of its job mark, off the face.
+      expect(screen.queryByText(card.effectLine), `effect line for ${card.id} is on the face`).toBeNull();
+      expect(document.querySelector(`[data-testid="nudge-card-${card.id}"] [data-card-keyword]`), `job mark for ${card.id}`).not.toBeNull();
     }
   });
 

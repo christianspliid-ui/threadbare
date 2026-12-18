@@ -102,7 +102,7 @@
       "changed": [
         "A scene hand holds one card for each job: one that only raises the odds, one floor, one that rules out disaster, one urge and so on. Before, 78% of dealt hands held two or three cards doing the same thing.",
         "Prices follow strength: 3 essence for a small guard, 6 for a push, 9 for a floor.",
-        "Each card shows its job as one icon at the top left, with the name and one plain sentence in its hover. The kind word (Boost, Insurance) is off the card."
+        "A hand is at most five picture cards: picture, price, name, and the job as one icon beside the odds wedge. Every sentence is in the icon's hover; the kind word (Boost, Insurance) is off the card."
       ],
       "aimed": [
         "cards-turn",
