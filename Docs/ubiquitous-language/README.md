@@ -162,6 +162,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Repertoire](./Encounters.md#repertoire)** — the nudge cards a god holds for a run, gated by access (sphere identity) **and** unlock (earned); per-run and library-level, **not** a per-step hand
 - **[Sphere Attunement](./Encounters.md#sphere-attunement)** — lifetime essence earned per sphere (`essenceEarnedBySphere`); the fourth card-unlock channel, deepening families the sphere identity already opens
 - **[Play Profile](./Encounters.md#play-profile)** — the mechanical half of a library card (`PLAY_PROFILES`), joined to the face at mint time; data that *becomes* a Nudge, and is not one
+- **[Card job](./Encounters.md#card-job)** — the one thing a scene card does for the player (better odds, a floor, an urge), read off its rules by `cardJob`; a dealt hand holds one card per job, and the card shows it as an icon
 - **[Dealt Hand](./Encounters.md#dealt-hand)** — the part of a step's hand supplied by the god's Repertoire rather than authored as the encounter's specials; zero-PRNG, so "dealt" never means random
 - **[Deal Declaration](./Encounters.md#deal-declaration)** — the authored `ActionStep.deal` opt-in (`count`, `tags`, `exclude`); its tag vocabulary is a **closed** union, and absence means byte-identical behavior
 - **[Rebuild Road](./Encounters.md#rebuild-road)** — quintessence-rebuilding encounter; the only content a Broken mortal may draw
@@ -297,4 +298,4 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 
 ---
 
-*Census: 7 shards, **249 terms: 244 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 70, Encounters 66, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **249 of 249**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 7 shards, **250 terms: 245 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 70, Encounters 67, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **250 of 250**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
