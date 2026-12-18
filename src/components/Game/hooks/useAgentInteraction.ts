@@ -1,3 +1,4 @@
+import { godsCircleRadius } from '../../../engine/godsCircle';
 import { getAvatarsOf } from '../../../engine/graphQueries';
 import { useState, useCallback, useMemo } from 'react';
 import { mulberry32, hashString } from '../../../lib/prng';
@@ -214,6 +215,7 @@ export function useAgentInteraction({
           pool: gameState.essencePool,
           primarySphere: archetype.sphereAlignment.primary,
           avatarPos: getAvatarHexPosition(gameState.graph, gameState.ascendantId) ?? undefined,
+          circleRadius: godsCircleRadius(gameState),
           selfAvatarIds: getAvatarsOf(gameState.graph, gameState.ascendantId).map(n => n.id),
           accessibleSpheres: [
             archetype.sphereAlignment.primary,

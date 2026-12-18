@@ -319,6 +319,21 @@ describe('getTargetActionSlots — the presence gate on people and places (Chris
     expect(slot.available).toBe(true);
   });
 
+  it('a place-holding card lands as far as the god\'s circle, which grows', () => {
+    const devotion = [makeTemplate({ id: 'loc.consecrate_source', name: 'First Devotion', targetCategories: ['location'] })];
+    const at = (d: number, circleRadius?: number) => getTargetActionSlots({
+      target: locationTarget({ standsAt: { col: 4 + d, row: 4 } }), templates: devotion, pool: BASE_POOL,
+      primarySphere: 'force', accessibleSpheres: ['force'], avatarPos: { col: 4, row: 4 }, circleRadius,
+    })[0];
+    expect(at(1, 1).available).toBe(true);
+    expect(at(2, 1).available).toBe(false);
+    expect(at(2, 1).rangeLimitHexes).toBe(1);
+    expect(at(3, 3).available).toBe(true);
+    // A caller that does not know the circle gets the god's own hex.
+    expect(at(0).available).toBe(true);
+    expect(at(1).available).toBe(false);
+  });
+
   it('every card given a reach is a real card', () => {
     const ids = new Set([...UNIFIED_ACTION_TEMPLATES, ...AGENT_INTERVENTION_TEMPLATES].map(t => t.id));
     expect(CARDS_WITH_A_CAST_RANGE.filter(id => !ids.has(id))).toEqual([]);
