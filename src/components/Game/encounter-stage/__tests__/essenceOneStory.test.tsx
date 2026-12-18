@@ -37,7 +37,7 @@ const NUDGES: StepNudge[] = [
   // Sphere-less: a Gold-path card with no sphere of its own.
   { id: 'count_the_coin', name: 'Count the coin', essenceCost: 2, forecastDelta: 0.05, effectLine: 'She knows the sum.' },
   // Sphere-gated: pays from its own pool, whatever the god's primary is.
-  { id: 'lend_force', name: 'Lend force', essenceCost: 1, forecastDelta: 0.05, effectLine: 'Her arm is surer.', sphere: 'force' },
+  { id: 'lend_force', name: 'Lend force', essenceCost: 1, forecastDelta: 0.05, effectLine: 'Her arm is surer.', sphere: 'force', rider: 'no_crit_fail' },
 ];
 
 const STEP: ActionStep = {
