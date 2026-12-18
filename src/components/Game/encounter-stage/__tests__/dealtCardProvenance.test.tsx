@@ -51,7 +51,10 @@ const SPECIAL: StepNudge = {
 
 function stepWith(deal: ActionStep['deal'], nudges: StepNudge[] = [SPECIAL]): ActionStep {
   return {
-    reach: 'shadow',
+    // Heart, not shadow: a hand holds one card per job (`DEAL_ONE_CARD_PER_JOB`), and
+    // shadow's own moment card does the Veil's job, so the darkness signature these
+    // tests look for would not be dealt there.
+    reach: 'heart',
     duration: { min: 1, max: 2 },
     difficulty: 0.5,
     onSuccess: [],

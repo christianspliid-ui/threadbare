@@ -29,6 +29,11 @@ export interface CardKeywordChipProps {
   icon?: string;
   /** Dim without changing the reading (unaffordable cards). */
   muted?: boolean;
+  /**
+   * Draw the icon alone; the word goes to the hover and to assistive tech
+   * (Christian, 2026-12-11: "use the icon in the UI"). Needs `iconName`.
+   */
+  iconOnly?: boolean;
   'data-testid'?: string;
 }
 
@@ -37,17 +42,19 @@ export const CardKeywordChip = memo(function CardKeywordChip({
   iconName,
   icon,
   muted = false,
+  iconOnly = false,
   'data-testid': dataTestId,
 }: CardKeywordChipProps) {
   return (
     <span
       data-testid={dataTestId}
       data-card-keyword={keyword}
+      {...(iconOnly && iconName ? { role: 'img', 'aria-label': keyword } : {})}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
         gap: 4,
-        padding: '1px 7px',
+        padding: iconOnly && iconName ? '3px 6px' : '1px 7px',
         borderRadius: 999,
         border: `1px solid ${CHIP_BORDER}`,
         background: CHIP_BG,
@@ -59,8 +66,8 @@ export const CardKeywordChip = memo(function CardKeywordChip({
         opacity: muted ? 0.55 : 1,
       }}
     >
-      {iconName ? <Icon name={iconName} size="floor" decorative /> : icon && <span aria-hidden="true">{icon}</span>}
-      {keyword}
+      {iconName ? <Icon name={iconName} size={iconOnly ? 'chip' : 'floor'} decorative /> : icon && <span aria-hidden="true">{icon}</span>}
+      {iconOnly && iconName ? null : keyword}
     </span>
   );
 });

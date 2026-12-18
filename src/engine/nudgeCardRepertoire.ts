@@ -238,6 +238,12 @@ export interface RepertoireContext extends AscendantSpheres {
    * ask whether the new god is allowed it.
    */
   readonly echoCards?: readonly EchoCardCarry[];
+  /**
+   * `GameState.wonCardIds`: cards won from finished stories. **Present ⇒ the small-deck
+   * rule applies**: of the cards a god may hold from the start, only the starter deck and
+   * the won ones are held. Absent ⇒ every such card is held, as before 2026-12-18.
+   */
+  readonly wonCardIds?: readonly string[];
 }
 
 /** Has this member's unlock condition been met? */
@@ -343,6 +349,50 @@ function sourceFor(
   return 'signature';
 }
 
+// ─── The small deck (2026-12-18, see cardDeck.ts) ────────────────────
+
+function isStarting(member: NudgeCardMember): boolean {
+  return (member.unlock?.kind ?? 'starting') === 'starting';
+}
+
+/** How many of the secondary sphere's signature cards a god starts with. The rest are won. */
+export const STARTER_SECONDARY_SIGNATURES = 4;
+
+/**
+ * The cards a god holds before winning any: every god's common cards, their hunger's own
+ * card, the primary sphere's signatures, the first `STARTER_SECONDARY_SIGNATURES` of the
+ * secondary's, and the cards of any Foundation sphere found in a ruin. Moment cards (two per Reach) and the remaining signatures are won.
+ */
+export function starterDeckIds(context: Pick<RepertoireContext, 'primary' | 'secondary' | 'hunger' | 'discovered'>): ReadonlySet<string> {
+  const ids = new Set<string>();
+  // A Foundation sphere found in a ruin brings its cards with it: a place gave them.
+  const found = new Set(discoveredFoundationSpheres(context.discovered) ?? []);
+  let secondaryTaken = 0;
+  for (const member of NUDGE_CARD_LIBRARY) {
+    if (!isStarting(member) || member.reach !== undefined) continue;
+    if (member.hunger !== undefined) {
+      if (member.hunger === context.hunger) ids.add(member.id);
+      continue;
+    }
+    if (member.sphere === undefined || member.sphere === context.primary || found.has(member.sphere)) {
+      ids.add(member.id);
+    } else if (member.sphere === context.secondary && secondaryTaken < STARTER_SECONDARY_SIGNATURES) {
+      ids.add(member.id);
+      secondaryTaken++;
+    }
+  }
+  return ids;
+}
+
+/**
+ * Does the god hold this card under the small-deck rule? Cards earned another way (a
+ * milestone, attunement, a trait) are not the deck's to withhold.
+ */
+export function inDeck(member: NudgeCardMember, starter: ReadonlySet<string>, won: ReadonlySet<string>): boolean {
+  if (!isStarting(member)) return true;
+  return starter.has(member.id) || won.has(member.id);
+}
+
 /**
  * Every card the god currently holds, in library order.
  *
@@ -358,10 +408,16 @@ export function buildRepertoire(context: RepertoireContext): readonly Repertoire
     discovered: discoveredFoundationSpheres(context.discovered),
   };
 
+  const starter = context.wonCardIds ? starterDeckIds(context) : undefined;
+  const won = new Set(context.wonCardIds ?? []);
+
   for (const member of NUDGE_CARD_LIBRARY) {
-    const access = memberAccess(member, spheres);
+    // A won card is held whatever its sphere, at full price: a story taught it (cardDeck.ts).
+    const ownAccess = memberAccess(member, spheres);
+    const access = ownAccess === 'locked' && won.has(member.id) ? 'full' : ownAccess;
     if (access === 'locked') continue;
     if (!isMemberUnlocked(member, context)) continue;
+    if (starter && !inDeck(member, starter, won)) continue;
     entries.push({ member, access, source: sourceFor(member, spheres) });
   }
 

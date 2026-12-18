@@ -36,6 +36,7 @@ import type { EncounterNotification } from '../../../types/encounterVisibility';
 import type { UndertakingMomentRecord } from '../../../types/strategicAction';
 import type { UnifiedActionTemplate } from '../../../types/unifiedAction';
 import type { WhisperNudge, CompulsionCandidate, PremonitionEvent } from '../../../types/premonition';
+import { cardOfferFor, takeOfferedCard } from '../../../engine/cardDeck';
 import type { CommittedOrdeal, PendingVignette } from '../../../types/journeyEngine';
 import type { RefRouter } from '../../../hooks/useRefRouter';
 import { WORLD_REF_KIND_BY_VISUAL_KIND } from '../../../types/worldRefAdapters';
@@ -68,7 +69,7 @@ export interface StageHostProps {
   tieredEncounterState: {
     agentId: string;
     threadTier: ReturnType<typeof courtPositionToThreadTier>;
-    notification: Pick<EncounterNotification, 'autoResolveTick'>;
+    notification: Pick<EncounterNotification, 'autoResolveTick' | 'actionId'>;
   } | null;
   encounterVeilModel: EncounterStageModel | null;
   /** THR-1895 — the Stage view model for the open encounter (lit hex, place tag). */
@@ -253,6 +254,12 @@ export function StageHost({
             onMinimize={handleEncounterMinimize}
             onAcknowledgeAftermath={handleEncounterAcknowledgeAftermath}
             onAftermathReaction={handleEncounterAftermathReaction}
+            // 2026-12-18: a won story offers three cards; the one taken joins the deck.
+            cardOffer={cardOfferFor(gameState.pendingCardOffers, tieredEncounterState.notification?.actionId, tieredEncounterState.agentId)}
+            onTakeCard={(offerId, cardId) => setGameState(prev => {
+              const { taken: _taken, ...patch } = takeOfferedCard(prev, offerId, cardId);
+              return { ...prev, ...patch };
+            })}
             aftermathReactionTakenId={aftermathReactionTakenId}
             aftermathReactionError={aftermathReactionError}
             // THR-1477 — the veil's name opens the *character sheet*, not the

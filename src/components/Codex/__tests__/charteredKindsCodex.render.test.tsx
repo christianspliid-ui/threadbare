@@ -82,7 +82,7 @@ describe('codex surface — the three chartered categories', () => {
     render(<Codex />);
     openCategory('The Repertoire');
     expect(cardCount()).toBe(NUDGE_CARD_LIBRARY.length);
-    expect(screen.getByText('Press The Odds')).toBeTruthy();
+    expect(screen.getByText('Fair Wind')).toBeTruthy();
     for (const group of ['Every God Holds', 'Sphere Signatures', 'Hunger Uniques', 'Earned In Play']) {
       expect(screen.getAllByText(group).length, `no "${group}" rail group`).toBeGreaterThan(0);
     }

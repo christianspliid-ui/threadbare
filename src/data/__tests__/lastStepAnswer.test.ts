@@ -17,11 +17,11 @@ const resolved = (over: Partial<LastStepAnswerSource> = {}): LastStepAnswerSourc
 describe('THR-2052 — lastStepAnswer', () => {
   it('names the step before the current one, its band word and what the player played', () => {
     const answer = lastStepAnswer([
-      resolved({ choiceText: 'Cut The Thread' }),
+      resolved({ choiceText: 'Severed Tie' }),
       { status: 'current' },
     ]);
     expect(answer).toEqual({
-      line: 'Step 1 held. You: Cut The Thread.',
+      line: 'Step 1 held. You: Severed Tie.',
       prose: 'The ledger closed on her terms.',
       swing: null,
       cards: [],
@@ -37,7 +37,7 @@ describe('THR-2052 — lastStepAnswer', () => {
 
   it('says when the played cards decided the step', () => {
     const answer = lastStepAnswer([
-      resolved({ cardLines: [CARD_SWING_LINES.turned, 'Cut The Thread — The knot gave.'] }),
+      resolved({ cardLines: [CARD_SWING_LINES.turned, 'Severed Tie — The knot gave.'] }),
       { status: 'current' },
     ]);
     expect(answer?.swing).toBe(CARD_SWING_LINES.turned);

@@ -149,6 +149,9 @@ const CARD: NudgeHandCard = {
   libraryCardId: 'card.boost',
   keyword: 'Boost',
   keywordTypeId: 'boost',
+  job: 'odds',
+  jobIconName: 'boost',
+  jobLabel: 'Better odds',
   name: 'Steady The Hand',
   effectLine: 'His grip stops shaking.',
   essenceCost: 2,
@@ -164,7 +167,7 @@ describe('nudge-card marks (D4)', () => {
     const { container } = render(<NudgeCard card={CARD} designerView={false} onToggle={() => {}} />);
     const ids = [...container.querySelectorAll('[data-tooltip-id]')].map((el) => el.getAttribute('data-tooltip-id'));
     expect(ids).toEqual(expect.arrayContaining([
-      'ui.card.cost', 'ui.card.odds.fated', 'ui.card.keyword.boost',
+      'ui.card.cost', 'ui.card.odds.fated', 'ui.card.job.odds',
     ]));
     // THR-2147 (D3) — the sphere mark left the price row; the pool word names the sphere.
     expect(ids.some((id) => id?.startsWith('sphere.'))).toBe(false);

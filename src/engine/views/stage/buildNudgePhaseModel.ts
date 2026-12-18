@@ -28,6 +28,8 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
+import { repertoireContextOf } from '../../cardDeck';
+import { cardDisplayTitle } from '../../../data/nudge-card-library';
 import { cardOddsScaleFor, heldStoryDifficultyRise } from '../../godsHandWeight';
 import { circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
@@ -36,11 +38,7 @@ import type { WorldGraph } from '../../graph';
 import { formatEssenceLabel } from '../../../data/essence-format';
 import type { GameState } from '../../../types/gameState';
 import type { SphereName } from '../../../types/index';
-import { toHungerId } from '../../../types/hunger';
-import {
-  buildRepertoire,
-  echoCardsFromDefinitions,
-} from '../../nudgeCardRepertoire';
+import { buildRepertoire } from '../../nudgeCardRepertoire';
 import type { RepertoireEntry } from '../../nudgeCardRepertoire';
 import type { ForecastTier } from '../../../types/traces/encounter-traces';
 import type {
@@ -120,6 +118,8 @@ import { MANDATE_CARD_HINT } from '../../../data/ascendant-bar-content';
 import { SPHERE_NAMES } from '../../../types/index';
 import { getSpherePoints, rankSpherePoints } from '../../spherePoints';
 import { DEAL_HAND_MAX, NUDGE_ESSENCE_COST_SCALE } from '../../../data/nudge-constants';
+import { cardJob } from '../../encounters/cardJob';
+import { CARD_JOB_DISPLAY } from '../../../data/nudge-card-display';
 import { APOTHEOSIS_ARRIVAL_LINE, APOTHEOSIS_EMPTY_PURSE_LINE } from '../../../data/aspect-content';
 import { fillApotheosisLine } from '../../apotheosisLines';
 import type {
@@ -393,6 +393,8 @@ export function buildNudgeCardModel(
   const cost = effectiveNudgeCost(nudge, accessibleSpheres, costScale);
   const undiscounted = effectiveNudgeCost(nudge, [], costScale);
   const keyword = nudgeCardKeyword(nudge.libraryCardId);
+  const job = cardJob(nudge);
+  const jobMark = job === 'other' ? undefined : CARD_JOB_DISPLAY[job];
   return {
     provenance: dealtProvenanceLine(nudge, repertoireSources),
     id: nudge.id,
@@ -400,6 +402,7 @@ export function buildNudgeCardModel(
     keyword: keyword?.keyword,
     keywordIconName: keyword?.iconName,
     keywordTypeId: keyword?.typeId,
+    ...(jobMark ? { job, jobIconName: jobMark.iconName, jobLabel: jobMark.label } : {}),
     name: enrich(nudge.name),
     effectLine: enrich(nudge.effectLine),
     essenceCost: cost,
@@ -726,26 +729,9 @@ export function buildNudgePhaseModel(
   // member's provenance (`entry.source`) as well as its sphere, so it needs the
   // repertoire rows themselves; the id set below is derived from them rather
   // than built by a second `buildRepertoire` call.
-  const repertoireEntries = identity
-    ? buildRepertoire({
-          primary: identity.sphereAlignment?.primary,
-          secondary: identity.sphereAlignment?.secondary,
-          // THR-891 — `hungerId` is stored dotted (`hunger.witness`) while the
-          // library keys on the bare id. This was an `as HungerId` cast, which
-          // type-checks and is false: the lookup missed for every god, so no
-          // hunger unique was ever dealt. `toHungerId` is the real conversion.
-          hunger: toHungerId(identity.hungerId),
-          unlockedActionIds: new Set(gameState?.unlockedActionIds ?? []),
-          // THR-1180 — passed straight through, absent and all. An absent
-          // counter is a legacy run that never earned anything, and the unlock
-          // reads it as all-zero, so attunement members stay locked rather than
-          // falling open on the saves least able to have earned them.
-          essenceEarnedBySphere: gameState?.essenceEarnedBySphere,
-          // THR-1753 — Foundation spheres found in ruins open their signed cards.
-          discovered: gameState?.foundationSpheresFound,
-        echoCards: echoCardsFromDefinitions(gameState?.echoDefinitions ?? []),
-      })
-    : undefined;
+  // 2026-12-18: one context for every reader, small deck included (engine/cardDeck.ts).
+  const repertoireContext = repertoireContextOf(gameState);
+  const repertoireEntries = repertoireContext ? buildRepertoire(repertoireContext) : undefined;
   const repertoireCardIds = repertoireEntries
     ? new Set(repertoireEntries.map((entry) => entry.member.id))
     : undefined;
@@ -1130,6 +1116,10 @@ export function buildNudgePhaseModel(
     // Reading the authored step here would show a dealt card's price on its face
     // and then charge nothing for it.
     committedCost: totalNudgeCost(composedStep, committedIds, discountSpheres, NUDGE_ESSENCE_COST_SCALE),
+    // 2026-12-18: the deck this hand was dealt from, for the hand bar's count.
+    ...(repertoireContext?.wonCardIds && repertoireEntries
+      ? { deck: { count: repertoireEntries.length, names: repertoireEntries.map((entry) => cardDisplayTitle(entry.member)) } }
+      : {}),
     ...(budgetSphere
       ? { budgetSphere, budgetSphereEssence: availableEssenceFor(budgetSphere) }
       : {}),

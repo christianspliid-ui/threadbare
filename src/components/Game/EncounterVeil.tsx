@@ -60,6 +60,8 @@ import {
   lastStepAnswer,
 } from '../../data/nudge-stage-content';
 import { getDurationWord } from '../../data/domain-words';
+import { AftermathCardOffer } from './encounter-stage/shells/CardOfferRow';
+import type { CardOffer } from '../../engine/cardDeck';
 import { CONSEQUENCE_LEGEND_MEANINGS, CONSEQUENCE_LEGEND_SEPARATOR } from '../../data/aftermath-legend-words';
 import { SCENE_KEYS_ON_SCREEN } from '../../data/nudge-stage-content';
 import { Z_BAND } from '../shared/zBands';
@@ -162,6 +164,9 @@ export interface EncounterVeilProps {
    */
   answering?: { choiceLine: string; live?: boolean };
   /** THR-1812 — run the clock until this step answers, then pause again. */
+  /** 2026-12-18: the three cards this won story offers, and the pick (engine/cardDeck.ts). */
+  cardOffer?: CardOffer | null;
+  onTakeCard?: (offerId: string, cardId: string) => void;
   onLetWorldTurn?: () => void;
   /** THR-1812 — close; the clock stays paused and the answer waits. */
   onBackToMap?: () => void;
@@ -654,6 +659,8 @@ export function EncounterVeil({
   followState,
   onToggleFollow,
   answering,
+  cardOffer,
+  onTakeCard,
   onLetWorldTurn,
   onBackToMap,
   renderFrame,
@@ -1845,6 +1852,11 @@ export function EncounterVeil({
               two return-shaped controls with different destinations on one
               screen (Law 21). Closing the whole encounter stays one step away —
               leave the replay, then leave the ending. */}
+          {onTakeCard && (
+            <div style={aftermathEntrance(1.5, 0.8)}>
+              <AftermathCardOffer offer={cardOffer ?? null} onTake={onTakeCard} />
+            </div>
+          )}
           <div
             style={{
               display: 'flex',

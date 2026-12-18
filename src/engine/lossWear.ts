@@ -197,7 +197,7 @@ export function regenCeiling(node: { properties: Record<string, unknown> }, max:
   return max * (1 - lossWearOf(node));
 }
 
-function isHeldMortal(state: GameState, id: string): boolean {
+export function isHeldMortal(state: GameState, id: string): boolean {
   const node = state.graph.getNode(id);
   if (!node || node.type !== 'actor' || node.properties.actorType !== 'individual') return false;
   if (node.properties.deceased === true) return false;

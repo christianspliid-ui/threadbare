@@ -39,6 +39,8 @@ const page = await browser.newPage({ viewport: { width, height } });
 const extra = process.env.LOOK_QUERY ? `&${process.env.LOOK_QUERY}` : '';
 await page.goto(`${BASE}/?view=game&seeded&size=medium${extra}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
 await page.waitForFunction(() => window.__DEBUG?.tick, null, { timeout: 120_000 });
+// LOOK_EVAL runs once in the page before the walk, e.g. to pin a story's outcome.
+if (process.env.LOOK_EVAL) await page.evaluate(process.env.LOOK_EVAL).catch((e) => console.log(`look: LOOK_EVAL failed: ${e.message}`));
 const has = (sel) => page.locator(sel).first().isVisible().catch(() => false);
 let found = false;
 let stops = 0;
@@ -75,6 +77,14 @@ if (process.env.LOOK_HOVER) {
   await page.locator(process.env.LOOK_HOVER).first().hover().catch(() => {});
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${OUT}/${tag}-hover.png`, animations: 'disabled' });
+}
+if (process.env.LOOK_CLICK) {
+  // LOOK_CLICK='[data-testid="card-offer-..."]' presses that control and saves the screen after it.
+  await page.locator(process.env.LOOK_CLICK).first().click({ timeout: 5000 }).catch((e) => console.log(`look: LOOK_CLICK failed: ${e.message.split('\n')[0]}`));
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}/${tag}-clicked.png`, animations: 'disabled' });
+  const deck = await page.evaluate(async () => (await window.__DEBUG.getRepertoire?.())?.entries?.length).catch(() => undefined);
+  console.log(`look: deck holds ${deck} cards after the click`);
 }
 await page.evaluate(() => { const c = document.querySelector('[data-testid="veil-content-column"], [data-testid="aftermath-content-column"]'); if (c) c.scrollTop = c.scrollHeight; });
 await page.waitForTimeout(300);

@@ -155,9 +155,11 @@ describe('library liveness', () => {
     expect(NUDGE_CARD_LIBRARY.length).toBeGreaterThan(20);
     for (const member of NUDGE_CARD_LIBRARY) {
       const words = member.title!.trim().split(/\s+/);
-      // 2–4 generic words (spec § card face). A one-word title is a keyword,
-      // not a name; a five-word title is a sentence pretending to be a label.
-      expect(words.length, `${member.id} title "${member.title}"`).toBeGreaterThanOrEqual(2);
+      // One to four words (2026-12-18, after reading how Magic and Arkham Horror name
+      // cards: a single noun such as "Reprieve" is a name). A title is never a card
+      // type's own keyword, and a five-word title is a sentence pretending to be a label.
+      expect(words.length, `${member.id} title "${member.title}"`).toBeGreaterThanOrEqual(1);
+      expect(NUDGE_CARD_TYPES.map((t) => t.keyword), `${member.id} title "${member.title}"`).not.toContain(member.title);
       expect(words.length, `${member.id} title "${member.title}"`).toBeLessThanOrEqual(4);
     }
   });
