@@ -14,7 +14,7 @@ import type { CardActHandlers } from '../../../shared/CardActStrip';
 import { CROSSROADS_MAP_PANEL } from '../../../../data/crossroads-content';
 import { CrossroadsMapPanel } from '../CrossroadsMapPanel';
 
-function makeVm() {
+function makeVm(withGod = false) {
   const g = new WorldGraph();
   g.addNode({ id: 'god', type: 'actor', name: 'The God', properties: { actorType: 'ascendant' } });
   g.addNode({ id: 'home', type: 'location', name: 'Hawk-crest', properties: { hexCol: 2, hexRow: 2 } });
@@ -34,6 +34,13 @@ function makeVm() {
   });
   g.addEdge({ id: 'at', source: 'kael', target: 'home', type: 'located_at', properties: {} });
   g.addEdge({ id: 'thr', source: 'god', target: 'kael', type: 'thread', properties: { bondReception: 'devotion' } });
+  if (withGod) {
+    // The god's presence stands at Hawk-crest and the god holds Greyford.
+    g.addNode({ id: 'presence', type: 'actor', name: 'Presence', properties: { actorType: 'individual' } });
+    g.addEdge({ id: 'av', source: 'presence', target: 'god', type: 'avatar_of', properties: {} });
+    g.addEdge({ id: 'pat', source: 'presence', target: 'home', type: 'located_at', properties: {} });
+    g.addEdge({ id: 'ctl', source: 'god', target: 'greyford', type: 'controls', properties: {} });
+  }
   const state = {
     tick: 10, graph: g, ascendantId: 'god',
     essencePool: { force: 10, life: 10, energy: 10, matter: 10, mind: 10, spirit: 10, time: 10, entropy: 10 },
@@ -75,5 +82,21 @@ describe('CrossroadsMapPanel', () => {
     const { container, getByTestId } = mount();
     fireEvent.click(getByTestId('crossroads-map-panel-fold'));
     expect(container.querySelector('[data-crossroads-road]')).toBeNull();
+  });
+
+  it('marks each road with the circle, gold inside and dim outside, and the keep on held ground', () => {
+    const { container } = render(<CrossroadsMapPanel vm={makeVm(true)} handlers={handlers} hoveredRank={null} onHoverRank={() => {}} armRequest={null} />);
+    const circles = [...container.querySelectorAll('[data-crossroads-road-circle]')];
+    expect(circles.map(n => n.getAttribute('data-crossroads-road-circle'))).toEqual(['outside', 'inside']);
+    expect(circles[0].getAttribute('aria-label')).toContain('2 hexes outside it');
+    const keeps = [...container.querySelectorAll('[data-crossroads-road-held-ground]')];
+    expect(keeps).toHaveLength(1);
+    expect(keeps[0].getAttribute('aria-label')).toContain('by Greyford');
+  });
+
+  it('shows neither mark when the god has no presence and holds nothing', () => {
+    const { container } = mount();
+    expect(container.querySelector('[data-crossroads-road-circle]')).toBeNull();
+    expect(container.querySelector('[data-crossroads-road-held-ground]')).toBeNull();
   });
 });

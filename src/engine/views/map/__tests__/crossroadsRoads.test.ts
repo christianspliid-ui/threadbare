@@ -79,6 +79,41 @@ describe('buildMapCrossroads', () => {
   });
 });
 
+describe('where the god\'s hand will count on a road', () => {
+  /** The god's presence at Hawk-crest (the mortal's home), with Greyford three hexes off. */
+  function withPresence(state: GameState): GameState {
+    state.graph.addNode({ id: 'presence', type: 'actor', name: 'Presence', properties: { actorType: 'individual' } });
+    state.graph.addEdge({ id: 'av', source: 'presence', target: GOD, type: 'avatar_of', properties: {} });
+    state.graph.addEdge({ id: 'pat', source: 'presence', target: 'home', type: 'located_at', properties: {} });
+    return state;
+  }
+
+  it('says nothing about the circle when the god has no presence', () => {
+    const vm = buildMapCrossroads(makeState(), KAEL)!;
+    expect(vm.roads.map(r => r.circle)).toEqual([null, null, null]);
+    expect(vm.roads.map(r => r.heldGround)).toEqual([null, null, null]);
+  });
+
+  it('marks a road inside the circle, one outside it, and none for a road with no hex', () => {
+    const vm = buildMapCrossroads(withPresence(makeState()), KAEL)!;
+    expect(vm.roads[1].circle).toMatchObject({ inside: true });
+    expect(vm.roads[1].circle!.tooltip).toContain('ends inside it');
+    expect(vm.roads[0].circle).toMatchObject({ inside: false });
+    expect(vm.roads[0].circle!.tooltip).toContain('2 hexes outside it');
+    expect(vm.roads[2].circle).toBeNull();
+  });
+
+  it('marks a road that ends on ground the god holds, and the reading moves with it', () => {
+    const state = withPresence(makeState());
+    const before = mapCrossroadsSignature(buildMapCrossroads(state, KAEL));
+    state.graph.addEdge({ id: 'ctl', source: GOD, target: 'greyford', type: 'controls', properties: {} });
+    const vm = buildMapCrossroads(state, KAEL)!;
+    expect(vm.roads[0].heldGround!.tooltip).toBe('This road ends on held ground, by Greyford. Story steps are easier there.');
+    expect(vm.roads[1].heldGround).toBeNull();
+    expect(mapCrossroadsSignature(vm)).not.toBe(before);
+  });
+});
+
 describe('roadDistanceWords', () => {
   it('says here, one hex, many hexes, or nothing', () => {
     expect(roadDistanceWords(0)).toBe('here');
