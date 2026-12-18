@@ -39,10 +39,6 @@ function pickTwoFromArray(arr: string[], seed: number): [string, string | undefi
   return [arr[idx1], arr[idx2]];
 }
 
-function stripLeadingThe(name: string): string {
-  return name.replace(/^The\s+/i, '');
-}
-
 function getSoulLevel(value: number): HexSoulLevel {
   if (value >= 0.7) return 'dominant';
   if (value >= 0.4) return 'strong';
