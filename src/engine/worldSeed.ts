@@ -229,7 +229,7 @@ const ARTIFACT_SUBCATEGORY: Record<(typeof ARTIFACT_NAMES)[number], PossessionSu
 
 export const LOCATION_NAMES = [
   'Ardenmor Keep', 'Harrowgate', 'Thornhaven', 'Lowmere',
-  'Wraithwood', 'Smithford', 'Crystalspire', 'Whitestrand',
+  'Blackwood', 'Smithford', 'Stonebridge', 'Whitestrand',
 ];
 
 // ─── Procedural Location Naming ──────────────────────────────────
@@ -238,17 +238,17 @@ export const LOCATION_NAMES = [
 export const LOCATION_PREFIXES: Partial<Record<LocationSubtype, string[]>> = {
   hamlet:   ['Little', 'Old', 'Lower', 'Upper', 'East', 'West', 'New'],
   town:     ['Greater', 'Market', 'Fair', 'High', 'Free'],
-  city:     ['Grand', 'Royal', 'Great', 'Noble'],
-  capital:  ['Imperial', 'Crown', 'Old', 'High'],
+  city:     ['Old', 'King\'s', 'Great', 'New'],
+  capital:  ['King\'s', 'Crown', 'Old', 'High'],
   camp:     ['Wanderer\'s', 'Ranger\'s', 'Exile\'s', 'Hunter\'s', 'Drifter\'s'],
   fort:     ['Iron', 'Stone', 'Grey', 'Black', 'Red', 'Shield'],
   tower:    ['Lone', 'Tall', 'Dark', 'Pale', 'Silver', 'Broken'],
   shrine:   ['Sacred', 'Silent', 'Hidden', 'Blessed', 'Ancient'],
-  temple:   ['Holy', 'Grand', 'Eternal', 'Divine', 'Hallowed'],
+  temple:   ['Holy', 'Old', 'White', 'High', 'Hallowed'],
   mining:   ['Deep', 'Dark', 'Rich', 'Copper', 'Iron', 'Silver'],
   ruins:    ['Fallen', 'Shattered', 'Crumbled', 'Forgotten', 'Lost'],
   oasis:    ['Green', 'Cool', 'Hidden', 'Bright', 'Sweet'],
-  castle:   ['Storm', 'Raven', 'Wolf', 'Dragon', 'Eagle'],
+  castle:   ['Storm', 'Raven', 'Wolf', 'Bear', 'Eagle'],
   farmland: ['Golden', 'Green', 'Rich', 'Harvest', 'Sunny'],
   // Sphere-resonant
   healing_spring:  ['Gentle', 'Blessed', 'Radiant', 'Whispering', 'Warm'],
@@ -292,7 +292,7 @@ export const TERRAIN_NAME_ROOTS: Partial<Record<TerrainType, string[]>> = {
   savanna:     ['Reach', 'Flat', 'Grass', 'Plain', 'Dry'],
   steppe:      ['Wind', 'Dust', 'Wide', 'Vast', 'Horse'],
   forest:      ['Wood', 'Thorn', 'Oak', 'Elm', 'Briar'],
-  dense_forest:['Deep', 'Shadow', 'Dark', 'Old', 'Moss'],
+  dense_forest:['Deep', 'Pine', 'Dark', 'Old', 'Moss'],
   ancient_forest: ['Elder', 'Root', 'Bark', 'Hollow', 'Verdant'],
   hills:       ['Hill', 'Crest', 'Ridge', 'Knoll', 'Barrow'],
   mountains:   ['Peak', 'Crag', 'Stone', 'Rock', 'Granite'],
@@ -303,7 +303,7 @@ export const TERRAIN_NAME_ROOTS: Partial<Record<TerrainType, string[]>> = {
   volcano:     ['Ash', 'Cinder', 'Flame', 'Ember', 'Slag'],
   jungle:      ['Vine', 'Fern', 'Tangle', 'Canopy', 'Orchid'],
   broken_lands:['Scar', 'Crag', 'Flint', 'Gully', 'Shale'],
-  glacier:     ['Crystal', 'Frost', 'Gleam', 'Ice', 'Pale'],
+  glacier:     ['Rime', 'Frost', 'Snow', 'Ice', 'Pale'],
 };
 
 /** Suffix by location subtype */

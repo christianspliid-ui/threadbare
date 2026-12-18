@@ -1,7 +1,7 @@
 /**
  * THR-2241 — each clock-answer card has one player-facing name.
  *
- * The hand, the god's page, the "A new card is yours" toast, the targeting prompt and
+ * The hand, the god's page, the "New card" toast, the targeting prompt and
  * the codex all show `spellName ?? name`. The Doom lines and the rival lines name the
  * card in words. Both must say the same name, or a player sent to find the card by its
  * line finds nothing by that name.

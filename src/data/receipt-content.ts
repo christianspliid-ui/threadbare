@@ -334,9 +334,9 @@ export const GIFT_ARTIFACT_PLACED_LINE = '{bearer} now carries {artifact}.';
  * the god's hand. `{cards}` is the card names joined by {@link joinCardNames}.
  * Before THR-1855, Receive closed the gift silently and the player had to guess.
  */
-export const GIFT_CARDS_RECEIVED_LINE = 'A new card is yours: {cards}.';
+export const GIFT_CARDS_RECEIVED_LINE = 'New card: {cards}.';
 /** The same line when the gift gives more than one card. */
-export const GIFT_CARDS_RECEIVED_LINE_MANY = 'New cards are yours: {cards}.';
+export const GIFT_CARDS_RECEIVED_LINE_MANY = 'New cards: {cards}.';
 
 /** "A", "A and B", "A, B and C". */
 export function joinCardNames(names: readonly string[]): string {

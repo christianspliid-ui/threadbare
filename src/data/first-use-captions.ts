@@ -12,7 +12,7 @@
  * `{name}` resolves to the mortal the panel is about at render — never write a
  * guessed pronoun. Table order is queue order.
  * THR-2060: each text is also the second sentence of its panel's arrival toast
- * ("New beside the map: Doom. {caption}"), so a panel with no mounted caption
+ * ("New: Doom. {caption}"), so a panel with no mounted caption
  * (mandate, investiture, rivals, notables, the lenses) still has one here.
  * ═══════════════════════════════════════════════════════════════════
  *
