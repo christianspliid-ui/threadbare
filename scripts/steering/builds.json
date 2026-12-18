@@ -113,7 +113,7 @@
     {
       "build": "held ground",
       "date": "2026-12-18",
-      "commit": "pending",
+      "commit": "aeb4488",
       "changed": [
         "A place you hold, or that a mortal on your thread owns or keeps, is held ground: a thin clay line on the map around it and the hexes beside it.",
         "A held mortal's story step on held ground is easier, so where your mortals have their stories against where you hold places starts to matter.",
