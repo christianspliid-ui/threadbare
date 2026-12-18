@@ -247,7 +247,7 @@ describe('THR-1606 — what your hand did', () => {
       withFirst();
       const seat: BeatDefinition = { beatId: 'beat.spine.the_seat', kind: 'spine', trigger: { kind: 'turn' }, seedsGraph: { kind: 'home_seat' } };
       expect(seedBeatGraph(stateWith(), seat, 4).placement).toMatchObject({
-        anchorId: 'loc-1', anchorKind: 'location', line: 'A seat is raised for you in Haven.',
+        anchorId: 'loc-1', anchorKind: 'location', line: 'Haven is now your seat.',
       });
     });
 
@@ -270,7 +270,7 @@ describe('THR-1606 — what your hand did', () => {
       } as unknown as GameState;
       const result = resolvePendingBeat(state);
       expect(result.resolved).toBe(true);
-      const line = result.state.recentEvents.find((e) => e.message === 'A seat is raised for you in Haven.');
+      const line = result.state.recentEvents.find((e) => e.message === 'Haven is now your seat.');
       expect(line).toBeDefined();
       expect(line!.notification?.channel).toBe('toast');
       expect(result.state.tickEvents).toContain(line);

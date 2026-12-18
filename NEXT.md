@@ -52,7 +52,8 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
    - **Met when:** the [symbol page](https://threadbearer.co/symbols/) shows no scale that is words only and no mark with two meanings.
    - **Scorecard:** by picture: the symbol page's verdict column, retaken with `npm run symbols:capture`.
-   - **Now:** 15 scales, 6 words only, the dot does six jobs. Odds are a chance wedge. The page's "What I'd change first" is this goal's work list. An unsphered card pays from the fullest pool, elder ones included (`UNSPHERED_CARDS_PAY_FROM_FULLEST`); the rail now shows its price alone, but the scene hand still names the pool: one "any essence" mark there too. The Bargain mark has no hover.
+   - **Now:** 15 scales, 6 words only, the dot does six jobs. The page's "What I'd change first" is this goal's work list. An unsphered card pays from the fullest pool; the rail now shows its price alone, but the scene hand still names the pool: one "any essence" mark there too. The Bargain mark has no hover.
+   - **Words (Christian, 2026-12-17):** story "less poetic", history "less is more", UI "more technical". `npm run text:plain` ranks ornate files; CI holds the count. Next: notices, scene header, journey visions, rival scheme results.
    - **Next:** each scale its own shape; the scene screen first; one hover system; a mark for rarity and quintessence; a check that fails when a label repeats on one screen (then this goal gets a scorecard row).
 
 8. **The map is an atlas.** Painted, named, worth browsing, and it shows where stories are happening.
@@ -117,5 +118,4 @@ Open on the loop itself:
 - Trim `package.json`; many census and measure commands are unused.
 - Remove `.github/workflows/linear-autoclose.yml` once the pull requests still carrying ticket numbers have merged.
 - The required check named "Docs gates" is an empty job in `ci.yml`. Drop it from the branch ruleset, then delete the job.
-- Reference pages under `public/` (interface map, design wiki) are frozen copies.
 - The word list's Process chapter still describes the ticket-era closeout (Definition of Done, Implementation Plan); 231 entries cite ticket numbers. Trim when an entry is touched.

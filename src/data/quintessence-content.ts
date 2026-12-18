@@ -35,16 +35,16 @@ export const QUINTESSENCE_LEXICON: readonly string[] = [
  * Threadbare aesthetic: terse, haunted, implying cost even at the heights.
  */
 export const QUINTESSENCE_TOOLTIPS: readonly string[] = [
-  'Existence is unraveling. Dissolution is imminent.',
-  'Presence is unstable. A strong shock could extinguish it.',
-  'Grip on reality is fragile. Vulnerable to further diminishment.',
-  'Present and grounded, though not at full vitality.',
-  'Solid footing in the world. Recovery is possible.',
-  'Vital and aware. Magic flows with ease.',
-  'Existence has clarity and depth. Purpose is sharp.',
-  'Presence fills the space around it. Others take notice.',
-  'Beyond ordinary being. Existence borders on the divine.',
-  'Complete. Fully real. The apex of existential vitality.',
+  'Almost empty. The next lost story is likely to be the last.',
+  'Very low. A lost story now can end in death, grief or madness.',
+  'Low. Lost stories have worn this mortal down.',
+  'Below half. Holding, but a run of losses would show.',
+  'About half. Steady.',
+  'Above half. In good shape.',
+  'High. Can carry several lost stories.',
+  'Very high. Far from any ending.',
+  'Near full. Little has been lost.',
+  'Full.',
 ] as const;
 
 /**

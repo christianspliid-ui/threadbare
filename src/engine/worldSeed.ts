@@ -228,8 +228,8 @@ const ARTIFACT_SUBCATEGORY: Record<(typeof ARTIFACT_NAMES)[number], PossessionSu
 };
 
 export const LOCATION_NAMES = [
-  'Ardenmor Keep', 'The Shattered Sanctum', 'Thornhaven', 'The Sunken Library',
-  'Wraithwood', 'The Forge of Sorrow', 'Crystalspire', 'The Bone Coast',
+  'Ardenmor Keep', 'Harrowgate', 'Thornhaven', 'Lowmere',
+  'Wraithwood', 'Smithford', 'Crystalspire', 'Whitestrand',
 ];
 
 // ─── Procedural Location Naming ──────────────────────────────────
@@ -239,7 +239,7 @@ export const LOCATION_PREFIXES: Partial<Record<LocationSubtype, string[]>> = {
   hamlet:   ['Little', 'Old', 'Lower', 'Upper', 'East', 'West', 'New'],
   town:     ['Greater', 'Market', 'Fair', 'High', 'Free'],
   city:     ['Grand', 'Royal', 'Great', 'Noble'],
-  capital:  ['Imperial', 'Crown', 'Sovereign', 'High'],
+  capital:  ['Imperial', 'Crown', 'Old', 'High'],
   camp:     ['Wanderer\'s', 'Ranger\'s', 'Exile\'s', 'Hunter\'s', 'Drifter\'s'],
   fort:     ['Iron', 'Stone', 'Grey', 'Black', 'Red', 'Shield'],
   tower:    ['Lone', 'Tall', 'Dark', 'Pale', 'Silver', 'Broken'],
@@ -297,12 +297,12 @@ export const TERRAIN_NAME_ROOTS: Partial<Record<TerrainType, string[]>> = {
   hills:       ['Hill', 'Crest', 'Ridge', 'Knoll', 'Barrow'],
   mountains:   ['Peak', 'Crag', 'Stone', 'Rock', 'Granite'],
   desert:      ['Sand', 'Dust', 'Dry', 'Sun', 'Salt'],
-  swamp:       ['Mire', 'Bog', 'Muck', 'Marsh', 'Murk'],
-  marsh:       ['Reed', 'Fen', 'Sedge', 'Pool', 'Wet'],
-  tundra:      ['Frost', 'Ice', 'Snow', 'Pale', 'Bitter'],
+  swamp:       ['Mire', 'Bog', 'Alder', 'Marsh', 'Reed'],
+  marsh:       ['Reed', 'Fen', 'Sedge', 'Pool', 'Rush'],
+  tundra:      ['Frost', 'Ice', 'Snow', 'Pale', 'Winter'],
   volcano:     ['Ash', 'Cinder', 'Flame', 'Ember', 'Slag'],
   jungle:      ['Vine', 'Fern', 'Tangle', 'Canopy', 'Orchid'],
-  broken_lands:['Scar', 'Ruin', 'Shatter', 'Wreck', 'Void'],
+  broken_lands:['Scar', 'Crag', 'Flint', 'Gully', 'Shale'],
   glacier:     ['Crystal', 'Frost', 'Gleam', 'Ice', 'Pale'],
 };
 
@@ -310,8 +310,8 @@ export const TERRAIN_NAME_ROOTS: Partial<Record<TerrainType, string[]>> = {
 export const LOCATION_SUFFIXES: Partial<Record<LocationSubtype, string[]>> = {
   hamlet:   ['bury', 'ton', 'wick', 'stead', 'ford', 'ham', 'vale'],
   town:     ['town', 'borough', 'gate', 'bridge', 'cross', 'market'],
-  city:     ['city', 'polis', 'haven', 'port', 'hold'],
-  capital:  ['throne', 'seat', 'crown', 'heart', 'spire'],
+  city:     ['minster', 'chester', 'haven', 'port', 'hold'],
+  capital:  ['hall', 'mark', 'mont', 'holm', 'spire'],
   camp:     [' Camp', ' Rest', ' Halt', ' Clearing', ' Hollow'],
   fort:     ['guard', 'wall', 'hold', 'keep', 'watch'],
   tower:    [' Tower', ' Spire', ' Pinnacle', ' Watch'],
@@ -323,7 +323,7 @@ export const LOCATION_SUFFIXES: Partial<Record<LocationSubtype, string[]>> = {
   castle:   [' Castle', ' Citadel', ' Fortress', ' Keep'],
   farmland: [' Fields', ' Farms', ' Pastures', ' Commons'],
   battleground: [' Field', ' Crossing', ' Stand', ' Pass'],
-  unexplored_poi: [' Mystery', ' Unknown', ' Enigma', ' Wonder'],
+  unexplored_poi: [' Rise', ' Hollow', ' Mound', ' Stones'],
   // Sphere-resonant
   healing_spring:  [' Spring', ' Waters', ' Pool', ' Font', ' Wellspring'],
   master_forge:    [' Forge', ' Anvil', ' Crucible', ' Hearth'],
@@ -411,6 +411,9 @@ function generateLocationName(
     // ' Shrine'), so plain concatenation is already correct for both — `Wolfton` and
     // `Wolf Pastures` from the same expression. Both arms of the old ternary were
     // byte-identical in both branches, which is why removing it changes no name.
+    // "Meadow Meadow", "Shade Shade": the root and the ending are the same word.
+    if (suffix.trim().toLowerCase() === root.toLowerCase()) continue;
+
     let name: string;
     if (usePrefix) {
       const prefix = prefixes[Math.floor(rng() * prefixes.length)];

@@ -94,6 +94,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "plainer names and history",
+      "date": "2026-12-17",
+      "commit": "pending",
+      "changed": [
+        "Peoples, realms and dead empires have short proper names (the Elsin, the principality of Elsin, the Korrash Empire) instead of concept words glued together; towns, lands, ruins and people follow.",
+        "A dead empire gets one plain line of history, and Before you woke lists three settlings instead of ten.",
+        "Plainer hovers and notices: quintessence, the spheres, a death, the seat, the empty Threads panel."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

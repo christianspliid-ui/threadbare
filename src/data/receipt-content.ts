@@ -323,7 +323,7 @@ export function fillReceiptSlots(line: string, slots: Readonly<Record<string, st
 export const GIFT_PLACEMENT_SIGNIFICANCE = 0.85;
 
 /** "Take the Seat" — `{place}` is the settlement the seat was raised in. */
-export const GIFT_SEAT_PLACED_LINE = 'A seat is raised for you in {place}.';
+export const GIFT_SEAT_PLACED_LINE = '{place} is now your seat.';
 /** "Leave Your Mark" — `{bearer}` carries `{artifact}`. */
 export const GIFT_ARTIFACT_PLACED_LINE = '{bearer} now carries {artifact}.';
 

@@ -75,3 +75,38 @@ export const ORTHOGRAPHY_WEIGHTS_BY_FOUNDATION: Record<string, number[]> = {
   light:    [0.5, 0.4, 0.1],
   darkness: [0.45, 0.45, 0.1],
 };
+
+// ─── Personal Name Stems ────────────────────────────────────────
+
+/**
+ * What a generated personal name is built from: one stem and one ending ("Kel" + "an",
+ * "Bren" + "ara"). Each people uses its own stretch of both lists (see
+ * `PERSONAL_NAME_STEM_WINDOW`), so two peoples sound different and every name can be said.
+ *
+ * Replaces building personal names from raw sound tables, which named most of a world's
+ * people things like "Oshishus", "Vagvog" and "Liwhowho" (measured 2026-12-17: 60 to 80%
+ * of a world's people carried such a name). Settlement and work names still use the
+ * sound tables.
+ *
+ * Rules for a new stem: one syllable, ends on a consonant, joins every ending without
+ * making an English word a player would laugh at. Check `NAME_BANNED_WORDS` when adding.
+ */
+export const PERSONAL_NAME_STEMS: readonly string[] = [
+  'Kel', 'Mar', 'Tor', 'Bren', 'Has', 'Dor', 'Lir', 'Sel', 'Ven', 'Cal', 'Tam', 'Ren',
+  'Jor', 'Hal', 'Wen', 'Sor', 'Bel', 'Dav', 'Fen', 'Gar', 'Hew', 'Ist', 'Kor', 'Lun',
+  'Mer', 'Nev', 'Orm', 'Pell', 'Rad', 'Sab', 'Tev', 'Ulf', 'Val', 'Wil', 'Yar', 'Zan',
+  'Ald', 'Bran', 'Cor', 'Dell', 'Ed', 'Far', 'Gel', 'Iv', 'Jes', 'Kat', 'Lor', 'Mad',
+  'Nor', 'Os', 'Per', 'Ros', 'Sim', 'Tal', 'Um', 'Ver', 'Wyn', 'Ard', 'Bor', 'Cas',
+  'Dan', 'El', 'Finn', 'Gwen', 'Im', 'Jan', 'Kes', 'Lam', 'Mil', 'Nan', 'Od', 'Pas',
+  'Rin', 'Sten', 'Und', 'Vos', 'Wat', 'Ann', 'Ber', 'Cer', 'Em', 'Fol', 'Gis', 'Hed',
+  'Ing', 'Jul', 'Kir', 'Leth', 'Mor', 'Nil', 'Ott', 'Rab', 'Sig', 'Thor', 'Ull', 'Hild',
+];
+
+export const PERSONAL_NAME_ENDINGS: readonly string[] = [
+  'an', 'en', 'in', 'on', 'a', 'is', 'el', 'or', 'ic', 'eth', 'ara', 'ina',
+  'us', 'ia', 'ard', 'ek', 'wyn', 'ar', 'as', 'und', 'ith', 'iel', 'ane', 'os',
+];
+
+/** How many stems, and how many endings, one people draws its names from. */
+export const PERSONAL_NAME_STEM_WINDOW = 40;
+export const PERSONAL_NAME_ENDING_WINDOW = 10;

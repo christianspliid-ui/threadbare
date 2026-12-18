@@ -8368,7 +8368,7 @@ export interface NamingConstrainedRejectTrace extends TraceBase {
   category: 'naming.constrained_reject';
   cultureId: string;
   rejectedCandidate: string;
-  reason: 'length' | 'syllables' | 'consonants' | 'vowels' | 'repeats';
+  reason: 'length' | 'syllables' | 'consonants' | 'vowels' | 'repeats' | 'sound';
   attempt: number;
 }
 

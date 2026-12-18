@@ -267,31 +267,39 @@ export function pickGenderedName(
 // Roots and suffixes that get mixed into location name generation
 // when the settlement sits in a culture's territory.
 
-/** Culture-flavored name roots mixed into settlement naming. */
+/**
+ * Culture-flavored name roots mixed into settlement naming.
+ *
+ * Every root is a concrete thing a town could be named after (an animal, a trade, a
+ * season, a building), and every suffix is a place ending that joins without a hyphen
+ * ("Larkford", "Owlmere"). Concept words ("Omen", "Lumen", "Shroud") and hyphenated
+ * endings ("-glow", "-shroud") were removed on 2026-12-17: they gave "Omen-glow" and
+ * "Shadow-shade".
+ */
 export const SETTLEMENT_ROOTS_BY_FOUNDATION: Record<string, string[]> = {
-  chaos: ['Storm', 'Rift', 'Tangle', 'Wild', 'Clash', 'Fray', 'Rend', 'Flux'],
-  order: ['Law', 'Pillar', 'Bastion', 'Warden', 'Charter', 'Edict', 'Ledger', 'Canon'],
-  light: ['Dawn', 'Beacon', 'Radiance', 'Glory', 'Aureate', 'Halo', 'Lumen', 'Grace'],
-  darkness: ['Dusk', 'Veil', 'Shade', 'Murk', 'Gloom', 'Umbral', 'Shroud', 'Pall'],
+  chaos: ['Storm', 'Gale', 'Bramble', 'Wild', 'Cliff', 'Heath', 'Crow', 'Fox'],
+  order: ['King', 'Abbot', 'Bridge', 'Warden', 'Mill', 'Tower', 'Market', 'Stone'],
+  light: ['Dawn', 'Beacon', 'Sun', 'Gold', 'Lark', 'Summer', 'White', 'Clear'],
+  darkness: ['Dusk', 'Night', 'Shade', 'Black', 'Owl', 'Winter', 'Yew', 'Raven'],
 };
 
 export const SETTLEMENT_ROOTS_BY_SPHERE: Record<string, string[]> = {
-  force:   ['Hammer', 'Anvil', 'Shield', 'Blade', 'War', 'Iron', 'Steel', 'Gauntlet'],
-  matter:  ['Quarry', 'Bedrock', 'Clay', 'Cobble', 'Slate', 'Mortar', 'Brick', 'Ore'],
-  energy:  ['Spark', 'Ember', 'Blaze', 'Surge', 'Flash', 'Arc', 'Volt', 'Flare'],
-  life:    ['Root', 'Bloom', 'Briar', 'Vine', 'Seed', 'Bower', 'Hazel', 'Verdant'],
-  mind:    ['Tome', 'Cipher', 'Script', 'Quill', 'Lore', 'Sage', 'Index', 'Glyph'],
-  spirit:  ['Prayer', 'Vesper', 'Hymn', 'Vigil', 'Wraith', 'Solace', 'Reverie', 'Omen'],
-  time:    ['Sundial', 'Epoch', 'Relic', 'Dusk', 'Meridian', 'Hourglass', 'Vestige', 'Eld'],
-  entropy: ['Ash', 'Rust', 'Blight', 'Hollow', 'Remnant', 'Char', 'Wither', 'Tatter'],
+  force:   ['Hammer', 'Anvil', 'Shield', 'Spear', 'Bull', 'Iron', 'Steel', 'Boar'],
+  matter:  ['Quarry', 'Chalk', 'Clay', 'Cobble', 'Slate', 'Flint', 'Brick', 'Ore'],
+  energy:  ['Spark', 'Ember', 'Blaze', 'Kiln', 'Smith', 'Forge', 'Hearth', 'Flare'],
+  life:    ['Root', 'Apple', 'Briar', 'Vine', 'Barley', 'Bower', 'Hazel', 'Alder'],
+  mind:    ['Scribe', 'Bell', 'School', 'Quill', 'Clerk', 'Sage', 'Lantern', 'Abbey'],
+  spirit:  ['Prayer', 'Pilgrim', 'Hymn', 'Vigil', 'Saint', 'Chapel', 'Monk', 'Friar'],
+  time:    ['Old', 'Elder', 'Barrow', 'Dusk', 'Long', 'Grand', 'Cairn', 'Eld'],
+  entropy: ['Ash', 'Rust', 'Salt', 'Hollow', 'Bone', 'Char', 'Dry', 'Thistle'],
 };
 
 /** Culture-flavored suffixes for settlements. Foundation determines the suffix palette. */
 export const SETTLEMENT_SUFFIXES_BY_FOUNDATION: Record<string, string[]> = {
-  chaos: [' Sprawl', '-tangle', ' Wrack', '-break', '-clash', ' Scatter', '-rend'],
-  order: ['-heim', '-gar', '-hall', '-stead', '-court', '-keep', '-law'],
-  light: ['-haven', '-dawn', '-crest', '-watch', '-gleam', '-glow', '-grace'],
-  darkness: ['-shade', '-veil', '-deep', '-murk', '-hollow', '-shroud', '-crypt'],
+  chaos: ['mouth', 'moor', 'fell', 'wick', 'ness', 'combe', 'by'],
+  order: ['heim', 'gard', 'hall', 'stead', 'court', 'keep', 'minster'],
+  light: ['haven', 'field', 'crest', 'watch', 'ford', 'lea', 'well'],
+  darkness: ['dale', 'mere', 'deep', 'fen', 'hollow', 'holt', 'den'],
 };
 
 /**
