@@ -49,11 +49,10 @@ export function PastLineText({ line, testId, style }: PastLineTextProps) {
           style={{
             display: 'block',
             marginTop: '2px',
-            fontStyle: 'italic',
             color: 'var(--text-tertiary)',
           }}
         >
-          &ldquo;{line.quote}&rdquo;
+          {line.quote}
         </span>
       )}
     </p>

@@ -40,7 +40,10 @@ import type { GameState } from '../../types/gameState';
 import type { TraceEntry } from '../../types/trace';
 import type { EncounterAftermathReaction, PendingEncounterSeed, UnifiedAction } from '../../types/unifiedAction';
 
-const SEED = 42;
+// A world where the picked mortal is free and departing before the due tick; most seeds
+// are not (42 was until names changed the world's draws on 2026-12-17). Comments below
+// that say "seed 42" describe that earlier world.
+const SEED = 7;
 const WARMUP_TICKS = 8;
 /**
  * Both arms drive `runTick` for 40–90 ticks on a generated world: 2–3 s alone,

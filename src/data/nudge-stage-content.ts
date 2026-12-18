@@ -660,16 +660,16 @@ export const DERIVED_FACTOR_SENTENCES: Readonly<
     against: 'Being {source} tells against {actor}.',
   },
   terrain: {
-    for: 'The {source} favours the attempt.',
-    against: 'The {source} works against it.',
+    for: 'The {source} will help here.',
+    against: 'The {source} will hinder this.',
   },
   faction: {
     for: '{source} holds this ground.',
     against: '{source} holds this ground, and no friend of {actor}.',
   },
   sphere: {
-    for: 'The {source} sphere runs with this.',
-    against: 'The {source} sphere runs against this.',
+    for: 'The {source} sphere helps.',
+    against: 'The {source} sphere hinders.',
   },
   effect: {
     for: '{source} steadies {actor}.',
@@ -680,8 +680,8 @@ export const DERIVED_FACTOR_SENTENCES: Readonly<
     against: 'Your attention weighs on {actor}.',
   },
   rule: {
-    for: 'Something has bent the rules of this place.',
-    against: 'Something has bent the rules of this place.',
+    for: 'The rules of this place are bent.',
+    against: 'The rules of this place are bent.',
   },
   // THR-1243. `{source}` is the *emitting agent*, not an item: an aura is the one
   // factor sourced from somebody else standing nearby, and naming the artifact
@@ -704,8 +704,8 @@ export const DERIVED_FACTOR_SENTENCES: Readonly<
   // roll while no line explained it — an unnamed number changing the odds, which
   // is what the factor panel exists to prevent.
   condition: {
-    for: '{source} favours the attempt here.',
-    against: '{source} tells against it here.',
+    for: '{source} helps here.',
+    against: '{source} hinders here.',
   },
   // THR-1670. `{source}` is the *spell's* name — the mortal reaches for it because
   // the odds looked bad, and the same roll decides the step and the spell. A cast

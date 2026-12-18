@@ -5,7 +5,7 @@
  * card shell.
  *
  * - `useOpeningReveal`: on the render where The First's chapter first credits the
- *   Mandate, `show.mandate` turns on and the "New beside the map: Mandates." toast
+ *   Mandate, `show.mandate` turns on and the "New: Mandates." toast
  *   fires once — and no other row arrives with it.
  * - `NudgePhaseShell`: the card renders no Mandate line while the Mandate is unnamed,
  *   and renders it once the Seat (or a credit) has named it.
@@ -86,7 +86,7 @@ describe('THR-2265 · the rail row arrives with the first credited Aftermath (us
     expect(result.current.reveal.rows.mandate).toEqual({ revealed: true, reason: 'queued', readyReason: 'mandate_named' });
     expect(result.current.show.doom).toBe(false);
     expect(toasts).toHaveLength(1);
-    expect(toasts[0].startsWith('New beside the map: Mandates.')).toBe(true);
+    expect(toasts[0].startsWith('New: Mandates.')).toBe(true);
   });
 });
 

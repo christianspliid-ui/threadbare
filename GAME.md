@@ -41,7 +41,7 @@ A run is one **age**: about two and a half game years, 850 ticks, 25 to 40 minut
 - **Scene cards are mostly the same six.** Insurance, Heavy hand, Mercy, Boost, Omen and a trait card, all with one bowl picture. The cards written for the scene are the good ones and there are one or two per step. Since 2026-12-16 each kind of moment (a fight, a bargain, a prayer: the step's Reach) brings two cards of its own into the hand, every card moves the odds twice as far, a story that waits for you is harder before you play, and a played card says what it did in that moment's own words.
 - **Wants, vows and hunts never surfaced.** In a whole age with one mortal, no vow, enemy or chase was shown.
 - **The ending forgets the run.** It names the doom and three facts about spheres and places. None of the scenes, choices or failures come back. The second screen contradicted the first about the First's fate and kept "echoes" of three strangers.
-- **Names leak.** "Rhoen's Sublocation Type.healing Spring", "Horsepolis", "Armory (Ardenmor Keep)".
+- **Names leak.** "Rhoen's Sublocation Type.healing Spring", "Horsepolis", "Armory (Ardenmor Keep)". Since 2026-12-17 peoples, realms, dead empires, lands, towns and people are named from short plain tables ("the Elsin", "the principality of Elsin", "the Korrash Empire", "Lowmere"), and a dead empire gets one plain line of history.
 - **It gets heavy.** By year two each tick took half a second in a software-rendered browser. Not yet checked on a real graphics card.
 
 ## What is under the hood

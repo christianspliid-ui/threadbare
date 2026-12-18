@@ -4,7 +4,7 @@
  * After the bond the god's screen shows The First, her chapter, the essence and
  * the hand; every other panel arrives with the gift whose words introduce it.
  * (THR-1893: World Pulse retired, so its row went; the a_path_opens toast now reads
- * "New beside the map: your Reaches, the World-Soul and Omens.")
+ * "New: your Reaches, the World-Soul and Omens.")
  * (THR-1986: Attention waits for the first chapter, the first moment that draws
  * on it; Dominion arrives with the Reaches it is read with.)
  * Each row keys one dashboard surface (by id, never by screen position) to the

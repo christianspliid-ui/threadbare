@@ -259,7 +259,8 @@ describe('the vision reads the scene', () => {
       .toBe('In a quiet hour, The First stands at the threshold.');
     const graph = world({ placeKind: 'farmland', gender: 'female' });
     const vision = ordealVision(graph, 'ordeal_humble');
-    expect(vision.setupProse.startsWith('At her work in Millbrook, the ordeal comes')).toBe(true);
+    expect(vision.setupProse.startsWith('At her work in Millbrook, ')).toBe(true);
+    expect(vision.setupProse).toContain('hardest day is not a battle');
     expect(vision.scene?.activity).toBe('labour');
   });
 });

@@ -39,10 +39,6 @@ function pickTwoFromArray(arr: string[], seed: number): [string, string | undefi
   return [arr[idx1], arr[idx2]];
 }
 
-function stripLeadingThe(name: string): string {
-  return name.replace(/^The\s+/i, '');
-}
-
 function getSoulLevel(value: number): HexSoulLevel {
   if (value >= 0.7) return 'dominant';
   if (value >= 0.4) return 'strong';
@@ -169,7 +165,7 @@ export function legacyLandChapters(p: LegacyLandInput): { land: string[]; soul: 
     if (historyLayers.length > 0 && historyLayers[0]?.text) ruins.push(historyLayers[0].text);
     if (etymologyLayers.length > 0 && etymologyLayers[0]?.text) ruins.push(etymologyLayers[0].text);
     if (regionData.historicalCulture.legacyFlavor) {
-      ruins.push(`“${regionData.historicalCulture.legacyFlavor}” ~ ${stripLeadingThe(regionData.historicalCulture.name)}`);
+      ruins.push(regionData.historicalCulture.legacyFlavor);
     }
     for (const hook of explorationHooks) ruins.push(hook);
   }

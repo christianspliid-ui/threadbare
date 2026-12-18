@@ -1245,7 +1245,7 @@ export const ThreadsPanel = React.memo(function ThreadsPanel({
           }}
         >
           <div style={{ fontWeight: 700, marginBottom: 4 }}>No Threads</div>
-          The threads of fate lie still. Intervene in the world to establish connections.
+          Play Mortal Thread on a mortal to bind one.
         </div>
       </div>
     );

@@ -77,6 +77,19 @@ function magnitudeToScale(magnitude: number): 'minor' | 'major' | 'saga' {
 }
 
 /** Look up the historical culture ID for a region (if any). */
+/**
+ * A ruin's name: whose it was and what it was ("Korrash Temple"), or "Old Temple" where
+ * no empire is recorded. Replaces "Temple Ruin", which named a hundred places alike and
+ * said nothing about them.
+ */
+export function elderRuinName(archetype: string, landName: unknown): string {
+  const kind = archetype.charAt(0).toUpperCase() + archetype.slice(1);
+  return `${typeof landName === 'string' && landName ? landName : ELDER_RUIN_UNOWNED_WORD} ${kind}`;
+}
+
+/** The first word of a ruin's name when no empire is recorded for its land. */
+export const ELDER_RUIN_UNOWNED_WORD = 'Old';
+
 function getHistoricalCultureForRegion(
   graph: WorldGraph,
   regionId: string,
@@ -227,7 +240,7 @@ export function seedElderRuins(
     graph.addNode({
       id: ruinId,
       type: 'location',
-      name: `${archetype.charAt(0).toUpperCase() + archetype.slice(1)} Ruin`,
+      name: elderRuinName(archetype, histCultureId ? graph.getNode(histCultureId)?.properties.landName : undefined),
       properties: {
         locationType: 'elder_ruin',
         locationSubtype: 'elder_ruin',
