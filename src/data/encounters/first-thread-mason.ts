@@ -85,7 +85,7 @@ export const MASON_THE_SOUTHERNER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'mason.the_bulge_in_the_old_wall',
-      name: 'The Bulge In The Old Wall',
+      name: 'Bulge in the Wall',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -95,7 +95,7 @@ export const MASON_THE_SOUTHERNER: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'mason.words_for_it',
-      name: 'Words For It',
+      name: 'Words for It',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',
@@ -284,7 +284,7 @@ export const MASON_NOT_SURE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'mason.two_walls_under_his_palm',
-      name: 'Two Walls Under His Palm',
+      name: 'Two Walls, One Palm',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -383,7 +383,7 @@ export const MASON_HIS_OWN_COURSES: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'mason.widen_it_a_hair',
-      name: 'Widen It A Hair',
+      name: 'A Hair Wider',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -393,7 +393,7 @@ export const MASON_HIS_OWN_COURSES: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'mason.strength_for_the_bar',
-      name: 'Strength For The Bar',
+      name: 'Strength for the Bar',
       sphere: 'force',
       cost: 2,
       picture: 'generic.strength',
@@ -581,7 +581,7 @@ export const MASON_THE_BRIDGE_CONTRACT: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'mason.the_crack_in_his_palm',
-      name: 'The Crack In His Palm',
+      name: 'Crack Under His Palm',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',

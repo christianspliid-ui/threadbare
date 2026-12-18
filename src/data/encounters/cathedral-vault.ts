@@ -160,7 +160,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'vault.hurry_the_season',
-          name: 'Hasten The Strike',
+          name: 'Coming Rain',
           sphere: 'time',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -179,7 +179,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'vault.show_the_hairline',
-          name: 'Reveal The Hairline Crack',
+          name: 'Hairline Crack',
           sphere: 'light',
           essenceCost: 1,
           forecastDelta: 0.06,

@@ -95,7 +95,7 @@ const step0TheWord: ActionStep = {
   nudges: [
     {
       id: 'verdict.the_children_of_peace',
-      name: 'The Children Of Peace',
+      name: 'The Children of Peace',
       sphere: 'life',
       essenceCost: 1,
       forecastDelta: 0.06,

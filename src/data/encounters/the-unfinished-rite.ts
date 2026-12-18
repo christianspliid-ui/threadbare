@@ -177,7 +177,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'rite.loosen_their_nerve',
           libraryCardId: 'card.stumble.signature.chaos',
-          name: 'Loosen Their Nerve',
+          name: 'Second Guesses',
           sphere: 'chaos',
           essenceCost: 2,
           forecastDelta: 0.09,
@@ -193,7 +193,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'rite.kindle_heresy',
           libraryCardId: 'card.undertow.signature.darkness',
-          name: 'Kindle Heresy',
+          name: 'Kindled Heresy',
           sphere: 'darkness',
           essenceCost: 3,
           forecastDelta: 0.16,

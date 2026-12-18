@@ -92,7 +92,7 @@ const step0TheProposal: ActionStep = {
   nudges: [
     {
       id: 'infiltrator.read_the_fear',
-      name: 'Read The Fear',
+      name: 'Plain Fear',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'honesty_cunning', toward: 'positive' },
@@ -104,7 +104,7 @@ const step0TheProposal: ActionStep = {
     },
     {
       id: 'infiltrator.trace_the_cut_outs',
-      name: 'Trace The Cut-Outs',
+      name: 'Three Hands',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'honesty_cunning', toward: 'negative' },

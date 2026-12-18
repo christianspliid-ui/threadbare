@@ -159,7 +159,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bout.rouse_the_crowd',
-          name: 'Rouse The Crowd',
+          name: 'Roar at Their Back',
           sphere: 'energy',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -178,7 +178,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bout.cool_the_blood',
-          name: 'Cool The Blood',
+          name: 'Cool Blood',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,

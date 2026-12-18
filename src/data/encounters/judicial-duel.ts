@@ -127,7 +127,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'duel.slow_every_move',
-          name: 'Slow Every Move',
+          name: 'A Beat Late',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -142,7 +142,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'duel.reveal_old_habits',
-          name: 'Reveal Old Habits',
+          name: 'Old Habits',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -220,7 +220,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'duel.rouse_the_crowd',
-          name: 'Rouse The Crowd',
+          name: 'One Loud Voice',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -236,7 +236,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'duel.twist_their_footing',
-          name: 'Twist Their Footing',
+          name: 'Treacherous Ground',
           sphere: 'chaos',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -347,7 +347,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'duel.weigh_a_false_oath',
-          name: 'Weigh A False Oath',
+          name: "A False Oath's Weight",
           sphere: 'order',
           essenceCost: 3,
           forecastDelta: 0.12,

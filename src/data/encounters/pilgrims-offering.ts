@@ -98,7 +98,7 @@ const step0ThePilgrim: ActionStep = {
   nudges: [
     {
       id: 'pilgrim.honor_the_rite',
-      name: 'Honor The Old Rite',
+      name: 'The Old Rite',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'tradition_novelty', toward: 'positive' },
@@ -110,7 +110,7 @@ const step0ThePilgrim: ActionStep = {
     },
     {
       id: 'pilgrim.see_the_question',
-      name: 'See The Unasked Question',
+      name: 'The Unasked Question',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'tradition_novelty', toward: 'negative' },

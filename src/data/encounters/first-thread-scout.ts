@@ -95,7 +95,7 @@ export const SCOUT_THANK_HER_OR_HANG_HER: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'scout.still_her_shoulders',
-      name: 'Still Her Shoulders',
+      name: 'Stilled Shoulders',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -183,7 +183,7 @@ export const SCOUT_WATCHED: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'scout.root_her_feet',
-      name: 'Root Her Feet',
+      name: 'Rooted Feet',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -291,7 +291,7 @@ export const SCOUT_WHO_SAW_THEM: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'scout.hold_her_gaze',
-      name: 'Hold Her Gaze',
+      name: 'Held Gaze',
       sphere: 'spirit',
       cost: 1,
       picture: 'generic.oath',
@@ -372,7 +372,7 @@ export const SCOUT_THE_FIFTH_NIGHT: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'scout.deepen_their_sleep',
-      name: 'Deepen Their Sleep',
+      name: 'Deep Sleep',
       sphere: 'entropy',
       cost: 2,
       picture: 'generic.dark',
@@ -382,7 +382,7 @@ export const SCOUT_THE_FIFTH_NIGHT: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'scout.move_her_hand',
-      name: 'Move Her Hand',
+      name: 'Hand on the Knife',
       sphere: 'force',
       cost: 1,
       picture: 'generic.blade',
@@ -472,7 +472,7 @@ export const SCOUT_THE_VALLEY_AFTER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'scout.frost_by_morning',
-      name: 'Frost By Morning',
+      name: 'Frost by Morning',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -571,7 +571,7 @@ export const SCOUT_A_SCOUT_OF_HER_OWN: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'scout.the_ford_in_her_eyes',
-      name: 'The Ford In Her Eyes',
+      name: 'The Ford She Saw',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.memory',

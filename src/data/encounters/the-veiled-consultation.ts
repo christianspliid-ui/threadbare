@@ -105,7 +105,7 @@ const step0TheApproach: ActionStep = {
   nudges: [
     {
       id: 'consultation.trace_the_third_line',
-      name: 'Trace The Third Line',
+      name: 'The Third Line',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'positive' },
@@ -117,7 +117,7 @@ const step0TheApproach: ActionStep = {
     },
     {
       id: 'consultation.count_the_leverage',
-      name: 'Count The Leverage',
+      name: 'What the Sage Owes',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { route: 'withhold_half_as_leverage' },

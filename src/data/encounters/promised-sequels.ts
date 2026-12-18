@@ -103,7 +103,7 @@ export const THE_GRANDMOTHERS_ROAD: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sequel.grandmother.the_shrine_as_it_was',
-          name: 'Recall The Shrine',
+          name: 'Hour at the Shrine',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -254,7 +254,7 @@ export const THE_THIRD_SCHOLAR: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sequel.scholar.the_first_reading',
-          name: 'Recall The First Reading',
+          name: 'The First Reading',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -267,7 +267,7 @@ export const THE_THIRD_SCHOLAR: UnifiedActionTemplate = {
         },
         {
           id: 'sequel.scholar.lamp_on_the_signs',
-          name: 'Light The Signs',
+          name: 'Low Light',
           sphere: 'light',
           essenceCost: 1,
           forecastDelta: 0.1,

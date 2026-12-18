@@ -140,7 +140,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bleeding.remember_the_nights',
-          name: 'Remember The Nights',
+          name: 'A Month of Moonrises',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.11,
@@ -156,7 +156,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bleeding.fix_the_sums',
-          name: 'Fix The Sums',
+          name: 'True Sums',
           sphere: 'order',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -272,7 +272,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bleeding.blunt_the_blade',
-          name: 'Blunt The Blade',
+          name: 'Blunt Edge',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -288,7 +288,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bleeding.warm_the_chamber',
-          name: 'Warm The Chamber',
+          name: 'Steady Fire',
           sphere: 'energy',
           essenceCost: 1,
           forecastDelta: 0.07,

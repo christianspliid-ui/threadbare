@@ -133,7 +133,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.the_third_night',
-          name: 'Recall The Third Night',
+          name: 'The Third Night',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -146,7 +146,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
         },
         {
           id: 'sentinel.steady_the_stylus',
-          name: 'Steady The Stylus',
+          name: 'Steady Stylus',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -276,7 +276,7 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.lamp_on_the_claw',
-          name: 'Light The Claw',
+          name: 'Lantern on the Claw',
           sphere: 'light',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -394,7 +394,7 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.what_she_knows',
-          name: 'Show What She Heard',
+          name: 'What She Heard',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -511,7 +511,7 @@ export const SENTINEL_THE_THIRD_WATCH: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.still_the_night',
-          name: 'Still The Night',
+          name: 'Still Night',
           sphere: 'order',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -524,7 +524,7 @@ export const SENTINEL_THE_THIRD_WATCH: UnifiedActionTemplate = {
         },
         {
           id: 'sentinel.the_sergeants_voice',
-          name: 'Silence The Sergeant',
+          name: 'The Sergeant Silenced',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -636,7 +636,7 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.show_the_thread',
-          name: 'Show The Thread',
+          name: 'The Thread Felt',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -649,7 +649,7 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
         },
         {
           id: 'sentinel.give_her_the_words',
-          name: 'Give Her The Words',
+          name: 'The Unfinished Sentence',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,

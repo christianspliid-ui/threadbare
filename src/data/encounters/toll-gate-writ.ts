@@ -89,7 +89,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'writ.light_the_page',
-          name: 'Light The Page',
+          name: 'Sun on the Page',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -108,7 +108,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'writ.cool_their_scorn',
-          name: 'Cool Their Scorn',
+          name: 'Cooled Scorn',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,

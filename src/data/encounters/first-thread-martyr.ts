@@ -181,7 +181,7 @@ export const MARTYR_HIS_TURN: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'martyr.count_for_her',
-      name: 'Count For Her',
+      name: 'Slow Count',
       sphere: 'time',
       cost: 1,
       picture: 'generic.luck',
@@ -191,7 +191,7 @@ export const MARTYR_HIS_TURN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'martyr.feet_in_the_lane',
-      name: 'Feet In The Lane',
+      name: 'Feet in the Lane',
       sphere: 'force',
       cost: 2,
       picture: 'generic.ward',
@@ -290,7 +290,7 @@ export const MARTYR_HOW_LONG_HE_CALLED: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'martyr.ash_on_her_hands',
-      name: 'Ash On Her Hands',
+      name: 'Ash on Her Hands',
       sphere: 'entropy',
       cost: 2,
       picture: 'generic.decay',
@@ -379,7 +379,7 @@ export const MARTYR_THE_THIRD_NAME: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'martyr.the_blank_on_the_board',
-      name: 'The Blank On The Board',
+      name: 'Blank on the Board',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -389,7 +389,7 @@ export const MARTYR_THE_THIRD_NAME: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'martyr.quiet_the_square',
-      name: 'Quiet The Square',
+      name: 'Hush Before the Cheer',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.crowd',
@@ -490,7 +490,7 @@ export const MARTYR_TWELVE_BUCKETS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'martyr.every_stair_she_paid_for',
-      name: 'Every Stair She Paid For',
+      name: "Every Lesson's Price",
       sphere: 'time',
       cost: 2,
       picture: 'generic.memory',
@@ -588,7 +588,7 @@ export const MARTYR_THE_HILL_BARN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'martyr.not_the_same_voice',
-      name: 'Not The Same Voice',
+      name: 'Not the Same Voice',
       sphere: 'spirit',
       cost: 1,
       picture: 'generic.mercy',

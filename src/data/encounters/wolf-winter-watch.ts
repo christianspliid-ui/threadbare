@@ -109,7 +109,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'wolf.reveal_the_trail',
-          name: 'Reveal The Trail',
+          name: 'Plain Tracks',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -126,7 +126,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'wolf.twist_a_tale',
           libraryCardId: 'card.stumble.signature.chaos',
-          name: 'Twist A Tale',
+          name: 'Tangled Lie',
           sphere: 'chaos',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -209,7 +209,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'wolf.guard_the_flames',
-          name: 'Guard The Flames',
+          name: 'Sheltered Flames',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -311,7 +311,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'wolf.harden_the_bar',
-          name: 'Harden The Bar',
+          name: 'Stout Bar',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -329,7 +329,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'wolf.raise_morale',
           libraryCardId: 'card.trait_card.core',
-          name: 'Raise Morale',
+          name: 'Good Heart',
           requiredTrait: 'trait.core.core_hope.virtue',
           essenceCost: 0,
           forecastDelta: 0.08,

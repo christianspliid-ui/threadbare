@@ -81,7 +81,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'oath.remember_old_ways',
-          name: 'Remember The Old Ways',
+          name: 'The Old Ways',
           sphere: 'time',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -101,7 +101,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'oath.stir_doubt',
-          name: 'Stir Doubt',
+          name: 'Hollow Rites',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.06,

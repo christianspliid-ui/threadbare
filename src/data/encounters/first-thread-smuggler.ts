@@ -86,7 +86,7 @@ export const SMUGGLER_HER_OWN_GARRISON: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'smuggler.read_her_hands',
-      name: 'Read Her Hands',
+      name: 'Her Working Hands',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -185,7 +185,7 @@ export const SMUGGLER_THE_BOY_ON_THE_CART: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'smuggler.open_his_hands',
-      name: 'Open His Hands',
+      name: 'Loosened Grip',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -294,7 +294,7 @@ export const SMUGGLER_WHERE_HE_WAS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'smuggler.hold_his_tongue_to_it',
-      name: 'Dry His Tongue',
+      name: 'Dry Tongue',
       sphere: 'entropy',
       cost: 2,
       picture: 'generic.decay',
@@ -377,7 +377,7 @@ export const SMUGGLER_THE_BARRIER_AGAIN: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'smuggler.deepen_the_salt',
-      name: 'Deepen The Salt',
+      name: 'Deeper Salt',
       sphere: 'matter',
       cost: 2,
       picture: 'generic.matter',
@@ -387,7 +387,7 @@ export const SMUGGLER_THE_BARRIER_AGAIN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'smuggler.steady_the_horse',
-      name: 'Steady The Horse',
+      name: 'Calm Horse',
       sphere: 'life',
       cost: 1,
       picture: 'generic.vigor',
@@ -477,7 +477,7 @@ export const SMUGGLER_NO_TRIAL: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'smuggler.a_boy_at_sixteen',
-      name: 'A Boy At Sixteen',
+      name: 'A Boy at Sixteen',
       sphere: 'time',
       cost: 2,
       picture: 'generic.memory',

@@ -108,7 +108,7 @@ const step0TheChild: ActionStep = {
   nudges: [
     {
       id: 'pilgrim.count_the_seven_days',
-      name: 'Count The Seven Days',
+      name: "Seven Days' Walk",
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'sacrifice_survival', toward: 'positive' },
@@ -120,7 +120,7 @@ const step0TheChild: ActionStep = {
     },
     {
       id: 'pilgrim.point_to_the_shrine',
-      name: 'Point To The Shrine',
+      name: 'The Sister Shrine',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'sacrifice_survival', toward: 'negative' },

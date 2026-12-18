@@ -87,7 +87,7 @@ export const MANIPULATOR_ON_SOMEONES_LIST: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'manipulator.make_it_small',
-      name: 'Make It Small',
+      name: 'A Small Secret',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',
@@ -97,7 +97,7 @@ export const MANIPULATOR_ON_SOMEONES_LIST: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'manipulator.close_her_ledger',
-      name: 'Close Her Ledger',
+      name: 'Clouded Ledger',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.dark',
@@ -184,7 +184,7 @@ export const MANIPULATOR_WHAT_SHE_KNOWS: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'manipulator.empty_the_drawer',
-      name: 'Empty The Drawer',
+      name: 'The Whole Drawer',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.memory',
@@ -194,7 +194,7 @@ export const MANIPULATOR_WHAT_SHE_KNOWS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'manipulator.take_away_the_price',
-      name: 'Take Away The Price',
+      name: 'No Price Known',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.mercy',
@@ -384,7 +384,7 @@ export const MANIPULATOR_WOULD_KILL_TO_BURY: UnifiedActionTemplate = threadScene
     },
     {
       id: 'manipulator.sour_the_silver',
-      name: 'Sour The Silver',
+      name: 'Tarnished Silver',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -484,7 +484,7 @@ export const MANIPULATOR_HIS_OWN_ENTRY: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'manipulator.flour_on_her_hands',
-      name: 'Flour On Her Hands',
+      name: 'Flour on Her Hands',
       sphere: 'life',
       cost: 1,
       picture: 'generic.warmth',
@@ -582,7 +582,7 @@ export const MANIPULATOR_HOW_HE_GOT_THE_MILL: UnifiedActionTemplate = threadScen
     },
     {
       id: 'manipulator.a_heading_of_her_own',
-      name: 'A Heading Of Her Own',
+      name: 'Her Own Heading',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',

@@ -86,7 +86,7 @@ export const GEOMANCER_A_DATE_FOR_MIDSUMMER: UnifiedActionTemplate = threadScene
   cards: [
     {
       id: 'geomancer.a_finger_and_a_half',
-      name: 'A Finger And A Half',
+      name: 'Shifting Floor',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -185,7 +185,7 @@ export const GEOMANCER_THE_OLD_CHAMBER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'geomancer.follow_the_water',
-      name: 'Follow The Water',
+      name: 'Course of the Spring',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -195,7 +195,7 @@ export const GEOMANCER_THE_OLD_CHAMBER: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'geomancer.older_than_the_hymns',
-      name: 'Older Than The Hymns',
+      name: 'Older Than the Hymns',
       sphere: 'time',
       cost: 2,
       picture: 'generic.memory',
@@ -295,7 +295,7 @@ export const GEOMANCER_WHAT_THE_TIMBER_WILL_BEAR: UnifiedActionTemplate = thread
     },
     {
       id: 'geomancer.up_the_steps',
-      name: 'Up The Steps',
+      name: 'Up the Steps',
       sphere: 'force',
       cost: 2,
       picture: 'generic.strength',
@@ -385,7 +385,7 @@ export const GEOMANCER_THE_NEXT_FESTIVAL: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'geomancer.a_voice_for_the_square',
-      name: 'A Voice For The Square',
+      name: 'A Carrying Voice',
       sphere: 'force',
       cost: 1,
       picture: 'generic.crowd',
@@ -395,7 +395,7 @@ export const GEOMANCER_THE_NEXT_FESTIVAL: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'geomancer.let_them_feel_it',
-      name: 'Let Them Feel It',
+      name: 'Shiver in the Steps',
       sphere: 'matter',
       cost: 2,
       picture: 'generic.matter',
@@ -486,7 +486,7 @@ export const GEOMANCER_NOTHING_BUT_FOOTINGS: UnifiedActionTemplate = threadScene
   cards: [
     {
       id: 'geomancer.water_under_the_steps',
-      name: 'Water Under The Steps',
+      name: 'Water Under the Steps',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',

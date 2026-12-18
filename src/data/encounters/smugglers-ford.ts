@@ -152,7 +152,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'ford.deepen_the_fog',
-          name: 'Deepen The Fog',
+          name: 'Deep Fog',
           sphere: 'darkness',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -172,7 +172,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'ford.count_the_fine',
-          name: 'Count The Fine',
+          name: 'The Full Fine',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.08,

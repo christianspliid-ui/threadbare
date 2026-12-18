@@ -163,7 +163,7 @@
         "nudges": [
           {
             "id": "comet.part_the_clouds",
-            "name": "Part The Clouds",
+            "name": "Parted Clouds",
             "sphere": "light",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -181,7 +181,7 @@
           },
           {
             "id": "comet.slow_the_hours",
-            "name": "Slow The Hours",
+            "name": "Slow Hours",
             "sphere": "time",
             "essenceCost": 2,
             "forecastDelta": 0.1,

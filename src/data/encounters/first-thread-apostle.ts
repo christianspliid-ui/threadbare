@@ -185,7 +185,7 @@ export const APOSTLE_EDRICS_COUGH: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'apostle.light_as_a_child',
-      name: 'Light As A Child',
+      name: 'Light as a Child',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -285,7 +285,7 @@ export const APOSTLE_WHY_HE_WENT: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'apostle.the_boy_in_the_doorway',
-      name: 'The Boy In The Doorway',
+      name: 'Two Doorways',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',
@@ -495,7 +495,7 @@ export const APOSTLE_THE_NEXT_VILLAGE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'apostle.eggs_at_the_door',
-      name: 'Eggs At The Door',
+      name: 'Eggs at the Door',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.blessing',
@@ -583,7 +583,7 @@ export const APOSTLE_FOR_THE_RECORD: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'apostle.the_boy_in_the_door',
-      name: 'The Boy In The Door',
+      name: 'Boy in the Doorway',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',
@@ -593,7 +593,7 @@ export const APOSTLE_FOR_THE_RECORD: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'apostle.a_hundred_years_of_novices',
-      name: 'A Hundred Years Of Novices',
+      name: 'A Century of Novices',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.crowd',

@@ -93,7 +93,7 @@ const step0ThePlant: ActionStep = {
   nudges: [
     {
       id: 'duel.feel_the_crowd',
-      name: 'Feel The Crowd',
+      name: 'Silent Roadside',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'courage_prudence', toward: 'positive' },
@@ -105,7 +105,7 @@ const step0ThePlant: ActionStep = {
     },
     {
       id: 'duel.mark_the_left_shoulder',
-      name: 'Mark The Left Shoulder',
+      name: 'The Left Shoulder',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'courage_prudence', toward: 'negative' },

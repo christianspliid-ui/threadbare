@@ -101,7 +101,7 @@ const step0TheOffer: ActionStep = {
   nudges: [
     {
       id: 'commission.speak_the_name',
-      name: 'Speak The Name Aloud',
+      name: 'A Name Aloud',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'mercy_ruthlessness', toward: 'positive' },
@@ -113,7 +113,7 @@ const step0TheOffer: ActionStep = {
     },
     {
       id: 'commission.count_the_debt',
-      name: 'Count The Debt',
+      name: 'Coin by Coin',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'mercy_ruthlessness', toward: 'negative' },

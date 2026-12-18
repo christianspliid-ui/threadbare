@@ -178,7 +178,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'counting.reveal_the_cost',
-          name: 'Reveal The Cost',
+          name: 'The Wage List',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -197,7 +197,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'counting.weigh_the_purse',
-          name: 'Weigh The Purse',
+          name: 'The Order Book',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.08,

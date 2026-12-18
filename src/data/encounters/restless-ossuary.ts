@@ -119,7 +119,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'ossuary.remember_lost_names',
-          name: 'Remember Lost Names',
+          name: 'Lost Names',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -134,7 +134,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'ossuary.rouse_restless_dead',
-          name: 'Rouse Restless Dead',
+          name: 'Restless Dead',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -242,7 +242,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'ossuary.ward_charnel_door',
-          name: 'Ward Charnel Door',
+          name: 'Warded Threshold',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -259,7 +259,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'ossuary.delay_first_light',
-          name: 'Delay First Light',
+          name: 'Late Dawn',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -356,7 +356,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'ossuary.seal_final_judgment',
-          name: 'Seal Final Judgment',
+          name: 'Settled Judgment',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -373,7 +373,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'ossuary.stir_old_grudges',
-          name: 'Stir Old Grudges',
+          name: 'Old Slights',
           sphere: 'chaos',
           essenceCost: 1,
           forecastDelta: 0.08,

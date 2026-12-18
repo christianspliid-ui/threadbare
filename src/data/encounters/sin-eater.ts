@@ -83,7 +83,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sineater.seal_the_lips',
-          name: 'Seal The Lips',
+          name: 'Vow of Silence',
           sphere: 'darkness',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -101,7 +101,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'sineater.stir_the_conscience',
-          name: 'Stir The Conscience',
+          name: 'Heavy Conscience',
           sphere: 'spirit',
           essenceCost: 1,
           forecastDelta: 0.06,

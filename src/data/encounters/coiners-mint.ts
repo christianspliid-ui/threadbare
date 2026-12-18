@@ -130,7 +130,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'coin.loosen_a_tongue',
-          name: 'Loosen A Tongue',
+          name: 'Careless Words',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -146,7 +146,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'coin.stir_a_banked_fire',
-          name: 'Stir A Banked Fire',
+          name: 'Telltale Smoke',
           sphere: 'energy',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -247,7 +247,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'coin.hold_the_door_shut',
           libraryCardId: 'card.heavy_hand.signature.force',
-          name: 'Hold The Door Shut',
+          name: 'Barred Door',
           sphere: 'force',
           essenceCost: 0,
           forecastDelta: 0.12,
@@ -269,7 +269,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'coin.harden_a_kind_heart',
           libraryCardId: 'card.trait_card.core',
-          name: 'Harden A Kind Heart',
+          name: 'Hardened Heart',
           requiredTrait: 'trait.core.core_warmth.virtue',
           essenceCost: 0,
           forecastDelta: 0.07,

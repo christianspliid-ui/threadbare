@@ -95,7 +95,7 @@ export const EMPATH_THE_DOOR: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'empath.his_voice_at_the_door',
-      name: 'His Voice At The Door',
+      name: 'His Voice Outside',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.warmth',
@@ -284,7 +284,7 @@ export const EMPATH_THE_SLOW_WAY: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'empath.blood_on_her_sleeve',
-      name: 'Blood On Her Sleeve',
+      name: 'Blood on Her Sleeve',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -393,7 +393,7 @@ export const EMPATH_THE_FATHER_AGAIN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'empath.bear_his_look',
-      name: 'Bear His Look',
+      name: "The Father's Stare",
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.blessing',
@@ -483,7 +483,7 @@ export const EMPATH_FIVE_IN_ONE_HOUSE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'empath.hands_in_the_lane',
-      name: 'Hands In The Lane',
+      name: 'Hands in the Lane',
       sphere: 'life',
       cost: 1,
       picture: 'generic.crowd',
@@ -493,7 +493,7 @@ export const EMPATH_FIVE_IN_ONE_HOUSE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'empath.the_sum_of_five',
-      name: 'The Sum Of Five',
+      name: 'The Sum of Five',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',

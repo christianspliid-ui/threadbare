@@ -131,7 +131,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'levy.recall_the_tally',
-          name: 'Remember The Figure',
+          name: "Last Season's Rate",
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.11,
@@ -144,7 +144,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'levy.raise_the_murmur',
-          name: 'Stir The Queue',
+          name: 'Restless Queue',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -243,7 +243,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'levy.loosen_the_post',
-          name: 'Shift The Stake',
+          name: 'Slipped Stake',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.16,

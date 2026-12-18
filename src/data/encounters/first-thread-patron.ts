@@ -183,7 +183,7 @@ export const PATRON_THE_STREETS_PURSE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'patron.a_knot_in_the_string',
-      name: 'A Knot In The String',
+      name: 'Knotted String',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -283,7 +283,7 @@ export const PATRON_RENT_DAY: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'patron.rain_on_the_slates',
-      name: 'Rain On The Slates',
+      name: 'Rain on the Slates',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -382,7 +382,7 @@ export const PATRON_HIS_DOORS: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'patron.the_smell_of_the_steps',
-      name: 'The Smell Of The Steps',
+      name: 'Smell of the Steps',
       sphere: 'life',
       cost: 1,
       picture: 'generic.warmth',
@@ -392,7 +392,7 @@ export const PATRON_HIS_DOORS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'patron.weigh_the_purse_true',
-      name: 'Weigh The Purse True',
+      name: "The Purse's True Weight",
       sphere: 'matter',
       cost: 2,
       picture: 'generic.matter',
@@ -483,7 +483,7 @@ export const PATRON_RECEIVED: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'patron.the_other_side_of_the_hand',
-      name: 'The Other Side Of The Hand',
+      name: 'Every Face He Paid',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.memory',
@@ -581,7 +581,7 @@ export const PATRON_THE_MONEYLENDER_ON_THE_STEP: UnifiedActionTemplate = threadS
   cards: [
     {
       id: 'patron.frost_on_a_good_coat',
-      name: 'Frost On A Good Coat',
+      name: 'Frost on His Coat',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',

@@ -93,7 +93,7 @@ const step0TheFind: ActionStep = {
   nudges: [
     {
       id: 'page.forty_years_of_true',
-      name: 'Forty Years Of True',
+      name: 'Forty Years of True',
       sphere: 'mind',
       essenceCost: 1,
       forecastDelta: 0.06,

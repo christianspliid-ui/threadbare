@@ -182,7 +182,7 @@ export const MERCHANT_THE_CLERKS_COLUMN: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'merchant.weight_of_the_ledger',
-      name: 'Weight Of The Ledger',
+      name: 'Weight of the Ledger',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -281,7 +281,7 @@ export const MERCHANT_WHAT_WAS_LEFT_IN_IT: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'merchant.the_key_in_her_pocket',
-      name: 'The Key In Her Pocket',
+      name: 'Key in Her Pocket',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -291,7 +291,7 @@ export const MERCHANT_WHAT_WAS_LEFT_IN_IT: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'merchant.three_checks_a_night',
-      name: 'Three Checks A Night',
+      name: 'Three Checks a Night',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.blessing',
@@ -390,7 +390,7 @@ export const MERCHANT_THE_SAME_MISTAKE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'merchant.no_year_of_tricks',
-      name: 'No Year Of Tricks',
+      name: 'No Year of Tricks',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.light',
@@ -480,7 +480,7 @@ export const MERCHANT_THE_DYERS_WEIGHER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'merchant.blue_to_the_elbow',
-      name: 'Blue To The Elbow',
+      name: 'Blue to the Elbow',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -490,7 +490,7 @@ export const MERCHANT_THE_DYERS_WEIGHER: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'merchant.the_day_of_the_count',
-      name: 'The Day Of The Count',
+      name: 'Day of the Count',
       sphere: 'time',
       cost: 2,
       picture: 'generic.memory',
@@ -579,7 +579,7 @@ export const MERCHANT_THE_SEAL: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'merchant.the_weight_of_the_seal',
-      name: 'The Weight Of The Seal',
+      name: 'Weight of the Seal',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -589,7 +589,7 @@ export const MERCHANT_THE_SEAL: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'merchant.thirty_years_on',
-      name: 'Thirty Years On',
+      name: 'Thirty Years on',
       sphere: 'time',
       cost: 2,
       picture: 'generic.focus',

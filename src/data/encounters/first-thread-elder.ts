@@ -87,7 +87,7 @@ export const ELDER_NO_MORE_THAN_THAT: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'elder.word_for_word',
-      name: 'Word For Word',
+      name: 'Word for Word',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',
@@ -286,7 +286,7 @@ export const ELDER_UNINVITED: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'elder.lift_her_from_the_bench',
-      name: 'Lift Her From The Bench',
+      name: 'Strength to Stand',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -296,7 +296,7 @@ export const ELDER_UNINVITED: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'elder.hush_at_the_water',
-      name: 'Hush At The Water',
+      name: 'Hush at the Water',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.crowd',
@@ -497,7 +497,7 @@ export const ELDER_WHO_KEEPS_THE_TELLINGS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'elder.word_for_word',
-      name: 'Word For Word',
+      name: 'Word for Word',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -587,7 +587,7 @@ export const ELDER_THE_DROVER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'elder.twelve_families_at_the_well',
-      name: 'Twelve Families At The Well',
+      name: 'Twelve Families',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',

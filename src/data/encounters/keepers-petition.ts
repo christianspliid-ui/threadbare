@@ -136,7 +136,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'petition.still_the_yard',
-          name: 'Still The Yard',
+          name: 'Quiet Yard',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -149,7 +149,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'petition.weigh_the_grievance',
-          name: 'Weigh The Grievance',
+          name: 'The Older Grievance',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -234,7 +234,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'petition.loosen_the_purse',
-          name: 'Loosen The Purse',
+          name: 'Open Purse',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.12,

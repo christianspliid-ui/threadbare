@@ -128,7 +128,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'reckoning.harden_the_muster',
-          name: 'Harden The Muster',
+          name: 'Iron in the Legs',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -141,7 +141,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'reckoning.quiet_the_fear',
-          name: 'Quiet The Fear',
+          name: 'Quieted Fear',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -225,7 +225,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'reckoning.recall_the_border',
-          name: 'Turn The Marshal',
+          name: "The Marshal's Memory",
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,

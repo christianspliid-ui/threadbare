@@ -563,13 +563,13 @@ interface NudgeCardContent {
  * 2. **Sphere voice.** A signature member reads as its sphere's mode of power:
  *    an `omen` card sounds like time, a `compulsion` card like mind. A recolored
  *    boost is a miss, and this table is where that is caught.
- * 3. **Imperative titles — verb + noun** (Prose Doctrine v2, THR-1224). The
- *    title is a label, and a label's job is to be unmistakable; v2 makes the
- *    *shape* explicit. "Fool's Luck", never "The Wider Swing" — a card
- *    names the god's move, so it opens with the move. Four words is the budget
- *    (`NUDGE_WORD_BUDGETS.name`); `doctrineV2Checks.ts` reports the shape at
- *    warn level, and its `IMPERATIVE_VERB_LEXICON` is where a verb it does not
- *    yet know gets added.
+ * 3. **Titles are things, not orders** (2026-12-18; the rule is in
+ *    `.claude/skills/prose-content/SKILL.md` under "Card names"). "Fool's Luck",
+ *    "Soft Landing", "Good Omen": what the god's hand leaves around the mortal,
+ *    never the mortal's own choice. Four words is the budget
+ *    (`NUDGE_WORD_BUDGETS.name`); `doctrineV2Checks.ts` reports an order-shaped
+ *    name at warn level. This replaced "imperative verb + noun" (Prose Doctrine
+ *    v2, THR-1224), which the next paragraph describes.
  *
  *    All 37 members were renamed to this shape in one pass. **Ids did not move**
  *    — every template referencing a member by `libraryCardId` was untouched,

@@ -87,7 +87,7 @@ export const COUNSELOR_A_SECOND_ANSWER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'counselor.open_the_shutters',
-      name: 'Open The Shutters',
+      name: 'Open Shutter',
       sphere: 'energy',
       cost: 1,
       picture: 'generic.light',
@@ -196,7 +196,7 @@ export const COUNSELOR_THE_DUKES_LETTER: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'counselor.wax_on_her_fingers',
-      name: 'Wax On Her Fingers',
+      name: 'Wax on Her Fingers',
       sphere: 'matter',
       cost: 2,
       picture: 'generic.matter',
@@ -286,7 +286,7 @@ export const COUNSELOR_THE_DUKES_QUESTION: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'counselor.fill_the_silence',
-      name: 'Fill The Silence',
+      name: 'Leaning Silence',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -395,7 +395,7 @@ export const COUNSELOR_ASKED_AGAIN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'counselor.stand_her_up',
-      name: 'Stand Her Up',
+      name: 'On Her Feet',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
