@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   CIRCLE_HAND_SCALE, GODS_CIRCLE_PLACES_FOR_RADIUS, GODS_CIRCLE_RADIUS_BY_RUNG, circleGrowthLine, circleHandScaleFor,
   godsCircleRadius, godsCircleRadiusForPlaces, godsCircleRadiusForRung,
-  godsCircleTooltip, readCircleGrowth, readGodsCircle, standsInGodsCircle,
+  godsCircleRoadTooltip, godsCircleTooltip, readCircleGrowth, readGodsCircle, readGodsCircleAtHex, standPresenceBeside, standsInGodsCircle,
 } from '../godsCircle';
+import { WorldGraph as RealGraph } from '../graph';
 import { CARD_ODDS_SCALE, cardOddsShift } from '../godsHandWeight';
 import type { WorldGraph } from '../graph';
 
@@ -100,5 +101,53 @@ describe('the god\'s circle of influence', () => {
     expect(godsCircleTooltip({ inside: true, hexesOutside: 0 }, 'Seren')).toContain('Seren stands inside it');
     expect(godsCircleTooltip({ inside: false, hexesOutside: 1 }, 'Seren')).toContain('1 hex outside');
     expect(godsCircleTooltip({ inside: false, hexesOutside: 4 }, 'Seren')).toContain('4 hexes outside');
+  });
+});
+
+describe('a hex read against the circle', () => {
+  it('reads a road\'s end as inside or so many hexes outside', () => {
+    const s = state(world([5, 5], [5, 5]), 0);
+    expect(readGodsCircleAtHex(s, { col: 5, row: 6 })).toEqual({ inside: true, hexesOutside: 0 });
+    expect(readGodsCircleAtHex(s, { col: 5, row: 9 })).toEqual({ inside: false, hexesOutside: 3 });
+    expect(readGodsCircleAtHex(s, null)).toBeNull();
+    expect(readGodsCircleAtHex(null, { col: 1, row: 1 })).toBeNull();
+  });
+
+  it('says in the hover what moving the presence would buy', () => {
+    expect(godsCircleRoadTooltip({ inside: true, hexesOutside: 0 })).toContain(`${CIRCLE_HAND_SCALE} times as far there`);
+    expect(godsCircleRoadTooltip({ inside: false, hexesOutside: 1 })).toContain('1 hex outside it');
+    expect(godsCircleRoadTooltip({ inside: false, hexesOutside: 4 })).toContain('4 hexes outside it');
+  });
+});
+
+describe('the presence comes to stand beside the First', () => {
+  function bondWorld(): RealGraph {
+    const g = new RealGraph();
+    g.addNode({ id: 'god', type: 'actor', name: 'God', properties: { actorType: 'ascendant' } });
+    g.addNode({ id: 'presence', type: 'actor', name: 'Presence', properties: { actorType: 'individual' } });
+    g.addNode({ id: 'grove', type: 'location', name: 'Sacred Grove', properties: { hexCol: 10, hexRow: 10 } });
+    g.addNode({ id: 'town', type: 'location', name: 'Greyford', properties: { hexCol: 3, hexRow: 4 } });
+    g.addNode({ id: 'inn', type: 'location', name: 'The Inn', properties: { parentLocationId: 'town' } });
+    g.addNode({ id: 'first', type: 'actor', name: 'Mirael', properties: { actorType: 'individual' } });
+    g.addEdge({ id: 'av', source: 'presence', target: 'god', type: 'avatar_of', properties: {} });
+    g.addEdge({ id: 'p_at', source: 'presence', target: 'grove', type: 'located_at', properties: {} });
+    g.addEdge({ id: 'f_at', source: 'first', target: 'inn', type: 'located_at', properties: {} });
+    return g;
+  }
+
+  it('moves the presence to the location the First is in, not into the room', () => {
+    const g = bondWorld();
+    expect(standPresenceBeside(g, 'god', 'first')).toBe(true);
+    expect(g.getOutgoingEdges('presence', 'located_at').map(e => e.target)).toEqual(['town']);
+    expect(standsInGodsCircle({ graph: g, ascendantId: 'god', godProgression: { rung: 0 } }, 'first')).toBe(true);
+    expect(standPresenceBeside(g, 'god', 'first')).toBe(false); // already there
+  });
+
+  it('leaves a walking presence and an unplaced mortal alone', () => {
+    const walking = bondWorld();
+    walking.updateNode('presence', { properties: { actorType: 'individual', movementState: { destinationId: 'x' } } });
+    expect(standPresenceBeside(walking, 'god', 'first')).toBe(false);
+    expect(walking.getOutgoingEdges('presence', 'located_at').map(e => e.target)).toEqual(['grove']);
+    expect(standPresenceBeside(bondWorld(), 'god', 'nobody')).toBe(false);
   });
 });

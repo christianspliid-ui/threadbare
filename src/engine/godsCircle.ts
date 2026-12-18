@@ -28,6 +28,7 @@ import type { HexCoord } from '../types';
 import { hexDistance } from '../lib/hexMath';
 import { hexOfActor } from './warAims/context';
 import { heldPlaces } from './heldGround';
+import { resolveToParentLocation } from './sublocationShape';
 
 /** Master switch. `false` restores a hand that lands the same everywhere. */
 export const GODS_CIRCLE_ENABLED: boolean = true;
@@ -65,6 +66,46 @@ export function presenceHex(graph: WorldGraph, ascendantId: string): HexCoord | 
     return hexOfActor(graph, id);
   } catch {
     return null;
+  }
+}
+
+/**
+ * Whether the presence comes to stand where the First is at the bond.
+ *
+ * From the front door the presence woke at the Sacred Grove, often many hexes from the
+ * First, so her first stories fell outside the circle and the player met the circle as
+ * something they were already missing. Standing beside her at the bond makes the first
+ * stories happen inside it; walking away is then the player's own trade. `false` leaves
+ * the presence where it woke.
+ */
+export const PRESENCE_STARTS_BESIDE_FIRST = true;
+
+/**
+ * Stand the presence at the location a mortal is in. Returns whether it moved.
+ * A presence already walking somewhere is left alone. Never throws.
+ */
+export function standPresenceBeside(graph: WorldGraph, ascendantId: string, actorId: string): boolean {
+  if (!PRESENCE_STARTS_BESIDE_FIRST) return false;
+  try {
+    const presenceId = presenceIdOf(graph, ascendantId);
+    if (!presenceId) return false;
+    if (graph.getNode(presenceId)?.properties?.movementState) return false;
+    const at = graph.getNode(graph.getOutgoingEdges(actorId, 'located_at')[0]?.target ?? '');
+    const location = resolveToParentLocation(graph, at);
+    if (!location || location.properties?.hexCol == null || location.properties?.hexRow == null) return false;
+    const current = graph.getOutgoingEdges(presenceId, 'located_at');
+    if (current.length === 1 && current[0].target === location.id) return false;
+    for (const edge of current) graph.removeEdge(edge.id);
+    graph.addEdge({
+      id: `${presenceId}_located_at_${location.id}`,
+      source: presenceId,
+      target: location.id,
+      type: 'located_at',
+      properties: {},
+    });
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -171,6 +212,26 @@ export function readGodsCircle(state: CircleState | null | undefined, actorId: s
   } catch {
     return null;
   }
+}
+
+/** Where a hex stands to the circle (a road's end, before the mortal is there); null when there is no circle to read. */
+export function readGodsCircleAtHex(state: CircleState | null | undefined, hex: HexCoord | null | undefined): GodsCircleReading | null {
+  if (!GODS_CIRCLE_ENABLED || CIRCLE_HAND_SCALE === 1 || !state?.graph || !state.ascendantId || !hex) return null;
+  try {
+    const centre = presenceHex(state.graph, state.ascendantId);
+    if (!centre) return null;
+    const beyond = hexDistance(centre, hex) - godsCircleRadius(state);
+    return { inside: beyond <= 0, hexesOutside: Math.max(0, beyond) };
+  } catch {
+    return null;
+  }
+}
+
+/** A road's hover: whether the god's hand will be strong where the road leads. */
+export function godsCircleRoadTooltip(reading: GodsCircleReading): string {
+  if (reading.inside) return `This road ends inside it. Your priced cards will move the odds ${CIRCLE_HAND_SCALE} times as far there.`;
+  const hexes = reading.hexesOutside === 1 ? '1 hex' : `${reading.hexesOutside} hexes`;
+  return `This road ends ${hexes} outside it. Move your presence there first and your priced cards move the odds ${CIRCLE_HAND_SCALE} times as far.`;
 }
 
 /** The mark above a scene's hand: a ringed dot, lit when the mortal is inside. */
