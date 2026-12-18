@@ -9,7 +9,7 @@ Rules for this file, checked by `npm run check:steering`:
 - When a goal is done, delete it. What was built is in the pull requests and in `git log -p NEXT.md`; this file holds only what is open. (The long history this file carried until 2026-12-11 is at `git show cf89ea3:NEXT.md`.)
 - A scorecard row that is not met and belongs to no goal is watched, not worked on. Promote it by giving it a goal.
 
-Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players and Christian's feedback of the week. Struck as met: "A story is never told twice in one run" (no story repeated in 12 played ages on three worlds; `story-repeats` keeps watching it).
+Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never told twice".
 
 ## Goals
 
@@ -34,8 +34,8 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
 4. **Your hand shows in the story.** The cards are asked for, belong to the scene, and playing them changes what happens next. Christian: scenes and undertakings are "the meat and potatoes".
    - **Met when:** cards turn a fair share of the rolls they are played on, the god uses most of the cards it holds, and the age cannot be won without playing.
    - **Scorecard:** `cards-turn`, `cards-cast`, `mandate-hands-off`
-   - **Now:** a story that waits for you is harder and every card counts double (`src/engine/godsHandWeight.ts`). Six worlds, every card played (`tune:reading --play`): a step rolls 0.39 bare, 0.63 with the hand; cards turned 28% of rolls (was 14%); 7 of 24 mortals lost (target: a quarter to a third); nobody playing loses 8 of 12, so goal 2's test needs rewriting around the played game. Each Reach brings two cards of its own into the hand (`MOMENT_MEMBERS`), and a repertoire card answers in the moment's nouns. Agent players (12-16): step 2 opens Doomed and two free cards make it Fated, so the warning stops meaning anything; "your cards did not move them" then "your cards turned it" on one scene. Since then free cards move the odds by their written amount and only priced cards count double (`FREE_CARDS_COUNT_DOUBLE`); whether a Doomed that paid cards fix is a fair warning is Christian's call.
-   - **Next:** a picture per moment card; outcome prose that changes with the card; `cards-turn` counts choice steps that never roll; "did not move them" and "turned it" on one scene. The Mandate now shows the nearest way to win as a percent.
+   - **Now:** a story that waits for you is harder and every card counts double (`godsHandWeight.ts`). Six played worlds (`tune:reading --play`): a step rolls 0.39 bare, 0.63 played; cards turned 28% of rolls; 7 of 24 mortals lost (target: a quarter to a third); nobody playing loses 8 of 12, so goal 2's test needs rewriting for the played game. Hands: five picture cards, one per job. Deck: seven, plus one of three per won story. Agent players (12-16): step 2 opens Doomed and two free cards make it Fated, so the warning stops meaning anything; "your cards did not move them" then "your cards turned it" on one scene. Since then free cards move the odds by their written amount and only priced cards count double (`FREE_CARDS_COUNT_DOUBLE`); whether a Doomed that paid cards fix is a fair warning is Christian's call.
+   - **Next:** authored pairs doing one job; the free card is always played; plain card lines; a picture per moment card; outcome prose that changes with the card; `cards-turn` counts choice steps that never roll; "did not move them" and "turned it" on one scene. The Mandate now shows the nearest way to win as a percent.
 
 5. **An age is one full cycle: the First's whole journey and the god's four seasons.** Christian, 2026-12-11: "a full story arc for the first is a good size of game"; the god grows "young, growing through spring, growing into summer, becoming powerful, going into autumn, becoming at the peak of your powers and wisdom, and then, winter sort of settling and getting ready for the next cycle"; "that's what should be what a cycle of the game is about, not the amount of time", and a person "should be able to play it casually within 4 hours". The Mandate "should be a great, flexible set of win conditions".
    - **Met when:** every played age carries the First through Call, Trials, Crisis, Ordeal and Return (`journeyEngine.ts`), the god climbs all four rungs (`godProgression.ts`) on the way, a person could play it within four hours, and at least three of the four ways to win are seen.
@@ -60,7 +60,8 @@ Reordered 2026-12-11 from the dashboards' reading, two rounds of agent players a
    - **Met when:** Christian looks at the map and wants to browse it.
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
    - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-12 each card has its own range from the god's presence (`card-reach-content.ts`: own hex by default, 2 or 5 hexes or anywhere for sight, dreams, whispers, a herald, a strike; Christian: "like dnd spells the answer depends on the 'spell'"), except through a thread.
-   - **Next:** abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
+   - **Now (details, 12-17):** hover names place and kind; a town's hex opens the town, whose page lists the Places that matter; Explore (a day, lost if the god leaves) finds more; other hexes open their land.
+   - **Next:** a Place's title repeats its town; a land's name and its "At" line name two places; abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
    - **Met when:** a played age shows a vow, a chase and its end to the player.
@@ -106,11 +107,10 @@ Christian, 2026-12-04: "you need an inner loop that runs super effectively."
 
 Open on the loop itself:
 
-- `npm run play:smoke` only boots the seeded game; teach it the front door and one scene.
+- `npm run play:smoke` does not yet play one scene.
 - The second ending screen is not captured well by `play:run`.
 - Add a check when a played build shows a new kind of problem (`scripts/lib/play-transcript-checks.mjs`), and a scorecard row when a number could have caught it (`public/dashboards/evals.js`).
 - The test suite earns its keep or goes: 1,900 green files missed repeated stories and a leaked name key. Weigh cost against catches; tell Christian before cutting.
-- Confirm headless screenshots of the Three.js map are faithful, or find a setup that is.
 - The scorecard's targets are guesses until Christian agrees them (`TARGETS_AGREED`). Agreed so far: the First's journey completes, and an age fits in four hours.
 
 ## Housekeeping (not player-facing, do when cheap)

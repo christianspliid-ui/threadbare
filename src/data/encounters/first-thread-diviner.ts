@@ -82,7 +82,7 @@ export const DIVINER_ONE_SILVER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'diviner.show_her_the_loft',
-      name: 'Show Her The Loft',
+      name: 'The Country Around',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.light',
@@ -181,7 +181,7 @@ export const DIVINER_PAID_TO_ANSWER: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'diviner.show_her_the_road',
-      name: 'Show Her The Road Out',
+      name: 'The Road Out',
       sphere: 'time',
       cost: 2,
       picture: 'generic.light',
@@ -191,7 +191,7 @@ export const DIVINER_PAID_TO_ANSWER: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'diviner.push_back_the_coin',
-      name: 'Dull The Coin',
+      name: 'Dull Coin',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -282,7 +282,7 @@ export const DIVINER_THE_CHILD_WHO_CAME_WRONG: UnifiedActionTemplate = threadSce
   cards: [
     {
       id: 'diviner.her_own_first_time',
-      name: 'Give Her The Low Barn',
+      name: 'The Low Barn',
       sphere: 'time',
       cost: 2,
       picture: 'generic.memory',
@@ -292,7 +292,7 @@ export const DIVINER_THE_CHILD_WHO_CAME_WRONG: UnifiedActionTemplate = threadSce
     },
     {
       id: 'diviner.close_her_hand',
-      name: 'Close Her Open Hand',
+      name: 'Closed Hand',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -383,7 +383,7 @@ export const DIVINER_THE_FIRST_FROST: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'diviner.warm_the_lean_to',
-      name: 'Warm The Lean-To',
+      name: 'Warm Lean-To',
       sphere: 'energy',
       cost: 1,
       picture: 'generic.warmth',
@@ -393,7 +393,7 @@ export const DIVINER_THE_FIRST_FROST: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'diviner.the_child_counting',
-      name: 'Let Her Hear The Counting',
+      name: 'A Child Counting',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',

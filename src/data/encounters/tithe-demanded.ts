@@ -195,7 +195,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'tithe.steady_the_collector',
-          name: 'Slow The Reckoning',
+          name: 'Slow Reckoning',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -208,7 +208,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'tithe.the_place_speaks',
-          name: 'Rouse The Square',
+          name: 'Roused Square',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.13,

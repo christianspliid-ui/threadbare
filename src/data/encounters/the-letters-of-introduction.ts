@@ -120,7 +120,7 @@ const step0SecuringTheIntroduction: ActionStep = {
   nudges: [
     {
       id: 'letters.show_the_register',
-      name: 'Show The Register',
+      name: 'The Open Register',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'honesty_cunning', toward: 'positive' },
@@ -132,7 +132,7 @@ const step0SecuringTheIntroduction: ActionStep = {
     },
     {
       id: 'letters.recall_the_favor',
-      name: 'Recall The Old Favor',
+      name: 'The Old Favor',
       sphere: 'mind',
       essenceCost: 1,
       forecastDelta: 0.06,

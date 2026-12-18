@@ -17,6 +17,7 @@ import { findOrCreateLocationAtHex } from './hexMovementPath';
 import { BASE_EDGE_TRAVERSAL_COST } from '../types/movement';
 import { getTerrainTax } from '../data/movement-content';
 import { hexKeyFromCoord } from '../lib/hexKey';
+import { abandonTownWalk } from './placeUnveiling';
 
 /**
  * Resolve the avatar node ID from an ascendant ID.
@@ -108,6 +109,9 @@ export function moveAvatarToHex(
     firstEdgeCost,
     currentTick,
   );
+
+  // 2026-12-17: setting out breaks off a walk through a town that is not done.
+  abandonTownWalk(graph, avatarId, currentTick);
 
   // Store on avatar node
   const avatar = graph.getNode(avatarId)!;

@@ -178,7 +178,7 @@ const APOTHEOSIS_HAND: readonly StepNudge[] = [
     // Type: Boost — light. Leans Survivor: an ordinary morning, shown plainly, is
     // the strongest argument for staying finite.
     id: 'apotheosis.let_the_morning_in',
-    name: 'Let The Morning In',
+    name: 'An Ordinary Morning',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.07,
@@ -193,7 +193,7 @@ const APOTHEOSIS_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time. Abstains: it buys the scene length, not a direction.
     id: 'apotheosis.hold_the_hour_open',
-    name: 'Hold The Hour Open',
+    name: 'The Open Hour',
     sphere: 'time',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -208,7 +208,7 @@ const APOTHEOSIS_HAND: readonly StepNudge[] = [
     // Type: Whisper — mind. Leans Survivor: an honest price, named aloud, mostly
     // argues against paying it.
     id: 'apotheosis.count_what_it_costs',
-    name: 'Count What It Costs',
+    name: 'The Honest Price',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.07,

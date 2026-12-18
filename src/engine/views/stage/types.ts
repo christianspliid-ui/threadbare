@@ -730,6 +730,16 @@ export interface EncounterStageNudgeCardModel {
    * `ui.card.keyword.<typeId>` hover. Present whenever `keyword` is.
    */
   keywordTypeId?: string;
+  /**
+   * What the card does for the player (`cardJob`): keys the job mark on the face and
+   * its `ui.card.job.<job>` hover. Set on every card, authored one-offs included;
+   * absent only for a card that does nothing a mark can name.
+   */
+  job?: string;
+  /** The job mark's icon. Present whenever `job` is. */
+  jobIconName?: IconName;
+  /** The job mark's word, read by the hover and by assistive tech. Present whenever `job` is. */
+  jobLabel?: string;
   name: string;
   /*
    * The `fiction` carrier is **gone** (THR-1225), together with
@@ -1016,6 +1026,8 @@ export interface EncounterStageNudgePhaseModel {
    * Absent on a run with no sphere identity — the line falls back to the pooled
    * total and the commit to the archetype's primary, exactly as before.
    */
+  /** 2026-12-18: the god's deck this hand was dealt from: how many cards, and their names for the hover. */
+  deck?: { readonly count: number; readonly names: readonly string[] };
   budgetSphere?: SphereName;
   /** THR-1706 — `budgetSphere`'s own pool right now. Present iff `budgetSphere` is. */
   budgetSphereEssence?: number;

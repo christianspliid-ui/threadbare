@@ -100,7 +100,7 @@ const step0TheSkyOpens: ActionStep = {
     },
     {
       id: 'comet.the_cracked_throne',
-      name: 'Show The Cracked Throne',
+      name: 'The Cracked Throne',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'tradition_novelty', toward: 'negative' },

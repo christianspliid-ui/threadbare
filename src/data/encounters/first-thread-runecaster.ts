@@ -185,7 +185,7 @@ export const RUNECASTER_OFF_THE_STONE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'runecaster.fifty_years_of_dust',
-      name: 'Fifty Years Of Dust',
+      name: 'Fifty Years of Dust',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',
@@ -383,7 +383,7 @@ export const RUNECASTER_A_SIGN_OF_HER_OWN: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'runecaster.listen_between_strokes',
-      name: 'Listen Between Strokes',
+      name: 'A Sharp Ear',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -393,7 +393,7 @@ export const RUNECASTER_A_SIGN_OF_HER_OWN: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'runecaster.hold_the_stone_still',
-      name: 'Hold The Stone Still',
+      name: 'Quiet Grain',
       sphere: 'matter',
       cost: 2,
       picture: 'generic.ward',
@@ -484,7 +484,7 @@ export const RUNECASTER_THE_GIRLS_STONE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'runecaster.the_line_she_never_cut',
-      name: 'The Line She Never Cut',
+      name: 'The Uncut Line',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',
@@ -494,7 +494,7 @@ export const RUNECASTER_THE_GIRLS_STONE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'runecaster.steady_the_small_hand',
-      name: 'Steady The Small Hand',
+      name: 'A Steady Small Hand',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -592,7 +592,7 @@ export const RUNECASTER_THE_OTHER_HILL: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'runecaster.a_humming_in_her_palm',
-      name: 'A Humming In Her Palm',
+      name: 'Humming in Her Palm',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',

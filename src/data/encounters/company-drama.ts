@@ -272,7 +272,7 @@ const GATE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — force, acting on the structure rather than the people.
     id: 'company.gate.brace_the_hinge',
-    name: 'Brace the Hinge',
+    name: 'Braced Hinge',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.1,
@@ -680,7 +680,7 @@ const DISPUTE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — the common option. Acts on the exchange, not the argument.
     id: 'company.dispute.hear_it_out',
-    name: 'Hear It Out',
+    name: 'A Full Hearing',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -694,7 +694,7 @@ const DISPUTE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — order, acting on the arrangement rather than the merits.
     id: 'company.dispute.whose_say_it_is',
-    name: 'Whose Say It Is',
+    name: 'The Old Arrangement',
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -709,7 +709,7 @@ const DISPUTE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind, moving the argument onto the ground it is about.
     id: 'company.dispute.read_the_ground',
-    name: 'Read the Ground',
+    name: 'Country Remembered',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -724,7 +724,7 @@ const DISPUTE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — spirit, measuring the road against the purpose.
     id: 'company.dispute.what_they_are_for',
-    name: 'What They Are For',
+    name: 'The Job at Hand',
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -739,7 +739,7 @@ const DISPUTE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — light, acting on what is unstated rather than what is said.
     id: 'company.dispute.say_the_real_reason',
-    name: 'Say the Real Reason',
+    name: 'The Real Reason',
     sphere: 'light',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -1144,7 +1144,7 @@ const THIRD_WATCH_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — the common option. Acts on the room, not on the pair.
     id: 'company.romance.give_them_the_room',
-    name: 'Give Them the Room',
+    name: 'Quiet Corner',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -1158,7 +1158,7 @@ const THIRD_WATCH_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — spirit, putting the size of the thing where it can be felt.
     id: 'company.romance.say_the_weight',
-    name: 'Say the Weight',
+    name: "A Year's Weight",
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -1173,7 +1173,7 @@ const THIRD_WATCH_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — life, steadying the body so the voice survives the sentence.
     id: 'company.romance.steady_the_hands',
-    name: 'Steady the Hands',
+    name: 'Settled Pulse',
     sphere: 'life',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1188,7 +1188,7 @@ const THIRD_WATCH_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time, holding the evening open a little past its length.
     id: 'company.romance.the_hour_they_have',
-    name: 'The Hour They Have',
+    name: 'A Longer Evening',
     sphere: 'time',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -1205,7 +1205,7 @@ const THIRD_WATCH_HAND: readonly StepNudge[] = [
     // deliberate settlement between the people it concerns is still a
     // settlement; the step asks what the pair is to the company, not how loudly.
     id: 'company.romance.keep_it_between_them',
-    name: 'Keep It Between Them',
+    name: 'Dimmed Light',
     sphere: 'darkness',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -1635,7 +1635,7 @@ const QUIET_OFFER_HAND: readonly StepNudge[] = [
     // Type: Boost — the common option. Acts on the company's work, not on the
     // member: the surest way to end a quiet conversation is to be needed loudly.
     id: 'company.betrayal.the_work_calls',
-    name: 'Call Them to Work',
+    name: 'A Shout for Hands',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -1650,7 +1650,7 @@ const QUIET_OFFER_HAND: readonly StepNudge[] = [
     // Type: Boost — mind, pricing the thing rather than judging it. The scene's
     // difficulty is that the first ask looks cheap; arithmetic is the answer.
     id: 'company.betrayal.price_it_out',
-    name: 'Price It Out',
+    name: 'Full Price',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -1666,7 +1666,7 @@ const QUIET_OFFER_HAND: readonly StepNudge[] = [
     // Type: Boost — light, putting the conversation where it can be seen. Not a
     // moral lean: being visible is a practical way to end a private offer.
     id: 'company.betrayal.stand_in_the_open',
-    name: 'Stand in the Open',
+    name: 'In Plain View',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1682,7 +1682,7 @@ const QUIET_OFFER_HAND: readonly StepNudge[] = [
     // Type: Boost — time, refusing the pressure the offer depends on. An offer
     // that can wait an hour is an offer that can be thought about.
     id: 'company.betrayal.let_it_wait',
-    name: 'Let It Wait',
+    name: 'No Hurry',
     sphere: 'time',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -1700,7 +1700,7 @@ const QUIET_OFFER_HAND: readonly StepNudge[] = [
     // member who turns the approach into a source has closed it, not taken it.
     // The step asks what the member does with the offer, not how virtuously.
     id: 'company.betrayal.ask_who_sent_them',
-    name: 'Ask Who Sent Them',
+    name: 'Turned Question',
     sphere: 'darkness',
     essenceCost: 1,
     forecastDelta: 0.07,

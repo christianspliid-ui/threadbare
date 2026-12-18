@@ -377,6 +377,8 @@ const PLACE_SCHEMA: SectionSchemaEntry[] = [
   // THR-2256: where the Doom fed here and can still be answered, the page leads with it
   // (absent when a rival's landing here is the Rebuke target — that lead wins).
   sheetRow('doom_fed', PLACE_ROW_RESOLVERS.doom_fed, 8.5, 'overview', DWF, { icon: 'doom' }),
+  // 2026-12-17: a town's Places (or a Place's neighbours in its town), before the prose.
+  sheetRow('places_within', PLACE_ROW_RESOLVERS.places_within, 9, 'overview', DWF, { icon: 'place-within' }),
   // The resolver sets the page's own idea (`place` / `place-within`); this is its fallback.
   sheetRow('place_prose', PLACE_ROW_RESOLVERS.place_prose, 10, 'overview', DWF, { icon: 'place' }),
   {

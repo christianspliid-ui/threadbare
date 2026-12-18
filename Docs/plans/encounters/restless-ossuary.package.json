@@ -113,7 +113,7 @@
         "nudges": [
           {
             "id": "ossuary.remember_lost_names",
-            "name": "Remember Lost Names",
+            "name": "Lost Names",
             "sphere": "mind",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -128,7 +128,7 @@
           },
           {
             "id": "ossuary.rouse_restless_dead",
-            "name": "Rouse Restless Dead",
+            "name": "Restless Dead",
             "sphere": "spirit",
             "essenceCost": 2,
             "forecastDelta": 0.08,
@@ -230,7 +230,7 @@
         "nudges": [
           {
             "id": "ossuary.ward_charnel_door",
-            "name": "Ward Charnel Door",
+            "name": "Warded Threshold",
             "sphere": "order",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -246,7 +246,7 @@
           },
           {
             "id": "ossuary.delay_first_light",
-            "name": "Delay First Light",
+            "name": "Late Dawn",
             "sphere": "time",
             "essenceCost": 2,
             "forecastDelta": 0.08,
@@ -340,7 +340,7 @@
         "nudges": [
           {
             "id": "ossuary.seal_final_judgment",
-            "name": "Seal Final Judgment",
+            "name": "Settled Judgment",
             "sphere": "order",
             "essenceCost": 2,
             "forecastDelta": 0.08,
@@ -356,7 +356,7 @@
           },
           {
             "id": "ossuary.stir_old_grudges",
-            "name": "Stir Old Grudges",
+            "name": "Old Slights",
             "sphere": "chaos",
             "essenceCost": 1,
             "forecastDelta": 0.08,

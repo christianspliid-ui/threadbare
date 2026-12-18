@@ -27,6 +27,12 @@ import type { LandIndexRowVM, LandIndexVM, LinkRowVM } from './subjects/subjectT
 import { selectCovenantRows } from './subjects/godSheet';
 import { buildLairMonsterCardModel } from './stage/buildLairMonsterCardModel';
 import { LAIR_MONSTER_WORDS } from '../../data/subject-sheet-words';
+import { subtitleForNode } from '../detailPageGenerator';
+import { WAYPOINT_SUBTYPE } from './hexPlaceHover';
+
+function sentenceCase(word: string): string {
+  return word.length > 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
 
 function linkRow(row: RefRow, hexKey: string, fact = ''): LinkRowVM {
   return { ref: row.ref, name: row.name, fact, mapLocated: true, hexKey, staleFact: null };
@@ -60,6 +66,17 @@ function rowsFor(id: LandIndexRowId, contents: HexContentsVM, state: GameState):
   const graph = state.graph;
   const key = contents.hexKey;
   switch (id) {
+    case 'places': {
+      // 2026-12-16: the hex's own places, first — a city's hex never named the city. A lair
+      // or a ruin has its own row; a movement waypoint is no place to a player.
+      const listed = new Set([...contents.lairs, ...contents.ruins].map(r => r.ref.id));
+      return contents.locations.flatMap(l => {
+        const node = graph.getNode(l.ref.id);
+        if (!node || listed.has(l.ref.id) || node.properties.discovered === false) return [];
+        if (node.properties.locationSubtype === WAYPOINT_SUBTYPE) return [];
+        return [linkRow(l, key, sentenceCase(subtitleForNode(node, 'place')))];
+      });
+    }
     case 'people':
       return contents.people.map(p => linkRow(p, key, roleOf(graph, p.ref.id)));
     case 'holder': {
@@ -101,11 +118,14 @@ function rowsFor(id: LandIndexRowId, contents: HexContentsVM, state: GameState):
 
 export function buildLandIndex(contents: HexContentsVM, state: GameState): LandIndexVM {
   const rows: LandIndexRowVM[] = [];
+  const places = rowsFor('places', contents, state);
+  if (places.length > 0) rows.push({ id: 'places', label: LAND_INDEX_LABELS.places, rows: places, emptyLine: null });
   for (const id of LAND_INDEX_ALWAYS_ROWS) {
     const r = rowsFor(id, contents, state);
     rows.push({ id, label: LAND_INDEX_LABELS[id], rows: r, emptyLine: r.length === 0 ? LAND_INDEX_EMPTY_LINES[id] : null });
   }
   for (const id of LAND_INDEX_WHEN_PRESENT_ROWS) {
+    if (id === 'places') continue;
     const r = rowsFor(id, contents, state);
     if (r.length > 0) rows.push({ id, label: LAND_INDEX_LABELS[id], rows: r, emptyLine: null });
   }

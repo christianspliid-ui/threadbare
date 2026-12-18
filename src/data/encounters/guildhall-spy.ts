@@ -152,7 +152,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'spy.send_a_guilty_dream',
-          name: 'Send A Guilty Dream',
+          name: 'Guilty Dream',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -170,7 +170,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'spy.show_an_honest_face',
           libraryCardId: 'card.trait_card.core',
-          name: 'Show An Honest Face',
+          name: 'An Honest Face',
           requiredTrait: 'trait.core.core_integrity.virtue',
           essenceCost: 0,
           forecastDelta: 0.07,

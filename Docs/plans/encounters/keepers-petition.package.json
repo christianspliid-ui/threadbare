@@ -109,7 +109,7 @@
         "nudges": [
           {
             "id": "petition.still_the_yard",
-            "name": "Still The Yard",
+            "name": "Quiet Yard",
             "sphere": "order",
             "essenceCost": 2,
             "forecastDelta": 0.12,
@@ -122,7 +122,7 @@
           },
           {
             "id": "petition.weigh_the_grievance",
-            "name": "Weigh The Grievance",
+            "name": "The Older Grievance",
             "sphere": "mind",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -178,7 +178,7 @@
         "nudges": [
           {
             "id": "petition.loosen_the_purse",
-            "name": "Loosen The Purse",
+            "name": "Open Purse",
             "sphere": "spirit",
             "essenceCost": 2,
             "forecastDelta": 0.12,

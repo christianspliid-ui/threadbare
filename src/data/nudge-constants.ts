@@ -626,11 +626,11 @@ export const DEAL_PROVENANCE_BONUS = 1;
  * own tags still outrank it on a tie.
  *
  * - easy (below {@link DEAL_STAKES_EASY_BELOW}): the protective riders, Buy The
- *   Floor (insurance) and Spare The Worst (mercy) — the odds are already good,
+ *   Floor (insurance) and Reprieve (mercy) — the odds are already good,
  *   so the question is what a bad roll costs;
- * - middle: Draw On Character (trait_card);
+ * - middle: True to Form (trait_card);
  * - hard (from {@link DEAL_STAKES_HARD_FROM}): the cards that move the odds,
- *   Press The Odds (boost) and Draw On Character.
+ *   Fair Wind (boost) and True to Form.
  *
  * Census arm D on `proto/thr-2203-deal-census`: modal hand share 0.67 → 0.27,
  * mean distinct hands 8.1 → 25.1. Pinned by `dealCensus.thr2212.test.ts`.
@@ -691,6 +691,25 @@ export const DEAL_SPREAD_PRIMARY_ONLY = true;
  * 0 deals none. @range 0–2
  */
 export const DEAL_MOMENT_CARDS_MAX = 2;
+
+/**
+ * A dealt hand holds one card for each job (`cardJob` in `engine/encounters/cardJob.ts`):
+ * one that only moves the odds, one floor, one that spares the worst, and so on. The
+ * cards a scene authored hold their jobs first. Christian, 2026-12-18: a scene's
+ * choices "all need to be distinct"; before this 78% of dealt hands held two cards
+ * doing one job (`npm run census:hands`), most often two or three plain odds pushes
+ * at one price. `false` restores the old fill.
+ */
+export const DEAL_ONE_CARD_PER_JOB: boolean = true;
+
+/**
+ * The most cards a scene hand holds once the dealer has filled it: what the scene
+ * authored plus the fill. Christian, 2026-12-18: "a tighter 4-5 choices"; this is
+ * "the core decision in the loop". The dealer adds nothing past it; a step that names
+ * its own `handMax` (The Apotheosis's deciding step) keeps that. `DEAL_HAND_MAX`
+ * below stays the authoring bound it is pinned to. @range 4–8
+ */
+export const SCENE_HAND_MAX: number = 5;
 
 export const DEAL_HAND_MIN = 4;
 export const DEAL_HAND_MAX = 8;

@@ -136,7 +136,7 @@ export const THE_GARRISON_LEDGER: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'ledger.read_the_crossing_out',
-          name: 'Read The Crossed Word',
+          name: 'The Crossed-Out Word',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -149,7 +149,7 @@ export const THE_GARRISON_LEDGER: UnifiedActionTemplate = {
         },
         {
           id: 'ledger.the_fourth_pass',
-          name: 'Show The Fourth Pass',
+          name: 'The Fourth Pass',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -303,7 +303,7 @@ export const THE_SECOND_BOUT: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'second_bout.call_first_blood',
-          name: 'Call First Blood',
+          name: "The Arbiter's Voice",
           sphere: 'order',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -316,7 +316,7 @@ export const THE_SECOND_BOUT: UnifiedActionTemplate = {
         },
         {
           id: 'second_bout.her_own_terms',
-          name: 'Remind Her Why',
+          name: 'What She Came for',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.12,

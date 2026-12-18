@@ -179,7 +179,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'barn.dull_the_sentries',
-          name: 'Dull The Sentries',
+          name: 'Drowsy Sentries',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -198,7 +198,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'barn.show_the_plain_truth',
-          name: 'Show The Plain Truth',
+          name: 'The Plain Truth',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.07,

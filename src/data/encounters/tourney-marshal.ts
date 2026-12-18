@@ -140,7 +140,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'tourney.stiffen_the_barrier',
-          name: 'Stiffen The Barrier',
+          name: 'Fast Fence',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -155,7 +155,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'tourney.halt_the_blade',
-          name: 'Halt The Blade',
+          name: 'Stayed Blade',
           sphere: 'time',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -271,7 +271,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'tourney.give_the_word_weight',
-          name: 'Give The Word Weight',
+          name: 'Force of Law',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -289,7 +289,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'tourney.dull_the_sword_arm',
-          name: 'Dull The Sword Arm',
+          name: 'Leaden Sword Arm',
           sphere: 'entropy',
           essenceCost: 1,
           forecastDelta: 0.08,

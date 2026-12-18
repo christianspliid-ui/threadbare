@@ -4,11 +4,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { dealHand, DEALT_NUDGE_ID_PREFIX } from '../encounters/dealHand';
+import { cardJob } from '../encounters/cardJob';
 import { buildRepertoire, memberAccess } from '../nudgeCardRepertoire';
 import { MOMENT_MEMBERS, NUDGE_CARD_LIBRARY, PLAY_PROFILES, cardDisplayTitle } from '../../data/nudge-card-library';
 import { MOMENT_CARD_ANSWERS } from '../../data/moment-card-answers';
 import { cardAnswerLine } from '../../data/card-answer-content';
-import { DEAL_HAND_MAX, DEAL_MOMENT_CARDS_MAX } from '../../data/nudge-constants';
+import { DEAL_HAND_MAX, DEAL_MOMENT_CARDS_MAX, SCENE_HAND_MAX } from '../../data/nudge-constants';
 import { REACH_DOMAINS } from '../../types/traits';
 import type { ActionStep } from '../../types/unifiedAction';
 
@@ -45,8 +46,15 @@ describe('moment cards', () => {
     const without = ids(step(undefined));
     const iron = ids(step('iron'));
     expect(iron.slice(0, 2).sort()).toEqual(['card.boost.moment.iron', 'card.mercy.moment.iron']);
-    expect(iron.slice(2)).toEqual(without);
-    expect(iron).toHaveLength(without.length + DEAL_MOMENT_CARDS_MAX);
+    // A hand with room grows by the moment cards; a full hand of five keeps its size and
+    // the moment cards take the place of the weakest dealt cards.
+    expect(iron).toHaveLength(Math.min(without.length + DEAL_MOMENT_CARDS_MAX, SCENE_HAND_MAX));
+    // One card per job: the moment's own odds card holds that job, so the repertoire's
+    // plain odds card gives its slot to the next card with a job of its own.
+    const jobs = iron.map(id => cardJob(PLAY_PROFILES[id]));
+    expect(new Set(jobs).size).toBe(jobs.length);
+    expect(iron).not.toContain('card.boost.core');
+    expect(without).toContain('card.boost.core');
   });
 
   it('never reach a step of another Reach, and never push a hand past its ceiling', () => {

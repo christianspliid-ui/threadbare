@@ -116,7 +116,7 @@ const step0TheOffer: ActionStep = {
   nudges: [
     {
       id: 'ledger.recall_the_curing_shed',
-      name: 'Recall The Curing Shed',
+      name: 'The Curing Shed',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'loyalty_ambition', toward: 'positive' },
@@ -128,7 +128,7 @@ const step0TheOffer: ActionStep = {
     },
     {
       id: 'ledger.show_the_circled_debt',
-      name: 'Show The Circled Debt',
+      name: 'The Circled Debt',
       sphere: 'darkness',
       essenceCost: 1,
       forecastDelta: 0.06,

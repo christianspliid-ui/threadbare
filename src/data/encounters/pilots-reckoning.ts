@@ -162,7 +162,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'reckoning.sharpen_memory',
-          name: 'Sharpen Memory',
+          name: 'Pattern of Failures',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -182,7 +182,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'reckoning.clear_the_sky',
-          name: 'Clear The Sky',
+          name: 'Clear Sky',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.08,

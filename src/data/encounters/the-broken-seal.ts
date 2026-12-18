@@ -90,7 +90,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'seal.buy_the_floor',
     libraryCardId: 'card.insurance.core',
-    name: 'Buy The Floor',
+    name: 'Soft Landing',
     essenceCost: 3,
     forecastDelta: 0.04,
     rider: 'floor_at_cost',
@@ -105,7 +105,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'seal.show_the_obvious',
     libraryCardId: 'card.whisper.signature.light',
-    name: 'Show The Obvious',
+    name: 'Plain Sight',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.1,
@@ -120,7 +120,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'seal.pay_it_elsewhere',
     libraryCardId: 'card.bargain.signature.entropy',
-    name: 'Pay It Elsewhere',
+    name: 'Borrowed Time',
     sphere: 'entropy',
     essenceCost: 0,
     forecastDelta: 0.12,
@@ -135,7 +135,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'seal.plant_an_urge',
     libraryCardId: 'card.compulsion.signature.mind',
-    name: 'Plant An Urge',
+    name: 'Sudden Urge',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -149,7 +149,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'seal.call_them_onward',
     libraryCardId: 'card.omen.hunger.wander',
-    name: 'Call Them Onward',
+    name: 'Open Road',
     essenceCost: 1,
     forecastDelta: 0.05,
     imageTag: 'generic.rumor',
@@ -172,7 +172,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'seal.ease_the_suffering',
     libraryCardId: 'card.balm.signature.life',
-    name: 'Ease The Suffering',
+    name: 'Healing Touch',
     sphere: 'life',
     essenceCost: 2,
     forecastDelta: 0.05,
@@ -187,7 +187,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'seal.draw_on_character',
     libraryCardId: 'card.trait_card.core',
-    name: 'Draw On Character',
+    name: 'True to Form',
     requiredTrait: BROKEN_SEAL_TRAIT_REF,
     essenceCost: 0,
     forecastDelta: 0.08,
@@ -206,7 +206,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'seal.press_the_odds',
     libraryCardId: 'card.boost.core',
-    name: 'Press The Odds',
+    name: 'Fair Wind',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -219,7 +219,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'seal.widen_the_swing',
     libraryCardId: 'card.gambit.attunement.chaos',
-    name: 'Widen The Swing',
+    name: "Fool's Luck",
     sphere: 'chaos',
     essenceCost: 1,
     forecastDelta: 0.03,
@@ -234,7 +234,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'seal.hide_the_deed',
     libraryCardId: 'card.veil.signature.darkness',
-    name: 'Hide The Deed',
+    name: 'Unseen Hand',
     sphere: 'darkness',
     essenceCost: 3,
     forecastDelta: 0.08,
@@ -249,7 +249,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'seal.set_aside_for_them',
     libraryCardId: 'card.cache.hunger.gather',
-    name: 'Set Aside For Them',
+    name: 'Lucky Find',
     essenceCost: 2,
     forecastDelta: 0.07,
     imageTag: 'generic.matter',
@@ -269,7 +269,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'seal.throw_full_weight',
     libraryCardId: 'card.heavy_hand.signature.force',
-    name: 'Throw Full Weight',
+    name: 'Thunderclap',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.16,
@@ -286,7 +286,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'seal.kindle_a_wanting',
     libraryCardId: 'card.kindled_ambition.signature.spirit',
-    name: 'Kindle A Wanting',
+    name: "Heart's Desire",
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.06,

@@ -50,10 +50,6 @@ export function rowCardsWord(n: number): string {
   return n === 1 ? INSPECTOR_WORDS.rowCards.one : INSPECTOR_WORDS.rowCards.many.replace('{n}', String(n));
 }
 
-/** THR-2182 — the count chip's visible noun: "card" / "cards". */
-export function rowCardsNoun(n: number): string {
-  return n === 1 ? INSPECTOR_WORDS.rowCardsNoun.one : INSPECTOR_WORDS.rowCardsNoun.many;
-}
 
 function useRowCards(ref: WorldRef): ActOnCardVM[] {
   const ctx = useContext(RowCardsContext);
@@ -75,8 +71,9 @@ function RowCardCount({ row, rowId }: { row: Row; rowId: string }) {
         count={cards.length}
         of={ROW_CARDS_COUNT_OF}
         icon="cards"
+        // 2026-12-16 (symbols over words): the cards mark and the number; "card" lives in
+        // the hover. Twelve people each saying "1 card" was the loudest thing on a city's page.
         label={word}
-        noun={rowCardsNoun(cards.length)}
         desc={UI_TOOLTIPS[ROW_CARDS_TOOLTIP_ID]?.desc}
         onOpen={() => ctx.toggle(rowId)}
       />

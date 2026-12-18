@@ -124,10 +124,10 @@ describe('THR-1706 (4) — the cost row names the sphere that pays', () => {
     expect(byId.get('lend_force')?.payingSphere).toBe('force');
   });
 
-  it('renders the paying sphere in words on each card face', () => {
+  it('marks the paying sphere on each card face, its name in the hover', () => {
     render(<NudgePhaseShell phase={buildPhase()} onCommit={() => {}} />);
-    expect(screen.getByTestId('nudge-card-cost-sphere-count_the_coin').textContent).toBe('Life');
-    expect(screen.getByTestId('nudge-card-cost-sphere-lend_force').textContent).toBe('Force');
+    expect(screen.getByTestId('nudge-card-cost-sphere-count_the_coin').getAttribute('aria-label')).toBe('Life');
+    expect(screen.getByTestId('nudge-card-cost-sphere-lend_force').getAttribute('aria-label')).toBe('Force');
   });
 
   it('the pool charged is the pool the card named', () => {

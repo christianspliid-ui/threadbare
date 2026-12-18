@@ -184,9 +184,9 @@ function buildStageModel(stepIndex: number) {
 
 describe('Gate Duty nudge stage (THR-1123)', () => {
   it.each([
-    [0, ['Steady the courier', 'Force the captain', 'Keep your hand folded']],
-    [1, ['Measure the seizure', 'Break the courier open', 'Give the witness the scene']],
-    [2, ['Cool the gate', 'Consecrate authority', 'Leave it to the living']],
+    [0, ['Steady the Courier', 'Force the Captain', 'Folded Hand']],
+    [1, ['Measured Seizure', 'Break the Courier Open', "The Witness's Scene"]],
+    [2, ['Cool the Gate', 'Consecrated Authority', 'Left to the Living']],
   ])('deals step %i its own three authored cards', (stepIndex, expectedNames) => {
     const model = buildStageModel(stepIndex as number);
 
@@ -202,9 +202,9 @@ describe('Gate Duty nudge stage (THR-1123)', () => {
     const model = buildStageModel(0);
     render(<NudgePhaseShell phase={model.nudgePhase!} onCommit={() => {}} />);
 
-    expect(screen.getByText('Steady the courier')).toBeInTheDocument();
-    expect(screen.getByText('Force the captain')).toBeInTheDocument();
-    expect(screen.getByText('Keep your hand folded')).toBeInTheDocument();
+    expect(screen.getByText('Steady the Courier')).toBeInTheDocument();
+    expect(screen.getByText('Force the Captain')).toBeInTheDocument();
+    expect(screen.getByText('Folded Hand')).toBeInTheDocument();
   });
 
   it('resolves the cast placeholders rather than printing the token', () => {

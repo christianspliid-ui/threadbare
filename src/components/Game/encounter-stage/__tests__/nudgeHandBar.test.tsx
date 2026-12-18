@@ -16,6 +16,7 @@
  * Plan: `Docs/plans/2026-10-04-thr-1732-five-card-hand-fit.md`
  */
 
+import { SCENE_HAND_MAX } from '../../../../data/nudge-constants';
 import { SCENE_KEYS_ON_SCREEN } from '../../../../data/nudge-stage-content';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -184,7 +185,7 @@ describe('hand bar (THR-1732)', () => {
     expect(screen.queryByTestId('nudge-glyph-legend')).toBeNull();
   });
 
-  it('leaves the Law 33 row cap at four', () => {
-    expect(CARDS_PER_ROW).toBe(4);
+  it('fits a whole scene hand in one row', () => {
+    expect(CARDS_PER_ROW).toBe(SCENE_HAND_MAX);
   });
 });

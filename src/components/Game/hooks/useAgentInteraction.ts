@@ -791,12 +791,14 @@ export function useAgentInteraction({
     setSelectedAgentId(null);
   }, []);
 
-  const handleHexSelect = useCallback((coord: HexCoord, fromMap = false) => {
+  const handleHexSelect = useCallback((coord: HexCoord, fromMap = false, place: WorldRef | null = null) => {
     setSelectedHexCoord(coord);
     setSelectedThreadNode(null);
     setSelectedAgentId(null);
-    // THR-1911 (§ D10): a click on open land — or on a city's hex — opens the land page.
-    openInspector?.({ kind: 'hex', id: `${coord.col},${coord.row}` }, 'docked', fromMap);
+    // THR-1911 (§ D10): a click on open land opens the land page. 2026-12-16: a click on a
+    // place's hex opens the place (a city read as "The high mountains at Hawkgate");
+    // the place page's "in" line leads to its land.
+    openInspector?.(place ?? { kind: 'hex', id: `${coord.col},${coord.row}` }, 'docked', fromMap);
   }, [openInspector]);
 
   const handleHexDetailClose = useCallback(() => {

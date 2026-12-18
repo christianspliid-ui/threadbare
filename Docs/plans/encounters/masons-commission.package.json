@@ -131,7 +131,7 @@
         "nudges": [
           {
             "id": "commission.stir_the_memory",
-            "name": "Stir The Memory",
+            "name": "What Stood Here",
             "sphere": "mind",
             "essenceCost": 2,
             "forecastDelta": 0.12,
@@ -144,7 +144,7 @@
           },
           {
             "id": "commission.loosen_the_spoil",
-            "name": "Loosen The Spoil",
+            "name": "Soft Topsoil",
             "sphere": "matter",
             "essenceCost": 1,
             "forecastDelta": 0.1,
@@ -242,7 +242,7 @@
         "nudges": [
           {
             "id": "commission.harden_the_bed",
-            "name": "Harden The Bed",
+            "name": "Firm Footing",
             "sphere": "force",
             "essenceCost": 2,
             "forecastDelta": 0.13,
@@ -255,7 +255,7 @@
           },
           {
             "id": "commission.hasten_the_rival",
-            "name": "Hasten The Rival",
+            "name": "Hasty Rival",
             "sphere": "chaos",
             "essenceCost": 2,
             "forecastDelta": 0.11,

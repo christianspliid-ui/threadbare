@@ -163,7 +163,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'hostage.loosen_guarded_tongues',
-          name: 'Loosen Guarded Tongues',
+          name: 'Unguarded Tongues',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -179,7 +179,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'hostage.reveal_the_price',
-          name: 'Reveal The Price',
+          name: 'The Hidden Demand',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -290,7 +290,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'hostage.still_ready_blades',
-          name: 'Still Ready Blades',
+          name: 'Stayed Blades',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -307,7 +307,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'hostage.stand_as_surety',
-          name: 'Stand As Surety',
+          name: 'Their Good Name',
           requiredTrait: 'trait.core.core_integrity.virtue',
           essenceCost: 0,
           forecastDelta: 0.08,

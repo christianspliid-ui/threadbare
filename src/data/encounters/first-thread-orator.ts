@@ -96,7 +96,7 @@ export const ORATOR_WITHOUT_A_CROWD: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'orator.give_him_the_square',
-      name: 'Give Him The Square',
+      name: 'The Market Square',
       sphere: 'time',
       cost: 2,
       picture: 'generic.memory',
@@ -106,7 +106,7 @@ export const ORATOR_WITHOUT_A_CROWD: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'orator.slow_his_tongue',
-      name: 'Slow His Tongue',
+      name: 'Slow Tongue',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -196,7 +196,7 @@ export const ORATOR_PAY_FOR_THE_DOOR: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'orator.open_their_purses',
-      name: 'Loosen The Purses',
+      name: 'Open Purses',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.warmth',
@@ -206,7 +206,7 @@ export const ORATOR_PAY_FOR_THE_DOOR: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'orator.keep_him_small',
-      name: 'Keep Him Small',
+      name: 'The Plain Sum',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -296,7 +296,7 @@ export const ORATOR_THE_OTHER_CRATE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'orator.crack_his_voice',
-      name: 'Crack The Borrowed Voice',
+      name: 'Borrowed Voice Cracks',
       sphere: 'entropy',
       cost: 2,
       picture: 'generic.decay',
@@ -306,7 +306,7 @@ export const ORATOR_THE_OTHER_CRATE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'orator.lift_him_up',
-      name: 'Lift Him Up',
+      name: 'Lifted to the Crate',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -394,7 +394,7 @@ export const ORATOR_THE_PAINTED_SQUARE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'orator.show_him_the_crate',
-      name: 'Show Him The Crate',
+      name: 'The Borrowed Crate',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',
@@ -404,7 +404,7 @@ export const ORATOR_THE_PAINTED_SQUARE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'orator.read_the_small_lines',
-      name: 'Light The Small Lines',
+      name: 'The Small Lines',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.light',
@@ -490,7 +490,7 @@ export const ORATOR_HIS_OLD_CRATE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'orator.turn_his_feet',
-      name: 'Turn His Feet',
+      name: 'Old Habit of Feet',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -500,7 +500,7 @@ export const ORATOR_HIS_OLD_CRATE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'orator.weigh_the_coat',
-      name: 'Weigh The Coat',
+      name: 'Coat Like a Sack',
       sphere: 'matter',
       cost: 2,
       picture: 'generic.matter',
@@ -597,7 +597,7 @@ export const ORATOR_FORTY_MARKS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'orator.warm_the_paper',
-      name: 'Warm The Paper',
+      name: 'Warm Paper',
       sphere: 'life',
       cost: 1,
       picture: 'generic.warmth',
@@ -697,7 +697,7 @@ export const ORATOR_THE_LICENCE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'orator.the_coat_is_only_a_coat',
-      name: 'Only A Coat',
+      name: 'Only a Coat',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.oath',

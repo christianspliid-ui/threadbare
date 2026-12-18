@@ -73,7 +73,7 @@ describe('card answers', () => {
   it('answers for a dealt card on the step record, and leaves an authored card its own line', () => {
     const step = {
       nudges: [
-        { id: 'dealt.card.boost.core', libraryCardId: 'card.boost.core', name: 'Press The Odds', bandProse: { success: 'generic' } },
+        { id: 'dealt.card.boost.core', libraryCardId: 'card.boost.core', name: 'Fair Wind', bandProse: { success: 'generic' } },
         { id: 'scene.own', libraryCardId: 'card.boost.core', name: 'Own', bandProse: { success: 'The scene wrote this.' } },
       ],
     } as unknown as ActionStep;

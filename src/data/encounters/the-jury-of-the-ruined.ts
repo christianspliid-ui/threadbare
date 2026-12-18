@@ -98,7 +98,7 @@ const step0TheCircle: ActionStep = {
   nudges: [
     {
       id: 'jury.share_the_broken_name',
-      name: 'Share The Broken Name',
+      name: 'One of Their Own',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'loyalty_ambition', toward: 'positive' },
@@ -110,7 +110,7 @@ const step0TheCircle: ActionStep = {
     },
     {
       id: 'jury.read_the_water_deed',
-      name: 'Read The Water Deed',
+      name: 'The Water Deed',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'loyalty_ambition', toward: 'negative' },

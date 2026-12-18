@@ -374,8 +374,11 @@ export interface HexMapV2Props {
   moveDestinationHex?: HexCoord | null;
   /** Called (debounced) when the camera center hex changes — used by ambient audio context. */
   onCameraCenterHex?: (hex: HexCoord) => void;
-  /** Location activity summaries keyed by locationId — drives murmur tooltips (THR-22). */
-  locationActivityMap?: Map<string, LocationActivitySummary>;
+  /**
+   * The hex tooltip's place, keyed by hex ("col,row") — the hex's own place with everyone on
+   * it and its kind word (`buildHexPlaceHovers`); drives the murmur tooltip (THR-22).
+   */
+  locationActivityMap?: Map<string, LocationActivitySummary & { kindWord?: string | null }>;
   /** Spotlighted agent id — when set, AgentPulseOverlay renders a flare on that agent's hex (THR-340). */
   spotlightedAgentId?: string | null;
   /** Thread/sphere color hex for the spotlight flare. Falls back to gold when omitted. */
@@ -2674,8 +2677,17 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
           const anomalyHere = anomalies?.find(
             a => a.hexCol === tooltipHex.col && a.hexRow === tooltipHex.row,
           );
+          // How far the hex reaches on screen, so the box sits beside it, never on it.
+          const edge = worldToScreen(
+            new THREE.Vector3(worldPos.x + HEX_CONSTANTS.HEX_SIZE, worldPos.y, 0),
+            camera,
+            canvas,
+          );
+          const hexRadiusPx = Math.abs(edge.x - screen.x);
           return (
             <HexTooltip
+              hexRadiusPx={hexRadiusPx}
+              placeKind={locationActivity?.kindWord ?? undefined}
               terrainName={terrainKey}
               terrainKey={terrainKey}
               hasRiver={hoveredTile?.hasRiver}

@@ -98,7 +98,7 @@ const step0TheManifests: ActionStep = {
   nudges: [
     {
       id: 'crossing.name_the_merchant',
-      name: 'Name The Merchant',
+      name: 'A Named Victim',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'asceticism_extravagance', toward: 'positive' },
@@ -110,7 +110,7 @@ const step0TheManifests: ActionStep = {
     },
     {
       id: 'crossing.weigh_the_cut',
-      name: 'Weigh The Cut',
+      name: 'A Rich Cut',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'asceticism_extravagance', toward: 'negative' },

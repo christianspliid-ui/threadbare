@@ -20,7 +20,7 @@ import type { StepNudge, UnifiedActionTemplate } from '../../types/unifiedAction
 describe('THR-2187 — kill switch off', () => {
   it('a played card freezes no cardLines', () => {
     const nudge = {
-      id: 'n.press', name: 'Press The Odds', essenceCost: 1, forecastDelta: 0.1, fiction: '',
+      id: 'n.press', name: 'Fair Wind', essenceCost: 1, forecastDelta: 0.1, fiction: '',
       effectLine: 'Widens the odds.', bandProse: { success: 'It held.', failure: 'Nothing gave.' },
     } as StepNudge;
     const template = {

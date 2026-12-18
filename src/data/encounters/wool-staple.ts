@@ -148,7 +148,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'wool.stir_suspicion',
-          name: 'Stir Suspicion',
+          name: 'Mutual Suspicion',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -164,7 +164,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'wool.dull_the_factor',
-          name: 'Dull The Factor',
+          name: 'Weary Factor',
           sphere: 'entropy',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -271,7 +271,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'wool.clean_the_fleece',
-          name: 'Clean The Fleece',
+          name: 'Clean Fleece',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -287,7 +287,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'wool.steady_the_scales',
-          name: 'Steady The Scales',
+          name: 'True Scales',
           sphere: 'matter',
           essenceCost: 1,
           forecastDelta: 0.08,

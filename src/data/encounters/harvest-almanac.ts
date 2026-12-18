@@ -129,7 +129,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'harvest.hasten_the_signs',
-          name: 'Hasten The Signs',
+          name: 'Early Signs',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -146,7 +146,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'harvest.stoke_their_pride',
-          name: 'Stoke Their Pride',
+          name: 'Stung Pride',
           requiredTrait: 'trait.core.core_humility.vice',
           essenceCost: 0,
           forecastDelta: 0.05,

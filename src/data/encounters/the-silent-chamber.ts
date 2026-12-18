@@ -94,7 +94,7 @@ const step0TheDoor: ActionStep = {
   nudges: [
     {
       id: 'chamber.trace_the_binding',
-      name: 'Trace The Binding',
+      name: 'Careful Binding',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'positive' },
@@ -106,7 +106,7 @@ const step0TheDoor: ActionStep = {
     },
     {
       id: 'chamber.read_the_censure',
-      name: 'Read The Censure',
+      name: 'The Censure',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'negative' },

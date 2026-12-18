@@ -290,7 +290,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         nudges: [
           {
             id: GATE_DUTY_NUDGE_IDS[0].steady,
-            name: 'Steady the courier',
+            name: 'Steady the Courier',
             essenceCost: GATE_DUTY_STEADY_COST,
             forecastDelta: GATE_DUTY_STEADY_DELTA,
             effectLine:
@@ -298,7 +298,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
           },
           {
             id: GATE_DUTY_NUDGE_IDS[0].force,
-            name: 'Force the captain',
+            name: 'Force the Captain',
             essenceCost: GATE_DUTY_FORCE_COST,
             forecastDelta: GATE_DUTY_FORCE_DELTA,
             effectLine:
@@ -306,7 +306,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
           },
           {
             id: GATE_DUTY_NUDGE_IDS[0].withhold,
-            name: 'Keep your hand folded',
+            name: 'Folded Hand',
             essenceCost: GATE_DUTY_WITHHOLD_COST,
             forecastDelta: GATE_DUTY_WITHHOLD_DELTA,
             effectLine:
@@ -336,7 +336,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         nudges: [
           {
             id: GATE_DUTY_NUDGE_IDS[1].steady,
-            name: 'Measure the seizure',
+            name: 'Measured Seizure',
             essenceCost: GATE_DUTY_STEADY_COST,
             forecastDelta: GATE_DUTY_STEADY_DELTA,
             effectLine:
@@ -344,7 +344,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
           },
           {
             id: GATE_DUTY_NUDGE_IDS[1].force,
-            name: 'Break the courier open',
+            name: 'Break the Courier Open',
             essenceCost: GATE_DUTY_FORCE_COST,
             forecastDelta: GATE_DUTY_FORCE_DELTA,
             effectLine:
@@ -352,7 +352,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
           },
           {
             id: GATE_DUTY_NUDGE_IDS[1].withhold,
-            name: 'Give the witness the scene',
+            name: "The Witness's Scene",
             essenceCost: GATE_DUTY_WITHHOLD_COST,
             forecastDelta: GATE_DUTY_WITHHOLD_DELTA,
             effectLine:
@@ -400,7 +400,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         nudges: [
           {
             id: GATE_DUTY_NUDGE_IDS[2].steady,
-            name: 'Cool the gate',
+            name: 'Cool the Gate',
             essenceCost: GATE_DUTY_STEADY_COST,
             forecastDelta: GATE_DUTY_STEADY_DELTA,
             effectLine:
@@ -408,7 +408,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
           },
           {
             id: GATE_DUTY_NUDGE_IDS[2].force,
-            name: 'Consecrate authority',
+            name: 'Consecrated Authority',
             essenceCost: GATE_DUTY_FORCE_COST,
             forecastDelta: GATE_DUTY_FORCE_DELTA,
             effectLine:
@@ -416,7 +416,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
           },
           {
             id: GATE_DUTY_NUDGE_IDS[2].withhold,
-            name: 'Leave it to the living',
+            name: 'Left to the Living',
             essenceCost: GATE_DUTY_WITHHOLD_COST,
             forecastDelta: GATE_DUTY_WITHHOLD_DELTA,
             effectLine:

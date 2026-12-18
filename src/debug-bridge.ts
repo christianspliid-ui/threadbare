@@ -738,10 +738,9 @@ if (import.meta.env.DEV) {
       const state = _gameStateProvider?.();
       if (!state) return { error: 'no live game state' };
       const { buildRepertoire } = await import('./engine/nudgeCardRepertoire');
-      const { echoCardsFromDefinitions } = await import('./engine/nudgeCardRepertoire');
+      const { repertoireContextOf } = await import('./engine/cardDeck');
       const { cardDisplayTitle } = await import('./data/nudge-card-library');
       const { SPHERE_ATTUNEMENT_THRESHOLDS } = await import('./data/nudge-constants');
-      const { toHungerId } = await import('./types/hunger');
 
       const identity = state.ascendantIdentity;
       const earned = state.essenceEarnedBySphere ?? {};
@@ -769,15 +768,7 @@ if (import.meta.env.DEV) {
         return { entries: [], essenceEarnedBySphere: earned, attunement, lastDeal, dealable };
       }
 
-      const entries = buildRepertoire({
-        primary: identity.sphereAlignment?.primary,
-        secondary: identity.sphereAlignment?.secondary,
-        hunger: toHungerId(identity.hungerId),
-        unlockedActionIds: new Set(state.unlockedActionIds ?? []),
-        essenceEarnedBySphere: state.essenceEarnedBySphere,
-        discovered: state.foundationSpheresFound,
-        echoCards: echoCardsFromDefinitions(state.echoDefinitions ?? []),
-      }).map((entry) => ({
+      const entries = buildRepertoire(repertoireContextOf(state)!).map((entry) => ({
         cardId: entry.member.id,
         title: cardDisplayTitle(entry.member),
         typeId: entry.member.typeId,
