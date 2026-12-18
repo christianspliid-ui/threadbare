@@ -43,6 +43,7 @@ import {
 } from '../../../../data/nudge-stage-content';
 import { usePrefersReducedMotion } from '../../../../hooks/usePrefersReducedMotion';
 import { GODS_CIRCLE_MARK, GODS_CIRCLE_NAME } from '../../../../engine/godsCircle';
+import { HELD_GROUND_MARK, HELD_GROUND_NAME } from '../../../../engine/heldGround';
 import { ForecastWedge, NudgeBalance, NudgeReadingMarks, forecastMoveDetail, forecastMoveLine } from './NudgeStageHeader';
 import {
   isNudgeDesignerViewEnabled,
@@ -835,6 +836,25 @@ export function NudgePhaseShell({
                     }}
                   >
                     {GODS_CIRCLE_MARK}
+                  </span>
+                </Tooltip>
+              )}
+              {/* Held ground: a small keep, lit when this mortal is at a place held for the god. */}
+              {phase.heldGround && (
+                <Tooltip label={HELD_GROUND_NAME} desc={phase.heldGround.tooltip}>
+                  <span
+                    data-testid={`nudge-held-ground-${phase.heldGround.on ? 'on' : 'off'}`}
+                    aria-label={`${HELD_GROUND_NAME}. ${phase.heldGround.tooltip}`}
+                    style={{
+                      display: 'inline-flex',
+                      fontSize: 'var(--text-md)',
+                      lineHeight: 1,
+                      color: phase.heldGround.on ? GOLD : TEXT_WHISPER,
+                      opacity: phase.heldGround.on ? 1 : 0.7,
+                      cursor: 'help',
+                    }}
+                  >
+                    {HELD_GROUND_MARK}
                   </span>
                 </Tooltip>
               )}

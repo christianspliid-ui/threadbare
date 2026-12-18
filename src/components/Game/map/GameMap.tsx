@@ -45,6 +45,7 @@ import { MAP_PAN_DIRECTIONS, type MapCommandId } from '../../../data/map-command
 import { resolveFirstHex, resolveMortalHex, resolveSeatHex } from '../../../engine/views/map/focusTargets';
 import { buildStoryScenes, storyScenesSignature, type MapStorySceneVM } from '../../../engine/views/map/storyMarkers';
 import { GODS_CIRCLE_ENABLED, godsCircleRadius, presenceHex } from '../../../engine/godsCircle';
+import { HELD_GROUND_ENABLED, HELD_GROUND_REACH, heldPlaces } from '../../../engine/heldGround';
 import { buildHeldMortals, heldMortalsSignature, type MapHeldMortalVM } from '../../../engine/views/map/heldMortals';
 import { MoveModeBanner } from './MoveModeBanner';
 import { buildMapCrossroads, mapCrossroadsSignature, type MapCrossroadsVM } from '../../../engine/views/map/crossroadsRoads';
@@ -265,6 +266,14 @@ export function GameMap({
     [godsCircleCentre?.col, godsCircleCentre?.row, godsCircleRadiusNow],
   );
 
+  // Held ground — the places held for the god. The map rebuilds its line only when their hexes change.
+  const heldGround = useMemo(
+    () => (HELD_GROUND_ENABLED
+      ? { places: heldPlaces(gameState.graph, gameState.ascendantId).map(p => ({ col: p.hex.col, row: p.hex.row })), reach: HELD_GROUND_REACH }
+      : null),
+    [gameState.graph, gameState.ascendantId, gameState.tick],
+  );
+
   // The Crossroads on the map — the roads of the held mortal whose page is open, else the
   // First's. Built from the page's own row, and handed on only when what it shows changed.
   const { state: screenForRoads } = useGameScreenState();
@@ -382,6 +391,7 @@ export function GameMap({
         storyScenes={storyScenes}
         heldMortals={heldMortals}
         godsCircle={godsCircle}
+        heldGround={heldGround}
         pickingHex={moveMode}
         crossroadsMarks={armedHighlight ? null : crossroadsMarks}
         crossroadsHoveredRank={crossroadsHover}
