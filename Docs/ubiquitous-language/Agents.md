@@ -336,9 +336,9 @@ How far from the god's presence (the Avatar's hex, moved with the Move button) a
 **Also see:** `[[Avatar]]`, `[[Cast range]]`, `[[Thread]]`
 **Status:** canonical (Christian, 2026-12-17: "the gods movement around the board allows them to perceive and influence within their sphere of influence")
 
-The hexes around the god's presence where its hand is strongest. Its radius grows with the god's rungs (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. Not the same as Cast range, which is how far a map card can land.
+The hexes around the god's presence where its hand is strongest. Each rung of the god sets the widest the circle may be (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung), and the places held for the god fill it up to that ceiling (`GODS_CIRCLE_PLACES_FOR_RADIUS`: 2 places for 2 hexes, 5 for 3, 9 for 4; see Held ground), so a god who holds nothing stays at 1 hex (Christian, 2026-12-18, chose "Both" over places alone or seasons alone). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. Not the same as Cast range, which is how far a map card can land.
 
-**Display rule:** on the map, one pale gold line around the circle's hexes. On a scene, a ringed dot (◎) above the hand, gold when the mortal is inside and dim when outside, with the name and what it does in the tooltip. Never "sphere of influence" on screen, because Sphere names the eight essences.
+**Display rule:** on the map, one pale gold line around the circle's hexes. On a scene, a ringed dot (◎) above the hand, gold when the mortal is inside and dim when outside, with the name, what it does, how far it reaches and how many more places would widen it in the tooltip. Never "sphere of influence" on screen, because Sphere names the eight essences.
 
 ---
 

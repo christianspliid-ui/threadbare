@@ -29,7 +29,7 @@
  */
 
 import { cardOddsScaleFor, heldStoryDifficultyRise } from '../../godsHandWeight';
-import { circleHandScaleFor, godsCircleTooltip, readGodsCircle } from '../../godsCircle';
+import { circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
 import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
@@ -1075,7 +1075,7 @@ export function buildNudgePhaseModel(
     ? readGodsCircle(gameState, actorId)
     : null;
   const circleMark = circleReading
-    ? { inside: circleReading.inside, tooltip: godsCircleTooltip(circleReading, graph.getNode(actorId)?.name ?? 'She') }
+    ? { inside: circleReading.inside, tooltip: godsCircleTooltip(circleReading, graph.getNode(actorId)?.name ?? 'She', gameState ? readCircleGrowth(gameState) : null) }
     : null;
 
   // Held ground: shown only on a step it can ease (a held story step) and once the god holds a place.
