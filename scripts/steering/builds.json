@@ -157,6 +157,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "the circle grows by places held",
+      "date": "2026-12-18",
+      "commit": "8192218",
+      "changed": [
+        "Your circle of influence now grows by the places held for you, up to a ceiling each season raises: 2 places for two hexes, 5 for three, 9 for four.",
+        "A god who holds nothing but its seat stays at one hex all game, so claiming ground and binding landed mortals is how you grow.",
+        "The circle mark's hover on a scene says how far the circle reaches and how many more places would widen it."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": "Chose \"Both\" on the decision card: each season sets a ceiling and held places fill it.",
+      "verdict": null
     }
   ]
 }

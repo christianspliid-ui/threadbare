@@ -83,7 +83,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Portfolio Pin](./Agents.md#portfolio-pin)** — player-marked agent (`isPortfolioPinned: true`) with elevated narrative prominence
 - **[Avatar](./Agents.md#avatar)** — a physical Ascendant manifestation connected via `avatar_of` edge
 - **[Cast range](./Agents.md#cast-range)** — how far from the god's presence a card lands: touch (default), near, far, anywhere
-- **[Circle of influence](./Agents.md#circle-of-influence)** — the hexes around the god's presence where its cards land harder for a held mortal; grows with the god's rungs
+- **[Circle of influence](./Agents.md#circle-of-influence)** — the hexes around the god's presence where its cards land harder for a held mortal; grows with the places held, up to a ceiling set by the god's rung
 - **[Held ground](./Agents.md#held-ground)** — a place held for the god and the hexes beside it; a held mortal's story step there is easier
 - **[AxiologicalProfile](./Agents.md#axiologicalprofile)** — signed score across every ValuePair; drives epithet, social response, ambition selection
 - **[ValuePair](./Agents.md#valuepair)** — a single virtue/flaw axis (e.g. mercy_ruthlessness); nine pairs total, eight Reach-bound plus one meta

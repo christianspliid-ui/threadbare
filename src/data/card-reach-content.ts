@@ -24,7 +24,7 @@ export const CAST_RANGE_HEXES: Record<CastRange, number | null> = {
   touch: 0,
   /**
    * The god's circle of influence: the hexes are the circle's radius at the moment of
-   * play (`godsCircleRadius`, 1 to 4 by rung), handed to {@link cardReachHexes}. This 0
+   * play (`godsCircleRadius`, 1 to 4 by places held and rung), handed to {@link cardReachHexes}. This 0
    * is what a caller that does not know the circle gets: the god's own hex.
    */
   circle: 0,

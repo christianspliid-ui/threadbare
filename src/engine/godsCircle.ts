@@ -9,8 +9,11 @@
  *
  * First slice of the god's loop (go, perceive, act, hold, grow):
  *
- * - {@link GODS_CIRCLE_RADIUS_BY_RUNG}: the circle grows with the god's rungs, so a
- *   young god stands over one mortal and a god at its peak covers a region.
+ * - {@link GODS_CIRCLE_RADIUS_BY_RUNG}: the widest the circle may be at each of the
+ *   god's rungs, so a young god stands over one mortal and a god at its peak can cover
+ *   a region.
+ * - {@link GODS_CIRCLE_PLACES_FOR_RADIUS}: the places held for the god fill the circle
+ *   up to that ceiling (`readCircleGrowth`), so holding ground is how a god grows.
  * - {@link CIRCLE_HAND_SCALE}: a card played for a mortal who stands inside the circle
  *   moves the odds further. Read by the roll (`unifiedActionResolution`) and by the hand
  *   the player sees (`buildNudgePhaseModel`), so the odds shown stay the odds rolled.
@@ -24,6 +27,7 @@ import type { GameState } from '../types/gameState';
 import type { HexCoord } from '../types';
 import { hexDistance } from '../lib/hexMath';
 import { hexOfActor } from './warAims/context';
+import { heldPlaces } from './heldGround';
 
 /** Master switch. `false` restores a hand that lands the same everywhere. */
 export const GODS_CIRCLE_ENABLED: boolean = true;
@@ -71,9 +75,63 @@ export function godsCircleRadiusForRung(rung: number): number {
   return table[i] ?? 0;
 }
 
-/** The circle's radius in hexes for this game's god. */
+/**
+ * Whether the places held for the god fill the circle up to the season's ceiling.
+ *
+ * Christian, 2026-12-18, chose "Both" over "Places you hold" and "The seasons, as now":
+ * each season sets a ceiling for the circle and held places fill it up to that ceiling,
+ * so a god who holds nothing stays small. `false` restores a circle that is always as
+ * wide as its rung allows.
+ */
+export const CIRCLE_GROWS_BY_HELD_PLACES: boolean = true;
+
+/**
+ * Places that must be held for the god (`heldPlaces`: the god's own and its mortals')
+ * before the circle reaches each radius; index = radius in hexes. Radius 1 is free.
+ * Readings 2026-12-18, four held mortals, a full age: 12 places on seed 42, 5 on seed 99;
+ * a god alone starts with 1 (its seat).
+ * @range 0–30 each, never falling
+ */
+export const GODS_CIRCLE_PLACES_FOR_RADIUS: readonly number[] = [0, 0, 2, 5, 9];
+
+/** The widest radius this many held places can fill, before the season's ceiling. */
+export function godsCircleRadiusForPlaces(placesHeld: number): number {
+  const held = Number.isFinite(placesHeld) ? placesHeld : 0;
+  let radius = 0;
+  GODS_CIRCLE_PLACES_FOR_RADIUS.forEach((needed, r) => { if (held >= needed) radius = Math.max(radius, r); });
+  return radius;
+}
+
+/** Why the circle is the size it is, for the hover and the readings. */
+export interface CircleGrowthReading {
+  /** The circle's radius in hexes now. */
+  readonly radius: number;
+  /** The widest the god's rung allows. */
+  readonly ceiling: number;
+  /** Places held for the god. */
+  readonly placesHeld: number;
+  /** More places to hold before the circle widens; null at the ceiling (or when held places do not count). */
+  readonly placesToNext: number | null;
+}
+
+/** The circle's size and what would widen it. Unreadable holdings count as none. */
+export function readCircleGrowth(state: CircleState): CircleGrowthReading {
+  const ceiling = godsCircleRadiusForRung(state.godProgression?.rung ?? 0);
+  if (!CIRCLE_GROWS_BY_HELD_PLACES) return { radius: ceiling, ceiling, placesHeld: 0, placesToNext: null };
+  let placesHeld = 0;
+  try {
+    placesHeld = heldPlaces(state.graph, state.ascendantId).length;
+  } catch {
+    placesHeld = 0;
+  }
+  const radius = Math.min(ceiling, godsCircleRadiusForPlaces(placesHeld));
+  const next = radius < ceiling ? GODS_CIRCLE_PLACES_FOR_RADIUS[radius + 1] : undefined;
+  return { radius, ceiling, placesHeld, placesToNext: next === undefined ? null : Math.max(1, next - placesHeld) };
+}
+
+/** The circle's radius in hexes for this game's god: what its held places fill, up to its rung's ceiling. */
 export function godsCircleRadius(state: CircleState): number {
-  return godsCircleRadiusForRung(state.godProgression?.rung ?? 0);
+  return readCircleGrowth(state).radius;
 }
 
 /** Does this actor stand inside the god's circle? Unreadable → false. */
@@ -122,9 +180,18 @@ export const GODS_CIRCLE_MARK = '◎';
 export const GODS_CIRCLE_NAME = 'Circle of influence';
 
 /** The mark's hover: the word for the concept lives here, not on the screen. */
-export function godsCircleTooltip(reading: GodsCircleReading, actorName: string): string {
+export function godsCircleTooltip(reading: GodsCircleReading, actorName: string, growth?: CircleGrowthReading | null): string {
   const gain = `Your priced cards move the odds ${CIRCLE_HAND_SCALE} times as far`;
-  if (reading.inside) return `${actorName} stands inside it. ${gain}.`;
+  const size = growth ? ` ${circleGrowthLine(growth)}` : '';
+  if (reading.inside) return `${actorName} stands inside it. ${gain}.${size}`;
   const hexes = reading.hexesOutside === 1 ? '1 hex' : `${reading.hexesOutside} hexes`;
-  return `${actorName} stands ${hexes} outside it. ${gain} for a mortal inside: move your presence closer before the next step.`;
+  return `${actorName} stands ${hexes} outside it. ${gain} for a mortal inside: move your presence closer before the next step.${size}`;
+}
+
+/** One sentence on what would widen the circle. */
+export function circleGrowthLine(growth: CircleGrowthReading): string {
+  const reach = growth.radius === 1 ? '1 hex' : `${growth.radius} hexes`;
+  if (growth.placesToNext === null) return `It reaches ${reach}, as far as this season allows.`;
+  const more = growth.placesToNext === 1 ? '1 more place' : `${growth.placesToNext} more places`;
+  return `It reaches ${reach}. Hold ${more} to widen it.`;
 }
