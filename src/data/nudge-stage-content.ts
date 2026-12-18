@@ -660,8 +660,8 @@ export const DERIVED_FACTOR_SENTENCES: Readonly<
     against: 'Being {source} tells against {actor}.',
   },
   terrain: {
-    for: 'Terrain helps: {source}.',
-    against: 'Terrain hinders: {source}.',
+    for: 'The {source} will help here.',
+    against: 'The {source} will hinder this.',
   },
   faction: {
     for: '{source} holds this ground.',
