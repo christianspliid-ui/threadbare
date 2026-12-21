@@ -14,7 +14,7 @@
       "filename": "Agents.md",
       "title": "Agents",
       "contentAdjacent": true,
-      "termCount": 71,
+      "termCount": 72,
       "blurb": "Content-adjacent shard. Terms covering entities in the simulation: agents, actors, Ascendant, factions, and their relationships."
     },
     {
@@ -22,7 +22,7 @@
       "filename": "Encounters.md",
       "title": "Encounters",
       "contentAdjacent": true,
-      "termCount": 66,
+      "termCount": 68,
       "blurb": "Content-adjacent shard. Terms covering the encounter pipeline: templates, resolution, aftermath, awareness, and causation."
     },
     {
@@ -1817,6 +1817,39 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Agents.md#held-ground",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "claimed-place",
+      "name": "Claimed place",
+      "aliases": [
+        "essence source",
+        "wellspring",
+        "source"
+      ],
+      "status": "canonical",
+      "statusNote": "Christian, 2026-12-21: \"the whole essence economy, building map control and building and control locations etc. is not existing yet\"",
+      "oneLiner": "a place the god has made its own, which pays essence every day and which a rival god can contest and desecrate",
+      "body": "A place the god has made its own with First Devotion or Taken for a God, which then pays the god essence every day (`src/engine/essenceSources.ts`, numbers in `src/data/essence-sources.ts`). It starts new; Tended Ground raises it until it is in flower and pays double. A rival god can contest it (it pays less than half) and then desecrate it (it pays nothing); Held Against Them undoes both. Each claimed place costs a little upkeep, and several in one sphere pay less each. A claimed place is also Held ground. The god's seat is not a claimed place: it pays its own fixed term.\n\n**Display rule:** on the god's rail under the seat, a \"Places\" line with one chip per claimed place: the place's own shape and what it pays a day, red and struck through when desecrated, amber with \"!\" when contested, gold when in flower. The name, the state and the card to play are in the hover; a press centres the map on it (`src/data/held-places-content.ts`, `views/heldPlacesLine.ts`). A rival's contest or desecration raises a notice that names Held Against Them.",
+      "seeAlso": [
+        {
+          "raw": "Held ground",
+          "termName": "Held ground",
+          "resolvedSlug": "agents#held-ground"
+        },
+        {
+          "raw": "Circle of influence",
+          "termName": "Circle of influence",
+          "resolvedSlug": "agents#circle-of-influence"
+        },
+        {
+          "raw": "Rival",
+          "termName": "Rival",
+          "resolvedSlug": "agents#rival"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#claimed-place",
       "contentAdjacent": true
     },
     {
@@ -4660,6 +4693,7 @@
       "slug": "repertoire",
       "name": "Repertoire",
       "aliases": [
+        "deck (the word a player reads)",
         "card repertoire",
         "RepertoireEntry",
         "buildRepertoire"
@@ -4836,6 +4870,79 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Encounters.md#dealt-hand",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "card-offer",
+      "name": "Card Offer",
+      "aliases": [
+        "offer",
+        "`CardOffer`",
+        "`pendingCardOffers`",
+        "`wonCardIds`"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "the three cards a won story offers, of which the player keeps one; the deck starts small (seven cards by god type) and grows by these picks",
+      "body": "The three cards a won story offers, of which the player keeps one (`src/engine/cardDeck.ts`). Christian, 2026-12-18: \"you start the game with a set of generics based on your god type and you can aquire more cards as you play the game\"; chose \"Small deck, win a card per story\".\n\n**The deck starts small** (`SMALL_STARTER_DECK`, `starterDeckIds`): the four cards every god has, one card per sphere of the god, the hunger's own card, and the cards of any Foundation sphere found in a ruin. Moment cards and every other sphere's cards are won. `[[Repertoire]]` is the code's word for the deck.\n\n**An offer is made** when a held mortal's story (not a chore) is won, at most once every `CARD_OFFER_MIN_TICKS_APART` ticks. Its first card is of the story's own Reach when one is left; the three do three different jobs where the pool allows; another sphere's card is offered only once the god's own run short. Chosen by a hash of the story's id, never rolled.\n\n**The pick** is on the story's aftermath (\"Take one card\"). The taken card is held at full price whatever its sphere; the other two are gone. The scene's hand bar shows the deck's count, with the card names in its hover.",
+      "seeAlso": [
+        {
+          "raw": "Repertoire",
+          "termName": "Repertoire",
+          "resolvedSlug": "encounters#repertoire"
+        },
+        {
+          "raw": "Card job",
+          "termName": "Card job",
+          "resolvedSlug": "encounters#card-job"
+        },
+        {
+          "raw": "Dealt Hand",
+          "termName": "Dealt Hand",
+          "resolvedSlug": "encounters#dealt-hand"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#card-offer",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "card-job",
+      "name": "Card job",
+      "aliases": [
+        "job",
+        "job mark",
+        "`cardJob`",
+        "`CardJob`"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "the one thing a scene card does for the player (better odds, a floor, an urge), read off its rules by `cardJob`; a dealt hand holds one card per job, and the card shows it as an icon",
+      "body": "The one thing a scene card does for the player: better odds, a floor, no disaster, all or nothing, in the open, unseen, paid in Doom, wears on them, a debt, a secret learned, a keepsake, healing, an urge, an omen, for later, or (a free card from a trait) their own nature. Read off the card's rules by `cardJob` (`src/engine/encounters/cardJob.ts`), never off its name or type: a Boost and a Stumble both only move the odds, so they do one job.\n\n**A dealt hand holds one card per job** (`DEAL_ONE_CARD_PER_JOB`). The cards a scene authored hold their jobs first; the dealer then never adds a second card for a job the hand already has. Christian, 2026-12-18: a scene's choices \"all need to be distinct\".\n\n**The job is what the card face shows.** A scene card is a picture card: picture, price and paying sphere, name, and at the foot the job's icon beside the odds wedge. The job's name, one plain sentence and the card's own line are in the icon's hover (`CARD_JOB_DISPLAY`, `ui.card.job.<job>`, `cardHoverLine`). A card with no picture of its own takes its job's picture (`CARD_JOB_PICTURE_TAGS`). A scene hand holds at most five cards (`SCENE_HAND_MAX`); Christian, 2026-12-18: \"a tighter 4-5 choices\", \"less text driven\". The card type's word (Boost, Insurance) stays in the codex.",
+      "seeAlso": [
+        {
+          "raw": "Nudge",
+          "termName": "Nudge",
+          "resolvedSlug": "encounters#nudge"
+        },
+        {
+          "raw": "Dealt Hand",
+          "termName": "Dealt Hand",
+          "resolvedSlug": "encounters#dealt-hand"
+        },
+        {
+          "raw": "Rider",
+          "termName": "Rider",
+          "resolvedSlug": "encounters#rider"
+        },
+        {
+          "raw": "Play Profile",
+          "termName": "Play Profile",
+          "resolvedSlug": "encounters#play-profile"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#card-job",
       "contentAdjacent": true
     },
     {

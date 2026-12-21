@@ -2649,6 +2649,8 @@ export interface DebugBridge {
   getHeldGround(agentId?: string): Promise<unknown>;
   /** Dev: grants a mortal (default the First) the place they stand in, or the place named, through the holdings writer. Always `await`. */
   grantHoldingHere(agentId?: string, placeName?: string): Promise<unknown>;
+  /** Dev: the god claims the named place (First Devotion's own write) and optionally sets its state, to look at the Places line. Always `await`. */
+  claimPlace(placeName: string, sourceState?: 'flowering' | 'contested' | 'desecrated'): Promise<unknown>;
   getHoldStanding(agentQuery?: string): Promise<unknown>;
   /**
    * Attention follows ambition (THR-1348) — the spotlight-pull ledger read off the

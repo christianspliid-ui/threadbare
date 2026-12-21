@@ -203,6 +203,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "the places you claim show beside your essence",
+      "date": "2026-12-21",
+      "commit": null,
+      "changed": [
+        "A Places line under your seat shows every place you have claimed as a chip: what it pays a day, red when desecrated, amber when a rival contests it, gold when it is in flower.",
+        "The hover names the place, its state and the card to play there; a press centres the map on it.",
+        "When a rival god contests or desecrates a place of yours, the notice now names the card that answers it."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": "Asked for this part of the loop: \"the whole essence economy, building map control and building and control locations etc. is not existing yet, can you look at what is there and help build that part of the game loop?\"",
+      "verdict": null
     }
   ]
 }
