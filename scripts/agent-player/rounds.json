@@ -138,6 +138,41 @@
           "findings": ["Step 2 opens Doomed and two free cards make it Fated, so the warning stops meaning anything", "A loss cost a little reputation and still gave three boons", "\"Won, at a price\" with only boon rows", "The sister and paymaster thread never came back"]
         }
       ]
+    },
+    {
+      "round": 5,
+      "date": "2026-12-17",
+      "build": "Third chapters for every opening, quiet first map, honest odds and cards",
+      "commit": "4494f00",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Ondra, Mandate 1% to 13%, god named The Watching Hand",
+          "best": "Tell Me First: the headman brings a jug and offers a seat at his table; \"She has eaten alone for nine years.\" \"He left the jug, which she takes as a sign of something. She still eats alone.\"",
+          "worst": "The first full map screen: pools, refill dots, cards whose price kept changing, threads, chronicle, rings on the map and several hints at once.",
+          "wouldQuit": "Nearly at the first full map screen; bored at the lean list between chapters.",
+          "findings": ["The sidebar cards' price changed sphere (Mind, Spirit, Chaos, Force, Light, Entropy) with nothing done", "\"It looked Favorable, but fate rolled against it\" when she never saw it was favourable", "The origin grudge picture and the naming arrived mid-game with no frame", "The lean list (\"Spar with a Stranger\", \"Drill the Watch\") reads as chores"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Thorne, five scenes (two lost, two won, one won at a price), a Seat taken",
+          "best": "The Ledger by Lamplight: three cards stacked to Fated, each card got its own line of story, then a fresh hand for step two and a win.",
+          "worst": "Trouble 3: an emergence dilemma about a stranger with three of four choices greyed out, like a debug screen.",
+          "wouldQuit": null,
+          "findings": ["Twelve essence pools by the third story with no word why", "Paid a card, then \"Your cards did not move them\"", "\"Fits the voice behind the general.\" opened several chapters as a bare fragment", "The Skoto quarrel line repeated word for word in two towns", "Wants the odds as a percent and what each card adds"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Spring of year 1 with Mirael, two scenes won, three lost, Mandate 7% to 13%",
+          "best": "Word from the Wall: Recall the Third Night and Steady the Stylus matched the story, and \"your cards were behind it\".",
+          "worst": "Every chapter opening: eleven pools, a wall of tags, seven cards with tiny pies, three legends; then lost on good odds.",
+          "wouldQuit": "At the second chapter, the ring fight, lost on Favorable while staring at eleven pools.",
+          "findings": ["Lost twice on Favorable and felt the cards were pointless", "\"Mirael thinks less of Mirael now\" in the ring fight's aftermath", "A lost claim followed at once by \"A long work comes to its hour\" for the same claim", "A loss still paid a Mandate boon"]
+        }
+      ]
     }
   ]
 }
