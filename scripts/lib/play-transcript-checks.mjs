@@ -57,6 +57,21 @@ export function findLeaks(events) {
   return [...problems];
 }
 
+/**
+ * A whole season with no scene step. The game is scenes (Christian, 2026-12-09), so a
+ * season that passes without one means the mortals stopped living stories. Only seasons
+ * that ended count: one followed by another season or by the ending. Added 2026-12-21,
+ * when the First died off screen on day 82 and three seasons passed with no scene.
+ */
+export function findSilentSeasons(events) {
+  const seasons = events.filter((e) => e.kind === 'season').map((e) => e.date);
+  const ended = events.some((e) => e.kind === 'ending');
+  const finished = ended ? seasons : seasons.slice(0, -1);
+  return finished
+    .filter((date) => !events.some((e) => e.kind === 'scene' && e.date === date))
+    .map((date) => `no scene in all of ${date}`);
+}
+
 /** Average milliseconds per tick over the last tenth of the run, or null if it never ticked. */
 export function lateTickMs(events) {
   const paces = events.filter((e) => e.kind === 'pace').map((e) => Number(e.text));
@@ -79,6 +94,7 @@ export function checkTranscript(events) {
     ...new Set(events.filter((e) => e.kind === 'dead-button').map((e) => `a choice did nothing when pressed (${e.date}): ${e.text}`)),
     ...findRepeatedScenes(events),
     ...findLeaks(events),
+    ...findSilentSeasons(events),
   ];
   const tickMs = lateTickMs(events);
   const summary = [
