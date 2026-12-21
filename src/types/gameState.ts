@@ -423,6 +423,11 @@ export interface GameState {
    *  Also the grant set milestone *card* unlocks ride (THR-887) — one ledger, not two. */
   unlockedActionIds?: readonly string[];
   /**
+   * The card each claimed place gave the god, by location id ('' when it had none left).
+   * A place gives once (`engine/placeCards.ts`, 2026-12-21).
+   */
+  placeCardsGiven?: Readonly<Record<string, string>>;
+  /**
    * THR-1844 — god cards this run may not be offered: the account's sealed set,
    * copied in at world creation so the tick loop never reads storage. Read by
    * `offerableCards`. Absent (dev routes, tests, the CLI) = nothing sealed.

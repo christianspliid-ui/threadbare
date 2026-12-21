@@ -17,6 +17,7 @@ import {
   HELD_PLACES_HOVER,
   HELD_PLACE_DEFEND_FALLBACK,
   HELD_PLACE_HOVER,
+  HELD_PLACE_GAVE_CARD,
   HELD_PLACE_RIVAL_FALLBACK,
   HELD_PLACE_STATE_ORDER,
   HELD_PLACE_TEND_FALLBACK,
@@ -73,6 +74,14 @@ function fill(template: string, slots: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => slots[k] ?? '').replace(/ {2,}/g, ' ');
 }
 
+/** " It gave you X." for the card a place gave, or '' (2026-12-21, `engine/placeCards.ts`). */
+function gaveCardSentence(cardId: string | undefined): string {
+  if (!cardId) return '';
+  const template = getUnifiedTemplateById(cardId);
+  if (!template) return '';
+  return ` ${HELD_PLACE_GAVE_CARD.replace('{card}', template.spellName || template.name)}`;
+}
+
 /** The Places line for the god; empty when nothing is claimed. */
 export function selectHeldPlacesLine(state: GameState): HeldPlacesLineVM {
   const empty: HeldPlacesLineVM = { places: [], hover: '' };
@@ -120,7 +129,7 @@ export function selectHeldPlacesLine(state: GameState): HeldPlacesLineVM {
           rival: rivalName(src.contestedBy),
           tend,
           defend,
-        }),
+        }) + gaveCardSentence(state.placeCardsGiven?.[host.id]),
       };
     });
     places.sort((a, b) =>
