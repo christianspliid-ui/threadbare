@@ -233,6 +233,21 @@
       ],
       "said": "On what building means: \"i picture that towns have their own slow basic emergent economy and that the gods can either manipulate those and or create/consecreate/manipulate those or specific magic/holy sites\"",
       "verdict": null
+    },
+    {
+      "build": "holding many places costs more",
+      "date": "2026-12-21",
+      "commit": null,
+      "changed": [
+        "Each further place you hold costs more to keep than the one before, so about five tended places pay best and more is a choice for reach.",
+        "The Places hover says what holding costs a day and what the next place would add.",
+        "The test player can now play one or two cards a scene and defend its places, so the map economy can be measured like a person plays it."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

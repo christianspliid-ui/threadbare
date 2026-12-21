@@ -23,7 +23,7 @@ import {
   sourceTierMultiplier,
   sourceDepthMultiplier,
   SANCTITY_DRAIN_PER_TICK_CONTESTED,
-  SOURCE_CONTROL_SUSTAIN,
+  sourceUpkeepAtRank,
 } from '../data/essence-sources';
 import { sourceIncomeMultiplier } from './dominion';
 import { upkeepSphere } from './upkeepSphere';
@@ -344,7 +344,7 @@ export interface SourceUpkeepCharge {
 }
 
 /**
- * Charge each controlled source's upkeep, `SOURCE_CONTROL_SUSTAIN`, from the god's
+ * Charge each controlled source's upkeep, `sourceUpkeepAtRank` (each further place costs more), from the god's
  * primary sphere (THR-1747 — the constant was declared with no consumer, so holding
  * ground was free and never a choice). Sources are charged in `controls`-edge graph
  * order; one the pool cannot cover is charged nothing and marked `upkeepCurrent: false`
@@ -353,7 +353,7 @@ export interface SourceUpkeepCharge {
  * writes `upkeepCurrent` onto each source bag whose state changed.
  *
  * Walks the same hosts {@link countControlledSources} counts, so the income readout
- * (`computeEssenceIncome`) can subtract `SOURCE_CONTROL_SUSTAIN × total` and agree
+ * (`computeEssenceIncome`) can subtract the same per-place costs and agree
  * with the ledger. Fail-soft: no ascendant / primary / pool → zeros, nothing charged.
  */
 export function chargeSourceUpkeep(
@@ -374,10 +374,12 @@ export function chargeSourceUpkeep(
     // Dashboards 2026-12-10 — drawn from the fullest pool, not always the first sphere.
     const payFrom = upkeepSphere(pool, primary);
     const available = pool[payFrom] ?? 0;
-    const canPay = available >= SOURCE_CONTROL_SUSTAIN;
+    // Each further place costs more (`SOURCE_UPKEEP_RISE_PER_PLACE`, 2026-12-21).
+    const cost = sourceUpkeepAtRank(out.sources - 1);
+    const canPay = available >= cost;
     if (canPay) {
-      pool[payFrom] = available - SOURCE_CONTROL_SUSTAIN;
-      out.charged += SOURCE_CONTROL_SUSTAIN;
+      pool[payFrom] = available - cost;
+      out.charged += cost;
       out.paid++;
       if (!wasCurrent) out.restoredIds.push(host.id);
     } else {

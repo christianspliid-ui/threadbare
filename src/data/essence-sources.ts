@@ -33,6 +33,27 @@ export const SOURCE_DR_BASE = 0.8;
 /** Per-source per-tick Control maintenance (charged to the primary sphere). */
 export const SOURCE_CONTROL_SUSTAIN = 0.15;
 
+/**
+ * Each further claimed place costs this much more upkeep a tick than the one before
+ * (2026-12-21). With a flat upkeep every claim paid for itself and a player who defended
+ * four places tripled their income and filled every pool (`tune:reading --economy --claim 4
+ * --cards 2 --defend`, seed 42: net 1.27 to 3.44 a tick, pools 77% full and rising). With
+ * the rise, places in flower in different spheres pay most at about five held (net +1.75),
+ * a new place past the third costs more than it pays until it is tended, and the nine
+ * places the widest circle asks for cost almost all they pay. 0 restores the flat upkeep.
+ */
+export const SOURCE_UPKEEP_RISE_PER_PLACE: number = 0.15;
+
+/** Upkeep a tick for the claimed place at `rank` (0 for the first one charged). */
+export function sourceUpkeepAtRank(rank: number): number {
+  return SOURCE_CONTROL_SUSTAIN + SOURCE_UPKEEP_RISE_PER_PLACE * Math.max(0, Math.floor(rank));
+}
+
+/** Upkeep a tick for each of `count` claimed places, in the order they are charged. */
+export function sourceUpkeepCosts(count: number): number[] {
+  return Array.from({ length: Math.max(0, Math.floor(count)) }, (_, rank) => sourceUpkeepAtRank(rank));
+}
+
 /** Sanctity gained per successful Build (Sanctify) action. */
 export const SANCTITY_BUILD_PER_ACTION = 0.15;
 

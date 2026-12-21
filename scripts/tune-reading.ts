@@ -69,6 +69,11 @@ const stepsOut = argv.includes('--steps');
 const aftermathOut = argv.includes('--aftermath');
 /** `--economy`: also print one JSON line every 60 ticks: the pools, where income comes from, places controlled, map cards held. */
 const economyOut = argv.includes('--economy');
+/** `--cards K`: the test player plays at most K priced cards a step (default: every card it can pay for). */
+const cardsMax = Number(arg('--cards') ?? Infinity);
+/** `--defend`: with `--claim`, the test player pays to undo a rival's contest or desecration at once. */
+const defend = argv.includes('--defend');
+const DEFEND_COST = 4;
 /**
  * `--claim N`: the player also takes places. Every 60 ticks from tick 30 it consecrates the nearest
  * unclaimed settlement to its presence (First Devotion's own write, 5 essence from the fullest pool),
@@ -144,7 +149,11 @@ for (const seed of seeds) {
           bare: Number((phase?.baseForecast?.probability ?? NaN).toFixed?.(2)),
           hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}|${Number(c.forecastDelta ?? 0).toFixed(2)}`),
         });
+        let pricedPlayed = 0;
         for (const c of (phase?.cards ?? []) as any[]) {
+          // `--cards K`: a player who plays at most K priced cards a step, like a person does.
+          if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= cardsMax) continue;
+          if ((c.essenceCost ?? 0) > 0) pricedPlayed++;
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
           if (r.ok) { pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
         }
@@ -168,7 +177,7 @@ for (const seed of seeds) {
   let ranTo = 0;
   /** Every 60 ticks: the circle's radius, its ceiling and the places held (`readCircleGrowth`). */
   const circleLog: string[] = [];
-  let claims = 0, deepens = 0, claimSpent = 0;
+  let claims = 0, deepens = 0, claimSpent = 0, defends = 0;
   for (let i = 1; i <= ticks; i++) {
     state = runTick(state, [], runtime);
     if (play) playHeldSteps(); else state = unattended(state);
@@ -198,7 +207,15 @@ for (const seed of seeds) {
           touchStructure(runtime); claims++;
         }
       }
-      if (state.tick % DEEPEN_EVERY === 0) for (const id of mine()) if (pay(DEEPEN_COST)) {
+      // `--defend`: answer a rival's contest or desecration with Held Against Them (4 essence).
+      if (defend) for (const id of mine()) {
+        const src: any = state.graph.getNode(id)?.properties?.essenceSource;
+        if ((src?.contestedBy || src?.desecrated) && pay(DEFEND_COST)) {
+          executeGraphOps(state.graph, [{ op: 'defend_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: id, locationId: id, tick: state.tick });
+          defends++;
+        }
+      }
+      if (state.tick % DEEPEN_EVERY === 0) for (const id of mine()) if (!(state.graph.getNode(id)?.properties as any)?.essenceSource?.desecrated && (((state.graph.getNode(id)?.properties as any)?.essenceSource?.sanctity ?? 0) < 0.9) && pay(DEEPEN_COST)) {
         executeGraphOps(state.graph, [{ op: 'sanctify_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: id, locationId: id, tick: state.tick });
         deepens++;
       }
@@ -220,7 +237,7 @@ for (const seed of seeds) {
         fromEffects: r2((state.controlEffects ?? []).reduce((x: number, e: any) => x + (e.active ? sum(e.perTickIncome) : 0), 0)),
         controls: controls.length, placesHeld: heldPlaces(state.graph, state.ascendantId).length,
         mapCards: hand.length, mapCardNames: hand.map((c: any) => c.name),
-        claims, deepens, claimSpent,
+        claims, deepens, defends, claimSpent,
         sources: controls.map((e: any) => { const n = state.graph.getNode(e.target); const src = n?.properties?.essenceSource; return src ? `${n.name}|${src.kind}|${src.tier}|s${Number(src.sanctity ?? 0).toFixed(2)}|${src.contested ? 'contested' : ''}${src.desecrated ? 'desecrated' : ''}|${src.sphereAffinity ?? 'untyped'}` : null; }).filter(Boolean),
         mapCardsCast: (state.unifiedActions ?? []).filter((x: any) => x.actorId === state.ascendantId).length,
         winPaths: paths,
