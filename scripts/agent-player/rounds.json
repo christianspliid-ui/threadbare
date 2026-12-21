@@ -173,6 +173,41 @@
           "findings": ["Lost twice on Favorable and felt the cards were pointless", "\"Mirael thinks less of Mirael now\" in the ring fight's aftermath", "A lost claim followed at once by \"A long work comes to its hour\" for the same claim", "A loss still paid a Mandate boon"]
         }
       ]
+    },
+    {
+      "round": 6,
+      "date": "2026-12-21",
+      "build": "Distinct scene cards, a deck that grows, held ground and the god's circle",
+      "commit": "607fe16",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Ondra, four scenes won and three lost, god ascended as The Watching Hand, Mandate 27%",
+          "best": "The Low Field: the frost warning and the headman's offer came back as a barn in a flood field; \"Somebody kept a place for her at it... now it shows.\"",
+          "worst": "Read the Threads: a wall of empire names and the Singularity, Mandate and Chronicle in one sentence, right after falling for Ondra.",
+          "wouldQuit": "Nearly at the history page after the opening.",
+          "findings": ["\"Ondra's deed raised your Mandate far\" while the bar did not move", "A vision or memory scene grabbed the screen when she clicked Ledger or Needs you", "A result screen for a step she never saw, played while she was in a vision", "The scene said Lost while the map tag said wavered"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Thorne, three scenes won and one lost, one broke unseen, a wellspring claimed and lost, Mandate 7%",
+          "best": "The card hand in a chapter: odds bands on hover, Floor and No disaster on the cards, and The Men Who Paid calling back the bolt he restored.",
+          "worst": "A run of Journey visions with no visible effect while essence sat full and the Mandate stuck at 7% beside \"Doom lands first\".",
+          "wouldQuit": "At the third Journey vision in a row, summer of year 1.",
+          "findings": ["No number for how near the Doom is", "Fated, the best odds, is grey while Favorable is green", "A held wellspring was contested and desecrated off screen with no warning", "Tutorial hovers call Thorne \"she\"", "\"Until now you have only watched\" after four scenes of played cards"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Spring of year 1 with Mirael, two scenes won and four lost, a Seat taken, Mandate 7% to 13%",
+          "best": "The Call: Mirael feels warmth with no fire near and knows someone is watching.",
+          "worst": "Losing The Writ and The Story Got Here First back to back on Heart, her lowest reach, without seeing what the cards did.",
+          "wouldQuit": "At the second loss in a row, about action 95; first near-quit at the history page.",
+          "findings": ["A green pie with four cards still broke", "A card won into the deck left \"Your cards\" unchanged", "Scenes kept testing her lowest reach", "Seven pools arriving one by one with no word why"]
+        }
+      ]
     }
   ]
 }
