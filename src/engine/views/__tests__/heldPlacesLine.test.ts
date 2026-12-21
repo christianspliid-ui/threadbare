@@ -124,3 +124,16 @@ describe('the words that name cards', () => {
       .toBe('A rival god has desecrated a place you hold. It pays you nothing. Play Held Against Them there to take it back.');
   });
 });
+
+describe('the card a place gave', () => {
+  it('is named in the place\'s hover', () => {
+    const state = { ...makeState([{ id: 'a', name: 'Stonebridge', src: source() }]), placeCardsGiven: { a: 'loc.open_markets' } } as GameState;
+    const name = getUnifiedTemplateById('loc.open_markets')!.spellName;
+    expect(selectHeldPlacesLine(state).places[0].hover).toContain(`It gave you ${name}.`);
+  });
+
+  it('adds nothing when the place gave no card', () => {
+    const state = { ...makeState([{ id: 'a', name: 'Stonebridge', src: source() }]), placeCardsGiven: { a: '' } } as GameState;
+    expect(selectHeldPlacesLine(state).places[0].hover).not.toContain('It gave you');
+  });
+});
