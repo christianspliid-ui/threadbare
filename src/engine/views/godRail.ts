@@ -19,6 +19,7 @@
  * Pure and deterministic; no PRNG. A build that throws returns the fallback (an empty
  * rail) through `readView`.
  */
+import { selectHeldPlacesLine, type HeldPlacesLineVM } from './heldPlacesLine';
 import { CAST_RANGE_TOOLTIP, castRangeFigure, castRangeOf } from '../../data/card-reach-content';
 import type { ViewSelector } from './readView';
 import type { GameState } from '../../types/gameState';
@@ -181,7 +182,7 @@ export interface GodRailBodies {
 
 export interface GodRailVM {
   identity: GodRailIdentity | null;
-  essence: { rows: EssenceRowView[]; primary: SphereName | null; seat: HomeSeatView | null };
+  essence: { rows: EssenceRowView[]; primary: SphereName | null; seat: HomeSeatView | null; places?: HeldPlacesLineVM };
   attention: GodRailAttention;
   hand: GodRailHand;
   rows: Record<'reaches' | 'mandate' | 'covenants' | 'signatures' | 'hooks', GodRailRow>;
@@ -423,6 +424,7 @@ export function buildGodRail(state: GameState, rawArgs: GodRailArgs): GodRailVM 
       rows: selectEssenceRows(state, archetype),
       primary: args.primarySphere,
       seat: selectHomeSeat(state),
+      places: selectHeldPlacesLine(state),
     },
     attention: readAttention(state),
     hand: {
@@ -448,7 +450,7 @@ export function emptyGodRail(): GodRailVM {
   const row = (id: GodRailRow['id'], renders: boolean): GodRailRow => ({ id, renders, summary: '' });
   return {
     identity: null,
-    essence: { rows: [], primary: null, seat: null },
+    essence: { rows: [], primary: null, seat: null, places: { places: [], hover: '' } },
     attention: { state: 'focused', word: '', fill: 1, pool: ATTENTION_BASE_CAPACITY, capacity: ATTENTION_BASE_CAPACITY, spendable: false },
     hand: { coreVerbs: ['move', 'investiture'], cards: [], sphereOrder: [] },
     rows: {

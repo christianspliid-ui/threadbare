@@ -73,6 +73,7 @@ interface TypedSourceEntry {
   sphere: SphereName;
   /** Base × tier multiplier, before diminishing returns. */
   preDrIncome: number;
+  hostId: string;
 }
 
 /**
@@ -87,8 +88,29 @@ export function computeSourceIncome(
   graph: WorldGraph,
   ascendantId: string,
 ): Partial<Record<SphereName, number>> {
+  const income: Partial<Record<SphereName, number>> = {};
+  for (const line of sourceIncomeLines(graph, ascendantId)) {
+    income[line.sphere] = (income[line.sphere] ?? 0) + line.income;
+  }
+  return income;
+}
+
+/** What one typed source pays the god each tick, after tier, Dominion band and diminishing returns. */
+export interface SourceIncomeLine {
+  hostId: string;
+  sphere: SphereName;
+  /** Essence per tick this source pays (0 or more). */
+  income: number;
+}
+
+/**
+ * The typed-source income, one line per source: the walk {@link computeSourceIncome}
+ * sums, so a screen that shows what each place pays cannot disagree with the ledger.
+ * A source that pays nothing (desecrated, or on Hostile ground) has no line.
+ */
+export function sourceIncomeLines(graph: WorldGraph, ascendantId: string): SourceIncomeLine[] {
   const node = graph.getNode(ascendantId);
-  if (!node) return {};
+  if (!node) return [];
 
   const homeSeatLocationId = node.properties.homeSeatLocationId as string | undefined;
 
@@ -107,22 +129,19 @@ export function computeSourceIncome(
     if (preDrIncome <= 0) continue; // desecrated / zero-yield sources contribute nothing
 
     const list = bySphere.get(src.sphereAffinity) ?? [];
-    list.push({ sphere: src.sphereAffinity, preDrIncome });
+    list.push({ sphere: src.sphereAffinity, preDrIncome, hostId: edge.target });
     bySphere.set(src.sphereAffinity, list);
   }
 
   // Apply diminishing returns per sphere, richest first.
-  const income: Partial<Record<SphereName, number>> = {};
+  const lines: SourceIncomeLine[] = [];
   for (const [sphere, entries] of bySphere) {
     entries.sort((a, b) => b.preDrIncome - a.preDrIncome);
-    let total = 0;
     entries.forEach((entry, rank) => {
-      total += entry.preDrIncome * sourceDepthMultiplier(rank);
+      lines.push({ hostId: entry.hostId, sphere, income: entry.preDrIncome * sourceDepthMultiplier(rank) });
     });
-    income[sphere] = (income[sphere] ?? 0) + total;
   }
-
-  return income;
+  return lines;
 }
 
 /**

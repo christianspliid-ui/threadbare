@@ -3396,6 +3396,41 @@ if (import.meta.env.DEV) {
       if (runtime) { touchWorld(runtime); touchStructure(runtime); }
       return { ...result, mortalId: id, placeId };
     },
+    /**
+     * Dev: the god claims the named place through First Devotion's own write
+     * (`consecrate_source`), then optionally sets the source's state, so the Places line
+     * can be looked at without playing to a contest. `state`: 'flowering', 'contested'
+     * or 'desecrated' (the last two by the first rival god).
+     */
+    claimPlace: async (placeName: string, sourceState?: 'flowering' | 'contested' | 'desecrated') => {
+      const state = _gameStateProvider?.();
+      const runtime = _runtimeProvider?.();
+      if (!state) return null;
+      const { executeGraphOps } = await import('./engine/graphOpExecutor');
+      const { readEssenceSource } = await import('./engine/essenceSources');
+      const { deriveSourceTier } = await import('./data/essence-sources');
+      const { touchWorld, touchStructure } = await import('./engine/simulationRuntime');
+      const host = state.graph.getNodesByType('location').find(n => n.name === placeName);
+      if (!host) return { success: false, error: 'no_place' };
+      const res = executeGraphOps(state.graph, [{ op: 'consecrate_source', nodeId: '$target' } as never], {
+        actorId: state.ascendantId, targetId: host.id, locationId: host.id, tick: state.clock.currentTick,
+      });
+      const src = readEssenceSource(state.graph.getNode(host.id)?.properties);
+      if (src && sourceState) {
+        const rival = (state.rivalDefinitions ?? [])[0]?.id ?? 'rival';
+        const sanctity = sourceState === 'flowering' ? 0.7 : src.sanctity;
+        const contested = sourceState !== 'flowering';
+        const desecrated = sourceState === 'desecrated';
+        state.graph.updateNode(host.id, {
+          properties: {
+            ...state.graph.getNode(host.id)!.properties,
+            essenceSource: { ...src, sanctity, contestedBy: contested ? rival : undefined, desecrated, tier: deriveSourceTier(sanctity, { contested, desecrated }) },
+          },
+        });
+      }
+      if (runtime) { touchWorld(runtime); touchStructure(runtime); }
+      return { success: res.allSucceeded, placeId: host.id, source: readEssenceSource(state.graph.getNode(host.id)?.properties) ?? null };
+    },
     getHoldStanding: async (agentQuery?: string) => {
       const state = _gameStateProvider?.();
       const runtime = _runtimeProvider?.();
