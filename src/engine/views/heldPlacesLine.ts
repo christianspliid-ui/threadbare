@@ -13,6 +13,7 @@ import { ESSENCE_PER_PLACE_OF_POWER } from '../../types/influence';
 import { TICKS_PER_DAY } from '../../data/attention-constants';
 import { sphereWord } from '../../data/essence-format';
 import { getUnifiedTemplateById } from '../../data/unified-action-templates';
+import { sourceUpkeepAtRank, sourceUpkeepCosts } from '../../data/essence-sources';
 import {
   HELD_PLACES_HOVER,
   HELD_PLACE_DEFEND_FALLBACK,
@@ -138,6 +139,8 @@ export function selectHeldPlacesLine(state: GameState): HeldPlacesLineVM {
       || a.name.localeCompare(b.name));
 
     const fromPlaces = places.reduce((sum, p) => sum + p.payPerDay, 0);
+    // A desecrated place is charged nothing, so it does not count toward the next one's cost.
+    const charged = places.filter(p => p.state !== 'desecrated').length;
     let total = fromPlaces;
     try {
       total = computeEssenceIncomeBreakdown(graph, godId, state.controlEffects, state.essencePool).grossTotal * TICKS_PER_DAY;
@@ -146,7 +149,12 @@ export function selectHeldPlacesLine(state: GameState): HeldPlacesLineVM {
     }
     return {
       places,
-      hover: fill(HELD_PLACES_HOVER.desc, { places: payWords(fromPlaces), total: payWords(Math.max(total, fromPlaces)) }),
+      hover: fill(HELD_PLACES_HOVER.desc, {
+        places: payWords(fromPlaces),
+        total: payWords(Math.max(total, fromPlaces)),
+        upkeep: payWords(sourceUpkeepCosts(charged).reduce((sum, cost) => sum + cost, 0) * TICKS_PER_DAY),
+        next: payWords(sourceUpkeepAtRank(charged) * TICKS_PER_DAY),
+      }),
     };
   } catch {
     return empty;

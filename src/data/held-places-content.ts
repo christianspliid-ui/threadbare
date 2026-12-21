@@ -31,8 +31,8 @@ export const HELD_PLACE_STATE_ORDER: readonly HeldPlaceState[] = ['desecrated', 
 export const HELD_PLACES_LABEL = 'Places';
 export const HELD_PLACES_HOVER = {
   label: 'Places you hold',
-  /** `{places}` essence a day from places, `{total}` a day in all. */
-  desc: 'Each place you have claimed pays you essence every day. Places pay {places} of the {total} essence you gain a day. A rival god can contest a place and then desecrate it.',
+  /** `{places}` essence a day from places, `{total}` a day in all, `{upkeep}` what holding them costs a day, `{next}` what one more would add. */
+  desc: 'Places pay {places} of the {total} essence you gain a day. Holding them costs {upkeep} a day, and the next place would cost {next} more. A rival god can contest a place and then desecrate it.',
 } as const;
 
 /**

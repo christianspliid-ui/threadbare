@@ -20,7 +20,7 @@ import { threadUpkeepCosts } from '../data/influence-content';
 import type { WorldGraph } from './graph';
 import type { ControlEffect } from '../types/controlEffect';
 import { computeSourceIncome, readEssenceSource, upkeepChargedSources } from './essenceSources';
-import { SOURCE_CONTROL_SUSTAIN } from '../data/essence-sources';
+import { sourceUpkeepCosts } from '../data/essence-sources';
 import { distributeBySpherePoints, getSpherePoints } from './spherePoints';
 import { computeThreadYield } from './dominion';
 import { spreadUpkeep, UPKEEP_FROM_FULLEST_POOL } from './upkeepSphere';
@@ -124,13 +124,14 @@ export function computeEssenceIncomeBreakdown(
   // readout and the ledger agree (THR-1652 lesson). Assumes every source is paid; an
   // unpaid source is charged nothing, which the Covenants row says in words.
   const sourceCount = upkeepChargedSources(graph, ascendantId).length;
-  totalMaintenance += sourceCount * SOURCE_CONTROL_SUSTAIN;
+  const sourceCosts = sourceUpkeepCosts(sourceCount);
+  totalMaintenance += sourceCosts.reduce((sum, cost) => sum + cost, 0);
 
   const net = { ...gross };
   // Sources are charged first (phaseEssenceSources), then threads (phaseInfluenceMaintenance).
   const drawn: Partial<EssencePool> = UPKEEP_FROM_FULLEST_POOL && pool
     ? spreadUpkeep(pool, alignment.primary, [
-      ...Array.from({ length: sourceCount }, () => SOURCE_CONTROL_SUSTAIN), ...threadCosts,
+      ...sourceCosts, ...threadCosts,
     ])
     : (totalMaintenance > 0 ? { [alignment.primary]: totalMaintenance } : {});
   for (const [s, amount] of Object.entries(drawn)) {
