@@ -6,6 +6,7 @@
  * Each tick phase is a pure function: takes GameState pieces in,
  * returns partial updates out. The orchestrator merges updates.
  */
+import { RIVAL_SOURCE_NOTICES, fillRivalSourceNotice } from '../data/held-places-content';
 import type { GameState, TickEvent, ActiveComposition } from '../types/gameState';
 import type { WorldGraph } from './graph';
 import { STEALTH_DECAY_PER_TICK } from '../types/gameState';
@@ -2446,7 +2447,7 @@ export function phaseRivalActions(state: GameState): Partial<GameState> {
                     id: nextEventId(),
                     tick: state.tick,
                     type: 'rival_action',
-                    message: `${rival.name} has opened a drain on ${targetName ?? 'one of your sources'}.`,
+                    message: fillRivalSourceNotice(RIVAL_SOURCE_NOTICES.contested, rival.name, targetName),
                     significance: 0.8,
                     notification: { channel: 'toast' },
                     refs: [{ kind: 'location', id: targetId }], // THR-2185: opens the place
@@ -2478,7 +2479,7 @@ export function phaseRivalActions(state: GameState): Partial<GameState> {
                     id: nextEventId(),
                     tick: state.tick,
                     type: 'rival_action',
-                    message: `${rival.name} has desecrated ${targetName ?? 'one of your sources'}. Its yield is no longer yours.`,
+                    message: fillRivalSourceNotice(RIVAL_SOURCE_NOTICES.desecrated, rival.name, targetName),
                     significance: 0.9,
                     notification: { channel: 'toast' },
                     refs: [{ kind: 'location', id: targetId }], // THR-2185: opens the place

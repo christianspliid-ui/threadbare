@@ -43,6 +43,8 @@ const BOOT_TIMEOUT_MS = 120_000;
 const OPENING_BLANK_WAITS = 40;
 /** A step that asks for the player this many times is not moving on. */
 const SAME_STEP_ASKS_BEFORE_STOP = 3;
+/** A Continue or Acknowledge pressed this many times on the same words did nothing: stop and say so. */
+const SAME_PASS_ALONG_BEFORE_STOP = 8;
 const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
 /** Enters through the title screen and the opening, as a player does. `PLAY_RUN_SEEDED=1` starts in a seeded game instead. */
 const FRONT_DOOR = process.env.PLAY_RUN_SEEDED !== '1';
@@ -222,6 +224,8 @@ async function play(page) {
   let lastMeetingPress = '';
   let lastRemembering = '';
   const stepAsks = new Map();
+  let lastPassKey = '';
+  let passRepeats = 0;
 
   while (ticks < MAX_TICKS) {
     if (Date.now() - startedAt > WALL_CLOCK_LIMIT_MS) {
@@ -389,6 +393,27 @@ async function play(page) {
 
     const passAlong = PASS_ALONG.find((label) => screen.buttons.some((b) => b.toLowerCase().startsWith(label.toLowerCase())));
     if (passAlong) {
+      // The same button under the same words again means the press did nothing: say what
+      // holds it and stop, instead of pressing until the time runs out (2026-12-21).
+      const passKey = `${passAlong}|${oneLine(screen.content ?? screen.tail.slice(-200), 200)}`;
+      passRepeats = passKey === lastPassKey ? passRepeats + 1 : 0;
+      lastPassKey = passKey;
+      if (passRepeats >= SAME_PASS_ALONG_BEFORE_STOP) {
+        const why = await page
+          .evaluate(async () => ({
+            holds: await window.__DEBUG.getPlayerHolds?.(),
+            clock: await window.__DEBUG.getClockHold?.(),
+            interrupts: await window.__DEBUG.getInterruptState?.(),
+          }))
+          .catch((error) => ({ error: String(error) }));
+        record('stuck', {
+          date,
+          title: oneLine(screen.held ?? '', 120),
+          text: `"${passAlong}" pressed ${SAME_PASS_ALONG_BEFORE_STOP} times and the screen did not change / ${JSON.stringify(why).slice(0, 3000)}`,
+        });
+        await page.screenshot({ path: path.join(OUT_DIR, 'stuck.png'), timeout: 20_000 }).catch(() => {});
+        return;
+      }
       await shot(page, passAlong === 'Continue' ? 'aftermath' : 'moment', oneLine(screen.content ?? screen.tail.slice(-80), 50));
       if (passAlong === 'Acknowledge') record('moment', { date, text: oneLine(screen.tail.slice(-500)) });
       if (passAlong === 'Continue' && screen.content) record('aftermath', { date, text: oneLine(screen.content, 600) });

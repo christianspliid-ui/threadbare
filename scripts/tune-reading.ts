@@ -39,6 +39,16 @@ import { LOSS_OUTCOMES } from '../src/types/unifiedAction';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
 import { heldPlaces } from '../src/engine/heldGround';
 import { readCircleGrowth } from '../src/engine/godsCircle';
+import { computeEssenceIncomeBreakdown } from '../src/engine/essenceIncome';
+import { computeMaxEssence } from '../src/engine/influence';
+import { computeSourceIncome } from '../src/engine/essenceSources';
+import { computeThreadYield } from '../src/engine/dominion';
+import { buildHandCards } from '../src/engine/views/godRail';
+import { measureWinPaths } from '../src/engine/winPaths';
+import { executeGraphOps } from '../src/engine/graphOpExecutor';
+import { presenceHex } from '../src/engine/godsCircle';
+import { getLocationNodes } from '../src/engine/sublocationShape';
+import { hexDistance } from '../src/lib/hexMath';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -57,6 +67,16 @@ const play = argv.includes('--play');
 const stepsOut = argv.includes('--steps');
 /** `--aftermath`: also print each held scene's ending rows (kind, polarity, category, title). */
 const aftermathOut = argv.includes('--aftermath');
+/** `--economy`: also print one JSON line every 60 ticks: the pools, where income comes from, places controlled, map cards held. */
+const economyOut = argv.includes('--economy');
+/**
+ * `--claim N`: the player also takes places. Every 60 ticks from tick 30 it consecrates the nearest
+ * unclaimed settlement to its presence (First Devotion's own write, 5 essence from the fullest pool),
+ * up to N places, and every 30 ticks deepens each one (Tended Ground's write, 3 essence). A claim or
+ * a deepening the pools cannot pay for is skipped. It answers "does holding places pay?".
+ */
+const claimMax = Number(arg('--claim') ?? 0);
+const CLAIM_COST = 5, DEEPEN_COST = 3, CLAIM_EVERY = 60, CLAIM_FROM = 30, DEEPEN_EVERY = 30;
 const quietLog = console.log;
 console.log = () => {}; console.warn = () => {};
 
@@ -148,6 +168,7 @@ for (const seed of seeds) {
   let ranTo = 0;
   /** Every 60 ticks: the circle's radius, its ceiling and the places held (`readCircleGrowth`). */
   const circleLog: string[] = [];
+  let claims = 0, deepens = 0, claimSpent = 0;
   for (let i = 1; i <= ticks; i++) {
     state = runTick(state, [], runtime);
     if (play) playHeldSteps(); else state = unattended(state);
@@ -157,6 +178,54 @@ for (const seed of seeds) {
       state = { ...state, ...patch };
     }
     ranTo = state.tick;
+    if (claimMax > 0) {
+      const pay = (cost: number): boolean => {
+        const pool = { ...state.essencePool } as Record<string, number>;
+        const k = Object.keys(pool).sort((x, y) => pool[y] - pool[x])[0];
+        if (!k || pool[k] < cost) return false;
+        pool[k] -= cost; state = { ...state, essencePool: pool }; claimSpent += cost; return true;
+      };
+      const mine = () => state.graph.getOutgoingEdges(state.ascendantId, 'controls').map((e: any) => e.target).filter((id: string) => state.graph.getNode(id)?.properties?.essenceSource?.sphereAffinity);
+      if (state.tick >= CLAIM_FROM && (state.tick - CLAIM_FROM) % CLAIM_EVERY === 0 && mine().length < claimMax) {
+        const at = presenceHex(state.graph, state.ascendantId);
+        const taken = new Set(state.graph.getOutgoingEdges(state.ascendantId, 'controls').map((e: any) => e.target));
+        const spots = getLocationNodes(state.graph)
+          .filter((n: any) => !taken.has(n.id) && ['settlement', 'hamlet', 'town', 'city', 'capital', 'shrine'].includes(String(n.properties.locationSubtype ?? n.properties.locationType)) && n.properties.hexCol != null)
+          .map((n: any) => ({ n, d: at ? hexDistance(at, { col: n.properties.hexCol, row: n.properties.hexRow }) : 0 }))
+          .sort((x: any, y: any) => x.d - y.d || String(x.n.id).localeCompare(String(y.n.id)));
+        if (spots[0] && pay(CLAIM_COST)) {
+          executeGraphOps(state.graph, [{ op: 'consecrate_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: spots[0].n.id, locationId: spots[0].n.id, tick: state.tick });
+          touchStructure(runtime); claims++;
+        }
+      }
+      if (state.tick % DEEPEN_EVERY === 0) for (const id of mine()) if (pay(DEEPEN_COST)) {
+        executeGraphOps(state.graph, [{ op: 'sanctify_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: id, locationId: id, tick: state.tick });
+        deepens++;
+      }
+    }
+    if (economyOut && (state.tick % 60 === 0 || i === 1)) {
+      const sum = (o: any) => Object.values(o ?? {}).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number;
+      const b = computeEssenceIncomeBreakdown(state.graph, state.ascendantId, state.controlEffects, state.essencePool);
+      const cap = computeMaxEssence(state.graph, state.ascendantId);
+      const pools = Object.values(state.essencePool ?? {}) as number[];
+      const hand = buildHandCards(state, identity.sphereAlignment.primary as any, identity.sphereAlignment.secondary as any);
+      const controls = state.graph.getOutgoingEdges(state.ascendantId, 'controls');
+      const r2 = (n: number) => Number(n.toFixed(2));
+      let paths: any; try { paths = measureWinPaths(state); } catch { paths = undefined; }
+      quietLog(JSON.stringify({
+        seed, economy: state.tick,
+        poolFull: r2(sum(state.essencePool) / (cap * pools.length)), poolsAtCap: pools.filter(v => v >= cap - 0.5).length, cap,
+        grossPerTick: r2(b.grossTotal), netPerTick: r2(sum(b.net)),
+        fromThreads: r2(computeThreadYield(state.graph, state.ascendantId).total), fromSources: r2(sum(computeSourceIncome(state.graph, state.ascendantId))),
+        fromEffects: r2((state.controlEffects ?? []).reduce((x: number, e: any) => x + (e.active ? sum(e.perTickIncome) : 0), 0)),
+        controls: controls.length, placesHeld: heldPlaces(state.graph, state.ascendantId).length,
+        mapCards: hand.length, mapCardNames: hand.map((c: any) => c.name),
+        claims, deepens, claimSpent,
+        sources: controls.map((e: any) => { const n = state.graph.getNode(e.target); const src = n?.properties?.essenceSource; return src ? `${n.name}|${src.kind}|${src.tier}|s${Number(src.sanctity ?? 0).toFixed(2)}|${src.contested ? 'contested' : ''}${src.desecrated ? 'desecrated' : ''}|${src.sphereAffinity ?? 'untyped'}` : null; }).filter(Boolean),
+        mapCardsCast: (state.unifiedActions ?? []).filter((x: any) => x.actorId === state.ascendantId).length,
+        winPaths: paths,
+      }));
+    }
     if (state.tick % 60 === 0) { const g = readCircleGrowth(state); circleLog.push(`${state.tick}:r${g.radius}/c${g.ceiling}/p${g.placesHeld}`); }
     for (const a of (state.unifiedActions ?? []) as any[]) {
       if (!a.resolved || !a.outcome || !held.has(a.actorId) || seen.has(a.actionId)) continue;
