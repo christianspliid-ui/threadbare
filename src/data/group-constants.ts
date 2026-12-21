@@ -339,3 +339,14 @@ export const GROUP_COHESION_CONTEST_LOST_DELTA = -0.12;
  * point, and a system that empties both rosters on contact never gets to tell it.
  */
 export const BAND_CASUALTY_CHANCE = 0.35;
+
+/**
+ * A band's casualty roll passes over a mortal the god holds. A side death in a group
+ * contest leaves no scene and no notice, and a held mortal ends in a scene (a fight, a
+ * siege, `lossWear.ts`): a loss with no event behind it is a defect (Christian,
+ * 2026-12-06). The same rule as `QUIET_DEATH_SPARES_HELD` in `agentLifecycle.ts`.
+ * Found 2026-12-21 with `npm run play:run`: in the front-door world the First, Mirael,
+ * died this way on day 82 as a member of the god's own company, and the rest of the age
+ * went on without a scene for her.
+ */
+export const BAND_CASUALTY_SPARES_HELD = true;
