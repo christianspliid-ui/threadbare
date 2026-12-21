@@ -44,7 +44,9 @@ const OPENING_BLANK_WAITS = 40;
 /** A step that asks for the player this many times is not moving on. */
 const SAME_STEP_ASKS_BEFORE_STOP = 3;
 /** A Continue or Acknowledge pressed this many times on the same words did nothing: stop and say so. */
-const SAME_PASS_ALONG_BEFORE_STOP = 8;
+const SAME_PASS_ALONG_BEFORE_STOP = 12;
+/** This many turns of the player's loop with no world time passing means something holds the game: stop and say what. */
+const LOOPS_WITHOUT_TIME_BEFORE_STOP = 150;
 const WALL_CLOCK_LIMIT_MS = Number(process.env.PLAY_RUN_MINUTES ?? 45) * 60_000;
 /** Enters through the title screen and the opening, as a player does. `PLAY_RUN_SEEDED=1` starts in a seeded game instead. */
 const FRONT_DOOR = process.env.PLAY_RUN_SEEDED !== '1';
@@ -225,6 +227,8 @@ async function play(page) {
   let lastRemembering = '';
   const stepAsks = new Map();
   let lastPassKey = '';
+  let loopsWithoutTime = 0;
+  let ticksAtLastLoop = -1;
   let passRepeats = 0;
 
   while (ticks < MAX_TICKS) {
@@ -234,6 +238,25 @@ async function play(page) {
     }
     const screen = await readScreen(page);
     const date = screen.date ?? lastDate;
+
+    loopsWithoutTime = ticks === ticksAtLastLoop ? loopsWithoutTime + 1 : 0;
+    ticksAtLastLoop = ticks;
+    if (loopsWithoutTime >= LOOPS_WITHOUT_TIME_BEFORE_STOP) {
+      const why = await page
+        .evaluate(async () => ({
+          holds: await window.__DEBUG.getPlayerHolds?.(),
+          clock: await window.__DEBUG.getClockHold?.(),
+          interrupts: await window.__DEBUG.getInterruptState?.(),
+        }))
+        .catch((error) => ({ error: String(error) }));
+      record('stuck', {
+        date,
+        title: oneLine(screen.held ?? '', 120),
+        text: `no world time in ${LOOPS_WITHOUT_TIME_BEFORE_STOP} turns of the player / buttons: ${screen.buttons.slice(-14).join(' ; ')} / ${JSON.stringify(why).slice(0, 3000)} / ${oneLine(screen.tail.slice(-600))}`,
+      });
+      await page.screenshot({ path: path.join(OUT_DIR, 'stuck.png'), timeout: 20_000 }).catch(() => {});
+      return;
+    }
 
     if (screen.toast && screen.toast !== lastToast) {
       lastToast = screen.toast;
@@ -395,7 +418,8 @@ async function play(page) {
     if (passAlong) {
       // The same button under the same words again means the press did nothing: say what
       // holds it and stop, instead of pressing until the time runs out (2026-12-21).
-      const passKey = `${passAlong}|${oneLine(screen.content ?? screen.tail.slice(-200), 200)}`;
+      // The screen's tail holds notices that come and go, so the key is what holds the clock.
+      const passKey = `${passAlong}|${date}|${oneLine(screen.held ?? '', 120)}|${oneLine(screen.content ?? '', 200)}`;
       passRepeats = passKey === lastPassKey ? passRepeats + 1 : 0;
       lastPassKey = passKey;
       if (passRepeats >= SAME_PASS_ALONG_BEFORE_STOP) {
