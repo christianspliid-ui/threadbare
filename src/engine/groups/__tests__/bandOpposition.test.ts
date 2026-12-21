@@ -425,7 +425,7 @@ describe('applyContestConsequences', () => {
   // 2026-12-21: the First died this way off screen, as a member of the god's own company.
   it('a mortal the god holds is spared: no casualty, and nobody is picked in their place', () => {
     const { graph, state } = confrontationWorld();
-    graph.addNode({ id: 'asc', type: 'ascendant', name: 'The god', properties: {} });
+    graph.addNode({ id: 'asc', type: 'actor', name: 'The god', properties: { actorType: 'ascendant' } });
     graph.addEdge({ id: 'thread.asc.m1', source: 'asc', target: 'band.m1', type: 'thread', properties: {} });
     const held = { ...state, ascendantId: 'asc' } as GameState;
 
@@ -438,7 +438,7 @@ describe('applyContestConsequences', () => {
 
   it('a mortal another god holds is not spared by this god', () => {
     const { graph, state } = confrontationWorld();
-    graph.addNode({ id: 'rival', type: 'ascendant', name: 'A rival', properties: {} });
+    graph.addNode({ id: 'rival', type: 'actor', name: 'A rival', properties: { actorType: 'ascendant' } });
     graph.addEdge({ id: 'thread.rival.m1', source: 'rival', target: 'band.m1', type: 'thread', properties: {} });
     const held = { ...state, ascendantId: 'asc' } as GameState;
 
