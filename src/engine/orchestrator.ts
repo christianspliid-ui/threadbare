@@ -225,6 +225,7 @@ import { phaseOmenAgenda, resetOmenCounter } from './phaseOmenAgenda';
 import { phaseComposition } from './phaseComposition';
 import { phaseAscendantBeatDirector } from './ascendantBeat';
 import { phaseAscendantProgression } from './phaseAscendantProgression';
+import { phasePlaceCards } from './placeCards';
 import { phaseEncounterVisibility, expireOverdueEncounterNotifications } from './encounterVisibility';
 import { holdStepsForPostedBeats } from './playerStepHold';
 import { phaseAscendantHandFilter } from './orchestrator/phaseAscendantHandFilter';
@@ -3353,6 +3354,12 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
     const r = runInlinePhase('ascendant_progression', s, () => phaseAscendantProgression(s));
     s = r.next;
     phaseEventCounts['ascendant_progression'] = r.eventDelta;
+  }
+  // A place the god has newly claimed gives one card that fits it (2026-12-21).
+  {
+    const r = runInlinePhase('place_cards', s, () => phasePlaceCards(s));
+    s = r.next;
+    phaseEventCounts['place_cards'] = r.eventDelta;
   }
   prevEventCount = s.tickEvents.length;
 

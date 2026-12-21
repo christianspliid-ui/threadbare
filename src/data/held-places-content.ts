@@ -91,3 +91,6 @@ export function fillRivalSourceNotice(template: string, rival: string, place: st
     .replace('{place}', place || RIVAL_SOURCE_PLACE_FALLBACK)
     .replace('{defend}', defend);
 }
+
+/** Added to a place's hover once it has given its card. Slot: `{card}`. */
+export const HELD_PLACE_GAVE_CARD = 'It gave you {card}.';

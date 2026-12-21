@@ -218,6 +218,21 @@
       ],
       "said": "Asked for this part of the loop: \"the whole essence economy, building map control and building and control locations etc. is not existing yet, can you look at what is there and help build that part of the game loop?\"",
       "verdict": null
+    },
+    {
+      "build": "a place you claim gives you a card",
+      "date": "2026-12-21",
+      "commit": null,
+      "changed": [
+        "The first time you claim a place, it gives you one card that fits it: a restless town its calming card, a poor town its market card, a shrine a holy-site card.",
+        "The notice names the place and the card, and the place's mark on the Places line says which card it gave.",
+        "Those town and site cards already worked in the engine but almost never reached a hand."
+      ],
+      "aimed": [
+        "christian-verdict"
+      ],
+      "said": "On what building means: \"i picture that towns have their own slow basic emergent economy and that the gods can either manipulate those and or create/consecreate/manipulate those or specific magic/holy sites\"",
+      "verdict": null
     }
   ]
 }
