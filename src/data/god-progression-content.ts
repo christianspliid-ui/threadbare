@@ -13,8 +13,18 @@ import type { SpineBeatPresentation } from './ascendant-beat-content';
 
 // ─── The ladder ──────────────────────────────────────────────────────
 
-/** Marks, summed over the god's bought spheres, at which rungs 1–4 open (THR-1794). Rung 1 also waits for the spine. */
-export const PROGRESSION_RUNG_MARKS: readonly number[] = [0, 3, 6, 8];
+/**
+ * Marks, summed over the god's bought spheres, at which rungs 1–4 open (THR-1794). Rung 1 also waits for the spine.
+ *
+ * The god's rungs follow the god's seasons (Spliid, 2026-12-11: spring young, summer "becoming
+ * powerful", autumn "at the peak of your powers and wisdom", winter settling). Marks come by the
+ * clock: in nine simulated standard games (2026-12-22) the first seven came on ticks 34, 48, 70,
+ * 127, 133, 197 and 275, the same in every world. So rung 1 opens on day 3 (spring), rung 2 on
+ * day 6 as summer starts, rung 3 on day 11 in midsummer and rung 4 on day 16 as autumn starts,
+ * with the Return on about day 24. It was [0, 3, 6, 8]: the last rung then opened on day 25,
+ * after a won age had closed.
+ */
+export const PROGRESSION_RUNG_MARKS: readonly number[] = [0, 3, 5, 6];
 /** Highest rung. */
 export const PROGRESSION_MAX_RUNG = 4;
 /** Ticks between a rung's key gifts (THR-1794). */

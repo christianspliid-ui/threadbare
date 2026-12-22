@@ -54,11 +54,17 @@ export const COMPANION_COST_PER_BOUND = 10;
 /** Story scenes the First must have finished before the first offer. */
 export const COMPANION_FIRST_OFFER_MIN_SCENES = 3;
 
-/** Ticks between two offers (about a season and a half). */
-export const COMPANION_OFFER_GAP_TICKS = 135;
+/**
+ * Ticks between two offers: six days. With the first on day 6 the offers come on days 6, 12 and 18
+ * of a thirty-day age, so a mortal bound at any of them has a week or more of story before the First's
+ * Return (about day 24), and a game can hold three to five (Spliid, 2026-12-06: three to six).
+ * Was 135 (a season and a half) when an age ran two and a half years: in a one-year age that put the
+ * second offer on day 20.
+ */
+export const COMPANION_OFFER_GAP_TICKS = 72;
 
 /** How deep the ranked list is read when an open offer's people are described again. */
 export const COMPANION_DESCRIBE_SCAN = 60;
 
-/** Ticks the First must have been bound before the first offer (a little over one season). */
-export const COMPANION_FIRST_OFFER_MIN_BOND_TICKS = 100;
+/** Ticks the First must have been bound before the first offer: six days, the end of the age's spring. Was 100. */
+export const COMPANION_FIRST_OFFER_MIN_BOND_TICKS = 72;

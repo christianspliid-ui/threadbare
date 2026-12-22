@@ -263,6 +263,22 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "an age is one year",
+      "date": "2026-12-22",
+      "commit": null,
+      "changed": [
+        "An age is one game year: a won game closes at the First's Return on about day 24, one that is not won ends when the Doom fills on about day 30 (it was about day 73). About 60 to 70 scene steps with three mortals.",
+        "The god's four rungs open on days 3, 6, 11 and 16, one for each turn of the god's seasons (the last used to open on day 25). Binding offers come on days 6, 12 and 18.",
+        "The Bargain card no longer doubles the Doom's speed each time it is played; it adds a twentieth, like the other cards paid for in Doom."
+      ],
+      "aimed": [
+        "journey-complete",
+        "cycle-hours"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

@@ -26,7 +26,7 @@ import { DEV_SHOWCASE_DOOM_ARCHETYPE } from '../src/engine/doomArchetypeSelectio
 import { offerArrivalSpineBeat, settleOpeningSpineBeats } from '../src/engine/ascendantBeat';
 import { runTick, resetEventCounter } from '../src/engine/orchestrator';
 import { unattended, isPlayerHoldLive, releasePlayerHold } from '../src/engine/playerStepHold';
-import { currentRung } from '../src/engine/godProgression';
+import { currentRung, rungMarks } from '../src/engine/godProgression';
 import { createSimulationRuntime, touchStructure } from '../src/engine/simulationRuntime';
 import { resetReputationTraitInit } from '../src/engine/phaseReputationTraits';
 import { resolveStepDefinition } from '../src/engine/unifiedActionLifecycle';
@@ -50,6 +50,8 @@ import { executeGraphOps } from '../src/engine/graphOpExecutor';
 import { presenceHex } from '../src/engine/godsCircle';
 import { getLocationNodes } from '../src/engine/sublocationShape';
 import { hexDistance } from '../src/lib/hexMath';
+import { ageSeasonIndex, AGE_SEASON_ENDS } from '../src/engine/ageSeason';
+import { recordJourneyChoice } from '../src/engine/journeyEngine';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -74,6 +76,12 @@ const economyOut = argv.includes('--economy');
 const cardsMax = Number(arg('--cards') ?? Infinity);
 /** `--defend`: with `--claim`, the test player pays to undo a rival's contest or desecration at once. */
 const defend = argv.includes('--defend');
+/**
+ * `--bargain`: the test player also takes every card that is paid for in Doom (job `doom`: the Bargain
+ * and four authored cards). They cost no essence, so the player used to take each one it was dealt, and
+ * each one speeds the Doom for the rest of the age. A standard player leaves them (default).
+ */
+const bargain = argv.includes('--bargain');
 const DEFEND_COST = 4;
 /**
  * `--claim N`: the player also takes places. Every 60 ticks from tick 30 it consecrates the nearest
@@ -126,6 +134,44 @@ for (const seed of seeds) {
   const stepLog = new Map<string, any>();
   /** For the economy model: what hands asked and what was paid, and how many steps were stories or chores. */
   let handAsked = 0, handCards = 0, sceneSpent = 0, storySteps = 0, choreSteps = 0;
+  /**
+   * Pace: how the age's length is spent. Story steps asked in each of the age's seasons, the tick each
+   * season ended (the Doom's progress crossing `AGE_SEASON_ENDS`, then filling), and what moved the Doom
+   * besides its own clock: `doomFed` is Doom ticks pushed by failures, `doomRate` its rate at the end
+   * (1 unless a card paid in Doom raised it).
+   */
+  const stepsBySeason = [0, 0, 0, 0];
+  const seasonEndedAtTick: (number | null)[] = [null, null, null, null];
+  let doomFed = 0, doomCardsPlayed = 0;
+  /** The tick each attunement mark (what opens the god's rungs) was reached, in order. */
+  const marksAtTick: number[] = [];
+  /** The First's journey visions the player answered, as `phase@tick`, and what the Return made of her. */
+  const visions: string[] = [];
+  let returnEnding: string | null = null;
+  /**
+   * Answer every waiting journey vision the way the game's own screen does (`recordJourneyChoice`,
+   * then the price from the primary pool): the first choice the pool can pay for. Without this the
+   * First never leaves her Call in a simulated game, because a vision waits for the player.
+   */
+  function answerVisions(): void {
+    for (const v of [...(state.pendingVignettes ?? [])] as any[]) {
+      const data = v.data;
+      if (!data) continue;
+      const pool = { ...state.essencePool } as Record<string, number>;
+      const choice = ((data.choices ?? []) as any[]).find(c => (c.effects?.essenceCost ?? 0) <= (pool[primary] ?? 0)) ?? (data.choices ?? [])[0];
+      if (choice && data.phase !== 'return') {
+        if (!recordJourneyChoice(state.graph, runtime, state.ascendantId, data, choice.id, state.tick, state.seed)) continue;
+        const cost = Math.max(0, choice.effects?.essenceCost ?? 0);
+        if (cost > 0 && (pool[primary] ?? 0) >= cost) { pool[primary] -= cost; state = { ...state, essencePool: pool }; }
+      }
+      visions.push(`${data.phase}@${state.tick}`);
+      state = { ...state, pendingVignettes: (state.pendingVignettes ?? []).filter((x: any) => x.id !== v.id) };
+    }
+    if (firstId && returnEnding === null) {
+      const e: any = state.graph.getOutgoingEdges(state.ascendantId, 'thread').find((x: any) => x.target === firstId);
+      if (e?.properties?.returnEnding != null) returnEnding = String(e.properties.returnEnding);
+    }
+  }
   /** Every held step: play each card the pool can still pay for, then let the step go. */
   function playHeldSteps(): void {
     for (const a0 of [...(state.unifiedActions ?? [])] as any[]) {
@@ -154,12 +200,13 @@ for (const seed of seeds) {
         });
         let pricedPlayed = 0;
         const isChore = isRoutineTemplate(live.templateId);
-        if (isChore) choreSteps++; else storySteps++;
+        if (isChore) choreSteps++; else { storySteps++; stepsBySeason[ageSeasonIndex(state.doomClock?.progress ?? 0)]++; }
         handAsked += ((phase?.cards ?? []) as any[]).reduce((x, c) => x + Math.max(0, c.essenceCost ?? 0), 0);
         handCards += ((phase?.cards ?? []) as any[]).filter((c) => (c.essenceCost ?? 0) > 0).length;
         for (const c of (phase?.cards ?? []) as any[]) {
           // `--cards K`: a player who plays at most K priced cards a step, like a person does.
           if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= cardsMax) continue;
+          if (c.job === 'doom') { if (!bargain) continue; doomCardsPlayed++; }
           if ((c.essenceCost ?? 0) > 0) pricedPlayed++;
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
           if (r.ok) { sceneSpent += Math.max(0, c.essenceCost ?? 0); pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
@@ -190,8 +237,15 @@ for (const seed of seeds) {
   let netPromised = 0; const poolAtStart = Object.values(state.essencePool ?? {}).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number;
   for (let i = 1; i <= ticks; i++) {
     try { netPromised += Object.values(computeEssenceIncomeBreakdown(state.graph, state.ascendantId, state.controlEffects, state.essencePool).net).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number; } catch { /* reading only */ }
+    const doomBefore = Number(state.doomClock?.currentTick ?? 0), rateBefore = Number(state.doomClock?.tickModifier ?? 1);
     state = runTick(state, [], runtime);
-    if (play) playHeldSteps(); else state = unattended(state);
+    {
+      const d: any = state.doomClock ?? {};
+      if (!d.expired) doomFed += Math.max(0, Number(d.currentTick ?? 0) - doomBefore - rateBefore);
+      for (let m = rungMarks(state); marksAtTick.length < m;) marksAtTick.push(state.tick);
+      [...AGE_SEASON_ENDS, 1].forEach((end, k) => { if (seasonEndedAtTick[k] === null && Number(d.progress ?? 0) >= end) seasonEndedAtTick[k] = state.tick; });
+    }
+    if (play) { playHeldSteps(); answerVisions(); } else state = unattended(state);
     // The bot takes the first card of every offer a won story makes (engine/cardDeck.ts).
     if (play) for (const offer of (state.pendingCardOffers ?? []) as any[]) {
       const { taken, ...patch } = takeOfferedCard(state, offer.id, offer.cardIds[0] ?? null);
@@ -256,7 +310,7 @@ for (const seed of seeds) {
         claims, deepens, defends, claimSpent,
         poolTotal: r2(sum(state.essencePool)), poolAtStart: r2(poolAtStart), netPromised: r2(netPromised), pools: Object.fromEntries(Object.entries(state.essencePool ?? {}).map(([k, v]) => [k, Math.round(Number(v))])),
         heldSteps, storySteps, choreSteps, handAsked, handCards, sceneSpent: r2(sceneSpent), cardsPlayed,
-        doom: r2(state.doomClock?.progress ?? 0), rung: currentRung(state), circle: readCircleGrowth(state).radius, mortals: held.size - ends.size, phase: state.phase,
+        doom: r2(state.doomClock?.progress ?? 0), rung: currentRung(state), rungMarks: rungMarks(state), circle: readCircleGrowth(state).radius, mortals: held.size - ends.size, phase: state.phase,
         sources: controls.map((e: any) => { const n = state.graph.getNode(e.target); const src = n?.properties?.essenceSource; return src ? `${n.name}|${src.kind}|${src.tier}|s${Number(src.sanctity ?? 0).toFixed(2)}|${src.contested ? 'contested' : ''}${src.desecrated ? 'desecrated' : ''}|${src.sphereAffinity ?? 'untyped'}` : null; }).filter(Boolean),
         mapCardsCast: (state.unifiedActions ?? []).filter((x: any) => x.actorId === state.ascendantId).length,
         winPaths: paths,
@@ -301,6 +355,13 @@ for (const seed of seeds) {
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
     scenes, heldSteps, cardsPlayed, cardsWon: (state.wonCardIds ?? []).length, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length, circle: readCircleGrowth(state), rung: state.godProgression?.rung ?? 0, circleLog,
+    pace: {
+      stepsBySeason, seasonEndedAtTick, rungOpenedAtTick: state.godProgression?.rungOpenedTick ?? {},
+      doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(doomFed.toFixed(1)), doomCardsPlayed, marksAtTick,
+      phase: state.phase,
+      visions, returnEnding,
+      legendWins: (() => { try { return (measureWinPaths(state) as any[]).find(p => p.id === 'legend')?.current ?? null; } catch { return null; } })(),
+    },
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
   }));
