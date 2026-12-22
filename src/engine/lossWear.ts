@@ -40,7 +40,7 @@ import { isRoutineTemplate } from './attentionCadence';
 export const LOSS_WEARS_MORTALS = true;
 
 /** Wear one lost scene adds (and quintessence share it takes now). */
-export const LOSS_WEAR_PER_LOSS = 0.15;
+export const LOSS_WEAR_PER_LOSS = 0.2;
 /**
  * Daily life wears nobody. A failed rest, a bad day foraging or a botched barter (a
  * routine template) adds no wear and takes no quintessence, and a good one lifts none:
@@ -50,9 +50,11 @@ export const LOSS_WEAR_PER_LOSS = 0.15;
  */
 export const CHORES_WEAR_MORTALS = false;
 /** Wear a critical loss adds. */
-export const LOSS_WEAR_PER_GRAVE_LOSS = 0.25;
-/** Wear a won scene lifts: about what an ordinary loss costs, so a win and a loss even out. */
-export const LOSS_WEAR_HEAL_PER_WIN = 0.15;
+export const LOSS_WEAR_PER_GRAVE_LOSS = 0.3;
+/** Wear a won scene lifts: a quarter of what an ordinary loss costs. It was the whole of it (0.15), so a
+ * win and a loss evened out; in the one-year age a mortal has 5 to 15 stories and wins two of three, and
+ * no run of losses ever mounted (1 mortal lost of 18, six simulated games, 2026-12-22). */
+export const LOSS_WEAR_HEAL_PER_WIN = 0.05;
 /** Share of the bar a won scene gives back: two-thirds of what an ordinary loss takes, so a mixed run holds
  * a mortal steady and only a losing streak drains them. Dashboard worlds 42/99/7, nobody playing: at 0.15
  * no story ended by losses, at 0.10 one of nine did (a six-loss streak). */
@@ -71,12 +73,15 @@ export const LOSS_WEAR_PROPERTY = 'lossWear';
  * third of their stories and still only 1 of 24 mortals, because the bar never sank far
  * enough. Six worlds, four held mortals each, every card played: 0.35 lost 2 of 24, 0.5 lost
  * 2, 0.65 lost 5. Christian's target is a quarter to a third.
+ * Raised 0.65 to 0.8 on 2026-12-22 with the wear numbers above, for the one-year age: the second
+ * loss a mortal carries is the first that can end the story. `npm run model:loops` holds the result
+ * in the quarter-to-a-third band.
  */
-export const STORY_ENDING_BELOW_RATIO = 0.65;
+export const STORY_ENDING_BELOW_RATIO = 0.8;
 /** The chance at the very bottom. It falls to zero at `STORY_ENDING_BELOW_RATIO`. */
-export const STORY_ENDING_MAX_CHANCE = 0.6;
+export const STORY_ENDING_MAX_CHANCE = 1;
 /** The First's chance is this share of anyone else's: the game's spine bends before it breaks. */
-export const STORY_ENDING_FIRST_CHANCE_MULT = 0.35;
+export const STORY_ENDING_FIRST_CHANCE_MULT = 0.2;
 
 export type StoryEndingKind = 'death' | 'grief' | 'madness';
 

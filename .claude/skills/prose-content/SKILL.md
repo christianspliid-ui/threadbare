@@ -5,7 +5,7 @@ description: The standing rules for prose a player reads (encounter templates, o
 
 # Writing prose for the game
 
-What the game should feel like is in `GAME.md`, and the one name for each concept is in `Docs/ubiquitous-language/`. Content lives in `src/data/`; read a neighboring entry of the same kind before writing a new one. This page holds the rules that are not visible in the data.
+What the game should feel like is in `GAME.md`, how its systems connect and what Christian decided about each is in `Docs/design/README.md`, and the one name for each concept is in `Docs/ubiquitous-language/` (search it, do not load it). Content lives in `src/data/`; read a neighboring entry of the same kind before writing a new one. This page holds the rules that are not visible in the data.
 
 ## Who acts
 

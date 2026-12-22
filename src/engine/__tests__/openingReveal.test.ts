@@ -88,9 +88,9 @@ function makeState(o: Opts = {}): GameState {
 }
 
 describe('OPENING_REVEAL_TABLE (THR-1837 C1)', () => {
-  it('has 23 rows, one per surface (World Pulse retired, THR-1893; Dominion added, THR-1986; Rivals and two lenses, THR-2060; the Crossroads and every pool, 2026-12-16)', () => {
-    expect(OPENING_REVEAL_TABLE).toHaveLength(23);
-    expect(new Set(OPENING_REVEAL_TABLE.map(r => r.surface)).size).toBe(23);
+  it('has 25 rows, one per surface (World Pulse retired, THR-1893; Dominion added, THR-1986; Rivals and two lenses, THR-2060; the Crossroads and every pool, 2026-12-16; Move and the circle, 2026-12-22)', () => {
+    expect(OPENING_REVEAL_TABLE).toHaveLength(25);
+    expect(new Set(OPENING_REVEAL_TABLE.map(r => r.surface)).size).toBe(25);
   });
 
   it('every gift beatId is a real ASCENDANT_SPINE id', () => {
@@ -107,6 +107,8 @@ describe('OPENING_REVEAL_TABLE (THR-1837 C1)', () => {
       if (row.surface === 'attention') { expect(row.newLabel).toBeUndefined(); continue; }
       // The quiet first map: the last pools become rows without a line of their own.
       if (row.surface === 'essence_all') { expect(row.newLabel).toBeUndefined(); continue; }
+      // A lesson's own gift announces what it brings (2026-12-22).
+      if (row.trigger.kind === 'lesson') { expect(row.newLabel).toBeUndefined(); continue; }
       if (row.trigger.kind !== 'bond') expect(row.newLabel, row.surface).toBeTruthy();
     }
   });

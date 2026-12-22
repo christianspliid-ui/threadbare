@@ -26,7 +26,17 @@ These win over every older guide. A skill in `.claude/skills/` loads by itself o
 - **Builds**, `scripts/steering/builds.json`: one row per build sent to Christian, with the rows it aimed at, and his words and verdict once he answers in chat. The Builds tab shows whether the rows moved. Agent players ([`scripts/agent-player/README.md`](scripts/agent-player/README.md)) play twice a week and when he has no time.
 - **Symbols**, [threadbearer.co/symbols](https://threadbearer.co/symbols/) (`public/symbols/`): every mark a player reads, what it means, where it appears, its hover, and which marks still mean two things. Before you add or change anything a player sees often, find its row; a new scale gets a row. `npm run symbols:icons` after an icon change (a test fails otherwise), `npm run symbols:capture` after a visible change to a scale.
 - **Art style**, [threadbearer.co/style](https://threadbearer.co/style/) (`public/style/`): the look every new picture follows (the game's card and scene art), a reference shelf taken from the game, the art that is off the look, and how to make an image with Nano Banana. Start any picture from its shelf. `STYLE.md` is retired and only points there.
-- **Word list**, [`Docs/ubiquitous-language/`](Docs/ubiquitous-language/README.md) (in game at `/?view=ul`): the one name for each concept, used in code, tooltips and messages to Christian. A new concept a player meets gets an entry in the build that adds it. Each row on the symbol page names its entry and the dashboard that measures it.
+- **Word list**, [`Docs/ubiquitous-language/`](Docs/ubiquitous-language/README.md) (in game at `/?view=ul`): the one name for each concept, used in code, tooltips and messages to Christian. Search it for a term; its index is 46 KB, so do not load it whole. A new concept a player meets gets an entry in the build that adds it. Each row on the symbol page names its entry and the dashboard that measures it.
+
+## Game design
+
+One short page per system of the game in [`Docs/design/`](Docs/design/README.md): what it is for, what it feeds and is fed by, what Christian decided in his words, its levers, how it is measured. Read the index and the page for the system you touch (`npm run design:for` lists them from your changed files), never all of them.
+
+- **Ask the `game-designer` agent** (`.claude/agents/game-designer.md`) before you build a change to how the game plays, and again on the finished change before the pull request. Give it the plan or the diff, not your conclusion. It holds the design and the models so you do not load them, and it is a second read that is not anchored on your plan. Skip it for a bug fix, a refactor or prose that changes no rule.
+- `npm run design:moved` shows what your change moved in the models. Say in the pull request which numbers moved and that you meant them to.
+- A build that changes a rule, a connection or a lever changes its page in the same pull request, and Christian's words on a system go under that page's "Decided" with the date. `npm run check:design` fails when a page names something that is gone or grows too long.
+
+(Written 2026-12-22. The word list, the canon pages and the vision notebook each held the design before; none was read at the moment of building, and the economy and loop models then found a game a year and a half long with two ways to win that nothing could reach.)
 
 ## Symbols over words
 
@@ -44,7 +54,7 @@ Node 22+. `npm install` · `npm run dev` · `npm test` · `npx vite build` · `n
 
 ## Checks
 
-CI runs on every pull request: `npm test`, `npm run check:typecheck` (never `npx tsc --noEmit`, which is a no-op here), `npm run lint:laws`, the content checks and `npx vite build`. Run the ones your change touches before you push. `npm run test:heavy` runs nightly on CI. Do not skip or disable a test to get green.
+CI runs on every pull request: `npm test`, `npm run check:typecheck` (never `npx tsc --noEmit`, which is a no-op here), `npm run lint:laws`, `npm run check:steering`, `npm run check:design`, the content checks and `npx vite build`. Run the ones your change touches before you push. `npm run test:heavy` runs nightly on CI. Do not skip or disable a test to get green.
 
 ## Priorities, in order
 

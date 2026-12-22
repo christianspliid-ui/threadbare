@@ -18,12 +18,13 @@
  * A mortal is lost when they are dead, pruned, or have let go of the thread.
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
+import { LESSONS_ENABLED } from '../src/data/lessons-content';
 import { takeOfferedCard } from '../src/engine/cardDeck';
 import { initializeGameStateFromIdentity, devSeedTheFirst, devSeedAscendantTestPackage, DEV_ASCENDANT_IDENTITY } from '../src/engine/gameInit';
 import type { MapSizePreset } from '../src/engine/gameInit';
 import { deriveCosmologyFromIdentity } from '../src/engine/remembrance';
 import { DEV_SHOWCASE_DOOM_ARCHETYPE } from '../src/engine/doomArchetypeSelection';
-import { offerArrivalSpineBeat, settleOpeningSpineBeats } from '../src/engine/ascendantBeat';
+import { offerArrivalSpineBeat, settleOpeningSpineBeats, resolvePendingBeat } from '../src/engine/ascendantBeat';
 import { runTick, resetEventCounter } from '../src/engine/orchestrator';
 import { unattended, isPlayerHoldLive, releasePlayerHold } from '../src/engine/playerStepHold';
 import { currentRung, rungMarks } from '../src/engine/godProgression';
@@ -122,6 +123,7 @@ for (const seed of seeds) {
     const settled: any = settleOpeningSpineBeats(state, OPENING_BEATS, state.tick);
     if (settled.settled.length) state = { ...state, ...settled.patch };
   }
+  const lessonsTaken: string[] = [];
   const held = new Map<string, string>();
   const nameOf = (n: any) => String(n?.name ?? n?.properties?.name ?? n?.id);
   if (firstId) held.set(firstId, nameOf(state.graph.getNode(firstId)));
@@ -282,6 +284,12 @@ for (const seed of seeds) {
     try { netPromised += Object.values(computeEssenceIncomeBreakdown(state.graph, state.ascendantId, state.controlEffects, state.essencePool).net).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number; } catch { /* reading only */ }
     const doomBefore = Number(state.doomClock?.currentTick ?? 0), rateBefore = Number(state.doomClock?.tickModifier ?? 1);
     state = runTick(state, [], runtime);
+    // A playing god takes a lesson's or a milestone's gift when it is offered (`engine/lessons.ts`); an unread
+    // gift would hold the one beat slot and no later lesson could open.
+    if (play && state.ascendantBeats?.pending?.kind === 'milestone') {
+      const taken = resolvePendingBeat(state, {}, (id: string) => getUnifiedTemplateById(id) !== undefined);
+      if (taken.resolved) { state = taken.state; lessonsTaken.push(`${state.tick}:${taken.beatId}`); }
+    }
     {
       const d: any = state.doomClock ?? {};
       if (!d.expired) doomFed += Math.max(0, Number(d.currentTick ?? 0) - doomBefore - rateBefore);
@@ -337,7 +345,9 @@ for (const seed of seeds) {
         pool[k] -= cost; state = { ...state, essencePool: pool }; claimSpent += cost; return true;
       };
       const mine = () => state.graph.getOutgoingEdges(state.ascendantId, 'controls').map((e: any) => e.target).filter((id: string) => state.graph.getNode(id)?.properties?.essenceSource?.sphereAffinity);
-      if (state.tick >= CLAIM_FROM && (state.tick - CLAIM_FROM) % CLAIM_EVERY === 0 && mine().length < claimMax) {
+      // The claim card arrives with its lesson (`engine/lessons.ts`); the player cannot claim before it.
+      const canClaim = !LESSONS_ENABLED || (state.unlockedActionIds ?? []).includes('loc.consecrate_source');
+      if (canClaim && state.tick >= CLAIM_FROM && (state.tick - CLAIM_FROM) % CLAIM_EVERY === 0 && mine().length < claimMax) {
         const at = presenceHex(state.graph, state.ascendantId);
         const taken = new Set(state.graph.getOutgoingEdges(state.ascendantId, 'controls').map((e: any) => e.target));
         const spots = getLocationNodes(state.graph)
@@ -431,7 +441,7 @@ for (const seed of seeds) {
   quietLog(JSON.stringify({
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
-    scenes, heldSteps, cardsPlayed, cardsWon: (state.wonCardIds ?? []).length, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length, circle: readCircleGrowth(state), rung: state.godProgression?.rung ?? 0, circleLog,
+    scenes, heldSteps, cardsPlayed, cardsWon: (state.wonCardIds ?? []).length, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length, circle: readCircleGrowth(state), rung: state.godProgression?.rung ?? 0, circleLog, lessons: lessonsTaken,
     pace: {
       stepsBySeason, seasonEndedAtTick, rungOpenedAtTick: state.godProgression?.rungOpenedTick ?? {},
       doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(doomFed.toFixed(1)), doomCardsPlayed, marksAtTick,

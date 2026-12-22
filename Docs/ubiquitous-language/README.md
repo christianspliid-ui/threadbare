@@ -4,7 +4,7 @@
 
 > **In-app dashboard:** browse + search this glossary at [`?view=ul`](http://localhost:5173/?view=ul) (UL Interactive Dashboard, THR-289). Cross-shard search, See-Also navigation, drift badges. Reads a build-generated snapshot of the markdown shards.
 
-Load this file at session start (CLAUDE.md § Steering tools points here). Load specific shard files on demand when the task references their terms. The full shard files contain entry definitions; this index is the lightweight always-load footprint (~3k tokens).
+Do not load this file whole: it is 46 KB. Search it for the term you need (`grep -n -i "<term>" Docs/ubiquitous-language/*.md`) and read that entry in its shard. How the systems these terms belong to connect is in [`Docs/design/`](../design/README.md).
 
 ---
 
@@ -13,7 +13,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 | Shard | Content | Content-adjacent |
 |---|---|---|
 | [Cosmology.md](./Cosmology.md) | Reaches, Spheres, Foundation/Creation, Tradition, domain capability, prerequisites | ✅ |
-| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar, Cast range, Circle of influence, Held ground, Claimed place | ✅ |
+| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar, Cast range, Circle of influence, Held ground, Lesson, Claimed place | ✅ |
 | [Encounters.md](./Encounters.md) | Encounter, Template, UAT, Aftermath, Reaction, Seed, Hidden Mark, Awareness | ✅ |
 | [Traits.md](./Traits.md) | Trait, Trait Category, Destiny, Trait Ref, TraitPredicate, Trait Hook, Visibility — plus the attachment layer: Attachment, Effect, Power, Spell, Bestowal, Innate Power, Temper, Strained | ✅ |
 | [Prose.md](./Prose.md) | IPK, Enrichment Placeholder, Resolver, Strata, Narrative Lexicon, Chronicle | ✅ |
@@ -84,6 +84,7 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 - **[Avatar](./Agents.md#avatar)** — a physical Ascendant manifestation connected via `avatar_of` edge
 - **[Cast range](./Agents.md#cast-range)** — how far from the god's presence a card lands: touch (default), near, far, anywhere
 - **[Circle of influence](./Agents.md#circle-of-influence)** — the hexes around the god's presence where its cards land harder for a held mortal; grows with the places held, up to a ceiling set by the god's rung
+- **[Lesson](./Agents.md#lesson)** — one step in the order the god's own controls arrive, opened by doing the one before
 - **[Held ground](./Agents.md#held-ground)** — a place held for the god and the hexes beside it; a held mortal's story step there is easier
 - **[Claimed place](./Agents.md#claimed-place)** — a place the god has made its own, which pays essence every day and which a rival god can contest and desecrate
 - **[AxiologicalProfile](./Agents.md#axiologicalprofile)** — signed score across every ValuePair; drives epithet, social response, ambition selection
@@ -301,4 +302,4 @@ Load this file at session start (CLAUDE.md § Steering tools points here). Load 
 
 ---
 
-*Census: 7 shards, **253 terms: 248 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 72, Encounters 68, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **253 of 253**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 7 shards, **254 terms: 249 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 73, Encounters 68, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **254 of 254**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*

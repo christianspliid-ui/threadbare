@@ -312,7 +312,7 @@ What the god is trying to do in an age, and the game's win condition. It is fulf
 **Also see:** `[[Mandate]]`, `[[Honour]]`, `[[Dominion]]`
 **Status:** canonical (seated 2026-12-11)
 
-One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (they hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.
+One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (the god and the bound mortals hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.
 
 **Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* only in the Mandate window.
 

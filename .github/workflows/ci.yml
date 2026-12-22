@@ -63,6 +63,8 @@ jobs:
         run: npm run lint:laws
       - name: Steering files agree (NEXT.md, scorecard, builds)
         run: npm run check:steering
+      - name: Design pages name only what exists
+        run: npm run check:design
       - name: Player text does not get more ornate (ratchet)
         run: npm run text:plain -- --check
       - name: Production build

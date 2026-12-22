@@ -361,6 +361,8 @@ export interface AscendantProperties {
    * would otherwise re-fire every tick). Absent → nothing has fired yet.
    */
   milestoneBeatsFired?: readonly string[];
+  /** The lessons' ledger (2026-12-22): which have opened and which the player has done. `engine/lessons.ts`. */
+  lessons?: import('../data/lessons-content').LessonLedger;
 }
 
 /**

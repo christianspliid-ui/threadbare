@@ -354,6 +354,18 @@ A place held for the god, and the hexes within `HELD_GROUND_REACH` (1) of it. A 
 
 ---
 
+### Lesson
+
+**Aliases:** the lessons, onboarding, tutorial
+**Also see:** `[[Circle of influence]]`, `[[Claimed place]]`, `[[Held ground]]`
+**Status:** canonical (Christian, 2026-12-22: "building the tutorial into how the game slowly uncovers new functionality")
+
+One step in the order the god's own controls arrive: one mortal, move, claim, tend, defend, seek (`LESSON_TABLE` in `src/data/lessons-content.ts`, `src/engine/lessons.ts`). A lesson opens when the player has done the one before it, or after an idle wait so nobody is stuck, and brings only what it needs: Move and the circle's line; First Devotion; Tended Ground; Held Against Them the moment a rival contests a place; The Seeking Sight and Taken for a God (find hidden ground, then take it) at the second place. Until Move opens the presence stays where the First is. Not the same as a rung, which is the god's progression by season.
+
+**Display rule:** a lesson is told by one gift (the same window as the Seat) and never by a hint line on the map. What has not opened is not on screen.
+
+---
+
 ### Claimed place
 
 **Aliases:** essence source, wellspring, source

@@ -9,7 +9,14 @@
  * These arms are predicates over every rung gift (THR-688 rule A), enumerated from
  * `rungGiftsFor`, so a new key fails here the day it lands without a nameable card.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// These tests watch the rung ladder take the gift slot on an exact tick. A lesson gift
+// (2026-12-22, `lessons.test.ts`) wins the slot first in a bonded game, so it is off here.
+vi.mock('../../data/lessons-content', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../data/lessons-content')>()),
+  LESSONS_ENABLED: false,
+}));
 import { WorldGraph } from '../graph';
 import type { GameState } from '../../types/gameState';
 import type { PendingBeat } from '../../types/ascendantBeat';
