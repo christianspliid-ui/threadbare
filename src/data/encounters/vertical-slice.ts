@@ -84,12 +84,12 @@ import { compileOpeningEnvelope, expandSettings } from '../settingClasses';
 
 // ─── Slice tuning (NFP #1) ───────────────────────────────────────────
 
-/** Ticks until the crossroads promise falls due (~11 game days — a moon's turn). */
-export const SLICE_FULL_MOON_DELAY_TICKS = 132;
+/** Ticks until the crossroads promise falls due (8 game days). Held under `RETURN_DELAY_MAX_TICKS` (`data/loop-shape.ts`) so it comes back inside a one-year age; was 132. */
+export const SLICE_FULL_MOON_DELAY_TICKS = 96;
 /** Ticks until the swindler resurfaces in a settlement (~8 game days). */
 export const SLICE_SWINDLER_DELAY_TICKS = 96;
-/** Ticks until word of the kindness runs ahead of the traveler (~20 game days). */
-export const SLICE_KIN_DELAY_TICKS = 240;
+/** Ticks until word of the kindness runs ahead of the traveler (8 game days). Held under `RETURN_DELAY_MAX_TICKS` (`data/loop-shape.ts`) so it comes back inside a one-year age; was 240. */
+export const SLICE_KIN_DELAY_TICKS = 96;
 
 // ─── Law 56 backing tuning (THR-1141, NFP #1) ────────────────────────
 //
@@ -101,8 +101,8 @@ export const SLICE_KIN_DELAY_TICKS = 240;
 export const SLICE_PASS_SEASON_DURATION_TICKS = 360;
 /** The closed pass is a plain fact of the region, not a portent. */
 export const SLICE_PASS_SEASON_INTENSITY = 0.4;
-/** Ticks until the crossroads marker can be found again (~15 game days). */
-export const SLICE_CROSSROADS_RETURN_DELAY_TICKS = 180;
+/** Ticks until the crossroads marker can be found again (8 game days). Held under `RETURN_DELAY_MAX_TICKS` (`data/loop-shape.ts`) so it comes back inside a one-year age; was 180. */
+export const SLICE_CROSSROADS_RETURN_DELAY_TICKS = 96;
 /** Four days walked inside a hunted column buys a warm edge, not a friendship. */
 export const SLICE_CARAVAN_MASTER_SENTIMENT = 0.15;
 export const SLICE_CARAVAN_MASTER_TRUST = 0.1;

@@ -33,9 +33,9 @@ describe('influence-content', () => {
   it('exports promotion thresholds', () => {
     expect(TIER_PROMOTION_THRESHOLDS[0]).toBe(0);
     expect(TIER_PROMOTION_THRESHOLDS[1]).toBe(0);
-    expect(TIER_PROMOTION_THRESHOLDS[2]).toBe(30);
-    expect(TIER_PROMOTION_THRESHOLDS[3]).toBe(90);
-    expect(TIER_PROMOTION_THRESHOLDS[4]).toBe(180);
+    expect(TIER_PROMOTION_THRESHOLDS[2]).toBe(24);
+    expect(TIER_PROMOTION_THRESHOLDS[3]).toBe(60);
+    expect(TIER_PROMOTION_THRESHOLDS[4]).toBe(84);
   });
 
   it('exports economy constants', () => {

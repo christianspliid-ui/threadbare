@@ -18,7 +18,7 @@ export const WIN_PATH_WORDS = {
   counts: {
     spheres: 'Your spheres grow in the world.',
     legend: 'Stories your mortals win with your hand in them.',
-    dominion: 'Places, holdings and roads your mortals hold.',
+    dominion: 'Places you have claimed, and the places, holdings and roads your mortals hold.',
     apotheosis: 'One of your mortals becomes your aspect.',
   } satisfies Record<WinPathId, string>,
   /** The Chronicle line the age ends on when this path wins. */
@@ -28,7 +28,7 @@ export const WIN_PATH_WORDS = {
     : 'The Mandate is won. The age runs on into its winter.',
   wonLine: (id: Exclude<WinPathId, 'spheres'>): string => ({
     legend: 'The songs of your mortals outrun the doom. Your Mandate is won by Legend.',
-    dominion: 'What your mortals hold, they hold in your name. Your Mandate is won by Dominion.',
+    dominion: 'What you claimed and what your mortals hold is held in your name. Your Mandate is won by Dominion.',
     apotheosis: 'A mortal of yours has become part of you. Your Mandate is won by Apotheosis.',
   })[id],
 };

@@ -47,6 +47,7 @@ import {
   COMPANION_OFFER_MIN,
   COMPANION_DESCRIBE_SCAN,
 } from '../data/road-companion-constants';
+import { BINDING_OFFERS_END_AT_DOOM } from '../data/loop-shape';
 
 /** How the candidate is tied to the First: the latest scene they shared. */
 export interface CompanionTie {
@@ -416,7 +417,7 @@ export function companionPrice(
 export interface CompanionOfferStatus {
   readonly due: boolean;
   /** The first rule that said no, or null when due. */
-  readonly blockedBy: 'no_first' | 'court_full' | 'too_soon_after_last' | 'too_few_scenes' | 'too_soon_after_bond' | 'too_few_people' | 'error' | null;
+  readonly blockedBy: 'no_first' | 'court_full' | 'age_too_late' | 'too_soon_after_last' | 'too_few_scenes' | 'too_soon_after_bond' | 'too_few_people' | 'error' | null;
   readonly boundMortals: number;
   readonly firstScenes: number;
   readonly ticksSinceLastOffer: number | null;
@@ -439,6 +440,8 @@ export function companionOfferStatus(state: GameState): CompanionOfferStatus {
       .filter(r => r.actorId === firstId && !isRoutineChapter(r)).length;
     const seen = { boundMortals, firstScenes, ticksSinceLastOffer, candidates: base.candidates };
     if (boundMortals >= COMPANION_COURT_MAX) return { ...seen, due: false, blockedBy: 'court_full' };
+    // Autumn has begun: a mortal bound now has too little of the age left for an arc.
+    if ((Number(state.doomClock?.progress) || 0) >= BINDING_OFFERS_END_AT_DOOM) return { ...seen, due: false, blockedBy: 'age_too_late' };
     if (ticksSinceLastOffer !== null && ticksSinceLastOffer < COMPANION_OFFER_GAP_TICKS) return { ...seen, due: false, blockedBy: 'too_soon_after_last' };
     if (firstScenes < COMPANION_FIRST_OFFER_MIN_SCENES) return { ...seen, due: false, blockedBy: 'too_few_scenes' };
     const firstThread = graph.getOutgoingEdges(ascendantId, 'thread').find(e => e.target === firstId);

@@ -52,6 +52,8 @@ import { getLocationNodes } from '../src/engine/sublocationShape';
 import { hexDistance } from '../src/lib/hexMath';
 import { ageSeasonIndex, AGE_SEASON_ENDS } from '../src/engine/ageSeason';
 import { recordJourneyChoice } from '../src/engine/journeyEngine';
+import { companionOfferDue, bindRoadCompanion } from '../src/engine/roadCompanions';
+import { COMPANION_BEAT_ID } from '../src/data/road-companion-constants';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -74,6 +76,8 @@ const aftermathOut = argv.includes('--aftermath');
 const economyOut = argv.includes('--economy');
 /** `--cards K`: the test player plays at most K priced cards a step (default: every card it can pay for). */
 const cardsMax = Number(arg('--cards') ?? Infinity);
+/** `--cardsLate K`: from the age's autumn on the player plays at most K priced cards a step (default: as `--cards`). */
+const cardsLateMax = Number(arg('--cardsLate') ?? cardsMax);
 /** `--defend`: with `--claim`, the test player pays to undo a rival's contest or desecration at once. */
 const defend = argv.includes('--defend');
 /**
@@ -82,6 +86,13 @@ const defend = argv.includes('--defend');
  * each one speeds the Doom for the rest of the age. A standard player leaves them (default).
  */
 const bargain = argv.includes('--bargain');
+/**
+ * `--offers N`: the player binds mortals the way the game offers them ("Who else will you bind?",
+ * `roadCompanions.ts`): when an offer is due it takes the first person offered and pays the price,
+ * until it holds N mortals beside the First. Use with `--bound 0`, so the game starts with the
+ * First alone as a real game does. An offer the pool cannot pay for is passed and comes again a gap later.
+ */
+const offersMax = Number(arg('--offers') ?? 0);
 const DEFEND_COST = 4;
 /**
  * `--claim N`: the player also takes places. Every 60 ticks from tick 30 it consecrates the nearest
@@ -90,7 +101,8 @@ const DEFEND_COST = 4;
  * a deepening the pools cannot pay for is skipped. It answers "does holding places pay?".
  */
 const claimMax = Number(arg('--claim') ?? 0);
-const CLAIM_COST = 5, DEEPEN_COST = 3, CLAIM_EVERY = 60, CLAIM_FROM = 30, DEEPEN_EVERY = 30;
+/** `--claimEvery T`: ticks between two claims (default 60, five days). */
+const CLAIM_COST = 5, DEEPEN_COST = 3, CLAIM_EVERY = Number(arg('--claimEvery') ?? 60), CLAIM_FROM = 30, DEEPEN_EVERY = 30;
 const quietLog = console.log;
 console.log = () => {}; console.warn = () => {};
 
@@ -155,6 +167,23 @@ for (const seed of seeds) {
   let returnTick: number | null = null, stepsAfterReturn = 0;
   const openAtReturn = new Map<string, { template: string; closedAfter: number | null }>();
   /**
+   * Loops (`pace.loops`): what one turn of each of the game's loops took in this game, for the loop
+   * model (`npm run model:loops`). A story is one non-routine action of a held mortal, from its start
+   * to its resolution; `asked` is how many of its steps stopped for the player.
+   */
+  const storyLog = new Map<string, { actor: string; t0: number; t1: number | null; steps: number; asked: number; won: boolean | null }>();
+  const cardTakenAtTick: number[] = [];
+  /** `--offers`: the tick each mortal was bound from an offer, and every offer as `tick:bound|passed`. */
+  const boundByOffer: number[] = [];
+  const offerLog: string[] = [];
+  /** Asked story steps, as `[tick, season, mortals held then]`, and the pools' fill when each was asked. */
+  const askedAt: number[][] = [];
+  const tierAtTick = new Map<string, number[]>();
+  const poolFillByDay: number[] = [];
+  /** Win paths every six days, as `tick:legend/dominion/apotheosis`. */
+  const winPathsLog: string[] = [];
+  const med = (xs: number[]) => { if (!xs.length) return null; const a = [...xs].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+  /**
    * Answer every waiting journey vision the way the game's own screen does (`recordJourneyChoice`,
    * then the price from the primary pool): the first choice the pool can pay for. Without this the
    * First never leaves her Call in a simulated game, because a vision waits for the player.
@@ -187,6 +216,11 @@ for (const seed of seeds) {
       const live = (state.unifiedActions ?? []).find((x: any) => x.actionId === a0.actionId);
       if (!live || live.resolved || !isPlayerHoldLive(live, state.graph, state.tick)) continue;
       heldSteps++;
+      if (!isRoutineTemplate(live.templateId)) {
+        let sl = storyLog.get(live.actionId);
+        if (!sl) { sl = { actor: live.actorId, t0: Number(live.startTick ?? state.tick), t1: null, steps: 0, asked: 0, won: null }; storyLog.set(live.actionId, sl); }
+        sl.asked++;
+      }
       const played: string[] = [];
       const bySphere: Record<string, number> = {};
       let pool = state.essencePool;
@@ -209,12 +243,12 @@ for (const seed of seeds) {
         });
         let pricedPlayed = 0;
         const isChore = isRoutineTemplate(live.templateId);
-        if (isChore) choreSteps++; else { storySteps++; if (returnTick !== null) stepsAfterReturn++; stepsBySeason[ageSeasonIndex(state.doomClock?.progress ?? 0)]++; }
+        if (isChore) choreSteps++; else { askedAt.push([state.tick, ageSeasonIndex(state.doomClock?.progress ?? 0), held.size - ends.size]); storySteps++; if (returnTick !== null) stepsAfterReturn++; stepsBySeason[ageSeasonIndex(state.doomClock?.progress ?? 0)]++; }
         handAsked += ((phase?.cards ?? []) as any[]).reduce((x, c) => x + Math.max(0, c.essenceCost ?? 0), 0);
         handCards += ((phase?.cards ?? []) as any[]).filter((c) => (c.essenceCost ?? 0) > 0).length;
         for (const c of (phase?.cards ?? []) as any[]) {
           // `--cards K`: a player who plays at most K priced cards a step, like a person does.
-          if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= cardsMax) continue;
+          if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= (ageSeasonIndex(state.doomClock?.progress ?? 0) >= 2 ? cardsLateMax : cardsMax)) continue;
           if (c.job === 'doom') { if (!bargain) continue; doomCardsPlayed++; }
           if ((c.essenceCost ?? 0) > 0) pricedPlayed++;
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
@@ -255,13 +289,46 @@ for (const seed of seeds) {
       [...AGE_SEASON_ENDS, 1].forEach((end, k) => { if (seasonEndedAtTick[k] === null && Number(d.progress ?? 0) >= end) seasonEndedAtTick[k] = state.tick; });
     }
     if (play) { playHeldSteps(); answerVisions(); } else state = unattended(state);
+    if (offersMax > 0) {
+      const offered = companionOfferDue(state);
+      if (offered && offered.length) {
+        let boundName: string | null = null;
+        if (boundByOffer.length < offersMax) {
+          const r = bindRoadCompanion(state, offered.map(c => c.agentId), offered[0].agentId);
+          if (r.bound) { state = r.state; held.set(offered[0].agentId, nameOf(state.graph.getNode(offered[0].agentId))); boundName = held.get(offered[0].agentId) ?? null; boundByOffer.push(state.tick); touchStructure(runtime); }
+        }
+        offerLog.push(`${state.tick}:${boundName ? 'bound' : 'passed'}`);
+        const beats: any = state.ascendantBeats ?? { history: [] };
+        state = { ...state, ascendantBeats: { ...beats, history: [...(beats.history ?? []), { beatId: COMPANION_BEAT_ID, kind: 'offering', resolvedTurn: state.tick, outcome: boundName ? 'bound' : 'passed', grantedActionIds: [], seededNodeIds: [] }] } };
+      }
+    }
     if (returnTick !== null) for (const [id, o] of openAtReturn) if (o.closedAfter === null && ((state.unifiedActions ?? []) as any[]).some(a => a.actionId === id && a.resolved)) o.closedAfter = state.tick - returnTick;
     // The bot takes the first card of every offer a won story makes (engine/cardDeck.ts).
     if (play) for (const offer of (state.pendingCardOffers ?? []) as any[]) {
       const { taken, ...patch } = takeOfferedCard(state, offer.id, offer.cardIds[0] ?? null);
       state = { ...state, ...patch };
+      if (taken) cardTakenAtTick.push(state.tick);
     }
     ranTo = state.tick;
+    for (const a of (state.unifiedActions ?? []) as any[]) {
+      if (!held.has(a.actorId) || isRoutineTemplate(a.templateId)) continue;
+      let sl = storyLog.get(a.actionId);
+      if (!sl) { sl = { actor: a.actorId, t0: Number(a.startTick ?? state.tick), t1: null, steps: 0, asked: 0, won: null }; storyLog.set(a.actionId, sl); }
+      if (a.resolved && sl.t1 === null) { sl.t1 = state.tick; sl.steps = (a.stepOutcomes ?? []).length; sl.won = !(LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome); }
+    }
+    for (const e of state.graph.getOutgoingEdges(state.ascendantId, 'thread') as any[]) {
+      if (!held.has(e.target)) continue;
+      const tier = Number(e.properties?.tier ?? 0);
+      const seenTiers = tierAtTick.get(e.target) ?? [];
+      while (seenTiers.length < tier) seenTiers.push(state.tick);
+      tierAtTick.set(e.target, seenTiers);
+    }
+    if (state.tick % 72 === 0) { try { const w = measureWinPaths(state) as any[]; winPathsLog.push(`${state.tick}:${w.map(x => x.current).join('/')}`); } catch { /* reading only */ } }
+    if (state.tick % 12 === 0) {
+      const capNow = computeMaxEssence(state.graph, state.ascendantId);
+      const poolsNow = Object.values(state.essencePool ?? {}) as number[];
+      poolFillByDay.push(Number((poolsNow.reduce((x, y) => x + (Number(y) || 0), 0) / Math.max(1, capNow * poolsNow.length)).toFixed(2)));
+    }
     if (claimMax > 0) {
       const pay = (cost: number): boolean => {
         const pool = { ...state.essencePool } as Record<string, number>;
@@ -370,6 +437,32 @@ for (const seed of seeds) {
       doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(doomFed.toFixed(1)), doomCardsPlayed, marksAtTick,
       phase: state.phase,
       visions, returnEnding,
+      loops: (() => {
+        const seasonAt = (t: number) => { let k = 0; while (k < 3 && seasonEndedAtTick[k] !== null && t >= (seasonEndedAtTick[k] as number)) k++; return k; };
+        const done = [...storyLog.values()].filter(x => x.t1 !== null) as { actor: string; t0: number; t1: number; steps: number; asked: number; won: boolean }[];
+        const askedStories = done.filter(x => x.asked > 0);
+        const gaps: number[] = [];
+        for (const id of held.keys()) {
+          const mine = askedStories.filter(x => x.actor === id).sort((x, y) => x.t0 - y.t0);
+          for (let k = 1; k < mine.length; k++) gaps.push(mine[k].t0 - mine[k - 1].t1);
+        }
+        const perMortal = [...held.keys()].map(id => askedStories.filter(x => x.actor === id).length);
+        return {
+          stories: done.length, storiesAsked: askedStories.length, storiesAlone: done.length - askedStories.length,
+          askedPerMortal: perMortal, askedWon: askedStories.filter(x => x.won).length,
+          stepsPerAskedStory: med(askedStories.map(x => x.steps)), askedStepsPerStory: Number((askedStories.reduce((x, y) => x + y.asked, 0) / Math.max(1, askedStories.length)).toFixed(2)),
+          storyTicks: med(askedStories.map(x => x.t1 - x.t0)), gapTicks: med(gaps),
+          storyStartsByWeek: [0, 1, 2, 3, 4].map(w => askedStories.filter(x => Math.floor(x.t0 / 84) === w).length),
+          cardTakenAtTick, tierAtTick: [...tierAtTick.values()], poolFillByDay,
+          boundByOffer, offerLog, winPathsLog,
+          storiesAskedBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k).length),
+          storiesWonBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k && x.won).length),
+          seasonDays: [0, 1, 2, 3].map(k => { const from = k === 0 ? 0 : seasonEndedAtTick[k - 1]; const to = seasonEndedAtTick[k] ?? ranTo; return from === null ? null : Number(((to - from) / 12).toFixed(1)); }),
+          lostAtTick: [...ends.values()].map(e => e.tick),
+          // The longest wait between two asked story steps, in ticks, in each season.
+          longestWaitBySeason: [0, 1, 2, 3].map(k => { const ts = askedAt.filter(x => x[1] === k).map(x => x[0]); let w = 0; for (let j = 1; j < ts.length; j++) w = Math.max(w, ts[j] - ts[j - 1]); return w; }),
+        };
+      })(),
       winter: { returnTick, closedAtTick: state.tick, stepsAfterReturn, openAtReturn: [...openAtReturn.values()] },
       legendWins: (() => { try { return (measureWinPaths(state) as any[]).find(p => p.id === 'legend')?.current ?? null; } catch { return null; } })(),
     },
