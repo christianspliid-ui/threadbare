@@ -18,7 +18,7 @@
  * the bond (`unknown_beat`).
  *
  * ─── Constants ───────────────────────────────────────────────────
- * | OPENING_REVEAL_TABLE         | 23 rows   | Which surface waits for which trigger |
+ * | OPENING_REVEAL_TABLE         | 25 rows   | Which surface waits for which trigger |
  * | QUIET_FIRST_MAP              | true      | The Chronicle, the Crossroads and the unused pools wait (2026-12-16); false restores the full first map |
  * | OPENING_REVEAL_CEILING_TICKS | 200       | Ticks after the bond when every row is ready (THR-2060: they still arrive one at a time) |
  * | OPENING_REVEAL_CHAPTERS_PER_ARRIVAL | 2   | Closed First chapters between two arrivals (THR-2060) |
@@ -53,7 +53,10 @@ export type OpeningRevealSurfaceId =
   | 'lens_threads'
   | 'lens_trade'
   | 'crossroads'
-  | 'essence_all';
+  | 'essence_all'
+  /** 2026-12-22: the Move button and the circle's line wait for the Move lesson (`lessons-content.ts`). */
+  | 'move'
+  | 'gods_circle';
 
 export type OpeningRevealTrigger =
   | { readonly kind: 'bond' }
@@ -69,7 +72,9 @@ export type OpeningRevealTrigger =
    * THR-2265: once the game has named the Mandate — the Seat gift, or the first
    * chapter that credits it (`mandateNamed`, `src/engine/mandateNamed.ts`).
    */
-  | { readonly kind: 'mandate_named' };
+  | { readonly kind: 'mandate_named' }
+  /** 2026-12-22: once this lesson has opened (`engine/lessons.ts`). No newLabel: its gift announces it. */
+  | { readonly kind: 'lesson'; readonly lesson: import('./lessons-content').LessonId };
 
 export interface OpeningRevealRow {
   readonly surface: OpeningRevealSurfaceId;
@@ -122,6 +127,9 @@ export const OPENING_REVEAL_TABLE: readonly OpeningRevealRow[] = [
   { surface: 'threads', trigger: BOND },
   { surface: 'settings', trigger: BOND },
   { surface: 'read_threads', trigger: BOND },
+  // The god stands with the First until her first story has closed; then it learns to walk.
+  { surface: 'move', trigger: { kind: 'lesson', lesson: 'move' } },
+  { surface: 'gods_circle', trigger: { kind: 'lesson', lesson: 'move' } },
   // While the gauge is hidden it has nothing to announce, so it does not queue.
   // THR-2062: no newLabel — the gauge appears with its first-use caption once a mortal
   // on *Lives on* gives it something to show, and never takes an arrival slot.

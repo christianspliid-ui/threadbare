@@ -154,6 +154,8 @@ function HandBody({ vm, shown, newly, handRest, onMove, onInvestiture }: GodRail
   return (
     <HandSection
       hand={vm.hand}
+      showMove={shown('move')}
+      moveNewlyRevealed={newly('move')}
       showInvestiture={shown('investiture')}
       investitureNewlyRevealed={newly('investiture')}
       onMove={onMove}

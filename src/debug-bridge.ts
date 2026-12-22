@@ -3362,6 +3362,21 @@ if (import.meta.env.DEV) {
      * Held ground (`engine/heldGround.ts`): every place held for the god, and how the
      * named mortal (default: the First) stands to the nearest one.
      */
+    /** The lessons' ledger (`engine/lessons.ts`): what has opened, what is done, and the cards held. */
+    getLessons: async () => {
+      const state = _gameStateProvider?.();
+      if (!state) return null;
+      const { readLessonLedger, lessonHidesControl } = await import('./engine/lessons');
+      return {
+        tick: state.tick,
+        ledger: readLessonLedger(state.graph, state.ascendantId),
+        moveHidden: lessonHidesControl(state, 'move'),
+        staged: state.openingRevealStaged === true,
+        bondTick: state.doomClock?.wokeAtTick ?? null,
+        pendingBeat: state.ascendantBeats?.pending?.beatId ?? null,
+        cards: (state.unlockedActionIds ?? []).filter(id => id.startsWith('loc.')),
+      };
+    },
     getHeldGround: async (agentId?: string) => {
       const state = _gameStateProvider?.();
       if (!state) return null;

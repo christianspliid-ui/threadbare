@@ -74,6 +74,8 @@ import {
 } from './groups/groupQueries';
 import { DRAW_TOGETHER_MIN_THREADED_FOR_UNLOCK } from '../data/group-constants';
 import { isBrokenMortal } from './brokenState';
+import { stepLessons } from './lessons';
+import { LESSONS_ENABLED } from '../data/lessons-content';
 
 type EmitInput = Parameters<typeof emitTrace>[0];
 
@@ -250,7 +252,9 @@ export function phaseAscendantProgression(state: GameState): Partial<GameState> 
   // whose remedy names the spine as in scope). It takes an empty slot between two spine
   // gifts instead; the next gift waits for it like it waits for any pending beat.
   const canEnqueueDuringSpine = !!beats && !beats.pending;
-  if (canEnqueueDuringSpine && !pending && !firedMilestones.includes(WELLSPRING_MILESTONE_BEAT_ID)) {
+  // 2026-12-22: with the lessons on, the five verbs arrive one lesson at a time
+  // (`stepLessons` below) and the Wellspring gift is never offered.
+  if (!LESSONS_ENABLED && canEnqueueDuringSpine && !pending && !firedMilestones.includes(WELLSPRING_MILESTONE_BEAT_ID)) {
     const woke = resolveDoomWokeAtTick(state.doomClock);
     if (woke !== null && turn >= woke + WELLSPRING_MILESTONE_TICKS_AFTER_BOND) {
       offerOrSkipGrantMilestone(
@@ -593,6 +597,19 @@ export function phaseAscendantProgression(state: GameState): Partial<GameState> 
   // its key gifts, which take an empty slot one per RUNG_GIFT_SPACING. Checked after the
   // milestones (they name rarer moments) and before the Director, so a key gift wins an
   // empty slot over an offering.
+  // The lessons (2026-12-22): the god's own controls, one at a time, each opened by
+  // doing the one before. Like the Wellspring they do not wait for the spine to end.
+  const lesson = stepLessons(state, canEnqueueDuringSpine && !pending, turn);
+  if (lesson.pending) {
+    pending = lesson.pending;
+    if (lesson.chronicle) {
+      newChronicle.push({
+        ...lesson.chronicle,
+        promptContext: { actors: [ascId], location: '', sphere: primarySphere, mood: 'reverent' },
+      });
+    }
+  }
+
   const ladder = stepGodProgression(state, canEnqueue && !pending, turn);
   if (ladder.pending) {
     pending = ladder.pending;
@@ -609,6 +626,7 @@ export function phaseAscendantProgression(state: GameState): Partial<GameState> 
   }
   const patch: Partial<GameState> = {};
   if (ladder.godProgression) patch.godProgression = ladder.godProgression;
+  if (lesson.unlockedActionIds) patch.unlockedActionIds = [...lesson.unlockedActionIds];
   if (pending && beats) {
     patch.ascendantBeats = { ...beats, pending, lastBeatTurn: turn };
   }

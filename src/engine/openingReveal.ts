@@ -50,6 +50,8 @@ import { resolveDoomWokeAtTick } from './doomClock';
 import { isEncounterAction, isRoutineChapter } from './chapterArchive';
 import { isRoutineTemplate } from './attentionCadence';
 import { mandateNamed } from './mandateNamed';
+import { readLessonLedger } from './lessons';
+import { LESSONS_ENABLED } from '../data/lessons-content';
 
 export type OpeningRevealReason =
   | 'not_staged'
@@ -67,6 +69,7 @@ export type OpeningRevealReason =
   | 'no_beat_state'
   | 'unknown_beat'
   | `gift:${string}`
+  | `lesson:${string}`
   | `waiting:${string}`;
 
 export interface OpeningRevealRowState {
@@ -176,6 +179,13 @@ function rowState(
 ): OpeningRevealRowState {
   const t = row.trigger;
   if (t.kind === 'bond') return { revealed: true, reason: 'at_bond' };
+  if (t.kind === 'lesson') {
+    // A staged game always runs the lessons, so an empty ledger here is the moment
+    // between the bond and the first tick: closed, not "a game without lessons".
+    return !LESSONS_ENABLED || readLessonLedger(state.graph, state.ascendantId).openedAt[t.lesson] !== undefined
+      ? { revealed: true, reason: `lesson:${t.lesson}` }
+      : { revealed: false, reason: `waiting:lesson:${t.lesson}` };
+  }
   // Rivals wait for a real act even past the ceiling: the top bar's Rivals item is
   // gated on the same act (`useFirstScreenReveal`), so an earlier arrival would
   // announce a panel that cannot show.

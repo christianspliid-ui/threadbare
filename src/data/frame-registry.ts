@@ -121,7 +121,7 @@ export interface GodRailSectionDef {
   order: number;
   label: string;
   tooltipId: string | null;
-  /** The opening-reveal surfaces this section claims (essence claims Attention; the hand claims Investiture). */
+  /** The opening-reveal surfaces this section claims (essence claims Attention; the hand claims Investiture, and Move with the circle it brings). */
   revealSurfaces: readonly OpeningRevealSurfaceId[];
   /** False for covenants, signatures and hooks: an empty section does not render (THR-1814 rule 4). */
   rendersWhenEmpty: boolean;
@@ -141,7 +141,7 @@ export interface GodRailSectionDef {
 export const GOD_RAIL_SECTIONS: readonly GodRailSectionDef[] = [
   { id: 'identity', place: 'pinned', order: 1, label: GOD_RAIL_LABELS.identity, tooltipId: 'ui.ascendant_name', revealSurfaces: ['identity'], rendersWhenEmpty: true, icon: null },
   { id: 'essence', place: 'pinned', order: 2, label: GOD_RAIL_LABELS.essence, tooltipId: null, revealSurfaces: ['essence', 'attention', 'essence_all'], rendersWhenEmpty: true, icon: 'essence' },
-  { id: 'hand', place: 'fill', order: 3, label: GOD_RAIL_LABELS.hand, tooltipId: 'ui.your_cards', revealSurfaces: ['hand', 'investiture'], rendersWhenEmpty: true, icon: 'cards' },
+  { id: 'hand', place: 'fill', order: 3, label: GOD_RAIL_LABELS.hand, tooltipId: 'ui.your_cards', revealSurfaces: ['hand', 'investiture', 'move', 'gods_circle'], rendersWhenEmpty: true, icon: 'cards' },
   { id: 'reaches', place: 'folded', order: 4, label: GOD_RAIL_LABELS.reaches, tooltipId: 'ui.reaches', revealSurfaces: ['reaches', 'dominion'], rendersWhenEmpty: true, icon: null },
   { id: 'mandate', place: 'folded', order: 5, label: GOD_RAIL_LABELS.mandate, tooltipId: 'ui.mandate', revealSurfaces: ['mandate'], rendersWhenEmpty: true, icon: 'mandate' },
   { id: 'covenants', place: 'folded', order: 6, label: GOD_RAIL_LABELS.covenants, tooltipId: 'ui.covenant', revealSurfaces: [], rendersWhenEmpty: false, icon: null },

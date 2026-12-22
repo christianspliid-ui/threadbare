@@ -297,6 +297,23 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "the lessons",
+      "date": "2026-12-22",
+      "commit": null,
+      "changed": [
+        "The first map holds one mortal and nothing of the god's own: no Move button, no circle line. The god stands where the First stands until her first story has closed.",
+        "Then the god's controls come one at a time, each when the one before has been used: walk (Move and the circle), claim a place (First Devotion alone), tend it (Tended Ground), and the two finding cards at the second place. A player who does nothing still gets each after a short wait.",
+        "The five place cards no longer arrive together on a timer. Held Against Them is handed over the moment a rival first presses on a place you hold."
+      ],
+      "aimed": [
+        "first-scene",
+        "trips",
+        "agent-verdict"
+      ],
+      "said": "Asked for it 2026-12-22: \"people need an onboarding where they learn how to manipulate a single mortal. They learn how to move their god around and take control of the map, build things in the map, create line of sight, and so on. So again, think about sort of the building the tutorial into how the game slowly uncovers new functionality, right?\"",
+      "verdict": null
     }
   ]
 }

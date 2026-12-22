@@ -1,4 +1,5 @@
 import { buildHexPlaceHovers, hexOwnPlaceId } from '../../engine/views/hexPlaceHover';
+import { lessonHidesControl } from '../../engine/lessons';
 import { useState, useCallback, useMemo, useEffect, useRef, type DragEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { CosmologyProfile, SphereName } from '../../types';
@@ -1741,7 +1742,8 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     onToggle: handleHotkeyToggleRunning,
     onSpeedChange: setSpeed,
     onStep: doTick,
-    onMoveClick: handleAvatarMoveClick,
+    // The M key waits for the Move lesson like the button does.
+    onMoveClick: lessonHidesControl(gameState, 'move') ? undefined : handleAvatarMoveClick,
     onToggleLens: toggleMapLens,
     // THR-1893: L folds the Ledger rail, or toggles its flyout while the Inspector is open.
     onLedgerKey: handleLedgerKey,

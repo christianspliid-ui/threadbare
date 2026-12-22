@@ -6,7 +6,14 @@
  *  - Source upkeep is charged from the primary sphere; an unpaid source stalls.
  *  - The held-ground milestone grants the four orphaned income cards.
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// 2026-12-22: the lessons replace the Wellspring gift (`lessons.test.ts` covers them).
+// This file keeps the switch-off path honest: with the lessons off, the old gift stands.
+vi.mock('../../data/lessons-content', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../data/lessons-content')>()),
+  LESSONS_ENABLED: false,
+}));
 import { WorldGraph } from '../graph';
 import { phaseAscendantProgression } from '../phaseAscendantProgression';
 import { phaseEssenceSources } from '../phaseEssenceSources';
