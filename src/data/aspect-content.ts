@@ -19,11 +19,13 @@
 
 /**
  * Ticks a thread must hold at tier 4 (Enthralled) before the apotheosis
- * capstone can seed: three days on top of the 168-tick climb to tier 4, so a
- * mortal bound by day 8 can be offered it before the First's Return (about day 24).
- * Was 60 on a 300-tick climb, which no one-year age could reach. (12 ticks/day.)
+ * capstone can seed: five days on top of the 168-tick climb to tier 4 (was a
+ * 300-tick climb, which no one-year age could reach). The First is offered it by
+ * her journey, after the Ordeal; for anyone else this hold means only a mortal bound
+ * by day 4 can be offered it before the Return, so a second aspect stays rare. At 36
+ * five of six simulated games ended with one or two aspects. (12 ticks/day.)
  */
-export const ASPECT_ELIGIBILITY_TICKS = 36;
+export const ASPECT_ELIGIBILITY_TICKS = 60;
 
 /**
  * Cooldown after a refused or failed apotheosis before the offer can

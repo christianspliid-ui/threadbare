@@ -264,10 +264,10 @@ export const APOTHEOSIS_HAND_MAX = 10;
 export const APOTHEOSIS_HAND_MAX_TOTAL_DELTA = 0.9;
 /**
  * The premonition's lead: it fires once the Apotheosis offer is this many ticks
- * away or closer (the eligibility hold, `ASPECT_ELIGIBILITY_TICKS`, is 36), so a
+ * away or closer (the eligibility hold, `ASPECT_ELIGIBILITY_TICKS`, is 60), so a
  * god sees it when the hold starts and can save essence. @range 1–120
  */
-export const APOTHEOSIS_PREMONITION_LEAD_TICKS = 36;
+export const APOTHEOSIS_PREMONITION_LEAD_TICKS = 60;
 
 // ─── Rekindle the Thread ─────────────────────────────────────────────
 
