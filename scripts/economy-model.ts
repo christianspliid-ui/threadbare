@@ -65,10 +65,15 @@ export const MEASURED = {
    * that was the test player taking the Bargain, which then doubled the Doom's rate, twice a game.)
    */
   doomFedPerTick: 0.28,
-  /** Story steps a held mortal brings a day. Alone 1.03 and 1.13; three mortals 1.1, 1.0, 0.73. */
-  stepsPerMortalDay: 1.0,
-  /** A lone mortal is in a scene a little more often (1.03 and 1.13 a day). */
-  stepsPerDayAlone: 1.08,
+  /**
+   * Story steps a day once the god holds two mortals or more. Since the chapter clock
+   * (`data/loop-shape.ts`, 2026-12-22) the stops no longer go with the number held: six games with
+   * three mortals and two with four gave 2.0 to 2.3 a day from summer on (22 to 27 steps in a
+   * summer of 10.7 days). Before it each mortal brought about one a day.
+   */
+  stepsPerDayShared: 2.15,
+  /** The First alone: 13, 8 and 6 steps in a seven-day spring (she walks to her stories). */
+  stepsPerDayAlone: 1.25,
   /** Essence all priced cards in one hand cost together. 15,400 essence asked over 598 steps. */
   handAskPerStep: 25.8,
   /** Priced cards in a hand. 2,370 over 598 steps. */
@@ -130,16 +135,16 @@ export function ageClosesAtTick(policy: Pick<Policy, 'ends'>): number {
 }
 
 export const POLICIES: Record<string, Policy> = {
-  /** Middle of the road: a second mortal when the first offer comes (day 6), a third at the next (day 12); one card on a step and a second on every other; four places, kept; one mortal of three lost. */
-  standard: { name: 'standard', bindDays: [0, 6, 12], cardsPerStep: 1.5, places: 4, firstClaimDay: 4, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [16], ends: 'return' },
+  /** Middle of the road: a second mortal when the first offer comes (day 4), a third at the next (day 8); one card on a step and a second on every other; four places, kept; one mortal of three lost. */
+  standard: { name: 'standard', bindDays: [0, 4, 8], cardsPerStep: 1.5, places: 4, firstClaimDay: 4, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [16], ends: 'return' },
   /** The first simulated policy: the First alone, one card a step, no places. */
   alone: { name: 'alone', bindDays: [0], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [], ends: 'doom' },
   /** The second simulated policy: three mortals from the start, one card a step, a claim every five days, tended and defended. */
   three: { name: 'three', bindDays: [0, 0, 0], cardsPerStep: 1, places: 5, firstClaimDay: 2.5, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [13], ends: 'return' },
   /** Holds back: one mortal more, one card a step, no map play. */
-  frugal: { name: 'frugal', bindDays: [0, 6], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [], ends: 'doom' },
+  frugal: { name: 'frugal', bindDays: [0, 4], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [], ends: 'doom' },
   /** Spends on everything: every offer taken, two cards a step, a place every three days. */
-  greedy: { name: 'greedy', bindDays: [0, 6, 12, 18], cardsPerStep: 2.5, places: 8, firstClaimDay: 3, daysBetweenClaims: 3, tend: true, defend: true, lostDays: [14, 20], ends: 'return' },
+  greedy: { name: 'greedy', bindDays: [0, 4, 8, 12], cardsPerStep: 2.5, places: 8, firstClaimDay: 3, daysBetweenClaims: 3, tend: true, defend: true, lostDays: [14, 20], ends: 'return' },
 };
 
 export interface Day {
@@ -174,7 +179,9 @@ export interface Day {
 
 function tierAfter(ticksHeld: number): Tier {
   let tier: Tier = 1;
-  for (const t of [2, 3, 4] as const) if (ticksHeld >= TIER_PROMOTION_THRESHOLDS[t]) tier = t;
+  // Each threshold is the time spent at the tier below, so they add up.
+  let need = 0;
+  for (const t of [2, 3, 4] as const) { need += TIER_PROMOTION_THRESHOLDS[t]; if (ticksHeld >= need) tier = t; }
   return tier;
 }
 
@@ -248,7 +255,7 @@ export function runModel(policy: Policy): Day[] {
     if (policy.defend) spendMap += sanctity.length * MEASURED.contestsPerPlaceDay * PRICE.defend;
     e -= spendBind + spendMap;
 
-    const steps = bound.length === 1 ? MEASURED.stepsPerDayAlone : bound.length * MEASURED.stepsPerMortalDay;
+    const steps = bound.length === 1 ? MEASURED.stepsPerDayAlone : MEASURED.stepsPerDayShared;
     const wantCards = steps * cardSpendPerStep(policy.cardsPerStep);
     const spendCards = Math.max(0, Math.min(wantCards, e));
     e -= spendCards;

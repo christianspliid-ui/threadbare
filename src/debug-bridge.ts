@@ -1941,9 +1941,8 @@ if (import.meta.env.DEV) {
     getAttentionCadence: async (agentId?: string) => {
       const state = _gameStateProvider?.();
       if (!state) return { error: 'Game state not available — is the game loaded?' };
-      const { isRoutineTemplate, resolveAttentionMode, storyBreathRemaining, storyDroughtTicks, storyTellings, isTellingsCapRelaxed } = await import('./engine/attentionCadence');
+      const { isRoutineTemplate, resolveAttentionMode, storyBreathRemaining, storyBreathTicks, storyDroughtTicks, storyTellings, isTellingsCapRelaxed } = await import('./engine/attentionCadence');
       const { PAUSED_STORY_MAX_TELLINGS } = await import('./data/agent-behavior-constants');
-      const { PAUSED_STORY_BREATH_TICKS } = await import('./types/encounterVisibility');
       const { graph, ascendantId, tick } = state;
       const thread = agentId
         ? graph.getIncomingEdges(agentId, 'thread').find(e => e.source === ascendantId)
@@ -1961,7 +1960,7 @@ if (import.meta.env.DEV) {
         storedAttentionMode: props.attentionMode ?? null,
         lastStoryChapterEndTick: props.lastStoryChapterEndTick ?? null,
         breathRemaining: storyBreathRemaining(graph, thread.target, tick),
-        breathTicks: PAUSED_STORY_BREATH_TICKS,
+        breathTicks: storyBreathTicks(graph, thread.target),
         routineActive: live.filter(a => isRoutineTemplate(a.templateId)).length,
         storyActive: live.filter(a => !isRoutineTemplate(a.templateId)).length,
         lastStoryChapterStartTick: props.lastStoryChapterStartTick ?? null,
