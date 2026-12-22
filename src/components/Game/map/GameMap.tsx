@@ -44,6 +44,7 @@ import { hexKey } from '../../../lib/hexKey';
 import { MAP_PAN_DIRECTIONS, type MapCommandId } from '../../../data/map-commands';
 import { resolveFirstHex, resolveMortalHex, resolveSeatHex } from '../../../engine/views/map/focusTargets';
 import { buildStoryScenes, storyScenesSignature, type MapStorySceneVM } from '../../../engine/views/map/storyMarkers';
+import { lessonHidesControl } from '../../../engine/lessons';
 import { GODS_CIRCLE_ENABLED, godsCircleRadius, presenceHex } from '../../../engine/godsCircle';
 import { HELD_GROUND_ENABLED, HELD_GROUND_REACH, heldPlaces } from '../../../engine/heldGround';
 import { buildHeldMortals, heldMortalsSignature, type MapHeldMortalVM } from '../../../engine/views/map/heldMortals';
@@ -260,10 +261,12 @@ export function GameMap({
   // The god's circle of influence — where the presence stands and how far its hand is strongest.
   const godsCircleCentre = presenceHex(gameState.graph, gameState.ascendantId);
   const godsCircleRadiusNow = godsCircleRadius(gameState);
+  // The circle's line arrives with the Move lesson (`engine/lessons.ts`).
+  const circleWaits = lessonHidesControl(gameState, 'move');
   const godsCircle = useMemo(
-    () => (GODS_CIRCLE_ENABLED && godsCircleCentre ? { centre: { col: godsCircleCentre.col, row: godsCircleCentre.row }, radius: godsCircleRadiusNow } : null),
+    () => (GODS_CIRCLE_ENABLED && godsCircleCentre && !circleWaits ? { centre: { col: godsCircleCentre.col, row: godsCircleCentre.row }, radius: godsCircleRadiusNow } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the hex's numbers, not the object read each render
-    [godsCircleCentre?.col, godsCircleCentre?.row, godsCircleRadiusNow],
+    [godsCircleCentre?.col, godsCircleCentre?.row, godsCircleRadiusNow, circleWaits],
   );
 
   // Held ground — the places held for the god. The map rebuilds its line only when their hexes change.

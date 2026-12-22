@@ -60,6 +60,9 @@ export type HandRest = 'encounter' | 'moment' | null;
 export interface HandSectionProps {
   hand: GodRailHand;
   /** THR-1837 — Investiture arrives with The Seat. */
+  /** The Move lesson has opened (`lessons-content.ts`). Absent: shown. */
+  showMove?: boolean;
+  moveNewlyRevealed?: boolean;
   showInvestiture: boolean;
   investitureNewlyRevealed?: boolean;
   onMove?: () => void;
@@ -220,7 +223,7 @@ function CardRow({ card, rest, armed }: { card: HandCardVM; rest: HandRest; arme
   );
 }
 
-export function HandSection({ hand, showInvestiture, investitureNewlyRevealed = false, onMove, onInvestiture, rest }: HandSectionProps) {
+export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, showInvestiture, investitureNewlyRevealed = false, onMove, onInvestiture, rest }: HandSectionProps) {
   const armedId = useArmedCard();
   const regionRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -323,9 +326,13 @@ export function HandSection({ hand, showInvestiture, investitureNewlyRevealed = 
         }}
         aria-disabled={rest ? true : undefined}
       >
-        <Button variant="secondary" size="sm" icon={<Icon name="move" size="floor" decorative />} onClick={onMove} title={HAND_CORE_VERBS.move.desc}>
-          {HAND_CORE_VERBS.move.label}
-        </Button>
+        {showMove && (
+          <span {...ring(moveNewlyRevealed)}>
+            <Button variant="secondary" size="sm" icon={<Icon name="move" size="floor" decorative />} onClick={onMove} title={HAND_CORE_VERBS.move.desc}>
+              {HAND_CORE_VERBS.move.label}
+            </Button>
+          </span>
+        )}
         {showInvestiture && (
           <span {...ring(investitureNewlyRevealed)}>
             <Tooltip id="ui.investiture" focusable={false}>

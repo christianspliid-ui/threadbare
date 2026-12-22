@@ -7,6 +7,9 @@ code:
   - public/symbols/**
   - public/style/**
   - src/data/opening-reveal-table.ts
+  - src/data/lessons-content.ts
+  - src/engine/lessons.ts
+  - src/engine/phaseAscendantProgression.ts
 ---
 
 # Screens and text
@@ -35,11 +38,13 @@ This page holds the rules. The references are live pages, and they win over this
 - 2026-12-12, decision card: new art follows "A. Card and scene art". The oil-paint direction in the old `STYLE.md` was "left behind 9 months ago".
 - 2026-12-06, on the story above and the cards below on the scene screen: "if we can scroll it is fine." Long prose is welcome where it is story.
 - 2026-12-16: the first map opens quiet; the rest arrives by use or one per story.
+- 2026-12-22: "people need an onboarding where they learn how to manipulate a single mortal. They learn how to move their god around and take control of the map, build things in the map, create line of sight ... building the tutorial into how the game slowly uncovers new functionality." The builder's reading, not his words: the order things arrive in is the tutorial: a control comes when the one before it has been used, told by one gift, never by a hint line.
 - Always dark, desktop only, 1920 by 1080 the floor.
 
 ## Levers
 
 - What arrives when on the first map: `src/data/opening-reveal-table.ts`, `QUIET_FIRST_MAP`, `FIRST_USE_CAPTIONS_ON_SCREEN`.
+- The lessons: `LESSON_TABLE`, `LESSONS_ENABLED`, `LESSON_MOVE_IDLE_TICKS`, `LESSON_CLAIM_IDLE_TICKS`, `LESSON_SEEK_IDLE_TICKS`, `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE` (`src/data/lessons-content.ts`).
 - Standing rules for building screens are in the frontend-ui skill; for prose and card names in the prose-content skill; for the map in the hexmap skill.
 
 ## How it is measured
@@ -53,5 +58,6 @@ This page holds the rules. The references are live pages, and they win over this
 
 - Six of fifteen scales are still words only and the dot does six jobs (NEXT.md goal 7).
 - No check yet fails when a label repeats on one screen.
+- Lessons cover the god's map controls only. Doom, Mandate, Rivals, binding and the panels still arrive by gift or by turn. What "create line of sight" should be beyond the fog lifting where the god walks is asked of Christian.
 - Is a first ten minutes that is 97% reading a fault? Christian's call.
 - Many code comments still cite the retired "words, never numerals" laws; follow the 2026-12-11 rule.

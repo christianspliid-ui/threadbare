@@ -52,6 +52,9 @@ import {
 import { DOOM_STAY_TEMPLATE_ID } from './doom-stay-content';
 import { RIVAL_REBUKE_TEMPLATE_ID } from './rival-rebuke-content';
 import type { SpineBeatPresentation } from './ascendant-beat-content';
+import {
+  LESSON_TABLE, LESSON_MOVE_BEAT_ID, LESSON_CLAIM_BEAT_ID, LESSON_TEND_BEAT_ID, LESSON_SEEK_BEAT_ID,
+} from './lessons-content';
 
 /**
  * The milestone (breadth) beats. `kind: 'milestone'`; enqueued directly by
@@ -188,6 +191,15 @@ export const ASCENDANT_MILESTONE_BEATS: readonly BeatDefinition[] = [
     identity: { reach: 'star', sphere: 'force' },
     grantsActionIds: [RIVAL_REBUKE_TEMPLATE_ID],
   },
+  // 2026-12-22: the lessons (`lessons-content.ts`, `engine/lessons.ts`). The five place
+  // cards the Wellspring handed over together now arrive as the player does each step.
+  ...LESSON_TABLE.filter(row => row.beatId).map((row): BeatDefinition => ({
+    beatId: row.beatId!,
+    kind: 'milestone',
+    trigger: { kind: 'turn' },
+    identity: { reach: 'star', sphere: 'spirit' },
+    grantsActionIds: [...row.grants],
+  })),
 ];
 
 /** Look a milestone beat up by id. Null when the id is not a milestone beat. */
@@ -202,6 +214,34 @@ export function getMilestoneBeatById(beatId: string): BeatDefinition | null {
  * the god's sources have *become* and hands over the market verb as its consequence.
  */
 export const MILESTONE_BEAT_PRESENTATION: Readonly<Record<string, SpineBeatPresentation>> = {
+  [LESSON_MOVE_BEAT_ID]: {
+    eyebrow: 'The God Walks',
+    title: 'You Need Not Stay Beside Her',
+    prose:
+      'Until now you have stood where she stands. You can walk the land yourself. Where you go, the dark draws back and you see what is there. Your cards fall where you stand, and those you play for her bite deeper while she is near you. Walking costs you nothing but the time it takes.',
+    cta: 'Walk',
+  },
+  [LESSON_CLAIM_BEAT_ID]: {
+    eyebrow: 'First Ground',
+    title: 'A Place of Your Own',
+    prose:
+      'A town or a shrine near you can be made yours. Claim it and its people turn a little toward you, and what they give comes to you as essence each day. Go and stand near one, then play the card on it.',
+    cta: 'Receive',
+  },
+  [LESSON_TEND_BEAT_ID]: {
+    eyebrow: 'Tended Ground',
+    title: 'What You Hold Can Grow',
+    prose:
+      'The place is yours, and it gives little yet. Tend it and it gives more. Tend it enough and it flowers, and pays you double. Each place you hold costs a little to keep, and each further place costs more than the last.',
+    cta: 'Receive',
+  },
+  [LESSON_SEEK_BEAT_ID]: {
+    eyebrow: 'Further Ground',
+    title: 'More Than Is in Sight',
+    prose:
+      'There is more ground worth holding than the towns and shrines you can see. Power lies unclaimed in springs, hollows and old stones. Search the land around you for such a place. Once you have found one, you can take it for your own.',
+    cta: 'Receive',
+  },
   [WELLSPRING_MILESTONE_BEAT_ID]: {
     eyebrow: 'The Wellspring',
     title: 'Ground That Could Feed You',
@@ -300,6 +340,7 @@ export function firstRebukeGiftCopy(
  * point, so chronicle ↔ milestone beat stay 1:1.
  */
 export function milestoneChronicleProse(beatId: string): string {
+  // Lesson gifts write their own Chronicle line (`engine/lessons.ts`).
   if (beatId === WELLSPRING_MILESTONE_BEAT_ID) {
     return 'You learned where devotion pools in the world, and how to make such ground your own.';
   }

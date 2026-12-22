@@ -27,11 +27,11 @@ The working shape (proposed, not confirmed by him): Go, Perceive, Act, Hold, Gro
 
 ## How it connects
 
-- **Presence.** The god moves its own marker freely; moving costs time only. Arriving lifts the fog around it.
+- **Presence.** The god stands with the First until her first story closes or `LESSON_MOVE_IDLE_TICKS` pass (the Move lesson, screens-and-text; `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE`); then it moves its own marker freely, and moving costs time only. Arriving lifts the fog around it.
 - **Card range.** A card on land, a place or a person lands on the hex the god stands on, unless the card carries a longer range. A thread reaches its own mortal or place from anywhere.
 - **Circle of influence.** Around the presence. A priced card played for a held mortal inside it moves the odds further (scenes-and-cards). Its size has a ceiling set by the god's rung (age-and-winning) and is filled by places held. So where the god stands before a story is the chapter's decision.
 - **Held ground.** A place the god controls, or that a mortal on its thread owns or keeps, plus the hexes beside it. A held mortal's story step there is easier.
-- **Claimed places.** A claimed settlement or shrine pays essence every day, more once tended into flower; each further place costs more upkeep (economy). The first claim of a place gives one card that fits it (the deck). Places count toward Dominion, a way to win.
+- **Claimed places.** The place cards arrive by lesson: claim, tend, defend, seek. A claimed settlement or shrine pays essence every day, more once tended into flower; each further place costs more upkeep (economy). The first claim of a place gives one card that fits it (the deck). Places count toward Dominion, a way to win.
 - **Rival gods** contest and then desecrate claimed places; one card answers them. Undefended places stop paying.
 - **Towns run themselves**: they build and trade by their own slow economy. The god pushes them with cards, never places a building.
 - **Mortals on the map**: each held mortal is ringed and named with her road ahead; the roads panel shows whether a road ends inside the circle or on held ground.

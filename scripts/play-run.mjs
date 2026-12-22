@@ -210,6 +210,7 @@ async function walkOpening(page) {
   record('stuck', { date: 'the opening', text: 'the opening did not reach the map' });
 }
 
+let lastLessonsLine = '';
 async function play(page) {
   const startedAt = Date.now();
   let ticks = 0;
@@ -467,6 +468,8 @@ async function play(page) {
       if (rowText && !/after this/i.test(rowText)) {
         await beatRow.click({ timeout: 3000 }).catch(() => {});
         await page.waitForTimeout(2000);
+        // A gift is how a lesson is told: keep a picture of each as it opens.
+        await shot(page, 'gift', oneLine(rowText, 50));
         continue;
       }
       if (await clickButton(page, 'Open')) {
@@ -527,6 +530,15 @@ async function play(page) {
     stepAsks.clear();
     // The bare map between stories, through the first stretch: what a new player lands on.
     if (ticks < MAP_SHOTS_UNTIL_TICK) await shot(page, 'map', `tick-${ticks}`);
+    // The lessons (2026-12-22): one line whenever one opens or is done, so a transcript shows the order.
+    {
+      const lessons = await page.evaluate(async () => {
+        const l = await window.__DEBUG.getLessons?.();
+        const moveShown = [...document.querySelectorAll('button')].some((b) => b.innerText.trim() === 'Move' && b.offsetParent);
+        return l ? `opened ${JSON.stringify(l.ledger.openedAt)} done ${JSON.stringify(l.ledger.doneAt)} cards ${l.cards.join(', ') || 'none'} · Move button ${moveShown ? 'shown' : 'hidden'}` : null;
+      }).catch(() => null);
+      if (lessons && lessons !== lastLessonsLine) { lastLessonsLine = lessons; record('lessons', { date, text: lessons }); }
+    }
     const tickStarted = Date.now();
     const { error, worldTick } = await page.evaluate(async (n) => {
       try {
