@@ -149,6 +149,12 @@ for (const seed of seeds) {
   const visions: string[] = [];
   let returnEnding: string | null = null;
   /**
+   * Winter: the tick the Return was told, the stories held mortals had open then (`template@step`),
+   * how many ticks later each one closed (null: still open at the end), and story steps asked after it.
+   */
+  let returnTick: number | null = null, stepsAfterReturn = 0;
+  const openAtReturn = new Map<string, { template: string; closedAfter: number | null }>();
+  /**
    * Answer every waiting journey vision the way the game's own screen does (`recordJourneyChoice`,
    * then the price from the primary pool): the first choice the pool can pay for. Without this the
    * First never leaves her Call in a simulated game, because a vision waits for the player.
@@ -169,7 +175,10 @@ for (const seed of seeds) {
     }
     if (firstId && returnEnding === null) {
       const e: any = state.graph.getOutgoingEdges(state.ascendantId, 'thread').find((x: any) => x.target === firstId);
-      if (e?.properties?.returnEnding != null) returnEnding = String(e.properties.returnEnding);
+      if (e?.properties?.returnEnding != null) {
+        returnEnding = String(e.properties.returnEnding); returnTick = state.tick;
+        for (const a of (state.unifiedActions ?? []) as any[]) if (!a.resolved && held.has(a.actorId) && !ends.has(a.actorId) && !isRoutineTemplate(a.templateId)) openAtReturn.set(a.actionId, { template: a.templateId, closedAfter: null });
+      }
     }
   }
   /** Every held step: play each card the pool can still pay for, then let the step go. */
@@ -200,7 +209,7 @@ for (const seed of seeds) {
         });
         let pricedPlayed = 0;
         const isChore = isRoutineTemplate(live.templateId);
-        if (isChore) choreSteps++; else { storySteps++; stepsBySeason[ageSeasonIndex(state.doomClock?.progress ?? 0)]++; }
+        if (isChore) choreSteps++; else { storySteps++; if (returnTick !== null) stepsAfterReturn++; stepsBySeason[ageSeasonIndex(state.doomClock?.progress ?? 0)]++; }
         handAsked += ((phase?.cards ?? []) as any[]).reduce((x, c) => x + Math.max(0, c.essenceCost ?? 0), 0);
         handCards += ((phase?.cards ?? []) as any[]).filter((c) => (c.essenceCost ?? 0) > 0).length;
         for (const c of (phase?.cards ?? []) as any[]) {
@@ -246,6 +255,7 @@ for (const seed of seeds) {
       [...AGE_SEASON_ENDS, 1].forEach((end, k) => { if (seasonEndedAtTick[k] === null && Number(d.progress ?? 0) >= end) seasonEndedAtTick[k] = state.tick; });
     }
     if (play) { playHeldSteps(); answerVisions(); } else state = unattended(state);
+    if (returnTick !== null) for (const [id, o] of openAtReturn) if (o.closedAfter === null && ((state.unifiedActions ?? []) as any[]).some(a => a.actionId === id && a.resolved)) o.closedAfter = state.tick - returnTick;
     // The bot takes the first card of every offer a won story makes (engine/cardDeck.ts).
     if (play) for (const offer of (state.pendingCardOffers ?? []) as any[]) {
       const { taken, ...patch } = takeOfferedCard(state, offer.id, offer.cardIds[0] ?? null);
@@ -360,6 +370,7 @@ for (const seed of seeds) {
       doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(doomFed.toFixed(1)), doomCardsPlayed, marksAtTick,
       phase: state.phase,
       visions, returnEnding,
+      winter: { returnTick, closedAtTick: state.tick, stepsAfterReturn, openAtReturn: [...openAtReturn.values()] },
       legendWins: (() => { try { return (measureWinPaths(state) as any[]).find(p => p.id === 'legend')?.current ?? null; } catch { return null; } })(),
     },
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,

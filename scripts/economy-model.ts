@@ -19,9 +19,9 @@
  * for a place) is in MEASURED, each number with the simulated games it came from
  * (`npm run tune:reading -- --play --economy`). `--policy alone` and `--policy three` replay
  * the two policies those games were played with, so the model can be checked against them.
- * Last check, 2026-12-22, the one-year age (three mortals, five places, to the First's Return on
- * day 25): 63 story steps against 65 played (seed 42); income 695 against 716; card spend 353
- * against 402; pools 62% full against 56%.
+ * Last check, 2026-12-22, the one-year age (three mortals, five places), at the First's Return
+ * on day 25: 63 story steps against 65 played (seed 42); income 695 against 716; card spend 353
+ * against 402; pools 62% full against 56%. A won age now runs a short winter past that.
  *
  * Limits, said plainly: essence is one pool here (the game has eight, each with its own
  * cap, and a card is paid from one or two of them); a step is an average step; nobody dies.
@@ -44,7 +44,8 @@ import {
   sourceUpkeepCosts,
 } from '../src/data/essence-sources';
 import { TICKS_PER_DAY } from '../src/data/attention-constants';
-import { DEFAULT_DOOM_TICKS, JOURNEY_ORDEAL_PHASE_END } from '../src/data/game-config';
+import { DEFAULT_DOOM_TICKS } from '../src/data/game-config';
+import { WON_AGE_WINTER_ENDS_AT_DOOM } from '../src/engine/ageCloses';
 import { GODS_CIRCLE_RADIUS_BY_RUNG, GODS_CIRCLE_PLACES_FOR_RADIUS } from '../src/engine/godsCircle';
 
 type Tier = 0 | 1 | 2 | 3 | 4;
@@ -113,9 +114,9 @@ export interface Policy {
   /** Days a held mortal is lost (the one bound last goes). Christian's target is one in three or four. */
   lostDays: number[];
   /**
-   * How the age ends. `return`: the Mandate is won, so the age closes at the First's Return (Doom
-   * 80%, `ageCloses.ts`); every simulated game with three mortals won Legend before it. `doom`: not
-   * won, so it runs until the Doom is full.
+   * How the age ends. `return`: the Mandate is won, so the age closes a short winter after the
+   * First's Return (Doom 80%, then on to `WON_AGE_WINTER_ENDS_AT_DOOM`, `ageCloses.ts`). `doom`:
+   * not won, so it runs until the Doom is full.
    */
   ends: 'return' | 'doom';
 }
@@ -125,7 +126,7 @@ export function doomFullAtTick(): number {
   return DEFAULT_DOOM_TICKS / (1 + MEASURED.doomFedPerTick);
 }
 export function ageClosesAtTick(policy: Pick<Policy, 'ends'>): number {
-  return doomFullAtTick() * (policy.ends === 'return' ? JOURNEY_ORDEAL_PHASE_END : 1);
+  return doomFullAtTick() * (policy.ends === 'return' ? WON_AGE_WINTER_ENDS_AT_DOOM : 1);
 }
 
 export const POLICIES: Record<string, Policy> = {
@@ -329,7 +330,7 @@ function main(): void {
   if (argv.includes('--json')) { console.log(JSON.stringify({ policy, measured: MEASURED, summary: s, days })); return; }
 
   const n = (x: number, d = 0) => x.toFixed(d).padStart(6);
-  console.log(`\nThe ${policy.name} game: ${s.days} days (${s.ticks} ticks). A year is 30 days. The Doom clock is set to ${DEFAULT_DOOM_TICKS} and is full on day ${(doomFullAtTick() / TICKS_PER_DAY).toFixed(0)}; ${policy.ends === 'return' ? "this game is won, so it closes at the First's Return, Doom 80%" : 'this game is not won, so it runs until the Doom is full'}.`);
+  console.log(`\nThe ${policy.name} game: ${s.days} days (${s.ticks} ticks). A year is 30 days. The Doom clock is set to ${DEFAULT_DOOM_TICKS} and is full on day ${(doomFullAtTick() / TICKS_PER_DAY).toFixed(0)}; ${policy.ends === 'return' ? "this game is won, so it closes a short winter after the First's Return" : 'this game is not won, so it runs until the Doom is full'}.`);
   console.log(`mortals bound on days ${policy.bindDays.join(', ')}; ${policy.cardsPerStep} priced cards a step; ${policy.places} places${policy.defend ? ', tended and defended' : ''}.\n`);
   console.log('days    mortals places  income/day (base thr place −upkeep = net)   steps  hand asks  cards   map  bind  unmet  pools  rung circle');
   const band = 5;
