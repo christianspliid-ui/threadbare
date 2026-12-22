@@ -34,15 +34,16 @@ export const SOURCE_DR_BASE = 0.8;
 export const SOURCE_CONTROL_SUSTAIN = 0.15;
 
 /**
- * Each further claimed place costs this much more upkeep a tick than the one before
- * (2026-12-21). With a flat upkeep every claim paid for itself and a player who defended
- * four places tripled their income and filled every pool (`tune:reading --economy --claim 4
- * --cards 2 --defend`, seed 42: net 1.27 to 3.44 a tick, pools 77% full and rising). With
- * the rise, places in flower in different spheres pay most at about five held (net +1.75),
- * a new place past the third costs more than it pays until it is tended, and the nine
- * places the widest circle asks for cost almost all they pay. 0 restores the flat upkeep.
+ * Each further claimed place costs this much more upkeep a tick than the one before.
+ * With a flat upkeep every claim pays for itself and a player who defends four places
+ * fills every pool. Set from the economy model (`npm run model:economy`, 2026-12-22):
+ * a god's places all take the god's sphere, so each further one also pays a fifth less
+ * (`SOURCE_DR_BASE`). At 0.15 the two squeezed together and the fourth place lost essence
+ * (net a day for places one to five: +8.3, +4.5, +1.1, -2.0, -4.9). At 0.06 it is
+ * +8.3, +5.5, +3.2, +1.3, -0.2: four places is the size of a domain, the fourth earns
+ * its price back in about eleven days, and a fifth is held for reach. 0 restores the flat upkeep.
  */
-export const SOURCE_UPKEEP_RISE_PER_PLACE: number = 0.15;
+export const SOURCE_UPKEEP_RISE_PER_PLACE: number = 0.06;
 
 /** Upkeep a tick for the claimed place at `rank` (0 for the first one charged). */
 export function sourceUpkeepAtRank(rank: number): number {
