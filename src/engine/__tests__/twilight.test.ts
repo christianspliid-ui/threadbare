@@ -4,6 +4,7 @@
  * content rows per doom file, `concludeRun` writing and fading memories, the two
  * popups as chronicle lines, and the fallback to the harvest.
  */
+import { WON_AGE_WINTER_ENDS_AT_DOOM } from '../ageCloses';
 import { readdirSync } from 'fs';
 import { join } from 'path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -84,8 +85,10 @@ beforeEach(() => {
 
 describe('THR-1381 E3 — finishing the Mandate ends the age', () => {
   it('a completed Mandate in play enters the Twilight and traces age.ended by mandate', () => {
-    // Since the First's arc sizes the age (ageCloses.ts), a won age closes once her Return is told.
-    const state = withReturnTold(withMandate(newWorld()));
+    // Since the First's arc sizes the age (ageCloses.ts), a won age closes once her Return is told
+    // and its short winter has passed (the Doom at WON_AGE_WINTER_ENDS_AT_DOOM).
+    const told = withReturnTold(withMandate(newWorld()));
+    const state: GameState = { ...told, doomClock: { ...told.doomClock, progress: WON_AGE_WINTER_ENDS_AT_DOOM } };
     expect(state.phase).toBe('playing');
     const out = phaseDoomExpiry(state);
     expect(out.phase).toBe('twilight');

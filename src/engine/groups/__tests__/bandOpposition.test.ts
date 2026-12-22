@@ -422,6 +422,31 @@ describe('applyContestConsequences', () => {
     expect((trace[0] as { casualtyId?: string }).casualtyId).toBeUndefined();
   });
 
+  // 2026-12-21: the First died this way off screen, as a member of the god's own company.
+  it('a mortal the god holds is spared: no casualty, and nobody is picked in their place', () => {
+    const { graph, state } = confrontationWorld();
+    graph.addNode({ id: 'asc', type: 'actor', name: 'The god', properties: { actorType: 'ascendant' } });
+    graph.addEdge({ id: 'thread.asc.m1', source: 'asc', target: 'band.m1', type: 'thread', properties: {} });
+    const held = { ...state, ascendantId: 'asc' } as GameState;
+
+    const result = applyContestConsequences(held, opposition(held), 'success', 'failure', () => 0)!;
+
+    expect(result.casualtyId).toBeUndefined();
+    expect(graph.getNode('band.m1')!.properties.deceased).toBeUndefined();
+    expect(graph.getNode('band.m2')!.properties.deceased).toBeUndefined();
+  });
+
+  it('a mortal another god holds is not spared by this god', () => {
+    const { graph, state } = confrontationWorld();
+    graph.addNode({ id: 'rival', type: 'actor', name: 'A rival', properties: { actorType: 'ascendant' } });
+    graph.addEdge({ id: 'thread.rival.m1', source: 'rival', target: 'band.m1', type: 'thread', properties: {} });
+    const held = { ...state, ascendantId: 'asc' } as GameState;
+
+    const result = applyContestConsequences(held, opposition(held), 'success', 'failure', () => 0)!;
+
+    expect(result.casualtyId).toBe('band.m1');
+  });
+
   it('an unwarded victim still dies when someone else in the band is warded (regression)', () => {
     const { graph, state } = confrontationWorld();
     wardAgainstDeath(graph, 'band.m2');

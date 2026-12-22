@@ -53,6 +53,7 @@ import {
   GROUP_COHESION_CONTEST_WON_DELTA,
   GROUP_COHESION_CONTEST_LOST_DELTA,
   BAND_CASUALTY_CHANCE,
+  BAND_CASUALTY_SPARES_HELD,
 } from '../../data/group-constants';
 
 /** Counter-template a band answers with, by the role it was mustered for. */
@@ -367,6 +368,7 @@ function applyCasualty(
   rng: () => number,
   tick: number,
   overrideCtx?: RuleOverrideContext,
+  ascendantId?: string,
 ): GraphNode | undefined {
   const members = livingMembers(graph, groupId).sort((a, b) => a.id.localeCompare(b.id));
   if (members.length === 0) return undefined;
@@ -377,6 +379,9 @@ function applyCasualty(
 
   const victim = pool[Math.floor(rng() * pool.length)] ?? pool[0];
   if (!victim || isAgentGone(victim)) return undefined;
+  // A mortal the god holds is spared, and nobody else is picked in their place: like the
+  // ward below, the roll is drawn either way, so no one else's fate shifts.
+  if (isHeldByGod(graph, victim.id, ascendantId)) return undefined;
 
   // THR-1430: through the one funnel, in `retain` — which is exactly what this site
   // has always done. The funnel adds the Aspect echo this path never checked: a band
@@ -387,6 +392,12 @@ function applyCasualty(
   const death = markMortalDead(graph, victim.id, tick, { cause: 'band', mode: 'retain' }, undefined, overrideCtx);
   if (death.outcome === 'not_a_mortal' || death.outcome === 'warded') return undefined;
   return graph.getNode(victim.id) ?? victim;
+}
+
+/** Whether the god holds this mortal by a thread (`BAND_CASUALTY_SPARES_HELD`). */
+function isHeldByGod(graph: WorldGraph, mortalId: string, ascendantId: string | undefined): boolean {
+  if (!BAND_CASUALTY_SPARES_HELD || !ascendantId) return false;
+  return graph.getIncomingEdges(mortalId, 'thread').some(e => e.source === ascendantId);
 }
 
 /**
@@ -459,7 +470,7 @@ export function applyContestConsequences(
   if (!isNonLethalContest(opposition.initiator.templateId) && rng() < BAND_CASUALTY_CHANCE) {
     casualty = applyCasualty(graph, loserGroupId, rng, state.tick, {
       graph, effectStates: state.effectStates, persisted: state, tick: state.tick,
-    });
+    }, state.ascendantId);
   }
 
   const grudgeWritten = writeGrudge(graph, opposition.initiatorGroupId, opposition.bandGroupId, state.tick, 'group_engagement');

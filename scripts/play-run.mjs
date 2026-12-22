@@ -454,7 +454,10 @@ async function play(page) {
       continue;
     }
 
-    if (screen.needsYou) {
+    // Only while nothing holds the clock: with a gift already open, this branch's Escape
+    // put the gift back behind the pill and its row opened it again, forever. Seen when
+    // a named pause kept the pill lit beside The Wellspring after the Call (2026-12-21).
+    if (screen.needsYou && !held) {
       await page.locator('[data-testid="needs-you-pill"] button').first().click({ timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(600);
       // A waiting gift or offer is a row of its own; press it as a player would. A row

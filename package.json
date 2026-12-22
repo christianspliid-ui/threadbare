@@ -147,6 +147,7 @@
     "census:win-paths": "esbuild scripts/census-win-paths.ts --bundle --platform=node --format=esm --outfile=.cache/census-win-paths.mjs --external:fs --external:path && node .cache/census-win-paths.mjs",
     "dashboard:collect": "node scripts/dashboard/collect.mjs",
     "sweep": "node scripts/sweep.mjs",
+    "model:economy": "esbuild scripts/economy-model.ts --bundle --platform=node --format=esm --outfile=.cache/economy-model.mjs --log-level=error && node .cache/economy-model.mjs",
     "tune:reading": "esbuild scripts/tune-reading.ts --bundle --platform=node --format=esm --outfile=.cache/tune-reading.mjs --external:fs --external:path --log-level=error && node .cache/tune-reading.mjs",
     "check:steering": "node scripts/steering/check-steering.mjs",
     "text:plain": "node scripts/steering/plain-text.mjs"

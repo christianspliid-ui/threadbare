@@ -21,8 +21,8 @@ describe('GameState types', () => {
   });
 
   it('exports DEFAULT_DOOM_TICKS constant', () => {
-    // THR-1646: 200 → 1080 (three in-world years; the clock counts from the bond).
-    expect(DEFAULT_DOOM_TICKS).toBe(1080);
+    // 200 → 1080 (THR-1646) → 470 (2026-12-22: one age is one year; failures feed the clock, so it fills on about day 30).
+    expect(DEFAULT_DOOM_TICKS).toBe(470);
   });
 
   it('exports all 7 doom archetypes', () => {

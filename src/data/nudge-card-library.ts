@@ -33,6 +33,7 @@ import { SPHERE_NAMES } from '../types/index';
 import type { HungerId } from '../types/hunger';
 import type { ReachDomain } from '../types/traits';
 import { MOMENT_CARD_ANSWERS } from './moment-card-answers';
+import { DOOM_CARD_RATE_STEP } from './game-config';
 import type {
   DealContextTag,
   EncounterAftermathReactionEffect,
@@ -1229,7 +1230,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.bargain.signature.entropy': {
     essenceCost: 0,
     forecastDelta: 0.14,
-    costs: { doomDelta: 1 },
+    costs: { doomDelta: DOOM_CARD_RATE_STEP },
     contextTags: ['peril', 'wild'],
     effectLine: 'Free, and the world pays. The ending comes a little sooner.',
   },
