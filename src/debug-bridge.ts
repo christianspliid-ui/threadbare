@@ -3374,7 +3374,7 @@ if (import.meta.env.DEV) {
         staged: state.openingRevealStaged === true,
         bondTick: state.doomClock?.wokeAtTick ?? null,
         pendingBeat: state.ascendantBeats?.pending?.beatId ?? null,
-        cards: (state.unlockedActionIds ?? []).filter(id => id.startsWith('loc.')),
+        cards: (state.unlockedActionIds ?? []).filter(id => id.startsWith('loc.') || id === 'bind_thread_agent'),
       };
     },
     getHeldGround: async (agentId?: string) => {

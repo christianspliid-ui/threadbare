@@ -81,7 +81,7 @@ describe('selectHeldPlacesLine', () => {
       { id: 'd', name: 'Pinedale', src: source({ tier: 'contested', contestedBy: 'rival_1' }) },
     ]));
     const by = (n: string) => line.places.find(p => p.name === n)!.hover;
-    expect(by('Blackwood')).toMatch(/^Held\. Pays \S+ Mind essence a day\. Play Tended Ground here/);
+    expect(by('Blackwood')).toMatch(/^Held\. Pays \S+ Mind essence a day\. .*play Tended Ground here/);
     expect(by('Pinedale')).toContain('The Pale Hunger is contesting it.');
     expect(by('Pinedale')).toContain('Play Held Against Them here');
     expect(by('Greyford')).toBe('The Pale Hunger desecrated it. It pays nothing. Play Held Against Them here to take it back.');

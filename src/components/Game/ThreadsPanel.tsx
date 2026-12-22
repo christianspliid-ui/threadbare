@@ -195,6 +195,8 @@ interface ThreadsPanelProps {
   onNodeSelect: (nodeId: string, category: ThreadCategory) => void;
   onCenterOnHex: (locationIdOrHexCoords: string) => void;
   onZoomToLocation?: (locationId: string) => void;
+  /** False while Mortal Thread is not in the hand (the bind lesson): the "bind another" caption waits. Absent = true. */
+  canBindAnother?: boolean;
   activeEncounters?: Map<string, { encounter: ActiveEncounterDisplay; template: UnifiedActionTemplate }>;
   agentEncounterDecisions?: Map<string, BalanceEvent>;
   onToggleAttentionMode?: (threadEdgeId: string) => AttentionToggleOutcome | void;
@@ -1153,6 +1155,7 @@ export const ThreadsPanel = React.memo(function ThreadsPanel({
   onNodeSelect,
   onCenterOnHex,
   onZoomToLocation,
+  canBindAnother = true,
   activeEncounters,
   agentEncounterDecisions,
   onToggleAttentionMode,
@@ -1259,7 +1262,7 @@ export const ThreadsPanel = React.memo(function ThreadsPanel({
         {/* THR-1986 — what the panel holds, until the player uses it once. */}
         <FirstUseCaption id="threads" />
         {/* THR-2155 — how to bind a second mortal, only while the god holds one. */}
-        {nextThread.show && <FirstUseCaption id="threads_next" name={nextThread.firstName} />}
+        {nextThread.show && canBindAnother && <FirstUseCaption id="threads_next" name={nextThread.firstName} />}
 
         {/* Sections */}
         {SECTION_ORDER.map((category) => {
