@@ -136,7 +136,7 @@ export function ageClosesAtTick(policy: Pick<Policy, 'ends'>): number {
 
 export const POLICIES: Record<string, Policy> = {
   /** Middle of the road: a second mortal when the first offer comes (day 4), a third at the next (day 8); one card on a step and a second on every other; four places, kept; one mortal of three lost. */
-  standard: { name: 'standard', bindDays: [0, 4, 8], cardsPerStep: 1.5, places: 4, firstClaimDay: 4, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [16], ends: 'return' },
+  standard: { name: 'standard', bindDays: [0, 4, 8], cardsPerStep: 1.5, places: 4, firstClaimDay: 4, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [], ends: 'return' },
   /** The first simulated policy: the First alone, one card a step, no places. */
   alone: { name: 'alone', bindDays: [0], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [], ends: 'doom' },
   /** The second simulated policy: three mortals from the start, one card a step, a claim every five days, tended and defended. */

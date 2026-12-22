@@ -81,8 +81,8 @@ export const MEASURED = {
   dominionStandard: 5,
   /** Places counting for Dominion on day 24 for a player who claims every two days (`--claim 14 --claimEvery 24`): 14, 12; pools empty by winter. */
   dominionFocused: 13,
-  /** Held mortals lost in an age, standard player, six worlds on the final numbers (seeds 42, 99, 7, 1, 2, 3): 1 of 18. Target a quarter to a third. */
-  mortalsLostShare: 1 / 18,
+  /** Held mortals lost in an age, standard player, six worlds on the final numbers (seeds 42, 99, 7, 1, 2, 3): 5 of 18 (1 of 18 before the wear retune of 2026-12-22). Target a quarter to a third. */
+  mortalsLostShare: 5 / 18,
   /** Share of rolls with cards played that the cards turned: 17/52, 14/42, 14/49. */
   cardsTurnedShare: 0.31,
   /** Pools' fill at the end of spring, summer, autumn and the age: 0.23, 0.33, 0.43, 0.53. */
@@ -201,8 +201,8 @@ export function buildLoops(): Loop[] {
     { id: 'panels', name: 'The interface arrives', parent: 'age', turn: 'One panel beside the map for every second story of the First.', perAge: 11, perParent: (11 * OPENING_REVEAL_CHAPTERS_PER_ARRIVAL * (age.closes / MEASURED.chaptersPerMortal[0])) / age.crisisAt, want: [0.3, 1], levers: 'OPENING_REVEAL_CHAPTERS_PER_ARRIVAL, OPENING_REVEAL_CEILING_TICKS', from: 'play',
       note: `about eleven panels, one every ${OPENING_REVEAL_CHAPTERS_PER_ARRIVAL} of her stories, and she closes about ${MEASURED.chaptersPerMortal[0]} in an age: the last ones arrive in winter or not at all (all are ready by tick ${OPENING_REVEAL_CEILING_TICKS}). Left alone: the quiet first map is Christian's open call. The band is when the last panel arrives, against the start of autumn.` },
     { id: 'wear', name: 'A loss wears off', parent: 'season', turn: 'A lost story wears a mortal; a quiet season mends one loss.', perAge: 0, perParent: (LOSS_WEAR_PER_LOSS / LOSS_WEAR_EASE_PER_TICK) / seasonAvg, want: [0.7, 1.3], levers: 'LOSS_WEAR_PER_LOSS, LOSS_WEAR_EASE_PER_TICK', from: 'code' },
-    { id: 'lost', name: 'Mortals lost', parent: 'age', turn: 'A run of losses ends a mortal\'s story in grief, madness or death.', perAge: 3 * MEASURED.mortalsLostShare, perParent: MEASURED.mortalsLostShare, want: [0.25, 0.34], levers: 'HELD_STORY_RISE_BY_SEASON, STORY_ENDING_*', from: 'play',
-      note: 'one of eighteen in six games: well under Christian\'s quarter to a third. Each mortal now has 5 to 15 stories, too few for a run of losses; harder stories moved 3 of 6 games by one roll. Open.' },
+    { id: 'lost', name: 'Mortals lost', parent: 'age', turn: 'A run of losses ends a mortal\'s story in grief, madness or death.', perAge: 3 * MEASURED.mortalsLostShare, perParent: MEASURED.mortalsLostShare, want: [0.25, 0.34], levers: 'LOSS_WEAR_PER_LOSS, LOSS_WEAR_HEAL_PER_WIN, STORY_ENDING_*', from: 'play',
+      note: 'five of eighteen in six games (0, 0, 1, 1, 1, 2), none of them the First. A loss wears a fifth of the bar, a win mends a quarter of that, and the second loss carried is the first that can end the story.' },
     { id: 'legend', name: 'Legend is won', parent: 'age', turn: `${WIN_LEGEND_TARGET} stories won with your hand in them.`, perAge: 1, perParent: MEASURED.legendAtDay24 / WIN_LEGEND_TARGET, want: [0.85, 1.25], levers: 'WIN_LEGEND_TARGET', from: 'play',
       note: 'the band is wins on day 24 (the Return) against the target: it should be decided in autumn.' },
     { id: 'dominion', name: 'Dominion is won', parent: 'age', turn: `${WIN_DOMINION_TARGET} places held by you and your mortals.`, perAge: 1, perParent: MEASURED.dominionFocused / WIN_DOMINION_TARGET, want: [0.85, 1.25], levers: 'WIN_DOMINION_TARGET, DOMINION_COUNTS_THE_GODS_PLACES', from: 'play',
