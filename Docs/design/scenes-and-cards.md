@@ -1,0 +1,67 @@
+---
+system: Scenes and cards
+read_when: you change a scene step, the hand, a card, the odds or the aftermath
+code:
+  - src/engine/encounters/**
+  - src/engine/godsHandWeight.ts
+  - src/engine/cardDeck.ts
+  - src/engine/unifiedActionResolution.ts
+  - src/engine/views/stage/**
+  - src/data/nudge-constants.ts
+  - src/data/nudge-card-library.ts
+  - src/data/card-answer-content.ts
+  - src/data/moment-card-answers.ts
+  - src/data/encounter-experience-constants.ts
+  - src/data/encounters/**
+---
+
+# Scenes and cards
+
+## What it is for
+
+The core decision of the game. A held mortal reaches a moment; the player reads the odds, chooses which cards to pay for or stays silent; fate rolls; the aftermath pays out, good or bad. Christian, 2026-12-18: "everything is open to change as this choice is the core decision in the loop."
+
+## How it connects
+
+- **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (inside the circle a priced card counts more) and the cards played. A held mortal's story is made harder before cards, so a card is what saves it. Change any of these and you change how many mortals a game loses.
+- **Cards cost essence.** Price follows strength and is lower in the god's own spheres. The economy can pay for about half of what hands offer; that squeeze is the decision. See economy.
+- **The hand** is at most five picture cards, one per job (better odds, a floor, no disaster, an urge and so on), dealt from the god's deck plus cards the scene wrote itself plus two for the kind of moment.
+- **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three and you keep one; a claimed place gives one. So winning stories and holding places change later hands.
+- **Outcomes feed everything else**: a loss wears the mortal (mortals), feeds the Doom (age-and-winning), and should leave a mark or plant a sequel; a win with the god's hand in it counts toward Legend; an ending can plant a return that must come back inside the age (loops).
+- **The clock stops** for a step and the answer arrives after the world has turned a little.
+
+## Decided
+
+- 2026-12-06, decision card: when the final step fails, "The mortal loses". Not a costly win.
+- 2026-12-06: the aftermath is "a dopamine payoff ... either good or bad"; "Aim" and "Risk" lines "are really helpful".
+- 2026-12-11: essence cost is a number in the card's top right corner ("use the magic the gathering standard"); card text must not restate the title.
+- 2026-12-11, decision card: odds are a "Chance wedge", everywhere; the odds word lives in the hover.
+- 2026-12-11, decision card: fate's answer is animated as a "Needle on the wedge".
+- 2026-12-16: stories harder so a careful player loses about one mortal in four (see mortals).
+- 2026-12-18: hands must be distinct choices: "the encounter choice design can deliver many choices like here, but they all need to be distinct." Then: "a tighter 4-5 choices and a much clearer less text driven (maybe a basic image) and icons a la slay the spire".
+- 2026-12-18, decision card: "Small deck, win a card per story". Rejected: played cards spent until the season turns; keeping every card from the start.
+- 2026-12-18: card names follow Magic and Arkham Horror grammar, and name the god's hand, never the mortal's choice (rules in the prose-content skill).
+- 2026-12-10: a near miss on the Mandate "is a fine ending, and should probably get an achievement".
+
+## Levers
+
+- Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`).
+- Hand: `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`; jobs in `src/engine/encounters/cardJob.ts`.
+- Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
+- Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.
+- Loss: `FINAL_STEP_FAILURE_LOSES`.
+
+## How it is measured
+
+- `npm run tune:reading -- --play --steps` prints each held step: hand, chance bare and with cards, roll, outcome.
+- `npm run census:hands` counts hands that repeat a job; `npm run census:losses` and `npm run census:promises` count losses that leave nothing and endings that promise a sequel and plant none.
+- **Scorecard:** `cards-turn`, `cards-cast`, `mandate-hands-off`, `loss-leaves-something`, `promise-kept`, `sequel-returns`, `story-repeats`.
+- Readings on 2026-12-22: a step rolls about 0.4 bare and 0.65 played; cards turn about three rolls in ten.
+
+## Open
+
+- A trap: `cardJob` calls a card that leans an answer or needs a trait "odds" too; those are real choices and must never be thinned from a hand.
+- The free card is always played, so it is a click. Whether it should apply itself is unanswered.
+- Is a step that opens Doomed and that paid cards fix a fair warning? Christian's call, asked 2026-12-16.
+- Cards from mortals and rivals are not built. No screen shows the whole deck.
+- 98 loss paths borrow the win's ending and 71 are empty; outcome prose does not change with the card played.

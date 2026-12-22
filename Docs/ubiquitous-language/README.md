@@ -4,7 +4,7 @@
 
 > **In-app dashboard:** browse + search this glossary at [`?view=ul`](http://localhost:5173/?view=ul) (UL Interactive Dashboard, THR-289). Cross-shard search, See-Also navigation, drift badges. Reads a build-generated snapshot of the markdown shards.
 
-Load this file at session start (CLAUDE.md § Steering tools points here). Load specific shard files on demand when the task references their terms. The full shard files contain entry definitions; this index is the lightweight always-load footprint (~3k tokens).
+Do not load this file whole: it is 46 KB. Search it for the term you need (`grep -n -i "<term>" Docs/ubiquitous-language/*.md`) and read that entry in its shard. How the systems these terms belong to connect is in [`Docs/design/`](../design/README.md).
 
 ---
 
