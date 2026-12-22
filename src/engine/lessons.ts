@@ -205,6 +205,13 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
       return true;
     };
 
+    // Binding runs beside the map lessons: it waits on her stories, not on the god's ground.
+    // Once Move is open it goes first, so a map lesson's gift cannot keep it waiting (its
+    // gift is the only place its rule is told, so it never opens without one).
+    if (openedAt.bind === undefined && openedAt.move !== undefined) {
+      if (storiesClosed >= LESSON_BIND_STORIES) open('bind', `${storiesClosed} of her stories closed`);
+      else if (turn >= bondTick + LESSON_BIND_IDLE_TICKS) open('bind', 'idle');
+    }
     if (openedAt.move === undefined) {
       if (doneAt.one_mortal !== undefined) { if (open('move', 'her first story closed')) moveFromHex = hexKey(here); }
       else if (turn >= bondTick + LESSON_MOVE_IDLE_TICKS) { if (open('move', 'idle', bondTick + LESSON_MOVE_IDLE_TICKS)) moveFromHex = hexKey(here); }
@@ -218,11 +225,6 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     }
     // Seeking also comes by the clock: a world may show nothing to claim.
     if (openedAt.seek === undefined && openedAt.claim !== undefined && turn >= openedAt.claim + LESSON_SEEK_IDLE_TICKS) open('seek', 'idle', openedAt.claim + LESSON_SEEK_IDLE_TICKS);
-    // Binding runs beside the map lessons: it waits on her stories, not on the god's ground.
-    if (openedAt.bind === undefined) {
-      if (storiesClosed >= LESSON_BIND_STORIES) open('bind', `${storiesClosed} of her stories closed`);
-      else if (turn >= bondTick + LESSON_BIND_IDLE_TICKS) open('bind', 'idle');
-    }
     // Defending waits for no one: the place drains every tick it is contested.
     if (openedAt.defend === undefined && held.some(({ src }) => !!src.contestedBy || !!src.desecrated)) open('defend', 'a held place was contested');
 
