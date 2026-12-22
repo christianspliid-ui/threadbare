@@ -93,7 +93,7 @@ Fix when the screen is open anyway.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First, then again each season (`ASPECT_REOFFER_COOLDOWN_TICKS`); whether other mortals may ascend is Christian's call; with two mortals a routine scene came twice.
 - Opening: one meeting portrait has its title painted into the picture.
 - Agent players: Thorne's skill hover says "she"; "your presence is not here" beside the god's marker (both not traced). 12-17: "Mirael thinks less of Mirael now" (`fair-bout.ts`, not traced); "Fits the voice behind the general." opens many chapters as a fragment (`fitsPath`); a lost claim followed at once by "A long work comes to its hour" for the same claim.
-- 12-21: "raised your Mandate far" fires at 4 points (`MANDATE_DEED_STRONG_POINTS`) when the bar does not move; "Until now you have only watched" after played scenes; the map tag "wavered" (`outcome-band-content.ts`) beside a scene's Won or Lost.
+- 12-21: "raised your Mandate far" at 4 points (`MANDATE_DEED_STRONG_POINTS`), bar unmoved; "Until now you have only watched" after played scenes; map tag "wavered" beside a scene's Won or Lost.
 - Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.
 
 ## The director's loop
