@@ -15,6 +15,8 @@ code:
   - src/engine/phaseQuintessence.ts
   - src/data/road-companion-constants.ts
   - src/data/influence-content.ts
+  - src/data/aspect-content.ts
+  - src/data/agent-behavior-constants.ts
   - src/data/encounters/first-thread-*.ts
 ---
 
@@ -30,7 +32,7 @@ A game holds three to six mortals. The First is the main character: a game is he
 
 - **A mortal chooses for herself** from one scored board (values, wants, distance, bonds). The god only leans: the Crossroads shows the roads she weighs and essence tips her toward or away from one. Anything that should change what a mortal does goes in as a pull on that board, never as an order.
 - **The First** is chosen in the cold open; her choice sets the god's hunger and spheres. Her own story returns in chapters timed to the seasons, and her journey (Call, Trials, Crisis, Ordeal, Return) is scheduled by the Doom. A won age waits for her Return. See loops and age-and-winning.
-- **Binding** more mortals: the game offers three people from the First's road a few times before autumn; each costs essence, more for each already held (economy). A bound mortal's stories then stop for the player like the First's. A mortal bound late has too few chapters for an arc.
+- **Binding** more mortals: the game offers three people from the First's road a few times in the first half of the age; each costs essence, more for each already held (economy). A bound mortal's stories then stop for the player like the First's. A mortal bound late has too few chapters for an arc.
 - **A thread deepens** by tier with time held. Tier raises the essence the thread pays, and the top tier opens the Apotheosis, one of the four ways to win.
 - **Loss wears a mortal down.** Lost stories lower quintessence; low quintessence raises the chance her story ends in death, madness, grief or another ending. Chores do not wear. So scene difficulty, card strength and the economy together decide how many mortals a game loses.
 - **A lost story feeds the Doom**, and a lost mortal no longer pays essence or wins stories toward Legend.

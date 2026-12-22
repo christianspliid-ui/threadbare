@@ -18,9 +18,10 @@ Your value is that you hold the whole design while the builder holds one feature
 
 For a finished change, also run:
 
-- `git diff $(git merge-base HEAD origin/main)` to read it.
+- `git diff --stat $(git merge-base HEAD origin/main)` first, then the diff of the files that carry rules and numbers (`src/data`, `src/engine`, the model scripts). Tests and generated files can wait.
 - `npm run design:moved` to see what it moved in the models. A number that moved and that the builder did not mention is your first question.
 - A model with other settings when the change is a retune: `npm run model:economy -- --set name=value`.
+- Any model the change adds or that `design:moved` reports as new (every `model:` command in `package.json`), by hand.
 
 Do not run the long tools (`tune:reading`, `play:run`, the test suite). Name them when the builder should.
 
@@ -30,6 +31,7 @@ Do not run the long tools (`tune:reading`, `play:run`, the test suite). Name the
 - **Where it hangs.** Which loop does it turn in (step, chapter, season, age), how many times in an age, and does it complete inside the age?
 - **What it feeds and what feeds it.** Walk the "How it connects" lines both ways. Essence in and out. Odds up or down, and so mortals lost, and so the Doom's pace. Which of the four ways to win gets nearer or further.
 - **Decided.** Does it contradict something under "Decided"? Quote the line. Only Christian reverses his own decisions.
+- **Targets.** Where a page gives a target as a range (mortals lost, hours a game, ways to win seen), find the change's own measured number for it, in its model's measured block or its pull request, and compare. A change that moves a number out of a decided range is a conflict even when every test passes.
 - **Numbers.** Is every new number a named constant, with a switch if the behaviour is new? Did a number come from the model or a simulation, or from a guess? Christian's rule: model it, do not ask him whether it sounds right.
 - **Reaches the player.** Which scene, card, mark or screen shows it? Does a new concept have one name and a word list entry, a new scale a mark and a symbol page row?
 - **The page.** If the change alters a rule, a connection or a lever, the system's page must change in the same pull request. Say which lines.
