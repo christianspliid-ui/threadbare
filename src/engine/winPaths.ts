@@ -35,8 +35,16 @@ export type WinPathId = 'spheres' | 'legend' | 'dominion' | 'apotheosis';
  * the last act.
  */
 export const WIN_LEGEND_TARGET = 15;
-/** Places, holdings and roads bound mortals must hold for the dominion path. */
-export const WIN_DOMINION_TARGET = 28;
+/**
+ * Places, holdings and roads the god and its bound mortals must hold for the dominion path.
+ *
+ * Loop model, 2026-12-22 (`npm run model:loops`): a player who claims a place every two days
+ * holds 12 and 14 on day 24 and has emptied every pool doing it; the standard player (four
+ * claims) holds 5. So 12 is won in autumn by a god who gives the game to it, and by no one else.
+ * Was 28, set for an age of two and a half years and counting only the mortals' holdings: no
+ * played game passed a third of it.
+ */
+export const WIN_DOMINION_TARGET = 12;
 /** Bound mortals who must become aspects for the apotheosis path. */
 export const WIN_APOTHEOSIS_TARGET = 1;
 /**
@@ -53,6 +61,13 @@ export const LEGEND_KEEPS_ENDED_STORIES = true;
 export const LEGEND_NEEDS_THE_GODS_HAND = true;
 /** Kill switch: `false` leaves sphere growth the only way to win. */
 export const WIN_PATHS_ENABLED = true;
+
+/**
+ * The places the god itself claims (First Devotion, the map's own loop) count toward Dominion
+ * beside what its mortals hold. Before 2026-12-22 only the mortals' holdings counted, so the one
+ * thing a player does on the map to hold ground moved no way to win.
+ */
+export const DOMINION_COUNTS_THE_GODS_PLACES = true;
 
 /** Chapter outcomes that count as won. */
 const WON_OUTCOMES = new Set(['success', 'critical_success', 'contested_won', 'success_at_cost']);
@@ -107,6 +122,13 @@ export function measureWinPaths(
         if (t && HELD_NODE_TYPES.has(t.type)) held.add(e.target);
       }
       if (isAspect(state.graph, id)) aspects++;
+    }
+    if (DOMINION_COUNTS_THE_GODS_PLACES) {
+      for (const e of state.graph.getOutgoingEdges(state.ascendantId)) {
+        if (!HOLD_EDGES.has(e.type)) continue;
+        const t = state.graph.getNode(e.target);
+        if (t && HELD_NODE_TYPES.has(t.type)) held.add(e.target);
+      }
     }
     dominion = held.size;
   } catch {

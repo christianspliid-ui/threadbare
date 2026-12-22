@@ -599,7 +599,7 @@ function deriveStepRollInputs(
     effectiveDifficulty = Math.max(0, Math.min(1, effectiveDifficulty + variantDifficultyDelta));
   }
   // A story step that waits for the god is harder; the forecast adds the same (godsHandWeight.ts).
-  const heldRise = heldStoryDifficultyRise(state.graph, action.actorId, template, step);
+  const heldRise = heldStoryDifficultyRise(state.graph, action.actorId, template, step, state.doomClock?.progress);
   if (heldRise !== 0) effectiveDifficulty = Math.max(0, Math.min(1, effectiveDifficulty + heldRise));
 
   // THR-74: the company's assist + cohesion bonus rides the same additive

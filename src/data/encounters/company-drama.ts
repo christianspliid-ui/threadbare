@@ -79,13 +79,14 @@ import { compileOpeningEnvelope, expandSettings } from '../settingClasses';
 export const COMPANY_DRAMA_MIN_MEMBERS = 2;
 
 /**
- * Ticks until the one who held the gate is heard of again (~13 game days).
+ * Ticks until the one who held the gate is heard of again (8 game days; was 156, thirteen
+ * days, when an age ran two and a half years: `RETURN_DELAY_MAX_TICKS`, `data/loop-shape.ts`).
  *
  * Sized so the seed lands well after the company has moved on and the loss has
  * stopped being the day's news — the point of the sequel is that it arrives when
  * they have started to believe the matter is closed.
  */
-export const COMPANY_GATE_RETURN_DELAY_TICKS = 156;
+export const COMPANY_GATE_RETURN_DELAY_TICKS = 96;
 
 /**
  * Standing tally the company writes to: what this company's name is worth to the
@@ -170,9 +171,9 @@ export const COMPANY_UNSAID_SEVERITY = 0.35;
  * a reason belonging to neither: a buyer who was turned down is not waiting for
  * news to travel or for the next fork, they are waiting for the company to be in
  * worse shape than it was. Ten days is about how long that takes to become
- * visible from outside.
+ * visible from outside. (Now seven and a half days, under the gate's eight; was 120.)
  */
-export const COMPANY_OFFER_RETURN_DELAY_TICKS = 120;
+export const COMPANY_OFFER_RETURN_DELAY_TICKS = 90;
 
 /**
  * Severity of the mark left when a member of a company sells the company.
