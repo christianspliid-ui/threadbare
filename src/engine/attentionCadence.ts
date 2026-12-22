@@ -20,7 +20,7 @@
  * tick path, and those modules would otherwise import each other.
  *
  * ─── Constants ───────────────────────────────────────────────────
- * | PAUSED_STORY_BREATH_TICKS | 22        | types/encounterVisibility.ts |
+ * | PAUSED_STORY_BREATH_TICKS | 22        | types/encounterVisibility.ts (the fixed breath; the chapter clock in data/loop-shape.ts replaces it) |
  * | ROUTINE_THREAT_RATING     | 'trivial' | types/encounterVisibility.ts |
  *
  * ─── Fail-soft ───────────────────────────────────────────────────
@@ -39,6 +39,7 @@ import { PAUSED_STORY_MAX_TELLINGS, STORY_DROUGHT_RELAX_TICKS } from '../data/ag
 import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import { getThreadTo } from './graphQueries';
 import { emitTrace } from './traceBuffer';
+import { ONE_CHAPTER_CLOCK, storyBreathForHeld } from '../data/loop-shape';
 
 /**
  * Is this template daily life? Unknown ids fail toward *asking* (`false`):
@@ -76,6 +77,34 @@ function pausedThreadProps(graph: WorldGraph, agentId: string): ThreadEdgeProper
   if (props.courtPosition === 'dormant') return null;
   if (resolveAttentionMode(props) !== 'pause') return null;
   return props;
+}
+
+/**
+ * The breath after this mortal's story: how long before she may start another.
+ *
+ * The chapter clock (`data/loop-shape.ts`): the god's chapters come at one pace, shared by the
+ * mortals who ask, so the breath grows with how many the same god holds on a pause-mode thread.
+ * Fail-soft: no thread, or the clock switched off, reads the fixed `PAUSED_STORY_BREATH_TICKS`.
+ */
+export function storyBreathTicks(graph: WorldGraph, agentId: string): number {
+  if (!ONE_CHAPTER_CLOCK) return PAUSED_STORY_BREATH_TICKS;
+  try {
+    const thread = getThreadTo(graph, agentId);
+    if (!thread) return PAUSED_STORY_BREATH_TICKS;
+    let asking = 0;
+    for (const e of graph.getOutgoingEdges(thread.source, 'thread')) {
+      const node = graph.getNode(e.target);
+      if (!node || node.type !== 'actor') continue;
+      const np = node.properties as { deceased?: boolean; alive?: boolean };
+      if (np.deceased === true || np.alive === false) continue;
+      const props = e.properties as unknown as ThreadEdgeProperties;
+      if (props.courtPosition === 'dormant') continue;
+      if (resolveAttentionMode(props) === 'pause') asking += 1;
+    }
+    return storyBreathForHeld(asking);
+  } catch {
+    return PAUSED_STORY_BREATH_TICKS;
+  }
 }
 
 /** Is this agent a paused mortal — the player asked to be stopped for her story (THR-1218 E1)? */
@@ -218,7 +247,7 @@ export function storyBreathRemaining(graph: WorldGraph, agentId: string, tick: n
   if (!props) return 0;
   const anchor = props.lastStoryChapterEndTick;
   if (typeof anchor !== 'number' || anchor > tick) return 0;
-  return Math.max(0, anchor + PAUSED_STORY_BREATH_TICKS - tick);
+  return Math.max(0, anchor + storyBreathTicks(graph, agentId) - tick);
 }
 
 /**
@@ -260,8 +289,8 @@ export function recordStoryChapterEnd(
     agentId: actorId,
     actionId,
     templateId,
-    breathUntilTick: tick + PAUSED_STORY_BREATH_TICKS,
-    summary: `${actorId}: story chapter ${templateId} ended; breath until ${tick + PAUSED_STORY_BREATH_TICKS}`,
+    breathUntilTick: tick + storyBreathTicks(graph, actorId),
+    summary: `${actorId}: story chapter ${templateId} ended; breath until ${tick + storyBreathTicks(graph, actorId)}`,
   });
   return true;
 }

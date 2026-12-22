@@ -58,5 +58,5 @@ export const MENTORSHIP_MENDED_TRUST = 0.15;
  */
 export const MENTORSHIP_SIDED_SENTIMENT = -0.3;
 
-/** Ticks until teacher and former apprentice meet again (~25 game days). */
-export const MENTORSHIP_NEXT_MEETING_DELAY_TICKS = 300;
+/** Ticks until teacher and former apprentice meet again (8 game days). Held under `RETURN_DELAY_MAX_TICKS` (`data/loop-shape.ts`) so it comes back inside a one-year age; was 300. */
+export const MENTORSHIP_NEXT_MEETING_DELAY_TICKS = 96;

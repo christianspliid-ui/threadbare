@@ -19,16 +19,20 @@
 
 /**
  * Ticks a thread must hold at tier 4 (Enthralled) before the apotheosis
- * capstone can seed. ~2 months on top of the 180-tick climb to tier 4,
- * so apotheosis reads as earned, not mechanical. (12 ticks/day.)
+ * capstone can seed: five days on top of the 168-tick climb to tier 4 (was a
+ * 300-tick climb, which no one-year age could reach). The First is offered it by
+ * her journey, after the Ordeal; for anyone else this hold means only a mortal bound
+ * by day 4 can be offered it before the Return, so a second aspect stays rare. At 36
+ * five of six simulated games ended with one or two aspects. (12 ticks/day.)
  */
 export const ASPECT_ELIGIBILITY_TICKS = 60;
 
 /**
  * Cooldown after a refused or failed apotheosis before the offer can
- * re-seed onto the same mortal.
+ * re-seed onto the same mortal: four days, so a refusal in autumn can be asked
+ * once more before winter. Was 90.
  */
-export const ASPECT_REOFFER_COOLDOWN_TICKS = 90;
+export const ASPECT_REOFFER_COOLDOWN_TICKS = 48;
 
 /**
  * THR-2234 — the Doom progress at which the First's Return stops waiting for an
