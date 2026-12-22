@@ -155,7 +155,8 @@ describe('THR-1811 — rungs', () => {
     expect(rungForMarks(10, false)).toBe(0);
     expect(rungForMarks(0, true)).toBe(1);
     expect(rungForMarks(3, true)).toBe(2);
-    expect(rungForMarks(6, true)).toBe(3);
+    expect(rungForMarks(5, true)).toBe(3);
+    expect(rungForMarks(6, true)).toBe(4);
     expect(rungForMarks(99, true)).toBe(4);
   });
 

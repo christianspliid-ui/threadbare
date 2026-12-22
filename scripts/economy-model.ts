@@ -19,8 +19,9 @@
  * for a place) is in MEASURED, each number with the simulated games it came from
  * (`npm run tune:reading -- --play --economy`). `--policy alone` and `--policy three` replay
  * the two policies those games were played with, so the model can be checked against them.
- * Last check, 2026-12-22 (three mortals, five places): income 1,149 against 1,178 and 1,243
- * played; card spend 594 against 513 and 600; pools at the Doom 90% full against 88% and 95%.
+ * Last check, 2026-12-22, the one-year age (three mortals, five places), at the First's Return
+ * on day 25: 63 story steps against 65 played (seed 42); income 695 against 716; card spend 353
+ * against 402; pools 62% full against 56%. A won age now runs a short winter past that.
  *
  * Limits, said plainly: essence is one pool here (the game has eight, each with its own
  * cap, and a card is paid from one or two of them); a step is an average step; nobody dies.
@@ -44,6 +45,7 @@ import {
 } from '../src/data/essence-sources';
 import { TICKS_PER_DAY } from '../src/data/attention-constants';
 import { DEFAULT_DOOM_TICKS } from '../src/data/game-config';
+import { WON_AGE_WINTER_ENDS_AT_DOOM } from '../src/engine/ageCloses';
 import { GODS_CIRCLE_RADIUS_BY_RUNG, GODS_CIRCLE_PLACES_FOR_RADIUS } from '../src/engine/godsCircle';
 
 type Tier = 0 | 1 | 2 | 3 | 4;
@@ -56,8 +58,13 @@ const SPHERES = 12;
  * five defended places (`--bound 2 --cards 1 --claim 5 --defend`), each run to the Doom.
  */
 export const MEASURED = {
-  /** Ticks until the Doom is full. Played games: 546, 540, 584, 497, 471, 432. The clock is set to DEFAULT_DOOM_TICKS (1080); failures feed it, so it fills in about half. */
-  doomFullAtTick: 520,
+  /**
+   * Doom ticks that failures push for every tick played, beside the clock's own one a tick. Nine
+   * games on a 450 clock (seeds 42, 99, 7, 1, 2, 3, three mortals, 2026-12-22): 0.25 to 0.33. So the
+   * Doom is full at DEFAULT_DOOM_TICKS / 1.28. (The first reading here said tick 520 on a 1080 clock;
+   * that was the test player taking the Bargain, which then doubled the Doom's rate, twice a game.)
+   */
+  doomFedPerTick: 0.28,
   /** Story steps a held mortal brings a day. Alone 1.03 and 1.13; three mortals 1.1, 1.0, 0.73. */
   stepsPerMortalDay: 1.0,
   /** A lone mortal is in a scene a little more often (1.03 and 1.13 a day). */
@@ -82,10 +89,10 @@ export const MEASURED = {
   retendsPerPlaceDay: 0.09,
   /** A rival's move on one claimed place, per day held. Seed 42: 10 answers over about 150 place-days; seed 7: 2 over about 150. */
   contestsPerPlaceDay: 0.04,
-  /** Day the Legend win path was complete: tick 480, 540, n/a; 360, 240, 360. */
-  legendWonAtDay: 33,
-  /** Rung reached by day: rung 1 by day 5, 2 by day 10 to 20, 3 by day 20 to 45, 4 by day 30 to 40 with three mortals. Ticks, standard game. */
-  rungAtTick: [0, 40, 150, 300, 420] as readonly number[],
+  /** Day the Legend win path was complete, three mortals, one-year age: by the Return (day 23 to 26) in 7 of 9 games, day 30 in one, never in one. */
+  legendWonAtDay: 22,
+  /** Tick each rung opened with PROGRESSION_RUNG_MARKS [0, 3, 5, 6]: 37, 71, 133, 196 to 201 in nine games. Marks come by the clock, the same in every world. */
+  rungAtTick: [0, 37, 71, 133, 197] as readonly number[],
 } as const;
 
 /** Prices the player pays on the map. From the cards' own `essenceCost`. */
@@ -106,19 +113,33 @@ export interface Policy {
   defend: boolean;
   /** Days a held mortal is lost (the one bound last goes). Christian's target is one in three or four. */
   lostDays: number[];
+  /**
+   * How the age ends. `return`: the Mandate is won, so the age closes a short winter after the
+   * First's Return (Doom 80%, then on to `WON_AGE_WINTER_ENDS_AT_DOOM`, `ageCloses.ts`). `doom`:
+   * not won, so it runs until the Doom is full.
+   */
+  ends: 'return' | 'doom';
+}
+
+/** The tick the Doom is full, and the tick this policy's age closes. */
+export function doomFullAtTick(): number {
+  return DEFAULT_DOOM_TICKS / (1 + MEASURED.doomFedPerTick);
+}
+export function ageClosesAtTick(policy: Pick<Policy, 'ends'>): number {
+  return doomFullAtTick() * (policy.ends === 'return' ? WON_AGE_WINTER_ENDS_AT_DOOM : 1);
 }
 
 export const POLICIES: Record<string, Policy> = {
-  /** Middle of the road: a second mortal when the first offer comes, a third at the next; one card on a step and a second on every other; four places, kept. */
-  standard: { name: 'standard', bindDays: [0, 11, 22], cardsPerStep: 1.5, places: 4, firstClaimDay: 6, daysBetweenClaims: 8, tend: true, defend: true, lostDays: [30] },
+  /** Middle of the road: a second mortal when the first offer comes (day 6), a third at the next (day 12); one card on a step and a second on every other; four places, kept; one mortal of three lost. */
+  standard: { name: 'standard', bindDays: [0, 6, 12], cardsPerStep: 1.5, places: 4, firstClaimDay: 4, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [16], ends: 'return' },
   /** The first simulated policy: the First alone, one card a step, no places. */
-  alone: { name: 'alone', bindDays: [0], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [] },
+  alone: { name: 'alone', bindDays: [0], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [], ends: 'doom' },
   /** The second simulated policy: three mortals from the start, one card a step, a claim every five days, tended and defended. */
-  three: { name: 'three', bindDays: [0, 0, 0], cardsPerStep: 1, places: 5, firstClaimDay: 2.5, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [18] },
+  three: { name: 'three', bindDays: [0, 0, 0], cardsPerStep: 1, places: 5, firstClaimDay: 2.5, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [13], ends: 'return' },
   /** Holds back: one mortal more, one card a step, no map play. */
-  frugal: { name: 'frugal', bindDays: [0, 11], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [] },
-  /** Spends on everything: every offer taken, two cards a step, a place every five days. */
-  greedy: { name: 'greedy', bindDays: [0, 11, 22, 33], cardsPerStep: 2.5, places: 8, firstClaimDay: 4, daysBetweenClaims: 5, tend: true, defend: true, lostDays: [25, 38] },
+  frugal: { name: 'frugal', bindDays: [0, 6], cardsPerStep: 1, places: 0, firstClaimDay: 0, daysBetweenClaims: 0, tend: false, defend: false, lostDays: [], ends: 'doom' },
+  /** Spends on everything: every offer taken, two cards a step, a place every three days. */
+  greedy: { name: 'greedy', bindDays: [0, 6, 12, 18], cardsPerStep: 2.5, places: 8, firstClaimDay: 3, daysBetweenClaims: 3, tend: true, defend: true, lostDays: [14, 20], ends: 'return' },
 };
 
 export interface Day {
@@ -166,7 +187,7 @@ function cardSpendPerStep(cardsPerStep: number): number {
 
 export function runModel(policy: Policy): Day[] {
   const days: Day[] = [];
-  const lastDay = Math.ceil(MEASURED.doomFullAtTick / TICKS_PER_DAY);
+  const lastDay = Math.ceil(ageClosesAtTick(policy) / TICKS_PER_DAY);
   let essence: number = MEASURED.startEssence;
   /** Sanctity of each claimed place, in the order claimed. */
   const sanctity: number[] = [];
@@ -247,7 +268,7 @@ export function runModel(policy: Policy): Day[] {
       steps, handAsk: steps * MEASURED.handAskPerStep, spendCards, spendMap, spendBind,
       unmet: wantCards - spendCards, overflow,
       essence: e, cap, fill: e / cap,
-      doom: Math.min(1, (tick + TICKS_PER_DAY) / MEASURED.doomFullAtTick), rung, circle,
+      doom: Math.min(1, (tick + TICKS_PER_DAY) / doomFullAtTick()), rung, circle,
     });
     essence = e;
   }
@@ -301,6 +322,7 @@ function main(): void {
     const [k, v] = String(argv[i + 1] ?? '').split('=');
     if (k === 'bindDays' || k === 'lostDays') (policy as any)[k] = v ? v.split(',').map(Number) : [];
     else if (k === 'tend' || k === 'defend') (policy as any)[k] = v === 'true';
+    else if (k === 'ends') policy.ends = v === 'doom' ? 'doom' : 'return';
     else if (k in policy) (policy as any)[k] = Number(v);
   });
   const days = runModel(policy);
@@ -308,7 +330,7 @@ function main(): void {
   if (argv.includes('--json')) { console.log(JSON.stringify({ policy, measured: MEASURED, summary: s, days })); return; }
 
   const n = (x: number, d = 0) => x.toFixed(d).padStart(6);
-  console.log(`\nThe ${policy.name} game: ${s.days} days (${s.ticks} ticks; the Doom clock is set to ${DEFAULT_DOOM_TICKS}).`);
+  console.log(`\nThe ${policy.name} game: ${s.days} days (${s.ticks} ticks). A year is 30 days. The Doom clock is set to ${DEFAULT_DOOM_TICKS} and is full on day ${(doomFullAtTick() / TICKS_PER_DAY).toFixed(0)}; ${policy.ends === 'return' ? "this game is won, so it closes a short winter after the First's Return" : 'this game is not won, so it runs until the Doom is full'}.`);
   console.log(`mortals bound on days ${policy.bindDays.join(', ')}; ${policy.cardsPerStep} priced cards a step; ${policy.places} places${policy.defend ? ', tended and defended' : ''}.\n`);
   console.log('days    mortals places  income/day (base thr place −upkeep = net)   steps  hand asks  cards   map  bind  unmet  pools  rung circle');
   const band = 5;
