@@ -120,7 +120,7 @@ const step0TheGodReadsTheBout: ActionStep = {
   nudges: [
     {
       id: 'duel.show_the_opening',
-      name: 'Show The Opening',
+      name: 'The Opening',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'courage_prudence', toward: 'positive' },
@@ -132,7 +132,7 @@ const step0TheGodReadsTheBout: ActionStep = {
     },
     {
       id: 'duel.recall_the_code',
-      name: 'Recall The Code',
+      name: 'The Dueling Code',
       sphere: 'order',
       essenceCost: 1,
       forecastDelta: 0.06,

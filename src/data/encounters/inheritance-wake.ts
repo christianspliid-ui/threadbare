@@ -90,7 +90,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'wake.remember_the_dead',
-          name: 'Remember The Dead',
+          name: 'Memory of the Dead',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -109,7 +109,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'wake.stoke_their_pride',
-          name: 'Stoke Their Pride',
+          name: 'Eager Pride',
           sphere: 'energy',
           essenceCost: 2,
           forecastDelta: 0.1,

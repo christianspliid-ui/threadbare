@@ -191,7 +191,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'cunning.borrow_her_sleep',
-          name: 'Open Her Dream',
+          name: "The Widow's Dream",
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -205,7 +205,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'cunning.rattle_the_flue',
-          name: 'Stir The Chimney',
+          name: 'Soot on the Hearth',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.11,

@@ -131,7 +131,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'feast.settle_the_dregs',
-          name: 'Settle The Dregs',
+          name: 'Settled Dregs',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.11,
@@ -146,7 +146,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'feast.rouse_the_stricken',
-          name: 'Rouse The Stricken',
+          name: 'A Waking Hour',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -272,7 +272,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'feast.show_the_last_hour',
-          name: 'Show The Last Hour',
+          name: 'The Last Hour',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -293,7 +293,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'feast.cool_a_hot_grudge',
           libraryCardId: 'card.trait_card.core',
-          name: 'Cool A Hot Grudge',
+          name: 'Cooled Grudge',
           requiredTrait: 'trait.core.core_forgiveness.vice',
           essenceCost: 0,
           forecastDelta: 0.07,

@@ -166,7 +166,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bell.show_the_hidden',
-          name: 'Show The Hidden',
+          name: 'Sun Through the Crack',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -182,7 +182,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bell.slow_the_settling',
-          name: 'Slow The Settling',
+          name: 'Slowed Settling',
           sphere: 'time',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -276,7 +276,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'bell.stir_old_pride',
-          name: 'Stir Old Pride',
+          name: 'Old Pride',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.11,
@@ -291,7 +291,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'bell.press_the_wall',
-          name: 'Press The Wall',
+          name: 'Weight on the Wall',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.12,

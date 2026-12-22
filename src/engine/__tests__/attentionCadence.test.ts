@@ -18,11 +18,13 @@ import {
   recordStoryChapterEnd,
   resolveAttentionMode,
   storyBreathRemaining,
+  storyBreathTicks,
 } from '../attentionCadence';
 import { filterByStoryBreath } from '../encounterFilterPipeline';
 import { phaseEncounterVisibility } from '../encounterVisibility';
 import { getAnyEncounterById } from '../../data/encounter-content';
-import { PAUSED_STORY_BREATH_TICKS, VISIBILITY_BY_POSITION } from '../../types/encounterVisibility';
+import { VISIBILITY_BY_POSITION } from '../../types/encounterVisibility';
+import { storyBreathForHeld } from '../../data/loop-shape';
 
 const CHORE = 'encounter.mend_equipment';
 const STORY = 'encounter.deep_descent';
@@ -137,9 +139,12 @@ describe('the story breath', () => {
     const g = makeGraph('pause');
     expect(storyBreathRemaining(g, 'agent_1', 10)).toBe(0);
     recordStoryChapterEnd(g, 'agent_1', 'ua_1', STORY, 10);
-    expect(storyBreathRemaining(g, 'agent_1', 10)).toBe(PAUSED_STORY_BREATH_TICKS);
-    expect(storyBreathRemaining(g, 'agent_1', 10 + PAUSED_STORY_BREATH_TICKS - 1)).toBe(1);
-    expect(storyBreathRemaining(g, 'agent_1', 10 + PAUSED_STORY_BREATH_TICKS)).toBe(0);
+    // The chapter clock: one mortal held alone breathes the shortest breath (data/loop-shape.ts).
+    const breath = storyBreathTicks(g, 'agent_1');
+    expect(breath).toBe(storyBreathForHeld(1));
+    expect(storyBreathRemaining(g, 'agent_1', 10)).toBe(breath);
+    expect(storyBreathRemaining(g, 'agent_1', 10 + breath - 1)).toBe(1);
+    expect(storyBreathRemaining(g, 'agent_1', 10 + breath)).toBe(0);
     expect(storyBreathRemaining(g, 'agent_1', 5)).toBe(0); // anchor in the future
   });
 
@@ -177,7 +182,7 @@ describe('the story breath', () => {
     const g = makeGraph('pause');
     recordStoryChapterEnd(g, 'agent_1', 'ua_1', STORY, 10);
     const input = [entry(CHORE), entry(STORY)];
-    expect(filterByStoryBreath(input, 'agent_1', g, 10 + PAUSED_STORY_BREATH_TICKS)).toBe(input);
+    expect(filterByStoryBreath(input, 'agent_1', g, 10 + storyBreathTicks(g, 'agent_1'))).toBe(input);
     expect(filterByStoryBreath(input, 'nobody', g, 20)).toBe(input);
   });
 });

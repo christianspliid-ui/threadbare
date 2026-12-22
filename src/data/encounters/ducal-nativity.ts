@@ -155,7 +155,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'nativity.kindle_duty',
-          name: 'Kindle Duty',
+          name: 'Sense of Duty',
           sphere: 'spirit',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -174,7 +174,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'nativity.plant_caution',
-          name: 'Plant Caution',
+          name: "Bearer's Caution",
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.06,

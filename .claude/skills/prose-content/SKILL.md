@@ -5,7 +5,7 @@ description: The standing rules for prose a player reads (encounter templates, o
 
 # Writing prose for the game
 
-What the game should feel like is in `GAME.md`, and the one name for each concept is in `Docs/ubiquitous-language/`. Content lives in `src/data/`; read a neighboring entry of the same kind before writing a new one. This page holds the rules that are not visible in the data.
+What the game should feel like is in `GAME.md`, how its systems connect and what Christian decided about each is in `Docs/design/README.md`, and the one name for each concept is in `Docs/ubiquitous-language/` (search it, do not load it). Content lives in `src/data/`; read a neighboring entry of the same kind before writing a new one. This page holds the rules that are not visible in the data.
 
 ## Who acts
 
@@ -57,4 +57,4 @@ Christian, 2026-12-18: "look at cards from other games magic the gathering, arkh
 - **A picture you can see, that hints at the job.** "Soft Landing" is a floor, "Second Wind" is one more push, "Borrowed Time" is paid for later. The effect stays in the hover.
 - **The god's hand, never the mortal's choice.** Christian, 2026-12-18: "how do we make sure that the card names are still relevant to being a god influencing indirectly?" A name is something that happens to or around the mortal, which a bystander would call luck, weather, a feeling or a sign (Fair Wind, Sudden Urge, Lucky Find, Coin in the Air), or the god's own act where the card is played openly (Thunderclap, Sign from Above, Thumb on the Scale). It never names a decision the mortal makes or a manner of acting: "By the Book", "The Easy Way", "All or Nothing" and "Head Start" failed this and became Letter of the Law, Unlocked Door, Coin in the Air and Early Thaw. Test: could the mortal say "I chose to ..." with the name? Then it is the mortal's card, not the god's.
 - **Plain words.** No invented compounds, no high-fantasy coinage. Small words lowercase inside a name (Thumb on the Scale).
-- **Not yet done:** cards a scene writes for itself still follow the older "imperative verb + noun" rule that `cardNameShapeProblem` checks (`src/data/content-eval/doctrineV2Checks.ts`). Change that rule and those names together, not one by one.
+- **Scene cards follow the same rules** (847 renamed 2026-12-18). `cardNameShapeProblem` (`src/data/content-eval/doctrineV2Checks.ts`) flags a name over four words and an order ("Still The Wind") that is not in `ORDER_NAMES_KEPT`; it cannot judge the god's-hand test, so that one is yours. A scene's copy of a library card takes the library card's name. Title Case, small words lowercase.

@@ -68,9 +68,10 @@ describe('The Unfinished Rite — template structure', () => {
       const composedIds = (composed.nudges ?? []).map(nudge => nudge.id);
 
       expect(report?.dealt.length ?? 0).toBeGreaterThan(0);
-      expect(composedIds.length).toBeGreaterThan(authored.length);
-      // Both specials survive the compose — the dealer fills around them.
-      for (const id of authored) expect(composedIds).toContain(id);
+      expect(composedIds.length).toBeGreaterThan(1);
+      // Both specials only raise the odds, so one of them is in the hand
+      // (AUTHORED_ONE_ODDS_CARD) and the dealer fills around it.
+      expect(authored.filter(id => composedIds.includes(id))).toHaveLength(1);
       expect(composedIds.length).toBeGreaterThanOrEqual(DEAL_HAND_MIN);
       expect(composedIds.length).toBeLessThanOrEqual(DEAL_HAND_MAX);
     });

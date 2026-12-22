@@ -104,7 +104,7 @@ const step0TheHall: ActionStep = {
   nudges: [
     {
       id: 'tribute.weigh_the_blade',
-      name: 'Weigh The Blade',
+      name: 'The Alliance Blade',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { route: 'accept_the_tribute' },
@@ -116,7 +116,7 @@ const step0TheHall: ActionStep = {
     },
     {
       id: 'tribute.mark_the_weakness',
-      name: 'Mark His Weakness',
+      name: 'A Cornered Man',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { route: 'demand_the_oath' },

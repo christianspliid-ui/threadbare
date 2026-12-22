@@ -145,7 +145,7 @@
         "nudges": [
           {
             "id": "salt.rouse_the_backers",
-            "name": "Rouse The Backers",
+            "name": "Civic Pride",
             "sphere": "spirit",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -160,7 +160,7 @@
           },
           {
             "id": "salt.cloud_the_tally",
-            "name": "Cloud The Tally",
+            "name": "Tangled Tally",
             "sphere": "chaos",
             "essenceCost": 1,
             "forecastDelta": 0.08,
@@ -262,7 +262,7 @@
         "nudges": [
           {
             "id": "salt.weigh_the_coin_true",
-            "name": "Weigh The Coin True",
+            "name": "True Coin",
             "sphere": "order",
             "essenceCost": 2,
             "forecastDelta": 0.12,
@@ -278,7 +278,7 @@
           },
           {
             "id": "salt.stretch_the_hour",
-            "name": "Stretch The Hour",
+            "name": "Late Bell",
             "sphere": "time",
             "essenceCost": 1,
             "forecastDelta": 0.08,

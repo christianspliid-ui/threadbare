@@ -68,26 +68,18 @@ import {
   allColorationLines,
 } from '../culture-sphere-lines';
 
-// ─── Card-name shape (doctrine: imperative verb + noun) ──────────────
+// ─── Card-name shape (a thing the god's hand leaves, not an order) ───
 
 /**
- * Imperative verbs a card name may open with.
+ * Verbs an *order-shaped* name opens with ("Still The Wind", "Read The Pattern").
  *
- * **Deliberately an allowlist, and deliberately extensible by anyone who trips
- * it.** The alternative — recognising an imperative by shape — does not work in
- * English: `Seen`, `Left` and `Made` are participles that no suffix rule
- * separates from `Listen`, `Lift` and `Mark`, and an adjective-first name like
- * "Full Weight" has no wrong-looking morphology at all. A rule that catches
- * *most* fragment names silently blesses the rest, which is the partial-coverage
- * failure this project keeps re-finding: a guard that reports clean on the cases
- * it cannot see reads exactly like a guard that found nothing wrong.
- *
- * So the check is **total** instead. An opener in this list is clean; every
- * other opener produces a warning, and the warning for an unrecognised word
- * names this constant and asks for it to be added. A genuine verb missing from
- * the list costs one line of output and a one-word commit — cheap, and it makes
- * the lexicon grow toward completeness through use rather than through someone
- * imagining the vocabulary up front.
+ * Until 2026-12-18 this was the allowlist a name had to open with: the doctrine
+ * was "imperative verb + noun". Christian's reading of how Magic and Arkham
+ * Horror name cards turned that over (`.claude/skills/prose-content/SKILL.md`,
+ * "Card names"): a card is named as a thing — Still Air, Good Omen, The Old Rite
+ * — and an order is the rare one, kept for a blunt act. So the list now marks
+ * the shape to *avoid*: a name that opens with one of these and goes straight on
+ * to a determiner or pronoun is an order.
  *
  * Sorted for diffability. Lowercase; matching is case-insensitive.
  */
@@ -118,68 +110,76 @@ export const IMPERATIVE_VERB_LEXICON: readonly string[] = [
 const IMPERATIVE_VERBS: ReadonlySet<string> = new Set(IMPERATIVE_VERB_LEXICON);
 
 /**
- * Openers that make a name a *fragment* — a mood, a thing, or a clause — rather
- * than an instruction.
- *
- * Reported with a sharper message than an unrecognised word, because these are
- * never a missing-lexicon-entry problem: no imperative sentence in English
- * begins with `the`, `a`, `nothing` or `in`. "The Easier Way" and "Nothing More
- * Lost" are the shapes this list exists to name.
- *
- * **Membership rule, since the two lists must stay disjoint** (pinned by test):
- * a word belongs here only if it *cannot* open an imperative. Anything that can
- * — even when it usually doesn't — belongs in {@link IMPERATIVE_VERB_LEXICON}
- * instead, because the cost of the two errors is not symmetric. A false
- * "fragment" verdict tells an author their correct name is wrong and names no
- * remedy; a false "unrecognised verb" verdict tells them exactly what to do.
- * `still` was drafted here as an adverb and moved for exactly that reason: "Still
- * The Panic" is a card, and calling it a mood name would have been the check
- * being confidently wrong.
+ * Second words that make a verb-opened name an order: "Hold **the** Line",
+ * "Give **her** the Words". An adjective that happens to be spelled like a verb
+ * (Still Air, Steady Hand, Clean Water, Open Road) is followed by its noun and
+ * so is not caught.
  */
-export const FRAGMENT_NAME_OPENERS: readonly string[] = [
-  'a', 'all', 'an', 'and', 'another', 'any', 'anything', 'as', 'at', 'both',
-  'but', 'by', 'each', 'either', 'every', 'everything', 'for', 'from', 'he',
-  'her', 'hers', 'his', 'how', 'i', 'if', 'in', 'into', 'it', 'its', 'less',
-  'more', 'most', 'much', 'neither', 'no', 'none', 'not', 'nothing', 'of',
-  'on', 'one', 'only', 'or', 'our', 'ours', 'out', 'over', 'she', 'so',
-  'some', 'someone', 'something', 'than', 'that', 'the', 'their',
-  'theirs', 'them', 'these', 'they', 'this', 'those', 'through', 'to', 'too',
-  'under', 'until', 'up', 'we', 'what', 'when', 'where', 'which', 'while',
-  'who', 'why', 'with', 'without', 'yet', 'you', 'your', 'yours',
+export const ORDER_OBJECT_WORDS: readonly string[] = [
+  'a', 'an', 'every', 'her', 'him', 'his', 'it', 'the', 'their', 'them', 'what', 'your',
 ];
 
-const FRAGMENT_OPENERS: ReadonlySet<string> = new Set(FRAGMENT_NAME_OPENERS);
+const ORDER_OBJECTS: ReadonlySet<string> = new Set(ORDER_OBJECT_WORDS);
+
+/**
+ * The orders kept on purpose — "an imperative is the rare one, kept for a card
+ * that is a blunt act". Exact names, lowercase. A new order-shaped name is a
+ * warning until it is either renamed as a thing or added here by someone who
+ * means it; the list is short so that it stays the rare shape.
+ */
+export const ORDER_NAMES_KEPT: readonly string[] = [
+  'bind the beast',
+  'break the courier open',
+  'break the seal',
+  'cool the gate',
+  'force the captain',
+  'hold the dark off',
+  'hold the hour',
+  'hold the line',
+  'hold the order',
+  'hold the quiet',
+  'outlast the watch',
+  'settle the weight',
+  'show the flaw',
+  'steady the courier',
+  'steady the line',
+  'thin the veil',
+];
+
+/** Ceiling on {@link ORDER_NAMES_KEPT}: about one scene card in forty. Raise it only on purpose. */
+export const ORDER_NAMES_KEPT_MAX = 20;
+
+const KEPT_ORDERS: ReadonlySet<string> = new Set(ORDER_NAMES_KEPT);
 
 // `normaliseWord` / `wordsOf` moved to `proseWords.ts` with THR-1474 — see the
 // import above. They left together with `wordRuns`, which is built on both.
 
+/** True when a name reads as an order: a known verb, then a determiner or pronoun. */
+export function isOrderShapedName(name: string): boolean {
+  const words = wordsOf(name);
+  if (words.length < 2) return false;
+  return IMPERATIVE_VERBS.has(normaliseWord(words[0])) && ORDER_OBJECTS.has(normaliseWord(words[1]));
+}
+
 /**
- * How one card name reads against the doctrine, or `undefined` when it reads as
- * an instruction.
+ * How one card name reads against the naming rule, or `undefined` when it is clean.
  *
- * Two separate judgments, reported one per name so a batch report can group
- * them: the **shape** of the opener, and the **length** against
- * {@link NUDGE_WORD_BUDGETS.name}. A name can fail both; the opener is reported
- * first because it is the one that changes what the card *says*.
+ * Three judgments a machine can make: the name is not empty, it is within
+ * {@link NUDGE_WORD_BUDGETS.name}, and it is not an order outside
+ * {@link ORDER_NAMES_KEPT}. Whether the name is *the god's hand and not the
+ * mortal's choice* is the author's judgment; the skill states the test.
  */
 export function cardNameShapeProblem(name: string): string | undefined {
   const words = wordsOf(name);
   if (words.length === 0) return 'name is empty';
 
-  const opener = normaliseWord(words[0]);
-
-  if (FRAGMENT_OPENERS.has(opener)) {
-    return `name '${name}' opens with '${words[0]}' — a fragment/mood name, not an instruction `
-      + '(doctrine v2: imperative verb + noun)';
-  }
-
-  if (!IMPERATIVE_VERBS.has(opener)) {
-    return `name '${name}' opens with '${words[0]}', which is not a recognised imperative verb `
-      + '— rewrite it as verb + noun, or add the verb to IMPERATIVE_VERB_LEXICON';
-  }
-
   if (words.length > NUDGE_WORD_BUDGETS.name) {
     return `name '${name}' is ${words.length} words, over the doctrine budget of ${NUDGE_WORD_BUDGETS.name}`;
+  }
+
+  if (isOrderShapedName(name) && !KEPT_ORDERS.has(name.trim().toLowerCase())) {
+    return `name '${name}' reads as an order — name the thing the god's hand leaves `
+      + "(Still Air, not Still The Wind), or add it to ORDER_NAMES_KEPT if the blunt act is the point";
   }
 
   return undefined;
@@ -193,7 +193,7 @@ function templateNudges(template: UnifiedActionTemplate): readonly StepNudge[] {
   });
 }
 
-/** Card-name warnings for one template. Empty ⇒ every name reads as an instruction. */
+/** Card-name warnings for one template. Empty ⇒ every name is clean. */
 export function cardNameShapeProblems(template: UnifiedActionTemplate): readonly string[] {
   const problems: string[] = [];
   for (const nudge of templateNudges(template)) {

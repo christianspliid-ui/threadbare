@@ -6,6 +6,7 @@
  * Each tick phase is a pure function: takes GameState pieces in,
  * returns partial updates out. The orchestrator merges updates.
  */
+import { RIVAL_SOURCE_NOTICES, fillRivalSourceNotice } from '../data/held-places-content';
 import type { GameState, TickEvent, ActiveComposition } from '../types/gameState';
 import type { WorldGraph } from './graph';
 import { STEALTH_DECAY_PER_TICK } from '../types/gameState';
@@ -224,6 +225,7 @@ import { phaseOmenAgenda, resetOmenCounter } from './phaseOmenAgenda';
 import { phaseComposition } from './phaseComposition';
 import { phaseAscendantBeatDirector } from './ascendantBeat';
 import { phaseAscendantProgression } from './phaseAscendantProgression';
+import { phasePlaceCards } from './placeCards';
 import { phaseEncounterVisibility, expireOverdueEncounterNotifications } from './encounterVisibility';
 import { holdStepsForPostedBeats } from './playerStepHold';
 import { phaseAscendantHandFilter } from './orchestrator/phaseAscendantHandFilter';
@@ -2446,7 +2448,7 @@ export function phaseRivalActions(state: GameState): Partial<GameState> {
                     id: nextEventId(),
                     tick: state.tick,
                     type: 'rival_action',
-                    message: `${rival.name} has opened a drain on ${targetName ?? 'one of your sources'}.`,
+                    message: fillRivalSourceNotice(RIVAL_SOURCE_NOTICES.contested, rival.name, targetName),
                     significance: 0.8,
                     notification: { channel: 'toast' },
                     refs: [{ kind: 'location', id: targetId }], // THR-2185: opens the place
@@ -2478,7 +2480,7 @@ export function phaseRivalActions(state: GameState): Partial<GameState> {
                     id: nextEventId(),
                     tick: state.tick,
                     type: 'rival_action',
-                    message: `${rival.name} has desecrated ${targetName ?? 'one of your sources'}. Its yield is no longer yours.`,
+                    message: fillRivalSourceNotice(RIVAL_SOURCE_NOTICES.desecrated, rival.name, targetName),
                     significance: 0.9,
                     notification: { channel: 'toast' },
                     refs: [{ kind: 'location', id: targetId }], // THR-2185: opens the place
@@ -3352,6 +3354,12 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
     const r = runInlinePhase('ascendant_progression', s, () => phaseAscendantProgression(s));
     s = r.next;
     phaseEventCounts['ascendant_progression'] = r.eventDelta;
+  }
+  // A place the god has newly claimed gives one card that fits it (2026-12-21).
+  {
+    const r = runInlinePhase('place_cards', s, () => phasePlaceCards(s));
+    s = r.next;
+    phaseEventCounts['place_cards'] = r.eventDelta;
   }
   prevEventCount = s.tickEvents.length;
 

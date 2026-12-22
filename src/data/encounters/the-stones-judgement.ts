@@ -101,7 +101,7 @@ const step0TheDispute: ActionStep = {
   nudges: [
     {
       id: 'stone.read_the_first_deed',
-      name: 'Read The First Deed',
+      name: 'The First Deed',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'preservation_transformation', toward: 'positive' },
@@ -113,7 +113,7 @@ const step0TheDispute: ActionStep = {
     },
     {
       id: 'stone.walk_the_new_wall',
-      name: 'Walk The New Wall',
+      name: 'The New Wall',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'preservation_transformation', toward: 'negative' },

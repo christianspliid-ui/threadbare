@@ -90,7 +90,7 @@ const step0TheKneeling: ActionStep = {
   nudges: [
     {
       id: 'merchant.see_his_empty_pouch',
-      name: 'See His Empty Pouch',
+      name: 'Empty Pouch',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'asceticism_extravagance', toward: 'positive' },
@@ -102,7 +102,7 @@ const step0TheKneeling: ActionStep = {
     },
     {
       id: 'merchant.trace_the_robbery',
-      name: 'Trace The Robbery',
+      name: 'Pattern of the Robbery',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'asceticism_extravagance', toward: 'negative' },

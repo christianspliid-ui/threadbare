@@ -17,6 +17,7 @@ import { IdentityStrip } from '../ascendant-bar/IdentityStrip';
 import { EssenceBlock } from '../ascendant-bar/EssenceBlock';
 import { essenceRunsLow, getPricedSpheresVersion, hasSpentAnySphere, subscribePricedSpheres } from '../ascendant-bar/essenceDisplay';
 import { SeatLine } from '../ascendant-bar/SeatLine';
+import { HeldPlacesLine } from '../ascendant-bar/HeldPlacesLine';
 import { ReachesBlock } from '../ascendant-bar/ReachesBlock';
 import { SignaturesBlock } from '../ascendant-bar/SignaturesBlock';
 import { CovenantsBlock } from '../ascendant-bar/CovenantsBlock';
@@ -104,6 +105,8 @@ function EssenceBody({ vm, shown, newly, onCenterOnSeat }: GodRailBag): ReactEle
       )}
       {/* THR-1792 — the god's seat, beside the essence it feeds. */}
       <SeatLine seat={vm.essence.seat} onCenter={onCenterOnSeat} />
+      {/* The places the god has claimed, what each pays a day and the state it is in. */}
+      <HeldPlacesLine line={vm.essence.places} onCenter={onCenterOnSeat} />
       {/* THR-1986 — the essence caption, until the player hovers or uses a row once. */}
       <EssenceWithCaptions rows={vm.essence.rows} wakeOnUse={!shown('essence_all')} />
       {/* THR-1894 — Attention moved here from the top bar, under the essence it spends beside.
@@ -151,6 +154,8 @@ function HandBody({ vm, shown, newly, handRest, onMove, onInvestiture }: GodRail
   return (
     <HandSection
       hand={vm.hand}
+      showMove={shown('move')}
+      moveNewlyRevealed={newly('move')}
       showInvestiture={shown('investiture')}
       investitureNewlyRevealed={newly('investiture')}
       onMove={onMove}

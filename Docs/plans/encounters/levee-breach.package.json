@@ -136,7 +136,7 @@
         "nudges": [
           {
             "id": "levee.stiffen_the_load",
-            "name": "Stiffen The Load",
+            "name": "Firm Load",
             "sphere": "matter",
             "essenceCost": 2,
             "forecastDelta": 0.1,
@@ -208,7 +208,7 @@
         "nudges": [
           {
             "id": "levee.show_the_leak",
-            "name": "Show The Leak",
+            "name": "Shining Seep",
             "sphere": "light",
             "essenceCost": 2,
             "forecastDelta": 0.12,
@@ -318,7 +318,7 @@
         "nudges": [
           {
             "id": "levee.bolster_the_wall",
-            "name": "Bolster The Wall",
+            "name": "Bolstered Wall",
             "sphere": "force",
             "essenceCost": 2,
             "forecastDelta": 0.12,
@@ -332,7 +332,7 @@
           },
           {
             "id": "levee.hasten_the_dawn",
-            "name": "Hasten The Dawn",
+            "name": "Quick Dawn",
             "sphere": "time",
             "essenceCost": 2,
             "forecastDelta": 0.1,

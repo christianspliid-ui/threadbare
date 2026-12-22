@@ -200,7 +200,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // Type: Boost — common pool, ungated. Abstains from the fork.
     id: 'line.s0.a_little_more',
     libraryCardId: 'card.boost.core',
-    name: 'Steady the Voice',
+    name: 'Steady Voice',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -214,7 +214,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // Type: Compulsion — sphere mind. Leans Mercy.
     id: 'line.s0.an_urge_in_sleep',
     libraryCardId: 'card.compulsion.signature.mind',
-    name: 'Plant an Urge',
+    name: 'Sudden Urge',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -231,7 +231,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // Type: Kindled ambition — sphere spirit. Leans Mercy.
     id: 'line.s0.something_to_want',
     libraryCardId: 'card.kindled_ambition.signature.spirit',
-    name: 'Kindle Hope',
+    name: 'Kindled Hope',
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -247,7 +247,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // Type: Undertow — sphere darkness. Leans Ruthless, permanent drift.
     id: 'line.s0.the_easier_way',
     libraryCardId: 'card.undertow.signature.darkness',
-    name: 'Offer the Shortcut',
+    name: 'The Ugly Shortcut',
     sphere: 'darkness',
     essenceCost: 2,
     forecastDelta: 0.14,
@@ -264,7 +264,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     // Type: Signature (one-off — no `signature`-typed library member exists). Sphere force. Leans Ruthless.
     id: 'line.s0.weight_behind_it',
-    name: 'Press the Weight',
+    name: 'Heavy World',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -280,7 +280,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     // Type: Fellowship (one-off — the type has no library member). Sphere order. Abstains.
     id: 'line.s0.one_rope_many_hands',
-    name: 'Bind the Company',
+    name: 'Common Bond',
     sphere: 'order',
     requiresGroup: true,
     essenceCost: 2,
@@ -297,7 +297,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // Type: Mercy — common pool, ungated. Rider no_crit_fail: the hand's only rider.
     id: 'line.s0.not_the_worst',
     libraryCardId: 'card.mercy.core',
-    name: 'Soften the Fall',
+    name: 'Softened Fall',
     essenceCost: 3,
     forecastDelta: 0.04,
     rider: 'no_crit_fail',

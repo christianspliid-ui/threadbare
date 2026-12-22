@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkTranscript, findLeaks, findRepeatedScenes, lateTickMs } from '../lib/play-transcript-checks.mjs';
+import { checkTranscript, findLeaks, findRepeatedScenes, findSilentSeasons, lateTickMs } from '../lib/play-transcript-checks.mjs';
 
 const PROSE =
   'The bell tower at Wraithwood has leaned a hand further each winter, and this morning the ringer would not climb it.';
@@ -41,5 +41,15 @@ describe('play transcript checks', () => {
     const clean = checkTranscript([scene('spring · year 1'), { kind: 'ending', text: 'The age ends.' }]);
     expect(clean.problems).toEqual([]);
     expect(clean.summary[0]).toContain('reached the ending');
+  });
+
+  it('reports a finished season with no scene, but not the season still running', () => {
+    const season = (date: string) => ({ kind: 'season', date, text: '' }) as const;
+    const run = [season('spring · year 1'), scene('spring · year 1'), season('summer · year 1'), season('autumn · year 1')];
+    expect(findSilentSeasons(run)).toEqual(['no scene in all of summer · year 1']);
+    expect(findSilentSeasons([...run, { kind: 'ending', text: 'The age ends.' }])).toEqual([
+      'no scene in all of summer · year 1',
+      'no scene in all of autumn · year 1',
+    ]);
   });
 });

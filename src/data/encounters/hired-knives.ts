@@ -109,7 +109,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'knives.hide_their_passing',
-          name: 'Hide Their Passing',
+          name: 'Blurred Trail',
           sphere: 'darkness',
           essenceCost: 3,
           forecastDelta: 0.08,
@@ -130,7 +130,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'knives.doubt_every_face',
-          name: 'Doubt Every Face',
+          name: 'Bitter Suspicion',
           requiredTrait: 'trait.core.core_hope.vice',
           essenceCost: 0,
           forecastDelta: 0.08,
@@ -233,7 +233,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'knives.shatter_the_blades',
-          name: 'Shatter The Blades',
+          name: 'Shattered Blades',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.16,
@@ -252,7 +252,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'knives.rouse_the_witness',
-          name: 'Rouse The Witness',
+          name: 'Shouting Bystander',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,

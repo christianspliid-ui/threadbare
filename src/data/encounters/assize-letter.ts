@@ -174,7 +174,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'assize.draw_down_the_river',
-          name: 'Draw Down The River',
+          name: 'Shallow Ford',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -189,7 +189,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'assize.lengthen_the_day',
-          name: 'Stretch The Day',
+          name: 'Long Evening',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,

@@ -96,7 +96,7 @@ export const CARTOGRAPHER_THE_SECOND_COMMISSION: UnifiedActionTemplate = threadS
     },
     {
       id: 'cartographer.a_line_is_a_road',
-      name: 'A Line Is A Road',
+      name: 'A Road in',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.focus',
@@ -286,7 +286,7 @@ export const CARTOGRAPHER_BLACK_HANDS: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'cartographer.the_word_on_the_hide',
-      name: 'The Word On The Hide',
+      name: 'The False Word',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -296,7 +296,7 @@ export const CARTOGRAPHER_BLACK_HANDS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'cartographer.forty_at_table',
-      name: 'Forty At Table',
+      name: 'Forty at Table',
       sphere: 'life',
       cost: 2,
       picture: 'generic.warmth',
@@ -395,7 +395,7 @@ export const CARTOGRAPHER_THE_PACES: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'cartographer.loosen_his_grip',
-      name: 'Loosen His Grip',
+      name: 'A Figure Let Go',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.blessing',
@@ -486,7 +486,7 @@ export const CARTOGRAPHER_THE_HILL_SURVEY: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'cartographer.the_white_of_the_sheet',
-      name: 'The White Of The Sheet',
+      name: 'White of the Sheet',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -496,7 +496,7 @@ export const CARTOGRAPHER_THE_HILL_SURVEY: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'cartographer.three_days_at_her_table',
-      name: 'Three Days At Her Table',
+      name: 'Three Days Fed',
       sphere: 'time',
       cost: 2,
       picture: 'generic.warmth',
@@ -595,7 +595,7 @@ export const CARTOGRAPHER_BELOW_THE_ROCKFALL: UnifiedActionTemplate = threadScen
     },
     {
       id: 'cartographer.hold_the_cold_off',
-      name: 'Hold The Cold Off',
+      name: 'A Little Warmth',
       sphere: 'energy',
       cost: 2,
       picture: 'generic.warmth',

@@ -84,12 +84,12 @@ import { compileOpeningEnvelope, expandSettings } from '../settingClasses';
 
 // ─── Slice tuning (NFP #1) ───────────────────────────────────────────
 
-/** Ticks until the crossroads promise falls due (~11 game days — a moon's turn). */
-export const SLICE_FULL_MOON_DELAY_TICKS = 132;
+/** Ticks until the crossroads promise falls due (8 game days). Held under `RETURN_DELAY_MAX_TICKS` (`data/loop-shape.ts`) so it comes back inside a one-year age; was 132. */
+export const SLICE_FULL_MOON_DELAY_TICKS = 96;
 /** Ticks until the swindler resurfaces in a settlement (~8 game days). */
 export const SLICE_SWINDLER_DELAY_TICKS = 96;
-/** Ticks until word of the kindness runs ahead of the traveler (~20 game days). */
-export const SLICE_KIN_DELAY_TICKS = 240;
+/** Ticks until word of the kindness runs ahead of the traveler (8 game days). Held under `RETURN_DELAY_MAX_TICKS` (`data/loop-shape.ts`) so it comes back inside a one-year age; was 240. */
+export const SLICE_KIN_DELAY_TICKS = 96;
 
 // ─── Law 56 backing tuning (THR-1141, NFP #1) ────────────────────────
 //
@@ -101,8 +101,8 @@ export const SLICE_KIN_DELAY_TICKS = 240;
 export const SLICE_PASS_SEASON_DURATION_TICKS = 360;
 /** The closed pass is a plain fact of the region, not a portent. */
 export const SLICE_PASS_SEASON_INTENSITY = 0.4;
-/** Ticks until the crossroads marker can be found again (~15 game days). */
-export const SLICE_CROSSROADS_RETURN_DELAY_TICKS = 180;
+/** Ticks until the crossroads marker can be found again (8 game days). Held under `RETURN_DELAY_MAX_TICKS` (`data/loop-shape.ts`) so it comes back inside a one-year age; was 180. */
+export const SLICE_CROSSROADS_RETURN_DELAY_TICKS = 96;
 /** Four days walked inside a hunted column buys a warm edge, not a friendship. */
 export const SLICE_CARAVAN_MASTER_SENTIMENT = 0.15;
 export const SLICE_CARAVAN_MASTER_TRUST = 0.1;
@@ -351,7 +351,7 @@ const BRIDGE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — shared focus family, the common option.
     id: 'slice.bridge.sure_feet',
-    name: 'Steady the Feet',
+    name: 'Sure Footing',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -364,7 +364,7 @@ const BRIDGE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — force, acting on the structure instead of the walker.
     id: 'slice.bridge.hold_the_timber',
-    name: 'Hold the Timber',
+    name: 'Braced Timber',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.1,
@@ -394,7 +394,7 @@ const BRIDGE_HAND: readonly StepNudge[] = [
     // Type: Mercy — this hand's ONE rider. Life's gentleness: the river may
     // refuse them, and still hand them back.
     id: 'slice.bridge.small_mercies',
-    name: 'Spare the Worst',
+    name: "River's Mercy",
     sphere: 'life',
     essenceCost: 3,
     forecastDelta: 0.04,
@@ -408,7 +408,7 @@ const BRIDGE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time, slowing the crossing to the bridge's own pace.
     id: 'slice.bridge.patient_steps',
-    name: 'Slow the Crossing',
+    name: 'Careful Minute',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -769,7 +769,7 @@ const PASS_CLIMB_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — shared strength family, the common option.
     id: 'slice.pass.second_wind',
-    name: 'Find the Reserve',
+    name: 'Last Reserve',
     essenceCost: 1,
     forecastDelta: 0.1,
     imageTag: 'generic.strength',
@@ -782,7 +782,7 @@ const PASS_CLIMB_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — life, warmth held in the blood.
     id: 'slice.pass.warm_blood',
-    name: 'Warm the Blood',
+    name: 'Warm Blood',
     sphere: 'life',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -796,7 +796,7 @@ const PASS_CLIMB_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — force, the wind turned aside.
     id: 'slice.pass.break_the_wind',
-    name: 'Break the Wind',
+    name: 'Windbreak',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -810,7 +810,7 @@ const PASS_CLIMB_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — light, the day stretched thin.
     id: 'slice.pass.last_light',
-    name: 'Hold the Light',
+    name: 'Long Dusk',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -824,7 +824,7 @@ const PASS_CLIMB_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time, a pace that does not break.
     id: 'slice.pass.even_pace',
-    name: 'Settle the Stride',
+    name: "Climber's Pace",
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -853,7 +853,7 @@ const PASS_NIGHT_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — energy, the fire that will not quit.
     id: 'slice.pass.banked_heat',
-    name: 'Feed the Coals',
+    name: 'Red Coals',
     sphere: 'energy',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -867,7 +867,7 @@ const PASS_NIGHT_HAND: readonly StepNudge[] = [
   {
     // Type: Balm — life; the day's exhaustion lifted before the night tests it.
     id: 'slice.pass.deep_rest',
-    name: 'Banish Weariness',
+    name: 'Rested Body',
     sphere: 'life',
     essenceCost: 2,
     forecastDelta: 0.06,
@@ -881,7 +881,7 @@ const PASS_NIGHT_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — matter, shelter made stubborn.
     id: 'slice.pass.iron_patience',
-    name: 'Stiffen the Shelter',
+    name: 'Sound Shelter',
     sphere: 'matter',
     essenceCost: 2,
     forecastDelta: 0.07,
@@ -895,7 +895,7 @@ const PASS_NIGHT_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — darkness, the night made a blanket instead of a threat.
     id: 'slice.pass.quiet_dark',
-    name: 'Quiet the Dark',
+    name: 'Quiet Dark',
     sphere: 'darkness',
     essenceCost: 1,
     forecastDelta: 0.06,
@@ -1285,7 +1285,7 @@ const CARAVAN_FIND_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind, the details lined up and compared.
     id: 'slice.caravan.old_lessons',
-    name: 'Stir Memory',
+    name: 'Old Stories Recalled',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1299,7 +1299,7 @@ const CARAVAN_FIND_HAND: readonly StepNudge[] = [
   {
     // Type: Gambit — chaos, this hand's ONE rider: shake the column and watch.
     id: 'slice.caravan.a_loose_tongue',
-    name: 'Loosen a Tongue',
+    name: 'Loose Tongue',
     sphere: 'chaos',
     essenceCost: 1,
     forecastDelta: 0.04,
@@ -1315,7 +1315,7 @@ const CARAVAN_FIND_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — matter, what people carry telling on them.
     id: 'slice.caravan.marked_coin',
-    name: 'Weigh the Gear',
+    name: 'Telling Gear',
     sphere: 'matter',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1329,7 +1329,7 @@ const CARAVAN_FIND_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time, the pattern across four days of road.
     id: 'slice.caravan.patient_watch',
-    name: 'Hold the Pattern',
+    name: 'Whole Pattern',
     sphere: 'time',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1346,7 +1346,7 @@ const CARAVAN_SLIP_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — shared focus family, the common option.
     id: 'slice.caravan.hushed_steps',
-    name: 'Still the Camp',
+    name: 'Sleeping Camp',
     essenceCost: 1,
     forecastDelta: 0.07,
     imageTag: 'generic.focus',
@@ -1359,7 +1359,7 @@ const CARAVAN_SLIP_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — darkness, cover for the leaving.
     id: 'slice.caravan.thicken_the_dark',
-    name: 'Thicken the Dark',
+    name: 'Thick Dark',
     sphere: 'darkness',
     essenceCost: 2,
     forecastDelta: 0.1,
@@ -1373,7 +1373,7 @@ const CARAVAN_SLIP_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind, the story that survives the morning after.
     id: 'slice.caravan.a_plain_story',
-    name: 'Seed the Story',
+    name: 'Dull Excuse',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1387,7 +1387,7 @@ const CARAVAN_SLIP_HAND: readonly StepNudge[] = [
   {
     // Type: Insurance — order, this hand's ONE rider: the leaving is bought.
     id: 'slice.caravan.safe_passage',
-    name: 'Bind Outcome',
+    name: 'Bound Outcome',
     sphere: 'order',
     essenceCost: 3,
     forecastDelta: 0.05,
@@ -1402,7 +1402,7 @@ const CARAVAN_SLIP_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — spirit, two nerves held as one.
     id: 'slice.caravan.one_heartbeat',
-    name: 'Tie the Nerves',
+    name: 'Shared Nerve',
     sphere: 'spirit',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -1822,7 +1822,7 @@ const CROSSROADS_HAND: readonly StepNudge[] = [
     // Type: Boost — common; the old tales as a measuring stick. Leans toward
     // keeping one's word to oneself (tradition).
     id: 'slice.crossroads.old_stories',
-    name: 'Weigh the Tales',
+    name: 'Fireside Warnings',
     essenceCost: 1,
     forecastDelta: 0.06,
     poleLean: { axis: 'tradition_novelty', toward: 'positive' },
@@ -1836,7 +1836,7 @@ const CROSSROADS_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind, reading the man as a man.
     id: 'slice.crossroads.second_sight',
-    name: 'Sharpen the Read',
+    name: 'Sharp Read',
     sphere: 'mind',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1851,7 +1851,7 @@ const CROSSROADS_HAND: readonly StepNudge[] = [
     // Type: Kindled Ambition — spirit; the wanting itself, examined. Leans
     // toward taking the bargain (novelty).
     id: 'slice.crossroads.a_taste_for_wonders',
-    name: 'Fan the Wanting',
+    name: 'Plain Hunger',
     sphere: 'spirit',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -1866,7 +1866,7 @@ const CROSSROADS_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time; what the full moon means, counted forward.
     id: 'slice.crossroads.cold_reading',
-    name: 'Tally the Days',
+    name: 'Days to Full Moon',
     sphere: 'time',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -1880,7 +1880,7 @@ const CROSSROADS_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — light; the plain look that embarrasses glamours.
     id: 'slice.crossroads.truthful_air',
-    name: 'Clear the Air',
+    name: 'Honest Light',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.07,
@@ -2441,7 +2441,7 @@ const FULL_MOON_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind, holding the bargain's exact words.
     id: 'slice.fullmoon.read_the_coat',
-    name: 'Read the Coat',
+    name: 'Sharp Memory',
     sphere: 'mind',
     essenceCost: 1,
     forecastDelta: 0.06,
@@ -2455,7 +2455,7 @@ const FULL_MOON_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — light, an honest meeting ground.
     id: 'slice.fullmoon.moonlit_ground',
-    name: 'Light the Ground',
+    name: 'Even Moonlight',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.06,
@@ -2470,7 +2470,7 @@ const FULL_MOON_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — order, the ritual of the exchange.
     id: 'slice.fullmoon.the_old_forms',
-    name: 'Keep the Forms',
+    name: 'The Old Forms',
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.05,
@@ -2484,7 +2484,7 @@ const FULL_MOON_HAND: readonly StepNudge[] = [
   {
     // Type: Ward — spirit, closing the read he took at the crossroads.
     id: 'slice.fullmoon.ward_against_wanting',
-    name: 'Ward Against Wanting',
+    name: 'Quiet Hunger',
     sphere: 'spirit',
     essenceCost: 1,
     forecastDelta: 0.04,
@@ -2793,7 +2793,7 @@ const FAMILY_MEETING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — life; the pity felt at full weight. Leans toward helping.
     id: 'slice.family.soft_heart',
-    name: 'Soften the Heart',
+    name: 'Worn Shoes',
     sphere: 'life',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -2808,7 +2808,7 @@ const FAMILY_MEETING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — common; the road's arithmetic. Leans toward walking on.
     id: 'slice.family.hard_miles',
-    name: 'Count the Miles',
+    name: 'Miles Still to Go',
     essenceCost: 1,
     forecastDelta: 0.05,
     poleLean: { axis: 'mercy_ruthlessness', toward: 'negative' },
@@ -2822,7 +2822,7 @@ const FAMILY_MEETING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — order; the words that say a hard thing cleanly.
     id: 'slice.family.plain_words',
-    name: 'Ready the Words',
+    name: 'Ready Words',
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.06,
@@ -2837,7 +2837,7 @@ const FAMILY_MEETING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind; the story checked against itself.
     id: 'slice.family.their_story_holds',
-    name: 'Test the Tale',
+    name: 'Tested Tale',
     sphere: 'mind',
     essenceCost: 1,
     forecastDelta: 0.06,
@@ -2851,7 +2851,7 @@ const FAMILY_MEETING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time; the fork seen from above.
     id: 'slice.family.long_memory',
-    name: 'Show the Endings',
+    name: 'Both Endings',
     sphere: 'time',
     essenceCost: 2,
     forecastDelta: 0.07,
@@ -3415,7 +3415,7 @@ const SWINDLER_MARK_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — spirit; the crowd's mood read as one animal.
     id: 'slice.swindler.crowds_mood',
-    name: 'Read the Crowd',
+    name: 'Mood of the Crowd',
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -3429,7 +3429,7 @@ const SWINDLER_MARK_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — order, this card leans toward the law's road.
     id: 'slice.swindler.cold_certainty',
-    name: 'Ready the Case',
+    name: "The Warden's Case",
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.07,
@@ -3444,7 +3444,7 @@ const SWINDLER_MARK_HAND: readonly StepNudge[] = [
   {
     // Type: Undertow — life inverted? No: chaos, and it leans toward settling it directly.
     id: 'slice.swindler.old_anger',
-    name: 'Stoke the Anger',
+    name: 'Stoked Anger',
     sphere: 'chaos',
     essenceCost: 1,
     forecastDelta: 0.06,
@@ -3459,7 +3459,7 @@ const SWINDLER_MARK_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time; the pitch heard through to its pattern.
     id: 'slice.swindler.patient_hour',
-    name: 'Follow the Patter',
+    name: 'The Whole Pitch',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.06,
@@ -3970,7 +3970,7 @@ const KIN_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — shared warmth family, the common option.
     id: 'slice.kin.easy_grace',
-    name: 'Loosen the Knot',
+    name: 'Loosened Knot',
     essenceCost: 1,
     forecastDelta: 0.04,
     imageTag: 'generic.warmth',
@@ -3983,7 +3983,7 @@ const KIN_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind, keeping the reply in reach.
     id: 'slice.kin.steady_voice',
-    name: 'Steady the Voice',
+    name: 'Steady Voice',
     sphere: 'mind',
     essenceCost: 1,
     forecastDelta: 0.04,
@@ -3997,7 +3997,7 @@ const KIN_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — light, softening the attention.
     id: 'slice.kin.warm_light',
-    name: 'Soften the Lamplight',
+    name: 'Soft Lamplight',
     sphere: 'light',
     essenceCost: 1,
     forecastDelta: 0.04,
@@ -4011,7 +4011,7 @@ const KIN_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — spirit, tilting the room's temper.
     id: 'slice.kin.rooms_good_humor',
-    name: 'Tilt the Room',
+    name: 'Friendly Room',
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.04,
@@ -4025,7 +4025,7 @@ const KIN_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — time, one conversation instead of a performance.
     id: 'slice.kin.unhurried_hour',
-    name: 'Slow the Evening',
+    name: 'Slow Evening',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.03,
@@ -4502,7 +4502,7 @@ const TABLE_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — shared `focus` family, the common option.
     id: 'slice.table.plain_words',
-    name: 'Ready the Words',
+    name: 'First Sentence',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -4517,7 +4517,7 @@ const TABLE_HAND: readonly StepNudge[] = [
     // argues for standing: families who have shared a road that long can hold
     // one narrow place together.
     id: 'slice.table.long_neighbours',
-    name: 'Weigh the Years',
+    name: 'Shared Years',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.07,
@@ -4534,7 +4534,7 @@ const TABLE_HAND: readonly StepNudge[] = [
     // Type: Boost — sphere-keyed (order), the fork's other lever. It argues for
     // moving: a count of what can be carried is an argument against a road.
     id: 'slice.table.cold_count',
-    name: 'Tally the Carts',
+    name: 'Count of Carts',
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -4551,7 +4551,7 @@ const TABLE_HAND: readonly StepNudge[] = [
     // Type: Bargain — sphere-keyed (entropy). Free in essence, paid on the doom
     // clock (THR-885 cost channel one of two).
     id: 'slice.table.borrowed_hours',
-    name: 'Pay It Elsewhere',
+    name: 'The Long Bank',
     sphere: 'entropy',
     essenceCost: 0,
     forecastDelta: 0.12,
@@ -4569,7 +4569,7 @@ const TABLE_HAND: readonly StepNudge[] = [
     // and a `critical_failure` fragment are owed; paid in detection pressure
     // (cost channel two).
     id: 'slice.table.hands_on_the_table',
-    name: 'Still the Room',
+    name: 'Hands in Sight',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.16,
@@ -4589,7 +4589,7 @@ const TABLE_HAND: readonly StepNudge[] = [
     // grant plants a cultural omen through the existing `emit_omen` door, so
     // later draws bend toward a fen road that is being watched.
     id: 'slice.table.word_down_the_road',
-    name: 'Send the Word',
+    name: 'Word Downriver',
     sphere: 'spirit',
     essenceCost: 1,
     forecastDelta: 0.05,
@@ -5266,7 +5266,7 @@ const RECKONING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — mind, holding the bargain's exact words against what was done.
     id: 'slice.reckoning.own_the_words',
-    name: 'Hold the Words',
+    name: 'Exact Words',
     sphere: 'mind',
     essenceCost: 1,
     forecastDelta: 0.06,
@@ -5280,7 +5280,7 @@ const RECKONING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — light, an honest hearing.
     id: 'slice.reckoning.plain_light',
-    name: 'Light the Road',
+    name: 'Even Daylight',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.06,
@@ -5295,7 +5295,7 @@ const RECKONING_HAND: readonly StepNudge[] = [
   {
     // Type: Boost — order, the forms of a debt acknowledged.
     id: 'slice.reckoning.the_old_forms',
-    name: 'Keep the Forms',
+    name: 'The Proper Forms',
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.05,
@@ -5309,7 +5309,7 @@ const RECKONING_HAND: readonly StepNudge[] = [
   {
     // Type: Ward — spirit, closing the read he took at the crossroads.
     id: 'slice.reckoning.ward_against_wanting',
-    name: 'Ward Against Wanting',
+    name: 'Quiet Hunger',
     sphere: 'spirit',
     essenceCost: 1,
     forecastDelta: 0.04,

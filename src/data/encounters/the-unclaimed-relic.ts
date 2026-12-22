@@ -120,7 +120,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // usable.
     id: 'relic.left_behind',
     libraryCardId: 'card.cache.signature.matter',
-    name: 'Uncover Cache',
+    name: 'Abandoned Gear',
     sphere: 'matter',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -147,7 +147,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // reachable while the card is active.
     id: 'relic.by_the_book',
     libraryCardId: 'card.insurance.signature.order',
-    name: 'Bind Outcome',
+    name: 'Bound Outcome',
     sphere: 'order',
     essenceCost: 3,
     forecastDelta: 0.04,
@@ -165,7 +165,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // never forks, and poleLean moves nothing when a step does not fork.
     id: 'relic.the_easier_way',
     libraryCardId: 'card.undertow.signature.darkness',
-    name: 'Feed Greed',
+    name: "Greed's Grip",
     sphere: 'darkness',
     essenceCost: 2,
     forecastDelta: 0.16,
@@ -183,7 +183,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // of, through the existing remove_condition door.
     id: 'relic.it_passes',
     libraryCardId: 'card.balm.signature.life',
-    name: 'Banish Fear',
+    name: 'Fearless Calm',
     sphere: 'life',
     essenceCost: 2,
     forecastDelta: 0.05,
@@ -203,7 +203,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // physics.
     id: 'relic.a_sudden_surge',
     libraryCardId: 'card.boost.signature.energy',
-    name: 'Kindle Blood',
+    name: 'Surge of Heat',
     sphere: 'energy',
     essenceCost: 2,
     forecastDelta: 0.1,

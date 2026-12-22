@@ -162,7 +162,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'heir.show_the_scars',
-          name: 'Show The Scars',
+          name: 'Torn Shirt',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -178,7 +178,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'heir.deepen_his_sleep',
-          name: 'Deepen His Sleep',
+          name: 'Talking Sleep',
           sphere: 'darkness',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -310,7 +310,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'heir.wake_a_conscience',
-          name: 'Wake A Conscience',
+          name: 'Troubled Conscience',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -326,7 +326,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'heir.uncover_old_letters',
-          name: 'Uncover Old Letters',
+          name: 'Old Letters',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.08,

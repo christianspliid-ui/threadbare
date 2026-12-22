@@ -54,6 +54,8 @@ import {
   DEAL_COMMON_OPTIONS_MIN,
   DEAL_DEFAULT_COUNT,
   SCENE_HAND_MAX,
+  AUTHORED_ONE_ODDS_CARD,
+  DEAL_HAND_MIN,
   DEAL_HAND_MAX_TOTAL_DELTA,
   DEAL_MOMENT_CARDS_MAX,
   DEAL_ONE_CARD_PER_JOB,
@@ -613,7 +615,10 @@ export function composeDealtStepFromState<T extends Pick<ActionStep, 'nudges' | 
   step: T | undefined,
   state: DealStateSlice | undefined,
 ): { readonly step: T | undefined; readonly report?: DealReport } {
-  if (!step?.deal) return { step };
+  if (!step) return { step };
+  // A step with no declaration and no doubled odds card has nothing to compose:
+  // it comes back by reference, before a repertoire is built for it.
+  if (!step.deal && !hasDoubledAuthoredOdds(step.nudges)) return { step };
   const identity = state?.ascendantIdentity;
   // Absent identity ⇒ absent repertoire ⇒ no dealing, exactly as THR-887's
   // authored-card gate treats a legacy archetype run. A god with no sphere
@@ -624,8 +629,59 @@ export function composeDealtStepFromState<T extends Pick<ActionStep, 'nudges' | 
   return composeDealtStep(step, repertoire, {
     primarySphere: identity.sphereAlignment?.primary,
     secondarySphere: identity.sphereAlignment?.secondary,
-    tags: step.deal.tags,
+    tags: step.deal?.tags,
   });
+}
+
+/**
+ * A card that only raises the odds, for anyone, toward no answer in particular.
+ *
+ * `cardJob` calls a card `odds` when it has no rider, cost or grant. Two kinds of
+ * card read that way and are still their own decision, so they are never thinned:
+ * one that leans the mortal toward an answer (`poleLean`; two of them pull opposite
+ * ways), and one only some mortals or some moments can use (a trait, a group, a
+ * favor, an unlock).
+ */
+export function isPlainOddsCard(n: StepNudge): boolean {
+  return cardJob(n) === 'odds'
+    && n.poleLean === undefined
+    && n.requiredTrait === undefined
+    && n.requiredUnlock === undefined
+    && !n.requiresGroup
+    && !n.requiresFavor;
+}
+
+/** True when a step wrote more than one card that only raises the odds. */
+export function hasDoubledAuthoredOdds(nudges: readonly StepNudge[] | undefined): boolean {
+  if (!AUTHORED_ONE_ODDS_CARD || !nudges) return false;
+  let seen = 0;
+  for (const n of nudges) if (isPlainOddsCard(n) && ++seen > 1) return true;
+  return false;
+}
+
+/**
+ * Of a step's own cards that only raise the odds, keep one (`AUTHORED_ONE_ODDS_CARD`).
+ *
+ * Which one is a function of the god and the cards alone, so the scene and the
+ * roll always agree: the god's primary sphere, then its secondary, then a card of
+ * no sphere, then any other; the cheaper card on a tie, then the lower id. Every
+ * card with another job stays, in its authored order. Unchanged hands come back by
+ * reference.
+ */
+export function thinAuthoredOdds(
+  nudges: readonly StepNudge[] | undefined,
+  context: Pick<DealContext, 'primarySphere' | 'secondarySphere'>,
+): readonly StepNudge[] | undefined {
+  if (!nudges || !hasDoubledAuthoredOdds(nudges)) return nudges;
+  const rank = (n: StepNudge): number =>
+    n.sphere === undefined ? 2
+      : n.sphere === context.primarySphere ? 0
+        : n.sphere === context.secondarySphere ? 1
+          : 3;
+  const odds = nudges.filter(isPlainOddsCard);
+  const keep = [...odds].sort((a, b) =>
+    (rank(a) - rank(b)) || (a.essenceCost - b.essenceCost) || a.id.localeCompare(b.id))[0];
+  return nudges.filter((n) => n === keep || !isPlainOddsCard(n));
 }
 
 /**
@@ -642,11 +698,24 @@ export function composeDealtStep<T extends Pick<ActionStep, 'nudges' | 'deal'>>(
   repertoire: readonly RepertoireEntry[] | undefined,
   context: DealContext,
 ): { readonly step: T; readonly report?: DealReport } {
-  if (!step.deal || !repertoire || repertoire.length === 0) return { step };
-  const result = dealHand(step, repertoire, context);
-  if (result.nudges.length === 0) return { step, report: result.report };
+  if (!repertoire || repertoire.length === 0) return { step };
+  // A scene's own odds cards are thinned to one, and the freed places are dealt
+  // from the deck like any other fill (`AUTHORED_ONE_ODDS_CARD`).
+  const kept = thinAuthoredOdds(step.nudges, context);
+  const thinned = kept !== step.nudges;
+  if (!step.deal && !thinned) return { step };
+  const base: T = thinned
+    ? { ...step, nudges: kept, deal: step.deal ?? { count: dealHandMaxFor(step as Pick<ActionStep, 'handMax'>) } }
+    : step;
+  const result = dealHand(base, repertoire, context);
+  if (result.nudges.length === 0) {
+    // Nothing to deal: the thinned hand stands if it is still a hand
+    // (`DEAL_HAND_MIN`); a step left with less keeps every card it wrote.
+    const stillAHand = (base.nudges?.length ?? 0) >= DEAL_HAND_MIN;
+    return { step: step.deal || stillAHand ? base : step, report: result.report };
+  }
   return {
-    step: { ...step, nudges: [...(step.nudges ?? []), ...result.nudges] },
+    step: { ...base, nudges: [...(base.nudges ?? []), ...result.nudges] },
     report: result.report,
   };
 }

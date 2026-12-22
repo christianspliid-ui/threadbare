@@ -180,7 +180,7 @@ The beat in which the world offers a god three cards, about once a day. The god 
 **Also see:** `[[Offering]]`, `[[Key Card]]`, `[[Dominion]]`
 **Status:** canonical (THR-1838 / THR-1811)
 
-One of four steps of a run's card ladder, opened by the god's attunement marks summed over its bought spheres (`PROGRESSION_RUNG_MARKS` 0 / 3 / 6 / 8; rung 1 also waits for the opening spine). A rung only rises. It is never shown as a number. Distinct from `rarityTier` (`[[Rarity Band]]`) and from forecast and spotlight tiers. Code anchor: `rungMarks` / `rungForMarks` in `src/engine/godProgression.ts`.
+One of four steps of a run's card ladder, opened by the god's attunement marks summed over its bought spheres (`PROGRESSION_RUNG_MARKS` 0 / 3 / 5 / 6; rung 1 also waits for the opening spine). A rung only rises. It is never shown as a number. Distinct from `rarityTier` (`[[Rarity Band]]`) and from forecast and spotlight tiers. Code anchor: `rungMarks` / `rungForMarks` in `src/engine/godProgression.ts`.
 
 ---
 
@@ -312,7 +312,7 @@ What the god is trying to do in an age, and the game's win condition. It is fulf
 **Also see:** `[[Mandate]]`, `[[Honour]]`, `[[Dominion]]`
 **Status:** canonical (seated 2026-12-11)
 
-One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (they hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.
+One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (the god and the bound mortals hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.
 
 **Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* only in the Mandate window.
 

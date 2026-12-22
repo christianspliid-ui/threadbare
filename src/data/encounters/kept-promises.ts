@@ -233,7 +233,7 @@ export const WHAT_THE_RIVER_KEPT: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'river_kept.name_what_was_taken',
-          name: 'Name What Was Taken',
+          name: 'What Was Taken',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -246,7 +246,7 @@ export const WHAT_THE_RIVER_KEPT: UnifiedActionTemplate = {
         },
         {
           id: 'river_kept.what_grows_back',
-          name: 'Show What Grows Back',
+          name: 'What Grows Back',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -392,7 +392,7 @@ export const THE_COURIER_WITHOUT_CERTAINTY: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'courier.the_old_reason',
-          name: 'Remember The Old Reason',
+          name: 'The Old Reason',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -405,7 +405,7 @@ export const THE_COURIER_WITHOUT_CERTAINTY: UnifiedActionTemplate = {
         },
         {
           id: 'courier.hold_your_tongue',
-          name: 'Hold Your Tongue',
+          name: 'A Long Silence',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -549,7 +549,7 @@ export const THE_CAPTAIN_WITHOUT_A_COMPANY: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'captain.a_soldiers_word',
-          name: 'Call The Soldier',
+          name: 'The Soldier He Was',
           sphere: 'force',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -562,7 +562,7 @@ export const THE_CAPTAIN_WITHOUT_A_COMPANY: UnifiedActionTemplate = {
         },
         {
           id: 'captain.the_young_one',
-          name: 'Name The Young One',
+          name: 'The Youngest',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -707,7 +707,7 @@ export const THE_MAN_WHO_WAS_LED: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'led.the_smoke_as_it_was',
-          name: 'Show The Smoke',
+          name: 'Minute in the Fire',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -720,7 +720,7 @@ export const THE_MAN_WHO_WAS_LED: UnifiedActionTemplate = {
         },
         {
           id: 'led.a_small_sign',
-          name: 'Light The Candle',
+          name: 'Candle Like a Hand',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -865,7 +865,7 @@ export const THE_SECOND_THRESHOLD: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'threshold.what_was_yours',
-          name: 'Show Her Own Courage',
+          name: 'Her Own Courage',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -878,7 +878,7 @@ export const THE_SECOND_THRESHOLD: UnifiedActionTemplate = {
         },
         {
           id: 'threshold.a_steady_hand',
-          name: 'Steady Her Hands',
+          name: 'Weight on the Rope',
           sphere: 'force',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -1024,7 +1024,7 @@ export const THE_AUDIT_REACHES_THE_FORGE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'audit.that_winter',
-          name: 'Remember That Winter',
+          name: 'That Winter',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -1037,7 +1037,7 @@ export const THE_AUDIT_REACHES_THE_FORGE: UnifiedActionTemplate = {
         },
         {
           id: 'audit.the_steel_itself',
-          name: 'Test The Old Steel',
+          name: 'One Bad Blade',
           sphere: 'matter',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -1182,7 +1182,7 @@ export const THE_CAPTAIN_BRINGS_A_BLADE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'blade.the_ledger',
-          name: 'Find The Ledger',
+          name: "The Apprentice's Tally",
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -1195,7 +1195,7 @@ export const THE_CAPTAIN_BRINGS_A_BLADE: UnifiedActionTemplate = {
         },
         {
           id: 'blade.stand_between',
-          name: 'Stand Between',
+          name: 'In the Forge Door',
           sphere: 'force',
           essenceCost: 1,
           forecastDelta: 0.08,

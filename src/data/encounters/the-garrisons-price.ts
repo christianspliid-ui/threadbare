@@ -163,7 +163,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'gp.a_little_more',
     libraryCardId: 'card.boost.core',
-    name: 'Steady the Nerve',
+    name: 'Steady Nerve',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -176,7 +176,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'gp.the_ledger_opens',
     libraryCardId: 'card.favor.signature.order',
-    name: 'Bind an Obligation',
+    name: 'Debt on the Table',
     sphere: 'order',
     essenceCost: 2,
     forecastDelta: 0.10,
@@ -202,7 +202,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'gp.pay_it_elsewhere',
     libraryCardId: 'card.bargain.signature.entropy',
-    name: 'Pay It Elsewhere',
+    name: 'Borrowed Time',
     sphere: 'entropy',
     essenceCost: 0,
     forecastDelta: 0.12,
@@ -217,7 +217,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'gp.no_middle_ground',
     libraryCardId: 'card.gambit.signature.chaos',
-    name: 'Empty the Middle',
+    name: 'No Middle Ground',
     sphere: 'chaos',
     essenceCost: 1,
     forecastDelta: 0.03,
@@ -233,7 +233,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'gp.full_weight',
     libraryCardId: 'card.heavy_hand.signature.force',
-    name: 'Press the Scales',
+    name: 'Leaning Scales',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.16,
@@ -255,7 +255,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
     // name. Forced, not chosen — do not "repair" this by pointing it at
     // another type's member.
     id: 'gp.worth_keeping',
-    name: 'Read the Table',
+    name: 'What the Table Lacks',
     essenceCost: 2,
     forecastDelta: 0.07,
     imageTag: 'generic.matter',
@@ -290,7 +290,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'gp.a_little_more_kept',
     libraryCardId: 'card.boost.core',
-    name: 'Guard the Count',
+    name: 'Watched Tally',
     essenceCost: 1,
     forecastDelta: 0.08,
     imageTag: 'generic.focus',
@@ -303,7 +303,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'gp.full_weight_paid',
     libraryCardId: 'card.heavy_hand.signature.force',
-    name: 'Drive the Work',
+    name: 'Quick Work',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.15,
@@ -320,7 +320,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'gp.pay_it_elsewhere_again',
     libraryCardId: 'card.bargain.signature.entropy',
-    name: 'Pay It Elsewhere',
+    name: 'Borrowed Time',
     sphere: 'entropy',
     essenceCost: 0,
     forecastDelta: 0.12,
@@ -340,7 +340,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
     // does not redeem the favor edge, so pricing it on an obligation
     // channel would claim a write nothing performs.
     id: 'gp.a_turn_called_in',
-    name: 'Call the Debt',
+    name: 'Debt Called in',
     sphere: 'order',
     essenceCost: 1,
     forecastDelta: 0.10,
@@ -356,7 +356,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'gp.a_sudden_surge',
     libraryCardId: 'card.boost.signature.energy',
-    name: 'Kindle Blood',
+    name: "Last Hour's Strength",
     sphere: 'energy',
     essenceCost: 2,
     forecastDelta: 0.08,

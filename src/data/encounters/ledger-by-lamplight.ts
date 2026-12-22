@@ -136,7 +136,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'ledger.darken_the_front',
-          name: 'Smother The Lamps',
+          name: 'Dark Street',
           sphere: 'darkness',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -149,7 +149,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'ledger.stretch_the_rounds',
-          name: 'Stretch The Rounds',
+          name: 'Long Rounds',
           sphere: 'time',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -234,7 +234,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'ledger.spare_the_seal',
-          name: 'Spare The Seal',
+          name: 'Warm Wax',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.13,
@@ -247,7 +247,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'ledger.clear_the_head',
-          name: 'Clear The Head',
+          name: 'Clear Head',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.11,

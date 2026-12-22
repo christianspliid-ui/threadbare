@@ -96,7 +96,7 @@ const step0TheReception: ActionStep = {
   nudges: [
     {
       id: 'court.meet_the_eyes',
-      name: 'Meet The Courtier\'s Eyes',
+      name: "The Courtier's Test",
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'honesty_cunning', toward: 'positive' },
@@ -108,7 +108,7 @@ const step0TheReception: ActionStep = {
     },
     {
       id: 'court.recall_the_secret',
-      name: 'Recall What They Know',
+      name: 'A Secret Held',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'honesty_cunning', toward: 'negative' },

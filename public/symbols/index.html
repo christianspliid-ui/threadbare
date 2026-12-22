@@ -241,18 +241,18 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
 
   <div class="key"><div class="shot"><img src="img/gods-circle-map.png" alt="The map: a pale gold line around the hexes near the god's presence"><img src="img/gods-circle-scene.png" alt="A scene: a ringed dot above the hand"></div>
   <div><h3>16. Circle of influence</h3><dl>
-    <dt>Looks</dt><dd>On the map, one pale gold line around the hexes near your presence; it widens as you hold more places, up to a ceiling each season raises. On a scene, a ringed dot above the hand: gold when the mortal stands inside the circle, dim when outside.</dd>
-    <dt>Where</dt><dd>The map, always. Every scene step that offers a hand.</dd>
-    <dt>Hover</dt><dd>On the scene: "Circle of influence", where the mortal stands, that priced cards move the odds 1.5 times as far inside it, how far it reaches and how many more places would widen it. The line on the map has no hover yet.</dd>
+    <dt>Looks</dt><dd>On the map, one pale gold line around the hexes near your presence; it widens as you hold more places, up to a ceiling each season raises. On a scene, a ringed dot above the hand: gold when the mortal stands inside the circle, dim when outside. The same dot after each road in the roads panel: gold when the road ends inside the circle, dim when outside.</dd>
+    <dt>Where</dt><dd>The map, always. Every scene step that offers a hand. Each road a held mortal weighs.</dd>
+    <dt>Hover</dt><dd>On the scene: "Circle of influence", where the mortal stands, that priced cards move the odds 1.5 times as far inside it, how far it reaches and how many more places would widen it. On a road: whether it ends inside the circle or how many hexes outside, and what moving your presence there would buy. The line on the map has no hover yet.</dd>
     <dt>Verdict</dt><dd><span class="v mix">mixed</span> A mark with the word in the hover. The ringed dot is new and means one thing; the map line is gold like the frontier line of the Dominion lens, and has no hover.</dd>
     <dt>Word list</dt><dd><a href="/?view=ul">Circle of influence</a></dd>
     <dt>Measured</dt><dd>Not measured</dd></dl></div></div>
 
   <div class="key"><div class="shot"><img src="img/held-ground-map.png" alt="The map: a thin clay line around a held place and its neighbours, beside the pale gold circle"><img src="img/held-ground-scene.png" alt="A scene: a small keep beside the odds"></div>
   <div><h3>17. Held ground</h3><dl>
-    <dt>Looks</dt><dd>On the map, one thin clay-coloured line around each place held for the god and the hexes beside it. On a scene, a small keep beside the odds: gold when the mortal is on held ground, dim when not.</dd>
-    <dt>Where</dt><dd>The map, once anything is held. Every held story step that offers a hand, once anything is held.</dd>
-    <dt>Hover</dt><dd>On the scene: "Held ground", the place, who holds it, how far away it is, and that story steps are easier there. The line on the map has no hover yet.</dd>
+    <dt>Looks</dt><dd>On the map, one thin clay-coloured line around each place held for the god and the hexes beside it. On a scene, a small keep beside the odds: gold when the mortal is on held ground, dim when not. The same keep after a road in the roads panel when the road ends on held ground.</dd>
+    <dt>Where</dt><dd>The map, once anything is held. Every held story step that offers a hand, once anything is held. A road a held mortal weighs, when it ends there.</dd>
+    <dt>Hover</dt><dd>On the scene: "Held ground", the place, who holds it, how far away it is, and that story steps are easier there. On a road: the held place it ends by. The line on the map has no hover yet.</dd>
     <dt>Verdict</dt><dd><span class="v mix">mixed</span> A mark with the word in the hover. The keep is new and means one thing. A mortal standing in a place they own also gets the older "holds this ground" help line, so the same fact shows twice on that scene.</dd>
     <dt>Word list</dt><dd><a href="/?view=ul">Held ground</a></dd>
     <dt>Measured</dt><dd><code>npm run tune:reading</code> prints <code>onHeldGround</code> and <code>placesHeld</code></dd></dl></div></div>
@@ -271,6 +271,14 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
     <dt>Verdict</dt><dd><span class="v sym">symbol</span> New on 18 December. The icon was already the pictogram for "the repertoire of cards" and is used nowhere else on the scene.</dd>
     <dt>Word list</dt><dd><a href="/?view=ul">Card Offer</a>, <a href="/?view=ul">Repertoire</a></dd>
     <dt>Measured</dt><dd><code>npm run tune:reading -- --play</code> prints <code>cardsWon</code> (about a dozen an age)</dd></dl></div></div>
+  <div class="key"><div class="shot"><img src="img/claimed-places-rail.png" alt="The god's rail: a Places line of four chips above the essence pools, a red struck 0, an amber 1!, a plain 4 and a gold 10; the hover of the amber one names the rival and the card to play"></div>
+  <div><h3>20. Claimed place</h3><dl>
+    <dt>Looks</dt><dd>One chip per place the god has claimed: the place's own shape and a number, the essence it pays a day. Red and struck through when desecrated, amber with "!" when a rival contests it, plain when new, gold when in flower. Trouble sorts first.</dd>
+    <dt>Where</dt><dd>The god's rail, the "Places" line under the seat and above the essence pools, once a place is claimed. Past eight chips the rest fold into "+N".</dd>
+    <dt>Hover</dt><dd>The place's name, then its state, what it pays and in which sphere, the rival's name when there is one, and the card to play there. The label's hover says how much of a day's essence comes from places. A press centres the map on the place.</dd>
+    <dt>Verdict</dt><dd><span class="v mix">mixed</span> A shape and a number, with every word in the hover. State is colour plus one mark ("!"), and amber sits close to gold. The map itself does not mark a claimed place's state yet.</dd>
+    <dt>Word list</dt><dd><a href="/?view=ul">Claimed place</a></dd>
+    <dt>Measured</dt><dd><code>npm run tune:reading -- --play --economy</code> prints where essence comes from every 60 ticks; <code>--claim N</code> lets the test player claim and tend N places</dd></dl></div></div>
 </div></section>
 
 <section class="band" id="kinds" style="background:#0f0f14"><div class="wrap">

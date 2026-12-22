@@ -336,7 +336,7 @@ How far from the god's presence (the Avatar's hex, moved with the Move button) a
 **Also see:** `[[Avatar]]`, `[[Cast range]]`, `[[Thread]]`
 **Status:** canonical (Christian, 2026-12-17: "the gods movement around the board allows them to perceive and influence within their sphere of influence")
 
-The hexes around the god's presence where its hand is strongest. Each rung of the god sets the widest the circle may be (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung), and the places held for the god fill it up to that ceiling (`GODS_CIRCLE_PLACES_FOR_RADIUS`: 2 places for 2 hexes, 5 for 3, 9 for 4; see Held ground), so a god who holds nothing stays at 1 hex (Christian, 2026-12-18, chose "Both" over places alone or seasons alone). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. Not the same as Cast range, which is how far a map card can land.
+The hexes around the god's presence where its hand is strongest. Each rung of the god sets the widest the circle may be (`GODS_CIRCLE_RADIUS_BY_RUNG` in `src/engine/godsCircle.ts`: 1 hex at first, 4 at the last rung), and the places held for the god fill it up to that ceiling (`GODS_CIRCLE_PLACES_FOR_RADIUS`: 2 places for 2 hexes, 5 for 3, 9 for 4; see Held ground), so a god who holds nothing stays at 1 hex (Christian, 2026-12-18, chose "Both" over places alone or seasons alone). A priced card played for a held mortal who stands inside the circle moves the odds `CIRCLE_HAND_SCALE` (1.5) times as far; the roll and the hand on screen read the same number. A Thread still reaches its mortal from anywhere: the circle decides how hard the hand lands, not whether it can. The presence comes to stand where the First is at the bond (`PRESENCE_STARTS_BESIDE_FIRST`), so her first stories fall inside it. Each road a held mortal weighs shows the circle's mark in the roads panel: gold when the road ends inside the circle, dim when outside, with the distance in the hover. Not the same as Cast range, which is how far a map card can land.
 
 **Display rule:** on the map, one pale gold line around the circle's hexes. On a scene, a ringed dot (◎) above the hand, gold when the mortal is inside and dim when outside, with the name, what it does, how far it reaches and how many more places would widen it in the tooltip. Never "sphere of influence" on screen, because Sphere names the eight essences.
 
@@ -348,9 +348,33 @@ The hexes around the god's presence where its hand is strongest. Each rung of th
 **Also see:** `[[Circle of influence]]`, `[[Thread]]`, `[[Avatar]]`
 **Status:** canonical (Christian, 2026-12-17: "taking control of and 'building up' economy, power and resources on the board to support your agents")
 
-A place held for the god, and the hexes within `HELD_GROUND_REACH` (1) of it. A place is held when the god controls it (its seat, or a place it claimed with First Devotion or Taken for a God) or a mortal on the god's Thread owns or controls it: the same edges the Dominion way to win counts, locations only (`src/engine/heldGround.ts`). A held mortal's story step on held ground is easier by `HELD_GROUND_EASE` (0.1 of the 0.25 a held story is harder by); the roll and the odds on screen read the same number. Chores, fights and The Apotheosis are not eased. Not the same as the Circle of influence, which moves with the presence and makes cards land harder.
+A place held for the god, and the hexes within `HELD_GROUND_REACH` (1) of it. A place is held when the god controls it (its seat, or a place it claimed with First Devotion or Taken for a God) or a mortal on the god's Thread owns or controls it: the same edges the Dominion way to win counts, locations only (`src/engine/heldGround.ts`). A held mortal's story step on held ground is easier by `HELD_GROUND_EASE` (0.1 of the 0.25 a held story is harder by); the roll and the odds on screen read the same number. Chores, fights and The Apotheosis are not eased. A road a held mortal weighs shows the keep in the roads panel when it ends on held ground. Not the same as the Circle of influence, which moves with the presence and makes cards land harder.
 
 **Display rule:** on the map, one thin clay-coloured line around held ground, thinner and dimmer than the circle's. On a scene, a small keep (♜) beside the odds once anything is held, gold when the mortal is on held ground and dim when not, with the place, its keeper and the distance in the tooltip.
+
+---
+
+### Lesson
+
+**Aliases:** the lessons, onboarding, tutorial
+**Also see:** `[[Circle of influence]]`, `[[Claimed place]]`, `[[Held ground]]`
+**Status:** canonical (Christian, 2026-12-22: "building the tutorial into how the game slowly uncovers new functionality")
+
+One step in the order the god's own controls arrive: one mortal, move, claim, tend, defend, seek (`LESSON_TABLE` in `src/data/lessons-content.ts`, `src/engine/lessons.ts`). A lesson opens when the player has done the one before it, or after an idle wait so nobody is stuck, and brings only what it needs: Move and the circle's line; First Devotion; Tended Ground; Held Against Them the moment a rival contests a place; The Seeking Sight and Taken for a God (find hidden ground, then take it) at the second place. Until Move opens the presence stays where the First is. Not the same as a rung, which is the god's progression by season.
+
+**Display rule:** a lesson is told by one gift (the same window as the Seat) and never by a hint line on the map. What has not opened is not on screen.
+
+---
+
+### Claimed place
+
+**Aliases:** essence source, wellspring, source
+**Also see:** `[[Held ground]]`, `[[Circle of influence]]`, `[[Rival]]`
+**Status:** canonical (Christian, 2026-12-21: "the whole essence economy, building map control and building and control locations etc. is not existing yet")
+
+A place the god has made its own with First Devotion or Taken for a God, which then pays the god essence every day (`src/engine/essenceSources.ts`, numbers in `src/data/essence-sources.ts`). It starts new; Tended Ground raises it until it is in flower and pays double. A rival god can contest it (it pays less than half) and then desecrate it (it pays nothing); Held Against Them undoes both. Each claimed place costs upkeep, and each further place costs more than the one before (`SOURCE_UPKEEP_RISE_PER_PLACE`), so about five tended places pay best and more than that is a choice for reach, not income. Several in one sphere pay less each. The first time the god claims a place, the place gives one card that fits it: a town a card that works on towns, a shrine a card for holy sites (`src/engine/placeCards.ts`; Christian, 2026-12-21: gods "manipulate" a town's own economy "or specific magic/holy sites"). A claimed place is also Held ground. The god's seat is not a claimed place: it pays its own fixed term.
+
+**Display rule:** on the god's rail under the seat, a "Places" line with one chip per claimed place: the place's own shape and what it pays a day, red and struck through when desecrated, amber with "!" when contested, gold when in flower. The name, the state and the card to play are in the hover; a press centres the map on it (`src/data/held-places-content.ts`, `views/heldPlacesLine.ts`). A rival's contest or desecration raises a notice that names Held Against Them.
 
 ---
 

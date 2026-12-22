@@ -132,7 +132,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'summons.weigh_the_hall',
-          name: 'Weigh The Room',
+          name: "The Crown's Ear",
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -145,7 +145,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'summons.warm_the_crier',
-          name: 'Turn The Crier',
+          name: 'Kindly Crier',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -237,7 +237,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'summons.dull_the_echo',
-          name: 'Cloud The Precedent',
+          name: 'Clouded Precedent',
           sphere: 'darkness',
           essenceCost: 2,
           forecastDelta: 0.12,

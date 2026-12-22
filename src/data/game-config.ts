@@ -27,14 +27,17 @@ import type { OmenCategory } from '../types/omen';
  *   Medium ~80–120  ticks  (balanced, allows planning)
  *   Long   ~150–200 ticks  (epic scope, multiple escalation cycles)
  *
- * Current default: 1080 — three in-world years on the season calendar
- * (`TICKS_PER_SEASON` 90, four seasons a year) (THR-1646). The attention clock
- * (`TICKS_PER_DAY` 12) is a separate pacing unit; do not convert between them (THR-1747).
- * It was 200, which ended a round-1 cold tester's world in Summer Year 1 about
- * ten real minutes in. At the observed ~3 s/tick, 1080 ticks is ~54 real minutes.
+ * Current default: 470. One age is one year (Spliid, 2026-12-11: "One year is one age"),
+ * and a year is 360 ticks (`TICKS_PER_SEASON` 90, `TICKS_PER_DAY` 12, thirty days). The clock
+ * is longer than the year because failures feed it (`doom_micro_tick`): in nine simulated
+ * standard games (2026-12-22, `npm run tune:reading -- --play`, three mortals) they pushed
+ * 0.25 to 0.33 Doom ticks for every tick played. So 470 fills on about day 30, and the
+ * First's Return (Doom 80%), where a won age closes, comes on about day 24.
+ * It was 1080 (three years, THR-1646): a played age then ran to about tick 880, day 73,
+ * and 150 story steps. It was 200 before that.
  * The clock only counts from the bond with The First (`DoomClockState.wokeAtTick`).
  */
-export const DEFAULT_DOOM_TICKS = 1080;
+export const DEFAULT_DOOM_TICKS = 470;
 
 /**
  * THR-2207 — the lowest effective Doom rate any `doom_rate_multiplier` product can
@@ -92,6 +95,15 @@ export const LAST_STAGE_DECISION_SHARE = 0.5;
  * resolver treats an unpriced step as certain, which would remove the crooked
  * landing (Law 26).
  */
+/**
+ * What a card paid for in Doom adds to the clock's own rate for the rest of the age
+ * (`costs.doomDelta`, `accelerateDoomClock`). 0.05 is the price the four authored
+ * Doom-priced cards already ask. The Bargain asked 1, which doubled the Doom's speed
+ * for good each time it was played while its line said "a little sooner": two plays
+ * ended a simulated age on day 41 instead of day 73 (2026-12-22).
+ */
+export const DOOM_CARD_RATE_STEP = 0.05;
+
 export const DOOM_STAY_COST = 4;
 export const DOOM_STAY_UPKEEP_PER_TICK = 0.15;
 export const DOOM_STAY_RATE = 0.75;
@@ -103,9 +115,11 @@ export const DOOM_STAY_DIFFICULTY = 0.05;
  * game to `twilight` until this many ticks have run since the doom clock woke at
  * the bond, whatever accelerated the clock (`doom_rate_multiplier`, nudge doom
  * costs, `doom_micro_tick`). An expired clock holds at Culmination until then.
- * 720 ticks = two in-world years, room for one threaded mortal's whole journey.
+ * 300 ticks = twenty-five days, the start of the year's winter: however hard a god
+ * feeds the Doom, the Unmaking does not come before the First has had her three seasons.
+ * It was 720 (two years) when the clock was 1080.
  */
-export const DOOM_MIN_RUN_TICKS_AFTER_BOND = 720;
+export const DOOM_MIN_RUN_TICKS_AFTER_BOND = 300;
 
 /**
  * THR-1646 — rivals take no action for this many ticks after the doom clock

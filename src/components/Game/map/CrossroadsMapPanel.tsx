@@ -26,6 +26,9 @@ import {
   type CardActHandlers,
 } from '../../shared/CardActStrip';
 import { Icon } from '../../shared/Icon';
+import { Tooltip } from '../../shared/Tooltip';
+import { GODS_CIRCLE_MARK, GODS_CIRCLE_NAME } from '../../../engine/godsCircle';
+import { HELD_GROUND_MARK, HELD_GROUND_NAME } from '../../../engine/heldGround';
 import { Z_BAND } from '../../shared/zBands';
 
 export const CROSSROADS_PANEL = {
@@ -198,6 +201,30 @@ export function CrossroadsMapPanel({ vm, handlers, hoveredRank, onHoverRank, arm
                         <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--text-xs)', overflowWrap: 'anywhere' }}>{road.tile.title}</span>
                         <span data-crossroads-road-where style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
                           {where}{road.tile.marked ? ` · ${CROSSROADS_MAP_PANEL.marked}` : ''}
+                          {/* Where the god's hand will count on this road: the circle's ringed dot (gold inside,
+                              dim outside) and the keep when it ends on held ground. Words are in the hovers. */}
+                          {road.circle && (
+                            <Tooltip label={GODS_CIRCLE_NAME} desc={road.circle.tooltip}>
+                              <span
+                                data-crossroads-road-circle={road.circle.inside ? 'inside' : 'outside'}
+                                aria-label={`${GODS_CIRCLE_NAME}. ${road.circle.tooltip}`}
+                                style={{ marginLeft: 6, color: road.circle.inside ? 'var(--veil-gold)' : 'inherit', opacity: road.circle.inside ? 1 : 0.6, cursor: 'help' }}
+                              >
+                                {GODS_CIRCLE_MARK}
+                              </span>
+                            </Tooltip>
+                          )}
+                          {road.heldGround && (
+                            <Tooltip label={HELD_GROUND_NAME} desc={road.heldGround.tooltip}>
+                              <span
+                                data-crossroads-road-held-ground
+                                aria-label={`${HELD_GROUND_NAME}. ${road.heldGround.tooltip}`}
+                                style={{ marginLeft: 6, color: 'var(--veil-gold)', cursor: 'help' }}
+                              >
+                                {HELD_GROUND_MARK}
+                              </span>
+                            </Tooltip>
+                          )}
                         </span>
                       </span>
                       <span aria-hidden style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>{open ? '▾' : '▸'}</span>

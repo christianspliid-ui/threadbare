@@ -131,7 +131,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'toll.a_little_more',
     libraryCardId: 'card.boost.core',
-    name: 'Hold Them Steady',
+    name: 'Best Effort',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -144,7 +144,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'toll.a_sudden_surge',
     libraryCardId: 'card.boost.signature.energy',
-    name: 'Kindle Blood',
+    name: 'Fresh Strength',
     sphere: 'energy',
     essenceCost: 2,
     forecastDelta: 0.10,
@@ -161,7 +161,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
     // footing, not a nameless tilt in the god's favour.
     id: 'toll.something_gives_way',
     libraryCardId: 'card.stumble.signature.chaos',
-    name: 'Loosen the Ground',
+    name: 'Loose Ground',
     sphere: 'chaos',
     essenceCost: 2,
     forecastDelta: 0.12,
@@ -185,7 +185,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'toll.full_weight',
     libraryCardId: 'card.heavy_hand.signature.force',
-    name: 'Press Back',
+    name: 'Force at Their Back',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.16,
@@ -203,7 +203,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'toll.no_middle_ground',
     libraryCardId: 'card.gambit.signature.chaos',
-    name: 'Empty the Middle',
+    name: 'No Middle Ground',
     sphere: 'chaos',
     essenceCost: 1,
     forecastDelta: 0.03,
@@ -220,7 +220,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
     // `NUDGE_CARD_LIBRARY`); a recorded one-off, written to the library's
     // genericity bar.
     id: 'toll.shoulder_to_shoulder',
-    name: 'Close the Ranks',
+    name: 'Closed Ranks',
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.10,
@@ -251,7 +251,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'toll.by_the_book',
     libraryCardId: 'card.insurance.signature.order',
-    name: 'Bind Outcome',
+    name: 'Bound Outcome',
     sphere: 'order',
     essenceCost: 3,
     forecastDelta: 0.04,
@@ -266,7 +266,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'toll.a_little_more_again',
     libraryCardId: 'card.boost.core',
-    name: 'Hold Them Steady',
+    name: 'Best Effort',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -279,7 +279,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'toll.the_slow_push',
     libraryCardId: 'card.boost.variation.patient',
-    name: 'Spread the Strain',
+    name: 'Spread Strain',
     essenceCost: 1,
     forecastDelta: 0.08,
     requiredUnlock: 'divine.rekindle_thread',
@@ -293,7 +293,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     id: 'toll.full_weight_held',
     libraryCardId: 'card.heavy_hand.signature.force',
-    name: 'Press Back',
+    name: 'Force at Their Back',
     sphere: 'force',
     essenceCost: 2,
     forecastDelta: 0.16,
@@ -312,7 +312,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
     // failureMetadata mint of `exhausted`.
     id: 'toll.it_passes',
     libraryCardId: 'card.balm.signature.life',
-    name: 'Banish Weariness',
+    name: 'Fresh Legs',
     sphere: 'life',
     essenceCost: 2,
     forecastDelta: 0.10,
@@ -327,7 +327,7 @@ const STEP_2_HAND: readonly StepNudge[] = [
   {
     // Fellowship — no library member, same reasoning as step 1's.
     id: 'toll.shared_watch',
-    name: 'Split the Hours',
+    name: 'Turns at Standing',
     sphere: 'spirit',
     essenceCost: 2,
     forecastDelta: 0.07,

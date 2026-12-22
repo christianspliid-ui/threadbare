@@ -23,7 +23,7 @@ import {
   sourceTierMultiplier,
   sourceDepthMultiplier,
   SANCTITY_DRAIN_PER_TICK_CONTESTED,
-  SOURCE_CONTROL_SUSTAIN,
+  sourceUpkeepAtRank,
 } from '../data/essence-sources';
 import { sourceIncomeMultiplier } from './dominion';
 import { upkeepSphere } from './upkeepSphere';
@@ -73,6 +73,7 @@ interface TypedSourceEntry {
   sphere: SphereName;
   /** Base × tier multiplier, before diminishing returns. */
   preDrIncome: number;
+  hostId: string;
 }
 
 /**
@@ -87,8 +88,29 @@ export function computeSourceIncome(
   graph: WorldGraph,
   ascendantId: string,
 ): Partial<Record<SphereName, number>> {
+  const income: Partial<Record<SphereName, number>> = {};
+  for (const line of sourceIncomeLines(graph, ascendantId)) {
+    income[line.sphere] = (income[line.sphere] ?? 0) + line.income;
+  }
+  return income;
+}
+
+/** What one typed source pays the god each tick, after tier, Dominion band and diminishing returns. */
+export interface SourceIncomeLine {
+  hostId: string;
+  sphere: SphereName;
+  /** Essence per tick this source pays (0 or more). */
+  income: number;
+}
+
+/**
+ * The typed-source income, one line per source: the walk {@link computeSourceIncome}
+ * sums, so a screen that shows what each place pays cannot disagree with the ledger.
+ * A source that pays nothing (desecrated, or on Hostile ground) has no line.
+ */
+export function sourceIncomeLines(graph: WorldGraph, ascendantId: string): SourceIncomeLine[] {
   const node = graph.getNode(ascendantId);
-  if (!node) return {};
+  if (!node) return [];
 
   const homeSeatLocationId = node.properties.homeSeatLocationId as string | undefined;
 
@@ -107,22 +129,19 @@ export function computeSourceIncome(
     if (preDrIncome <= 0) continue; // desecrated / zero-yield sources contribute nothing
 
     const list = bySphere.get(src.sphereAffinity) ?? [];
-    list.push({ sphere: src.sphereAffinity, preDrIncome });
+    list.push({ sphere: src.sphereAffinity, preDrIncome, hostId: edge.target });
     bySphere.set(src.sphereAffinity, list);
   }
 
   // Apply diminishing returns per sphere, richest first.
-  const income: Partial<Record<SphereName, number>> = {};
+  const lines: SourceIncomeLine[] = [];
   for (const [sphere, entries] of bySphere) {
     entries.sort((a, b) => b.preDrIncome - a.preDrIncome);
-    let total = 0;
     entries.forEach((entry, rank) => {
-      total += entry.preDrIncome * sourceDepthMultiplier(rank);
+      lines.push({ hostId: entry.hostId, sphere, income: entry.preDrIncome * sourceDepthMultiplier(rank) });
     });
-    income[sphere] = (income[sphere] ?? 0) + total;
   }
-
-  return income;
+  return lines;
 }
 
 /**
@@ -325,7 +344,7 @@ export interface SourceUpkeepCharge {
 }
 
 /**
- * Charge each controlled source's upkeep, `SOURCE_CONTROL_SUSTAIN`, from the god's
+ * Charge each controlled source's upkeep, `sourceUpkeepAtRank` (each further place costs more), from the god's
  * primary sphere (THR-1747 — the constant was declared with no consumer, so holding
  * ground was free and never a choice). Sources are charged in `controls`-edge graph
  * order; one the pool cannot cover is charged nothing and marked `upkeepCurrent: false`
@@ -334,7 +353,7 @@ export interface SourceUpkeepCharge {
  * writes `upkeepCurrent` onto each source bag whose state changed.
  *
  * Walks the same hosts {@link countControlledSources} counts, so the income readout
- * (`computeEssenceIncome`) can subtract `SOURCE_CONTROL_SUSTAIN × total` and agree
+ * (`computeEssenceIncome`) can subtract the same per-place costs and agree
  * with the ledger. Fail-soft: no ascendant / primary / pool → zeros, nothing charged.
  */
 export function chargeSourceUpkeep(
@@ -355,10 +374,12 @@ export function chargeSourceUpkeep(
     // Dashboards 2026-12-10 — drawn from the fullest pool, not always the first sphere.
     const payFrom = upkeepSphere(pool, primary);
     const available = pool[payFrom] ?? 0;
-    const canPay = available >= SOURCE_CONTROL_SUSTAIN;
+    // Each further place costs more (`SOURCE_UPKEEP_RISE_PER_PLACE`, 2026-12-21).
+    const cost = sourceUpkeepAtRank(out.sources - 1);
+    const canPay = available >= cost;
     if (canPay) {
-      pool[payFrom] = available - SOURCE_CONTROL_SUSTAIN;
-      out.charged += SOURCE_CONTROL_SUSTAIN;
+      pool[payFrom] = available - cost;
+      out.charged += cost;
       out.paid++;
       if (!wasCurrent) out.restoredIds.push(host.id);
     } else {

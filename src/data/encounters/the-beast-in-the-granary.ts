@@ -159,7 +159,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'granary.wake_their_fear',
-          name: 'Wake Their Fear',
+          name: 'Wakeful Dread',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -184,7 +184,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'granary.weigh_the_winter',
-          name: 'Weigh The Winter',
+          name: 'Count of Mouths',
           sphere: 'light',
           essenceCost: 0,
           costs: {

@@ -146,8 +146,8 @@ describe('THR-971 — the crossroads ending admits what it planted', () => {
     expect(seeds[0].tone).toBe('seed');
     const text = seeds[0].sentence.segments.map((s) => s.text).join('');
     expect(text).toContain('A meeting at The Wayside Crossroads');
-    // 132 ticks = 11 days; the shared ladder (`durationLabel`) reads that as weeks.
-    expect(text).toContain('in two weeks');
+    // 96 ticks = 8 days (was 132, eleven days, read as "two weeks"): a return waits a season at most.
+    expect(text).toContain('in eight days');
     expect(text.split(/\s+/).length).toBeLessThanOrEqual(15);
     expect(seeds[0].delta?.label).toBe('A meeting to keep');
     expect(seeds[0].nounEntityId).toBe('loc.crossroads');

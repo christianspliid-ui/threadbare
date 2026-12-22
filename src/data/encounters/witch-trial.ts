@@ -135,7 +135,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'witch.settle_frightened_breath',
-          name: 'Settle Frightened Breath',
+          name: 'Settled Breath',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -150,7 +150,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'witch.uncover_true_spirit',
-          name: 'Uncover True Spirit',
+          name: 'Mark of the Unseen',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -239,7 +239,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'witch.remember_wet_harvest',
-          name: 'Remember Wet Harvest',
+          name: 'The Wet Harvest',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -255,7 +255,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'witch.quicken_hidden_rot',
-          name: 'Quicken Hidden Rot',
+          name: 'Quick Rot',
           sphere: 'entropy',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -375,7 +375,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'witch.silence_angry_square',
-          name: 'Silence Angry Square',
+          name: 'Silenced Square',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -391,7 +391,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'witch.wake_old_gratitude',
-          name: 'Wake Old Gratitude',
+          name: 'Old Gratitude',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.08,

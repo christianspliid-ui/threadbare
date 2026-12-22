@@ -168,7 +168,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'comet.part_the_clouds',
-          name: 'Part The Clouds',
+          name: 'Parted Clouds',
           sphere: 'light',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -187,7 +187,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'comet.slow_the_hours',
-          name: 'Slow The Hours',
+          name: 'Slow Hours',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.1,

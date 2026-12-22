@@ -142,7 +142,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'sign.a_little_more',
     libraryCardId: 'card.boost.core',
-    name: 'Steady the Eye',
+    name: 'Steady Eye',
     essenceCost: 1,
     forecastDelta: 0.06,
     imageTag: 'generic.focus',
@@ -155,7 +155,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'sign.plain_sight',
     libraryCardId: 'card.whisper.signature.light',
-    name: 'Cast Light',
+    name: 'Glow Under the Sign',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.08,
@@ -170,7 +170,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'sign.this_has_happened',
     libraryCardId: 'card.omen.signature.time',
-    name: 'Stir Memory',
+    name: 'Familiar Ground',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.05,
@@ -199,7 +199,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
     // encounter, one per hand.
     id: 'sign.nothing_to_find',
     libraryCardId: 'card.veil.attunement.darkness',
-    name: 'Hide the Hand',
+    name: 'Hidden Hand',
     sphere: 'darkness',
     essenceCost: 3,
     forecastDelta: 0.06,
@@ -214,7 +214,7 @@ const STEP_0_HAND: readonly StepNudge[] = [
   {
     id: 'sign.a_sudden_surge',
     libraryCardId: 'card.boost.signature.energy',
-    name: 'Kindle Blood',
+    name: "Body's Reserve",
     sphere: 'energy',
     essenceCost: 2,
     forecastDelta: 0.10,
@@ -242,7 +242,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
     // rider would answer that same question twice.
     id: 'sign.not_the_worst',
     libraryCardId: 'card.mercy.core',
-    name: 'Soften the Fall',
+    name: 'Softened Fall',
     essenceCost: 1,
     forecastDelta: 0.02,
     rider: 'no_crit_fail',
@@ -259,7 +259,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
     // surface breaks.
     id: 'sign.the_whole_shape',
     libraryCardId: 'card.whisper.attunement.light',
-    name: 'Read the Crowd',
+    name: 'Open Faces',
     sphere: 'light',
     essenceCost: 2,
     forecastDelta: 0.09,
@@ -276,7 +276,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
     // world change the fiction only made once.
     id: 'sign.this_has_happened_again',
     libraryCardId: 'card.omen.signature.time',
-    name: 'Stir Memory',
+    name: 'Old Custom',
     sphere: 'time',
     essenceCost: 1,
     forecastDelta: 0.05,
@@ -290,7 +290,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'sign.no_one_saw',
     libraryCardId: 'card.veil.signature.darkness',
-    name: 'Veil the Words',
+    name: 'Veiled Words',
     sphere: 'darkness',
     essenceCost: 2,
     forecastDelta: 0.05,
@@ -305,7 +305,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
   {
     id: 'sign.a_sudden_surge_again',
     libraryCardId: 'card.boost.signature.energy',
-    name: 'Kindle Blood',
+    name: 'Carrying Voice',
     sphere: 'energy',
     essenceCost: 2,
     forecastDelta: 0.10,
@@ -322,7 +322,7 @@ const STEP_1_HAND: readonly StepNudge[] = [
     // hand by the template's traitVariant via addNudgeIds.
     id: 'sign.a_reading_offered',
     libraryCardId: 'card.trait_card.core',
-    name: 'Offer the Reading',
+    name: 'One Answer Among Many',
     requiredTrait: SIGN_TRAIT_REF,
     essenceCost: 0,
     forecastDelta: 0.08,

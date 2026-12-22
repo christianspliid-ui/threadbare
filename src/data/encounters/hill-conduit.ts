@@ -177,7 +177,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'conduit.show_the_straight_course',
-          name: 'Show The Straight Course',
+          name: 'The Straight Course',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -196,7 +196,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'conduit.mark_the_boundary',
-          name: 'Mark The Boundary',
+          name: 'Marker Stones',
           sphere: 'order',
           essenceCost: 1,
           forecastDelta: 0.06,

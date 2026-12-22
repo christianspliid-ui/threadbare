@@ -102,7 +102,7 @@ const step0TheTablet: ActionStep = {
   nudges: [
     {
       id: 'oracle.hear_the_name',
-      name: 'Hear The Name Repeated',
+      name: 'A Name Thrice Cut',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'positive' },
@@ -114,7 +114,7 @@ const step0TheTablet: ActionStep = {
     },
     {
       id: 'oracle.watch_the_scholars',
-      name: 'Watch The Eager Scholars',
+      name: 'Eager Scholars',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'negative' },

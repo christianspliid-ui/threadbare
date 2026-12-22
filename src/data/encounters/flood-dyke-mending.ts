@@ -118,7 +118,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'dyke.remember_the_old_craft',
-          name: 'Remember The Old Craft',
+          name: 'Half-Forgotten Lesson',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -135,7 +135,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'dyke.raise_hidden_water',
-          name: 'Raise Hidden Water',
+          name: 'Risen Water',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -217,7 +217,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'dyke.ease_tired_backs',
-          name: 'Ease Tired Backs',
+          name: 'Eased Backs',
           sphere: 'life',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -232,7 +232,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'dyke.hound_a_rival',
-          name: 'Hound A Rival',
+          name: "A Rival's Bad Day",
           sphere: 'chaos',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -350,7 +350,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'dyke.harden_wet_earth',
-          name: 'Harden Wet Earth',
+          name: 'Packed Earth',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -366,7 +366,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'dyke.call_a_hard_frost',
-          name: 'Call A Hard Frost',
+          name: 'Hard Frost',
           sphere: 'energy',
           essenceCost: 2,
           forecastDelta: 0.1,

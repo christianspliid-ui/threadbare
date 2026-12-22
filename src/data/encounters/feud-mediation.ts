@@ -165,7 +165,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'feud.loosen_a_tongue',
-          name: 'Loosen A Tongue',
+          name: 'Loose Tongues',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -180,7 +180,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'feud.wake_old_memory',
-          name: 'Wake Old Memory',
+          name: 'A Day Recalled',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.09,
@@ -252,7 +252,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'feud.dull_a_suspicion',
-          name: 'Dull A Suspicion',
+          name: 'Lost Thread',
           sphere: 'chaos',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -355,7 +355,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'feud.seal_the_handshake',
-          name: 'Seal The Handshake',
+          name: 'Binding Handshake',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -369,7 +369,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'feud.lay_grudges_down',
-          name: 'Lay Grudges Down',
+          name: 'Old Wrong Forgiven',
           requiredTrait: 'trait.core.core_forgiveness.virtue',
           essenceCost: 0,
           forecastDelta: 0.08,

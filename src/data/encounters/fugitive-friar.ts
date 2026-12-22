@@ -124,7 +124,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'friar.show_the_way_out',
-          name: 'Show The Way Out',
+          name: 'Eye for Exits',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.06,
@@ -144,7 +144,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'friar.slow_the_pulse',
-          name: 'Slow The Pulse',
+          name: 'Slow Pulse',
           sphere: 'life',
           essenceCost: 1,
           forecastDelta: 0.06,

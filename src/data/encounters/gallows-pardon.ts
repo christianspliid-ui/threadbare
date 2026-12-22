@@ -150,7 +150,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'gallows.soften_hard_hearts',
-          name: 'Soften Hard Hearts',
+          name: 'Softened Hearts',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -165,7 +165,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'gallows.slow_the_hour',
-          name: 'Slow The Hour',
+          name: 'Slow Hour',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.08,
@@ -296,7 +296,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'gallows.press_the_conscience',
-          name: 'Press The Conscience',
+          name: 'Weight of the Sentence',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.1,
@@ -313,7 +313,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         {
           id: 'gallows.find_the_right_words',
           libraryCardId: 'card.trait_card.core',
-          name: 'Find The Right Words',
+          name: 'A Plea That Lands',
           requiredTrait: 'trait.mastery.silver-tongue',
           essenceCost: 0,
           forecastDelta: 0.08,

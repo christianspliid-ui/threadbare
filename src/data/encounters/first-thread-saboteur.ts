@@ -85,7 +85,7 @@ export const SABOTEUR_THE_MEN_WHO_PAID: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'saboteur.close_his_hand',
-      name: 'Close His Hand',
+      name: 'Closed Hand',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -95,7 +95,7 @@ export const SABOTEUR_THE_MEN_WHO_PAID: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'saboteur.the_heel_of_bread',
-      name: 'The Heel Of Bread',
+      name: 'The Heel of Bread',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.memory',
@@ -280,7 +280,7 @@ export const SABOTEUR_THE_THIRD_BOLT: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'saboteur.weigh_the_housing',
-      name: 'Weigh The Housing',
+      name: 'Heavy Housing',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -290,7 +290,7 @@ export const SABOTEUR_THE_THIRD_BOLT: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'saboteur.show_him_the_wall',
-      name: 'Show Him The Wall',
+      name: 'Behind the Wall',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.memory',
@@ -370,7 +370,7 @@ export const SABOTEUR_THE_GATE_THAT_HOLDS: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'saboteur.his_old_eyes',
-      name: 'Lend Him His Old Eyes',
+      name: 'His Old Eyes',
       sphere: 'entropy',
       cost: 2,
       picture: 'generic.decay',
@@ -380,7 +380,7 @@ export const SABOTEUR_THE_GATE_THAT_HOLDS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'saboteur.steady_his_finger',
-      name: 'Steady His Finger',
+      name: 'Stilled Finger',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -577,7 +577,7 @@ export const SABOTEUR_THE_NEXT_GATE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'saboteur.road_under_him',
-      name: 'Put The Road Under Him',
+      name: 'Road Under His Feet',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',

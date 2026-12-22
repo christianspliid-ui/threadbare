@@ -33,6 +33,28 @@ export const SOURCE_DR_BASE = 0.8;
 /** Per-source per-tick Control maintenance (charged to the primary sphere). */
 export const SOURCE_CONTROL_SUSTAIN = 0.15;
 
+/**
+ * Each further claimed place costs this much more upkeep a tick than the one before.
+ * With a flat upkeep every claim pays for itself and a player who defends four places
+ * fills every pool. Set from the economy model (`npm run model:economy`, 2026-12-22):
+ * a god's places all take the god's sphere, so each further one also pays a fifth less
+ * (`SOURCE_DR_BASE`). At 0.15 the two squeezed together and the fourth place lost essence
+ * (net a day for places one to five: +8.3, +4.5, +1.1, -2.0, -4.9). At 0.06 it is
+ * +8.3, +5.5, +3.2, +1.3, -0.2: four places is the size of a domain, the fourth earns
+ * its price back in about eleven days, and a fifth is held for reach. 0 restores the flat upkeep.
+ */
+export const SOURCE_UPKEEP_RISE_PER_PLACE: number = 0.06;
+
+/** Upkeep a tick for the claimed place at `rank` (0 for the first one charged). */
+export function sourceUpkeepAtRank(rank: number): number {
+  return SOURCE_CONTROL_SUSTAIN + SOURCE_UPKEEP_RISE_PER_PLACE * Math.max(0, Math.floor(rank));
+}
+
+/** Upkeep a tick for each of `count` claimed places, in the order they are charged. */
+export function sourceUpkeepCosts(count: number): number[] {
+  return Array.from({ length: Math.max(0, Math.floor(count)) }, (_, rank) => sourceUpkeepAtRank(rank));
+}
+
 /** Sanctity gained per successful Build (Sanctify) action. */
 export const SANCTITY_BUILD_PER_ACTION = 0.15;
 

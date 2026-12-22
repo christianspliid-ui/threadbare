@@ -779,16 +779,16 @@ export const PAUSED_STORY_MAX_TELLINGS = 1;
  * THR-1218 D6 — ticks with no story chapter after which a paused mortal takes
  * the restless road (THR-1959, `restlessRoad.ts`): with no story she may still
  * draw in reach, she sets out for the nearest place whose encounters hold one.
- * 72 = six days.
+ * 36 = three days (72 until the loops were fitted to the one-year age).
  * @range 24–240 */
-export const STORY_DROUGHT_TICKS = 72;
+export const STORY_DROUGHT_TICKS = 36;
 
 /**
  * THR-1959 — at most one restless road per this many ticks for one mortal
- * (48 = four days), so a drought that a journey does not end cannot send her
+ * (24 = two days), so a drought that a journey does not end cannot send her
  * on the road every decision.
  * @range 12–240 */
-export const RESTLESS_ROAD_COOLDOWN_TICKS = 48;
+export const RESTLESS_ROAD_COOLDOWN_TICKS = 24;
 
 /**
  * THR-1959 — farthest destination, in hexes, the restless road searches. Beyond
@@ -803,7 +803,7 @@ export const RESTLESS_ROAD_MAX_HEXES = 12;
  * restless road's cooldown (RESTLESS_ROAD_COOLDOWN_TICKS) and reach
  * (RESTLESS_ROAD_MAX_HEXES). Lower = she walks to her path's work more often.
  * @range 12–144 */
-export const FIRST_PATH_ROAD_DROUGHT_TICKS = 36;
+export const FIRST_PATH_ROAD_DROUGHT_TICKS = 24;
 
 /**
  * THR-1218 D5 — ticks with no story chapter after which the tellings cap
@@ -812,9 +812,10 @@ export const FIRST_PATH_ROAD_DROUGHT_TICKS = 36;
  * plan's 144 by its kill criterion ("lower STORY_DROUGHT_RELAX_TICKS first"):
  * at 144, seed 7 fell from 19 own-draw story chapters (main without the cap) to
  * 11; at 96 it holds 18, seeds 42 / 1234 at 10 / 12 (main 6 / 12). 72 measured
- * the same, so 96 keeps the relax after S2's restless road (STORY_DROUGHT_TICKS).
+ * the same, so 96 kept the relax after S2's restless road (STORY_DROUGHT_TICKS). 60 since the
+ * one-year age, still after that road's 36.
  * @range 48–480 */
-export const STORY_DROUGHT_RELAX_TICKS = 96;
+export const STORY_DROUGHT_RELAX_TICKS = 60;
 
 // ═══════════════════════════════════════════════════════════════════
 // WORLD POPULATION — Agent count by map size (worldSeed.ts)

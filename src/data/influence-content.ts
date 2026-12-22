@@ -101,13 +101,21 @@ export function threadUpkeepCosts(tiers: readonly InfluenceTier[]): number[] {
   return tiers.map((tier, i) => TIER_MAINTENANCE[tier] * (i === dearest ? 1 : ADDITIONAL_THREAD_UPKEEP_SHARE));
 }
 
-/** Ticks of maintained influence needed to promote to each tier. */
+/**
+ * Ticks a thread must be held at one tier before it deepens to the next.
+ *
+ * One tier a season of holding: the First is at tier 2 on day 2, tier 3 on day 7 (the end of
+ * spring) and tier 4 on day 14 (before the Crisis, about day 17), so the Apotheosis, which needs
+ * tier 4 when the Ordeal is answered, can be reached inside a one-year age. A mortal bound on
+ * day 4 or 8 reaches tier 4 in autumn. Was 30 / 90 / 180 (tier 4 on day 25, as the age ended:
+ * no played game could offer the Apotheosis), written when an age ran two and a half years.
+ */
 export const TIER_PROMOTION_THRESHOLDS: Record<InfluenceTier, number> = {
   0: 0,    // automatic
   1: 0,    // immediate on recruitment (costs 5 essence)
-  2: 30,   // ~1 month of maintained influence
-  3: 90,   // ~1 season
-  4: 180,  // ~2 seasons
+  2: 24,   // two days
+  3: 60,   // five days more
+  4: 84,   // a week more
 };
 
 // ─── Action Costs ─────────────────────────────────────────────────

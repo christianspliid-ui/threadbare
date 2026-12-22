@@ -158,7 +158,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'well.wake_the_memory',
-          name: 'Wake The Memory',
+          name: 'Old Shafts Recalled',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -173,7 +173,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'well.bind_the_sand',
-          name: 'Bind The Sand',
+          name: 'Clinging Sand',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.11,
@@ -276,7 +276,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'well.hold_off_the_rain',
-          name: 'Hold Off The Rain',
+          name: 'Rain Held Off',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -289,7 +289,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'well.sway_the_neighbour',
-          name: 'Sway The Neighbour',
+          name: 'Generous Neighbour',
           sphere: 'order',
           essenceCost: 1,
           forecastDelta: 0.1,

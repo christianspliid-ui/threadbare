@@ -2,7 +2,14 @@
  * THR-1811 — god cards carry their progression as data, and the world offers them.
  * Plan: Docs/plans/2026-10-13-thr-1811-god-card-progression-and-offerings.md (Done when).
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// These tests watch the rung ladder take the gift slot on an exact tick. A lesson gift
+// (2026-12-22, `lessons.test.ts`) wins the slot first in a bonded game, so it is off here.
+vi.mock('../../data/lessons-content', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../data/lessons-content')>()),
+  LESSONS_ENABLED: false,
+}));
 import { WorldGraph } from '../graph';
 import type { GameState } from '../../types/gameState';
 import type { AscendantBeatState } from '../../types/ascendantBeat';
@@ -155,7 +162,8 @@ describe('THR-1811 — rungs', () => {
     expect(rungForMarks(10, false)).toBe(0);
     expect(rungForMarks(0, true)).toBe(1);
     expect(rungForMarks(3, true)).toBe(2);
-    expect(rungForMarks(6, true)).toBe(3);
+    expect(rungForMarks(5, true)).toBe(3);
+    expect(rungForMarks(6, true)).toBe(4);
     expect(rungForMarks(99, true)).toBe(4);
   });
 

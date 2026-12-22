@@ -1941,9 +1941,8 @@ if (import.meta.env.DEV) {
     getAttentionCadence: async (agentId?: string) => {
       const state = _gameStateProvider?.();
       if (!state) return { error: 'Game state not available — is the game loaded?' };
-      const { isRoutineTemplate, resolveAttentionMode, storyBreathRemaining, storyDroughtTicks, storyTellings, isTellingsCapRelaxed } = await import('./engine/attentionCadence');
+      const { isRoutineTemplate, resolveAttentionMode, storyBreathRemaining, storyBreathTicks, storyDroughtTicks, storyTellings, isTellingsCapRelaxed } = await import('./engine/attentionCadence');
       const { PAUSED_STORY_MAX_TELLINGS } = await import('./data/agent-behavior-constants');
-      const { PAUSED_STORY_BREATH_TICKS } = await import('./types/encounterVisibility');
       const { graph, ascendantId, tick } = state;
       const thread = agentId
         ? graph.getIncomingEdges(agentId, 'thread').find(e => e.source === ascendantId)
@@ -1961,7 +1960,7 @@ if (import.meta.env.DEV) {
         storedAttentionMode: props.attentionMode ?? null,
         lastStoryChapterEndTick: props.lastStoryChapterEndTick ?? null,
         breathRemaining: storyBreathRemaining(graph, thread.target, tick),
-        breathTicks: PAUSED_STORY_BREATH_TICKS,
+        breathTicks: storyBreathTicks(graph, thread.target),
         routineActive: live.filter(a => isRoutineTemplate(a.templateId)).length,
         storyActive: live.filter(a => !isRoutineTemplate(a.templateId)).length,
         lastStoryChapterStartTick: props.lastStoryChapterStartTick ?? null,
@@ -3363,6 +3362,21 @@ if (import.meta.env.DEV) {
      * Held ground (`engine/heldGround.ts`): every place held for the god, and how the
      * named mortal (default: the First) stands to the nearest one.
      */
+    /** The lessons' ledger (`engine/lessons.ts`): what has opened, what is done, and the cards held. */
+    getLessons: async () => {
+      const state = _gameStateProvider?.();
+      if (!state) return null;
+      const { readLessonLedger, lessonHidesControl } = await import('./engine/lessons');
+      return {
+        tick: state.tick,
+        ledger: readLessonLedger(state.graph, state.ascendantId),
+        moveHidden: lessonHidesControl(state, 'move'),
+        staged: state.openingRevealStaged === true,
+        bondTick: state.doomClock?.wokeAtTick ?? null,
+        pendingBeat: state.ascendantBeats?.pending?.beatId ?? null,
+        cards: (state.unlockedActionIds ?? []).filter(id => id.startsWith('loc.')),
+      };
+    },
     getHeldGround: async (agentId?: string) => {
       const state = _gameStateProvider?.();
       if (!state) return null;
@@ -3395,6 +3409,41 @@ if (import.meta.env.DEV) {
       const result = grantHolding(state.graph, id, placeId, { tick: state.clock.currentTick });
       if (runtime) { touchWorld(runtime); touchStructure(runtime); }
       return { ...result, mortalId: id, placeId };
+    },
+    /**
+     * Dev: the god claims the named place through First Devotion's own write
+     * (`consecrate_source`), then optionally sets the source's state, so the Places line
+     * can be looked at without playing to a contest. `state`: 'flowering', 'contested'
+     * or 'desecrated' (the last two by the first rival god).
+     */
+    claimPlace: async (placeName: string, sourceState?: 'flowering' | 'contested' | 'desecrated') => {
+      const state = _gameStateProvider?.();
+      const runtime = _runtimeProvider?.();
+      if (!state) return null;
+      const { executeGraphOps } = await import('./engine/graphOpExecutor');
+      const { readEssenceSource } = await import('./engine/essenceSources');
+      const { deriveSourceTier } = await import('./data/essence-sources');
+      const { touchWorld, touchStructure } = await import('./engine/simulationRuntime');
+      const host = state.graph.getNodesByType('location').find(n => n.name === placeName);
+      if (!host) return { success: false, error: 'no_place' };
+      const res = executeGraphOps(state.graph, [{ op: 'consecrate_source', nodeId: '$target' } as never], {
+        actorId: state.ascendantId, targetId: host.id, locationId: host.id, tick: state.clock.currentTick,
+      });
+      const src = readEssenceSource(state.graph.getNode(host.id)?.properties);
+      if (src && sourceState) {
+        const rival = (state.rivalDefinitions ?? [])[0]?.id ?? 'rival';
+        const sanctity = sourceState === 'flowering' ? 0.7 : src.sanctity;
+        const contested = sourceState !== 'flowering';
+        const desecrated = sourceState === 'desecrated';
+        state.graph.updateNode(host.id, {
+          properties: {
+            ...state.graph.getNode(host.id)!.properties,
+            essenceSource: { ...src, sanctity, contestedBy: contested ? rival : undefined, desecrated, tier: deriveSourceTier(sanctity, { contested, desecrated }) },
+          },
+        });
+      }
+      if (runtime) { touchWorld(runtime); touchStructure(runtime); }
+      return { success: res.allSucceeded, placeId: host.id, source: readEssenceSource(state.graph.getNode(host.id)?.properties) ?? null };
     },
     getHoldStanding: async (agentQuery?: string) => {
       const state = _gameStateProvider?.();

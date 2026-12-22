@@ -86,7 +86,7 @@ export const CHAMPION_THE_THIRD_ROW: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'champion.hands_on_the_table',
-      name: 'Weight His Hands',
+      name: 'Heavy Hands',
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -96,7 +96,7 @@ export const CHAMPION_THE_THIRD_ROW: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'champion.her_face_that_night',
-      name: 'Show Him The Third Row',
+      name: 'The Third Row',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.memory',
@@ -189,7 +189,7 @@ export const CHAMPION_ONE_MORE_BOUT: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'champion.bind_the_ribs',
-      name: 'Bind The Ribs',
+      name: 'Knit Ribs',
       sphere: 'life',
       cost: 2,
       picture: 'generic.vigor',
@@ -199,7 +199,7 @@ export const CHAMPION_ONE_MORE_BOUT: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'champion.slow_the_boy',
-      name: 'Tire The Boy',
+      name: 'Tired Legs',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -287,7 +287,7 @@ export const CHAMPION_HIS_OWN_NAME: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'champion.quiet_the_crowd_in_him',
-      name: 'Quiet The Crowd In Him',
+      name: 'The Crowd in Him',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.crowd',
@@ -297,7 +297,7 @@ export const CHAMPION_HIS_OWN_NAME: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'champion.steady_the_pen',
-      name: 'Steady The Pen',
+      name: 'Steady Pen',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -384,7 +384,7 @@ export const CHAMPION_THREE_PURSES: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'champion.loosen_his_jaw',
-      name: 'Loosen His Jaw',
+      name: 'Loosened Jaw',
       sphere: 'spirit',
       cost: 1,
       picture: 'generic.oath',
@@ -492,7 +492,7 @@ export const CHAMPION_THE_FOURTH_ROUND_AGAIN: UnifiedActionTemplate = threadScen
     },
     {
       id: 'champion.lock_his_knees',
-      name: 'Lock His Knees',
+      name: 'Locked Knees',
       sphere: 'force',
       cost: 1,
       picture: 'generic.strength',
@@ -583,7 +583,7 @@ export const CHAMPION_IN_HARNESS: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'champion.the_weight_of_a_dray',
-      name: 'The Weight Of A Dray',
+      name: "A Dray's Weight",
       sphere: 'matter',
       cost: 1,
       picture: 'generic.matter',
@@ -593,7 +593,7 @@ export const CHAMPION_IN_HARNESS: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'champion.deaf_to_the_row',
-      name: 'Deaf To The Rows',
+      name: 'Deaf to the Rows',
       sphere: 'force',
       cost: 2,
       picture: 'generic.strength',

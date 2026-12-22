@@ -138,7 +138,7 @@ export function computeBaseStepForecast(
   const effectiveDifficulty = Math.max(
     0, Math.min(1, (fightInputs?.difficulty ?? step.difficulty) + variantDifficultyDelta
       // A story step that waits for the god is harder; the roll adds the same (godsHandWeight.ts).
-      + heldStoryDifficultyRise(graph, actorId, template, step)),
+      + heldStoryDifficultyRise(graph, actorId, template, step, gameState?.doomClock?.progress)),
   );
 
   const forecastInput: ResolutionInput = {

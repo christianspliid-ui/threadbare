@@ -103,7 +103,7 @@
         "nudges": [
           {
             "id": "reckoning.harden_the_muster",
-            "name": "Harden The Muster",
+            "name": "Iron in the Legs",
             "sphere": "force",
             "essenceCost": 2,
             "forecastDelta": 0.12,
@@ -116,7 +116,7 @@
           },
           {
             "id": "reckoning.quiet_the_fear",
-            "name": "Quiet The Fear",
+            "name": "Quieted Fear",
             "sphere": "spirit",
             "essenceCost": 2,
             "forecastDelta": 0.1,

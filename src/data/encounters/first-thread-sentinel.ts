@@ -27,7 +27,7 @@
  */
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
-import { hookChange, personChange, threadBond, threadMark, threadPerson } from './first-thread-shared';
+import { hookChange, personChange, threadBond, threadMark, threadPerson, THREAD_ANSWER_DELAY_TICKS, THREAD_CLOSE_DELAY_TICKS } from './first-thread-shared';
 
 export const SENTINEL_WORD_FROM_THE_WALL_ID = 'first.sentinel.word_from_the_wall';
 export const SENTINEL_THE_DRAIN_SEALED_ID = 'first.sentinel.the_drain_sealed';
@@ -42,11 +42,12 @@ const DRAIN_SEALED_DIFFICULTY = 0.35;
 /** Answering the watch after her directions failed them. */
 const WRONG_STONES_DIFFICULTY = 0.55;
 /**
- * From the runner to the watch's answer. The runner comes about 45 ticks after the bond
- * and a year is 360, so 320 puts the answer in the first spring of year two. At 200 it
- * arrived in the first autumn (played age, 2026-12-04).
+ * From the runner to the watch's answer: the pace every First's thread keeps
+ * (`THREAD_ANSWER_DELAY_TICKS`), so it lands in summer of the one-year age. It was
+ * 320, written for an age of two and a half years; the answer then came after the
+ * age had closed.
  */
-const SENTINEL_SEQUEL_DELAY_TICKS = 320;
+const SENTINEL_SEQUEL_DELAY_TICKS = THREAD_ANSWER_DELAY_TICKS;
 /** Telling a real sound from a remembered one, half asleep. */
 const THIRD_WATCH_DIFFICULTY = 0.45;
 /** Saying no to the man who did not believe her, now that he does. */
@@ -57,11 +58,10 @@ const EMPTY_POST_DIFFICULTY = 0.5;
  */
 const SENTINEL_THIRD_WATCH_DELAY_TICKS = 100;
 /**
- * From the watch's answer to the sergeant's visit. The answer lands in year two
- * (tick 365 to 430 in played ages), so 350 puts the visit in the spring of year three, before the age
- * ends at about tick 850.
+ * From the watch's answer to the sergeant's visit (`THREAD_CLOSE_DELAY_TICKS`): early
+ * autumn of the one-year age. It was 350.
  */
-const SENTINEL_CLOSE_DELAY_TICKS = 350;
+const SENTINEL_CLOSE_DELAY_TICKS = THREAD_CLOSE_DELAY_TICKS;
 
 const runner = threadPerson('runner', 'Pell Ostry', 'guard', 'runner_from_the_wall');
 const sergeant = threadPerson('sergeant', 'Dorn Hask', 'guard_captain', 'sergeant_of_the_wall');
@@ -133,7 +133,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.the_third_night',
-          name: 'Recall The Third Night',
+          name: 'The Third Night',
           sphere: 'time',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -146,7 +146,7 @@ export const SENTINEL_WORD_FROM_THE_WALL: UnifiedActionTemplate = {
         },
         {
           id: 'sentinel.steady_the_stylus',
-          name: 'Steady The Stylus',
+          name: 'Steady Stylus',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,
@@ -276,7 +276,7 @@ export const SENTINEL_THE_DRAIN_SEALED: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.lamp_on_the_claw',
-          name: 'Light The Claw',
+          name: 'Lantern on the Claw',
           sphere: 'light',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -394,7 +394,7 @@ export const SENTINEL_THE_WRONG_STONES: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.what_she_knows',
-          name: 'Show What She Heard',
+          name: 'What She Heard',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -511,7 +511,7 @@ export const SENTINEL_THE_THIRD_WATCH: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.still_the_night',
-          name: 'Still The Night',
+          name: 'Still Night',
           sphere: 'order',
           essenceCost: 1,
           forecastDelta: 0.1,
@@ -524,7 +524,7 @@ export const SENTINEL_THE_THIRD_WATCH: UnifiedActionTemplate = {
         },
         {
           id: 'sentinel.the_sergeants_voice',
-          name: 'Silence The Sergeant',
+          name: 'The Sergeant Silenced',
           sphere: 'mind',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -636,7 +636,7 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'sentinel.show_the_thread',
-          name: 'Show The Thread',
+          name: 'The Thread Felt',
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -649,7 +649,7 @@ export const SENTINEL_THE_EMPTY_POST: UnifiedActionTemplate = {
         },
         {
           id: 'sentinel.give_her_the_words',
-          name: 'Give Her The Words',
+          name: 'The Unfinished Sentence',
           sphere: 'mind',
           essenceCost: 1,
           forecastDelta: 0.08,

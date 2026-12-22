@@ -91,7 +91,7 @@ export const TACTICIAN_THE_TALLY_SHE_BURNED: UnifiedActionTemplate = threadScene
   cards: [
     {
       id: 'tactician.the_smell_of_the_wax',
-      name: 'The Smell Of The Wax',
+      name: 'Smell of the Wax',
       sphere: 'time',
       cost: 1,
       picture: 'generic.memory',
@@ -190,7 +190,7 @@ export const TACTICIAN_ONE_OF_THE_FORTY: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'tactician.the_paper_between_them',
-      name: 'Hold Her Eyes On The Paper',
+      name: 'Eyes on the Paper',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -200,7 +200,7 @@ export const TACTICIAN_ONE_OF_THE_FORTY: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'tactician.one_face_at_the_gate',
-      name: 'Give Her One Face',
+      name: 'One Face',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.memory',
@@ -292,7 +292,7 @@ export const TACTICIAN_THE_NAMES: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'tactician.the_first_draft',
-      name: 'Hold Her To One Line',
+      name: 'One True Line',
       sphere: 'time',
       cost: 1,
       picture: 'generic.focus',
@@ -302,7 +302,7 @@ export const TACTICIAN_THE_NAMES: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'tactician.read_her_the_roll',
-      name: 'Read Her The Roll',
+      name: 'The Roll Read Out',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.oath',
@@ -391,7 +391,7 @@ export const TACTICIAN_THE_COMMANDERS_GAME: UnifiedActionTemplate = threadScene(
   cards: [
     {
       id: 'tactician.cloud_the_ford',
-      name: 'Cloud The Ford',
+      name: 'Clouded Ford',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.dark',
@@ -401,7 +401,7 @@ export const TACTICIAN_THE_COMMANDERS_GAME: UnifiedActionTemplate = threadScene(
     },
     {
       id: 'tactician.lengthen_the_night',
-      name: 'Lengthen The Night',
+      name: 'Another Hour of Lamp',
       sphere: 'time',
       cost: 2,
       picture: 'generic.light',
@@ -488,7 +488,7 @@ export const TACTICIAN_THE_SEVENTH_TIME: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'tactician.put_her_at_the_gate',
-      name: 'Stand Her In The Gate',
+      name: 'From the Gate',
       sphere: 'mind',
       cost: 2,
       picture: 'generic.ward',
@@ -498,7 +498,7 @@ export const TACTICIAN_THE_SEVENTH_TIME: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'tactician.forget_the_answer',
-      name: 'Take Away The Answer',
+      name: 'The Answer Forgotten',
       sphere: 'entropy',
       cost: 1,
       picture: 'generic.decay',
@@ -585,7 +585,7 @@ export const TACTICIAN_HER_OWN_HAND: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'tactician.the_column_of_numbers',
-      name: 'The Column Of Numbers',
+      name: 'The Column of Numbers',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',

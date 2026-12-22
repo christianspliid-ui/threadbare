@@ -29,6 +29,7 @@ import type { ThreadEdgeProperties } from '../types/influence';
 import { resolveAttentionMode } from './attentionCadence';
 import { getThreadTo } from './graphQueries';
 import { heldGroundEaseFor } from './heldGround';
+import { ageSeasonIndex } from './ageSeason';
 
 /**
  * Difficulty added to a story step that waits for the god's hand. At `ODDS_GAIN`
@@ -36,6 +37,17 @@ import { heldGroundEaseFor } from './heldGround';
  * @range 0–0.3
  */
 export const HELD_STORY_DIFFICULTY_RISE: number = 0.25;
+
+/**
+ * What the age's season adds to that rise: spring, summer, autumn, winter (`ageSeasonIndex`).
+ *
+ * The stakes follow the god's year (`data/loop-shape.ts`). A young god's first stories are a
+ * little kinder; the Crisis, the Ordeal and the Return are harder. Before this the squeeze was
+ * flat from the first scene to the last while income tripled, so a player's pools stood at a
+ * quarter in spring and two thirds by winter with nothing asking for them. All 0 restores that.
+ * @range -0.1–0.15 each
+ */
+export const HELD_STORY_RISE_BY_SEASON: readonly [number, number, number, number] = [-0.05, 0.02, 0.1, 0.12];
 
 /**
  * Multiplier on every played card's odds shift (authored and dealt alike). 1 restores
@@ -114,11 +126,14 @@ export function heldStoryDifficultyRise(
   actorId: string,
   template: Pick<UnifiedActionTemplate, 'routine'> | undefined,
   step: WeightStep | undefined,
+  /** The Doom's progress (0..1), which names the age's season; left out, the season adds nothing. */
+  doomProgress?: number,
 ): number {
   if (HELD_STORY_DIFFICULTY_RISE === 0 || !step || !template) return 0;
   if (template.routine === true || step.fightRole || stepKeepsOwnNumbers(step)) return 0;
   if ((step.nudges?.length ?? 0) === 0 && step.deal === undefined) return 0;
   if (!heldOnAsksYou(graph, actorId)) return 0;
   // Held ground takes some of the rise back, never more than the rise (heldGround.ts).
-  return Math.max(0, HELD_STORY_DIFFICULTY_RISE - heldGroundEaseFor(graph, actorId));
+  const season = doomProgress === undefined ? 0 : (HELD_STORY_RISE_BY_SEASON[ageSeasonIndex(doomProgress)] ?? 0);
+  return Math.max(0, HELD_STORY_DIFFICULTY_RISE + season - heldGroundEaseFor(graph, actorId));
 }

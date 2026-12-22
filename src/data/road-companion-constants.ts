@@ -54,11 +54,19 @@ export const COMPANION_COST_PER_BOUND = 10;
 /** Story scenes the First must have finished before the first offer. */
 export const COMPANION_FIRST_OFFER_MIN_SCENES = 3;
 
-/** Ticks between two offers (about a season and a half). */
-export const COMPANION_OFFER_GAP_TICKS = 135;
+/**
+ * Ticks between two offers: four days. With the first on day 4 the offers come on days 4, 8, 12 and
+ * 16 of a thirty-day age and stop when autumn begins (`BINDING_OFFERS_END_AT_DOOM`, `data/loop-shape.ts`),
+ * so a game can hold the First and up to four more (Spliid, 2026-12-06: three to six) and every one
+ * bound has two weeks or more of story before the First's Return (about day 24). An offer passed comes
+ * again four days later. Was 72 (days 6, 12, 18, and a fourth in winter that nobody could use), and 135
+ * when an age ran two and a half years. Since the chapter clock (`loop-shape.ts`) holding more mortals
+ * no longer brings more stops, so an early second mortal does not crowd the spring.
+ */
+export const COMPANION_OFFER_GAP_TICKS = 48;
 
 /** How deep the ranked list is read when an open offer's people are described again. */
 export const COMPANION_DESCRIBE_SCAN = 60;
 
-/** Ticks the First must have been bound before the first offer (a little over one season). */
-export const COMPANION_FIRST_OFFER_MIN_BOND_TICKS = 100;
+/** Ticks the First must have been bound before the first offer: four days, the middle of the age's spring (after her third story on the chapter clock). Was 72, before that 100. */
+export const COMPANION_FIRST_OFFER_MIN_BOND_TICKS = 48;

@@ -24,8 +24,8 @@ const steps: { name: string; step: ActionStep }[] = [];
 for (const t of templates) {
   for (const raw of t.steps ?? []) {
     const s = raw as ActionStep & { variants?: Record<string, ActionStep>; fallback?: ActionStep };
-    if (s?.deal) steps.push({ name: t.name, step: s });
-    for (const v of Object.values(s?.variants ?? {})) if (v?.deal) steps.push({ name: t.name, step: v });
+    if (s?.deal || s?.nudges?.length) steps.push({ name: t.name, step: s });
+    for (const v of Object.values(s?.variants ?? {})) if (v?.deal || v?.nudges?.length) steps.push({ name: t.name, step: v });
   }
 }
 
@@ -41,7 +41,15 @@ HUNGER_IDS.forEach((hunger, h) => {
     for (const { name, step } of steps) {
       const hand = composeDealtStep(step, repertoire, { primarySphere: primary, secondarySphere: secondary, tags: step.deal?.tags }).step.nudges ?? [];
       if (hand.length === 0) continue;
-      const js = hand.map((n) => cardJob(n));
+      // A card that leans the mortal toward an answer is its own job, one per direction;
+      // so is a card only some mortals or moments can use (see isPlainOddsCard).
+      const js = hand.map((n: any) => {
+        const job: string = cardJob(n);
+        if (job !== 'odds') return job;
+        if (n.poleLean) return `lean:${JSON.stringify(n.poleLean)}`;
+        if (n.requiredTrait || n.requiredUnlock || n.requiresGroup || n.requiresFavor) return `gated:${n.id}`;
+        return job;
+      });
       const counts = new Map<string, number>();
       js.forEach((j) => counts.set(j, (counts.get(j) ?? 0) + 1));
       hands++; cards += hand.length; jobs += counts.size;

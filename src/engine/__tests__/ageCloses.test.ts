@@ -8,7 +8,8 @@ import { initializeGameStateFromIdentity, devSeedTheFirst, DEV_ASCENDANT_IDENTIT
 import { phaseDoomExpiry, resetDecisionCache, resetEventCounter } from '../orchestrator';
 import { getFirstId } from '../meetingEncounter';
 import { clearTraces, enableTracing, getTraces } from '../traceBuffer';
-import { readFirstJourney, wonAgeMayClose, WON_AGE_CLOSES_WITHOUT_A_FIRST_AT_DOOM } from '../ageCloses';
+import { readFirstJourney, wonAgeMayClose, WON_AGE_CLOSES_WITHOUT_A_FIRST_AT_DOOM, WON_AGE_WINTER_ENDS_AT_DOOM } from '../ageCloses';
+import { JOURNEY_ORDEAL_PHASE_END } from '../../data/game-config';
 
 function wonWorld(): GameState {
   resetEventCounter();
@@ -50,12 +51,18 @@ describe('a won age waits for the First', () => {
     expect(again).toEqual({});
   });
 
-  it('closes the age once the Return is told and its scene is closed', () => {
+  it('after the Return the age runs a short winter, then closes', () => {
     const state = wonWorld();
     state.graph.updateEdge(firstThread(state).id, { properties: { returnEnding: 'vanishing', returnEndingTick: state.tick } });
-    const onScreen = { ...state, pendingVignettes: [{ data: { phase: 'return' } }] } as unknown as GameState;
+    const at = (progress: number) => ({ ...state, doomClock: { ...state.doomClock, progress } }) as GameState;
+    expect(WON_AGE_WINTER_ENDS_AT_DOOM).toBeGreaterThan(JOURNEY_ORDEAL_PHASE_END);
+    expect(WON_AGE_WINTER_ENDS_AT_DOOM).toBeLessThan(1);
+    expect(phaseDoomExpiry(at(JOURNEY_ORDEAL_PHASE_END)).phase).toBeUndefined();
+    expect(phaseDoomExpiry(at(WON_AGE_WINTER_ENDS_AT_DOOM - 0.01)).phase).toBeUndefined();
+    const winterOver = at(WON_AGE_WINTER_ENDS_AT_DOOM);
+    const onScreen = { ...winterOver, pendingVignettes: [{ data: { phase: 'return' } }] } as unknown as GameState;
     expect(wonAgeMayClose(onScreen)).toBe(false);
-    expect(phaseDoomExpiry(state).phase).toBe('twilight');
+    expect(phaseDoomExpiry(winterOver).phase).toBe('twilight');
   });
 
   it('with no First, closes in the god\'s winter and not before', () => {

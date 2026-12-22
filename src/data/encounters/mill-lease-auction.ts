@@ -99,7 +99,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'mill.uncover_hidden_tallies',
-          name: 'Uncover Hidden Tallies',
+          name: 'Forgotten Tallies',
           sphere: 'matter',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -115,7 +115,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'mill.stretch_the_morning',
-          name: 'Stretch The Morning',
+          name: 'Long Prayers',
           sphere: 'time',
           essenceCost: 1,
           forecastDelta: 0.09,
@@ -208,7 +208,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
       nudges: [
         {
           id: 'mill.read_out_the_rule',
-          name: 'Read Out The Rule',
+          name: 'The Letting Law',
           sphere: 'order',
           essenceCost: 2,
           forecastDelta: 0.12,
@@ -225,7 +225,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
         },
         {
           id: 'mill.swell_the_rivals_pride',
-          name: 'Swell The Rival\'s Pride',
+          name: "The Rival's Vanity",
           sphere: 'spirit',
           essenceCost: 2,
           forecastDelta: 0.11,

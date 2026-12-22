@@ -86,7 +86,7 @@ export const SEER_TELL_ME_FIRST: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'seer.every_roof_at_once',
-      name: 'Every Roof At Once',
+      name: 'Every Roof at Once',
       sphere: 'energy',
       cost: 1,
       picture: 'generic.light',
@@ -96,7 +96,7 @@ export const SEER_TELL_ME_FIRST: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'seer.nine_years_of_suppers',
-      name: 'Nine Years Of Suppers',
+      name: 'Nine Years of Suppers',
       sphere: 'spirit',
       cost: 2,
       picture: 'generic.warmth',
@@ -384,7 +384,7 @@ export const SEER_THE_SPRING_FAIR: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'seer.still_the_fiddles',
-      name: 'Still The Fiddles',
+      name: 'Snapped String',
       sphere: 'force',
       cost: 1,
       picture: 'generic.crowd',
@@ -394,7 +394,7 @@ export const SEER_THE_SPRING_FAIR: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'seer.water_in_the_grass',
-      name: 'Water In The Grass',
+      name: 'Water in the Grass',
       sphere: 'matter',
       cost: 2,
       picture: 'generic.matter',
@@ -485,7 +485,7 @@ export const SEER_NOT_SURE: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'seer.three_nights_in_four',
-      name: 'Three Nights In Four',
+      name: 'Three Nights in Four',
       sphere: 'mind',
       cost: 1,
       picture: 'generic.focus',
@@ -495,7 +495,7 @@ export const SEER_NOT_SURE: UnifiedActionTemplate = threadScene({
     },
     {
       id: 'seer.lambs_in_snow',
-      name: 'Lambs In Snow',
+      name: 'Lambs in Snow',
       sphere: 'time',
       cost: 2,
       picture: 'generic.decay',
@@ -583,7 +583,7 @@ export const SEER_THE_POLE_ON_THE_HILL: UnifiedActionTemplate = threadScene({
   cards: [
     {
       id: 'seer.every_door_at_dusk',
-      name: 'Every Door At Dusk',
+      name: 'Every Door at Dusk',
       sphere: 'energy',
       cost: 1,
       picture: 'generic.light',
