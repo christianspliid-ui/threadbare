@@ -26,6 +26,7 @@ import { DEV_SHOWCASE_DOOM_ARCHETYPE } from '../src/engine/doomArchetypeSelectio
 import { offerArrivalSpineBeat, settleOpeningSpineBeats } from '../src/engine/ascendantBeat';
 import { runTick, resetEventCounter } from '../src/engine/orchestrator';
 import { unattended, isPlayerHoldLive, releasePlayerHold } from '../src/engine/playerStepHold';
+import { currentRung } from '../src/engine/godProgression';
 import { createSimulationRuntime, touchStructure } from '../src/engine/simulationRuntime';
 import { resetReputationTraitInit } from '../src/engine/phaseReputationTraits';
 import { resolveStepDefinition } from '../src/engine/unifiedActionLifecycle';
@@ -123,6 +124,8 @@ for (const seed of seeds) {
   /** Steps that rolled with cards played, and how many of those rolls the cards turned (`StepProseRecord.cardSwing`). */
   const swings = new Map<string, string>();
   const stepLog = new Map<string, any>();
+  /** For the economy model: what hands asked and what was paid, and how many steps were stories or chores. */
+  let handAsked = 0, handCards = 0, sceneSpent = 0, storySteps = 0, choreSteps = 0;
   /** Every held step: play each card the pool can still pay for, then let the step go. */
   function playHeldSteps(): void {
     for (const a0 of [...(state.unifiedActions ?? [])] as any[]) {
@@ -150,12 +153,16 @@ for (const seed of seeds) {
           hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}|${Number(c.forecastDelta ?? 0).toFixed(2)}`),
         });
         let pricedPlayed = 0;
+        const isChore = isRoutineTemplate(live.templateId);
+        if (isChore) choreSteps++; else storySteps++;
+        handAsked += ((phase?.cards ?? []) as any[]).reduce((x, c) => x + Math.max(0, c.essenceCost ?? 0), 0);
+        handCards += ((phase?.cards ?? []) as any[]).filter((c) => (c.essenceCost ?? 0) > 0).length;
         for (const c of (phase?.cards ?? []) as any[]) {
           // `--cards K`: a player who plays at most K priced cards a step, like a person does.
           if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= cardsMax) continue;
           if ((c.essenceCost ?? 0) > 0) pricedPlayed++;
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
-          if (r.ok) { pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
+          if (r.ok) { sceneSpent += Math.max(0, c.essenceCost ?? 0); pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
         }
       }
       cardsPlayed += played.length;
@@ -178,7 +185,11 @@ for (const seed of seeds) {
   /** Every 60 ticks: the circle's radius, its ceiling and the places held (`readCircleGrowth`). */
   const circleLog: string[] = [];
   let claims = 0, deepens = 0, claimSpent = 0, defends = 0;
+  const claimRefused = new Set<string>();
+  /** For the economy model: income the ledger promised, summed, to set against what the pools really gained. */
+  let netPromised = 0; const poolAtStart = Object.values(state.essencePool ?? {}).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number;
   for (let i = 1; i <= ticks; i++) {
+    try { netPromised += Object.values(computeEssenceIncomeBreakdown(state.graph, state.ascendantId, state.controlEffects, state.essencePool).net).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number; } catch { /* reading only */ }
     state = runTick(state, [], runtime);
     if (play) playHeldSteps(); else state = unattended(state);
     // The bot takes the first card of every offer a won story makes (engine/cardDeck.ts).
@@ -202,9 +213,14 @@ for (const seed of seeds) {
           .filter((n: any) => !taken.has(n.id) && ['settlement', 'hamlet', 'town', 'city', 'capital', 'shrine'].includes(String(n.properties.locationSubtype ?? n.properties.locationType)) && n.properties.hexCol != null)
           .map((n: any) => ({ n, d: at ? hexDistance(at, { col: n.properties.hexCol, row: n.properties.hexRow }) : 0 }))
           .sort((x: any, y: any) => x.d - y.d || String(x.n.id).localeCompare(String(y.n.id)));
-        if (spots[0] && pay(CLAIM_COST)) {
-          executeGraphOps(state.graph, [{ op: 'consecrate_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: spots[0].n.id, locationId: spots[0].n.id, tick: state.tick });
-          touchStructure(runtime); claims++;
+        // A place that will not take the claim (another god's, or no sphere to give) is tried once and
+        // never paid for: the game's own card would not be offered there.
+        const open = spots.filter((x: any) => !claimRefused.has(x.n.id));
+        for (const spot of open.slice(0, 6)) {
+          const before = mine().length;
+          executeGraphOps(state.graph, [{ op: 'consecrate_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: spot.n.id, locationId: spot.n.id, tick: state.tick });
+          if (mine().length > before) { if (pay(CLAIM_COST)) { touchStructure(runtime); claims++; } break; }
+          claimRefused.add(spot.n.id);
         }
       }
       // `--defend`: answer a rival's contest or desecration with Held Against Them (4 essence).
@@ -220,7 +236,7 @@ for (const seed of seeds) {
         deepens++;
       }
     }
-    if (economyOut && (state.tick % 60 === 0 || i === 1)) {
+    if (economyOut && (state.tick % 60 === 0 || i === 1 || i === ticks || (state.phase && state.phase !== 'playing'))) {
       const sum = (o: any) => Object.values(o ?? {}).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number;
       const b = computeEssenceIncomeBreakdown(state.graph, state.ascendantId, state.controlEffects, state.essencePool);
       const cap = computeMaxEssence(state.graph, state.ascendantId);
@@ -238,6 +254,9 @@ for (const seed of seeds) {
         controls: controls.length, placesHeld: heldPlaces(state.graph, state.ascendantId).length,
         mapCards: hand.length, mapCardNames: hand.map((c: any) => c.name),
         claims, deepens, defends, claimSpent,
+        poolTotal: r2(sum(state.essencePool)), poolAtStart: r2(poolAtStart), netPromised: r2(netPromised), pools: Object.fromEntries(Object.entries(state.essencePool ?? {}).map(([k, v]) => [k, Math.round(Number(v))])),
+        heldSteps, storySteps, choreSteps, handAsked, handCards, sceneSpent: r2(sceneSpent), cardsPlayed,
+        doom: r2(state.doomClock?.progress ?? 0), rung: currentRung(state), circle: readCircleGrowth(state).radius, mortals: held.size - ends.size, phase: state.phase,
         sources: controls.map((e: any) => { const n = state.graph.getNode(e.target); const src = n?.properties?.essenceSource; return src ? `${n.name}|${src.kind}|${src.tier}|s${Number(src.sanctity ?? 0).toFixed(2)}|${src.contested ? 'contested' : ''}${src.desecrated ? 'desecrated' : ''}|${src.sphereAffinity ?? 'untyped'}` : null; }).filter(Boolean),
         mapCardsCast: (state.unifiedActions ?? []).filter((x: any) => x.actorId === state.ascendantId).length,
         winPaths: paths,
