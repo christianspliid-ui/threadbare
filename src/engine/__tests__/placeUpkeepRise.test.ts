@@ -6,6 +6,7 @@ import { WorldGraph } from '../graph';
 import {
   SOURCE_CONTROL_SUSTAIN,
   SOURCE_UPKEEP_RISE_PER_PLACE,
+  SOURCE_DR_BASE,
   BASE_SOURCE_INCOME,
   SOURCE_FLOWERING_MULTIPLIER,
   sourceUpkeepAtRank,
@@ -42,9 +43,11 @@ describe('rising upkeep on claimed places', () => {
     expect(pool.mind).toBeCloseTo(20 - expected, 10);
   });
 
-  it('makes a new place past the third cost more than it pays, and a place in flower still pay at the fifth', () => {
+  it('lets a fourth place in flower pay for itself in one sphere, and a sixth not', () => {
     if (SOURCE_UPKEEP_RISE_PER_PLACE === 0) return;
-    expect(sourceUpkeepAtRank(3)).toBeGreaterThan(BASE_SOURCE_INCOME.shrine);
-    expect(sourceUpkeepAtRank(4)).toBeLessThan(BASE_SOURCE_INCOME.shrine * SOURCE_FLOWERING_MULTIPLIER);
+    // A god's places take the god's sphere, so the place at `rank` also pays SOURCE_DR_BASE^rank.
+    const pays = (rank: number) => BASE_SOURCE_INCOME.shrine * SOURCE_FLOWERING_MULTIPLIER * Math.pow(SOURCE_DR_BASE, rank);
+    expect(pays(3)).toBeGreaterThan(sourceUpkeepAtRank(3));
+    expect(pays(5)).toBeLessThan(sourceUpkeepAtRank(5));
   });
 });
