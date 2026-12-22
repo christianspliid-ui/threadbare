@@ -2,6 +2,8 @@
 system: Loops and pacing
 read_when: you change how often something happens, how long it lasts, or what stops the clock
 code:
+  - src/data/loop-shape.ts
+  - scripts/loop-model.ts
   - src/data/game-config.ts
   - src/data/attention-constants.ts
   - src/engine/attentionCadence.ts
@@ -25,8 +27,8 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 - **The clock.** Time runs by itself and stops for every moment that asks for you (the Stellaris model). A tick is two world hours, twelve make a day, an age is about thirty days.
 - **The Doom is the age's length.** Failures feed it, so its clock is set longer than the year. Anything that makes mortals fail more often shortens the game. See age-and-winning.
 - **Seasons are read off the Doom**, and the First's journey stages share the same marks (Call, Trials, Crisis, Ordeal, Return). Rungs, binding offers and the First's own chapters are timed to land inside those stages.
-- **Chapters are the god's attention.** One story is open at a time; the others wait, longest wait first. More held mortals must not mean more stops an hour.
-- **Returns must come back inside the age.** A sequel, an enemy coming back or a planted threat that waits longer than a season from late summer never arrives.
+- **Chapters are the god's attention.** One story is open at a time, and chapters start at one pace shared by every mortal held (the chapter clock), so more mortals means each one's story comes round less often, not a faster game.
+- **Returns must come back inside the age.** A sequel, an enemy coming back or a planted threat may wait one season at most (`RETURN_DELAY_MAX_TICKS`).
 - **Each chapter ends with one decision on the map** (bind, lean a road, take a card, move, claim). See map-and-places and economy.
 - **The first map is quiet**: panels arrive one per story so the first season is not all voices at once.
 
@@ -43,20 +45,23 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 
 - Age length: `DEFAULT_DOOM_TICKS`, `TICKS_PER_DAY` (`src/data/game-config.ts`, `src/data/attention-constants.ts`).
 - Seasons and journey stages: `JOURNEY_CALL_PHASE_END`, `JOURNEY_TRIALS_PHASE_END`, `JOURNEY_CRISIS_PHASE_END`, `JOURNEY_ORDEAL_PHASE_END`.
-- Breath between one mortal's stories: `PAUSED_STORY_BREATH_TICKS`.
+- The chapter clock: `ONE_CHAPTER_CLOCK`, `CHAPTER_SPACING_TICKS`, `STORY_BREATH_MIN_TICKS`, `STORY_BREATH_MAX_TICKS` (`src/data/loop-shape.ts`).
 - The First's own chapters: `THREAD_ANSWER_DELAY_TICKS`, `THREAD_CLOSE_DELAY_TICKS`, `THREAD_AFTER_DELAY_TICKS`.
-- Binding offers: `COMPANION_FIRST_OFFER_MIN_BOND_TICKS`, `COMPANION_OFFER_GAP_TICKS`.
+- Binding offers: `COMPANION_FIRST_OFFER_MIN_BOND_TICKS`, `COMPANION_OFFER_GAP_TICKS`, `BINDING_OFFERS_END_AT_DOOM`.
 - Card offers after a won story: `CARD_OFFER_MIN_TICKS_APART`.
 - Rungs: `PROGRESSION_RUNG_MARKS`. Panel arrivals: `OPENING_REVEAL_CHAPTERS_PER_ARRIVAL`.
 
 ## How it is measured
 
-- `npm run tune:reading -- --seeds 42,99,7 --bound 2 --play --economy` plays whole ages with a test player; the last line's `pace` gives steps by season, season ends, rung ticks. About three minutes a game.
+- `npm run model:loops` lists every loop: what it turns inside, how often in an age, the band it should sit in, and whether it fits. A new loop gets a row there. `loopShape.test.ts` fails when a loop a constant sets leaves its band.
+- `npm run tune:reading -- --seeds 42,99,7 --bound 0 --offers 2 --play --economy` plays whole ages with a test player; the last line's `pace` gives steps by season, season ends, rung ticks. About three minutes a game.
 - `npm run model:economy` holds the standard game day by day; `oneYearAge.test.ts` and `economyModel.test.ts` fail when the year no longer fits.
 - **Scorecard:** `journey-complete`, `cycle-hours`, `longest-wait`, `first-scene`, `world-moves`.
 
 ## Open
 
-- The loop model (every loop, its band, a test that fails when a loop leaves its band) and one chapter clock shared by all held mortals are in pull request 3025, open on 2026-12-22. When it merges, this page names its command and its numbers replace the "about how many" column in the index.
+- Two loops are off in the model: mortals lost (about 1 in 18 against the target of a quarter to a third) and the interface's arrival (the last panels come in winter or not at all).
+- Spring is thin where the First must walk far (3 to 7 chapters in three worlds).
+- A return planted after about day 16 still lands after the First's Return.
 - Human minutes per stop are a guess until Christian is timed.
 - Nobody has played the one-year age by hand.

@@ -20,6 +20,7 @@ For a finished change, also run:
 
 - `git diff --stat $(git merge-base HEAD origin/main)` first, then the diff of the files that carry rules and numbers (`src/data`, `src/engine`, the model scripts). Tests and generated files can wait.
 - `npm run design:moved` to see what it moved in the models. A number that moved and that the builder did not mention is your first question.
+- `npm run model:loops` when the change adds or retimes anything that repeats: does every loop still fit its band, and does the new one have a row?
 - A model with other settings when the change is a retune: `npm run model:economy -- --set name=value`.
 - Any model the change adds or that `design:moved` reports as new (every `model:` command in `package.json`), by hand.
 

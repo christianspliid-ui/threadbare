@@ -38,7 +38,7 @@ What follows from that:
 
 - **The squeeze.** A standard game's whole income buys about half of the cards its hands offer. Two priced cards a step is the most the economy carries. Change income or prices and you change how often cards are played, so how many stories are lost, so how many mortals die and how fast the Doom fills.
 - **Pool cap** rises with threads held. Pools that sit full mean essence has no second place to go; pools near empty all game mean the map decision cannot be afforded.
-- **More mortals** raise income and raise what hands ask faster. Breadth against depth must stay a real trade.
+- **More mortals** raise income and pool cap, while the shared chapter clock keeps what hands ask about flat. Breadth against depth must stay a real trade; today only the binding price and thinner arcs push back.
 - **Card price** is lower in the god's own spheres; an unsphered card pays from the fullest pool.
 
 ## Decided
@@ -67,6 +67,7 @@ What follows from that:
 
 - Places one to three pay back in days; whether a fourth is worth holding in a 28-day game should be rechecked against the model.
 - The dearest thread's upkeep rises as fast as its pay, so deepening the First's thread earns nothing more.
+- Is binding every offered mortal always right? Not modeled.
 - No sink for full pools late in the game (proposed: the god's works on held ground).
 - A rising claim price is not built; what a claim would pay is not shown before claiming.
 - The older `npm run model:power` and `npm run model:god-cards` still assume the long age.

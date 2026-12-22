@@ -45,7 +45,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 
 ## Levers
 
-- Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`).
+- Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `HELD_STORY_RISE_BY_SEASON` (stories harden from spring to winter), `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`).
 - Hand: `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`; jobs in `src/engine/encounters/cardJob.ts`.
 - Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
 - Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.
@@ -63,5 +63,6 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 - A trap: `cardJob` calls a card that leans an answer or needs a trait "odds" too; those are real choices and must never be thinned from a hand.
 - The free card is always played, so it is a click. Whether it should apply itself is unanswered.
 - Is a step that opens Doomed and that paid cards fix a fair warning? Christian's call, asked 2026-12-16.
+- No screen tells the player that stories harden by season.
 - Cards from mortals and rivals are not built. No screen shows the whole deck.
 - 98 loss paths borrow the win's ending and 71 are empty; outcome prose does not change with the card played.

@@ -10,8 +10,8 @@ A playthrough is one **age**: one game year, four seasons, the First's whole jou
 
 | Loop | One turn | About how many |
 |---|---|---|
-| Step | a held mortal reaches a moment, you play cards or stay silent, fate answers | 2 a chapter |
-| Chapter | one story of one held mortal, then one decision on the map | 7 a season |
+| Step | a held mortal reaches a moment, you play cards or stay silent, fate answers | 2 a chapter, 55 an age |
+| Chapter | one story of one held mortal, then one decision on the map | 7 a season, 28 an age |
 | Season | the god climbs a rung, the First passes a stage of her journey | 4 an age |
 | Age | the Doom against the Mandate; echoes go to the next world | 1 |
 
@@ -35,7 +35,7 @@ The core sentence (working definition, 2026-12-17): "A mortal you hold reaches a
 
 - `npm run design:for` lists the pages that cover your change (it reads the files you changed).
 - Before you build a change to how the game plays, and again before you open the pull request, ask the **game-designer** agent (`.claude/agents/game-designer.md`). It reads these pages and the models so you do not have to carry them, and answers: what this connects to, what it contradicts, what to rerun.
-- `npm run design:moved` shows what your change moved in the models (`npm run model:economy`), against the commit you branched from.
+- `npm run model:loops` is the table of every loop and whether it fits; `npm run model:economy` is the essence side of the same standard game. `npm run design:moved` shows what your change moved in both, against the commit you branched from.
 - A balance or pacing number is settled by a model or a simulation, never by asking Christian whether it sounds right (his rule, 2026-12-22; see principles).
 
 ## Keeping it true

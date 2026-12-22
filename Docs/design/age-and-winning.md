@@ -65,8 +65,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 
 ## Open
 
-- Only Legend and Apotheosis are ever won in simulated games; Dominion never passed a third on main. Pull request 3025 retunes this.
+- Since 2026-12-22 the god's own places count toward Dominion and its target is lower, and thread tiers fit the year so the Apotheosis can be offered. Whether all four ways are now seen in played games is not yet read (`win-paths`).
 - Legend's count fell when a held mortal was lost in winter, against the code's own comment. Not looked into.
 - Rungs arrive by the clock in every world; they should be earned by what the god holds.
-- More held mortals fill the Doom and Legend faster; the shared chapter clock in pull request 3025 addresses it.
 - The ending does not yet retell the player's own choices (NEXT.md goal 10).
