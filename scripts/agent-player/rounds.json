@@ -208,6 +208,41 @@
           "findings": ["A green pie with four cards still broke", "A card won into the deck left \"Your cards\" unchanged", "Scenes kept testing her lowest reach", "Seven pools arriving one by one with no word why"]
         }
       ]
+    },
+    {
+      "round": 7,
+      "date": "2026-12-24",
+      "build": "One-year age, loops that fit it, the god's controls as lessons",
+      "commit": "9a45130",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra, four scenes won (three at a price), none lost, Mandate 27%",
+          "best": "Tell Me First: the headman climbs to her hut with a jug because of what she said at the feast; \"I'd buy the game for that scene.\"",
+          "worst": "The start of summer: \"Doom lands first\", a vague journey vision and the Pressure Front box, three in a row she could not picture or act on.",
+          "wouldQuit": "At the Gathering Forces box at the start of summer.",
+          "findings": ["The secret vision says \"a scroll in a ruin, or a dying stranger, or a pattern\" and never picks one", "\"Fits the voice in the wilderness.\" opened a chapter like a fallen label", "A line about an altar in a scene with no altar", "\"Your cards turned it\" followed at once by \"your cards did not move the choice\"", "Reward cards join the deck but never show under Your cards"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Thorne, two scenes won and two lost, worn thin, Mandate 13%",
+          "best": "The Men Who Paid: caused by his own opening choice, a named enemy, and \"your cards turned it: without them it was lost\".",
+          "worst": "Forge New Tools: his worst skill at one in ten, a callback that made no sense, and a loss that put his life at risk unwarned.",
+          "wouldQuit": null,
+          "findings": ["No doom clock, though Borrowed Time is paid in doom", "Losing could end the mortal, but At stake named only Reputation", "\"A generation has passed\" on a forging scene in the same spring as the ruling", "Soft Landing guarantees the step while the dial still says one in four", "A clumsy saboteur is sent for as the Steadfast Builder"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Thorne, three scenes won and three lost, Mandate 13%",
+          "best": "The Men Who Paid: short, from the very first choice, and the cards turned it. \"That is the game the store page promised.\"",
+          "worst": "The Stone's Judgement, right after the opening: a long page about a famous builder, not the saboteur he picked, and then a loss.",
+          "wouldQuit": "At the Road of Trials vision at the start of summer, about 70 actions in.",
+          "findings": ["The first full chapter was about the wrong man", "Two pop-ups call Thorne \"she\"", "Pressed Walk and another scene took over", "Warned twice that another loss could end Thorne, then lost and nothing ended", "Grey for the best odds looks switched off"]
+        }
+      ]
     }
   ]
 }
