@@ -44,7 +44,7 @@ This page holds the rules. The references are live pages, and they win over this
 ## Levers
 
 - What arrives when on the first map: `src/data/opening-reveal-table.ts`, `QUIET_FIRST_MAP`, `FIRST_USE_CAPTIONS_ON_SCREEN`.
-- The lessons: `LESSON_TABLE`, `LESSONS_ENABLED`, `LESSON_MOVE_IDLE_TICKS`, `LESSON_CLAIM_IDLE_TICKS`, `LESSON_SEEK_IDLE_TICKS`, `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE` (`src/data/lessons-content.ts`).
+- The lessons: `LESSON_TABLE`, `LESSONS_ENABLED`, `LESSON_MOVE_IDLE_TICKS`, `LESSON_CLAIM_IDLE_TICKS`, `LESSON_SEEK_IDLE_TICKS`, `LESSON_BIND_STORIES`, `LESSON_BIND_IDLE_TICKS`, `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE` (`src/data/lessons-content.ts`).
 - Standing rules for building screens are in the frontend-ui skill; for prose and card names in the prose-content skill; for the map in the hexmap skill.
 
 ## How it is measured
@@ -58,6 +58,6 @@ This page holds the rules. The references are live pages, and they win over this
 
 - Six of fifteen scales are still words only and the dot does six jobs (NEXT.md goal 7).
 - No check yet fails when a label repeats on one screen.
-- Lessons cover the god's map controls only. Doom, Mandate, Rivals, binding and the panels still arrive by gift or by turn. What "create line of sight" should be beyond the fog lifting where the god walks is asked of Christian.
+- Lessons cover the god's map controls and binding. Doom, Mandate, Rivals and the panels still arrive by gift or by turn. Sight and casting from anchors (map-and-places) has no gift of its own; the Tend and bind gifts say it.
 - Is a first ten minutes that is 97% reading a fault? Christian's call.
 - Many code comments still cite the retired "words, never numerals" laws; follow the 2026-12-11 rule.

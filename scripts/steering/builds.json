@@ -301,7 +301,7 @@
     {
       "build": "the lessons",
       "date": "2026-12-22",
-      "commit": null,
+      "commit": "9a45130",
       "changed": [
         "The first map holds one mortal and nothing of the god's own: no Move button, no circle line. The god stands where the First stands until her first story has closed.",
         "Then the god's controls come one at a time, each when the one before has been used: walk (Move and the circle), claim a place (First Devotion alone), tend it (Tended Ground), and the two finding cards at the second place. A player who does nothing still gets each after a short wait.",
@@ -312,7 +312,24 @@
         "trips",
         "agent-verdict"
       ],
-      "said": "Asked for it 2026-12-22: \"people need an onboarding where they learn how to manipulate a single mortal. They learn how to move their god around and take control of the map, build things in the map, create line of sight, and so on. So again, think about sort of the building the tutorial into how the game slowly uncovers new functionality, right?\"",
+      "said": "Asked for it 2026-12-22: \"people need an onboarding where they learn how to manipulate a single mortal. They learn how to move their god around and take control of the map, build things in the map, create line of sight, and so on. So again, think about sort of the building the tutorial into how the game slowly uncovers new functionality, right?\" After playing, 2026-12-22: on line of sight, \"i picture that the god can invest in certain nodes in the graph (consecreated places, threaded agents and artifacts) that could potentially give line of sight and allow for the casting of god powers in that area.\"; on a lesson as a gift window or shown on the map, \"lets start with the lesson as is.\"; on Mortal Thread waiting for a story or two, \"yes\".",
+      "verdict": null
+    },
+    {
+      "build": "anchors and the bind lesson",
+      "date": "2026-12-22",
+      "commit": null,
+      "changed": [
+        "What you hold gives sight: a claimed place, your seat and a place on a thread lift the fog around themselves, a flowering place as far as the god itself.",
+        "A card with no range of its own can be played at a place you hold and where a mortal on your thread stands, without walking there. Claim, tend and defend still need the god near, and a contested place gives no casting.",
+        "Mortal Thread, the free pick of a second mortal, is out of the hand until the First has closed two stories (or four days pass); the story-given binding offers are unchanged."
+      ],
+      "aimed": [
+        "first-scene",
+        "trips",
+        "agent-verdict"
+      ],
+      "said": "Asked for it 2026-12-22 in answer to the lessons build (the words are in that row).",
       "verdict": null
     }
   ]

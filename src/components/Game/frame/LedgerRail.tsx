@@ -21,6 +21,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, CSSProperties, ReactElement } from 'react';
 import type { GameState } from '../../../types/gameState';
+import { LESSON_BIND_CARD } from '../../../data/lessons-content';
 import type { OpeningRevealView } from '../GameView/openingReveal';
 import { countThreadedChapters } from '../ChapterLedger';
 import { ThreadsPanel, threadHasWaitingChapter } from '../ThreadsPanel';
@@ -223,6 +224,7 @@ export function LedgerRail({
       onNodeSelect: handleThreadNodeSelect,
       onCenterOnHex: handleCenterOnHex,
       onZoomToLocation: handleZoomToLocation,
+      canBindAnother: (gameState.unlockedActionIds ?? [LESSON_BIND_CARD]).includes(LESSON_BIND_CARD),
       activeEncounters: retinueActiveEncounters,
       agentEncounterDecisions: latestThreadEncounterDecisions,
       onToggleAttentionMode: handleToggleAttentionMode,

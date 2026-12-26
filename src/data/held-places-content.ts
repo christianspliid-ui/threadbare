@@ -40,10 +40,10 @@ export const HELD_PLACES_HOVER = {
  * `{rival}` the rival god, `{tend}` and `{defend}` the cards' names.
  */
 export const HELD_PLACE_HOVER: Readonly<Record<HeldPlaceState, string>> = {
-  new: 'Held. Pays {pay} {sphere} essence a day. Play {tend} here to make it flower and pay double.',
-  flowering: 'In flower. Pays {pay} {sphere} essence a day, double a new place.',
+  new: 'Held. Pays {pay} {sphere} essence a day. You see around it, and cards that need you on the spot can be played here from anywhere. Go near and play {tend} here to make it flower and pay double.',
+  flowering: 'In flower. Pays {pay} {sphere} essence a day, double a new place. You see further around it, and cards that need you on the spot can be played here and beside it from anywhere.',
   unpaid: 'Upkeep unpaid. Pays {pay} {sphere} essence a day, but you could not pay its upkeep, so it will not grow.',
-  contested: '{rival} is contesting it. It pays {pay} {sphere} essence a day, less than half. Play {defend} here before it is desecrated.',
+  contested: '{rival} is contesting it. It pays {pay} {sphere} essence a day, less than half. Until it is defended you must stand on it to play cards here. Play {defend} here before it is desecrated.',
   desecrated: '{rival} desecrated it. It pays nothing. Play {defend} here to take it back.',
 };
 

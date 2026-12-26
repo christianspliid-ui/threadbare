@@ -34,7 +34,8 @@ import { AGENT_INTERVENTION_TEMPLATES, UNIFIED_ACTION_TEMPLATES, getUnifiedTempl
 import { actionBlockedReason } from '../../data/action-card-display';
 import { ARMED_HOVER_MAX_NAMES, ARMED_SUBTYPE_WORDS, ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
 import { templateIdFromSlotId } from '../targetActions';
-import { CAST_RANGE_HEXES, cardReachHexes } from '../../data/card-reach-content';
+import { CAST_RANGE_HEXES, DEFAULT_CAST_RANGE, cardReachHexes, castRangeOf } from '../../data/card-reach-content';
+import { godAnchors } from '../anchors';
 import { godsCircleRadius } from '../godsCircle';
 
 /** How far around the presence a card that lands anywhere lights bare land. */
@@ -199,16 +200,20 @@ function parseKey(key: HexKey): { col: number; row: number } | null {
 }
 
 /** Known land hexes the bare-land gate can reach: within the range of the avatar. */
-function bareLandCandidates(state: GameState, tiles: readonly HexTile[], reach: number | null): HexKey[] {
+function bareLandCandidates(state: GameState, tiles: readonly HexTile[], reach: number | null, anchored: boolean = false): HexKey[] {
   const avatar = getAvatarHexPosition(state.graph, state.ascendantId);
   if (!avatar) return [];
   // A card that lands anywhere still lights only the land near the presence (the build
   // never runs the gates once per hex of the whole map); a click past it is still answered.
   const range = reach ?? ANYWHERE_LIT_LAND_HEXES;
   const keys: HexKey[] = [];
+  // A touch card also lands by an anchor's reach (`engine/anchors.ts`), the same rule
+  // the range gate reads.
+  const anchors = anchored ? godAnchors(state.graph, state.ascendantId).filter(a => a.reach !== null) : [];
+  const byAnchor = (at: { col: number; row: number }) => anchors.some(a => hexDistance(a.hex, at) <= (a.reach ?? -1));
   if (tiles.length > 0) {
     for (const t of tiles) {
-      if (hexDistance(avatar, t.coord) > range) continue;
+      if (hexDistance(avatar, t.coord) > range && !byAnchor(t.coord)) continue;
       keys.push(`${t.coord.col},${t.coord.row}`);
     }
     return keys;
@@ -288,7 +293,7 @@ export function buildArmedTargetsFrom(
 
   for (const category of cardTargetCategories(template) as readonly (TargetCategory | 'faction')[]) {
     if (category === 'hex') {
-      for (const hexKey of bareLandCandidates(state, tiles, cardReachHexes(actionId, godsCircleRadius(state)))) {
+      for (const hexKey of bareLandCandidates(state, tiles, cardReachHexes(actionId, godsCircleRadius(state)), castRangeOf(actionId) === DEFAULT_CAST_RANGE)) {
         if (!isHexKnownFor('armedTargets', state, hexKey)) continue;
         const at = parseKey(hexKey);
         if (!at) continue;

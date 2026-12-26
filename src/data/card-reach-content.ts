@@ -94,7 +94,7 @@ export function castRangeFigure(range: CastRange): string | null {
 
 /** The mark's hover: the word for the concept lives here, not on the row. */
 export const CAST_RANGE_TOOLTIP: Record<CastRange, string> = {
-  touch: 'Lands only on the hex your presence stands on.',
+  touch: 'Lands on the hex your presence stands on, at a place you hold, and where a mortal on your thread stands.',
   circle: 'Lands anywhere inside your circle of influence.',
   near: `Lands up to ${CAST_RANGE_HEXES.near} hexes from your presence.`,
   far: `Lands up to ${CAST_RANGE_HEXES.far} hexes from your presence.`,
