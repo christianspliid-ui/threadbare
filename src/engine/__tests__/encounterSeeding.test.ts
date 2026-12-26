@@ -142,7 +142,7 @@ describe('evaluateEncounterSeeds', () => {
     // Should emit a spawn event
     const spawnEvent = result.tickEvents.find(e => e.id.includes('_spawned'));
     expect(spawnEvent).toBeDefined();
-    expect(spawnEvent!.message).toContain('bears fruit');
+    expect(spawnEvent!.message).toBe(`${seed.seedLabel}.`);
     expect(spawnEvent!.actorId).toBe('actor-1');
   });
 
@@ -234,7 +234,7 @@ describe('evaluateEncounterSeeds', () => {
 
     const spawned = result.unifiedActions[result.unifiedActions.length - 1];
     expect(spawned.seedLabelTellsAnotherStory).toBeUndefined();
-    expect(result.tickEvents.find(e => e.id.includes('_spawned'))?.message).toContain('bears fruit');
+    expect(result.tickEvents.find(e => e.id.includes('_spawned'))?.message).toBe(`${seed.seedLabel}.`);
   });
 
   it('never prints a token only the first scene could fill', () => {
@@ -585,7 +585,7 @@ describe('applyEncounterAftermathReaction with encounter_seed effect', () => {
     // Should also emit a planted narrative event
     const plantedEvent = updated.tickEvents.find(e => e.id.includes('_planted'));
     expect(plantedEvent).toBeDefined();
-    expect(plantedEvent!.message).toContain('thread has been planted');
+    expect(plantedEvent!.message).toContain('This will come back');
     expect(plantedEvent!.message).toContain('The rival shrine confrontation');
   });
 
@@ -902,10 +902,10 @@ describe('the encounter_seed query site resolves and traces (THR-1488)', () => {
     ).toBeDefined();
     expect(empty!.site).toBe('encounter_seed');
 
-    // Fail-soft (NFP #4): the withered narrative event fires, and it names the family in
-    // the tag's own word rather than leaking `undefined` into player-facing prose.
+    // Fail-soft (NFP #4): the withered narrative event fires, and it says the
+    // matter went on without the mortal rather than leaking `undefined` into player-facing prose.
     const withered = result.tickEvents.find(e => e.id === 'seed_query_proof_family_ready');
-    expect(withered?.message).toContain('no such family');
+    expect(withered?.message).toMatch(/^Out of sight, it went on: /);
     expect(withered?.message).not.toContain('undefined');
   });
 

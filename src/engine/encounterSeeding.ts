@@ -351,19 +351,6 @@ function toldOutOfSight(graph: WorldGraph, seed: PendingEncounterSeed): string {
 }
 
 /**
- * The family tag's own word, for the one player-facing sentence a withered query-only
- * seed produces — `#circle_errand` → `circle errand`.
- *
- * Safe to read as prose *because of how the tags were named*: a family tag is required
- * to be the word the codex would use (THR-1488), never the id spelling, so unwrapping
- * one cannot leak `ac.quest` into a narrative event the way the prefix form does.
- */
-function seedQueryPhrase(query: ContentQuery | undefined): string | undefined {
-  const first = query?.tags?.[0] ?? query?.anyTags?.[0];
-  return first ? first.slice(1).replace(/_/gu, ' ') : undefined;
-}
-
-/**
  * Resolve a seed's query to one concrete template (THR-1488).
  *
  * Three steps, in this order, and the order is the point:
@@ -1119,7 +1106,7 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         type: 'narrative',
         message: labelTellsAnotherStory
           ? toldOutOfSight(state.graph, seed)
-          : `A planted thread bears fruit: ${seed.seedLabel}`,
+          : `${seed.seedLabel}${/[.!?]$/u.test(seed.seedLabel) ? '' : '.'}`,
         significance: 0.65,
         actorId: seed.targetAgentId,
       };
@@ -1165,19 +1152,12 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         });
       }
 
-      // A prefix seed keeps its existing sentence verbatim; a query-only seed borrows
-      // the family tag's own word, which is a game word by construction (that is the
-      // rule the tags were named under) rather than an id spelling.
-      // A query-only family is named by its tag's own word, which is a game word. A
-      // prefix family is an id (`gold.patronage`) and is never printed to the player.
-      const familyNoun = seed.encounterFamily ? undefined : seedQueryPhrase(query);
+      // No scene was found for it, so it is told as done with. The family is never named: an id is not a game word.
       const familyEvent: TickEvent = {
         id: familyEventId,
         tick,
         type: 'narrative',
-        message: familyNoun
-          ? `The consequences of ${seed.seedLabel} are stirring — a ${familyNoun} encounter may surface soon.`
-          : toldOutOfSight(state.graph, seed),
+        message: toldOutOfSight(state.graph, seed),
         significance: 0.55,
         actorId: seed.targetAgentId,
       };

@@ -166,6 +166,7 @@ import {
 import { computeAxisLeans, chooseAlignedReaction } from './encounters/reactionChooser';
 import { getAxisByReach, reachToAxisId } from '../types/axisRegistry';
 import type { AxiologicalProfile } from '../types/agent';
+import { nameThoseInTheEnding } from './endingNames';
 import { isPlaceNode, isLocationNode } from './sublocationShape';
 // THR-1462 — $here's location walk, shared with the chip-anchor half so the chip a
 // consequence draws points at the node the effect wrote to. One rule, two readers.
@@ -1174,7 +1175,7 @@ function applyBondEdge(
 export function applyEncounterAftermathReaction(
   state: GameState,
   action: UnifiedAction | undefined,
-  reaction: EncounterAftermathReaction,
+  authoredReaction: EncounterAftermathReaction,
   tick: number,
   runtime: SimulationRuntime,
   /**
@@ -1202,6 +1203,7 @@ export function applyEncounterAftermathReaction(
   if (!runtime) {
     throw new Error('[encounterAftermath] runtime is required — programming error, not a data error');
   }
+  const reaction = nameThoseInTheEnding(state, action, authoredReaction, tick, runtime);
 
   let nextRecentEvents = state.recentEvents;
   let nextTickEvents = state.tickEvents;
@@ -1874,7 +1876,7 @@ export function applyEncounterAftermathReaction(
           id: `${seed.seedId}_planted`,
           tick,
           type: 'narrative',
-          message: `A thread has been planted: ${effect.seedLabel}`,
+          message: `This will come back: ${effect.seedLabel}`,
           significance: 0.5,
           actorId: seed.targetAgentId,
         };
@@ -2385,11 +2387,12 @@ export function applyEncounterAftermathReaction(
           reliability: effect.reliability ?? 0.8,
         };
         nextIntelligenceRecords = [...nextIntelligenceRecords, record];
+        const learner = state.graph.getNode(agentId)?.name ?? 'Somebody';
         const intelEvent: TickEvent = {
           id: `${record.recordId}_acquired`,
           tick,
           type: 'narrative',
-          message: `Intelligence acquired: ${effect.label}`,
+          message: `${learner} has found something out: ${effect.label}`,
           significance: 0.6,
           actorId: agentId,
         };

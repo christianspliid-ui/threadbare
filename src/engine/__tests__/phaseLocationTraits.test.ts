@@ -160,7 +160,7 @@ describe('phaseLocationTraits — minting (THR-790)', () => {
     expect(graph.getNode('loc.rich')!.properties[`${LOCATION_TRAIT_SUSTAIN_PROPERTY_PREFIX}welcoming`]).toBe(0);
     // One chronicle line, in the definition's word, never the id (Law 14).
     expect(out.tickEvents).toHaveLength(1);
-    expect(out.tickEvents![0].message).toBe('Town loc.rich has become Welcoming.');
+    expect(out.tickEvents![0].message).toBe('Town loc.rich has a new name for itself: Welcoming.');
     expect(out.tickEvents![0].message).not.toContain('trait.condition');
     expect(out.tickEvents![0].significance).toBe(LOCATION_TRAIT_EVENT_SIGNIFICANCE);
   });
@@ -400,7 +400,7 @@ describe('phaseLocationTraits — Blood-soaked (THR-1528)', () => {
     const out = run(graph, 1, 10);
     expect(traitsOn(graph, 'loc.field')).toEqual([LOCATION_TRAIT_IDS.bloodSoaked]);
     const line = out.tickEvents!.find(e => e.message.includes('Blood-soaked'))!;
-    expect(line.message).toBe('Town loc.field has become Blood-soaked.');
+    expect(line.message).toBe('Town loc.field has a new name for itself: Blood-soaked.');
     // War news already tells the battle (THR-1564); the mint line stays quiet.
     expect(line.significance).toBe(LOCATION_TRAIT_EVENT_SIGNIFICANCE);
     const minted = locationTraitTraces()[0].minted[0];

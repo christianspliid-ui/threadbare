@@ -163,55 +163,55 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'trade_bonds',
         condition: { type: 'agent_has_bonds', minCount: 3, basis: 'trade' },
-        prose: ['The ledgers thicken. Names multiply.'],
+        prose: ['{name} now has three partners who trade on a handshake.'],
       },
       {
         id: 'trade_location',
         condition: { type: 'agent_controls_location', locationType: ['market', 'market-district'] },
-        prose: ['A market answers to one voice now.'],
+        prose: ['{name} runs a market. The stallholders pay {them} their rent.'],
       },
       {
         id: 'trade_gold_mastery',
         condition: { type: 'agent_reach_above', reach: 'gold', threshold: 0.875 },
-        prose: ['Coin flows where {they} will{s} it.'],
+        prose: ['No merchant in the region will quote a price before asking what {name} is charging.'],
       },
       // THR-1967 (undertakings S3): met by the work itself — lanes opened, claimed or
       // seized, and the Means trade runs and tolls pay.
       {
         id: 'trade_lanes',
         condition: { type: 'agent_holds_lanes', minCount: DOMINATE_TRADE_LANES_MIN },
-        prose: ['Two roads answer to one name now.'],
+        prose: ['{name} holds trade roads of {their} own now, and takes a toll on them.'],
       },
       {
         id: 'trade_means',
         condition: { type: 'agent_means_at_least', tier: DOMINATE_TRADE_MEANS_TIER },
-        prose: ['The strongbox no longer closes.'],
+        prose: ['{name} has more coin than the strongbox will take, and has ordered a second.'],
       },
     ],
     completion: DOMINATE_TRADE_COMPLETION,
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'gold', threshold: 0.2 },
-        prose: ['The coffers emptied. The routes belong to others now.'],
+        prose: ['{name} is out of money, and others have taken over the routes.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      '{They} set {their} eyes on the trade roads, and the trade roads noticed.',
-      'Every coin that changed hands whispered a name back to {them}.',
+      '{name} means to own the trade roads of this region, one contract at a time.',
+      '{They} counted the carts on the road one morning and worked out what a toll would bring in.',
     ],
     milestoneProse: {
-      trade_bonds: ['New partners. New leverage.'],
-      trade_location: ['The market square bears a single seal.'],
-      trade_gold_mastery: ['Gold answers to gold, and {theirs} answers loudest.'],
-      trade_lanes: ['Two roads answer to one name now.'],
-      trade_means: ['The strongbox no longer closes.'],
+      trade_bonds: ['{name} now has three partners who trade on a handshake.'],
+      trade_location: ['{name} runs a market. The stallholders pay {them} their rent.'],
+      trade_gold_mastery: ['No merchant in the region will quote a price before asking what {name} is charging.'],
+      trade_lanes: ['{name} holds trade roads of {their} own now, and takes a toll on them.'],
+      trade_means: ['{name} has more coin than the strongbox will take, and has ordered a second.'],
     },
     completionProse: [
-      'The region trades by {their} leave. Caravans know no other route.',
+      '{name} runs the trade of the whole region. Nothing is sold there without {their} say.',
     ],
     abandonmentProse: [
-      'The markets forgot {their} name between one season and the next.',
+      '{name} has given up on ruling the region\'s trade.',
     ],
   },
 
@@ -295,41 +295,41 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'conquer_followers',
         condition: { type: 'agent_has_bonds', minCount: 4, basis: 'loyalty' },
-        prose: ['Enough swords now to matter.'],
+        prose: ['Four fighters have sworn to follow {name}. It is a small army, but it is one.'],
       },
       {
         id: 'conquer_hold',
         condition: { type: 'agent_controls_location', locationType: 'castle' },
-        prose: ['Stone walls. A banner. The beginning of something.'],
+        prose: ['{name} holds a castle. The flag has been changed.'],
       },
       {
         id: 'conquer_iron',
         condition: { type: 'agent_reach_above', reach: 'iron', threshold: 0.875 },
-        prose: ['{Their} blade arm speaks for {them} in every hall.'],
+        prose: ['People have stopped challenging {name}. The last few were carried home.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'iron', threshold: 0.15 },
-        prose: ['The sword arm failed. Territory required strength {they} no longer had.'],
+        prose: ['{name} can no longer fight well enough to hold on to land.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      '{They} looked at the map and saw only what was not yet {theirs}.',
-      'The land stretched wide and undefended. An invitation.',
+      '{name} wants land, and is willing to take it from whoever has it now.',
+      '{They} looked at a map and began to color parts of it in.',
     ],
     milestoneProse: {
-      conquer_followers: ['A warband gathers at the fire.'],
-      conquer_hold: ['The fortress gates close behind {them}. {Their} gates now.'],
-      conquer_iron: ['They say {their} name before drawing steel.'],
+      conquer_followers: ['Four fighters have sworn to follow {name}. It is a small army, but it is one.'],
+      conquer_hold: ['{name} holds a castle. The flag has been changed.'],
+      conquer_iron: ['People have stopped challenging {name}. The last few were carried home.'],
     },
     completionProse: [
-      'The territory bent its knee. New borders, drawn in old blood.',
+      '{name} has taken the territory, and has set new border stones.',
     ],
     abandonmentProse: [
-      'The campaign withered on the march. Ambition outlived the strength to carry it.',
+      '{name} has called off the conquest. The fighters have gone home.',
     ],
   },
 
@@ -386,17 +386,17 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // it — `traitRefReconciliation.test.ts`). Stone is the finding reach: the
         // right metal, found at last.
         condition: { type: 'agent_reach_above', reach: 'stone', threshold: 0.375 },
-        prose: ['The metal sang when struck. Not iron. Something older.'],
+        prose: ['{name} has learned to work stone and metal well enough to begin the weapon.'],
       },
       {
         id: 'forge_veil',
         condition: { type: 'agent_reach_above', reach: 'veil', threshold: 0.75 },
-        prose: ['The runes came unbidden, etching themselves into the blank.'],
+        prose: ['{name} has found out how to put magic into steel. The first try took off an eyebrow.'],
       },
       {
         id: 'forge_iron',
         condition: { type: 'agent_reach_above', reach: 'iron', threshold: 0.875 },
-        prose: ['Ten thousand hammer-falls, and the shape of it finally true.'],
+        prose: ['The blade {name} is making can split a hair. {name} says that it is not finished.'],
       },
     ],
     completion: { requires: 2, of: 3 },
@@ -406,24 +406,24 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // forge go cold. Replaces `agent_lacks_trait master_smith`, which fired on
         // tick one for every holder once the gate above was retired.
         condition: { type: 'agent_reach_below', reach: 'iron', threshold: 0.3 },
-        prose: ['The forge grew cold. The masterwork would never be.'],
+        prose: ['{name} has lost the skill for it. The blade lies half made.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'The smith stared into the coals and saw a shape waiting.',
-      'A weapon that would outlast the hand that forged it — that was the dream.',
+      '{name} wants to make one weapon that people will still talk about in a hundred years.',
+      '{They} {have} a drawing of a sword folded in {their} coat, and {have} changed it many times.',
     ],
     milestoneProse: {
-      forge_materials: ['The right metal, found at last.'],
-      forge_veil: ['Runes bloom along the fuller like frost on glass.'],
-      forge_iron: ['The blade holds an edge that cuts shadow.'],
+      forge_materials: ['{name} has learned to work stone and metal well enough to begin the weapon.'],
+      forge_veil: ['{name} has found out how to put magic into steel. The first try took off an eyebrow.'],
+      forge_iron: ['The blade {name} is making can split a hair. {name} says that it is not finished.'],
     },
     completionProse: [
-      'The weapon rests on the anvil, finished. It hums with a name not yet spoken.',
+      '{name} has finished the weapon. It needs a name now.',
     ],
     abandonmentProse: [
-      'The forge grew cold. The masterwork would never be.',
+      '{name} has let the forge go out. The weapon will not be made.',
     ],
   },
 
@@ -472,41 +472,41 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'arcane_veil_high',
         condition: { type: 'agent_reach_above', reach: 'veil', threshold: 1 },
-        prose: ['The world thinned. {They} could see through its seams.'],
+        prose: ['{name} can see how magic is put together, and has trouble looking at anything else.'],
       },
       {
         id: 'arcane_mentor',
         condition: { type: 'agent_has_bonds', minCount: 1, basis: 'arcane_tutelage' },
-        prose: ['A teacher appeared — or perhaps was always there, waiting.'],
+        prose: ['{name} has found a teacher of magic who will take a pupil.'],
       },
       {
         id: 'arcane_trait',
         condition: { type: 'agent_has_trait', trait: 'trait.mastery.spell-weaver' },
-        prose: ['Understanding arrived not as a thought but as a silence.'],
+        prose: ['{name} works spells now without looking them up.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'veil', threshold: 0.15 },
-        prose: ['The veil closed over. The patterns dissolved back into noise.'],
+        prose: ['{name} has lost the feel for magic. The books read like other books.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      '{They} pressed {their} palm to the world and felt it press back.',
-      'The old texts whispered of a threshold. {They} meant to cross it.',
+      '{name} wants to understand magic, and not only to use it.',
+      '{They} read about people who had seen how the world is made, and want{s} to be one of them.',
     ],
     milestoneProse: {
-      arcane_veil_high: ['The veil parts like curtain-cloth.'],
-      arcane_mentor: ['Knowledge has a voice. It sounds like patience.'],
-      arcane_trait: ['Enlightenment: quieter than expected.'],
+      arcane_veil_high: ['{name} can see how magic is put together, and has trouble looking at anything else.'],
+      arcane_mentor: ['{name} has found a teacher of magic who will take a pupil.'],
+      arcane_trait: ['{name} works spells now without looking them up.'],
     },
     completionProse: [
-      'The arcane laid itself bare. Not mastered — understood.',
+      '{name} understands magic as well as anybody alive. People travel a long way to ask {them} things.',
     ],
     abandonmentProse: [
-      'The mysteries receded, leaving only the taste of copper and regret.',
+      '{name} has given up the study of magic and sold most of the books.',
     ],
   },
 
@@ -572,17 +572,17 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'dynasty_heir',
         condition: { type: 'agent_has_bonds', minCount: 1, basis: 'lineage' },
-        prose: ['A child. A continuation. The line would hold.'],
+        prose: ['{name} has a child who will carry the family name.'],
       },
       {
         id: 'dynasty_seat',
         condition: { type: 'agent_controls_location', locationType: 'estate' },
-        prose: ['A seat of power, however modest. Roots need soil.'],
+        prose: ['{name} has an estate. There are rooms in it for people who are not born yet.'],
       },
       {
         id: 'dynasty_alliances',
         condition: { type: 'agent_has_bonds', minCount: 3, basis: 'alliance' },
-        prose: ['Three houses now bind their word to {theirs}.'],
+        prose: ['Three families have signed an alliance with {name}.'],
       },
     ],
     completion: { requires: 2, of: 3 },
@@ -592,24 +592,24 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // `living` trait, so the gate was permanently false and this ambition had no
         // reachable abandonment path. Aliveness is engine state, not a trait.
         condition: { type: 'agent_deceased' },
-        prose: ['The founder fell before the foundation set.'],
+        prose: ['{name} has died before the family was secure.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      '{They} planted a name in the earth and dared it to grow.',
-      'Not for {themselves}. For the ones who would carry the name after.',
+      '{name} wants a family that will still matter when {they} {is} dead.',
+      '{They} {have} begun to plan for grandchildren, and {have} not mentioned it to anyone.',
     ],
     milestoneProse: {
-      dynasty_heir: ['Blood calls to blood across the years.'],
-      dynasty_seat: ['The estate stands. A beginning made of stone.'],
-      dynasty_alliances: ['Alliances woven like thread through a loom.'],
+      dynasty_heir: ['{name} has a child who will carry the family name.'],
+      dynasty_seat: ['{name} has an estate. There are rooms in it for people who are not born yet.'],
+      dynasty_alliances: ['Three families have signed an alliance with {name}.'],
     },
     completionProse: [
-      'The dynasty breathes. {Their} name will outlast the century.',
+      '{name} has founded a house that will last: an heir, a hall and allies.',
     ],
     abandonmentProse: [
-      'The line guttered out. No heir, no seat, no name remembered.',
+      '{name} has given up on founding a house. The name will end with {them}.',
     ],
   },
 
@@ -651,7 +651,7 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'escape_endurance',
         condition: { type: 'agent_reach_above', reach: 'star', threshold: 0.625 },
-        prose: ['The body held. Barely, but it held.'],
+        prose: ['{name} has got used to walking on very little food and sleep.'],
       },
       {
         // THR-841: was `agent_not_in_region: 'cursed'`, which was permanently false —
@@ -666,30 +666,30 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // residence already observes. No literal for an author to get wrong.
         id: 'escape_exit',
         condition: { type: 'agent_not_in_origin_region' },
-        prose: ['The blighted air thinned. Clean wind. A border crossed.'],
+        prose: ['{name} is out of the cursed land. The grass here is green.'],
       },
     ],
     completion: { requires: 2, of: 2 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'star', threshold: 0.05 },
-        prose: ['The land kept what it was owed.'],
+        prose: ['{name} is too worn out to go any further. The cursed land has {them}.'],
       },
     ],
     abandonmentCooldown: 30,
     selectionProse: [
-      'The soil turned black underfoot. Staying meant dying slowly.',
-      'They carried the weight of old promises across salt-stained ground.',
+      'The land here is making people ill. {name} means to get out before it is {their} turn.',
+      '{They} {have} packed one bag, and {have} not told the neighbors.',
     ],
     milestoneProse: {
-      escape_endurance: ['Still breathing. That counts for something.'],
-      escape_exit: ['Behind them: poison. Ahead: the unknown. Better.'],
+      escape_endurance: ['{name} has got used to walking on very little food and sleep.'],
+      escape_exit: ['{name} is out of the cursed land. The grass here is green.'],
     },
     completionProse: [
-      'Free. The cursed land released its grip, or perhaps simply lost interest.',
+      '{name} got out of the cursed land alive.',
     ],
     abandonmentProse: [
-      'The blight took root in bone. There would be no leaving.',
+      '{name} has stopped trying to leave the cursed land.',
     ],
   },
 
@@ -764,17 +764,17 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'secrets_ruin',
         condition: { type: 'agent_controls_location', locationType: 'ruin' },
-        prose: ['The ruin opened like a wound, and inside — writing.'],
+        prose: ['{name} has the run of an old ruin, and has started at the bottom.'],
       },
       {
         id: 'secrets_eye',
         condition: { type: 'agent_reach_above', reach: 'eye', threshold: 0.875 },
-        prose: ['Patterns emerged from the noise. Connections, old and deliberate.'],
+        prose: ['{name} has put the old pieces together. Two of the kings in the history books were the same person.'],
       },
       {
         id: 'secrets_trait',
         condition: { type: 'agent_has_trait', trait: 'trait.reputation.shadow.positive' },
-        prose: ['The knowledge settled in, heavy and quiet as silt.'],
+        prose: ['{name} has become known as somebody who can keep a secret, and people have begun to bring them.'],
       },
       // THR-1519: the road `create × Agreement` opens. The digger arranges a meeting
       // with the one the secret was about and keeps it — a kept word is how an
@@ -783,7 +783,7 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'secrets_kept_word',
         condition: { type: 'agent_kept_appointment', minCount: 1 },
-        prose: ['They were where they said they would be. That is worth more than the secret.'],
+        prose: ['{name} came to a secret meeting when {they} had said {they} would, and was trusted with more.'],
       },
     ],
     // Four milestones, two required (THR-1519 added the fourth): a kept meeting is a
@@ -792,25 +792,25 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'eye', threshold: 0.15 },
-        prose: ['The trail went cold. The secrets kept themselves.'],
+        prose: ['{name} has lost the thread of it. The notes no longer make sense to {them}.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'Something was buried here once, on purpose. {They} meant to know what.',
-      'The past does not stay buried. It only waits for the right question.',
+      '{name} thinks that something was buried here on purpose, and wants to know what.',
+      '{They} found one page of something, and {have} been looking for the rest since.',
     ],
     milestoneProse: {
-      secrets_ruin: ['Dust and dead languages. A promising start.'],
-      secrets_eye: ['Seeing clearly now — too clearly, perhaps.'],
-      secrets_trait: ['The secret sits inside {them} like a second heartbeat.'],
-      secrets_kept_word: ['A promise kept, and a door that stays open because of it.'],
+      secrets_ruin: ['{name} has the run of an old ruin, and has started at the bottom.'],
+      secrets_eye: ['{name} has put the old pieces together. Two of the kings in the history books were the same person.'],
+      secrets_trait: ['{name} has become known as somebody who can keep a secret, and people have begun to bring them.'],
+      secrets_kept_word: ['{name} came to a secret meeting when {they} had said {they} would, and was trusted with more.'],
     },
     completionProse: [
-      'The ancient truth surfaced at last. Whether it was worth the finding remains to be seen.',
+      '{name} has found out what was hidden. {name} has not decided whom to tell.',
     ],
     abandonmentProse: [
-      'The question went unanswered. The ruins kept their counsel.',
+      '{name} has stopped digging. The old secret can stay where it is.',
     ],
   },
 
@@ -862,41 +862,41 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'faith_flock',
         condition: { type: 'agent_has_bonds', minCount: 5, basis: 'faith' },
-        prose: ['Five souls who kneel when {they} speak{s} the words.'],
+        prose: ['{name} has five followers, and they have started to bring their families.'],
       },
       {
         id: 'faith_shrine',
         condition: { type: 'agent_controls_location', locationType: 'shrine' },
-        prose: ['A shrine. Small, but the flame inside it is real.'],
+        prose: ['{name} has a shrine. It is small, and somebody sweeps it every day.'],
       },
       {
         id: 'faith_star',
         condition: { type: 'agent_reach_above', reach: 'star', threshold: 0.875 },
-        prose: ['The divine light pours through {them} like water through cloth.'],
+        prose: ['People weep when {name} preaches, including some who had only stopped to rest.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_has_trait', trait: 'trait.core.core_hope.vice' },
-        prose: ['The prayers stopped. The silence that followed was answer enough.'],
+        prose: ['{name} has lost faith. The followers have been told that there will be no sermon.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'The word burned in {their} mouth. It demanded to be spoken.',
-      '{They} carried a truth too large for one chest. It needed more vessels.',
+      '{name} believes it, and wants everybody else to believe it as well.',
+      '{They} told one stranger about it on the road. The stranger listened, and that was the start.',
     ],
     milestoneProse: {
-      faith_flock: ['The congregation grows, candle by candle.'],
-      faith_shrine: ['Sacred ground, consecrated in whisper and salt.'],
-      faith_star: ['The divine courses through {them}. {They} {is} vessel and voice.'],
+      faith_flock: ['{name} has five followers, and they have started to bring their families.'],
+      faith_shrine: ['{name} has a shrine. It is small, and somebody sweeps it every day.'],
+      faith_star: ['People weep when {name} preaches, including some who had only stopped to rest.'],
     },
     completionProse: [
-      'The faith took root. Where there was one voice, now a chorus.',
+      'The faith {name} preached has taken hold. There are people teaching it who never met {them}.',
     ],
     abandonmentProse: [
-      'The flock scattered. The shrine stood empty, gathering dust and doubt.',
+      '{name} has stopped preaching. The shrine is locked.',
     ],
   },
 
@@ -942,41 +942,41 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'work_labor',
         condition: { type: 'agent_has_bonds', minCount: 3, basis: 'labor' },
-        prose: ['Hands enough now. The foundation can begin.'],
+        prose: ['Three good workers have signed on with {name}.'],
       },
       {
         id: 'work_site',
         condition: { type: 'agent_controls_location', locationType: 'camp' },
-        prose: ['The ground is staked. The plans unfurled against the wind.'],
+        prose: ['{name} has a building site, with a fence and a hut.'],
       },
       {
         id: 'work_stone',
         condition: { type: 'agent_reach_above', reach: 'stone', threshold: 0.875 },
-        prose: ['{They} read{s} the grain of stone the way others read faces.'],
+        prose: ['{name} can tell by tapping a stone whether it will hold.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'gold', threshold: 0.1 },
-        prose: ['The funds dried up. The scaffolding stood naked against the sky.'],
+        prose: ['{name} has run out of money. The scaffolding is being sold.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'Something that would stand when everything else had fallen. That was the promise.',
-      '{They} drew the plans on dirt and saw a monument.',
+      '{name} wants to build something that will still be standing when everybody has forgotten who paid for it.',
+      '{They} {have} drawn it so often that {they} could do it in the dark.',
     ],
     milestoneProse: {
-      work_labor: ['A workforce assembles. Purpose written on calloused hands.'],
-      work_site: ['The site is claimed. Construction begins.'],
-      work_stone: ['Stone obeys {them}. The great work rises.'],
+      work_labor: ['Three good workers have signed on with {name}.'],
+      work_site: ['{name} has a building site, with a fence and a hut.'],
+      work_stone: ['{name} can tell by tapping a stone whether it will hold.'],
     },
     completionProse: [
-      'The great work stands complete. It will outlast its maker, as intended.',
+      '{name} has finished the great work. People have already begun to complain about the view.',
     ],
     abandonmentProse: [
-      'The half-built ruin became its own kind of monument. To failure.',
+      '{name} has left the great work half built. Goats live in it.',
     ],
   },
 
@@ -997,41 +997,41 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'healer_bonds',
         condition: { type: 'agent_has_bonds', minCount: 4, basis: 'gratitude' },
-        prose: ['Four lives owed. The debt runs to {them}, not from {them}.'],
+        prose: ['Four people are alive because of {name}, and tell everybody so.'],
       },
       {
         id: 'healer_flesh',
         condition: { type: 'agent_reach_above', reach: 'gold', threshold: 0.875 },
-        prose: ['{They} read{s} the body like a map — every vein a road, every bruise a story.'],
+        prose: ['{name} can afford the best medicines there are, and gives half of them away.'],
       },
       {
         id: 'healer_trait',
         condition: { type: 'agent_has_trait', trait: 'trait.mastery.anointed' },
-        prose: ['The dying child was carried in. {They} brought it back.'],
+        prose: ['A child was carried in to {name} who was not expected to live. The child walked out.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'gold', threshold: 0.1 },
-        prose: ['Physician, heal thyself. {They} could not.'],
+        prose: ['{name} can no longer pay for medicine.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'Every wound was a question. {They} intended to learn every answer.',
-      '{They} pressed {their} hands to the fevered skin and felt the sickness retreat.',
+      '{name} means to be the best healer there is, and has begun with the neighbors.',
+      '{They} {have} started to write down every illness {they} see{s}, and what helped.',
     ],
     milestoneProse: {
-      healer_bonds: ['The grateful remember. The healed return with others.'],
-      healer_flesh: ['The body has no secrets from {them} now.'],
-      healer_trait: ['Miracle — or mastery pushed past what anyone thought possible.'],
+      healer_bonds: ['Four people are alive because of {name}, and tell everybody so.'],
+      healer_flesh: ['{name} can afford the best medicines there are, and gives half of them away.'],
+      healer_trait: ['A child was carried in to {name} who was not expected to live. The child walked out.'],
     },
     completionProse: [
-      'The greatest healer. People speak {their} name in sick-rooms like a prayer.',
+      '{name} is the healer that other healers send for.',
     ],
     abandonmentProse: [
-      'The healing hands stilled. Some wounds, it turned out, were {their} own.',
+      '{name} has stopped treating the sick.',
     ],
   },
 
@@ -1086,13 +1086,13 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'old_stones',
         condition: { type: 'agent_at_ancestral_ruin' },
-        prose: ['They walked among the old stones, and the stones seemed to know them.'],
+        prose: ['{name} has stood in the ruins of the country {their} family used to rule.'],
       },
       {
         // Window-bound: only ground taken since the drive began counts.
         id: 'old_ground',
         condition: { type: 'agent_took_ancestral_ground' },
-        prose: ['A piece of the old land answers to them now.'],
+        prose: ['{name} has taken back a piece of the old land.'],
       },
     ],
     completion: { requires: 2, of: 2 },
@@ -1103,23 +1103,23 @@ export const AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // `agent_away_from_origin` is location-exact, and would end the drive for an
         // heir who settled at the next town — or at the ruin they came to walk.
         condition: { type: 'agent_rooted_off_ancestral_land', minTicks: EXILE_ACCEPTED_DWELL_TICKS },
-        prose: ['The old empire went back to being a story told by the fire.'],
+        prose: ['{name} has settled down somewhere else, and has stopped talking about the old country.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'Their forebears ruled this country once. The thought will not leave them alone.',
-      'The old stones still stand here. Someone ought to remember whose they were.',
+      'The family of {name} ruled this land once. {name} would like it back.',
+      '{They} {have} an old flag in a chest, and {have} begun to air it.',
     ],
     milestoneProse: {
-      old_stones: ['They walked among the old stones, and the stones seemed to know them.'],
-      old_ground: ['A piece of the old land answers to them now.'],
+      old_stones: ['{name} has stood in the ruins of the country {their} family used to rule.'],
+      old_ground: ['{name} has taken back a piece of the old land.'],
     },
     completionProse: [
-      'The old banner flies again over a corner of the old land. Small, but theirs.',
+      'The old flag is flying again over a corner of the old land. {name} put it there.',
     ],
     abandonmentProse: [
-      'The old empire went back to being a story told by the fire.',
+      '{name} has put the old flag back in its chest.',
     ],
   },
 ] as const;
@@ -1243,12 +1243,12 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'revenge_track',
         condition: { type: 'agent_reach_above', reach: 'eye', threshold: 0.625 },
-        prose: ['The betrayer has a trail. Every trail has an end.'],
+        prose: ['{name} has found out where the one who wronged {them} goes, and when.'],
       },
       {
         id: 'revenge_shadow',
         condition: { type: 'agent_reach_above', reach: 'shadow', threshold: 0.75 },
-        prose: ['Patience. The knife sharpens in the dark.'],
+        prose: ['{name} can get into a house at night without waking the dog.'],
       },
       {
         // THR-812: was `target_agent_eliminated` against `$betrayer`, an unbindable
@@ -1258,7 +1258,7 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // The prose keeps the beat but no longer asserts a death the engine can't see.
         id: 'revenge_target',
         condition: { type: 'agent_reach_above', reach: 'iron', threshold: 0.75 },
-        prose: ['Strong enough now. The debt comes due in the only coin that matters.'],
+        prose: ['{name} is good enough with a blade now to do it.'],
       },
       {
         // THR-1298 slice 6 — the beat `revenge_target` was originally written for,
@@ -1268,32 +1268,32 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // by the vengeful growing capable enough to have done it.
         id: 'revenge_answered',
         condition: { type: 'grievance_culprit_eliminated' },
-        prose: ['The one who did it is gone. The world is quieter, and no better.'],
+        prose: ['The one who wronged {name} is dead.'],
       },
     ],
     completion: { requires: 2, of: 4 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_has_trait', trait: 'trait.core.core_forgiveness.virtue' },
-        prose: ['The rage cooled. The hand unclenched. Something like peace.'],
+        prose: ['{name} has forgiven the one who did it. It took a long time.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'Betrayal has a taste. {They} would make the traitor swallow it.',
-      'The wound was still fresh when {they} began to plan.',
+      'Somebody wronged {name}. {name} means to make them pay for it.',
+      '{They} {have} not forgotten who did it. {They} say{s} the name every night.',
     ],
     milestoneProse: {
-      revenge_track: ['Found. Only a matter of time now.'],
-      revenge_shadow: ['Silent and sure. The shadow closes.'],
-      revenge_target: ['The hand is steady enough now. The scales will balance.'],
-      revenge_answered: ['The account closes. Whoever kept it, the ledger is shut.'],
+      revenge_track: ['{name} has found out where the one who wronged {them} goes, and when.'],
+      revenge_shadow: ['{name} can get into a house at night without waking the dog.'],
+      revenge_target: ['{name} is good enough with a blade now to do it.'],
+      revenge_answered: ['The one who wronged {name} is dead.'],
     },
     completionProse: [
-      'Revenge, taken. Whether it brought peace — that was another question.',
+      '{name} has had {their} revenge.',
     ],
     abandonmentProse: [
-      'The vengeance went cold. The betrayer walked free, and eventually so did {they}.',
+      '{name} has given up on revenge.',
     ],
   },
 
@@ -1345,12 +1345,12 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'reclaim_followers',
         condition: { type: 'agent_has_bonds', minCount: 3, basis: 'loyalty' },
-        prose: ['Others remember the homeland. They gather around the promise.'],
+        prose: ['Three others who were driven out have sworn to go back with {name}.'],
       },
       {
         id: 'reclaim_strength',
         condition: { type: 'agent_reach_above', reach: 'iron', threshold: 0.75 },
-        prose: ['Strong enough now. The return can begin.'],
+        prose: ['{name} has trained hard, and is ready to fight for {their} home.'],
       },
       {
         // THR-841: was `agent_in_region: 'homeland'` — permanently false, because
@@ -1364,7 +1364,7 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // from, rather than standing on the exact node you left.
         id: 'reclaim_return',
         condition: { type: 'agent_in_origin_region' },
-        prose: ['The old soil underfoot again. Changed, but still home.'],
+        prose: ['{name} is standing on home ground again. The house is gone, but the well is still there.'],
       },
     ],
     completion: { requires: 2, of: 3 },
@@ -1375,24 +1375,24 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // (measured from this ambition's own `assignedTick`) is what makes it safe as
         // an abandonment trigger; see the header block and `agentResidence.ts`.
         condition: { type: 'agent_away_from_origin', minTicks: EXILE_ACCEPTED_DWELL_TICKS },
-        prose: ['Home became a memory, and the memory became enough.'],
+        prose: ['{name} has been away so long that this place has become home.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'The homeland burned behind {them}. {They} swore {they} would see it rebuilt.',
-      'Exile sharpens the memory of home into something like a blade.',
+      '{name} lost {their} home, and means to go back.',
+      '{They} still {have} the key to a door that burned down.',
     ],
     milestoneProse: {
-      reclaim_followers: ['A warband of the dispossessed, bound by loss.'],
-      reclaim_strength: ['The exile has teeth now.'],
-      reclaim_return: ['Home. Scarred, but standing.'],
+      reclaim_followers: ['Three others who were driven out have sworn to go back with {name}.'],
+      reclaim_strength: ['{name} has trained hard, and is ready to fight for {their} home.'],
+      reclaim_return: ['{name} is standing on home ground again. The house is gone, but the well is still there.'],
     },
     completionProse: [
-      'The homeland reclaimed. The exile ended. The rebuilding begins.',
+      '{name} has won back {their} homeland, and has started on a roof.',
     ],
     abandonmentProse: [
-      'The homeland faded to legend. A place that exists only in old songs.',
+      '{name} has stopped planning to go home.',
     ],
   },
 
@@ -1416,7 +1416,7 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'avenge_culprit',
         condition: { type: 'agent_reach_above', reach: 'eye', threshold: 0.5 },
-        prose: ['The killer has a name now.'],
+        prose: ['{name} knows who the killer is.'],
       },
       {
         // THR-812: was `target_agent_eliminated` against `$killer`, an unbindable
@@ -1424,7 +1424,7 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // half its completion bar — the ambition finished the moment it was checked.
         id: 'avenge_strike',
         condition: { type: 'agent_reach_above', reach: 'iron', threshold: 0.6875 },
-        prose: ['The arm is ready. For the one who can no longer strike.'],
+        prose: ['{name} is ready to face the killer.'],
       },
       {
         // THR-1298 slice 6. Widening 2-of-2 to 2-of-3 matters more here than on
@@ -1433,7 +1433,7 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // training for a strike against nobody.
         id: 'avenge_answered',
         condition: { type: 'grievance_culprit_eliminated' },
-        prose: ['The killer is dead. It does not bring anyone back.'],
+        prose: ['The killer is dead. {name} went to the grave to say so.'],
       },
     ],
     completion: { requires: 2, of: 3 },
@@ -1457,24 +1457,24 @@ export const GRIEVANCE_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
     abandonmentTriggers: [
       {
         condition: { type: 'agent_has_trait', trait: 'trait.core.core_hope.virtue' },
-        prose: ['The dead do not ask for blood. Only the living insist on it.'],
+        prose: ['{name} has decided to let the dead rest.'],
       },
     ],
     abandonmentCooldown: 30,
     selectionProse: [
-      'The bond-partner fell. The world narrowed to a single purpose.',
-      'Grief wore the shape of a blade. {They} meant to use it.',
+      'Somebody close to {name} was killed. {name} means to find out who did it.',
+      '{They} {have} kept the cloak with the hole in it.',
     ],
     milestoneProse: {
-      avenge_culprit: ['A name. A face. A direction to walk.'],
-      avenge_strike: ['Strong enough to answer it. The living must find new purpose.'],
-      avenge_answered: ['Answered. The grief stays; only the errand is over.'],
+      avenge_culprit: ['{name} knows who the killer is.'],
+      avenge_strike: ['{name} is ready to face the killer.'],
+      avenge_answered: ['The killer is dead. {name} went to the grave to say so.'],
     },
     completionProse: [
-      'Justice, or something shaped like it. The dead are silent on the matter.',
+      '{name} has avenged the dead.',
     ],
     abandonmentProse: [
-      'The grief softened. The blade returned to its sheath, unstained.',
+      '{name} has put the sword away. There will be no revenge.',
     ],
   },
 
@@ -1507,41 +1507,41 @@ const DESTINY_AMBITION_TEMPLATE: AmbitionTemplate = {
       {
         id: 'destiny_understanding',
         condition: { type: 'agent_reach_above', reach: 'star', threshold: 0.75 },
-        prose: ['The shape of the destiny clarified. Terrible and precise.'],
+        prose: ['{name} has worked out what the prophecy means, and wishes it were something else.'],
       },
       {
         id: 'destiny_trial',
         condition: { type: 'agent_has_trait', trait: 'destiny_tested' },
-        prose: ['The trial came. {They} did not break.'],
+        prose: ['{name} has been through the trial that was foretold, and came out on {their} own feet.'],
       },
       {
         id: 'destiny_fulfilled',
         condition: { type: 'agent_has_trait', trait: 'destiny_fulfilled' },
-        prose: ['The prophecy closed like a book. The last page, written in living.'],
+        prose: ['What was foretold about {name} has happened.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_has_trait', trait: 'destiny_rejected' },
-        prose: ['{They} turned {their} back on what was written. The stars went silent.'],
+        prose: ['{name} was told what {their} fate was, and said no.'],
       },
     ],
     abandonmentCooldown: 50,
     selectionProse: [
-      'The stars named {them}. {They} did not ask to be named.',
-      'Destiny arrived like weather — unavoidable, impersonal, absolute.',
+      'Something was foretold about {name}, who has decided to find out if it is true.',
+      'A stranger knew {their} name and told {them} what would happen. The first part already has.',
     ],
     milestoneProse: {
-      destiny_understanding: ['The path reveals itself, one impossible step at a time.'],
-      destiny_trial: ['Tested and unbroken. The destiny holds.'],
-      destiny_fulfilled: ['What was foretold has come to pass.'],
+      destiny_understanding: ['{name} has worked out what the prophecy means, and wishes it were something else.'],
+      destiny_trial: ['{name} has been through the trial that was foretold, and came out on {their} own feet.'],
+      destiny_fulfilled: ['What was foretold about {name} has happened.'],
     },
     completionProse: [
-      'The destiny fulfilled. Whether it was {theirs} or the world\'s remains unclear.',
+      '{name} has done what was foretold.',
     ],
     abandonmentProse: [
-      'The destiny hung in the air, unclaimed. The stars found another.',
+      '{name} has turned away from what was foretold.',
     ],
 };
 
@@ -1586,41 +1586,41 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'avenge_resolve',
         condition: { type: 'agent_reach_above', reach: 'shadow', threshold: 0.5625 },
-        prose: ['The grief hardened into something with an edge.'],
+        prose: ['{name} has stopped weeping, and has started to follow people.'],
       },
       {
         id: 'avenge_strength',
         condition: { type: 'agent_reach_above', reach: 'iron', threshold: 0.6875 },
-        prose: ['Strong enough now to answer what was done.'],
+        prose: ['{name} is strong enough now to do something about it.'],
       },
       {
         id: 'avenge_allies',
         condition: { type: 'agent_has_bonds', minCount: 2, basis: 'loyalty' },
-        prose: ['Others who remember the wrong stand at their shoulder.'],
+        prose: ['Two others who were wronged have joined {name}.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_has_trait', trait: 'trait.core.core_hope.virtue' },
-        prose: ['The rage cooled. The debt was let go, or simply outlived.'],
+        prose: ['{name} has let it go.'],
       },
     ],
     abandonmentCooldown: 40,
     selectionProse: [
-      'What was taken would be answered. That much they promised the dark.',
-      'The wound closed over a purpose harder than the flesh around it.',
+      '{name} was wronged, and means to put it right without waiting for a judge.',
+      '{They} {have} written down three names, and the first one is underlined.',
     ],
     milestoneProse: {
-      avenge_resolve: ['No more weeping. Only the long, cold arithmetic of it.'],
-      avenge_strength: ['The arm that could not save has learned to strike.'],
-      avenge_allies: ['Grief shared is grief armed.'],
+      avenge_resolve: ['{name} has stopped weeping, and has started to follow people.'],
+      avenge_strength: ['{name} is strong enough now to do something about it.'],
+      avenge_allies: ['Two others who were wronged have joined {name}.'],
     },
     completionProse: [
-      'The wrong was answered. Whether it healed anything is another matter.',
+      '{name} has settled the wrong that was done.',
     ],
     abandonmentProse: [
-      'The vengeance went unspent. Some nights that is its own kind of mercy.',
+      '{name} has stopped looking for the ones who did it.',
     ],
   },
 
@@ -1644,18 +1644,18 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'protect_kin',
         condition: { type: 'agent_has_bonds', minCount: 3, basis: 'loyalty' },
-        prose: ['Enough hands willing to stand the wall beside them.'],
+        prose: ['Three neighbors have agreed to stand watch with {name}.'],
       },
       {
         // THR-1967: walls in their own home town, where a castle no undertaking makes was.
         id: 'protect_ward',
         condition: { type: 'agent_home_has_place', placeType: 'city-walls' },
-        prose: ['Stone stands between home and the world.'],
+        prose: ['There is a wall around {name}\'s home town now, with a gate that shuts.'],
       },
       {
         id: 'protect_iron',
         condition: { type: 'agent_reach_above', reach: 'iron', threshold: 0.625 },
-        prose: ['They will not be caught unarmed a second time.'],
+        prose: ['{name} has learned to use a spear, and keeps it by the door.'],
       },
     ],
     completion: { requires: 2, of: 3 },
@@ -1671,24 +1671,24 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // demand `gold >= 0.4`. Nothing here gates on bonds, so nothing supplies that
         // guarantee. The honest fix needs loss/settledness state the engine lacks.
         condition: { type: 'agent_has_trait', trait: 'homeless_wanderer' },
-        prose: ['There was nothing left to guard. The vigil ended.'],
+        prose: ['{name} has no home left to guard.'],
       },
     ],
     abandonmentCooldown: 40,
     selectionProse: [
-      'Never again — they swore it to the smoke still hanging over the roofs.',
-      'What the raiders left standing, they would make unbreakable.',
+      'Raiders came once. {name} means to be ready the next time.',
+      '{They} walk{s} round the town every evening to check the doors.',
     ],
     milestoneProse: {
-      protect_kin: ['A watch assembles. The frightened learn to be fierce.'],
-      protect_ward: ['Walls. A gate. A place that answers back.'],
-      protect_iron: ['The hand that trembled has steadied on the haft.'],
+      protect_kin: ['Three neighbors have agreed to stand watch with {name}.'],
+      protect_ward: ['There is a wall around {name}\'s home town now, with a gate that shuts.'],
+      protect_iron: ['{name} has learned to use a spear, and keeps it by the door.'],
     },
     completionProse: [
-      'The home stands warded. Let the next storm come and break on it.',
+      '{name}\'s home is safe. The next raiders will find a wall.',
     ],
     abandonmentProse: [
-      'The watch could not hold forever. What was lost stayed lost.',
+      '{name} has given up the watch.',
     ],
   },
 
@@ -1713,12 +1713,12 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'flee_endurance',
         condition: { type: 'agent_reach_above', reach: 'star', threshold: 0.5625 },
-        prose: ['The body has learned to keep going past where it wanted to stop.'],
+        prose: ['{name} has learned to walk all day on one meal.'],
       },
       {
         id: 'flee_company',
         condition: { type: 'agent_has_bonds', minCount: 1, basis: 'fellow_refugee' },
-        prose: ['Not alone on the road, at least. That is something.'],
+        prose: ['{name} has company on the road now, somebody who lost a home as well.'],
       },
     ],
     completion: { requires: 2, of: 2 },
@@ -1729,23 +1729,23 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
         // this ambition was taken up — so the trigger cannot fire on an agent who was
         // merely already stationary when the road called.
         condition: { type: 'agent_settled_since', minTicks: SETTLED_DWELL_TICKS },
-        prose: ['The road unspooled and then, quietly, ended. They stayed.'],
+        prose: ['{name} has stopped running, and has unpacked.'],
       },
     ],
     abandonmentCooldown: 30,
     selectionProse: [
-      'Staying meant the same slow ending as everyone else. They chose the road.',
-      'The land had turned against its people. There was nothing to do but leave it.',
+      'There is nothing left to eat here. {name} is leaving.',
+      '{They} waited one harvest longer than the neighbors did. It did not come.',
     ],
     milestoneProse: {
-      flee_endurance: ['Still walking. Somehow, still walking.'],
-      flee_company: ['Strangers become kin when they share the same flight.'],
+      flee_endurance: ['{name} has learned to walk all day on one meal.'],
+      flee_company: ['{name} has company on the road now, somebody who lost a home as well.'],
     },
     completionProse: [
-      'Clean wind, unfamiliar country. Behind them, the poison keeps its own.',
+      '{name} has reached a place where things grow.',
     ],
     abandonmentProse: [
-      'The land kept what it was owed. The flight ended where it began.',
+      '{name} has stopped looking for somewhere better.',
     ],
   },
 
@@ -1769,42 +1769,42 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'rebuild_hands',
         condition: { type: 'agent_has_bonds', minCount: 3, basis: 'labor' },
-        prose: ['Hands enough now. Grief turned to the work of clearing rubble.'],
+        prose: ['Three others have come to help {name} clear the rubble.'],
       },
       {
         // THR-1967: a town of any size, where a camp no undertaking makes was.
         id: 'rebuild_ground',
         condition: { type: 'agent_controls_location', locationType: SETTLEMENT_TIER_SUBTYPES },
-        prose: ['A roof again, and a door that is {their} own.'],
+        prose: ['{name} has a roof again, and a door that locks.'],
       },
       {
         id: 'rebuild_craft',
         condition: { type: 'agent_reach_above', reach: 'stone', threshold: 0.625 },
-        prose: ['They read the ruined stone and know how it wants to stand.'],
+        prose: ['{name} has learned enough about stone to put the walls back straight.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'stone', threshold: 0.05 },
-        prose: ['The strength for it drained away. The ashes stayed ashes.'],
+        prose: ['{name} has worn out both hands on it, and cannot go on.'],
       },
     ],
     abandonmentCooldown: 45,
     selectionProse: [
-      'Others fled. They stayed, and started stacking the fallen stones.',
-      'What was broken could be built again — smaller, maybe, but theirs.',
+      'Everybody else left. {name} stayed and began to stack the stones.',
+      '{They} found the old doorstep under the ash, and decided to start from there.',
     ],
     milestoneProse: {
-      rebuild_hands: ['A workforce of the bereaved. Purpose in calloused grief.'],
-      rebuild_ground: ['Stakes and string over the burned footprint. A beginning.'],
-      rebuild_craft: ['The old skill returns to the hands, surer for the loss.'],
+      rebuild_hands: ['Three others have come to help {name} clear the rubble.'],
+      rebuild_ground: ['{name} has a roof again, and a door that locks.'],
+      rebuild_craft: ['{name} has learned enough about stone to put the walls back straight.'],
     },
     completionProse: [
-      'It stands again where it fell. Not the same. Standing all the same.',
+      '{name} has rebuilt what was burned. It is a little smaller.',
     ],
     abandonmentProse: [
-      'The rebuilding faltered. The ruin kept the shape of what it lost.',
+      '{name} has given up on rebuilding.',
     ],
   },
 
@@ -1829,36 +1829,36 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'found_followers',
         condition: { type: 'agent_has_bonds', minCount: 3, basis: 'alliance' },
-        prose: ['Others bind their hope to the same unmarked horizon.'],
+        prose: ['Three families have agreed to go with {name} and start again.'],
       },
       {
         // THR-1967: a town they founded themselves, where an estate no undertaking makes was.
         id: 'found_seat',
         condition: { type: 'agent_controls_location', locationType: SETTLEMENT_TIER_SUBTYPES, foundedBySelf: true },
-        prose: ['There is a place on the map that was not there before.'],
+        prose: ['There is a new village on the map, and {name} founded it.'],
       },
     ],
     completion: { requires: 2, of: 2 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_has_trait', trait: 'trait.core.core_hope.vice' },
-        prose: ['The vision thinned to nothing. The new country stayed empty.'],
+        prose: ['{name} no longer believes in it. The new place will not be built.'],
       },
     ],
     abandonmentCooldown: 45,
     selectionProse: [
-      'What they had witnessed could not be unmade. So they set out to make it anew.',
-      'The old place was finished. They would plant a name where none had grown.',
+      '{name} has lost one home, and would like to start a new one from nothing.',
+      '{They} {have} picked out a hill with a stream on two sides.',
     ],
     milestoneProse: {
-      found_followers: ['A handful of believers. Every founding starts so.'],
-      found_seat: ['One roof, then. From one roof, everything begins.'],
+      found_followers: ['Three families have agreed to go with {name} and start again.'],
+      found_seat: ['There is a new village on the map, and {name} founded it.'],
     },
     completionProse: [
-      'A new thing stands where nothing did. Its founder can rest, a little.',
+      '{name}\'s new village has a well, a street and its first quarrel over a fence.',
     ],
     abandonmentProse: [
-      'The founding never took root. The horizon stayed a horizon.',
+      '{name} has given up on the new village.',
     ],
   },
 
@@ -1912,41 +1912,41 @@ export const EVENT_MINTED_AMBITION_TEMPLATES: readonly AmbitionTemplate[] = [
       {
         id: 'wonder_sight',
         condition: { type: 'agent_reach_above', reach: 'eye', threshold: 0.625 },
-        prose: ['They have learned to look until the world gives up its seams.'],
+        prose: ['{name} has learned to notice small things that do not belong.'],
       },
       {
         id: 'wonder_veil',
         condition: { type: 'agent_reach_above', reach: 'veil', threshold: 0.5625 },
-        prose: ['The thing they saw has taught their hands its grammar.'],
+        prose: ['{name} has found out how a little of it was done.'],
       },
       {
         id: 'wonder_keeper',
         condition: { type: 'agent_has_trait', trait: 'trait.reputation.shadow.positive' },
-        prose: ['What was glimpsed once, they now carry, heavy and quiet.'],
+        prose: ['{name} knows something now that {they} will not talk about.'],
       },
     ],
     completion: { requires: 2, of: 3 },
     abandonmentTriggers: [
       {
         condition: { type: 'agent_reach_below', reach: 'eye', threshold: 0.05 },
-        prose: ['The vision dimmed to an old story they no longer believed.'],
+        prose: ['{name} is no longer sure of having seen anything.'],
       },
     ],
     abandonmentCooldown: 45,
     selectionProse: [
-      'They had seen something the world was not supposed to show. They wanted it again.',
-      'The wonder passed in an instant and left a hunger that would not.',
+      '{name} saw something that could not have been there, and wants to see it again.',
+      '{They} return{s} to the same place every month, at the same hour.',
     ],
     milestoneProse: {
-      wonder_sight: ['Seeing clearly now — perhaps too clearly for comfort.'],
-      wonder_veil: ['The mystery answers, syllable by careful syllable.'],
-      wonder_keeper: ['The wonder lives in them now, a second and stranger pulse.'],
+      wonder_sight: ['{name} has learned to notice small things that do not belong.'],
+      wonder_veil: ['{name} has found out how a little of it was done.'],
+      wonder_keeper: ['{name} knows something now that {they} will not talk about.'],
     },
     completionProse: [
-      'They caught the edge of it at last. Whether it was worth the chase, only they can say.',
+      '{name} has seen it again, up close.',
     ],
     abandonmentProse: [
-      'The wonder receded past reach. The world went ordinary again.',
+      '{name} has stopped looking for it.',
     ],
   },
 

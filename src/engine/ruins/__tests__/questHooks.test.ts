@@ -170,7 +170,7 @@ describe('buildQuestHookMessage', () => {
 
   it('uses divine vignette for spirit sphere', () => {
     const msg = buildQuestHookMessage('Sanctum Hollow', 'south', 'The Guild', 'spirit');
-    expect(msg).toContain('sanctified');
+    expect(msg).toContain('a holy ruin');
   });
 
   it('uses arcane vignette for mind sphere', () => {
@@ -180,7 +180,7 @@ describe('buildQuestHookMessage', () => {
 
   it('uses ancient vignette for unknown sphere', () => {
     const msg = buildQuestHookMessage('The Forgotten Mound', 'southeast', 'The Guild', 'time');
-    expect(msg).toContain('forgotten');
+    expect(msg).toContain('an old ruin');
   });
 });
 

@@ -407,7 +407,7 @@ export function phaseLocationTraits(state: GameState, runtime?: SimulationRuntim
           id: `evt_location_trait_${loc.id}_${rule.id}_${tick}`,
           tick,
           type: 'narrative',
-          message: `${loc.name} has become ${traitWord(graph, rule.traitId)}.`,
+          message: `${loc.name} has a new name for itself: ${traitWord(graph, rule.traitId)}.`,
           significance: rule.chronicleSignificance ?? LOCATION_TRAIT_EVENT_SIGNIFICANCE,
           hexCoords:
             typeof loc.properties?.hexCol === 'number' && typeof loc.properties?.hexRow === 'number'

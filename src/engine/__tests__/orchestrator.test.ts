@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   phaseDoom,
-  phaseDilemmaDetection,
   phaseRivalActions,
   phaseStealth,
   phaseNarrative,
@@ -324,47 +323,6 @@ describe('Orchestrator', () => {
       state = runTick(state);
     }
     expect(state.phase).toBe('twilight');
-  });
-
-  it('phaseDilemmaDetection detects high-stakes interactions and resolves dilemmas', () => {
-    const state = createTestGameState();
-
-    // Generate some agent_action_resolved events
-    state.tickEvents = [
-      {
-        id: 'evt_1',
-        tick: 0,
-        type: 'agent_action_resolved',
-        message: 'Actor engaged in diplomacy',
-        sphere: 'gold',
-        significance: 0.7,
-      },
-    ];
-
-    // Ensure we have actors with cooperation strategies
-    const actors = state.graph.getNodesByType('actor')
-      .filter(n => n.properties?.actorType === 'individual');
-    if (actors.length >= 1) {
-      actors[0].properties.cooperationStrategy = 'tit-for-tat';
-      if (actors.length >= 2) {
-        actors[1].properties.cooperationStrategy = 'always-cooperate';
-      }
-    }
-
-    const updates = phaseDilemmaDetection(state);
-    const events = updates.tickEvents ?? [];
-
-    // Should produce a dilemma_resolved event (if conditions met)
-    // or at minimum return without error
-    expect(updates.tickEvents).toBeDefined();
-    expect(Array.isArray(updates.tickEvents)).toBe(true);
-  });
-
-  it('phaseDilemmaDetection does nothing when no high-stakes events', () => {
-    const state = createTestGameState();
-    state.tickEvents = []; // No events
-    const updates = phaseDilemmaDetection(state);
-    expect(updates.tickEvents).toEqual(state.tickEvents);
   });
 
   it('phaseReputationDecay decays actor reputation toward default', () => {
