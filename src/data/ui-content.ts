@@ -436,7 +436,7 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // THR-1814 — the per-step test chip in the encounter layout (THR-1724).
   'ui.step_test': {
     label: 'This step\'s test',
-    desc: 'Which of her skills this step tests, and how good she is at it. It is not a change: her skill only moves in the aftermath.',
+    desc: 'Which skill this step tests, and how good this mortal is at it. It is not a change: a skill only moves in the aftermath.',
   },
   'ui.companions': {
     label: 'Companions',

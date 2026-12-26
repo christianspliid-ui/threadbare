@@ -275,4 +275,25 @@ describe('the cause line says what the cards did to a choice the mortal made', (
     expect(line).toContain('your cards did not move the choice');
     expect(line).not.toContain('behind it');
   });
+  it('does not say the cards did not move a choice in a story whose roll they turned (2026-12-26)', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Vara', templateName: 'The Star Pilgrim', outcome: 'success',
+      steps: [
+        { band: 'success', reach: 'star', godTouched: true, cardSway: 'unmoved' },
+        { band: 'success', reach: 'heart', godTouched: true, cardSwing: 'turned' },
+      ],
+    });
+    expect(line).toContain('your cards turned it');
+    expect(line).not.toContain('did not move the choice');
+  });
+  it('a lost ending says where the cards were when they were not on the step that lost it (2026-12-26)', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Thorne', templateName: 'Forge New Tools', outcome: 'failure',
+      steps: [
+        { band: 'success', reach: 'stone', title: 'The fire', godTouched: true },
+        { band: 'failure', reach: 'stone', title: 'The hammer', godTouched: false },
+      ],
+    });
+    expect(line).toBe('Thorne lost Forge New Tools. The hammer on Stone failed, and your cards were on another step.');
+  });
 });

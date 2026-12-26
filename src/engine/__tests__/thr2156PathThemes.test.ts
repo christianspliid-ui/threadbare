@@ -19,7 +19,7 @@ import { SPARK_VISION_CATALOG } from '../../data/spark-vision-catalog';
 import { getUnifiedTemplateById } from '../../data/unified-action-templates';
 import { FIRST_PATH_PULL } from '../../data/premonition-constants';
 import { firstPathFitFor, firstPathFromRecord, firstPathPullFor, type FirstPath } from '../firstPath';
-import { buildUnifiedEncounterStageModel } from '../views/stage/buildUnifiedEncounterStageModel';
+import { buildUnifiedEncounterStageModel, FIRST_PATH_FIT_LINE_IN_STORY } from '../views/stage/buildUnifiedEncounterStageModel';
 
 const TORCH = 'vision.heart.revolutionary';
 const READER = 'vision.shadow.spymaster';
@@ -140,9 +140,10 @@ describe('THR-2156 stage — the fit line on a fitting chapter\'s opening step',
   const shadow = tmpl('encounter.shadow_in_the_night');
   const join = tmpl('cg.join');
 
-  it('The First\'s fitting chapter on step 0 opens with "Fits the reader of secrets."', () => {
+  it('The First\'s fitting chapter no longer opens with the fit line as story text (2026-12-26)', () => {
     const paras = paragraphsFor(shadow, actionFor(shadow, FIRST), makeGraph());
-    expect(paras[0]).toBe('Fits the reader of secrets.');
+    expect(FIRST_PATH_FIT_LINE_IN_STORY).toBe(false);
+    expect(paras).not.toContain('Fits the reader of secrets.');
   });
 
   it('a non-fitting chapter and a stranger\'s chapter carry no fit line', () => {

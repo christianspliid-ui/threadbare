@@ -426,7 +426,9 @@ function buildNarrative(
   if (recall) paragraphs.unshift(autoLinkNarrative('para-first-path', recall, linkEntries));
   // THR-2156 — any other chapter of hers the path pulls says so on its opening step,
   // in the same slot ("Fits the reader of secrets."). The recall chapter never doubles up.
-  const fit = recall
+  // 2026-12-26 — off (`FIRST_PATH_FIT_LINE_IN_STORY`): as the story's first paragraph
+  // it read as "a label that fell into the story" (agent players, rounds 5 and 7).
+  const fit = recall || !FIRST_PATH_FIT_LINE_IN_STORY
     ? null
     : firstPathFitFor(graph, args.gameState?.ascendantId, activeAction, {
       reach: template.reach,
@@ -1056,6 +1058,13 @@ export function buildFalloutPreview(
 
   return fallout;
 }
+
+/**
+ * Whether a chapter the First's path pulls opens with "Fits the reader of secrets." as
+ * its first paragraph. Off since 2026-12-26: a system's label in the story's own voice.
+ * God's Will still shows the line on its options, where it is a reason to pick one.
+ */
+export const FIRST_PATH_FIT_LINE_IN_STORY = false;
 
 /** On-screen words of the story chip; the sentence is its hover. */
 export const STORY_AT_STAKE_LABEL = 'Story ends {percent}%';

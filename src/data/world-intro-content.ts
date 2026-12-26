@@ -15,7 +15,7 @@ export type WorldIntroPageKey = (typeof WORLD_INTRO_PAGE_ORDER)[number];
 export const WORLD_INTRO_EYEBROW = 'The world you woke in';
 
 export const WORLD_INTRO_TITLES: Readonly<Record<WorldIntroPageKey, string>> = {
-  here: 'Where she stands',
+  here: 'Where your First stands',
   elder: 'What stood here before',
   living: 'What the living remember',
   coming: 'What is coming',

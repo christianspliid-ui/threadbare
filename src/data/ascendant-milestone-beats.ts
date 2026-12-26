@@ -216,9 +216,9 @@ export function getMilestoneBeatById(beatId: string): BeatDefinition | null {
 export const MILESTONE_BEAT_PRESENTATION: Readonly<Record<string, SpineBeatPresentation>> = {
   [LESSON_MOVE_BEAT_ID]: {
     eyebrow: 'The God Walks',
-    title: 'You Need Not Stay Beside Her',
+    title: 'You Need Not Stay Beside Your First',
     prose:
-      'Until now you have stood where she stands. You can walk the land yourself. Where you go, the dark draws back and you see what is there. Your cards fall where you stand, and those you play for her bite deeper while she is near you. Walking costs you nothing but the time it takes.',
+      'Until now you have stood where your First stands. You can walk the land yourself. Where you go, the dark draws back and you see what is there. Your cards fall where you stand, and those you play for a mortal bite deeper while that mortal is near you. Walking costs you nothing but the time it takes.',
     cta: 'Walk',
   },
   [LESSON_CLAIM_BEAT_ID]: {
