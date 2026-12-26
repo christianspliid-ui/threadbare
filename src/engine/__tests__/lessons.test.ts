@@ -2,7 +2,14 @@
  * The lessons (2026-12-22): the god's own controls arrive one at a time, each opened
  * by doing the one before (`engine/lessons.ts`, `data/lessons-content.ts`).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// These tests hold the pop-up way of telling a lesson, kept behind `LESSONS_ARRIVE_QUIETLY`.
+// The quiet way (the one that ships since 2026-12-26) is in `lessonsQuiet.test.ts`.
+vi.mock('../../data/lessons-content', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../data/lessons-content')>()),
+  LESSONS_ARRIVE_QUIETLY: false,
+}));
 import { WorldGraph } from '../graph';
 import { phaseAscendantProgression } from '../phaseAscendantProgression';
 import { createInitialAscendantBeatState } from '../ascendantBeat';

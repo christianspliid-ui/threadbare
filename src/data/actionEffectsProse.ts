@@ -40,7 +40,7 @@ export const EFFECTS_LINE_MAX_CHARS = 140;
 export const ACTION_EFFECTS_PROSE: Record<string, string> = {
   // — First Thread + starter pool: attention & sight —
   bind_thread_agent:
-    'Draws a thread of your attention to a mortal, opening your divine actions upon them.',
+    'Binds a mortal where you stand, or where one you hold is. Each held mortal pays essence and has stories that ask for your cards.',
   bind_thread_location:
     'Draws a thread to a place, letting you watch it and act upon it from afar.',
   observe_agent:
@@ -78,11 +78,11 @@ export const ACTION_EFFECTS_PROSE: Record<string, string> = {
   'loc.claim_source':
     'Takes an uncontrolled wellspring for your own, and it begins to feed you the essence of its nature.',
   'loc.consecrate_source':
-    'Makes a place yours. It feeds your foremost sphere, and the stories of your mortals there are easier.',
+    'Makes a place near you yours. It pays essence each day, eases your mortals\' stories there, and you see and play cards there from afar.',
   'loc.sanctify_source':
-    'Pours devotion into a wellspring you hold, drawing it toward its flowering and far greater yield.',
+    'Tends a place you hold, from near it. Tended enough, it pays double. Each further place you hold takes more upkeep than the last.',
   'loc.defend_source':
-    'Drives off whatever bleeds a wellspring of yours and mends it, holding it against rival gods.',
+    'Drives off what bleeds a place of yours and mends it, holding it against rival gods. You must stand near it.',
 
   // — First divine economic verbs (THR-616 P2) —
   'loc.bless_harvest':

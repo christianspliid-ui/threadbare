@@ -47,7 +47,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
    - **Met when:** a new player meets a scene and a moving world early, is never stuck, and the first year does not talk over the story.
    - **Scorecard:** `first-scene`, `world-moves`, `reading-share`, `longest-wait`, `trips`
    - **Now:** the game opens on three mortals, the First's first scene is three cards written for her own moment, the map opens clear and running, and the god's origin, grudge and name come back in spring (`src/engine/coldOpen.ts`). Not yet: spheres that follow the cards played, a court choice. The first map is quiet (`QUIET_FIRST_MAP`): the First, her thread, the hand, one pool; a panel every second story; no hint lines (Christian). Lessons (`lessons-content.ts`): Move and the circle wait for her first closed story, then claim, tend, defend and seek each come when the one before is done. Agent players: a waiting chapter is left to find on the map; a vision takes the click; 12-21: pools puzzle, two of three nearly quit at Read the Threads. Whether 97% reading is a fault is Christian's call.
-   - **Next:** agree the targets with Christian, and whether the quiet first map is right (he was asked 12-16); lessons for Rivals and the panels (still a turn in line); a lesson's gift is words, try showing it on the map; the arrival notices are still sentences; the Chronicle opens on old lore, not her story.
+   - **Next:** agree the targets with Christian, and whether the quiet first map is right (he was asked 12-16); lessons for Rivals and the panels (still a turn in line); lessons arrive quietly now, so show sight from held ground on the map; the arrival notices are still sentences; the Chronicle opens on old lore, not her story.
 
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
    - **Met when:** the [symbol page](https://threadbearer.co/symbols/) shows no scale that is words only and no mark with two meanings.
@@ -79,7 +79,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
-- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.3 of 4; round 7 (12-24): all three maybe-yes; round 8 (12-26): maybe, maybe-yes, maybe. All three: the scenes are the game, and the run of teaching pop-ups on the map after a scene is the worst part.
+- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.3 of 4; round 7 (12-24): all three maybe-yes; round 8 (12-26): maybe, maybe-yes, maybe. All three: the scenes are the game, and the run of teaching pop-ups on the map was the worst part (quiet since 12-26, his word).
 - **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; the map scene rebuilt whole every game day until 12-26 (now only its place layers; `data-scene-builds` counts, 2 in 10 days); nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
@@ -89,7 +89,7 @@ Scorecard rows with no goal. Promote one when it turns red and matters more than
 Fix when the screen is open anyway.
 
 - Scene: the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors").
-- Rail and notices: "Needs you" rows stuck on "after this" for a season (a lesson opening by itself made the pop-up run worse, 12-26); upkeep is invisible.
+- Rail and notices: "Needs you" rows stuck on "after this" for a season; upkeep is invisible.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: "your presence is not here" beside the god's marker (not traced); a lost claim followed at once by "A long work comes to its hour" for the same claim.
 - Round 8: cards slide below the panel after step 1; the At stake meter needs its word nearer; free cards show no downside.
