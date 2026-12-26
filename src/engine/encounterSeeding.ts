@@ -25,6 +25,8 @@
  * NFP #3 (Determinism): rng passed explicitly; the family draw is one seeded rng() call.
  */
 
+import { NAME_SCENE_SEED_PREFIX } from '../data/name-scene-content';
+import { knownForTheOpposite, sceneFitsMortal } from './reputationFit';
 import { seedWaitsForWatchedStory } from './watchedStory';
 import type { GameState, TickEvent } from '../types/gameState';
 import type { AppointmentMissReason, PendingEncounterSeed, PlantedAppointment, UnifiedActionTemplate } from '../types/unifiedAction';
@@ -338,16 +340,14 @@ function describeSeedQuery(query: ContentQuery | undefined): string {
 const WITHERED_SEQUEL_LEAD = 'Out of sight, it went on:';
 
 /**
- * The family tag's own word, for the one player-facing sentence a withered query-only
- * seed produces — `#circle_errand` → `circle errand`.
- *
- * Safe to read as prose *because of how the tags were named*: a family tag is required
- * to be the word the codex would use (THR-1488), never the id spelling, so unwrapping
- * one cannot leak `ac.quest` into a narrative event the way the prefix form does.
+ * The sentence a sequel nobody is shown leaves: its label with the mortal's name filled and one
+ * full stop. A label with a token only its first scene could fill is told without its particulars.
  */
-function seedQueryPhrase(query: ContentQuery | undefined): string | undefined {
-  const first = query?.tags?.[0] ?? query?.anyTags?.[0];
-  return first ? first.slice(1).replace(/_/gu, ' ') : undefined;
+function toldOutOfSight(graph: WorldGraph, seed: PendingEncounterSeed): string {
+  const name = graph.getNode(seed.targetAgentId)?.name ?? 'the mortal';
+  const label = seed.seedLabel.replace(/\{(?:actor|name|title)\}/gu, name).trim();
+  if (/[{}]/u.test(label)) return `${WITHERED_SEQUEL_LEAD} an old matter of ${name}'s was settled.`;
+  return `${WITHERED_SEQUEL_LEAD} ${label}${/[.!?]$/u.test(label) ? '' : '.'}`;
 }
 
 /**
@@ -399,7 +399,7 @@ function resolveSeedByQuery(
   let judged: JudgedLocation | undefined;
   for (const where of seedJudgedLocations(graph, seed)) {
     judged = where;
-    eligible = eligibleAt(query, catalogs, where);
+    eligible = eligibleAt(query, catalogs, where, t => sceneFitsMortal(graph, seed.targetAgentId, t));
     if (eligible.length > 0) break;
   }
 
@@ -432,7 +432,7 @@ function resolveSeedByQuery(
 
 /**
  * The query's hits this seeding site can spawn at the judged location:
- * individual-performable, and either ungated or gated to its Location-tier subtype or
+ * individual-performable, written for a mortal like this one (`fitsMortal`), and either ungated or gated to its Location-tier subtype or
  * — where the mortal stands — their own Place type (THR-2039). Capped at
  * {@link CONTENT_QUERY_MAX_CANDIDATES}.
  */
@@ -440,6 +440,7 @@ function eligibleAt(
   query: ContentQuery,
   catalogs: ReturnType<typeof sessionContentCatalogs>,
   where: Pick<JudgedLocation, 'subtype' | 'sublocationTypeId'>,
+  fitsMortal: (template: UnifiedActionTemplate) => boolean,
 ): UnifiedActionTemplate[] {
   const eligible: UnifiedActionTemplate[] = [];
   for (const hit of resolveContentQuery(query, catalogs)) {
@@ -447,6 +448,7 @@ function eligibleAt(
     if (!template) continue;
     if (!template.actorAffinities?.includes('individual')) continue;
     if (!gateAcceptsPlace(template.locationSubtypes, where.subtype, where.sublocationTypeId)) continue;
+    if (!fitsMortal(template)) continue;
     eligible.push(template);
     if (eligible.length >= CONTENT_QUERY_MAX_CANDIDATES) break;
   }
@@ -482,6 +484,8 @@ function matchFamilyTemplate(
     // (b) place eligibility: ungated passes; a gate names the town or the mortal's own
     // Place (THR-2039 — a tavern member gates on the tavern, not the town)
     if (!templateAcceptsWhereTheyStand(graph, seed.targetAgentId, template)) continue;
+    // (c) the scene is written for a mortal like this one
+    if (!sceneFitsMortal(graph, seed.targetAgentId, template)) continue;
     eligible.push(template);
     if (eligible.length >= FAMILY_SEED_MAX_CANDIDATES) break;
   }
@@ -519,7 +523,7 @@ interface ResolvedInheritance {
  * scenes' tellings cap reads (`attemptCount`, so a failed telling counts). Daily life
  * repeats freely, and a mortal nobody watches is left alone.
  */
-function sequelAlreadyTold(graph: WorldGraph, actorId: string, template: UnifiedActionTemplate): boolean {
+export function sequelAlreadyTold(graph: WorldGraph, actorId: string, template: UnifiedActionTemplate): boolean {
   if (!SEQUEL_TOLD_ONCE || template.routine === true) return false;
   if (!isPausedThreadActor(graph, actorId)) return false;
   const record = graph.getNode(actorId)?.properties?.familiarityRecord as
@@ -884,6 +888,22 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
       // templateId set but not found → fall through to query / family / fail-soft below.
     }
 
+    // The name that brought this scene has turned into its opposite: nobody comes.
+    if (seed.seedId.startsWith(NAME_SCENE_SEED_PREFIX) && knownForTheOpposite(state.graph, seed.targetAgentId, template)) {
+      emitTrace({
+        tick, category: 'encounter_seed_triggered',
+        agentId: seed.targetAgentId,
+        seedId: seed.seedId,
+        targetAgentId: seed.targetAgentId,
+        ticksBetweenPlantAndTrigger: ticksSincePlant,
+        resolvedTemplateId: 'none',
+        outcome: 'discarded',
+        discardReason: 'name_turned',
+        summary: `Seed discarded (the name turned): "${seed.seedLabel}"`,
+      });
+      continue;
+    }
+
     // THR-1929: a templateId sequel waits for a place its template accepts. It names
     // one scene, so it never plays on the wrong ground: it holds while the mortal stands
     // elsewhere, and withers after SEQUEL_PLACE_WAIT_TICKS without falling through to
@@ -963,7 +983,7 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         id: `${seed.seedId}_already_told`,
         tick,
         type: 'narrative',
-        message: `${WITHERED_SEQUEL_LEAD} ${seed.seedLabel}.`,
+        message: toldOutOfSight(state.graph, seed),
         significance: 0.55,
         actorId: seed.targetAgentId,
       };
@@ -1056,10 +1076,13 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
       // spawned this" is a fact about the action whether or not an event node
       // planted it — and it is the one durable record of a resolution once the trace
       // ring has evicted the `content.query_resolved` that made it.
+      // A scene drawn from a family is not the story the label tells, unless the label says it is.
+      const labelTellsAnotherStory = familyMatch !== undefined && !seed.labelFitsFamily;
       const withCausation = {
         ...spawnedAction,
         spawnedFromSeedId: seed.seedId,
         spawnedFromSeedLabel: seed.seedLabel,
+        ...(labelTellsAnotherStory ? { seedLabelTellsAnotherStory: true } : {}),
         ...(seed.sourceEventNodeId ? { pendingCausationSourceEventId: seed.sourceEventNodeId } : {}),
       };
       // THR-731 (PR 3): carry the seed's named opponent onto the action, which is
@@ -1081,9 +1104,9 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         id: `${seed.seedId}_spawned`,
         tick,
         type: 'narrative',
-        message: familyMatch
-          ? `A planted thread bears fruit: ${seed.seedLabel} — ${template.name}`
-          : `A planted thread bears fruit: ${seed.seedLabel}`,
+        message: labelTellsAnotherStory
+          ? toldOutOfSight(state.graph, seed)
+          : `${seed.seedLabel}${/[.!?]$/u.test(seed.seedLabel) ? '' : '.'}`,
         significance: 0.65,
         actorId: seed.targetAgentId,
       };
@@ -1129,19 +1152,12 @@ export function evaluateEncounterSeeds(state: GameState, tick: number, rng: () =
         });
       }
 
-      // A prefix seed keeps its existing sentence verbatim; a query-only seed borrows
-      // the family tag's own word, which is a game word by construction (that is the
-      // rule the tags were named under) rather than an id spelling.
-      // A query-only family is named by its tag's own word, which is a game word. A
-      // prefix family is an id (`gold.patronage`) and is never printed to the player.
-      const familyNoun = seed.encounterFamily ? undefined : seedQueryPhrase(query);
+      // No scene was found for it, so it is told as done with. The family is never named: an id is not a game word.
       const familyEvent: TickEvent = {
         id: familyEventId,
         tick,
         type: 'narrative',
-        message: familyNoun
-          ? `The consequences of ${seed.seedLabel} are stirring — a ${familyNoun} encounter may surface soon.`
-          : `${WITHERED_SEQUEL_LEAD} ${seed.seedLabel}.`,
+        message: toldOutOfSight(state.graph, seed),
         significance: 0.55,
         actorId: seed.targetAgentId,
       };

@@ -139,7 +139,7 @@ describe('codex surface — a chartered card opens a page that reads as words', 
 
     const page = document.body.textContent ?? '';
     // THR-1779 — ambition prose authors pronoun tokens; the Codex reads they/them.
-    expect(page).toContain('They set their eyes on the trade roads');
+    expect(page).toContain('A mortal means to own the trade roads');
     expect(page, 'no pronoun token reaches the Codex').not.toMatch(/\{(they|them|their|theirs|themselves|is|s|They|Their)\}/);
     expect(page).toContain('What finishes it');
     // The completion rule as a sentence, never `3 of 5` (THR-1967 widened it from 2 of 3).

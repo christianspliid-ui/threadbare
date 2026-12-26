@@ -5,6 +5,10 @@ import {
   COURIER_WITHOUT_CERTAINTY_ID, KEPT_PROMISES, MAN_WHO_WAS_LED_ID, SECOND_THRESHOLD_ID,
   WHAT_THE_RIVER_KEPT_ID,
 } from '../encounters/kept-promises';
+import {
+  BURNED_HAND_ID, EVERY_DEBT_BUT_ONE_ID, NAME_SEQUELS, SALT_FISH_ID, SOMEBODY_KNOCKS_ID,
+  THE_KITCHEN_BOOK_ID, THE_OTHER_SHOULDER_ID, THE_STOPPED_RIVER_ID, UNPAID_RENT_ID,
+} from '../encounters/name-sequels';
 import { RIVAL_STRIKES, STRIKE_SEQUELS, SMOKE_UNDER_THE_DOOR_ID, THE_CARVED_PEG_ID } from '../encounters/rival-strikes';
 
 interface SeedLike { readonly templateId?: string; readonly inheritContext?: boolean }
@@ -25,7 +29,7 @@ type StepLike = {
   readonly nudges?: ReadonlyArray<{ readonly name: string }>;
 };
 
-const NEW_SCENES = [...KEPT_PROMISES, ...RIVAL_STRIKES];
+const NEW_SCENES = [...KEPT_PROMISES, ...NAME_SEQUELS, ...RIVAL_STRIKES];
 
 describe('kept promises and rival strikes', () => {
   it('are registered and seed-only', () => {
@@ -67,6 +71,14 @@ describe('kept promises and rival strikes', () => {
     ['enc.brink_rescue', SECOND_THRESHOLD_ID],
     ['crafting.quest.flawed_steel', AUDIT_REACHES_THE_FORGE_ID],
     ['crafting.quest.flawed_steel', CAPTAIN_BRINGS_A_BLADE_ID],
+    ['reputation.stone.the_stones_judgement', UNPAID_RENT_ID],
+    ['reputation.eye.the_blinded_oracle', BURNED_HAND_ID],
+    ['reputation.gold.the_merchants_favor', EVERY_DEBT_BUT_ONE_ID],
+    ['reputation.power.the_renowned_duel', THE_OTHER_SHOULDER_ID],
+    ['reputation.veil.the_silent_chamber', THE_KITCHEN_BOOK_ID],
+    ['reputation.veil.the_veiled_consultation', THE_STOPPED_RIVER_ID],
+    ['reputation.iron.warlords_tribute', SOMEBODY_KNOCKS_ID],
+    ['reputation.gold.the_unmarked_crossing', SALT_FISH_ID],
   ])('%s plants %s with its own cast', (planterId, sequelId) => {
     const planted = seedsIn(getUnifiedTemplateById(planterId)).filter(s => s.templateId === sequelId);
     expect(planted.length).toBeGreaterThan(0);

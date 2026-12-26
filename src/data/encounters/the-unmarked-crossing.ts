@@ -25,6 +25,8 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { SALT_FISH_ID } from './name-sequels';
+import { SEALING_LOST, TURNING_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -73,26 +75,23 @@ const step0TheManifests: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The wharf had the quality of places that exist to move things across ' +
-    'boundaries — the specific energy of transit, of cargo that has not yet been ' +
-    'declared and may not be declared at all. A barge at the dock. A distant ' +
-    'customs house, lit, watching the wrong direction.\n\n' +
-    'The smuggler found {actor} at the barrel-top near the barge\'s aft line and ' +
-    'laid blank manifests and a wax stick on the wood without preamble. The cargo ' +
-    'was not named. The wax stick was good quality — the kind you use when the ' +
-    'impression matters more than the substance behind it. The smuggler had done ' +
-    'their research about what kind of seal would pass on a false manifest: not an ' +
-    'official seal, not a clean merchant\'s mark, but the mark of someone whose ' +
-    'name on a document was already expected to mean something irregular.\n\n' +
-    '"{title}," the smuggler said, which was not a greeting but a calculation made ' +
-    'aloud. The ink was dry. The date was tonight. The barge would not be at this ' +
-    'wharf by morning.',
-  successAfterimage: 'Blank manifests. A wax stick. The barge still at the dock.',
-  failureAfterimage: 'The smuggler laid out the offer but something in the approach didn\'t land as they\'d calculated.',
-  successAtCostAfterimage: 'The offer was plain, and the smuggler had marked {actor}\'s face.',
-  criticalSuccessAfterimage: 'The cargo, the cut and the merchant it would rob all stood clear at once.',
-  criticalFailureAfterimage: 'The wharf blurred into lantern-glare and river noise, and {actor} chose half-blind.',
-  purposeLine: 'Weigh the manifests',
+    'The barge was loaded and low in the water. Across the river the customs house had its lamps ' +
+    'lit, and all of them were on the side facing the road.\n\n' +
+    'The smuggler put a stack of papers and a stick of red wax down on a barrel. The papers were ' +
+    'blank where the cargo should have been written. "Twelve crates," the smuggler said. "You ' +
+    'don\'t need to know."\n\n' +
+    '"An honest seal would get those opened. Yours won\'t. When they see the {title} on a paper ' +
+    'they assume somebody has already been paid." It was offered as a compliment. A tenth of the ' +
+    'cargo\'s price was in the bag next to the wax. The name of the merchant who thought he owned ' +
+    'the crates was on the bottom sheet, half scraped off.',
+  successAfterimage: '{actor} read the scraped-off name, and it was one {they} knew.',
+  failureAfterimage: '{actor} asked what was in the crates. The smuggler began to pick up the papers.',
+  successAtCostAfterimage: '{actor} read the scraped-off name. The smuggler saw {them} read it.',
+  criticalSuccessAfterimage:
+    '{actor} read the scraped-off name, and guessed from the weight of the crates what was in ' +
+    'them.',
+  criticalFailureAfterimage: '{actor} asked one question too many, loudly. A lamp moved in the customs house.',
+  purposeLine: 'Look at the papers',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `asceticism_extravagance`; the Repertoire fills the rest of the hand.
   nudges: [
@@ -102,10 +101,10 @@ const step0TheManifests: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'asceticism_extravagance', toward: 'positive' },
-      effectLine: 'Show them whose ledger the blank papers will empty. A named victim argues for the factor.',
+      effectLine: 'Show them whose name was scraped off the paper. A named victim argues for telling his agent.',
       bandProse: {
-        success: '{actor} saw the merchant behind the papers, and set the wax down.',
-        failure: '{actor} heard the merchant\'s name, and it stayed only a name.',
+        success: '{actor} looked at the scraped-off name, and put the wax down.',
+        failure: '{actor} looked at the scraped-off name, and it stayed only a name.',
       },
     },
     {
@@ -114,10 +113,10 @@ const step0TheManifests: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'asceticism_extravagance', toward: 'negative' },
-      effectLine: 'Let them feel the coin the seal is worth tonight. A cut this rich argues for pressing it.',
+      effectLine: 'Let them feel how heavy the bag is. A tenth this rich argues for sealing the papers.',
       bandProse: {
-        success: '{actor} weighed the cut, and reached for the wax.',
-        failure: '{actor} weighed the cut, and found it lighter than promised.',
+        success: '{actor} lifted the bag, and reached for the wax.',
+        failure: '{actor} lifted the bag, and it was lighter than it looked.',
       },
     },
   ],
@@ -137,19 +136,17 @@ const step1SignThePapers: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} took up the wax, and felt in their hands the weight ' +
-    'of commerce conducted in the space that legitimate commerce leaves behind, ' +
-    'the recognition that the {title}\'s seal has value precisely because it is ' +
-    'not worth authenticating. The smuggler had understood this correctly.\n\n' +
-    'The seal pressed. The manifests folded. A percentage of the cargo\'s value ' +
-    'was handed across the barrel-top in coin that had not been counted in front ' +
-    'of any record. The barge\'s lines were cast off before the customs house ' +
-    'changed its angle of attention. By the time the lanterns moved on the water, ' +
-    'the manifest was already downriver and {actor} was no longer at the wharf.',
+    '{actor} counted the bag first. Then {they} wrote "salt fish" on the top sheet in a clear ' +
+    'hand, and held the wax to the smuggler\'s lantern.\n\n' +
+    'Twelve crates of salt fish. The crates did not smell of fish. The smuggler watched the wax ' +
+    'drip and kept glancing across the river, where somebody was carrying a lamp from one window ' +
+    'to the next.\n\n' +
+    '{actor} pressed the seal down and held it there. It had to be clean. A smudged seal gets ' +
+    'looked at twice.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The seal pressed. The barge downriver before the customs house looked.',
-  failureAfterimage: 'The papers signed, but the execution felt unclean — whether the crossing would hold was uncertain.',
+  successAfterimage: 'It came up clean. The barge was round the bend before the lamp reached the river side.',
+  failureAfterimage: 'The wax slid. The smuggler took the papers anyway, because there was no time to do it again.',
 };
 
 const step1TakeToOwner: ActionStep = {
@@ -165,20 +162,19 @@ const step1TakeToOwner: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} turned their attention from the barrel-top to the cargo, ' +
-    'and from the cargo to the name of the merchant the smuggler had intended to ' +
-    'defraud with blank manifests and a borrowed seal. The {title} did not sign the ' +
-    'papers. They carried the blank manifests to the merchant\'s factor before the ' +
-    'smuggler\'s barge had time to move.\n\n' +
-    'The smuggler, watching the barge from the dock, would realize what had happened ' +
-    'when they saw the customs house lanterns change angle. They would not have a ' +
-    'name for the person who had turned them in. They would have a description ' +
-    'that matched {actor} at the barrel-top, and a very specific grievance ' +
-    'they could not file officially.',
+    '{actor} said the seal was at {their} lodgings, took the papers "to have them ready", and ' +
+    'walked round the corner.\n\n' +
+    'Then {they} ran. The merchant\'s agent lived over a chandler\'s shop on the far side of the ' +
+    'market and did not like being woken. He held the papers up to a candle and saw the scraped ' +
+    'line, and he stopped complaining.\n\n' +
+    'The barge needed the tide, and the tide was turning now. The agent was looking for his ' +
+    'boots.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The blank manifests went to the merchant\'s factor. The smuggler\'s barge sat at dock too long.',
-  failureAfterimage: 'The warning went, but arrived at an awkward angle — the merchant\'s factor wasn\'t certain what to make of it.',
+  successAfterimage: 'The customs men got a hook on the barge when it was ten feet off the wharf.',
+  failureAfterimage:
+    'The wharf was empty when they got there. The agent looked at {actor} and began to wonder ' +
+    'how {they} had come by the papers.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -201,38 +197,34 @@ const SIGN_AFTERMATH = {
     success: [{ kind: 'economy_shift', quantity: 'means', amount: MEANS_STEP }],
   },
   overview:
-    'The cargo arrived wherever the barge was going. The {title}\'s seal on the ' +
-    'manifests meant that any inspection that found them would find a name already ' +
-    'associated with irregular commerce — which was either a problem or, for ' +
-    'a customs officer with a flexible interpretation of their responsibilities, ' +
-    'a pre-existing condition that required no further documentation. ' +
-    'The percentage of the cargo was spent. The smuggler had not named the cargo. ' +
-    'Somewhere, someone who owned goods they had not declared was now deciding ' +
-    'whether what had crossed the river was worth the cost of the questions ' +
-    'a careful customs officer would eventually ask.',
+    'The bag was the right weight, and it did not last the month.\n\n' +
+    'Down the river a merchant was told that his silk had been lost at sea. He had not sent it ' +
+    'by sea. He asked the customs house whether any barge had gone down that night, and a young ' +
+    'officer went to look. She found one: twelve crates of salt fish, sealed by the {title}. ' +
+    'Nobody in that town had ever known {actor} to sell a fish.',
   changes: [
     {
       id: 'sign_cargo_crossed',
       kind: 'reputation' as const,
-      title: 'The Crossing That Was Never Logged',
-      detail: 'A cargo passed under the {title}\'s seal. The manifests are downriver. The customs house will find the discrepancy eventually.',
+      title: 'Twelve Crates of Salt Fish',
+      detail: '{actor} sealed a smuggler\'s cargo and was paid a tenth of it. It was somebody\'s silk.',
       polarity: 'mixed' as const,
     },
     {
       id: 'sign_customs_attention',
       kind: 'future_hook' as const,
-      title: 'The Customs Officer\'s Questions',
-      detail: 'A careful officer has noticed the manifest signature and begun to ask quiet questions.',
+      title: 'The Young Customs Officer',
+      detail: 'A customs officer has the paper with {actor}\'s seal on it, and has begun asking about fish.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The barge is downriver. The seal is on those manifests. The customs house will find the discrepancy. Choose what you do with the thread.',
+    'The silk is gone and {actor} has been paid. A customs officer has found the paper.',
   reactions: [
     {
       id: 'sign_react_let_it_move',
-      label: 'Let the cargo keep moving.',
-      intent: 'The commission is done. The percentage is held. Let the manifest travel wherever the barge is going.',
+      label: 'Let the officer ask.',
+      intent: 'A seal on a paper is not proof. {actor} has been asked worse.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -243,28 +235,32 @@ const SIGN_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'concealed_action' as const,
           severity: 0.45,
-          label: 'the crossing that was never logged — {title}\'s seal on an unnamed cargo\'s manifests',
+          label: 'put a seal on twelve crates of stolen silk and called it salt fish',
           revealFamilies: ['gold.customs', 'merchant', 'river'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title}\'s seal crossed a cargo under no name. The barge is downriver. The customs house lamp is moving.',
+          message:
+            'Twelve crates of salt fish went down the river from {location} under {actor}\'s seal. They ' +
+            'did not smell of fish.',
           significance: 0.55,
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.customs_inquiry',
+          templateId: SALT_FISH_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 30,
           priority: 0.75,
-          seedLabel: 'A customs officer begins asking quiet questions about the manifest',
+          seedLabel: 'A customs officer has been asking about {actor} and some salt fish',
         },
       ],
     },
     {
       id: 'sign_react_trace_the_cargo',
-      label: 'Trace where the cargo is going.',
-      intent: 'The seal is already on those papers. Learn what cargo was worth crossing under a borrowed reputation.',
+      label: 'Find out where the silk went.',
+      intent: '{actor}\'s name is on it. {They} may as well know who has it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -279,47 +275,50 @@ const SIGN_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} signed the manifests and then traced the cargo. What was on that barge is now known.',
+          message:
+            '{actor} has found out who bought twelve crates of stolen silk, and has not yet said what ' +
+            'the information costs.',
           significance: 0.6,
         },
       ],
     },
   ],
+  byOutcome: SEALING_LOST,
 } as const;
 
 const TURN_AFTERMATH = {
   overview:
-    'The merchant\'s factor had been brisk about it — the blank manifests were evidence ' +
-    'of an attempted fraud, which was a matter for the customs authority, not a private ' +
-    'matter, which meant it would be handled officially, which meant the smuggler ' +
-    'would find out through official channels that their operation at the wharf had ' +
-    'been compromised. They did not know who had turned them in. They had a description ' +
-    'that matched a specific shape of person at a specific barrel-top, and a ' +
-    'grievance that they would carry for some time before they found an opportunity ' +
-    'to act on it. The {title} had not, by any official record, been at the wharf at all.',
+    'There was dyed silk in the crates, under a layer of straw. The merchant had been told that ' +
+    'it was lost at sea.\n\n' +
+    'The agent wrote a careful report that did not mention {actor} at all, and he said that he ' +
+    'thought this was a kindness. The smuggler got off the barge on the dark side and swam for ' +
+    'it. The smuggler has had time since then to think about who took the papers round the ' +
+    'corner and did not come back.',
   changes: [
     {
       id: 'turn_merchant_protected',
       kind: 'reputation' as const,
       title: 'The Protected Merchant',
-      detail: 'The fraud was stopped before it crossed. The merchant\'s factor has a record of what was attempted.',
+      detail:
+        '{actor} saved a merchant twelve crates of silk. The merchant\'s agent knows it, and nobody ' +
+        'else does.',
       polarity: 'gain' as const,
     },
     {
       id: 'turn_smuggler_reprisal',
       kind: 'future_hook' as const,
       title: 'The Smuggler\'s Grievance',
-      detail: 'The smuggler doesn\'t have a name, but they have a description and a very specific kind of anger.',
+      detail: 'The smuggler got away, lost everything, and knows exactly whose fault it was.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The fraud is stopped. The merchant is protected. The smuggler is looking for the person at the barrel-top. Choose what you hold from this.',
+    'The silk is back with its owner. The smuggler is wet, ruined and at large.',
   reactions: [
     {
       id: 'turn_react_let_stand',
-      label: 'Let the record stand as is.',
-      intent: 'The manifests are with the factor. The protection is real. Leave it there without adding to it.',
+      label: 'Leave it out of the record.',
+      intent: 'An honest act would ruin {actor}\'s name on that river. Keep it quiet.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -336,20 +335,23 @@ const TURN_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 20,
           priority: 0.7,
-          seedLabel: 'The smuggler\'s people look for the one who turned them in',
+          labelFitsFamily: true,
+          seedLabel: 'The smuggler from the wharf has come looking for {actor}',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} turned the smuggler\'s blank manifests over to the merchant\'s factor. The smuggler has a description and no name.',
+          message:
+            'Twelve crates of stolen silk were stopped at the wharf. Nobody will say who tipped off the ' +
+            'customs men.',
           significance: 0.55,
         },
       ],
     },
     {
       id: 'turn_react_shelter_merchant',
-      label: 'Stay close to the merchant\'s factor for a while.',
-      intent: 'The smuggler has a grievance and a description. The merchant\'s factor shouldn\'t be left exposed.',
+      label: 'Stay near the merchant\'s agent.',
+      intent: 'The smuggler may go for him first. He is easier to find.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -359,12 +361,15 @@ const TURN_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} stayed close to the merchant\'s factor after the wharf. The smuggler\'s grievance has a harder target now.',
+          message:
+            '{actor} has been seen drinking with a silk merchant\'s agent, which has surprised everyone ' +
+            'who knows either of them.',
           significance: 0.5,
         },
       ],
     },
   ],
+  byOutcome: TURNING_LOST,
 } as const;
 
 
@@ -475,14 +480,14 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_UNMARKED_CROSSING_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.gold.the_unmarked_crossing',
   stakes: {
-    goal: 'carry the smuggler\'s blank manifests to the merchant',
-    risk: 'warn a factor who does not know what to make of it',
-    won: 'carried the blank manifests to the merchant\'s factor',
-    lost: 'warned the factor, who did not know what to make of it',
+    goal: 'come out ahead of the smuggler\'s bargain at the wharf',
+    risk: 'be left holding papers that cannot be explained',
+    won: 'took the papers to the merchant\'s agent in time',
+    lost: 'fetched the merchant\'s agent to an empty wharf',
     arms: {
       negative: {
-        won: 'sealed the manifests and saw the barge downriver',
-        lost: 'sealed the papers on a crossing that may not hold',
+        won: 'sealed the papers and saw the barge get away',
+        lost: 'put a bad seal on papers that will be looked at',
       },
     },
   },
@@ -509,16 +514,13 @@ export const THE_UNMARKED_CROSSING_TEMPLATE: UnifiedActionTemplate = withEncount
 
   narrativeTemplates: {
     initiation:
-      'A smuggler at a river wharf lays blank manifests in front of {title}. The cargo ' +
-      'is unnamed. The customs house is lit in the wrong direction. A clean seal ' +
-      'would be caught on inspection — but a seal already known for irregular commerce ' +
-      'is expected to appear on exactly this kind of manifest.',
+      'A smuggler wants a seal on some blank papers tonight, and wants it from somebody the ' +
+      'customs men already think is crooked: the {title}.',
     success:
-      'The manifests moved one way or the other: either downriver with the barge or ' +
-      'across town to the merchant\'s factor. The wharf will look different by morning.',
+      'By morning the barge was somebody else\'s trouble.',
     failure:
-      'The arrangement stalled at the barrel-top — the manifests neither signed nor ' +
-      'delivered, the smuggler uncertain whether to cast off lines.',
+      'The night at the wharf ended badly, and there are papers about with {actor}\'s name near ' +
+      'them.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

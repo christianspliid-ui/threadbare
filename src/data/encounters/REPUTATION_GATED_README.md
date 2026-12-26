@@ -6,7 +6,7 @@ Six rules. Every template in this directory that gates on reputation must satisf
 
 ## Rule 1 — Every template declares at least one gate
 
-Either `requiredTargetTraits` (player ActionDrawer gate), `encounterGates.blocks` on a reputation trait definition (agent pipeline block), or both.
+Either `requiredTargetTraits` (the scene is only drawn for, and the ActionDrawer only offers it on, a mortal who has that reputation: `src/engine/reputationFit.ts`), `encounterGates.blocks` on a reputation trait definition (agent pipeline block), or both.
 
 No gated encounter leaves both mechanisms empty. If you're not sure which to use:
 - **Required-positive**: use `requiredTargetTraits` + add to trait's `encounterGates.unlocks`
@@ -33,7 +33,7 @@ The gate must feed itself. A reputation-gated encounter that does not affect the
 
 ## Rule 3 — Every template uses `{title}` at least once in prose
 
-The player needs to feel the reputation working. The `{title}` placeholder resolves to the agent's highest-tier reputation trait name (e.g. "Feared Champion", "Beloved").
+The player needs to feel the reputation working. The `{title}` placeholder resolves to the reputation the scene requires, else the agent's first reputation trait name (e.g. "Feared Champion", "Beloved").
 
 Use it in at least one of:
 - The opening beat (`narrativeTemplate` of step 0 or `narrativeTemplates.initiation`)

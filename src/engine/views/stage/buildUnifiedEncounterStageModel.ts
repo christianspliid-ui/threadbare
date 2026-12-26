@@ -1124,6 +1124,7 @@ export function buildUnifiedEncounterStageModel(
       contextFragments: args.template.contextFragments,
       contextFragmentTemplateId: args.template.id,
       bindsFaction: args.template.bindsFaction,
+      requiredTargetTraits: args.template.requiredTargetTraits,
       templateReach: openingColorationReach(args.template), // THR-1635 — the {frag:place_fact} line
     },
   );

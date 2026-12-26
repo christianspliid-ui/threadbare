@@ -126,22 +126,22 @@ describe('disposition types and constants', () => {
   describe('dilemma outcome effect constants', () => {
     it('DILEMMA_MUTUAL_TRUST_SENTIMENT is positive', () => {
       expect(DILEMMA_MUTUAL_TRUST_SENTIMENT).toBeGreaterThan(0);
-      expect(DILEMMA_MUTUAL_TRUST_SENTIMENT).toBe(0.15);
+      expect(DILEMMA_MUTUAL_TRUST_SENTIMENT).toBe(0.04);
     });
 
     it('DILEMMA_MUTUAL_TRUST_STRENGTH is positive', () => {
       expect(DILEMMA_MUTUAL_TRUST_STRENGTH).toBeGreaterThan(0);
-      expect(DILEMMA_MUTUAL_TRUST_STRENGTH).toBe(0.1);
+      expect(DILEMMA_MUTUAL_TRUST_STRENGTH).toBe(0.02);
     });
 
     it('DILEMMA_BETRAYAL_SENTIMENT is negative', () => {
       expect(DILEMMA_BETRAYAL_SENTIMENT).toBeLessThan(0);
-      expect(DILEMMA_BETRAYAL_SENTIMENT).toBe(-0.4);
+      expect(DILEMMA_BETRAYAL_SENTIMENT).toBe(-0.15);
     });
 
     it('DILEMMA_MUTUAL_DISTRUST_SENTIMENT is negative', () => {
       expect(DILEMMA_MUTUAL_DISTRUST_SENTIMENT).toBeLessThan(0);
-      expect(DILEMMA_MUTUAL_DISTRUST_SENTIMENT).toBe(-0.1);
+      expect(DILEMMA_MUTUAL_DISTRUST_SENTIMENT).toBe(-0.04);
     });
   });
 

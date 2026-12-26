@@ -29,6 +29,8 @@
  * - The step-1 prose is re-voiced so the reader does it, not the god.
  */
 
+import { THE_STOPPED_RIVER_ID } from './name-sequels';
+import { PLAIN_READING_LOST, WITHHELD_LOST, REFUSAL_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -76,30 +78,25 @@ const step0TheApproach: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The study was the kind of room that accumulated — not cluttered, but dense with the ' +
-    'layering of someone who has been thinking in the same space for a long time. ' +
-    'Ink on the table\'s edge. Shelves where the organization made sense only to the person ' +
-    'who had made it, which was fine because no one else needed it to make sense. A single ' +
-    'oil lamp that cast the room in amber and made the shadows architectural.\n\n' +
-    'The sage had the text open on the table when {actor} arrived. Not open casually — ' +
-    'open in the deliberate way of someone who has arranged a presentation, who knows exactly ' +
-    'what they want to show and has positioned themselves so that the showing will proceed as ' +
-    'they intend. The parchment was old and the ink on it was older still, and the traceries ' +
-    'that wound through the text were not decorative: they were part of the text itself, a ' +
-    'second layer of meaning laid alongside the first, for eyes that knew how to read both ' +
-    'simultaneously.\n\n' +
-    '"The Arcane Sage who also sees," the sage said, in the tone of someone confirming a ' +
-    'calculation they had already run twice. "I had heard it was you. It had to be you. The ' +
-    'text asks a question that requires someone who can hold two kinds of knowing at once — ' +
-    'the formal structure and the living consequence." They gestured at the chair across the table. ' +
-    'The lamp flame did not move. The traceries on the parchment caught the light at an angle ' +
-    'that made them appear, briefly, to be moving on their own. "{title}. Please sit."',
-  successAfterimage: 'The sage\'s careful arrangement found its audience. The text waited between them.',
-  failureAfterimage: 'The sage had prepared for this meeting and the preparation showed — which meant the gap between preparation and reality showed too.',
-  successAtCostAfterimage: 'The text waited between them, and the sage watched {actor} too closely.',
-  criticalSuccessAfterimage: 'Both layers of the parchment stood clear before {actor} sat down.',
-  criticalFailureAfterimage: 'The traceries swam in the lamplight, and {actor} chose without seeing them.',
-  purposeLine: 'Read the sealed text',
+    'Every shelf in the study was full, and the overflow stood in stacks on the floor with paths ' +
+    'between them. {cast:sage} had cleared one table and laid one parchment on it, and had ' +
+    'weighted the corners with inkpots.\n\n' +
+    '"The {title}," said the sage. "And they tell me you see true as well. I have waited a long ' +
+    'time for somebody who does both. I can read what this says. I cannot tell what it does."\n\n' +
+    'It was a working for a dry valley: how to call water up. A second line of writing ran ' +
+    'through the first, as thin as a hair. The sage had taken it for decoration.',
+  successAfterimage:
+    '{actor} followed the thin line with a fingertip. It was writing, and it had been put there ' +
+    'to be missed.',
+  failureAfterimage:
+    '{actor} could see that the thin line was writing. The harder {they} looked, the more it ' +
+    'looked like decoration.',
+  successAtCostAfterimage:
+    '{actor} followed the thin line with a fingertip. The sage watched the finger and forgot to ' +
+    'pretend otherwise.',
+  criticalSuccessAfterimage: '{actor} could read both lines before {they} had sat down.',
+  criticalFailureAfterimage: 'The thin line swam in the lamplight. {actor} decided not to say so.',
+  purposeLine: 'Read the parchment',
   // THR-2159 — the fork's argument. One special argues `revelation_discretion` +
   // (toward the plain reading, away from refusal); one names the withholding route.
   nudges: [
@@ -109,10 +106,12 @@ const step0TheApproach: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'positive' },
-      effectLine: 'Draw their eye along the tracery the sage cannot see. A hidden meaning argues for saying it.',
+      effectLine:
+        'Draw their eye along the thin line the sage took for decoration. A hidden warning argues ' +
+        'for saying it.',
       bandProse: {
-        success: '{actor} followed the third tracery, and wanted to speak it.',
-        failure: '{actor} traced the line, and it faded under the lamp.',
+        success: '{actor} followed the thin line to its end, and wanted to say it aloud.',
+        failure: '{actor} followed the thin line, and lost it where the parchment was rubbed.',
       },
     },
     {
@@ -123,8 +122,8 @@ const step0TheApproach: ActionStep = {
       poleLean: { route: 'withhold_half_as_leverage' },
       effectLine: 'Let them see what the sage would owe for the second half. A debt argues for keeping it.',
       bandProse: {
-        success: '{actor} saw what the unspoken half was worth.',
-        failure: '{actor} weighed the leverage, and the sage was watching.',
+        success: '{actor} saw what the second line would be worth to the sage.',
+        failure: '{actor} wondered what the second line was worth, and the sage was watching.',
       },
     },
   ],
@@ -151,27 +150,21 @@ const step1InterpretPlainly: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} turned their whole perception on the text and let the two kinds of ' +
-    'knowing open simultaneously — the structural (what the words declared) and the living ' +
-    '(what the words would produce if the declaration were acted upon). Most people can hold ' +
-    'one kind. Very few can hold both at once without the second kind overwriting the first, ' +
-    'or the first suppressing the second to protect itself. {actor} held both.\n\n' +
-    'The interpretation took time. The sage did not interrupt. They had the patience of ' +
-    'someone who has been waiting to hear this reading for a long time and is not going to ' +
-    'compromise it by rushing the last part. When {actor} was done, the sage was quiet ' +
-    'for a long moment, and then they reached for a fresh sheet of parchment and a clean pen.\n\n' +
-    '"The implication you\'ve named in the third tracery," the sage said, "I could not see. ' +
-    'I could feel that something was there but I couldn\'t bring it into focus from inside ' +
-    'the formal structure." They wrote something. Not the interpretation — that was already ' +
-    'done — but a note to themselves, in a hand so small it would be invisible to anyone ' +
-    'who was not looking for it. "The consequence is serious," they added. "I will need time ' +
-    'to consider whether the serious consequence is the instruction or the warning." They ' +
-    'looked at the {title} with the expression of someone who has just understood that ' +
-    'the question they asked was smaller than the answer they received.',
+    '{actor} read both lines aloud, one after the other. The first called the water up. The ' +
+    'second said where it would come from.\n\n' +
+    '"It moves," {actor} said. "This valley gets a river. The next one loses it, and it doesn\'t ' +
+    'come back." The sage had gone gray. There was a village waiting on this. The sage had told ' +
+    'them a date.\n\n' +
+    'There was more of the thin writing, close to the edge, where the parchment had rubbed. It ' +
+    'might be a way to do it safely. {actor} bent down until {their} nose was nearly on the page.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: -0.05 },
-  successAfterimage: 'The interpretation complete. The sage received something they had been waiting for — and found it larger than expected.',
-  failureAfterimage: 'The interpretation was attempted but something in the double-knowing slipped. The traceries remained partly opaque.',
+  successAfterimage:
+    '"A third of it," {actor} read. "Take a third, and both valleys live." The sage wrote it ' +
+    'down twice.',
+  failureAfterimage:
+    'The end of the line was rubbed away. {actor} could say what the danger was, and not how to ' +
+    'get round it.',
 };
 
 const step1WithholdHalf: ActionStep = {
@@ -194,25 +187,21 @@ const step1WithholdHalf: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    '{actor} chose what to say — not falsifying the reading, but choosing which of ' +
-    'the two kinds of knowing to make visible. The ' +
-    'structural interpretation was offered in full. The living consequence was offered ' +
-    'in half. Not a lie: a strategic partial truth, the kind that is technically complete ' +
-    'and practically incomplete in the specific places where incompleteness creates leverage.\n\n' +
-    'The sage was a professional. They listened to the interpretation with the ' +
-    'quality of attention that involves checking internal notes as you go — running the ' +
-    'stated interpretation against what you already know, watching for the places where ' +
-    'the surface smooths over something that should have a texture. They found the place ' +
-    'where the living consequence had been withheld. {actor} watched them find it.\n\n' +
-    'The sage did not say anything about what they had found. They were too careful for that. ' +
-    'But their posture changed slightly — the careful professional recalibration of someone ' +
-    'who has just understood that the person across the table from them is not giving everything ' +
-    'they have, and who has filed that understanding in the part of their assessment that does not ' +
-    'forget. The interpretation still stood. The relationship had a new quality in it now.',
+    '{actor} read the first line aloud, and explained it well. Then {they} said that the second ' +
+    'was a warning, and that {they} would want to think about it before saying more.\n\n' +
+    'All of that was true. The second line said the water would be taken from the next valley ' +
+    'and would not come back. {actor} knew people who would pay to hear that, and one of them ' +
+    'was the sage.\n\n' +
+    'The sage had been listening to clever people for forty years. The pen had stopped moving. ' +
+    '"What sort of warning?" the sage asked, very pleasantly.',
   successMetadata: { reputationDelta: -0.05 },
   failureMetadata: { reputationDelta: -0.15 },
-  successAfterimage: 'The partial interpretation delivered. The sage received it, and also received the knowledge that it was partial.',
-  failureAfterimage: 'The withholding was too visible. The sage recognized the gap and the relationship closed around it.',
+  successAfterimage:
+    '"An expensive one," said {actor}. The sage laughed in spite of everything and put the pen ' +
+    'down.',
+  failureAfterimage:
+    '{actor} answered a little too fast. The sage thanked {them} and began to roll up the ' +
+    'parchment.',
 };
 
 const step1RefuseReading: ActionStep = {
@@ -235,24 +224,21 @@ const step1RefuseReading: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    '{actor} held back from the text entirely — not from incapacity but from ' +
-    'refusal. The two kinds of knowing were present and available; {actor} simply did ' +
-    'not open them toward what was being asked. The sage waited. The silence in the room ' +
-    'became the kind that requires interpretation.\n\n' +
-    '{actor} said: I see what the text holds. I will not tell you what it holds. This is ' +
-    'not the right question for the right time. The sage received this with the expression ' +
-    'of someone who has been given an answer that was not an answer, and who is deciding, ' +
-    'in real time, whether the person who refused them is an obstacle or an instruction.\n\n' +
-    'They chose instruction — because the alternative was that the person who carried both ' +
-    'the Arcane Sage and the Oracle reputations simultaneously was simply being unhelpful, ' +
-    'and that seemed unlikely. They rolled the parchment closed. "Then I will have to ' +
-    'approach this differently," they said, which was the sound of a professional reconfiguring ' +
-    'their work rather than abandoning it. Outside the study, word spread before the ' +
-    'week was out: the Oracle refused the Sage\'s question. The word had texture to it.',
+    '{actor} read it to the end in silence, and took {their} hand off the page.\n\n' +
+    '"I know what it does," {they} said. "I won\'t tell you. If I tell you how it works, you will ' +
+    'want to try it." The sage\'s mouth opened. "You would mean well," said {actor}. "That would ' +
+    'not help the next valley."\n\n' +
+    'There was a village waiting on this. The sage had told them a date. The two of them looked ' +
+    'at each other across the parchment, and it was so quiet that a stack of books could be ' +
+    'heard settling.',
   successMetadata: { reputationDelta: -0.10 },
   failureMetadata: { reputationDelta: -0.20 },
-  successAfterimage: 'Refusal delivered. The sage will approach the question differently now. The word has already spread.',
-  failureAfterimage: 'The refusal landed badly. The sage felt dismissed rather than redirected, and the distinction was not academic.',
+  successAfterimage:
+    '"The next valley," the sage said slowly. "I see." The parchment went back into its case, ' +
+    'and the case went on a high shelf.',
+  failureAfterimage:
+    '"I asked you for a reading," the sage said, "and you have given me a sermon." The parchment ' +
+    'stayed on the table.',
 };
 
 /**
@@ -281,36 +267,34 @@ const step1Branch: ActionStepBranch = {
 
 const PLAIN_AFTERMATH = {
   overview:
-    'The sage spent three days with the interpretation before sending word. The message ' +
-    'that arrived was longer than expected and carried a second sealed section that was ' +
-    'not addressed to {actor} but to a name {actor} did not recognize — a scholar at ' +
-    'a different institution, apparently, who had been working on a related question for years ' +
-    'and who the sage judged needed to know what the living consequence actually was. The seal ' +
-    'was intact. The sage had not asked for permission to forward what they had received. ' +
-    'That was either trust or an assumption of trust, and the distinction mattered.',
+    'The sage did it at the new moon with a third of the strength. There is a stream in the dry ' +
+    'valley now. It is a small one, and the children there have never seen one and will not get ' +
+    'out of it.\n\n' +
+    'A friend of the sage in another city has had a copy of {actor}\'s reading, under seal. ' +
+    'Nobody asked {actor} about that. The friend has a valley as well.',
   changes: [
     {
       id: 'plain_sage_moved',
       kind: 'reputation' as const,
       title: 'The Sage',
-      detail: 'Acting on the interpretation. The consequence is in motion now.',
+      detail: 'The working was done safely, because {actor} read the line that the sage had missed.',
       polarity: 'gain' as const,
     },
     {
       id: 'plain_second_scholar',
       kind: 'future_hook' as const,
-      title: 'The Unseen Correspondent',
-      detail: 'A scholar elsewhere received the forwarded consequence. The interpretation has new readers.',
+      title: 'The Copied Reading',
+      detail: 'The sage has sent {actor}\'s reading on to a friend who is less careful.',
       polarity: 'mixed' as const,
     },
   ],
   reactionPrompt:
-    'The interpretation is in motion. Choose how you hold what it produces.',
+    'One dry valley has a stream. A copy of the working is on its way to somebody else.',
   reactions: [
     {
       id: 'plain_react_follow_consequence',
-      label: 'Follow the living consequence.',
-      intent: 'The interpretation told the sage what would happen. Let the god watch it unfold.',
+      label: 'Watch where the copy goes.',
+      intent: '{actor} explained how to move a river. Somebody ought to know who has read it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -325,15 +309,19 @@ const PLAIN_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title}\'s interpretation ripples outward. The sage is moving on it. The second scholar has read the forwarded section.',
+          message:
+            'There is a stream in a valley that never had one. {actor} read the sage the part that made ' +
+            'it safe.',
           significance: 0.7,
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
+          templateId: THE_STOPPED_RIVER_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 30,
           priority: 1.0,
-          seedLabel: 'The sage returns with a larger question shaped by the first interpretation',
+          seedLabel: 'The sage\'s friend has tried the water working at full strength, and a river has stopped',
         },
         {
           kind: 'spawn_clue' as const,
@@ -345,8 +333,8 @@ const PLAIN_AFTERMATH = {
     },
     {
       id: 'plain_react_copy_text',
-      label: 'Copy the text for your own records.',
-      intent: 'What was read once can be read again. The god moves {actor} to make a record.',
+      label: 'Have {actor} make a copy too.',
+      intent: 'If it is going to be about in the world, {actor} should have it word for word.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -357,52 +345,56 @@ const PLAIN_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'secret_knowledge' as const,
           severity: 0.4,
-          label: 'Holds a copy of the Sage\'s sealed text — the second layer of meaning, personally recorded',
+          label: 'has a copy of the sage\'s water working, both lines of it',
           revealFamilies: ['veil.knowledge', 'investigation', 'arcane'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} copies the text before returning it. The living consequence is now in two sets of hands.',
+          message: '{actor} has made a copy of the sage\'s water working. The sage does not know.',
           significance: 0.6,
         },
       ],
     },
   ],
+  byOutcome: PLAIN_READING_LOST,
 } as const;
 
 const WITHHELD_AFTERMATH = {
   overview:
-    'The sage sent for {actor} once, formally, through proper channels, to discuss ' +
-    '"a matter of scholarly exchange." The language was courteous and the intent was legible: ' +
-    'they were going to try again, with a different approach, and they were hoping the context ' +
-    'of formal channels would produce a different result. {actor} could respond or not respond. ' +
-    'Either response would tell the sage something. The sage had constructed the invitation to ' +
-    'make both outcomes informative, which was the mark of a professional who understood that ' +
-    'a closed door is not a dead end if you\'ve learned what kind of lock it has.',
+    'A letter came three days later, on good paper. The sage would be grateful for another ' +
+    'conversation and would be happy to discuss "terms". The village had been told that there ' +
+    'was a delay.\n\n' +
+    'There was a second sheet. On it the sage had copied out the thin line, very neatly, and had ' +
+    'got two of its words right alone.',
   changes: [
     {
       id: 'withheld_sage_formal',
       kind: 'reputation' as const,
       title: 'The Sage',
-      detail: 'Sent a formal follow-up. The partial interpretation sits in their notes alongside the knowledge that it was partial.',
+      detail:
+        'The sage knows that {actor} is keeping half of the reading back, and has offered to pay for ' +
+        'it.',
       polarity: 'mixed' as const,
     },
     {
       id: 'withheld_leverage_held',
       kind: 'future_hook' as const,
-      title: 'The Withheld Consequence',
-      detail: 'Half the reading was kept. The sage knows this. The leverage is real — so is the cost of having used it.',
+      title: 'The Half {actor} Kept',
+      detail:
+        'Only {actor} knows that the working would dry out the next valley. The sage is working it ' +
+        'out, slowly.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The sage\'s formal invitation is open. The withheld consequence is still held. Choose what to do with the balance.',
+    'The sage is ready to pay for the other half. The village is waiting, and so is the next ' +
+    'valley.',
   reactions: [
     {
       id: 'withheld_react_respond',
-      label: 'Answer the formal invitation.',
-      intent: 'The god moves {actor} toward the follow-up — whatever the sage has prepared, it is worth hearing.',
+      label: 'Go and name a price.',
+      intent: 'The sage already has two of the words. It will not be worth more later.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -412,7 +404,7 @@ const WITHHELD_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} answers the sage\'s formal invitation. The second conversation begins from a known position.',
+          message: '{actor} has gone back to the sage to talk about the other half of a reading.',
           significance: 0.6,
         },
         {
@@ -420,14 +412,16 @@ const WITHHELD_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#circle_errand'] },
           delayTicks: 40,
           priority: 1.1,
-          seedLabel: 'The sage calls in the favor created by the withheld interpretation',
+          seedLabel:
+            'The sage has worked out the rest of the line without {actor}, and it was not pleasant to ' +
+            'learn that way',
         },
       ],
     },
     {
       id: 'withheld_react_hold',
-      label: 'Leave the invitation unanswered.',
-      intent: 'The withheld consequence remains in suspension. The sage is still waiting.',
+      label: 'Leave the letter unanswered.',
+      intent: 'As long as nobody has the second half, nobody does the working.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -438,53 +432,53 @@ const WITHHELD_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'betrayal' as const,
           severity: 0.3,
-          label: 'Withheld half a reading from the Sage and left their formal follow-up unanswered',
+          label: 'Kept back half of a reading from the sage and did not answer the letter',
           revealFamilies: ['veil.knowledge', 'arcane', 'scholar'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The sage\'s invitation sits unanswered. The partial interpretation remains partial. The {title} carries the withheld half.',
+          message: 'The sage\'s letter to {actor} lies unanswered. A village is still waiting for its water.',
           significance: 0.5,
         },
       ],
     },
   ],
+  byOutcome: WITHHELD_LOST,
 } as const;
 
 const REFUSED_AFTERMATH = {
   overview:
-    'The Oracle refused the question. That was the version of the story that traveled, ' +
-    'which was not exactly the story that happened — {actor} had not refused because ' +
-    'they lacked the reading, but because the reading had a cost the god had decided not ' +
-    'to pay yet — but the traveling version was close enough. The sage, for their part, ' +
-    'did not correct the version. They had received the refusal as an instruction. They ' +
-    'were acting accordingly, which meant approaching the question from a direction they ' +
-    'would not have thought to try if the Oracle had simply read the text and told them ' +
-    'what it said. Sometimes a refusal builds the thing it refuses to give.',
+    'The sage told the story at dinners, and did not mind looking foolish in it. "I asked the ' +
+    'wisest reader in the country what it did, and I was told to put it back on the shelf." ' +
+    'People liked it, and it traveled.\n\n' +
+    'The village did not get its water by magic. The sage went there in person to say so, saw ' +
+    'the state of the old well, and stayed for a month to help dig it deeper.',
   changes: [
     {
       id: 'refused_sage_redirected',
       kind: 'reputation' as const,
       title: 'The Sage',
-      detail: 'Redirected by refusal. Working on a different approach now.',
+      detail: 'The sage has put the working away and is digging a well.',
       polarity: 'mixed' as const,
     },
     {
       id: 'refused_word_traveling',
       kind: 'future_hook' as const,
-      title: 'The Refusal\'s Reputation',
-      detail: 'The Oracle refused the Sage\'s question. The word is traveling. Its meaning will be assigned by whoever receives it.',
+      title: 'A Good Story at Dinners',
+      detail:
+        'Everybody has heard that {actor} refused to read it. Some of them are now very curious ' +
+        'about the parchment.',
       polarity: 'mixed' as const,
     },
   ],
   reactionPrompt:
-    'The refusal is now a story in motion. Choose what shape it takes.',
+    'The working is on a high shelf. The story of why is all over the country.',
   reactions: [
     {
       id: 'refused_react_let_travel',
-      label: 'Let the word travel as it will.',
-      intent: 'The refusal means what those who hear it decide it means. The god does not correct the interpretation.',
+      label: 'Let them tell it.',
+      intent: 'It is a good story and mostly true.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -494,15 +488,17 @@ const REFUSED_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The refusal travels. The Oracle\'s silence has been read into a dozen different explanations, none of them wrong.',
+          message:
+            'It is being told at dinners that {actor} was shown a great working and said to put it back ' +
+            'on the shelf.',
           significance: 0.6,
         },
       ],
     },
     {
       id: 'refused_react_send_word',
-      label: 'Send the sage a partial answer.',
-      intent: 'Not the reading — something smaller. A direction, not a destination. Enough to redirect without yielding the whole text.',
+      label: 'Tell the sage the safe part.',
+      intent: 'There was a third line about how to do it gently. The village could use a little water.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -512,7 +508,7 @@ const REFUSED_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'A partial answer reaches the sage — not the reading, but a direction. The refusal becomes a redirection.',
+          message: '{actor} has sent the sage one line, on a slip of paper: "A third of it, and no more."',
           significance: 0.65,
         },
         {
@@ -520,11 +516,12 @@ const REFUSED_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#circle_errand'] },
           delayTicks: 25,
           priority: 0.9,
-          seedLabel: 'The sage returns having followed the partial direction',
+          seedLabel: 'The sage has done the water working with a third of the strength, and there is a stream',
         },
       ],
     },
   ],
+  byOutcome: REFUSAL_LOST,
 } as const;
 
 
@@ -635,18 +632,18 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const VEILED_CONSULTATION_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.veil.the_veiled_consultation',
   stakes: {
-    goal: 'read the sage\'s sealed text in full',
-    risk: 'lose the sage\'s trust over the sealed text',
-    won: 'read the sealed text in full for the sage',
-    lost: 'read the text but left parts of it dark',
+    goal: 'deal with the sage\'s sealed text and what it would do',
+    risk: 'lose the sage\'s trust over the reading',
+    won: 'read the sage the whole text, danger and all',
+    lost: 'told the sage the danger but not the way round it',
     arms: {
       withhold_half_as_leverage: {
-        won: 'gave the sage half the reading and kept the rest',
-        lost: 'held back too plainly and lost the sage\'s trust',
+        won: 'kept half of the reading back and got away with it',
+        lost: 'kept half of the reading back, and the sage could tell',
       },
       refuse_the_reading: {
-        won: 'refused the reading and turned the sage\'s question',
-        lost: 'refused the reading and left the sage feeling dismissed',
+        won: 'refused to read it, and the sage saw why',
+        lost: 'refused to read it, and offended the sage',
       },
     },
   },
@@ -673,17 +670,12 @@ export const VEILED_CONSULTATION_TEMPLATE: UnifiedActionTemplate = withEncounter
 
   narrativeTemplates: {
     initiation:
-      'A mage-scholar brings a sealed text that only someone who holds both the Arcane Sage ' +
-      'and the Oracle reputations can read properly — the formal structure and the living ' +
-      'consequence simultaneously. The sage has been waiting for the right reader. {title} ' +
-      'is the one they calculated it had to be.',
+      'A sage has a working that would bring water to a dry valley, and is afraid of one line in ' +
+      'it. It takes somebody known both for magic and for seeing true to read it.',
     success:
-      'The consultation resolved — through plain reading, strategic withholding, or outright ' +
-      'refusal. Whatever the mode, the sage received something from the encounter that will ' +
-      'change the direction of their work.',
+      'The sage knew more than before, and so did {actor}, and it was not the same thing.',
     failure:
-      'The consultation did not complete cleanly. The text\'s second layer resisted, or the ' +
-      'approach failed under the sage\'s professional attention.',
+      'The reading went wrong, and the sage\'s village is still waiting.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

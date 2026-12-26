@@ -749,7 +749,7 @@ export function phaseEncounterVisibility(
         id: `evt_enc_vis_unified_${action.actorId}_${stepIndex}_${tick}`,
         tick,
         type: 'journey_beat',
-        message: `${agentNode.name} enters ${encounterName} step ${stepIndex + 1}`,
+        message: `${agentNode.name} goes on with ${encounterName}, part ${stepIndex + 1}.`,
         significance: courtPosition === 'retinue' ? 0.7 : 0.4,
         actorId: action.actorId,
       });
@@ -856,7 +856,7 @@ export function phaseEncounterVisibility(
         id: `evt_enc_aftermath_${action.actorId}_${tick}`,
         tick,
         type: 'journey_beat',
-        message: `${agentNode.name} lives with the aftermath of ${encounterName}`,
+        message: `${agentNode.name} has come through ${encounterName}, and lives with what it left.`,
         significance: courtPosition === 'retinue' ? 0.7 : 0.4,
         actorId: action.actorId,
       });

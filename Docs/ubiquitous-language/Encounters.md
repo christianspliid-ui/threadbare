@@ -130,6 +130,16 @@ PATH is the one category that carries **no magnitude**. Gains and losses render 
 
 ---
 
+### Name Scene
+
+**Aliases:** a name gets around
+**Also see:** `[[Encounter Seed]]`, `[[Reputation Tally]]`
+**Status:** canonical
+
+A scene written for a mortal with one earned reputation ("the Steadfast Builder"), brought to a held mortal once they earn it. Its header says "A name gets around" and who is called what. One at a time over all held mortals (`NAME_SCENE_MIN_TICKS_APART`). Code anchors: `src/engine/nameScenes.ts`, `src/data/name-scene-content.ts`, `src/engine/reputationFit.ts`.
+
+---
+
 ### Encounter Seed
 
 **Aliases:** Pending Seed, Seed

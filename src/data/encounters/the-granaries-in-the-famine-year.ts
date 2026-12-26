@@ -328,6 +328,7 @@ const GRANARIES_OPENED_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 14,
           priority: 1.15,
+          labelFitsFamily: true,
           seedLabel: 'The rivals who circle the generous house',
         },
       ],

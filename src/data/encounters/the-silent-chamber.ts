@@ -24,6 +24,8 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { THE_KITCHEN_BOOK_ID } from './name-sequels';
+import { READING_LOST, BURNING_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -68,27 +70,22 @@ const step0TheDoor: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The guild had been censured three years ago. The ruin was the specific kind that ' +
-    'comes from institutional dissolution rather than fire or siege — walls intact, ' +
-    'roof partially standing, but the vacancy of a place whose purpose ' +
-    'had been officially removed. The guild\'s sign was still mounted above the main ' +
-    'arch, because nobody had been assigned to take it down.\n\n' +
-    'The chamber was at the end of the inner corridor, behind a door that had not ' +
-    'been forced and had not been opened by the investigators who had processed the ' +
-    'ruin after the censure. The mechanism yielded when {title} approached it, which ' +
-    'it had not done for anyone else, which was the point: the guild had built the ' +
-    'lock to open for the kind of practitioner the guild itself had most worked to ' +
-    'silence.\n\n' +
-    'Inside: a single lantern that guttered and held, the way lanterns in chambers ' +
-    'like this one do when the chamber expects to be entered. A manuscript on a ' +
-    'low stone plinth, bound in undyed leather. Dust motes in the lantern light, ' +
-    'suspended. The chamber had been waiting.',
-  successAfterimage: 'The mechanism yielded. The lantern held. The manuscript on its plinth.',
-  failureAfterimage: 'The chamber\'s threshold resisted — not entirely, but enough to make the entry feel uncertain.',
-  successAtCostAfterimage: 'The chamber opened, and the lantern flame bent toward {actor}.',
-  criticalSuccessAfterimage: 'The manuscript, and what the guild had buried in it, stood clear at once.',
-  criticalFailureAfterimage: 'The chamber blurred into dust and guttering light, and {actor} chose half-blind.',
-  purposeLine: 'Face the manuscript',
+    'The guild had been closed by decree three years ago. Its sign still hung over the arch, ' +
+    'because taking it down had been nobody\'s job. The walls were sound and half the roof was ' +
+    'in.\n\n' +
+    'At the end of the inner passage was a door that the inspectors had written down as ' +
+    '"jammed". It had no handle and no keyhole. It opened when {actor} put a hand on it.\n\n' +
+    'The guild had made that lock for one kind of person: the kind it had been closed for ' +
+    'teaching. People like the {title}. Inside there was a lamp, lit, and a stone stand with a ' +
+    'book on it. Nobody had been in here for three years. The lamp was full.',
+  successAfterimage: '{actor} went in. The door stayed open behind {them}.',
+  failureAfterimage: '{actor} went in. The door swung half shut, and the lamp dipped.',
+  successAtCostAfterimage: '{actor} went in. The lamp flame leaned toward {them} and stayed that way.',
+  criticalSuccessAfterimage:
+    '{actor} knew the hand on the cover. The guild\'s last master had written this, and had meant ' +
+    'it to be found.',
+  criticalFailureAfterimage: '{actor} went in and the door shut. It took an hour to find out that it would open again.',
+  purposeLine: 'Enter the hidden room',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `revelation_discretion`; the Repertoire fills the rest of the hand.
   nudges: [
@@ -98,10 +95,10 @@ const step0TheDoor: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'positive' },
-      effectLine: 'Show them the careful hand that bound these pages. Work this careful argues for reading it.',
+      effectLine: 'Show them how carefully the book was bound. Work this careful argues for reading it.',
       bandProse: {
-        success: '{actor} traced the binding, and opened the first page.',
-        failure: '{actor} touched the binding, and the leather felt cold.',
+        success: '{actor} ran a thumb along the stitching. Somebody had wanted this to last.',
+        failure: '{actor} touched the cover, and the leather was cold.',
       },
     },
     {
@@ -110,10 +107,10 @@ const step0TheDoor: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'negative' },
-      effectLine: 'Remind them why the guild was silenced. A buried truth argues for the flame.',
+      effectLine: 'Remind them why the guild was closed. A danger this old argues for burning it.',
       bandProse: {
-        success: '{actor} remembered the censure, and reached for the lantern.',
-        failure: '{actor} thought of the censure, and the manuscript still called.',
+        success: '{actor} remembered what the guild had been closed for, and looked at the lamp.',
+        failure: '{actor} remembered what the guild had been closed for, and wanted to read about it.',
       },
     },
   ],
@@ -132,22 +129,17 @@ const step1ReadTheLore: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} paid the cost of attention and let the knowledge ' +
-    'arrive. Not gently — the manuscript was forbidden because it was true, and ' +
-    'true things of this kind arrive with the weight of information ' +
-    'that changes the shape of what you knew before. The {title} paid the essence ' +
-    'that the chamber demanded and let the text in.\n\n' +
-    'The lantern held for as long as the reading took. When {actor} rose from the ' +
-    'plinth, the knowledge was already beginning to settle into the places where ' +
-    'understanding goes when it arrives in this form — not stored, not filed, ' +
-    'but structural. The kind of knowing that cannot be unknowed. The chamber ' +
-    'did not let them leave unchanged, because the chamber had been built precisely ' +
-    'to ensure that any {title} who entered it would leave carrying something the ' +
-    'guild had meant to bury.',
+    '{actor} opened the book. It was in several hands, and it was very plain. It explained how ' +
+    'to put a thing out of the world: a door, a sound, a person\'s name. It explained how to do ' +
+    'it so that nobody would remember there had been one.\n\n' +
+    'On the last page was a list of what the guild had put out, and who had paid for it. The ' +
+    'decree that closed the guild had been signed by four people. Two of them were on the list.\n\n' +
+    'The words did not want to stay read. They slid. {actor} went back to the first page and ' +
+    'began to learn it by heart.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The reading done. The knowledge structural. The chamber let them leave.',
-  failureAfterimage: 'The text was read but something in the reception was incomplete — the knowledge partial, not structural.',
+  successAfterimage: '{actor} closed the book and still had it, every page.',
+  failureAfterimage: '{actor} closed the book and had the list of names, and scraps of the rest.',
 };
 
 const step1DestroyUnread: ActionStep = {
@@ -162,21 +154,17 @@ const step1DestroyUnread: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} turned toward the lantern rather than the plinth — toward ' +
-    'the ending rather than the reading. The {title} brought the flame to the ' +
-    'manuscript\'s binding, which caught as undyed leather catches, without drama, ' +
-    'just commitment. The pages were thorough and uniform, the way pages burn when ' +
-    'they have been written by someone who knew what they were writing and did not ' +
-    'protect their work against fire, because the protection was always supposed ' +
-    'to be the locked door.\n\n' +
-    '{actor} walked out with clean hands and colder. The chamber\'s lantern had ' +
-    'gone out on its own when the burning finished. The ruin behind them was ' +
-    'the same ruin it had been before, except that the thing the guild had meant ' +
-    'to preserve inside its most careful lock was now ash on a stone plinth.',
+    '{actor} read one page, which was enough to know what the rest was. It explained how to put ' +
+    'a thing out of the world so that nobody would remember there had been one.\n\n' +
+    '{They} lifted the lamp off its hook. The people who hid this had thought that burning it ' +
+    'would be a crime. They might have been right. They had also left it lit and waiting, for ' +
+    'the next person the door would open to.\n\n' +
+    'The leather caught slowly. The pages did not catch at all at first, and the lamp began to ' +
+    'gutter as if somebody were breathing on it.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The pages burned. Clean hands. The lantern out when the work was done.',
-  failureAfterimage: 'The burning was begun but the manuscript resisted — what was left was partial ash and something that hadn\'t quite finished.',
+  successAfterimage: 'It burned to the boards. The lamp went out by itself when the last page did.',
+  failureAfterimage: 'The lamp went out first. Half the book was left, and it was the second half.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -194,38 +182,41 @@ const step1Branch: ActionStepBranch = {
 
 const READ_AFTERMATH = {
   overview:
-    'What the manuscript had contained was not the kind of knowledge that improved ' +
-    'circumstances by existing — it explained something about the guild\'s censure ' +
-    'that the guild\'s censurers had decided the world was better off not knowing. ' +
-    'The {title} now knew it. This was not comfortable. It was also not reversible. ' +
-    'The remnant guild — the people who had scattered when the institution was dissolved ' +
-    'and who still met in irregular locations to mourn what they had been — had ways ' +
-    'of learning when the chamber had been opened. They would learn. The question ' +
-    'of what they would do about a {title} who carried their buried text was one ' +
-    'that would answer itself in time.',
+    '{actor} carries a banned book in {their} head and cannot put it down. {They} woke one night ' +
+    'sure that there had been a fourth chair at the table.\n\n' +
+    'The guild\'s people still meet, in kitchens, a few at a time. The door had been made to tell ' +
+    'them if it opened. They know somebody has read the book. They would like to know if it was ' +
+    'the right person.',
   changes: [
     {
       id: 'read_knowledge_structural',
       kind: 'reputation' as const,
-      title: 'The Silenced Manuscript',
-      detail: 'Carried now in a mind the guild had already declared invalid. The remnant guild will find out.',
+      title: 'The Guild\'s Hidden Book',
+      detail:
+        '{actor} knows it by heart: how to put a thing out of the world, and who paid the guild to ' +
+        'do it.',
       polarity: 'mixed' as const,
     },
     {
       id: 'read_guild_investigation',
       kind: 'future_hook' as const,
-      title: 'The Remnant Guild',
-      detail: 'They have ways of knowing when the chamber was entered. What they do about it will depend on what they decide the {title} means to do with the text.',
+      title: 'What Is Left of the Guild',
+      detail:
+        'The guild\'s last members know that the door has opened, and are looking for whoever went ' +
+        'through it.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The knowledge is structural now. The remnant guild will know the chamber was opened. Choose what you do with what was buried there.',
+    '{actor} has the book by heart, with two powerful names in it. What is left of the guild is ' +
+    'looking for {them}.',
   reactions: [
     {
       id: 'read_react_hold',
-      label: 'Hold the knowledge without acting on it yet.',
-      intent: 'The text was forbidden because it was true. Let it settle before deciding what truth requires.',
+      label: 'Say nothing about it yet.',
+      intent:
+        'Two of the people who closed the guild are on that list. Let {actor} think before {they} ' +
+        'speak{s}.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -236,13 +227,13 @@ const READ_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'forbidden_contact' as const,
           severity: 0.55,
-          label: 'carries the silenced text — the censured guild\'s buried knowledge is now structural',
+          label: 'knows the closed guild\'s hidden book by heart, and the names in it',
           revealFamilies: ['veil.inquisition', 'guild', 'forbidden_knowledge'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} read the silenced manuscript in the censured guild\'s locked chamber. The knowledge is structural now. The remnant guild has begun to notice.',
+          message: '{actor} has been inside the closed guild\'s ruin, and came out quiet.',
           significance: 0.7,
         },
         {
@@ -250,14 +241,15 @@ const READ_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 35,
           priority: 0.8,
-          seedLabel: 'The remnant guild learns someone opened the chamber',
+          labelFitsFamily: true,
+          seedLabel: 'What is left of the closed guild has found out who opened the door',
         },
       ],
     },
     {
       id: 'read_react_share',
-      label: 'Bring the knowledge forward into the world.',
-      intent: 'The guild buried this because it was true. The act of silencing is itself a record. Give the text back to the world that was meant not to have it.',
+      label: 'Tell people what is on the last page.',
+      intent: 'Two of the judges had been customers. People should know that.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -272,7 +264,9 @@ const READ_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} read the silenced text and then shared it. The guild\'s burial is undone. The remnant guild has a specific kind of problem now.',
+          message:
+            '{actor} has said aloud who paid the closed guild, and two of the names had signed the ' +
+            'decree against it.',
           significance: 0.75,
         },
         {
@@ -284,42 +278,42 @@ const READ_AFTERMATH = {
       ],
     },
   ],
+  byOutcome: READING_LOST,
 } as const;
 
 const DESTROY_AFTERMATH = {
   overview:
-    'The chamber had been built to ensure the manuscript survived. The {title} had ' +
-    'come in and done the thing the guild\'s censurers had decided not to do, which ' +
-    'was simply end it. The remnant guild, when they learned the chamber had been ' +
-    'entered and the manuscript destroyed, would have a reaction that was more ' +
-    'complicated than relief and more complicated than grief — the ' +
-    'response of people who had watched their institution collapse and had held ' +
-    'onto one buried thing as a last record of what they had been, and now ' +
-    'did not have even that. Whether they would forgive the {title} for taking it ' +
-    'was a question that would take time to answer.',
+    'The guild\'s people still meet, in kitchens, a few at a time. The door had been made to tell ' +
+    'them if it opened, and one of them walked all night to see. She found a stone stand with ' +
+    'ash on it.\n\n' +
+    'They had lost their hall, their sign and their trade, and they had told each other that at ' +
+    'least there was still the book. Now some of them are weeping and one or two are sleeping ' +
+    'better. They have not agreed on what to say to {actor}.',
   changes: [
     {
       id: 'destroy_clean_hands',
       kind: 'reputation' as const,
-      title: 'The Destroyed Manuscript',
-      detail: 'Gone. The guild\'s censurers didn\'t do it. The {title} did. The remnant guild has a specific grief now.',
+      title: 'The Burned Book',
+      detail: 'Nobody will learn to put a thing out of the world from that book again. {actor} burned it.',
       polarity: 'mixed' as const,
     },
     {
       id: 'destroy_rehabilitation_opening',
       kind: 'future_hook' as const,
-      title: 'A Cautious Voice',
-      detail: 'Someone has noticed that the {title} went into the chamber and came out having ended rather than continued what was buried there.',
+      title: 'What Is Left of the Guild',
+      detail:
+        'The guild\'s last members know who burned their book. They are split over whether to thank ' +
+        '{actor}.',
       polarity: 'gain' as const,
     },
   ],
   reactionPrompt:
-    'The manuscript is ash. The remnant guild is going to have feelings about this. Choose how to hold the aftermath.',
+    'The book is ash. The guild\'s last members know who did it and cannot agree on how they feel.',
   reactions: [
     {
       id: 'destroy_react_step_back',
-      label: 'Step back and let the remnant guild process it.',
-      intent: 'The act is done and cannot be undone. Give the remnant guild the space to react without the {title} visible in it.',
+      label: 'Leave them to mourn it.',
+      intent: '{actor} is the last person they want to see this month.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -333,23 +327,25 @@ const DESTROY_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#guild_errand'] },
+          templateId: THE_KITCHEN_BOOK_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 40,
           priority: 0.7,
-          seedLabel: 'A cautious voice offers a path back to standing',
+          seedLabel: 'One of the guild\'s last members has lit a candle for whoever burned the book',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} entered the silent chamber and burned the manuscript unread. The remnant guild knows. Whether this is forgiveness or its opposite has not been decided.',
+          message: 'The closed guild\'s hidden book has been burned. {actor} smelled of smoke for a week.',
           significance: 0.65,
         },
       ],
     },
     {
       id: 'destroy_react_approach_guild',
-      label: 'Approach the remnant guild directly.',
-      intent: 'The act deserves an explanation, or at least an acknowledgment. Face what was done rather than leaving it at a distance.',
+      label: 'Go and tell them why.',
+      intent: 'It was theirs. They should hear it from the one who did it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -359,12 +355,15 @@ const DESTROY_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} approached the remnant guild after burning their buried text. The conversation that followed was not comfortable and was not nothing.',
+          message:
+            '{actor} sat in a kitchen with the last of a closed guild and told them why {they} burned ' +
+            'their book. Nobody threw anything.',
           significance: 0.6,
         },
       ],
     },
   ],
+  byOutcome: BURNING_LOST,
 } as const;
 
 
@@ -475,14 +474,14 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_SILENT_CHAMBER_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.veil.the_silent_chamber',
   stakes: {
-    goal: 'read the buried manuscript in the sealed chamber',
-    risk: 'come out with only scraps of the forbidden text',
-    won: 'read the buried manuscript and kept what it held',
-    lost: 'read the manuscript but kept only scraps of it',
+    goal: 'settle what becomes of the guild\'s hidden book',
+    risk: 'come out with only scraps of the hidden book',
+    won: 'learned the guild\'s hidden book by heart',
+    lost: 'kept only scraps of the guild\'s hidden book',
     arms: {
       negative: {
-        won: 'burned the buried manuscript unread',
-        lost: 'left the manuscript half-burned on its plinth',
+        won: 'burned the guild\'s hidden book',
+        lost: 'left the guild\'s hidden book half burned',
       },
     },
   },
@@ -510,16 +509,12 @@ export const THE_SILENT_CHAMBER_TEMPLATE: UnifiedActionTemplate = withEncounterC
 
   narrativeTemplates: {
     initiation:
-      'In the ruins of a censured guild, a chamber opens for {title} that has refused ' +
-      'every other visitor. Inside: a single lantern, a manuscript the guild buried ' +
-      'rather than destroyed, and the specific silence of a lock built to open for ' +
-      'the kind of practitioner the guild most worked to silence.',
+      'In the ruins of a guild that was closed by decree there is a door that will not open. It ' +
+      'opens for the {title}.',
     success:
-      'The chamber was entered and left changed. Either the manuscript was read and ' +
-      'its knowledge is now structural, or the manuscript is ash and the lantern is out.',
+      '{actor} came out of the ruin, and the door behind {them} was a wall again.',
     failure:
-      'The chamber\'s threshold was crossed but something in the engagement ' +
-      'was incomplete — the knowledge partial or the burning unfinished.',
+      '{actor} came out of the ruin with the thing half done.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

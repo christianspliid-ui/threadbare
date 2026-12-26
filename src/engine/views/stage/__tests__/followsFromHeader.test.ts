@@ -30,6 +30,10 @@ describe('a sequel scene says what it follows from', () => {
     expect(followsFromHeader(chosen('{cast:tessaly} surveillance'), 'Kael')).toEqual({});
   });
 
+  it('says nothing when the scene is not the story the label tells', () => {
+    expect(followsFromHeader({ ...chosen('The loan falls due'), seedLabelTellsAnotherStory: true }, 'Kael')).toEqual({});
+  });
+
   it('a seed the engine planted for itself gets no line', () => {
     expect(followsFromHeader({ spawnedFromSeedId: 'apotheosis_ind_1_300', spawnedFromSeedLabel: 'A mortal stands at the threshold of apotheosis' }, 'Kael')).toEqual({});
     expect(followsFromHeader({ spawnedFromSeedId: 'catalyst_x_ind_1_40', spawnedFromSeedLabel: 'the wake of Create an item' }, 'Kael')).toEqual({});

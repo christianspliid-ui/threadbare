@@ -257,6 +257,17 @@ describe('gatherNarrativeContext', () => {
     expect(ctx.titles).toContain('The Unyielding');
   });
 
+  it('puts the reputation a scene was written for first', () => {
+    const g = createTestGraph();
+    const id = 'trait.reputation.stone.positive';
+    g.addNode({ id, type: 'trait', name: 'Steadfast Builder', properties: { subcategory: 'reputation' } });
+    g.addEdge({ id: 'e_builder', source: 'agent_1', target: id, type: 'has_trait', properties: { level: 1 } });
+
+    expect(gatherNarrativeContext(g, 'agent_1').titles[0]).toBe('The Unyielding');
+    expect(gatherNarrativeContext(g, 'agent_1', undefined, undefined, undefined, undefined, undefined, { requiredTargetTraits: [id] }).titles)
+      .toEqual(['Steadfast Builder', 'The Unyielding']);
+  });
+
   it('resolves female pronouns', () => {
     const g = createTestGraph();
     const ctx = gatherNarrativeContext(g, 'agent_1');
@@ -855,6 +866,12 @@ describe('enrichProse — scene cast placeholders (THR-696)', () => {
     const ctx = createMinimalContext({ cast });
     expect(enrichProse('{cast:gate_captain} watches {cast:suspect_courier}.', ctx))
       .toBe('Captain Merrow watches Harried Courier.');
+  });
+
+  it('opens a sentence with a capital when the person is only known by a trade', () => {
+    const ctx = createMinimalContext({ cast: { sage: { name: 'the Sage', role: 'scholar', reused: false } } });
+    expect(enrichProse('{cast:sage} sat down. "{cast:sage} is tired," said {cast:sage}.\n\n{cast:sage} left.', ctx))
+      .toBe('The Sage sat down. "The Sage is tired," said the Sage.\n\nThe Sage left.');
   });
 
   it('strips an undeclared key and warns — an authoring error, not a runtime state', () => {

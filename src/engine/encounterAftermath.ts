@@ -166,6 +166,7 @@ import {
 import { computeAxisLeans, chooseAlignedReaction } from './encounters/reactionChooser';
 import { getAxisByReach, reachToAxisId } from '../types/axisRegistry';
 import type { AxiologicalProfile } from '../types/agent';
+import { nameThoseInTheEnding } from './endingNames';
 import { isPlaceNode, isLocationNode } from './sublocationShape';
 // THR-1462 — $here's location walk, shared with the chip-anchor half so the chip a
 // consequence draws points at the node the effect wrote to. One rule, two readers.
@@ -298,6 +299,16 @@ function alreadyAppliedRefusal(
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+/**
+ * An edge id nothing holds yet. A story's own outcome and the player's answer under it can both
+ * tire the same mortal on one tick, and an id made of mortal, condition and tick then named two edges.
+ */
+function freeEdgeId(graph: WorldGraph, wanted: string): string {
+  let id = wanted;
+  for (let copy = 2; graph.getEdge(id); copy++) id = `${wanted}_${copy}`;
+  return id;
+}
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -1166,7 +1177,7 @@ function applyBondEdge(
 export function applyEncounterAftermathReaction(
   state: GameState,
   action: UnifiedAction | undefined,
-  reaction: EncounterAftermathReaction,
+  authoredReaction: EncounterAftermathReaction,
   tick: number,
   runtime: SimulationRuntime,
   /**
@@ -1194,6 +1205,7 @@ export function applyEncounterAftermathReaction(
   if (!runtime) {
     throw new Error('[encounterAftermath] runtime is required — programming error, not a data error');
   }
+  const reaction = nameThoseInTheEnding(state, action, authoredReaction, tick, runtime);
 
   let nextRecentEvents = state.recentEvents;
   let nextTickEvents = state.tickEvents;
@@ -1855,6 +1867,7 @@ export function applyEncounterAftermathReaction(
           sourceReactionId: reaction.id,
           encounterFamily: effect.encounterFamily,
           templateId: effect.templateId,
+          ...(effect.labelFitsFamily ? { labelFitsFamily: true } : {}),
           // THR-1488: the query travels with the seed and is resolved when the seed
           // comes due, not here. Planting a drawn id would freeze the family as it
           // stood twenty ticks before the sequel is owed.
@@ -1873,7 +1886,7 @@ export function applyEncounterAftermathReaction(
           id: `${seed.seedId}_planted`,
           tick,
           type: 'narrative',
-          message: `A thread has been planted: ${effect.seedLabel}`,
+          message: `This will come back: ${effect.seedLabel}`,
           significance: 0.5,
           actorId: seed.targetAgentId,
         };
@@ -2384,11 +2397,12 @@ export function applyEncounterAftermathReaction(
           reliability: effect.reliability ?? 0.8,
         };
         nextIntelligenceRecords = [...nextIntelligenceRecords, record];
+        const learner = state.graph.getNode(agentId)?.name ?? 'Somebody';
         const intelEvent: TickEvent = {
           id: `${record.recordId}_acquired`,
           tick,
           type: 'narrative',
-          message: `Intelligence acquired: ${effect.label}`,
+          message: `${learner} has found something out: ${effect.label}`,
           significance: 0.6,
           actorId: agentId,
         };
@@ -2678,7 +2692,7 @@ export function applyEncounterAftermathReaction(
           tick,
           intensity: effect.intensity,
           durationTicks: effect.durationTicks,
-          edgeId: `has_trait_${resolvedId}_${effect.conditionTraitId}_${tick}_${i}`,
+          edgeId: freeEdgeId(state.graph, `has_trait_${resolvedId}_${effect.conditionTraitId}_${tick}_${i}`),
           edgeProperties: { sourceEncounterId: encounterId, sourceReactionId: reaction.id },
           onApplied: ({ intensity, durationTicks }) => {
             const targetNode = state.graph.getNode(resolvedId)!;
@@ -3058,7 +3072,7 @@ export function applyEncounterAftermathReaction(
         // Apply the condition once per stack
         const caEdgeIds: string[] = [];
         for (let s = 0; s < caStackCount; s++) {
-          const caEdgeId = `has_trait_${resolvedId}_${effect.templateId}_${tick}_${i}_s${s}`;
+          const caEdgeId = freeEdgeId(state.graph, `has_trait_${resolvedId}_${effect.templateId}_${tick}_${i}_s${s}`);
           state.graph.addEdge({
             id: caEdgeId,
             source: resolvedId,

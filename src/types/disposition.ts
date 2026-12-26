@@ -30,6 +30,8 @@ export interface InteractionRecord {
   targetMove: 'cooperate' | 'defect';
   context: string; // action template ID
   stakes: 'low' | 'high';
+  /** The Chronicle line that told it (`phraseId`), so the same mortal is not given it twice. */
+  told?: string;
 }
 
 // ─── Dilemma Events ──────────────────────────────────────────────
@@ -159,6 +161,15 @@ export const INTERACTION_LOG_CAP = 10;
 /** Stakes threshold above which a dilemma triggers narrative event */
 export const DILEMMA_STAKES_THRESHOLD = 0.3;
 
+/** Ticks two people leave each other alone after their dealings, so a tie moves a few times in an age. */
+export const DILEMMA_PAIR_REST_TICKS = 96;
+
+/** Above this the Chronicle line is about something serious (`*.medium` in `DILEMMA_STAKES_PROSE`)... */
+export const DILEMMA_STAKES_WORD_MEDIUM = 0.5;
+
+/** ...and above this about something that changes a life (`*.high`). */
+export const DILEMMA_STAKES_WORD_HIGH = 0.6;
+
 /** Base stakes floor — every dilemma candidate gets this minimum to enable non-gold/non-iron spheres */
 export const STAKES_BASE = 0.15;
 
@@ -191,13 +202,13 @@ export const STAKES_TERRITORY_CONTROL = 0.3;
 // ─── Dilemma Outcome Effects ────────────────────────────────────
 
 /** Sentiment boost for mutual trust outcome */
-export const DILEMMA_MUTUAL_TRUST_SENTIMENT = 0.15;
+export const DILEMMA_MUTUAL_TRUST_SENTIMENT = 0.04;
 
 /** Bond strength boost for mutual trust outcome */
-export const DILEMMA_MUTUAL_TRUST_STRENGTH = 0.1;
+export const DILEMMA_MUTUAL_TRUST_STRENGTH = 0.02;
 
 /** Sentiment penalty for betrayal outcome */
-export const DILEMMA_BETRAYAL_SENTIMENT = -0.4;
+export const DILEMMA_BETRAYAL_SENTIMENT = -0.15;
 
 /** Sentiment penalty for mutual distrust outcome */
-export const DILEMMA_MUTUAL_DISTRUST_SENTIMENT = -0.1;
+export const DILEMMA_MUTUAL_DISTRUST_SENTIMENT = -0.04;

@@ -6,6 +6,11 @@ code:
   - src/engine/godsHandWeight.ts
   - src/engine/cardDeck.ts
   - src/engine/unifiedActionResolution.ts
+  - src/engine/encounterFilterPipeline.ts
+  - src/engine/encounterSeeding.ts
+  - src/engine/reputationFit.ts
+  - src/engine/nameScenes.ts
+  - src/data/encounters/name-sequels.ts
   - src/engine/views/stage/**
   - src/data/nudge-constants.ts
   - src/data/nudge-card-library.ts
@@ -28,6 +33,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 - **The hand** is at most five picture cards, one per job (better odds, a floor, no disaster, an urge and so on), dealt from the god's deck plus cards the scene wrote itself plus two for the kind of moment.
 - **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three and you keep one; a claimed place gives one. So winning stories and holding places change later hands.
 - **Outcomes feed everything else**: a loss wears the mortal (mortals), feeds the Doom (age-and-winning), and should leave a mark or plant a sequel; a win with the god's hand in it counts toward Legend; an ending can plant a return that must come back inside the age (loops).
+- **A scene fits its mortal.** A scene written for a reputation or a trade is only drawn for a mortal who has it (`src/engine/reputationFit.ts`), so earning a name opens scenes. Won stories earn a name (one or two are enough); "the Renowned" comes from strength and needs a well-known deed beside it. The name then brings its scene (`src/engine/nameScenes.ts`), one at a time and never the same scene for two mortals. Eight of them come back as a scene of their own that opens on what the player chose (`src/data/encounters/name-sequels.ts`). A sequel drawn from a family only claims to be the earlier choice when its seed says any scene of that family tells it (`labelFitsFamily`), as grudges do.
 - **The clock stops** for a step and the answer arrives after the world has turned a little.
 
 ## Decided
@@ -50,6 +56,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 - Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
 - Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.
 - Loss: `FINAL_STEP_FAILURE_LOSES`.
+- Fit: `REPUTATION_FIT_ENABLED`, `RENOWNED_SCENE_NAME_LEVEL`, `NAME_SCENE_MIN_TICKS_APART` (`src/data/name-scene-content.ts`), and the names' price `REPUTATION_LEVEL_1_THRESHOLD`.
 
 ## How it is measured
 

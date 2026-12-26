@@ -61,26 +61,13 @@ import {
 } from '../data/rival-scheme-config';
 import { readResources } from './resourceEconomy';
 import { INTEL_RELIABILITY_FLOOR } from './intelligence';
-import {
-  computeStakes,
-  resolveDilemma,
-  applyDilemmaEffects,
-  logInteraction,
-} from './disposition';
-import {
-  DILEMMA_STAKES_THRESHOLD,
-  DEFAULT_REPUTATION,
-} from '../types/disposition';
+import { phaseDilemmaDetection } from './dilemmaPhase';
+import { DEFAULT_REPUTATION } from '../types/disposition';
 import { buildNarrativeContext } from './contextBuilder';
 import { resetNarrativeEventCounter } from './narrative';
 import type { NarrativeEvent, NarrativeEventType, ChronicleEntry } from '../types/narrative';
 import {
-  DILEMMA_STAKES_PROSE,
-  DILEMMA_ADJ_POOL,
-  DILEMMA_NOUN_POOL,
-  DILEMMA_VERB_POOL,
 } from '../data/narrative-content';
-import { pickWithRepetitionGuard } from './proseSelection';
 import { phaseAgentLifecycle, resetLifecycleCounter } from './agentLifecycle';
 import { emitTrace, emitTiming, emitPhaseTiming, getTimingTraces, isProfilingEnabled, isTracingEnabled } from './traceBuffer';
 import { phaseDominion, afterSpherePressure, raidAllowanceLeft, recordRaidLanding } from './phaseDominion';
@@ -218,6 +205,7 @@ import { pruneResolvedActions } from './resolvedActionRetention';
 import { recordStoryChapterEnd } from './attentionCadence';
 import { noteFirstPathRecall } from './firstPath';
 import { noteFirstThread } from './firstThread';
+import { noteEarnedNames } from './nameScenes';
 import { stampStakesContexts } from './encounters/stakesLine';
 import { getUnifiedTemplateById as getStakesTemplateById } from '../data/unified-action-templates';
 import type { ChapterRecord } from '../types/chapterRecord';
@@ -300,7 +288,7 @@ import { resetOpCounter } from './graphOpExecutor';
 import { _resetNpcCounter } from './npcSeeding';
 import { resetConditionCounter } from './spellActivation';
 import { resetPremonitionCounter } from './premonitionActions';
-import { fixIndefiniteArticles, withIndefiniteArticle } from '../lib/indefiniteArticle';
+import { withIndefiniteArticle } from '../lib/indefiniteArticle';
 
 // ─── Legacy Decision Cache (backward-compat shim for tests) ───────
 //
@@ -1389,176 +1377,6 @@ export function phaseEncounterProgressionV2(state: GameState, runtime?: Simulati
   };
 }
 
-
-// ─── Phase 2.5: Dilemma Detection ──────────────────────────────────────
-
-/** Map Creation Sphere to Reach Domain for dilemma stakes computation */
-// THR-1359: `life` mapped to `flesh`, the retired 9th Reach, so this live tick
-// phase fed a non-`ReachDomain` into `computeStakes`. Remapped to `heart`, the
-// pairing `SPHERE_DOMAIN_AFFINITY` in `scry.ts` already asserts (heart → life).
-// Behaviour is unchanged today: `computeStakes` special-cases only gold and iron,
-// so `flesh` and `heart` both fall through to the base floor.
-const SPHERE_TO_DOMAIN = {
-  force: 'iron',
-  matter: 'gold',
-  energy: 'veil',
-  life: 'heart',
-  mind: 'shadow',
-  spirit: 'heart',
-  time: 'star',
-  entropy: 'shadow',
-} as const;
-
-export function phaseDilemmaDetection(state: GameState): Partial<GameState> {
-  const events: TickEvent[] = [];
-  const graph = state.graph;
-
-  // Scan tick events for agent_action_resolved events
-  const resolvedEvents = state.tickEvents.filter(e => e.type === 'agent_action_resolved');
-
-  // Within-tick deduplication guard for dilemma prose (THR-456)
-  const dilemmaProseUsed = new Set<string>();
-
-  for (const event of resolvedEvents) {
-    // Get all individual actors from the graph
-    const allActors = graph.getNodesByType('actor')
-      .filter(node => node.properties?.actorType === 'individual');
-
-    if (allActors.length < 2) continue;
-
-    // Find the actor whose name matches the event message
-    const rng = mulberry32(state.seed + state.tick * 41 + resolvedEvents.indexOf(event));
-    const actor = allActors.find(a => event.message.includes(a.name)) ?? allActors[Math.floor(rng() * allActors.length)];
-
-    // Pick a different actor as target
-    const otherActors = allActors.filter(a => a.id !== actor.id);
-    if (otherActors.length === 0) continue;
-    const targetActor = otherActors[Math.floor(rng() * otherActors.length)];
-
-    // Get cooperation strategies
-    const actorStrategy = (actor.properties?.cooperationStrategy ?? 'tit-for-tat') as any;
-    const targetStrategy = (targetActor.properties?.cooperationStrategy ?? 'tit-for-tat') as any;
-
-    // Look up relationship edge
-    let relationshipEdge = graph.getOutgoingEdges(actor.id, 'relates_to')
-      .find(e => e.target === targetActor.id);
-
-    if (!relationshipEdge) {
-      relationshipEdge = graph.getIncomingEdges(actor.id, 'relates_to')
-        .find(e => e.source === targetActor.id);
-    }
-
-    // Get interaction history from edge
-    const actorHistory = relationshipEdge?.properties?.interactionLog ?? [];
-    const targetHistory = relationshipEdge?.properties?.interactionLog ?? [];
-
-    // Map sphere to reach domain for stakes computation
-    const sphere = event.sphere ?? 'force';
-    const domain = SPHERE_TO_DOMAIN[sphere as keyof typeof SPHERE_TO_DOMAIN] ?? 'stone';
-    // THR-1359: coerced. The edge property bag is untyped, so this read is `{}` —
-    // an error that only became visible once the `flesh` domain above stopped being
-    // the first bad argument to `computeStakes`. Numeric at runtime either way.
-    const sentiment = Number(relationshipEdge?.properties?.sentiment ?? 0);
-    const isFactionLeader = actor.properties?.isFactionLeader === true || targetActor.properties?.isFactionLeader === true;
-    const isTerritory = false; // Simplified
-
-    const stakes = computeStakes(domain, sentiment, isFactionLeader, isTerritory);
-
-    // Only resolve as dilemma if stakes >= threshold
-    if (stakes < DILEMMA_STAKES_THRESHOLD) continue;
-
-    // Resolve the dilemma
-    const dilemma = resolveDilemma(
-      actor.id,
-      targetActor.id,
-      actorStrategy,
-      targetStrategy,
-      actorHistory,
-      targetHistory,
-      state.tick,
-      event.sphere ?? 'iron',
-      stakes,
-    );
-
-    // Apply effects to graph
-    const effects = applyDilemmaEffects(dilemma.outcome);
-
-    // Update relationship edge (sentiment and strength)
-    if (relationshipEdge) {
-      const newSentiment = Math.max(-1, Math.min(1, (relationshipEdge.properties?.sentiment ?? 0) + effects.sentimentDelta));
-      const newStrength = Math.max(0, (relationshipEdge.properties?.strength ?? 0.5) + effects.strengthDelta);
-      relationshipEdge.properties.sentiment = newSentiment;
-      relationshipEdge.properties.strength = newStrength;
-
-      // Log the interaction
-      const newLog = logInteraction(
-        relationshipEdge.properties?.interactionLog ?? [],
-        state.tick,
-        dilemma.actorMove,
-        dilemma.targetMove,
-        dilemma.context,
-        stakes,
-      );
-      relationshipEdge.properties.interactionLog = newLog;
-    }
-
-    // Update actor reputations
-    const actorNode = graph.getNode(actor.id);
-    if (actorNode) {
-      const newRep = Math.max(0, Math.min(1, (actorNode.properties?.reputationScore ?? DEFAULT_REPUTATION) + effects.actorRepDelta));
-      actorNode.properties.reputationScore = newRep;
-    }
-
-    const targetNode = graph.getNode(targetActor.id);
-    if (targetNode) {
-      const newRep = Math.max(0, Math.min(1, (targetNode.properties?.reputationScore ?? DEFAULT_REPUTATION) + effects.targetRepDelta));
-      targetNode.properties.reputationScore = newRep;
-    }
-
-    // Generate varied dilemma message using prose templates (with repetition guard — THR-456)
-    const stakesLevel = stakes > 0.6 ? 'high' : stakes > 0.3 ? 'medium' : 'low';
-    const templateKey = `${dilemma.outcome}.${stakesLevel}`;
-    const proseOptions = DILEMMA_STAKES_PROSE[templateKey];
-    const picked = proseOptions && proseOptions.length > 0
-      ? pickWithRepetitionGuard(proseOptions, rng, dilemmaProseUsed)
-      : null;
-    const template = picked?.text ?? null;
-
-    let message = template || `${actor.name} and ${targetActor.name}: ${dilemma.outcome.replace(/_/g, ' ')}`;
-
-    if (template) {
-      // Use word pools from narrative-content package
-      const adjPool = DILEMMA_ADJ_POOL;
-      const nounPool = DILEMMA_NOUN_POOL;
-      const verbPool = DILEMMA_VERB_POOL;
-
-      const adjIndex = Math.floor(rng() * adjPool.length);
-      const nounIndex = Math.floor(rng() * nounPool.length);
-      const verbIndex = Math.floor(rng() * verbPool.length);
-
-      message = template
-        .replace(/{actor}/g, actor.name)
-        .replace(/{target}/g, targetActor.name)
-        .replace(/{adj}/g, adjPool[adjIndex])
-        .replace(/{noun}/g, nounPool[nounIndex])
-        .replace(/{verb}/g, verbPool[verbIndex]);
-      message = fixIndefiniteArticles(message);
-    }
-
-    // Emit dilemma_resolved event
-    events.push({
-      id: nextEventId(),
-      tick: state.tick,
-      type: 'dilemma_resolved',
-      message,
-      sphere: event.sphere,
-      significance: Math.max(0.3, stakes),
-      actorId: event.actorId ?? actor.id,
-    });
-  }
-
-  return { tickEvents: [...state.tickEvents, ...events] };
-}
 
 interface DivineProximityCandidate {
   node: import('../types/graph').GraphNode;
@@ -3697,6 +3515,9 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
   // Phase 2b.1b: The First's own thread — once per bond, plant the seed for the scene
   // that brings the opening's premise back (`first-thread-stories.ts`).
   noteFirstThread(s);
+
+  // Phase 2b.1c: an earned name brings the scene written for it (`nameScenes.ts`).
+  noteEarnedNames(s);
 
   // Phase 2b.2: Encounter Visibility, pause-mode pass (THR-1715) — a pause-mode
   // mortal's encounter created by agent decision this tick gets its step-0

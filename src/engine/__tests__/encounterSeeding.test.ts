@@ -142,7 +142,7 @@ describe('evaluateEncounterSeeds', () => {
     // Should emit a spawn event
     const spawnEvent = result.tickEvents.find(e => e.id.includes('_spawned'));
     expect(spawnEvent).toBeDefined();
-    expect(spawnEvent!.message).toContain('bears fruit');
+    expect(spawnEvent!.message).toBe(`${seed.seedLabel}.`);
     expect(spawnEvent!.actorId).toBe('actor-1');
   });
 
@@ -220,10 +220,50 @@ describe('evaluateEncounterSeeds', () => {
     expect(spawned.actorId).toBe('actor-1');
     expect(spawned.source).toBe('system');
 
-    // Spawn event names the matched template (v2 message shape)
+    // The drawn scene is not the story the label tells: the label is reported as told out of
+    // sight, and the action is marked so its header does not claim an earlier choice comes due.
     const spawnEvent = result.tickEvents.find(e => e.id.includes('_spawned'));
-    expect(spawnEvent).toBeDefined();
-    expect(spawnEvent!.message).toContain('bears fruit');
+    expect(spawnEvent?.message).toBe(`Out of sight, it went on: ${seed.seedLabel}.`);
+    expect(spawned.seedLabelTellsAnotherStory).toBe(true);
+  });
+
+  it('keeps the label on a family-drawn scene when the author says any of the family tells it', () => {
+    const seed = makeSeed({ templateId: undefined, encounterFamily: 'broker.quest', eligibleAfterTick: 20, labelFitsFamily: true });
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const result = evaluateEncounterSeeds(state, 25, testRng());
+
+    const spawned = result.unifiedActions[result.unifiedActions.length - 1];
+    expect(spawned.seedLabelTellsAnotherStory).toBeUndefined();
+    expect(result.tickEvents.find(e => e.id.includes('_spawned'))?.message).toBe(`${seed.seedLabel}.`);
+  });
+
+  it('never prints a token only the first scene could fill', () => {
+    const seed = makeSeed({
+      templateId: undefined, encounterFamily: 'broker.quest', eligibleAfterTick: 20, seedLabel: '{cast:tessaly} keeps watch',
+    });
+    const result = evaluateEncounterSeeds(createMinimalGameState({ pendingEncounterSeeds: [seed] }), 25, testRng());
+    expect(result.tickEvents.map(e => e.message).join(' ')).not.toMatch(/[{}]/);
+  });
+
+  it('drops a scene an earned name brought once the mortal is known for the opposite', () => {
+    const seed = makeSeed({
+      seedId: 'seed_name_actor-1', templateId: 'reputation.stone.the_stones_judgement', encounterFamily: undefined, eligibleAfterTick: 20,
+    });
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const turned = 'trait.reputation.stone.negative';
+    state.graph.addNode({ id: turned, type: 'trait', name: 'Immovable Tyrant', properties: {} });
+    state.graph.addEdge({ id: 'e-turned', source: 'actor-1', target: turned, type: 'has_trait', properties: { level: 1 } });
+
+    const result = evaluateEncounterSeeds(state, 25, testRng());
+    expect(result.unifiedActions).toHaveLength(0);
+    expect(result.pendingEncounterSeeds).toHaveLength(0);
+  });
+
+  it('never draws a family scene written for a reputation the mortal does not have', () => {
+    const seed = makeSeed({ templateId: undefined, encounterFamily: 'reputation.iron', eligibleAfterTick: 20 });
+    const state = createMinimalGameState({ pendingEncounterSeeds: [seed] });
+    const result = evaluateEncounterSeeds(state, 25, testRng());
+    expect(result.unifiedActions).toHaveLength(0);
   });
 
   // THR-697 (Slice D): a family that resolves to zero eligible templates takes the
@@ -545,7 +585,7 @@ describe('applyEncounterAftermathReaction with encounter_seed effect', () => {
     // Should also emit a planted narrative event
     const plantedEvent = updated.tickEvents.find(e => e.id.includes('_planted'));
     expect(plantedEvent).toBeDefined();
-    expect(plantedEvent!.message).toContain('thread has been planted');
+    expect(plantedEvent!.message).toContain('This will come back');
     expect(plantedEvent!.message).toContain('The rival shrine confrontation');
   });
 
@@ -862,10 +902,10 @@ describe('the encounter_seed query site resolves and traces (THR-1488)', () => {
     ).toBeDefined();
     expect(empty!.site).toBe('encounter_seed');
 
-    // Fail-soft (NFP #4): the withered narrative event fires, and it names the family in
-    // the tag's own word rather than leaking `undefined` into player-facing prose.
+    // Fail-soft (NFP #4): the withered narrative event fires, and it says the
+    // matter went on without the mortal rather than leaking `undefined` into player-facing prose.
     const withered = result.tickEvents.find(e => e.id === 'seed_query_proof_family_ready');
-    expect(withered?.message).toContain('no such family');
+    expect(withered?.message).toMatch(/^Out of sight, it went on: /);
     expect(withered?.message).not.toContain('undefined');
   });
 

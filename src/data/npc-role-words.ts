@@ -15,6 +15,14 @@ export const FIRST_TRADE_ENABLED = true;
 /** Master switch for the `protagonist_role_fit` encounter filter stage. Off: it passes everything. */
 export const PROTAGONIST_ROLE_FIT_ENABLED = true;
 
+/** Off: a scene written for a reputation is drawn for any mortal again (`reputationFit.ts`). */
+export const REPUTATION_FIT_ENABLED = true;
+/**
+ * How well known a mortal must be for something they did before a scene greets them as famous.
+ * Renown itself is read from strength, and every held mortal has all of it on the first day.
+ */
+export const RENOWNED_SCENE_NAME_LEVEL = 2;
+
 /** Content-test cap on a vignette's trade word. */
 export const TRADE_WORD_MAX_WORDS = 3;
 
