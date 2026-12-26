@@ -350,6 +350,24 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "the map's controls arrive quietly",
+      "date": "2026-12-26",
+      "commit": null,
+      "changed": [
+        "The god's map controls (walking, claiming, tending, defending, searching, binding) no longer arrive as pop-ups. The button or card appears with a gold ring and one small notice, and the Chronicle notes it.",
+        "Each control's rule is in its hover: what a held place gives, that you see around what you hold, that tending and defending need you near, and that each further place takes more upkeep.",
+        "When two controls arrive at once the Chronicle keeps both lines.",
+        "After the agent players: a held mortal passes by a story she would almost surely lose (modelled ages lost 13 of 18 mortals, now 7), Soft Landing truly cannot end worse than a win at a price, and the silent button no longer slides under the pointer after See your cards."
+      ],
+      "aimed": [
+        "agent-verdict",
+        "trips",
+        "first-alive"
+      ],
+      "said": "Asked whether the map controls should keep being taught by pop-ups or appear quietly with the lesson in the hover: \"Sure let's go with that\" (quietly).",
+      "verdict": null
     }
   ]
 }

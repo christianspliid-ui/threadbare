@@ -130,8 +130,10 @@ export const BROKEN_DRIFT_SAFE_SUBTYPES: ReadonlySet<string> = new Set([
  * Riders never stack, and they never touch the d100.
  */
 export const NUDGE_RIDER_PRIORITY: readonly NudgeRider[] = [
-  'no_crit_fail',
+  // The floor leads since 2026-12-26: it covers everything `no_crit_fail` does, so a
+  // hand holding both keeps the stronger promise.
   'floor_at_cost',
+  'no_crit_fail',
   // The Gambit sits last on purpose (THR-885). It is the only rider that can
   // worsen an outcome, so when a player has also committed a protective card the
   // protection wins — a hand cannot accidentally cancel its own safety net.

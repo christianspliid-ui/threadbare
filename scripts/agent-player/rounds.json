@@ -278,6 +278,64 @@
           "findings": ["Nothing followed the hook the fire scene left", "The Walk button on The God Walks only closes it", "A card's hover covered the story text three times", "Ascendant read as the mortal for half the session", "The same sentence about the Castren in two unrelated scenes"]
         }
       ]
+    },
+    {
+      "round": 9,
+      "date": "2026-12-26",
+      "build": "The map's controls arrive quietly",
+      "commit": "ac01857",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Ondra and Gerrit, three chapters won and four lost, Mandate 20%",
+          "best": "The Star Pilgrim: \"He did not say please. He looked as if he had used it up on the way.\"",
+          "worst": "Losing Pilgrim's Offering after paying 12 essence to reach the best odds, straight after a step she never got to play.",
+          "wouldQuit": "At the second loss on the best odds, with the goal bar saying Doom wins.",
+          "findings": [
+            "Two chapters opened on step 2 with a card she never chose credited to her",
+            "The best odds are a grey disc that reads as blank",
+            "Three cards that say they raise the chance were paid for and did not move the odds",
+            "The winning paragraph is cut after three lines with no scrollbar",
+            "Take one card offered the same three cards two wins running",
+            "The second mortal has no portrait in chapters",
+            "She never did anything on the map except wait"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-no",
+          "reached": "Spring of year 1 with Thorne, one scene won and two lost, Mandate 17%",
+          "best": "\"Your cards turned this. Without them it was lost.\"",
+          "worst": "A step lost on pressing the button to look at his hand, with three scars and a death chance.",
+          "wouldQuit": "At the second loss, on six in seven, right after the scene that resolved without him.",
+          "findings": [
+            "The silent button slid under the pointer after See your cards (fixed in this build)",
+            "No roll is ever shown, so a loss on good odds cannot be checked",
+            "Mandate rose by itself and not when he spent as its panel says",
+            "Lean toward shows no price and no on state",
+            "Piercing Gaze took six actions and showed adjectives",
+            "The header over his cards read Entropy, then Chaos, then Light",
+            "The game pauses for every arrival"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Mirael and Pell, four scenes won and two lost, Mandate 13%",
+          "best": "Word from the Wall: an earlier choice came back and the loss stung in a good way.",
+          "worst": "Soft Landing promised the step could not end worse than a win at a price, and the scene ended Lost badly.",
+          "wouldQuit": "At that loss: out of Force, a card that did not do what it said, a goal meter that had not moved.",
+          "findings": [
+            "A floor card let a disaster through (fixed in this build)",
+            "The Grand Tournament final never showed a result and still said waits for you",
+            "Some steps answer at once and some need Let the world turn, with no reason given",
+            "Play pauses itself every few seconds on the first map",
+            "Two people share one portrait and Pell is he, they and a woman's picture",
+            "A picked card's hover covers the story text"
+          ]
+        }
+      ]
     }
   ]
 }

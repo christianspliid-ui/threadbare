@@ -105,3 +105,16 @@ export function heldSequelDelayTicks(args: {
  * is the same number): a mortal bound later has under ten days and too few stories for an arc.
  */
 export const BINDING_OFFERS_END_AT_DOOM = 0.55;
+
+/**
+ * A held mortal on "Asks you" does not take up a story with a step she would win less
+ * often than this before any card, counting the rise a held story adds
+ * (`HELD_STORY_DIFFICULTY_RISE`). 0 turns it off.
+ *
+ * Her own odds window (`ENGAGE_REFUSE_BELOW`) forecasts the chance a scene is not ended
+ * early, without the rise, as a product over steps, so a step at 5 in 100 passed it. Once
+ * scenes written for a reputation were held back from mortals without it (2026-12-26),
+ * such scenes filled the gap: the First drew steps at 0.05 to 0.19 in spring and died of
+ * wear in 4 of 6 modelled ages (13 of 18 mortals lost; the target is a quarter to a third).
+ */
+export const HELD_STORY_WORST_STEP_FLOOR: number = 0.3;
