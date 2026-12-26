@@ -117,6 +117,28 @@ export function cardHoverLine(card: Pick<NudgeHandCard, 'job' | 'effectLine' | '
   return parts.length > 0 ? parts.join(' ') : undefined;
 }
 
+/** True when a staged card that moves odds (no other job to report) left the odds where they were. */
+export function stagedOddsCardsUnmoved(hand: Pick<UseNudgeHandResult, 'cards' | 'selectedIds' | 'forecastMoved'>): boolean {
+  if (hand.forecastMoved) return false;
+  const staged = new Set(hand.selectedIds);
+  return hand.cards.some((card) => staged.has(card.id) && !card.resultLine && card.forecastDelta !== 0);
+}
+
+/**
+ * The hover of the whole scene card: what it does, what it costs, and why it cannot be
+ * played when it cannot. Never empty, so every card answers a hover.
+ */
+export function cardWholeHoverLine(
+  card: Pick<NudgeHandCard, 'job' | 'effectLine' | 'resultLine' | 'essenceCost' | 'payingSphere' | 'blockedReason' | 'state' | 'selected'>,
+): string {
+  const does = cardHoverLine(card);
+  const price = card.essenceCost > 0
+    ? `Costs ${card.essenceCost}${card.payingSphere ? ` ${sphereWord(card.payingSphere)}` : ''} essence.`
+    : 'Free.';
+  const blocked = card.state === 'dimmed' && !card.selected ? card.blockedReason : undefined;
+  return [does, price, blocked].filter((part): part is string => Boolean(part && part.trim())).join(' ');
+}
+
 /** Ids of the cards whose picture another card in the same hand also wears. */
 export function cardsSharingAPicture(cards: readonly NudgeHandCard[]): ReadonlySet<string> {
   const byPath = new Map<string, string[]>();
@@ -151,6 +173,9 @@ const PRIMARY_BAR_BUTTON_STYLE: CSSProperties = {
   whiteSpace: 'nowrap',
   flexShrink: 0,
 };
+
+/** The commit button keeps one width for both of its labels, so the row beside it holds still. */
+const COMMIT_BUTTON_STYLE: CSSProperties = { ...PRIMARY_BAR_BUTTON_STYLE, minWidth: 320 };
 
 /** The same button stepped back, while another act leads the bar. */
 const QUIET_BAR_BUTTON_STYLE: CSSProperties = {
@@ -711,14 +736,21 @@ export function NudgePhaseShell({
                 key={card.id}
                 sphere={card.interactive && card.payingSphere && card.essenceCost > 0 ? card.payingSphere : null}
               >
-                <NudgeCard
-                  card={card}
-                  designerView={designerView}
-                  onToggle={() => hand.toggle(card.id)}
-                  plainFace={false}
-                  hintOnBar={sharedMandateHint !== null}
-                  oddsBase={FORECAST_TIER_WEDGE_SHARE[hand.baseForecast.tier as ForecastTier]}
-                />
+                {/* 2026-12-26 — the whole card answers a hover with what it does. The face holds
+                    no sentence (2026-12-18), and the sentence sat behind the small job mark
+                    alone: three agent players in a row could not tell what most cards do
+                    ("I hovered over one card and got only a highlight"). The marks keep
+                    their own hovers: the innermost trigger wins. */}
+                <Tooltip label={card.name} desc={cardWholeHoverLine(card)} fit focusable={false}>
+                  <NudgeCard
+                    card={card}
+                    designerView={designerView}
+                    onToggle={() => hand.toggle(card.id)}
+                    plainFace={false}
+                    hintOnBar={sharedMandateHint !== null}
+                    oddsBase={FORECAST_TIER_WEDGE_SHARE[hand.baseForecast.tier as ForecastTier]}
+                  />
+                </Tooltip>
               </NudgeCardEssencePreview>
             ))}
           </div>
@@ -825,6 +857,55 @@ export function NudgePhaseShell({
         {/* THR-2057 — in a narrow column the row wraps (the legend drops to its own
             line) instead of crushing the count and the button to a word per line. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', rowGap: 8 }}>
+          {/* 2026-12-26 — the button leads the row, so nothing to its left can move it:
+              it slid sideways under the pointer as the odds line and the price appeared
+              (agent players, rounds 4 and 7: "the Play button moves after cards are picked"). */}
+          {/* 2026-12-06 — played from the front door, the story filled the screen,
+              the cards sat under this bar, and the one lit button was silence. While
+              cards are hidden and none is staged, the lit button leads to the hand
+              and silence steps back to a quiet one beside it. */}
+          {handUnseen && (
+            <button
+              type="button"
+              className="focus-ring"
+              data-testid="nudge-hand-more"
+              data-hand-more-primary="true"
+              onClick={cardsBelow.reveal}
+              style={PRIMARY_BAR_BUTTON_STYLE}
+            >
+              {nudgeHandMoreLine(cardsBelowBar, hand.cards.length)}
+            </button>
+          )}
+          <button
+            type="button"
+            className="focus-ring"
+            data-testid="nudge-commit"
+            data-commit-quiet={handUnseen ? 'true' : 'false'}
+            onClick={() => {
+              retireReadingLegend();
+              onCommit(hand.selectedIds, hand.selectedCost);
+            }}
+            style={handUnseen ? QUIET_BAR_BUTTON_STYLE : COMMIT_BUTTON_STYLE}
+          >
+            {/* THR-1714 — the button names the act. With a hand staged it is
+                playing that hand; with none it is silence, which is a choice with
+                odds of its own, not a skip. Changes the instant a card stages (Law 47). */}
+            {hand.selectedIds.length > 0 ? NUDGE_COMMIT_LABEL : NUDGE_COMMIT_LABEL_SILENT}
+          </button>
+          {/* The running price of the selection, in the same pips the cards quote —
+              the player should never have to convert between two cost notations to
+              check what they are about to spend. The remaining-essence counter beside it
+              stays a numeral: it is a pool balance, not a card face, and a
+              forty-glyph row would be unreadable. */}
+          {hand.selectedCost > 0 && (
+            <span
+              data-testid="nudge-selected-cost"
+              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-xs)', color: TEXT_WARM }}
+            >
+              <CostPips cost={hand.selectedCost} size={13} />
+            </span>
+          )}
+
           {/* 2026-12-17 — the wedge leads the commit row: alone on a line of its own it said nothing. */}
             {/* The odds, where the choice is made: the chance wedge, its word and
                 chance in the hover. The header's wedge scrolls away with the story once
@@ -888,8 +969,11 @@ export function NudgePhaseShell({
                   </span>
                 </Tooltip>
               )}
-              {(hand.forecastMoved || hand.selectedIds.length > 0) && (
-                <span style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
+              {/* 2026-12-26 — "does not move the odds" is said only of a card that set out to
+                  move them. A card with another job (Soft Landing: the step cannot end worse
+                  than a win at a price) did its job, and the line told the player it had not. */}
+              {(hand.forecastMoved || stagedOddsCardsUnmoved(hand)) && (
+                <span data-testid="nudge-bar-odds-line" style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
                   {hand.forecastMoved
                     ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
                     : NUDGE_BAR_ODDS_UNMOVED}
@@ -931,52 +1015,6 @@ export function NudgePhaseShell({
                   : `${formatEssencePool(hand.remainingEssence)} essence left`}
             </span>
           </Tooltip>
-
-          {/* 2026-12-06 — played from the front door, the story filled the screen,
-              the cards sat under this bar, and the one lit button was silence. While
-              cards are hidden and none is staged, the lit button leads to the hand
-              and silence steps back to a quiet one beside it. */}
-          {handUnseen && (
-            <button
-              type="button"
-              className="focus-ring"
-              data-testid="nudge-hand-more"
-              data-hand-more-primary="true"
-              onClick={cardsBelow.reveal}
-              style={PRIMARY_BAR_BUTTON_STYLE}
-            >
-              {nudgeHandMoreLine(cardsBelowBar, hand.cards.length)}
-            </button>
-          )}
-          <button
-            type="button"
-            className="focus-ring"
-            data-testid="nudge-commit"
-            data-commit-quiet={handUnseen ? 'true' : 'false'}
-            onClick={() => {
-              retireReadingLegend();
-              onCommit(hand.selectedIds, hand.selectedCost);
-            }}
-            style={handUnseen ? QUIET_BAR_BUTTON_STYLE : PRIMARY_BAR_BUTTON_STYLE}
-          >
-            {/* THR-1714 — the button names the act. With a hand staged it is
-                playing that hand; with none it is silence, which is a choice with
-                odds of its own, not a skip. Changes the instant a card stages (Law 47). */}
-            {hand.selectedIds.length > 0 ? NUDGE_COMMIT_LABEL : NUDGE_COMMIT_LABEL_SILENT}
-          </button>
-          {/* The running price of the selection, in the same pips the cards quote —
-              the player should never have to convert between two cost notations to
-              check what they are about to spend. The remaining-essence counter beside it
-              stays a numeral: it is a pool balance, not a card face, and a
-              forty-glyph row would be unreadable. */}
-          {hand.selectedCost > 0 && (
-            <span
-              data-testid="nudge-selected-cost"
-              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-xs)', color: TEXT_WARM }}
-            >
-              <CostPips cost={hand.selectedCost} size={13} />
-            </span>
-          )}
 
           {/* No cards, no glyphs on screen to explain — the empty hand keeps
               its commit (let fate decide) and drops the key. */}

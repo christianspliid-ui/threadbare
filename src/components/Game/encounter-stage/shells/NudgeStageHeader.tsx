@@ -212,20 +212,25 @@ export function NudgeReadingMarks({
         <Tooltip id={`ui.forecast.${forecast.tier}`}>
           <ForecastWedge tier={forecast.tier} word={forecast.word} />
         </Tooltip>
-        {forecastMoved && (
-          <span
-            data-testid="nudge-forecast-moved"
-            style={{
-              fontFamily: FONT_PROSE,
-              fontSize: 'var(--text-xs)',
-              color: TEXT_WHISPER,
-              fontStyle: 'italic',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {forecastMoveLine(forecastMoveDetail(baseForecast, forecast))}
-          </span>
-        )}
+        {forecastMoved && (() => {
+          // 2026-12-26 — the mark alone on the title row, its sentence in the hover (and
+          // on the hand bar, where the hand is played). The whole sentence here wrapped
+          // the title row and pushed the hand down under the pointer as a card was
+          // picked (agent players, round 7: "it moved the next card out from under my click").
+          const line = forecastMoveLine(forecastMoveDetail(baseForecast, forecast));
+          const mark = line.slice(0, 1);
+          return (
+            <Tooltip label={line.slice(1).trim()}>
+              <span
+                data-testid="nudge-forecast-moved"
+                style={{ fontSize: 'var(--text-xs)', color: TEXT_WHISPER, whiteSpace: 'nowrap', cursor: 'help' }}
+              >
+                <span aria-hidden="true">{mark}</span>
+                <span className="sr-only">{line.slice(1)}</span>
+              </span>
+            </Tooltip>
+          );
+        })()}
       </span>
       {designerView && (
         <span style={{ fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontVariantNumeric: 'var(--figures-tabular)' }}>
