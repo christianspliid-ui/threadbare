@@ -15,6 +15,7 @@
  * | claim      | the god holds a claimed place (the seat does not count)  |
  * | tend       | a held place has been tended (sanctity above 0), or flowers |
  * | defend     | (opens when a held place is contested or desecrated)     |
+ * | bind       | (opens when the First has closed LESSON_BIND_STORIES stories; until then a staged game keeps Mortal Thread out of the hand) |
  *
  * ─── PRNG ────────────────────────────────────────────────────────
  * None.
@@ -35,6 +36,9 @@ import {
   LESSON_SEEK_PLACES,
   LESSON_SEEK_IDLE_TICKS,
   LESSON_GIFT_WAIT_TICKS,
+  LESSON_BIND_STORIES,
+  LESSON_BIND_IDLE_TICKS,
+  LESSON_BIND_CARD,
   PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE,
   lessonRow,
   type LessonId,
@@ -96,13 +100,15 @@ export interface LessonStep {
 
 type Chapter = { resolved?: boolean; actorId?: string; resolvedTick?: number };
 
-function firstStoryClosed(state: GameState, firstId: string | null, bondTick: number): boolean {
-  if (!firstId) return false;
+/** Stories the First has closed since the bond (routine chapters do not count). */
+function firstStoriesClosed(state: GameState, firstId: string | null, bondTick: number): number {
+  if (!firstId) return 0;
+  let n = 0;
   for (const rec of (state.chapterArchive ?? []) as readonly Chapter[]) {
     if (rec.resolved && rec.actorId === firstId && (rec.resolvedTick ?? -1) >= bondTick
-      && !isRoutineChapter(rec as Parameters<typeof isRoutineChapter>[0])) return true;
+      && !isRoutineChapter(rec as Parameters<typeof isRoutineChapter>[0])) n++;
   }
-  return false;
+  return n;
 }
 
 const hexKey = (h: { col: number; row: number } | null): string | undefined => (h ? `${h.col},${h.row}` : undefined);
@@ -125,6 +131,7 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     const openedAt = { ...stored.openedAt };
     const doneAt = { ...stored.doneAt };
     let moveFromHex = stored.moveFromHex;
+    let bindHeldBack = stored.bindHeldBack === true;
     let changed = false;
     const done = (id: LessonId) => {
       if (doneAt[id] !== undefined) return;
@@ -140,7 +147,8 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     const held = heldSources(graph, ascId);
 
     // ── What the player has done ──
-    if (firstStoryClosed(state, firstId, bondTick)) done('one_mortal');
+    const storiesClosed = firstStoriesClosed(state, firstId, bondTick);
+    if (storiesClosed > 0) done('one_mortal');
     if (openedAt.move !== undefined && moveFromHex !== undefined && hexKey(here) !== undefined && hexKey(here) !== moveFromHex) done('move');
     if (held.length > 0) done('claim');
     if (held.some(({ src }) => src.tier === 'flowering' || src.sanctity > 0)) done('tend');
@@ -156,10 +164,28 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     let pending: PendingBeat | undefined;
     let chronicle: LessonStep['chronicle'];
     let unlockedActionIds: string[] | undefined;
+    // Until the bind lesson opens, a staged game keeps Mortal Thread out of the hand:
+    // the First was bound by the opening, and the free pick of a second mortal waits
+    // for a story or two with her. Several gifts grant the card, so this runs every tick.
+    if (state.openingRevealStaged === true && openedAt.bind === undefined && (state.unlockedActionIds ?? []).includes(LESSON_BIND_CARD)) {
+      // A second mortal already held (an old save, a story-given binding), or a later
+      // gift that handed the card back: the lesson is over, the card stays.
+      const mortalsHeld = graph.getOutgoingEdges(ascId, 'thread').filter(e => graph.getNode(e.target)?.properties?.actorType === 'individual').length;
+      if (bindHeldBack || mortalsHeld >= 2) {
+        openedAt.bind = turn;
+        changed = true;
+        emitTrace({ category: 'ascendant.progression.milestone_enqueued', tick: turn, turn, beatId: 'lesson.bind.opened', summary: `Lesson opened: bind (${bindHeldBack ? 'a gift handed the card back' : 'a second mortal is held'})` });
+      } else {
+        unlockedActionIds = (state.unlockedActionIds ?? []).filter(id => id !== LESSON_BIND_CARD);
+        bindHeldBack = true;
+        changed = true;
+      }
+    }
     const open = (id: LessonId, why: string, overdueSince?: number): boolean => {
       const row = lessonRow(id);
       const have = unlockedActionIds ?? state.unlockedActionIds ?? [];
-      const allHeld = row.grants.length > 0 && row.grants.every(g => have.includes(g));
+      const brings = [...row.grants, ...(row.handsOver ?? [])];
+      const allHeld = brings.length > 0 && brings.every(g => have.includes(g));
       // A gift left unread holds the one beat slot. A lesson that is due by the clock
       // waits LESSON_GIFT_WAIT_TICKS for the slot, then opens without its gift.
       const waitedOut = overdueSince !== undefined && turn >= overdueSince + LESSON_GIFT_WAIT_TICKS && (!slotFree || !!pending);
@@ -172,12 +198,20 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
       } else if (!row.beatId && row.grants.length > 0 && !allHeld) {
         unlockedActionIds = [...new Set([...have, ...row.grants])];
       }
+      if (row.handsOver?.length) unlockedActionIds = [...new Set([...(unlockedActionIds ?? have), ...row.handsOver])];
       openedAt[id] = turn;
       changed = true;
       emitTrace({ category: 'ascendant.progression.milestone_enqueued', tick: turn, turn, beatId: `lesson.${id}.opened`, summary: `Lesson opened: ${id} (${why})` });
       return true;
     };
 
+    // Binding runs beside the map lessons: it waits on her stories, not on the god's ground.
+    // Once Move is open it goes first, so a map lesson's gift cannot keep it waiting (its
+    // gift is the only place its rule is told, so it never opens without one).
+    if (openedAt.bind === undefined && openedAt.move !== undefined) {
+      if (storiesClosed >= LESSON_BIND_STORIES) open('bind', `${storiesClosed} of her stories closed`);
+      else if (turn >= bondTick + LESSON_BIND_IDLE_TICKS) open('bind', 'idle');
+    }
     if (openedAt.move === undefined) {
       if (doneAt.one_mortal !== undefined) { if (open('move', 'her first story closed')) moveFromHex = hexKey(here); }
       else if (turn >= bondTick + LESSON_MOVE_IDLE_TICKS) { if (open('move', 'idle', bondTick + LESSON_MOVE_IDLE_TICKS)) moveFromHex = hexKey(here); }
@@ -195,7 +229,7 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     if (openedAt.defend === undefined && held.some(({ src }) => !!src.contestedBy || !!src.desecrated)) open('defend', 'a held place was contested');
 
     if (changed) {
-      const next: LessonLedger = { openedAt, doneAt, ...(moveFromHex !== undefined ? { moveFromHex } : {}) };
+      const next: LessonLedger = { openedAt, doneAt, ...(moveFromHex !== undefined ? { moveFromHex } : {}), ...(bindHeldBack ? { bindHeldBack } : {}) };
       (node.properties as { lessons?: LessonLedger }).lessons = next;
     }
     return {
@@ -214,5 +248,6 @@ const LESSON_CHRONICLE: Partial<Record<LessonId, string>> = {
   move: 'You left her side for the first time and walked the land yourself.',
   claim: 'You learned to make a place your own.',
   tend: 'You learned to tend a place you hold until it gives more.',
+  bind: 'You learned that your thread can hold more than one mortal.',
   seek: 'You learned to search the land for hidden ground worth holding, and to take what you find.',
 };

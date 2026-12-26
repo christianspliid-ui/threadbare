@@ -18,7 +18,8 @@
  *                              this target shows locked "Already held" (THR-1700)
  */
 
-import { CAST_RANGE_HEXES, DEFAULT_CAST_RANGE, cardReachHexes } from '../data/card-reach-content';
+import { CAST_RANGE_HEXES, DEFAULT_CAST_RANGE, cardReachHexes, castRangeOf } from '../data/card-reach-content';
+import { godAnchors, anchorReaches, type Anchor } from './anchors';
 import type { TargetContext, TargetCategory } from '../types/targetContext';
 import type { WheelSlot } from './wheel';
 import type { UnifiedAction, UnifiedActionTemplate, HexRevelation } from '../types/unifiedAction';
@@ -404,6 +405,7 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
   };
 
   const slots: WheelSlot[] = [];
+  let anchors: Anchor[] | undefined;
 
   for (const template of templates) {
     if (slots.length >= TARGET_ACTION_CONSTANTS.MAX_SLOTS) break;
@@ -586,6 +588,12 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
     if (avatarPos && targetPos) {
       hexDist = hexDistance(avatarPos, targetPos);
       rangeStatus = cardReach === null ? 'unlimited' : hexDist <= cardReach ? 'in_range' : 'out_of_range';
+      // Anchors (2026-12-22): a touch card also lands at a place the god holds and
+      // where a mortal on its thread stands. Cards with a range of their own do not.
+      if (rangeStatus === 'out_of_range' && castRangeOf(template.id) === DEFAULT_CAST_RANGE) {
+        anchors ??= graph ? godAnchors(graph, params.ascendantId ?? controlOwnerId ?? '') : [];
+        if (anchorReaches(anchors, targetPos)) rangeStatus = 'in_range';
+      }
     } else {
       rangeStatus = 'unlimited';
     }

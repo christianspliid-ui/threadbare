@@ -360,9 +360,21 @@ A place held for the god, and the hexes within `HELD_GROUND_REACH` (1) of it. A 
 **Also see:** `[[Circle of influence]]`, `[[Claimed place]]`, `[[Held ground]]`
 **Status:** canonical (Christian, 2026-12-22: "building the tutorial into how the game slowly uncovers new functionality")
 
-One step in the order the god's own controls arrive: one mortal, move, claim, tend, defend, seek (`LESSON_TABLE` in `src/data/lessons-content.ts`, `src/engine/lessons.ts`). A lesson opens when the player has done the one before it, or after an idle wait so nobody is stuck, and brings only what it needs: Move and the circle's line; First Devotion; Tended Ground; Held Against Them the moment a rival contests a place; The Seeking Sight and Taken for a God (find hidden ground, then take it) at the second place. Until Move opens the presence stays where the First is. Not the same as a rung, which is the god's progression by season.
+One step in the order the god's own controls arrive: one mortal, move, claim, tend, defend, seek, and bind beside them (`LESSON_TABLE` in `src/data/lessons-content.ts`, `src/engine/lessons.ts`). A lesson opens when the player has done the one before it, or after an idle wait so nobody is stuck, and brings only what it needs: Move and the circle's line; First Devotion; Tended Ground; Held Against Them the moment a rival contests a place; The Seeking Sight and Taken for a God (find hidden ground, then take it) at the second place; Mortal Thread, the free pick of a second mortal, once the First has closed two stories. Until Move opens the presence stays where the First is. Not the same as a rung, which is the god's progression by season.
 
 **Display rule:** a lesson is told by one gift (the same window as the Seat) and never by a hint line on the map. What has not opened is not on screen.
+
+---
+
+### Anchor
+
+**Aliases:** line of sight, invested node
+**Also see:** `[[Claimed place]]`, `[[Cast range]]`, `[[Circle of influence]]`, `[[Thread]]`
+**Status:** canonical (Christian, 2026-12-22: "the god can invest in certain nodes in the graph (consecreated places, threaded agents and artifacts) that could potentially give line of sight and allow for the casting of god powers in that area")
+
+Something the god has invested in that gives sight and a place to cast from: a claimed place, the seat, a place on a thread, a bound mortal (`godAnchors` in `src/engine/anchors.ts`, numbers in `src/data/anchors-content.ts`). An anchor lifts the fog around itself, and a card with the default cast range lands at it without the god walking there. Cards with a range of their own are measured from the presence only. A contested place sees but gives no casting; a desecrated one gives neither.
+
+**Display rule:** no word on screen. The range hover and the Places chip hover say what a held place lets you do; an armed card lights the hexes it can land on.
 
 ---
 

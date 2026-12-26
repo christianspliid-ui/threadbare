@@ -162,7 +162,7 @@ const RANGE_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
  */
 export function outOfRangeReason(rangeLimitHexes?: number | null): string {
   if (typeof rangeLimitHexes !== 'number' || !Number.isInteger(rangeLimitHexes)) return ACTION_BLOCKED_OUT_OF_RANGE;
-  if (rangeLimitHexes === 0) return 'Your presence is not here. Move to this hex to play it.';
+  if (rangeLimitHexes === 0) return 'Your presence is not here. Move to this hex, or play it at a place you hold.';
   const word = RANGE_WORDS[rangeLimitHexes];
   if (!word) return ACTION_BLOCKED_OUT_OF_RANGE;
   return `More than ${word} ${rangeLimitHexes === 1 ? 'hex' : 'hexes'} from your presence.`;

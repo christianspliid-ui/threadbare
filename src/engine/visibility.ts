@@ -24,6 +24,7 @@ import {
 import type { HexCoord } from '../types';
 import type { ScryState } from '../types/scry';
 import { getModifiedValue } from './modifiers';
+import { godAnchors } from './anchors';
 
 /**
  * Traverse ascendant → avatar_of → located_at → location → hexCol/hexRow.
@@ -164,6 +165,13 @@ export function collectLOSSources(
         range: getModifiedValue(graph, agentId, 'los_range', AGENT_SIGHT_RANGE),
       });
     }
+  }
+
+  // Anchors (2026-12-22): a claimed place, the seat and a place on a thread see around
+  // themselves. A bound mortal's own sight is the retinue loop above.
+  for (const anchor of godAnchors(graph, ascendantId)) {
+    if (anchor.sight === null) continue;
+    sources.push({ hexCol: anchor.hex.col, hexRow: anchor.hex.row, range: anchor.sight });
   }
 
   // Scry targets use static range — no node ID for modifier resolution
