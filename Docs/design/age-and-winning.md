@@ -37,6 +37,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
   Each way is fed by a different system, so a retune anywhere moves which ways are reachable. A way nobody can reach in a standard game, or one always won by midsummer, is a fault.
 - **A won age does not stop**: it runs on to the First's Return and through a short winter, because a game is her whole arc.
 - **Rungs** open by attunement marks. A rung raises the ceiling of the circle of influence and opens stronger cards (the card ladder).
+- **Days left** is the number beside the Doom bar (`doomDaysLeft`): the clock that is left at the present pace, counted to where a won age closes. It starts on the long side and falls as lost stories feed the clock.
 - **The ending** names the doom, how the First ended, what the world will remember, and any honour earned. Honours and echoes carry to the next world; nothing else does.
 
 ## Decided

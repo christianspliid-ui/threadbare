@@ -1066,10 +1066,13 @@ export function buildFalloutPreview(
  */
 export const FIRST_PATH_FIT_LINE_IN_STORY = false;
 
-/** On-screen words of the story chip; the sentence is its hover. */
-export const STORY_AT_STAKE_LABEL = 'Story ends {percent}%';
+/**
+ * The story chip: the mortal's quintessence meter and the chance as a number, the sentence
+ * in its hover. No word on screen: "story" also names the chapter being played.
+ */
+export const STORY_AT_STAKE_LABEL = '{percent}%';
 export const STORY_AT_STAKE_HOVER =
-  'If this story is lost, there is a {percent}% chance it is {actor}\'s last. Lost stories wear a mortal down; won ones mend. A disaster takes more.';
+  'If this story is lost, there is about a {percent}% chance it is {actor}\'s last. Lost stories wear a mortal down; won ones mend. A disaster takes more.';
 
 function storyAtStake(args: BuildUnifiedEncounterStageModelArgs): EncounterStageFalloutModel | null {
   try {
@@ -1083,6 +1086,7 @@ function storyAtStake(args: BuildUnifiedEncounterStageModelArgs): EncounterStage
     return {
       kind: 'story',
       label: STORY_AT_STAKE_LABEL.replace('{percent}', percent),
+      quintessenceRatio: risk.ratio,
       hover: STORY_AT_STAKE_HOVER.replace('{percent}', percent).replace('{actor}', actor),
     };
   } catch {

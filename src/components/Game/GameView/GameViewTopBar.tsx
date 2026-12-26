@@ -12,6 +12,7 @@ import { FirstUseCaption, FirstUseCaptionZone } from '../../shared/FirstUseCapti
 import { SimulationControls } from '../SimulationControls';
 import { DoomBar } from '../DoomBar';
 import { doomDaysLeft } from '../../../engine/views/doomDaysLeft';
+import { WON_AGE_WINTER_ENDS_AT_DOOM } from '../../../engine/ageCloses';
 import { OmenIndicator } from '../OmenIndicator';
 import { RivalsButton } from '../RivalsButton';
 import { rivalAnswerInputs, rivalPlaceNameLookup } from '../../../engine/views/rivalEntry';
@@ -371,7 +372,7 @@ export function GameViewTopBar({
           stayLine={doomStayNotice(gameState, { includeNotHeld: true }).line}
           // THR-2256: where the Doom feeds, one line in the hover.
           feedLine={doomFeedHoverLine(selectDoomFeedings(gameState))}
-          daysLeft={doomDaysLeft(gameState.doomClock, gameState.mandateState?.raceWatch, gameState.tick)}
+          daysLeft={doomDaysLeft(gameState.doomClock, gameState.mandateState?.raceWatch, gameState.tick, gameState.mandateState?.completed ? WON_AGE_WINTER_ENDS_AT_DOOM : 1)}
         />
       </div>
       <FirstUseCaption id="doom" floating />

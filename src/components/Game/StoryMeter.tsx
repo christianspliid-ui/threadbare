@@ -17,12 +17,12 @@ import { Tooltip } from '../shared/Tooltip';
 /** Segments in the meter. */
 export const STORY_METER_SEGMENTS = 5;
 /** From this chance up the meter reads as danger, below it as a warning. */
-export const STORY_METER_DANGER_CHANCE = 0.25;
+export const STORY_METER_DANGER_CHANCE = 0.5;
 
 export const STORY_METER_LABEL = 'Quintessence';
 export const STORY_METER_HOVER = {
   safe: 'How much of {name} is left. Lost stories wear it down and won ones mend it. A lost story cannot be {name}\'s last yet.',
-  risk: 'How much of {name} is left. If {name} loses the next story, there is a {percent}% chance it is the last. Won stories mend it.',
+  risk: 'How much of {name} is left. If {name} loses the next story, there is about a {percent}% chance it is the last; a disaster takes more. Won stories mend it.',
 } as const;
 
 /** Filled segments for a ratio: a mortal with anything left shows at least one. Pure. */
@@ -45,6 +45,27 @@ const TONE_COLOR: Record<StoryMeterTone, string> = {
   danger: 'var(--negative)',
 };
 
+/** The meter's bars alone, for a place that carries its own number and hover (the scene's At stake chip). */
+export function StoryMeterMark({ filled, color }: { filled: number; color: string }) {
+  return (
+    <span style={{ display: 'inline-flex', gap: 2 }} aria-hidden="true">
+      {Array.from({ length: STORY_METER_SEGMENTS }, (_, i) => (
+        <span
+          key={i}
+          style={{
+            width: 7,
+            height: 9,
+            borderRadius: 1,
+            border: `1px solid ${color}`,
+            backgroundColor: i < filled ? color : 'transparent',
+            opacity: i < filled ? 1 : 0.45,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function StoryMeter({ risk, name }: { risk: StoryRisk; name: string }) {
   const filled = storyMeterFilled(risk.ratio);
   const tone = storyMeterTone(risk.nextLossChance);
@@ -62,21 +83,7 @@ export function StoryMeter({ risk, name }: { risk: StoryRisk; name: string }) {
         aria-label={`${STORY_METER_LABEL} ${filled} of ${STORY_METER_SEGMENTS}${percent > 0 ? `, ${percent}% chance the next lost story is the last` : ''}`}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}
       >
-        <span style={{ display: 'inline-flex', gap: 2 }} aria-hidden="true">
-          {Array.from({ length: STORY_METER_SEGMENTS }, (_, i) => (
-            <span
-              key={i}
-              style={{
-                width: 7,
-                height: 9,
-                borderRadius: 1,
-                border: `1px solid ${color}`,
-                backgroundColor: i < filled ? color : 'transparent',
-                opacity: i < filled ? 1 : 0.45,
-              }}
-            />
-          ))}
-        </span>
+        <StoryMeterMark filled={filled} color={color} />
         {percent > 0 && (
           <span
             data-testid="thread-story-meter-chance"

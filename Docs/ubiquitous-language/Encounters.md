@@ -424,7 +424,7 @@ Every nudge must carry at least one fragment in a failure band (`near_miss`, `fa
 
 ### Repertoire
 
-**Aliases:** deck (the word a player reads), card repertoire, RepertoireEntry, buildRepertoire
+**Aliases:** scene deck (the words a player reads, apart from "Your cards", the cards played on the map), deck, card repertoire, RepertoireEntry, buildRepertoire
 **Also see:** `[[Nudge]]`, `[[Sphere Attunement]]`, `[[Sphere]]`, `[[Rider]]`, `[[Dealt Hand]]`, `[[Play Profile]]`
 **Status:** canonical
 

@@ -8,6 +8,7 @@ import type { EntityVisualDescriptor } from '../../engine/views/entityVisualReso
 import { StageLabelIcon } from './stage/StageLabelIcon';
 import { StageSubjectPortrait } from './stage/StageSubjectPortrait';
 import { FollowToggle, type FollowDescriptor } from './FollowToggle';
+import { StoryMeterMark, storyMeterFilled } from './StoryMeter';
 import { Tooltip } from '../shared/Tooltip';
 import { useEscapeLayer } from '../shared/useEscapeLayer';
 import {
@@ -3636,8 +3637,12 @@ function FalloutPreview({ fallout }: { fallout: EncounterStageFalloutModel[] }) 
             border: entry.kind === 'story' ? '1px solid color-mix(in srgb, var(--negative) 40%, transparent)' : '1px solid rgb(var(--veil-gold-rgb) / 0.15)',
             borderRadius: 2,
             padding: '2px 8px',
+            ...(entry.kind === 'story' ? { display: 'inline-flex', alignItems: 'center', gap: 6, fontStyle: 'normal', fontWeight: 700 } : {}),
           }}
         >
+          {entry.kind === 'story' && entry.quintessenceRatio !== undefined && (
+            <StoryMeterMark filled={storyMeterFilled(entry.quintessenceRatio)} color="var(--negative)" />
+          )}
           {entry.label}
         </span>
         </Tooltip>

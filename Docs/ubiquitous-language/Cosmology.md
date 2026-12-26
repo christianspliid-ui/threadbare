@@ -320,7 +320,7 @@ One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Reme
 
 ### Doom
 
-**Aliases:** the doom clock, the Doom bar
+**Aliases:** the doom clock, the Doom bar; days left (the number beside the bar, `doomDaysLeft`: the clock that is left at the present pace)
 **Also see:** `[[Mandate]]`, `[[Honour]]`
 **Status:** canonical (seated 2026-12-11)
 

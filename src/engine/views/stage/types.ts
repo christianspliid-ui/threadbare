@@ -379,6 +379,8 @@ export interface EncounterStageFalloutModel {
   label: string;
   /** The line in words, for the hover; the label itself is the stat and its marks. */
   hover?: string;
+  /** `story` only: the mortal's quintessence, 0 to 1, for the meter drawn before the number. */
+  quintessenceRatio?: number;
 }
 
 export interface EncounterStageAftermathChangeModel {

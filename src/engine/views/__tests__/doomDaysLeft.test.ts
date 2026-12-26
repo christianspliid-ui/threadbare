@@ -29,6 +29,11 @@ describe('doomDaysLeft', () => {
     expect(doomDaysLeft(clock(), undefined, LATE)).toBe(Math.ceil(235 / TICKS_PER_DAY));
   });
 
+  it('counts to where a won age closes, not to a full clock', () => {
+    // A won age closes at 0.9: 0.4 of 470 ticks left at one a tick is 188 ticks.
+    expect(doomDaysLeft(clock(), undefined, LATE, 0.9)).toBe(Math.ceil(188 / TICKS_PER_DAY));
+  });
+
   it('reads the pace across the samples when lost stories have fed the Doom faster', () => {
     // 0.1 of the clock in 24 ticks: the half left takes 120 ticks.
     const w = watch([{ tick: LATE - 24, doom: 0.4, mandate: 0 }, { tick: LATE, doom: 0.5, mandate: 0 }]);
