@@ -13,6 +13,8 @@ import { outcomeVerdict } from '../../aftermathWords';
 import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
+import { CHORES_WEAR_MORTALS, chancePercent, storyRiskOf } from '../../lossWear';
+import { isRoutineTemplate } from '../../attentionCadence';
 import type { SphereName } from '../../../types/index';
 import { enrichProse, gatherNarrativeContext, resolveEncounterTitle } from '../../proseEnrichment';
 import { followsFromHeader } from './followsFromHeader';
@@ -1046,7 +1048,37 @@ export function buildFalloutPreview(
     });
   }
 
+  // 2026-12-26 — the other thing a loss can take: the mortal's story itself. Shown only
+  // when the roll's own chance is above zero (agent players, round 7: a lost scene put
+  // Thorne one loss from death and "At stake" had listed only Reputation).
+  const storyChip = storyAtStake(args);
+  if (storyChip) fallout.push(storyChip);
+
   return fallout;
+}
+
+/** On-screen words of the story chip; the sentence is its hover. */
+export const STORY_AT_STAKE_LABEL = 'Story ends {percent}%';
+export const STORY_AT_STAKE_HOVER =
+  'If this story is lost, there is a {percent}% chance it is {actor}\'s last. Lost stories wear a mortal down; won ones mend. A disaster takes more.';
+
+function storyAtStake(args: BuildUnifiedEncounterStageModelArgs): EncounterStageFalloutModel | null {
+  try {
+    const { gameState, activeAction, template } = args;
+    if (!gameState || activeAction.resolved) return null;
+    if (!CHORES_WEAR_MORTALS && isRoutineTemplate(template.id)) return null;
+    const risk = storyRiskOf(gameState, activeAction.actorId);
+    if (!risk || !(risk.nextLossChance > 0)) return null;
+    const percent = String(chancePercent(risk.nextLossChance));
+    const actor = gameState.graph.getNode(activeAction.actorId)?.name ?? 'this mortal';
+    return {
+      kind: 'story',
+      label: STORY_AT_STAKE_LABEL.replace('{percent}', percent),
+      hover: STORY_AT_STAKE_HOVER.replace('{percent}', percent).replace('{actor}', actor),
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ─── Main Builder ─────────────────────────────────────────────────

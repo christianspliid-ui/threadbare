@@ -123,10 +123,10 @@ export const STORY_ENDING_ROW_ID = 'aftermath.story_ending';
 export const WORN_ROW_ID = 'aftermath.worn';
 export const WORN_ROW_TITLE = 'Worn down';
 export const WORN_ROW_LINES = {
-  /** The bar is above `STORY_ENDING_BELOW_RATIO`: no loss can end the story yet. */
+  /** The next loss cannot end the story yet. */
   wearing: 'The loss wore on {actor}.',
-  /** Below it: the next loss can end the story. */
-  thin: '{actor} is worn thin. Another loss could end {actor}\'s story.',
+  /** It can: the chance is the roll's own number for one more ordinary loss. */
+  thin: '{actor} is worn down. One more lost story has a {percent}% chance of being {actor}\'s last.',
 } as const;
 
 export interface WornRow {
@@ -143,10 +143,16 @@ export interface WornRow {
   readonly storyWeight: 'beat';
 }
 
-/** The worn row for a loss that left this ratio. Pure. */
-export function wornRowFor(actorId: string, actorName: string, ratioAfter: number): WornRow {
+/**
+ * The worn row for a loss that did not end the story. `nextLossChance` is the chance
+ * that the next ordinary loss does (`storyRiskOf`), not the one this loss just rolled:
+ * the row is a warning about what comes, and it said nothing after a first loss whose
+ * successor could already be the last (agent players, round 7: warned twice, nothing
+ * ended, "so I stopped believing it"; the chance was 5%). Pure.
+ */
+export function wornRowFor(actorId: string, actorName: string, nextLossChance: number): WornRow {
   const chip: EncounterAftermathConceptRef = { text: actorName, entityId: actorId, visualKind: 'agent', visualName: actorName };
-  const line = storyEndingChance(ratioAfter) > 0 ? WORN_ROW_LINES.thin : WORN_ROW_LINES.wearing;
+  const line = nextLossChance > 0 ? WORN_ROW_LINES.thin.replace(/\{percent\}/g, String(chancePercent(nextLossChance))) : WORN_ROW_LINES.wearing;
   return {
     id: WORN_ROW_ID,
     kind: 'trait',
@@ -210,6 +216,80 @@ export function isHeldMortal(state: GameState, id: string): boolean {
   return state.graph.getOutgoingEdges(state.ascendantId, 'thread').some(e => e.target === id);
 }
 
+/** Where one more lost scene would leave this mortal. */
+export interface LossLanding {
+  readonly wearAfter: number;
+  /** The quintessence to write now (harm already queued this tick lands after). */
+  readonly qAfter: number;
+  /** The share of the bar left once the loss and any queued harm have landed. */
+  readonly ratioAfter: number;
+}
+
+/**
+ * What a lost scene takes from this mortal: the one sum behind the roll, the scene's
+ * At stake chip, the rail's meter and the Worn row, so the screen never shows a chance
+ * the roll does not use. Pure (reads, never writes).
+ */
+export function lossLanding(
+  state: Pick<GameState, 'pendingQuintessenceEvents'>,
+  node: { id: string; properties: Record<string, unknown> },
+  isFirst: boolean,
+  grave = false,
+): LossLanding {
+  const wearBefore = lossWearOf(node);
+  const max = (node.properties.quintessenceMax ?? QUINTESSENCE_MAX_DEFAULT) as number;
+  const q = (node.properties.quintessence ?? QUINTESSENCE_DEFAULT) as number;
+  const step = grave ? LOSS_WEAR_PER_GRAVE_LOSS : LOSS_WEAR_PER_LOSS;
+  const wearAfter = Math.min(LOSS_WEAR_MAX, wearBefore + step);
+  // The loss takes its share now, never below the floor (death is the roll's, not the
+  // bar's). The First keeps the meeting's higher floor, as every other harm does.
+  const floor = max * (isFirst ? MEETING_QUINTESSENCE_FLOOR : QUINTESSENCE_RATIO_FLOOR);
+  // Harm already queued this tick (a fight's blows) lands after us: count it, so the
+  // two together never cross the floor.
+  const pending = (state.pendingQuintessenceEvents ?? [])
+    .filter(ev => ev.targetNodeId === node.id)
+    .reduce((sum, ev) => sum + (Number.isFinite(ev.delta) ? ev.delta : 0), 0);
+  const landed = Math.max(floor, Math.min(q + pending - max * step, max * (1 - wearAfter)));
+  return { wearAfter, qAfter: Math.min(q, landed - pending), ratioAfter: clamp01(landed / (max > 0 ? max : 1)) };
+}
+
+/** How near a held mortal's story is to ending, for the screens. */
+export interface StoryRisk {
+  /** The share of quintessence the mortal has now, 0–1. */
+  readonly ratio: number;
+  /** The chance that losing one more ordinary story ends theirs, 0–1 (the roll's own number). */
+  readonly nextLossChance: number;
+  readonly isFirst: boolean;
+}
+
+/**
+ * The chance that this mortal's next lost story is the last, as the roll will compute
+ * it for an ordinary loss (a grave loss takes more). Null for anyone the god does not
+ * hold, and while losses wear nobody. Pure, fail-soft.
+ */
+export function storyRiskOf(state: GameState, actorId: string): StoryRisk | null {
+  if (!LOSS_WEARS_MORTALS) return null;
+  try {
+    if (!isHeldMortal(state, actorId)) return null;
+    const node = state.graph.getNode(actorId)!;
+    const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
+    const { ratioAfter } = lossLanding(state, node, isFirst);
+    return {
+      ratio: clamp01(getQuintessenceRatio(node)),
+      nextLossChance: storyEndingChance(ratioAfter) * (isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1),
+      isFirst,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** A chance as the whole percent the screens print; a real chance never prints as 0. */
+export function chancePercent(chance: number): number {
+  if (!(chance > 0)) return 0;
+  return Math.max(1, Math.min(100, Math.round(chance * 100)));
+}
+
 export interface StoryEndingRow {
   readonly id: string;
   readonly kind: 'future_hook';
@@ -270,22 +350,10 @@ export function applyLossWear(
     }
 
     const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
-    const step = action.outcome === 'critical_failure' ? LOSS_WEAR_PER_GRAVE_LOSS : LOSS_WEAR_PER_LOSS;
-    const wearAfter = Math.min(LOSS_WEAR_MAX, wearBefore + step);
-    // The loss takes its share now, never below the floor (death is the roll's, not the
-    // bar's). The First keeps the meeting's higher floor, as every other harm does.
-    const floor = max * (isFirst ? MEETING_QUINTESSENCE_FLOOR : QUINTESSENCE_RATIO_FLOOR);
-    // Harm already queued this tick (a fight's blows) lands after us: count it, so the
-    // two together never cross the floor.
-    const pending = (state.pendingQuintessenceEvents ?? [])
-      .filter(ev => ev.targetNodeId === node.id)
-      .reduce((sum, ev) => sum + (Number.isFinite(ev.delta) ? ev.delta : 0), 0);
-    const landed = Math.max(floor, Math.min(q + pending - max * step, max * (1 - wearAfter)));
-    const qAfter = Math.min(q, landed - pending);
+    const { wearAfter, qAfter, ratioAfter } = lossLanding(state, node, isFirst, action.outcome === 'critical_failure');
     state.graph.updateNode(node.id, {
       properties: { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: qAfter },
     });
-    const ratioAfter = clamp01(landed / (max > 0 ? max : 1));
 
     const chance = storyEndingChance(ratioAfter) * (isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1);
     const roll = storyEndingRoll(Number(state.seed ?? 0), action.actionId, args.tick);
@@ -297,13 +365,13 @@ export function applyLossWear(
       markKind: 'wear',
       summary: `Loss wear: ${action.actorId} ${wearBefore.toFixed(2)}→${wearAfter.toFixed(2)}, quintessence ratio ${ratioAfter.toFixed(2)}, ending chance ${chance.toFixed(2)}, roll ${roll.toFixed(2)}`,
     });
-    if (chance <= 0 || roll >= chance) return { wearBefore, wearAfter, ratioAfter, wornRow: wornRowFor(node.id, args.actorName, ratioAfter) };
+    if (chance <= 0 || roll >= chance) return { wearBefore, wearAfter, ratioAfter, wornRow: wornRowFor(node.id, args.actorName, storyRiskOf(state, node.id)?.nextLossChance ?? 0) };
 
     const kind: StoryEndingKind = isFirst ? 'death' : (STORY_ENDING_BY_REACH[reach] ?? 'grief');
     if (kind === 'death') {
       markMortalDead(state.graph, node.id, args.tick, { cause: 'worn_down', mode: 'retain' });
       // A ward or an echo kept them alive: the story goes on.
-      if (state.graph.getNode(node.id)?.properties.deceased !== true) return { wearBefore, wearAfter, ratioAfter, wornRow: wornRowFor(node.id, args.actorName, ratioAfter) };
+      if (state.graph.getNode(node.id)?.properties.deceased !== true) return { wearBefore, wearAfter, ratioAfter, wornRow: wornRowFor(node.id, args.actorName, storyRiskOf(state, node.id)?.nextLossChance ?? 0) };
     } else if (state.ascendantId) {
       for (const e of state.graph.getOutgoingEdges(state.ascendantId, 'thread')) {
         if (e.target === node.id) state.graph.removeEdge(e.id);

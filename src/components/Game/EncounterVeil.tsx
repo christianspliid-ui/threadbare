@@ -3625,13 +3625,15 @@ function FalloutPreview({ fallout }: { fallout: EncounterStageFalloutModel[] }) 
         <Tooltip key={`${entry.kind}-${index}`} label={entry.label} desc={entry.hover ?? ''}>
         <span
           data-testid="veil-fallout-entry"
+          data-fallout-kind={entry.kind}
           style={{
             fontFamily: FONT_PROSE,
             fontStyle: 'italic',
             fontSize: 'var(--text-xs)',
-            color: 'var(--veil-gold-text)',
+            // The story chip is the one stake that ends something: the danger colour.
+            color: entry.kind === 'story' ? 'var(--negative)' : 'var(--veil-gold-text)',
             letterSpacing: '0.04em',
-            border: '1px solid rgb(var(--veil-gold-rgb) / 0.15)',
+            border: entry.kind === 'story' ? '1px solid color-mix(in srgb, var(--negative) 40%, transparent)' : '1px solid rgb(var(--veil-gold-rgb) / 0.15)',
             borderRadius: 2,
             padding: '2px 8px',
           }}

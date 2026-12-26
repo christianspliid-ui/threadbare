@@ -81,6 +81,7 @@ export interface LedgerRailProps {
   agentStrategicSummaries: ThreadsPanelProps['agentStrategicSummaries'];
   appointmentBadges: ThreadsPanelProps['appointmentBadges'];
   encounterStakesLines: ThreadsPanelProps['encounterStakesLines'];
+  storyRisks?: ThreadsPanelProps['storyRisks'];
   encounterBadges: ThreadsPanelProps['encounterBadges'];
   handleOpenEncounterBadge: ThreadsPanelProps['onOpenEncounterBadge'];
   tugBadges: ThreadsPanelProps['tugBadges'];
@@ -115,6 +116,7 @@ export function LedgerRail({
   agentStrategicSummaries,
   appointmentBadges,
   encounterStakesLines,
+  storyRisks,
   encounterBadges,
   handleOpenEncounterBadge,
   tugBadges,
@@ -229,6 +231,7 @@ export function LedgerRail({
       agentStrategicSummaries,
       appointmentBadges,
       encounterStakesLines,
+      storyRisks,
       encounterBadges,
       onOpenEncounterBadge: handleOpenEncounterBadge,
       tugBadges,

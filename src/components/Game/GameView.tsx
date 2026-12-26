@@ -192,6 +192,7 @@ import {
 import { HOMED_SURFACES, type HomedSurfaceKind, type StageHomedKind } from '../../data/homed-surfaces';
 import { selectEncounterBadges, type EncounterBadgeModel } from './encounterBadgeModel';
 import { selectEncounterStakesLines, stakesLineForNotification } from './encounterStakesRows';
+import { storyRiskOf, type StoryRisk } from '../../engine/lossWear';
 import { selectThreadTugBadges } from './threadTugBadgeModel';
 import {
   selectEntityNoticeBadges, buildRevealedNotices,
@@ -1510,6 +1511,22 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [threadedNodes, gameState.unifiedActions, gameState.chapterArchive, gameState.tick],
+  );
+
+  // 2026-12-26 — each held mortal's quintessence meter: how much is left and the chance
+  // that the next lost story is the last (the roll's own number, `storyRiskOf`).
+  const storyRisks = useMemo(
+    () => {
+      const out = new Map<string, StoryRisk>();
+      for (const n of threadedNodes) {
+        if (n.category !== 'agent') continue;
+        const risk = storyRiskOf(gameState, n.id);
+        if (risk) out.set(n.id, risk);
+      }
+      return out;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [threadedNodes, gameState.tick, runtime.worldVersion],
   );
 
   // THR-665: the same treatment for thread tugs — the shaping-tier "about to
@@ -5161,6 +5178,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
               agentStrategicSummaries={agentStrategicSummaries}
               appointmentBadges={appointmentBadges}
               encounterStakesLines={encounterStakesLines}
+              storyRisks={storyRisks}
               encounterBadges={encounterBadges}
               handleOpenEncounterBadge={handleOpenEncounterBadge}
               tugBadges={tugBadges}

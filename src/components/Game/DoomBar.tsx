@@ -11,6 +11,7 @@ import {
   doomArchetypeDisplayName,
   doomArchetypeGlyph,
 } from '../../data/doom-archetype-presentation';
+import { DOOM_DAYS_LEFT_HOVER, doomDaysWord } from '../../engine/views/doomDaysLeft';
 
 interface DoomBarProps {
   definition: DoomClockDefinition;
@@ -33,6 +34,11 @@ interface DoomBarProps {
   stayLine?: string;
   /** THR-2256 — "It feeds on failures at Riverford and two other places." (`doomFeedHoverLine`). */
   feedLine?: string | null;
+  /**
+   * 2026-12-26 — days until the Doom ends the age at this pace (`doomDaysLeft`). The
+   * number sits beside the bar; its words are in the hover. Null hides it.
+   */
+  daysLeft?: number | null;
 }
 
 /** THR-1875 — where the stage name ellipsizes before yield step 3 moves it into the tooltip. */
@@ -50,7 +56,7 @@ function getNextStageHint(definition: DoomClockDefinition, state: DoomClockState
   return `Next: ${nextStage.name}`;
 }
 
-export function DoomBar({ definition, state, journeyLabel, locked = false, hideStageName = false, stayLine, feedLine }: DoomBarProps) {
+export function DoomBar({ definition, state, journeyLabel, locked = false, hideStageName = false, stayLine, feedLine, daysLeft = null }: DoomBarProps) {
   const color = DOOM_ARCHETYPE_COLORS[definition.archetype] ?? DOOM_ARCHETYPE_COLORS.breach;
   // currentStage is 1-5, so index into stages array with currentStage - 1
   const currentStageDef = definition.stages[state.currentStage - 1] ?? definition.stages[0];
@@ -90,7 +96,9 @@ export function DoomBar({ definition, state, journeyLabel, locked = false, hideS
   // its tooltip — the label keeps today's composition, the description gains the hint.
   const baseDesc = getUITooltip('ui.doom_bar')?.desc ?? '';
   // THR-2240: the answer line follows the next-stage hint, so the hover says what slows it.
-  const desc = [baseDesc, `${nextStageHint}.`, state.expired ? '' : (stayLine ?? ''), state.expired ? '' : (feedLine ?? ''), locked ? TOPBAR_LOCKED_SUFFIX : ''].filter(Boolean).join(' ');
+  const showDays = !state.expired && daysLeft !== null && Number.isFinite(daysLeft);
+  const daysLine = showDays ? DOOM_DAYS_LEFT_HOVER.replace('{days}', doomDaysWord(daysLeft as number)) : '';
+  const desc = [daysLine, baseDesc, `${nextStageHint}.`, state.expired ? '' : (stayLine ?? ''), state.expired ? '' : (feedLine ?? ''), locked ? TOPBAR_LOCKED_SUFFIX : ''].filter(Boolean).join(' ');
   const slotWord = state.expired ? DOOM_UNMADE_WORD : stageName;
 
   return (
@@ -121,6 +129,15 @@ export function DoomBar({ definition, state, journeyLabel, locked = false, hideS
               </span>
             )}
           </div>
+          {showDays && (
+            <span
+              data-testid="doom-days-left"
+              aria-label={`${doomDaysWord(daysLeft as number)} left`}
+              style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0, marginLeft: 8 }}
+            >
+              {daysLeft}d
+            </span>
+          )}
           {/* THR-1424 (Law 15 ruling, 2026-09-10): doom progress is a unitless proportion, and
               this tier already renders it as the `ProgressBar` below plus the stage name beside
               it. The numeral is dropped, never banded — an adverb is the wrong answer to

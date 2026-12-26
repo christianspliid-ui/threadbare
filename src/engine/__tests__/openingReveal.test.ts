@@ -148,7 +148,8 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
     expect(r.rows.essence_all).toEqual({ revealed: false, reason: 'waiting:ceiling' });
     // THR-1986: Attention waits for the first chapter, the first moment that draws on it.
     expect(r.rows.attention).toEqual({ revealed: false, reason: 'waiting:first_chapter' });
-    expect(r.rows.doom).toEqual({ revealed: false, reason: 'waiting:beat.spine.the_seat' });
+    // 2026-12-26: the Doom comes with the Mandate, at its first mention.
+    expect(r.rows.doom).toEqual({ revealed: false, reason: 'waiting:mandate_named' });
     // THR-2265: the Mandate waits for its first mention (the Seat or a credited chapter).
     expect(r.rows.mandate.reason).toBe('waiting:mandate_named');
     expect(r.rows.investiture.reason).toBe('waiting:beat.spine.the_seat');
@@ -186,7 +187,7 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
 
   it('The Seat brings Doom, Mandates and Investiture (gift:<beatId>)', () => {
     const r = selectOpeningReveal(makeState({ resolvedBeats: ['beat.spine.opening', 'beat.spine.the_seat'] }));
-    expect(r.rows.doom).toEqual({ revealed: true, reason: 'gift:beat.spine.the_seat' });
+    expect(r.rows.doom).toEqual({ revealed: true, reason: 'mandate_named' });
     expect(r.rows.mandate.revealed && r.rows.investiture.revealed).toBe(true);
     expect(r.rows.notables.revealed).toBe(false);
   });
@@ -222,7 +223,7 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
 
   it('counts from now on the one render between the bond and the doom wake', () => {
     const r = selectOpeningReveal(makeState({ wokeAtTick: null, tick: 500 }));
-    expect(r.rows.doom.reason).toBe('waiting:beat.spine.the_seat');
+    expect(r.rows.doom.reason).toBe('waiting:mandate_named');
   });
 
   it('A path opens brings Dominion with the Reaches (THR-1986), and not before', () => {
@@ -296,9 +297,9 @@ describe('opening reveal copy (THR-1837 C2–C4)', () => {
   it('one merged reveal line per render, labels in table order', () => {
     const r = selectOpeningReveal(makeState({ activeChapter: true, resolvedBeats: ['beat.spine.opening', 'beat.spine.the_seat'] }));
     expect(revealToastFor(new Set(['investiture', 'doom', 'mandate']), r))
-      .toBe("New: Doom, Mandates and Investiture. A slow clock toward the world's end. It cannot end the world early.");
+      .toBe('New: Mandates, Doom and Investiture. What you are working toward. Win it before the doom runs out.');
     expect(revealToastFor(new Set(['chapter_ledger', 'doom', 'mandate', 'investiture']), r))
-      .toBe('New: the Chapter Ledger, Doom, Mandates and Investiture. Every chapter The First has closed, kept to read again.');
+      .toBe('New: the Chapter Ledger, Mandates, Doom and Investiture. Every chapter The First has closed, kept to read again.');
     // THR-2060: the hidden Attention gauge brings no label.
     expect(revealToastFor(new Set(['attention', 'chapter_ledger']), r))
       .toBe('New: the Chapter Ledger. Every chapter The First has closed, kept to read again.');
@@ -376,40 +377,41 @@ describe('the arrival queue (THR-2060 E1–E2)', () => {
     const r = selectOpeningReveal(makeState({ tick: BOND_TICK + OPENING_REVEAL_CEILING_TICKS }));
     const ready = readyQueuedSurfaces(r);
     // Rivals are not ready without a rival's act, ceiling or not (review-gate round 1).
-    expect(ready).toEqual(['chronicle', 'chapter_ledger', 'crossroads', 'notables', 'reaches', 'dominion', 'doom', 'mandate', 'investiture', 'lens_threads', 'world_soul', 'omen', 'lens_trade']);
+    expect(ready).toEqual(['chronicle', 'chapter_ledger', 'crossroads', 'notables', 'reaches', 'dominion', 'mandate', 'doom', 'investiture', 'lens_threads', 'world_soul', 'omen', 'lens_trade']);
     expect(r.rows.essence_all).toEqual({ revealed: true, reason: 'ceiling' });
     expect(r.rows.rivals).toEqual({ revealed: false, reason: 'waiting:rival_acted' });
     // With every other row arrived, Rivals still waiting means the ceiling line cannot claim nothing is hidden.
     const allButRivals = applyArrivalLedger(r, seedArrivalLedger(ready, 300));
     expect(revealToastFor(new Set(['lens_trade']), allButRivals)).not.toContain('Nothing more is hidden');
-    // THR-2265: the Mandate jumps the queue and arrives first, alone.
+    // THR-2265: the Mandate jumps the queue and arrives first, bringing only the Doom.
     let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(210));
-    expect(arrivedOf(l)).toEqual(['mandate']);
+    expect(arrivedOf(l)).toEqual(['doom', 'mandate']);
     expect(releaseOpeningArrivals(l, ready, at(211))).toBe(l);
     l = releaseOpeningArrivals(l, ready, at(213, [211, 212]));
-    expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'mandate']);
+    expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'doom', 'mandate']);
     l = releaseOpeningArrivals(l, ready, at(216, [211, 212, 214, 215]));
-    expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads', 'mandate']);
+    expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads', 'doom', 'mandate']);
     l = releaseOpeningArrivals(l, ready, at(219, [211, 212, 214, 215, 217, 218]));
-    expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads', 'mandate', 'notables']);
+    expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle', 'crossroads', 'doom', 'mandate', 'notables']);
     const read = applyArrivalLedger(r, l);
     expect(read.rows.notables).toEqual({ revealed: true, reason: 'queued', readyReason: 'ceiling' });
     expect(read.rows.omen).toEqual({ revealed: false, reason: 'waiting:queue', readyReason: 'ceiling' });
     expect(read.queued[0]).toBe('reaches');
   });
 
-  it('after the_seat resolves, doom, mandate and investiture are queued and arrive on separate chapter closes', () => {
+  it('after the_seat resolves, the Mandate brings the Doom in one step and Investiture arrives on a later chapter close', () => {
     const base = makeState({ activeChapter: true, resolvedBeats: ['beat.spine.opening', 'beat.spine.the_seat'] });
     let l: OpeningArrivalLedger = seedArrivalLedger(['chapter_ledger'], BOND_TICK + 5);
     const read = () => selectOpeningReveal(base, { ledger: l });
-    expect(read().queued).toEqual(['doom', 'mandate', 'investiture', 'lens_threads']);
-    expect(read().rows.doom).toEqual({ revealed: false, reason: 'waiting:queue', readyReason: 'gift:beat.spine.the_seat' });
+    expect(read().queued).toEqual(['mandate', 'doom', 'investiture', 'lens_threads']);
+    expect(read().rows.doom).toEqual({ revealed: false, reason: 'waiting:queue', readyReason: 'mandate_named' });
     const chapters: number[] = [];
-    for (let tick = BOND_TICK + 10; tick <= BOND_TICK + 20; tick += 5) {
+    for (let tick = BOND_TICK + 10; tick <= BOND_TICK + 15; tick += 5) {
       chapters.push(tick - 2, tick - 1);
       l = releaseOpeningArrivals(l, readyQueuedSurfaces(selectOpeningReveal(base)), at(tick, chapters));
     }
-    expect(new Set([l.arrived.doom, l.arrived.mandate, l.arrived.investiture]).size).toBe(3);
+    expect(l.arrived.doom).toBe(l.arrived.mandate);
+    expect(l.arrived.investiture).toBeGreaterThan(l.arrived.mandate as number);
     expect(read().rows.investiture.reason).toBe('queued');
     expect(read().queued).toEqual(['lens_threads']);
   });

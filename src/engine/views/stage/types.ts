@@ -374,7 +374,8 @@ export interface EncounterStageStepCastModel {
 }
 
 export interface EncounterStageFalloutModel {
-  kind: 'reputation' | 'faction' | 'suspicion' | 'burden' | 'future_hook';
+  /** `story`: losing this scene could end the mortal's story (`storyRiskOf`). */
+  kind: 'reputation' | 'faction' | 'suspicion' | 'burden' | 'future_hook' | 'story';
   label: string;
   /** The line in words, for the hover; the label itself is the stat and its marks. */
   hover?: string;

@@ -58,6 +58,6 @@ This page holds the rules. The references are live pages, and they win over this
 
 - Six of fifteen scales are still words only and the dot does six jobs (NEXT.md goal 7).
 - No check yet fails when a label repeats on one screen.
-- Lessons cover the god's map controls only. Doom, Mandate, Rivals, binding and the panels still arrive by gift or by turn. What "create line of sight" should be beyond the fog lifting where the god walks is asked of Christian.
+- Lessons cover the god's map controls only. Rivals, binding and the panels still arrive by gift or by turn; the Doom arrives with the Mandate, at its first mention, and shows the days left as a number. What "create line of sight" should be beyond the fog lifting where the god walks is asked of Christian.
 - Is a first ten minutes that is 97% reading a fault? Christian's call.
 - Many code comments still cite the retired "words, never numerals" laws; follow the 2026-12-11 rule.
