@@ -53,7 +53,7 @@ import { DOOM_STAY_TEMPLATE_ID } from './doom-stay-content';
 import { RIVAL_REBUKE_TEMPLATE_ID } from './rival-rebuke-content';
 import type { SpineBeatPresentation } from './ascendant-beat-content';
 import {
-  LESSON_TABLE, LESSON_MOVE_BEAT_ID, LESSON_CLAIM_BEAT_ID, LESSON_TEND_BEAT_ID, LESSON_SEEK_BEAT_ID,
+  LESSON_TABLE, LESSON_MOVE_BEAT_ID, LESSON_CLAIM_BEAT_ID, LESSON_TEND_BEAT_ID, LESSON_SEEK_BEAT_ID, LESSON_BIND_BEAT_ID,
 } from './lessons-content';
 
 /**
@@ -232,7 +232,7 @@ export const MILESTONE_BEAT_PRESENTATION: Readonly<Record<string, SpineBeatPrese
     eyebrow: 'Tended Ground',
     title: 'What You Hold Can Grow',
     prose:
-      'The place is yours, and it gives little yet. Tend it and it gives more. Tend it enough and it flowers, and pays you double. Each place you hold costs a little to keep, and each further place costs more than the last.',
+      'The place is yours, and it gives little yet. Tend it and it gives more. Tend it enough and it flowers, and pays you double. A place you hold keeps the dark back around it, and cards that need you on the spot can fall there while you are far away. Tending and defending it still need you near. Each place you hold costs a little to keep, and each further place costs more than the last.',
     cta: 'Receive',
   },
   [LESSON_SEEK_BEAT_ID]: {
@@ -240,6 +240,13 @@ export const MILESTONE_BEAT_PRESENTATION: Readonly<Record<string, SpineBeatPrese
     title: 'More Than Is in Sight',
     prose:
       'There is more ground worth holding than the towns and shrines you can see. Power lies unclaimed in springs, hollows and old stones. Search the land around you for such a place. Once you have found one, you can take it for your own.',
+    cta: 'Receive',
+  },
+  [LESSON_BIND_BEAT_ID]: {
+    eyebrow: 'Another Thread',
+    title: 'More Than One Mortal',
+    prose:
+      'You have followed one mortal through her first stories. Your thread can hold others. Mortal Thread is in your hand again. Stand where a mortal stands, or find one where a mortal you hold already is, and play it on them. They are then yours to watch over as she is. Each one you hold brings you essence, and each has stories that will ask for your cards. You see the land around a mortal you hold, and your cards can fall where they stand.',
     cta: 'Receive',
   },
   [WELLSPRING_MILESTONE_BEAT_ID]: {

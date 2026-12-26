@@ -8,7 +8,8 @@ import { phaseAscendantProgression } from '../phaseAscendantProgression';
 import { createInitialAscendantBeatState } from '../ascendantBeat';
 import { readLessonLedger, lessonOpen, lessonHidesControl } from '../lessons';
 import {
-  LESSON_MOVE_BEAT_ID, LESSON_CLAIM_BEAT_ID, LESSON_TEND_BEAT_ID, LESSON_SEEK_BEAT_ID,
+  LESSON_MOVE_BEAT_ID, LESSON_CLAIM_BEAT_ID, LESSON_TEND_BEAT_ID, LESSON_SEEK_BEAT_ID, LESSON_BIND_BEAT_ID,
+  LESSON_BIND_STORIES, LESSON_BIND_IDLE_TICKS, LESSON_BIND_CARD,
   LESSON_MOVE_IDLE_TICKS, LESSON_CLAIM_IDLE_TICKS, LESSON_SEEK_IDLE_TICKS, LESSON_SEEK_PLACES, LESSON_GIFT_WAIT_TICKS,
   LESSON_TABLE,
 } from '../../data/lessons-content';
@@ -71,14 +72,14 @@ function claim(s: GameState, id: string, extra: Partial<EssenceSource> = {}): vo
 describe('the lessons', () => {
   it('every lesson gift is a milestone beat with words, and grants real cards', () => {
     for (const row of LESSON_TABLE) {
-      for (const g of row.grants) expect(getUnifiedTemplateById(g), g).toBeDefined();
+      for (const g of [...row.grants, ...(row.handsOver ?? [])]) expect(getUnifiedTemplateById(g), g).toBeDefined();
       if (!row.beatId) continue;
       expect(getMilestoneBeatById(row.beatId)?.grantsActionIds).toEqual(row.grants);
       expect(MILESTONE_BEAT_PRESENTATION[row.beatId]?.prose.length).toBeGreaterThan(40);
     }
   });
 
-  it('between them the lessons hand over exactly the five cards the Wellspring did', () => {
+  it('between them the lessons grant exactly the five cards the Wellspring did', () => {
     const all = LESSON_TABLE.flatMap(r => r.grants).sort();
     expect(all).toEqual([...(getMilestoneBeatById(WELLSPRING_MILESTONE_BEAT_ID)?.grantsActionIds ?? [])].sort());
   });
@@ -105,16 +106,20 @@ describe('the lessons', () => {
     expect(step(s, LESSON_MOVE_IDLE_TICKS - 1).offered).toBeUndefined();
     let r = step(s, LESSON_MOVE_IDLE_TICKS);
     expect(r.offered).toBe(LESSON_MOVE_BEAT_ID);
+    // The bind lesson is due by the same clock and takes the next free slot.
+    r = step(r.state, LESSON_MOVE_IDLE_TICKS + 1);
+    expect(r.offered).toBe(LESSON_BIND_BEAT_ID);
     s = r.state;
     expect(step(s, LESSON_MOVE_IDLE_TICKS + LESSON_CLAIM_IDLE_TICKS - 1).offered).toBeUndefined();
     r = step(s, LESSON_MOVE_IDLE_TICKS + LESSON_CLAIM_IDLE_TICKS);
     expect(r.offered).toBe(LESSON_CLAIM_BEAT_ID);
-    expect(r.state.unlockedActionIds).toEqual(['loc.consecrate_source']);
+    expect(r.state.unlockedActionIds).toEqual([LESSON_BIND_CARD, 'loc.consecrate_source']);
   });
 
   it('a claimed place brings Tended Ground, a second brings the finding cards', () => {
     let s = step(makeState(1), 1).state;
     s = step(s, LESSON_MOVE_IDLE_TICKS).state;
+    s = step(s, LESSON_MOVE_IDLE_TICKS + 1).state; // the bind gift, due by the same clock
     s = step(s, LESSON_MOVE_IDLE_TICKS + LESSON_CLAIM_IDLE_TICKS).state;
     const t0 = LESSON_MOVE_IDLE_TICKS + LESSON_CLAIM_IDLE_TICKS;
     expect(step(s, t0 + 1).offered).toBeUndefined();
@@ -133,6 +138,7 @@ describe('the lessons', () => {
   it('the finding cards come by the clock in a world with nothing to claim in sight', () => {
     let s = step(makeState(1), 1).state;
     s = step(s, LESSON_MOVE_IDLE_TICKS).state;
+    s = step(s, LESSON_MOVE_IDLE_TICKS + 1).state; // the bind gift, due by the same clock
     const t0 = LESSON_MOVE_IDLE_TICKS + LESSON_CLAIM_IDLE_TICKS;
     s = step(s, t0).state;
     expect(step(s, t0 + LESSON_SEEK_IDLE_TICKS - 1).offered).toBeUndefined();
@@ -142,6 +148,7 @@ describe('the lessons', () => {
   it('a contested place hands over Held Against Them at once, even with a gift open', () => {
     let s = step(makeState(1), 1).state;
     s = step(s, LESSON_MOVE_IDLE_TICKS).state;
+    s = step(s, LESSON_MOVE_IDLE_TICKS + 1).state; // the bind gift, due by the same clock
     s = step(s, LESSON_MOVE_IDLE_TICKS + LESSON_CLAIM_IDLE_TICKS).state;
     claim(s, 'loc.a', { contestedBy: 'rival-1', tier: 'contested' });
     const busy = { ...s, tick: 50, ascendantBeats: { ...s.ascendantBeats!, pending: { beatId: 'x', kind: 'investment', offeredTurn: 49, boundNodeIds: [], trigger: { kind: 'cadence' } } } } as unknown as GameState;
@@ -178,6 +185,7 @@ describe('the lessons', () => {
   it('the Move lesson is marked done once the presence stands on another hex', () => {
     let s = step(makeState(1), 1).state;
     s = step(s, LESSON_MOVE_IDLE_TICKS).state;
+    s = step(s, LESSON_MOVE_IDLE_TICKS + 1).state; // the bind gift, due by the same clock
     const node = s.graph.getNode(ASC)!;
     (node.properties as { lessons?: { moveFromHex?: string } }).lessons = { ...readLessonLedger(s.graph, ASC), moveFromHex: '3,4' };
     // No presence on this fixture graph: nothing to compare, so not done and no throw.
@@ -192,5 +200,50 @@ describe('the lessons', () => {
     expect(lessonHidesControl(staged, 'move')).toBe(true);
     const later = { ...step(staged, LESSON_MOVE_IDLE_TICKS).state, openingRevealStaged: true } as GameState;
     expect(lessonHidesControl(later, 'move')).toBe(false);
+  });
+
+  it('a staged game keeps Mortal Thread out of the hand until she has closed two stories', () => {
+    expect(LESSON_BIND_STORIES).toBe(2);
+    let s = { ...makeState(1), openingRevealStaged: true, unlockedActionIds: [LESSON_BIND_CARD, 'observe_agent'] } as GameState;
+    s = step(s, 1).state;
+    expect(s.unlockedActionIds).toEqual(['observe_agent']);
+    closeFirstStory(s, 5);
+    let r = step(s, 6);
+    expect(r.offered).toBe(LESSON_MOVE_BEAT_ID);
+    expect(r.state.unlockedActionIds).not.toContain(LESSON_BIND_CARD);
+    (r.state.chapterArchive as unknown[]).push({ resolved: true, actorId: FIRST, resolvedTick: 9, templateId: 'enc.other_story', outcome: 'success' });
+    r = step(r.state, 10);
+    expect(r.offered).toBe(LESSON_BIND_BEAT_ID);
+    expect(r.state.unlockedActionIds).toContain(LESSON_BIND_CARD);
+    // Once open it is never taken away again.
+    expect(step(r.state, 11).state.unlockedActionIds).toContain(LESSON_BIND_CARD);
+  });
+
+  it('Mortal Thread comes by the clock when her stories are slow, and an unstaged game never loses it', () => {
+    const dev = step({ ...makeState(1), unlockedActionIds: [LESSON_BIND_CARD] } as GameState, 1).state;
+    expect(dev.unlockedActionIds).toContain(LESSON_BIND_CARD);
+    let s = step({ ...makeState(1), openingRevealStaged: true, unlockedActionIds: [LESSON_BIND_CARD] } as GameState, 1).state;
+    expect(readLessonLedger(step(s, LESSON_BIND_IDLE_TICKS - 1).state.graph, ASC).openedAt.bind).toBeUndefined();
+    s = step(s, LESSON_BIND_IDLE_TICKS).state;
+    s = step(s, LESSON_BIND_IDLE_TICKS + 1).state;
+    expect(readLessonLedger(s.graph, ASC).openedAt.bind).toBeDefined();
+    expect(s.unlockedActionIds).toContain(LESSON_BIND_CARD);
+  });
+
+  it('a later gift that hands Mortal Thread back, or a second mortal already held, ends the bind lesson', () => {
+    let s = step({ ...makeState(1), openingRevealStaged: true, unlockedActionIds: [LESSON_BIND_CARD] } as GameState, 1).state;
+    expect(s.unlockedActionIds).not.toContain(LESSON_BIND_CARD);
+    s = step({ ...s, unlockedActionIds: [LESSON_BIND_CARD] } as GameState, 3).state;
+    expect(s.unlockedActionIds).toContain(LESSON_BIND_CARD);
+    expect(readLessonLedger(s.graph, ASC).openedAt.bind).toBe(3);
+
+    const old = { ...makeState(1), openingRevealStaged: true, unlockedActionIds: [LESSON_BIND_CARD] } as GameState;
+    for (const id of ['m-a', 'm-b']) {
+      old.graph.addNode({ id, type: 'actor', name: id, properties: { actorType: 'individual' } });
+      old.graph.addEdge({ id: `thread-${id}`, source: ASC, target: id, type: 'thread', properties: { tier: 1 } });
+    }
+    const r = step(old, 1);
+    expect(r.offered).toBeUndefined();
+    expect(r.state.unlockedActionIds).toContain(LESSON_BIND_CARD);
   });
 });

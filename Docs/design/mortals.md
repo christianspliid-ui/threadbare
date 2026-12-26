@@ -32,7 +32,7 @@ A game holds three to six mortals. The First is the main character: a game is he
 
 - **A mortal chooses for herself** from one scored board (values, wants, distance, bonds). The god only leans: the Crossroads shows the roads she weighs and essence tips her toward or away from one. Anything that should change what a mortal does goes in as a pull on that board, never as an order.
 - **The First** is chosen in the cold open; her choice sets the god's hunger and spheres. Her own story returns in chapters timed to the seasons, and her journey (Call, Trials, Crisis, Ordeal, Return) is scheduled by the Doom. A won age waits for her Return. See loops and age-and-winning.
-- **Binding** more mortals: the game offers three people from the First's road on about days 4, 8, 12 and 16, none after autumn begins; each costs essence, more for each already held (economy). A bound mortal's stories then stop for the player like the First's. A mortal bound late has too few chapters for an arc.
+- **Binding** more mortals: the free-pick card (Mortal Thread) comes to the hand once the First has closed two stories (the bind lesson, screens-and-text); the game offers three people from the First's road on about days 4, 8, 12 and 16, none after autumn begins; each costs essence, more for each already held (economy). A bound mortal's stories then stop for the player like the First's. A mortal bound late has too few chapters for an arc.
 - **A thread deepens** by tier with time held. Tier raises the essence the thread pays, and the top tier opens the Apotheosis, one of the four ways to win.
 - **Loss wears a mortal down.** Lost stories lower quintessence; low quintessence raises the chance her story ends in death, madness, grief or another ending. Chores do not wear. The player reads it in three places, all from one sum (`storyRiskOf`): a meter on the mortal's row, a "Story ends N%" chip on the scene's At stake line, and the Worn down row after a loss, which gives the chance for the next loss. So scene difficulty, card strength and the economy together decide how many mortals a game loses.
 - **A lost story feeds the Doom**, and a lost mortal no longer pays essence or wins stories toward Legend.
@@ -43,6 +43,7 @@ A game holds three to six mortals. The First is the main character: a game is he
 
 - 2026-12-06: "i expect in a game you have maybe on average 3-6 agents to manage."
 - 2026-12-06, decision card: mortals after the First join "Both" ways: offered from the First's story, each with a want, a strength, a tie and a trouble; and by free pick of anyone in sight.
+- 2026-12-22, on the free-pick card waiting until a story or two with the First is done: "yes".
 - 2026-12-10: "as the losses mount the quintessence stat should fall. as it falls towards 0 the likelyhood of loosing the agent to death, insanity, grief, or any other interesting agent story ending condition should increase".
 - 2026-12-13: a game should lose "between 1 out of three and 1 / 4" of its mortals.
 - 2026-12-11: "leaning works on agents, direct control on god".
