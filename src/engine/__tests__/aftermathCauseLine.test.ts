@@ -166,7 +166,7 @@ describe('THR-1964 — the price row', () => {
     const row = priceRowFor({ ...base, outcome: 'success_at_cost', changes: [{ polarity: 'gain' }] });
     expect(row?.title).toBe(PRICE_ROW_TITLE);
     expect(row?.polarity).toBe('loss');
-    expect(row?.detail).toBe('It took something out of Kael, and Kael learned less from it than a clean win teaches.');
+    expect(row?.detail).toBe('It took something out of Kael, so Kael grew less than a clean win would have taught.');
     expect(containsNumeral(row!.detail)).toBe(false);
   });
 

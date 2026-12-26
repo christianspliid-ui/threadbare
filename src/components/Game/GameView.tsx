@@ -227,6 +227,7 @@ import {
   giftHoldingInterrupts,
   PLAYER_SURFACE_INTERRUPT_IDS,
   type GiftDelivery,
+  beatDeliversItself,
 } from './giftDelivery';
 import { installQuietWindowStamp } from './inputQuietWindow';
 import { getUnifiedTemplateById, UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
@@ -4235,7 +4236,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       pendingBeatId: pendingBeat?.beatId ?? null,
       // The offer of new mortals enters by itself at a quiet moment, as a gift does: left
       // behind the pill it held the one beat slot and nothing else could arrive.
-      isSpine: !!pendingBeat && (isSpineBeatId(pendingBeat.beatId) || pendingBeat.kind === 'companions'),
+      isSpine: beatDeliversItself(pendingBeat),
       isArrivalBeat: !!pendingBeat && isGiftHoldExempt(pendingBeat.beatId),
       suppressed: interruptsSuppressed,
       journeyVignettePending,

@@ -149,3 +149,15 @@ describe('isGiftHoldExempt', () => {
     expect(isGiftHoldExempt('beat.spine.the_seat')).toBe(false);
   });
 });
+
+describe('which beats deliver themselves', () => {
+  it('a lesson enters by itself like an opening gift; a pool beat keeps its pill', async () => {
+    const { beatDeliversItself } = await import('../giftDelivery');
+    const { LESSON_MOVE_BEAT_ID, LESSON_BIND_BEAT_ID } = await import('../../../data/lessons-content');
+    expect(beatDeliversItself({ beatId: LESSON_MOVE_BEAT_ID, kind: 'milestone' })).toBe(true);
+    expect(beatDeliversItself({ beatId: LESSON_BIND_BEAT_ID, kind: 'milestone' })).toBe(true);
+    expect(beatDeliversItself({ beatId: 'beat.spine.1', kind: 'spine' })).toBe(true);
+    expect(beatDeliversItself({ beatId: 'beat.pool.anything', kind: 'pool' })).toBe(false);
+    expect(beatDeliversItself(null)).toBe(false);
+  });
+});

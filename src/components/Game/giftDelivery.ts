@@ -25,7 +25,9 @@ import {
   GIFT_HOLD_EXEMPT_BEAT_IDS,
   GIFT_HOLD_SURFACES,
   GIFT_QUIET_AFTER_INPUT_MS,
+  isSpineBeatId,
 } from '../../data/ascendant-beat-content';
+import { isLessonBeatId } from '../../data/lessons-content';
 
 export interface GiftDeliveryInput {
   pendingBeatId: string | null;
@@ -131,6 +133,16 @@ export function giftHoldingInterrupts(
     held.push(ANSWERING_CARD_SURFACE_ID);
   }
   return held;
+}
+
+/**
+ * Which pending beats enter by themselves at a quiet moment (`GiftDeliveryInput.isSpine`):
+ * the opening's gifts, the offer of new mortals (left behind the pill it held the one
+ * beat slot and nothing else could arrive) and the lessons (`isLessonBeatId`).
+ */
+export function beatDeliversItself(pending: { beatId: string; kind?: string } | null): boolean {
+  if (!pending) return false;
+  return isSpineBeatId(pending.beatId) || pending.kind === 'companions' || isLessonBeatId(pending.beatId);
 }
 
 /** True for Beat 0 and any other gift that opens at once regardless (THR-1716). */

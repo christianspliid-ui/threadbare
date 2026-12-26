@@ -1670,7 +1670,7 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // retired 'ui.avatar_wheel' (the wheel of interventions) folded into this entry.
   'ui.your_cards': {
     label: 'Your cards',
-    desc: 'Arm one, then choose what it touches. Press it again, or Esc, to put it down.',
+    desc: 'The cards you play on the map. Arm one, then choose what it touches. Press it again, or Esc, to put it down. Scenes deal from your scene deck instead.',
   },
   // THR-1894 — a hand row's par price. The description is built at render
   // (`handPriceTooltipDesc`, frame-content.ts) from the Foreign band's own line and

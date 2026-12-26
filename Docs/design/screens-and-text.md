@@ -58,6 +58,6 @@ This page holds the rules. The references are live pages, and they win over this
 
 - Six of fifteen scales are still words only and the dot does six jobs (NEXT.md goal 7).
 - No check yet fails when a label repeats on one screen.
-- Lessons cover the god's map controls and binding. Rivals and the panels still arrive by gift or by turn; the Doom arrives with the Mandate, at its first mention, and shows the days left as a number. Sight and casting from anchors (map-and-places) has no gift of its own; the Tend and bind gifts say it.
+- A lesson's gift delivers itself like an opening gift, at the moment the scene in front of it closes (`beatDeliversItself`); pool beats keep their pill. Lessons cover the god's map controls and binding. Rivals and the panels still arrive by gift or by turn; the Doom arrives with the Mandate, at its first mention, and shows the days left as a number. Sight and casting from anchors (map-and-places) has no gift of its own; the Tend and bind gifts say it.
 - Is a first ten minutes that is 97% reading a fault? Christian's call.
 - Many code comments still cite the retired "words, never numerals" laws; follow the 2026-12-11 rule.

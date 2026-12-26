@@ -1384,7 +1384,7 @@ function costStepDetail(actorName: string, steps: readonly CauseLineStep[]): str
   if (!worst) return null;
   const noun = causeStepNoun(worst) ?? 'One part of it';
   if (worst.band === 'near_miss') {
-    return `${noun} nearly broke, and ${actorName} learned less from it than a clean win teaches.`;
+    return `${noun} nearly broke, so ${actorName} grew less than a clean win would have taught.`;
   }
   if (worst.band === 'failure') {
     return `${noun} failed, and ${actorName} won without what it would have brought.`;
@@ -1502,7 +1502,7 @@ export function priceRowFor(args: {
   // `mixed` draws as a cost chip too (`isCost`, buildAftermathConsequences.ts).
   if (args.changes.some(change => change.polarity === 'loss' || change.polarity === 'mixed')) return null;
   const detail = args.paidAtCostStep
-    ? `It took something out of ${args.actorName}, and ${args.actorName} learned less from it than a clean win teaches.`
+    ? `It took something out of ${args.actorName}, so ${args.actorName} grew less than a clean win would have taught.`
     : costStepDetail(args.actorName, args.steps ?? []);
   if (!detail) return null;
   const noun: EncounterAftermathConceptRef = {

@@ -80,7 +80,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
 - **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 3.0 of 4; rounds 3 to 6: maybe, maybe, maybe-no; round 7 (12-24): all three maybe-yes, the first move.
-- **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
+- **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; the map scene rebuilt whole every game day until 12-26 (now only its place layers; `data-scene-builds` counts, 2 in 10 days); nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
 
@@ -89,7 +89,7 @@ Scorecard rows with no goal. Promote one when it turns red and matters more than
 Fix when the screen is open anyway.
 
 - Scene: the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors"; again 12-14 as "The Skoto").
-- Rail and notices: "Needs you" rows stuck on "after this" for a season; upkeep is invisible; three seconds of bare map after pressing Needs you.
+- Rail and notices: a lesson now opens by itself when the scene in front of it closes (12-26; other "after this" rows unchanged); upkeep is invisible; three seconds of bare map after pressing Needs you.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First, then again each season (`ASPECT_REOFFER_COOLDOWN_TICKS`); whether other mortals may ascend is Christian's call; with two mortals a routine scene came twice.
 - Opening: one meeting portrait has its title painted into the picture.
 - Agent players: "your presence is not here" beside the god's marker (not traced). 12-17: "Mirael thinks less of Mirael now" (`fair-bout.ts`, not traced); a lost claim followed at once by "A long work comes to its hour" for the same claim.
