@@ -30,7 +30,7 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 - **Chapters are the god's attention.** One story is open at a time, and chapters start at one pace shared by every mortal held (the chapter clock), so more mortals means each one's story comes round less often, not a faster game.
 - **Returns must come back inside the age.** A sequel, an enemy coming back or a planted threat may wait one season at most (`RETURN_DELAY_MAX_TICKS`).
 - **Each chapter ends with one decision on the map** (bind, lean a road, take a card, move, claim). See map-and-places and economy.
-- **The first map is quiet**: panels arrive one per story, and the god's own controls arrive as lessons (move, claim, tend, defend, seek), each when the one before is done (screens-and-text).
+- **The first map is quiet**: panels arrive one per story, and the god's own controls arrive as lessons (move, claim, tend, defend, seek), each when the one before is done, and the free pick of a second mortal after two of her stories (screens-and-text).
 
 ## Decided
 

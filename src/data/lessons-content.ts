@@ -21,20 +21,33 @@
  * | LESSON_SEEK_PLACES            | 2    | Claimed places at which the two finding cards arrive |
  * | LESSON_SEEK_IDLE_TICKS        | 60   | Ticks after Claim opened when they arrive anyway (a world with nothing to claim in sight) |
  * | LESSON_GIFT_WAIT_TICKS        | 12   | Ticks a clock-due lesson waits for a busy gift slot, then opens without its gift (an unread gift must not keep Move closed) |
+ * | LESSON_BIND_STORIES           | 2    | Stories the First must close before Mortal Thread (the free pick of a second mortal) comes to the hand |
+ * | LESSON_BIND_IDLE_TICKS        | 48   | Ticks after the bond when its gift is offered anyway (the day the first story-given binding offer may arrive); it always waits for a free gift slot, since its gift is the only place the rule is told |
  * | PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE | true | Until Move opens the presence stays where the First is, so the hidden circle never weakens her cards |
  */
 
 export const LESSONS_ENABLED: boolean = true;
 
-export type LessonId = 'one_mortal' | 'move' | 'claim' | 'tend' | 'defend' | 'seek';
+export type LessonId = 'one_mortal' | 'move' | 'claim' | 'tend' | 'defend' | 'seek' | 'bind';
 
-/** Lesson order. `one_mortal` is open from the bond and has no gift: the opening teaches it. */
-export const LESSON_ORDER: readonly LessonId[] = ['one_mortal', 'move', 'claim', 'tend', 'defend', 'seek'];
+/**
+ * Lesson order. `one_mortal` is open from the bond and has no gift: the opening teaches it.
+ * `bind` runs beside the map lessons, on the First's stories alone.
+ */
+export const LESSON_ORDER: readonly LessonId[] = ['one_mortal', 'move', 'claim', 'tend', 'defend', 'seek', 'bind'];
 
 export const LESSON_MOVE_IDLE_TICKS = 48;
 export const LESSON_CLAIM_IDLE_TICKS = 12;
 export const LESSON_SEEK_PLACES = 2;
 export const LESSON_SEEK_IDLE_TICKS = 60;
+/**
+ * Christian, 2026-12-22, on whether Mortal Thread should wait until a story or two with
+ * the First is done: "yes". Story-given binding offers are not held back.
+ */
+export const LESSON_BIND_STORIES = 2;
+export const LESSON_BIND_IDLE_TICKS = 48;
+/** The card the bind lesson keeps out of the hand until it opens. */
+export const LESSON_BIND_CARD = 'bind_thread_agent';
 /** Ticks a lesson that is due by the clock waits for a busy gift slot before it opens without its gift. */
 export const LESSON_GIFT_WAIT_TICKS = 12;
 export const PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE: boolean = true;
@@ -43,6 +56,7 @@ export const LESSON_MOVE_BEAT_ID = 'beat.lesson.move';
 export const LESSON_CLAIM_BEAT_ID = 'beat.lesson.claim';
 export const LESSON_TEND_BEAT_ID = 'beat.lesson.tend';
 export const LESSON_SEEK_BEAT_ID = 'beat.lesson.seek';
+export const LESSON_BIND_BEAT_ID = 'beat.lesson.bind';
 
 export interface LessonRow {
   readonly id: LessonId;
@@ -50,6 +64,12 @@ export interface LessonRow {
   readonly beatId?: string;
   /** The cards it brings. */
   readonly grants: readonly string[];
+  /**
+   * Cards put in the hand the moment the lesson opens, beside its gift. For a card an
+   * earlier gift already granted (Mortal Thread, from the opening): a second gift that
+   * granted it again would break the rule that no gift re-offers a card.
+   */
+  readonly handsOver?: readonly string[];
   /** Chronicle title of its gift. */
   readonly title?: string;
 }
@@ -65,6 +85,7 @@ export const LESSON_TABLE: readonly LessonRow[] = [
   { id: 'tend', beatId: LESSON_TEND_BEAT_ID, grants: ['loc.sanctify_source'], title: 'Tended Ground' },
   { id: 'defend', grants: ['loc.defend_source'] },
   { id: 'seek', beatId: LESSON_SEEK_BEAT_ID, grants: ['loc.find_source', 'loc.claim_source'], title: 'Further Ground' },
+  { id: 'bind', beatId: LESSON_BIND_BEAT_ID, grants: [], handsOver: [LESSON_BIND_CARD], title: 'Another Thread' },
 ];
 
 export function lessonRow(id: LessonId): LessonRow {
@@ -79,4 +100,6 @@ export interface LessonLedger {
   readonly doneAt: Partial<Record<LessonId, number>>;
   /** "col,row" of the presence when Move opened; Move is done once the presence stands elsewhere. */
   readonly moveFromHex?: string;
+  /** True once the bind lesson has taken Mortal Thread out of the hand; if a later gift hands it back, the lesson opens. */
+  readonly bindHeldBack?: boolean;
 }
