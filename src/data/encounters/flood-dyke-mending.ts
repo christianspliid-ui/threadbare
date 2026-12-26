@@ -318,6 +318,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
             targetAgentId: '$actor',
             delayTicks: 48,
             priority: 0.8,
+            labelFitsFamily: true,
             seedLabel: 'The Builders\' Fellowship hears who mended the old culvert under the dyke, and has work for '
               + 'them.',
           },

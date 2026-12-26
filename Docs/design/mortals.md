@@ -18,6 +18,7 @@ code:
   - src/data/aspect-content.ts
   - src/data/agent-behavior-constants.ts
   - src/data/encounters/first-thread-*.ts
+  - src/data/journey-content.ts
 ---
 
 # Mortals

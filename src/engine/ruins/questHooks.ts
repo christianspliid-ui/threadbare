@@ -81,13 +81,13 @@ export function buildQuestHookMessage(
     return `A notice at the ${guildName} board: a ruined vault to the ${direction} — ${ruinName} — and its wealth still unclaimed.`;
   }
   if (DIVINE_SPHERES.has(sphereAlignment)) {
-    return `${guildName} seeks bold souls willing to enter ${ruinName}, a sanctified ruin to the ${direction} where something stirs.`;
+    return `${guildName} is looking for people to go into ${ruinName}, a holy ruin to the ${direction}. Lights have been seen there.`;
   }
   if (ARCANE_SPHERES.has(sphereAlignment)) {
     return `${guildName} has posted a scholarly commission: ${ruinName} to the ${direction} holds texts and relics the guild will pay to recover.`;
   }
   // time, unknown, or other spheres — ancient/forgotten archetype
-  return `${guildName} has posted a contract: ${ruinName} to the ${direction} — long forgotten, now remembered.`;
+  return `${guildName} will pay anyone who goes into ${ruinName}, an old ruin to the ${direction}, and comes back with something.`;
 }
 
 // ─── Hex direction ────────────────────────────────────────────────────────────

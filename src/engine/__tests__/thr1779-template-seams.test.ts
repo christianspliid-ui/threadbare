@@ -218,7 +218,7 @@ describe('THR-1779 — ambition prose follows the agent\'s pronouns', () => {
       expect(`${view.description} ${view.flavour}`).not.toMatch(/\{[^}]*\}/);
     }
     const trade = resolveContentEntry({ kind: 'ambition_template', id: 'ambition_dominate_trade' } as ContentRef);
-    expect(trade?.description).toContain('They set their eyes on the trade roads');
+    expect(trade?.description).toContain('A mortal means to own the trade roads');
   });
 
   it('resolves for the actor in the graph', () => {

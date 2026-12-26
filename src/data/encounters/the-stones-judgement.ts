@@ -23,6 +23,8 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { UNPAID_RENT_ID } from './name-sequels';
+import { OLDER_CLAIM_LOST, TRANSFORMING_CLAIM_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -70,31 +72,22 @@ const step0TheDispute: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The square had been prepared for it: the rough stone slab cleared of its usual market ' +
-    'stalls, the crowds arranged in loose arcs on either side, the two parties positioned ' +
-    'where they had always been positioned for these things — opposite each other, neither ' +
-    'more than twelve feet from the other, close enough to feel the heat of the dispute but ' +
-    'not so close that a word could become a blow before anyone intervened.\n\n' +
-    'The elder was waiting. They had the posture of someone who had handled many difficult ' +
-    'things in their years — not relaxed, not tense, but calibrated to the weight of what ' +
-    'was required of them. When {actor} arrived at the edge of the square, the elder looked ' +
-    'up and said: "The {title}. I had hoped you would come." Not gratitude — a specific and ' +
-    'considered form of relief. They had sent word three days ago. The fact that {actor} ' +
-    'had come at all was already an answer to the question the elder had not known how to ask.\n\n' +
-    'The dispute had been building for two seasons. One party held a deed that predated the ' +
-    'settlement\'s second wall. The other had built on the same ground and transformed it into ' +
-    'something the settlement needed now. Both claims were real. Both could not be honored ' +
-    'fully without dishonoring the other. The elder had tried three times and failed three ' +
-    'times. The parties would accept a fourth ruling only if the one who ruled was beyond the ' +
-    'usual reach of appeal.\n\n' +
-    'That was why the elder had sent for the Steadfast Builder. Because only a word from ' +
-    'someone who had built as much as {actor} had built would carry enough weight to close ' +
-    'this without reopening.',
-  successAfterimage: 'The square, the stone slab, the two parties held apart by the distance of twelve feet and a long season of grievance. The elder waited.',
-  failureAfterimage: 'The parties watched {actor} arrive — measuring, uncertain whether the Steadfast Builder\'s word would carry the weight this dispute required.',
-  successAtCostAfterimage: 'The square heard the dispute out, and both parties came away bitter.',
-  criticalSuccessAfterimage: 'Every claim in the square, and what each would cost, stood clear at once.',
-  criticalFailureAfterimage: 'The square blurred into shouting and ledgers, and {actor} chose half-blind.',
+    'The market stalls had been cleared off the stone slab in the square, and half of {location} ' +
+    'stood around it to watch. On one side stood the family who held the old deed. On the other ' +
+    'stood the grain-sellers who had built a granary on the family\'s field.\n\n' +
+    '{cast:elder} had judged the case three times, and three times one side had refused the ' +
+    'ruling. "The {title}," the elder said when {actor} came through the crowd. "I sent for you ' +
+    'because half the walls in this valley are still up on your word. They will take a ruling ' +
+    'from you."\n\n' +
+    'The deed was older than the town\'s second wall, and nobody doubted it. Nobody doubted the ' +
+    'granary either. It had fed the town through last winter.',
+  successAfterimage: 'Both sides had their say without a fight. The elder nodded to {actor} to rule.',
+  failureAfterimage: 'The two sides shouted over each other, and {actor} heard half of the case.',
+  successAtCostAfterimage: 'Both sides had their say, and by the end the two families had stopped looking at each other.',
+  criticalSuccessAfterimage: '{actor} got both sides to say what they would settle for, in front of everyone.',
+  criticalFailureAfterimage:
+    'The hearing broke up in shouting, and the deed was torn at one corner before the elder got ' +
+    'it back.',
   purposeLine: 'Hear the dispute',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `preservation_transformation`; the Repertoire fills the rest of the hand.
@@ -107,8 +100,8 @@ const step0TheDispute: ActionStep = {
       poleLean: { axis: 'preservation_transformation', toward: 'positive' },
       effectLine: 'Lay the old deed before them, seal and all. A claim this old argues for holding it.',
       bandProse: {
-        success: '{actor} read the first deed and felt its weight.',
-        failure: '{actor} read the deed, and the faded seal said little.',
+        success: '{actor} read the old deed, and thought of the people who had kept it.',
+        failure: '{actor} read the old deed, and half of it was too faded to read.',
       },
     },
     {
@@ -119,8 +112,8 @@ const step0TheDispute: ActionStep = {
       poleLean: { axis: 'preservation_transformation', toward: 'negative' },
       effectLine: 'Show them what the settlement has built since the deed. New stone argues for the changing claim.',
       bandProse: {
-        success: '{actor} saw what the new wall had made possible.',
-        failure: '{actor} walked the new wall, and saw only rubble.',
+        success: '{actor} looked at the granary, and thought of last winter.',
+        failure: '{actor} looked at the granary, and saw a building on somebody\'s field.',
       },
     },
   ],
@@ -147,27 +140,19 @@ const step1RuleForOlderClaim: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} turned their authority toward what the stone remembered: the first deed, ' +
-    'the older claim, the weight of what had been there before. Not sentiment — a technical ' +
-    'reckoning with time. The older claim had been honored by every iteration of this ' +
-    'settlement. To dishonor it now would be to say that time itself could be bought out, ' +
-    'that prior commitment had a shelf life after which it became renegotiable. {actor} ' +
-    'stated this. The square was quiet enough that even the party with the newer claim could ' +
-    'hear every word.\n\n' +
-    'The {title}\'s ruling was this: the deed holds. The transformation built upon it holds ' +
-    'also, but as a tenant of what came before — the newer party may remain, may continue, ' +
-    'but the ground beneath them belongs to the older claim, and that accounting will need ' +
-    'to be settled in money and time, not in precedent.\n\n' +
-    'It was not the ruling either party had wanted, but it was the ruling both parties could ' +
-    'recognize as fair in the architecture of its reasoning. The elder exhaled once, quietly. ' +
-    'The party with the older deed stood still for a moment and then nodded — a very small ' +
-    'motion, as though they were afraid the ruling would rescind if they acknowledged it too ' +
-    'loudly. The party with the newer claim said nothing. Their silence was not agreement. ' +
-    'It was the specific silence of people who intend to think about this for a long time.',
+    '{actor} ruled for the deed. The field belonged to the family, and it had belonged to them ' +
+    'on the day the first granary post went in.\n\n' +
+    'The grain-sellers could keep the building and pay rent on the ground, every harvest, for as ' +
+    'long as it stood. One of them laughed out loud. The family\'s grandmother asked {actor} to ' +
+    'say it again, slower, so that the clerk could write it down.\n\n' +
+    'A ruling like that holds only if both sides leave the square with it. {actor} stood on the ' +
+    'slab and waited to see who would walk off first.',
   successMetadata: { reputationDelta: 0.10 },
   failureMetadata: { reputationDelta: -0.05 },
-  successAfterimage: 'The older claim affirmed. The square accepted it — not warmly, but correctly. The elder\'s exhale was the only sound.',
-  failureAfterimage: 'The ruling did not land cleanly — one party found the gap in it before {actor} finished speaking, and the square felt it.',
+  successAfterimage: 'Both sides put their marks to it. The grain-sellers did it last and without a word.',
+  failureAfterimage:
+    'The grain-sellers found the gap in the ruling before the clerk had finished writing: nobody ' +
+    'had said how much rent.',
 };
 
 const step1RuleForTransformingClaim: ActionStep = {
@@ -190,26 +175,21 @@ const step1RuleForTransformingClaim: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} read the grain of the world as it was now running — what ' +
-    'the settlement had become in the two seasons since the dispute began, what it needed ' +
-    'to become in the two seasons ahead. The deed from before the second wall was a document ' +
-    'of what had once been true. The thing the newer party had built was a fact about what ' +
-    'was true now, and facts accumulated weight whether or not they held title.\n\n' +
-    'The {title}\'s ruling was this: the transformation stands. The newer claim converts to ' +
-    'ownership, because to unwind it now would cost the settlement more than the older deed ' +
-    'was worth. Compensation to the older party was mandated — not what they asked for, but ' +
-    'what the stone could bear without cracking. The ruling was not about what was right in ' +
-    'the absolute sense. It was about what the settlement could carry.\n\n' +
-    'The party with the older deed did not accept this. They did not say so — they were too ' +
-    'experienced with the weight of rulings to say so in the square. But {actor} had been ' +
-    'watching people hold things in for a long time, and recognized the specific quality of ' +
-    'contained refusal. This dispute was not over. The {title}\'s ruling had moved it — ' +
-    'changed its shape, given it a new edge — but something in it was still open, and would ' +
-    'remain open for a generation.',
+    '{actor} ruled for the granary. The town had eaten out of it all winter, and pulling it down ' +
+    'over an old field would starve people who had no part in the quarrel.\n\n' +
+    'The grain-sellers would own the ground, and they would pay the family for it in ten yearly ' +
+    'sums. The family\'s grandmother folded the deed along its old creases and put it back inside ' +
+    'her coat. She did not say she agreed.\n\n' +
+    'A ruling like that holds only if both sides leave the square with it. {actor} stood on the ' +
+    'slab and waited to see what she would do.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: -0.05 },
-  successAfterimage: 'The transforming claim upheld. The settlement has what it needs. The older party is quiet in the way of people who have not yet decided what to do.',
-  failureAfterimage: 'The ruling reached for the future but the past pulled back — the newer party\'s position looked weaker coming out than going in.',
+  successAfterimage:
+    'The grain-sellers paid the first sum on the slab. The grandmother counted it twice and took ' +
+    'it.',
+  failureAfterimage:
+    'The grandmother asked who had fed the town before the granary. Nobody answered, and the ' +
+    'ruling sounded weaker for it.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -227,40 +207,38 @@ const step1Branch: ActionStepBranch = {
 
 const OLDER_CLAIM_AFTERMATH = {
   overview:
-    'The elder had the ruling written into the settlement\'s record by the following morning — ' +
-    'a formal entry in the document ledger, witnessed by three of the council, bearing ' +
-    '{actor}\'s title as the issuing authority. {actor}\'s name would appear in that ledger ' +
-    'for as long as the ledger lasted. Both parties received formal copies.\n\n' +
-    'The older deed\'s holder came to the elder\'s house three days later with a jar of something ' +
-    'they had made themselves and a single question: had the Steadfast Builder stayed in the ' +
-    'region? The elder said they did not know. The deed-holder nodded and left the jar on ' +
-    'the table without explanation. Gratitude has a texture that does not always come with ' +
-    'language.\n\n' +
-    'The newer party\'s silence lasted eleven days. On the twelfth, they sent a letter to ' +
-    'their factors in the next settlement over. The letter\'s contents were not disclosed.',
+    'The elder had the ruling copied into the town ledger the next morning, with {actor}\'s name ' +
+    'under it and three witnesses. The first rent was set at one sack in twenty.\n\n' +
+    'Three days later the grandmother came to the elder\'s house with a jar of honey for the ' +
+    '{title}. The elder said the {title} might already be on the road. She left the jar on the ' +
+    'table anyway.\n\n' +
+    'The grain-sellers paid nothing yet. On the twelfth day they wrote to their partners in the ' +
+    'next town.',
   changes: [
     {
       id: 'older_ruling_recorded',
       kind: 'reputation' as const,
       title: 'The Stone\'s Judgement',
-      detail: 'The ruling is in the ledger. The {title}\'s word holds weight in this settlement for a generation.',
+      detail: 'The family owns the field again, and the ruling stands in the ledger under {actor}\'s name.',
       polarity: 'gain' as const,
     },
     {
       id: 'older_losing_party_waits',
       kind: 'future_hook' as const,
-      title: 'The Newer Party\'s Letter',
-      detail: 'They sent word to their factors twelve days after the ruling. Something is being planned.',
+      title: 'The Grain-Sellers\' Letter',
+      detail:
+        'The grain-sellers have written to their partners in the next town. They do not mean to pay ' +
+        'rent.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The older claim was honored. The stone holds — but so does the silence of the party that lost. Choose what to do with the ruling now that it has been given.',
+    'The family has its field. The grain-sellers owe rent and are looking for a way out of it.',
   reactions: [
     {
       id: 'older_react_record',
-      label: 'Have the judgement inscribed in the settlement\'s lore.',
-      intent: 'The god seals the ruling in the settlement\'s living record — not just a legal document, but a story the settlement tells about itself from now on.',
+      label: 'Have the ruling cut into the slab.',
+      intent: 'Ink can be lost. Let the town walk past the words every market day.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -270,29 +248,31 @@ const OLDER_CLAIM_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title}\'s judgement enters the settlement\'s cultural record. The stone endures. What was old is confirmed as the foundation of what comes next.',
+          message: '{actor}\'s ruling on the granary field has been cut into the market slab at {location}.',
           significance: 0.8,
         },
         {
           kind: 'hidden_mark' as const,
           category: 'secret_knowledge' as const,
           severity: 0.5,
-          label: 'The losing party has been watching since the twelfth day — their silence carries intent',
+          label: 'The grain-sellers of a granary dispute mean to get out of the rent {actor} set',
           revealFamilies: ['stone.legacy', 'settlement', 'conflict'],
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
+          templateId: UNPAID_RENT_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 50,
           priority: 1.2,
-          seedLabel: 'The losing party returns — a generation has passed and the deed is being contested again by different hands',
+          seedLabel: 'The grain-sellers have stopped paying rent on the granary field',
         },
       ],
     },
     {
       id: 'older_react_let_fade',
-      label: 'Let the ruling stand without ceremony.',
-      intent: 'What was decided is decided — the god holds {actor} back from further inscription. The ruling exists in the ledger. Let the settlement carry it forward without additional weight.',
+      label: 'Leave it in the ledger.',
+      intent: 'The ruling is written down and witnessed. Let the town get on with it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -302,59 +282,58 @@ const OLDER_CLAIM_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title}\'s judgement holds without ceremony. The older claim was honored. The square has moved on.',
+          message:
+            'The granary field at {location} went back to the family with the old deed, on {actor}\'s ' +
+            'ruling.',
           significance: 0.65,
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
+          templateId: UNPAID_RENT_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 50,
           priority: 1.0,
-          seedLabel: 'The losing party returns — a generation has passed and the deed is being contested again by different hands',
+          seedLabel: 'The grain-sellers have stopped paying rent on the granary field',
         },
       ],
     },
   ],
+  byOutcome: OLDER_CLAIM_LOST,
 } as const;
 
 const TRANSFORMING_CLAIM_AFTERMATH = {
   overview:
-    'The ruling was recorded on the same day. The elder had it witnessed before the sun ' +
-    'set, which was unusual — normally settlements let such things sit for three days in ' +
-    'case of immediate challenge. That they didn\'t suggested the elder was afraid of what ' +
-    'the night might bring if the ruling remained unofficial.\n\n' +
-    'The older deed\'s holder left the settlement before the copy of the ruling reached ' +
-    'their door. The message this sent was clear to everyone in the elder\'s council: the ' +
-    'dispute was not over. It had been moved to a different forum, in a different place, ' +
-    'with different instruments. Courts that could read old deeds across jurisdictions were ' +
-    'expensive, but so was a two-season land dispute, and the older party had been patient ' +
-    'before.\n\n' +
-    'The {title} had ruled for what the settlement needed. Whether what the settlement ' +
-    'needed and what the settlement deserved were the same question would take a generation ' +
-    'to answer.',
+    'The elder had the ruling witnessed before sunset. Most rulings wait three days in case ' +
+    'somebody objects, and the elder did not want to give anybody three days.\n\n' +
+    'The grandmother and her sons left {location} before their copy reached the door. They took ' +
+    'the deed with them, and the first of the ten sums. A neighbor heard them ask the carter ' +
+    'which towns had a court that could read an old hand.',
   changes: [
     {
       id: 'transform_ruling_recorded',
       kind: 'reputation' as const,
       title: 'The Stone\'s Judgement',
-      detail: 'The transforming claim was upheld. The settlement has what it needs. The older party has left.',
+      detail: 'The granary stays, and the grain-sellers own the ground under it. The family has left town.',
       polarity: 'mixed' as const,
     },
     {
       id: 'transform_older_party_departed',
       kind: 'future_hook' as const,
-      title: 'The Older Party\'s Appeal',
-      detail: 'They left before the copy reached them. They are seeking a court that can read old deeds. This is not over.',
+      title: 'The Deed Goes to Court',
+      detail: 'The family has taken the deed on the road to find a court that will hear them.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The transforming claim stands. The settlement has what it needs for now. The older party is already moving. Choose how to hold what the ruling cost.',
+    'The town keeps its granary. The family has gone looking for another judge.',
   reactions: [
     {
       id: 'transform_react_record',
-      label: 'Have the judgement inscribed regardless.',
-      intent: 'The god holds {actor} to the ruling without apology — inscription is not arrogance, it is accountability. What was decided should be legible to whoever comes to contest it.',
+      label: 'Have the ruling cut into the slab.',
+      intent:
+        '{actor} ruled against an honest deed. Let the reason stand where anybody who comes to ' +
+        'contest it can read it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -369,14 +348,16 @@ const TRANSFORMING_CLAIM_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title}\'s judgement is inscribed. The transforming claim is settled law. The cost of that settlement has been accepted, not avoided.',
+          message:
+            '{actor}\'s ruling for the granary has been cut into the market slab at {location}, with the ' +
+            'reason under it.',
           significance: 0.75,
         },
         {
           kind: 'hidden_mark' as const,
           category: 'debt' as const,
           severity: 0.6,
-          label: 'Ruled against the older claim — the past was set aside for the present, and the older party knows it',
+          label: 'Took a family\'s field from them for the town\'s granary, and they have not forgiven it',
           revealFamilies: ['stone.legacy', 'settlement', 'conflict'],
         },
         {
@@ -384,14 +365,14 @@ const TRANSFORMING_CLAIM_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
           delayTicks: 50,
           priority: 1.2,
-          seedLabel: 'The older party returns — a generation has passed and the deed is being contested again by different hands, with better instruments',
+          seedLabel: 'The family with the old deed has found a court that will hear them',
         },
       ],
     },
     {
       id: 'transform_react_let_fade',
-      label: 'Let the ruling stand without further weight.',
-      intent: 'The god holds {actor} back from inscription — what was decided is enough. Adding ceremony to a controversial ruling does not make it more right. Let it exist quietly.',
+      label: 'Leave it in the ledger.',
+      intent: 'The town has its bread. Making a monument of the ruling would only rub it in.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -406,7 +387,7 @@ const TRANSFORMING_CLAIM_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title}\'s judgement holds quietly. The transforming claim was upheld. The older party has already left. The settlement moves on.',
+          message: '{location} kept its granary on {actor}\'s ruling. The family that owned the field has left.',
           significance: 0.6,
         },
         {
@@ -414,11 +395,12 @@ const TRANSFORMING_CLAIM_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
           delayTicks: 50,
           priority: 1.0,
-          seedLabel: 'The older party returns — a generation has passed and the deed is being contested again by different hands, with better instruments',
+          seedLabel: 'The family with the old deed has found a court that will hear them',
         },
       ],
     },
   ],
+  byOutcome: TRANSFORMING_CLAIM_LOST,
 } as const;
 
 
@@ -529,14 +511,14 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_STONES_JUDGEMENT_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.stone.the_stones_judgement',
   stakes: {
-    goal: 'settle the land dispute for the older claim',
-    risk: 'leave the dispute sharper than it came in',
+    goal: 'settle the land dispute so that it stays settled',
+    risk: 'leave the two families worse enemies than before',
     won: 'upheld the older claim before the square',
-    lost: 'gave a ruling one party picked apart on the spot',
+    lost: 'gave a ruling that one side picked apart on the spot',
     arms: {
       negative: {
-        won: 'upheld the newer claim and what was built on it',
-        lost: 'ruled for the newer claim and left it weaker',
+        won: 'upheld the grain-sellers and the granary they had built',
+        lost: 'ruled for the grain-sellers and convinced nobody',
       },
     },
   },
@@ -562,16 +544,13 @@ export const THE_STONES_JUDGEMENT_TEMPLATE: UnifiedActionTemplate = withEncounte
 
   narrativeTemplates: {
     initiation:
-      'A settlement elder has been waiting with a dispute that only the {title}\'s word can close. ' +
-      'Two parties, two claims on the same ground — one rooted in what came before, one in ' +
-      'what must come next. The square is prepared. The stone slab is cleared.',
+      'The elder of {location} has a land dispute nobody will let rest: an old family deed against ' +
+      'the granary built on top of it. Both sides will take a ruling from the {title}.',
     success:
-      'The judgement was given. The stone holds it now — in ledger, in memory, in the specific ' +
-      'quality of silence that follows a ruling that everyone present knows cannot be easily undone.',
+      'The ruling was written down and both sides left the square with it.',
     failure:
-      'The ruling did not close the dispute — it changed its shape, found a new edge, and left ' +
-      'the parties with something harder to argue than what they came in with. The elder did not ' +
-      'look at {actor} on the way out.',
+      'The ruling did not close the dispute. Both sides left with a new thing to argue about, and ' +
+      'the elder went home without saying goodbye.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

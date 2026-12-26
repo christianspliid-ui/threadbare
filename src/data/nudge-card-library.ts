@@ -1244,14 +1244,14 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
       {
         kind: 'intelligence',
         category: 'political_secret',
-        label: 'The architecture of it',
+        label: 'Who holds this together',
         detail: 'Who is actually holding this together, what it costs them, and where it gives if pressed.',
         reliability: 0.75,
         targetAgentId: '$actor',
       },
     ],
     contextTags: ['insight', 'lore', 'social'],
-    effectLine: 'Shows them the structure under the situation, and where it gives.',
+    effectLine: 'Shows them who holds this together, and where it would give.',
   },
   'card.kindled_ambition.hunger.kindle': {
     essenceCost: 2,

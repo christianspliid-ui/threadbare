@@ -26,6 +26,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { EXECUTION_LOST, WARNING_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -73,28 +74,24 @@ const step0TheOffer: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The cloister was not a place people came unless they had already decided something. ' +
-    'Stone arches, lamplight pooled on flagstones, the cold that courthouses ' +
-    'hold even in summer — the kind of cold that is not weather but architecture, the ' +
-    'accumulated chill of proceedings that had been conducted here for longer than anyone ' +
-    'now living could remember.\n\n' +
-    'The magistrate was seated at a writing desk near the far arch, which was a strange ' +
-    'place to have a writing desk unless the magistrate had chosen it because it was not ' +
-    'visible from the door. They looked up when {actor} entered. Not surprised. The ' +
-    'magistrate had arranged for this meeting to happen in the way people arrange for ' +
-    'meetings when they cannot be seen to have arranged them.\n\n' +
-    'The offer was wrapped in the language of plausible deniability: ' +
-    'assistance with a civic matter, compensation for a service rendered, an arrangement ' +
-    'that the law would not need to know about because the law had put the magistrate in ' +
-    'a position where it could not know about it. A name was named. The date was ' +
-    'tomorrow. "{title}," the magistrate said, and did not finish the sentence, because ' +
-    'the sentence had already been finished by the lamplight and the desk and the ' +
-    'choice of meeting place.',
-  successAfterimage: 'A name. Tomorrow. The magistrate\'s hands stayed flat on the desk.',
-  failureAfterimage: 'The offer was laid out, but something in the room hadn\'t settled into its full weight yet.',
-  successAtCostAfterimage: 'The offer was plain, and the magistrate now knew {actor}\'s face.',
-  criticalSuccessAfterimage: 'The name, the coin and the condemned all stood clear at once.',
-  criticalFailureAfterimage: 'The cloister blurred into lamplight and half-words, and {actor} chose half-blind.',
+    'The courthouse at {location} was locked for the night, except for the side door to the ' +
+    'cloister. A lamp stood on a writing desk under the last arch, where nobody could see it ' +
+    'from the street.\n\n' +
+    '{cast:magistrate} sat behind it. "The {title}," the magistrate said. "Good. I was afraid ' +
+    'they would send me somebody nice."\n\n' +
+    'There was a prisoner in the cells who would be freed tomorrow for want of a witness. The ' +
+    'magistrate was sure of the guilt and could prove none of it. {actor} had debts on the ' +
+    'court\'s books. By morning there could be no debt and no prisoner, and nobody would write ' +
+    'down why. The magistrate turned a slip of paper around on the desk. It had a name on it.',
+  successAfterimage: '{actor} read the name. The magistrate\'s hands stayed flat on the desk.',
+  failureAfterimage: '{actor} asked one question too many, and the magistrate began to look careful.',
+  successAtCostAfterimage:
+    '{actor} read the name. The magistrate had a good long look at {actor}\'s face while {they} ' +
+    'did it.',
+  criticalSuccessAfterimage:
+    '{actor} understood all of it: the name, the price, and why the magistrate would not do it ' +
+    'in court.',
+  criticalFailureAfterimage: 'The magistrate talked round it for so long that {actor} was not sure who was meant to die.',
   purposeLine: 'Weigh the offer',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `mercy_ruthlessness`; the Repertoire fills the rest of the hand.
@@ -107,7 +104,7 @@ const step0TheOffer: ActionStep = {
       poleLean: { axis: 'mercy_ruthlessness', toward: 'positive' },
       effectLine: 'Let the condemned\'s name ring in the cloister. A name heard aloud argues for warning them.',
       bandProse: {
-        success: '{actor} heard the name aloud, and thought of the one who wore it.',
+        success: '{actor} heard the name said aloud, and thought of the person who had it.',
         failure: '{actor} heard the name, and it stayed only a name.',
       },
     },
@@ -119,8 +116,8 @@ const step0TheOffer: ActionStep = {
       poleLean: { axis: 'mercy_ruthlessness', toward: 'negative' },
       effectLine: 'Lay the debt out coin by coin. A debt this heavy argues for doing the work.',
       bandProse: {
-        success: '{actor} counted the debt, and felt the cold work grow lighter.',
-        failure: '{actor} counted the debt, and the sum did not move them.',
+        success: '{actor} counted the debt twice, and it was still too much to pay any other way.',
+        failure: '{actor} counted the debt, and found it could be paid with time.',
       },
     },
   ],
@@ -140,20 +137,17 @@ const step1CarryOut: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} took the work, and carried it with grim purpose — not heat, not righteousness, ' +
-    'but the cold specific gravity of work that has been accepted and must now be done. ' +
-    'The magistrate had offered debt erasure and coin; {actor} understood that what the ' +
-    'magistrate had actually offered was a mirror of {actor}\'s standing: the work ' +
-    'that only {title} could do.\n\n' +
-    'The sentence was carried. The magistrate never thanked {actor} by name — ' +
-    'there was no name, in the official record, to thank. The debt was erased quietly, ' +
-    'through channels the magistrate had not explained and did not need to explain. ' +
-    'The coin arrived the following evening, counted, no note. The courthouse had ' +
-    'the stillness of a building that has gotten what it needed.',
+    '{actor} put the slip of paper in the lamp and watched it burn. "The debt first," {they} ' +
+    'said. The magistrate opened the ledger and drew one line through one page.\n\n' +
+    'The cells were down a stair and along a passage. The guard had been told to be somewhere ' +
+    'else. The prisoner was awake and sat up when the door opened, and said, "Is it morning?"\n\n' +
+    'It had to be quick, and it had to be quiet, and it had to look like something else.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'Carried. The debt erased. The magistrate did not look up when {actor} left.',
-  failureAfterimage: 'The work was attempted but something slipped in the execution — the magistrate\'s expression held a question.',
+  successAfterimage: 'It was quick. The magistrate did not look up when {actor} went past the desk.',
+  failureAfterimage:
+    'It was not quick, and it was not quiet. The magistrate was standing when {actor} came back ' +
+    'up.',
 };
 
 const step1WarnTheCondemned: ActionStep = {
@@ -169,20 +163,16 @@ const step1WarnTheCondemned: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} did not comply. They chose the opposite: the ' +
-    'kind of resolve that turns away from a clean exit and chooses the expensive one ' +
-    'instead. {actor} left the magistrate waiting in the cloister. Word went ' +
-    'out by a different path — not official, not traceable — that the blade was coming ' +
-    'and from which direction.\n\n' +
-    'The condemned had time. Whether they used it was their own. The magistrate, ' +
-    'who had remained at the writing desk in the cloister until it was too late for ' +
-    'the arrangement to proceed, would eventually understand that {title} had refused ' +
-    'a commission that had seemed, given {actor}\'s reputation, like an obvious ' +
-    'acceptance. The magistrate would file this understanding somewhere inconvenient.',
+    '{actor} said "tomorrow" and let the magistrate take it for a yes. Then {they} went round to ' +
+    'the back of the cells, where the night guard owed {them} a favor.\n\n' +
+    'The warning had to be short enough to pass through a grating: the magistrate wants you dead ' +
+    'tonight, go when the bell rings, do not go home.\n\n' +
+    'The bell was a quarter of an hour off. The guard counted it out on his fingers and ' +
+    'swallowed.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'Word sent. The condemned had time. The magistrate sat in the cloister waiting for work that wasn\'t coming.',
-  failureAfterimage: 'Word went out, but the route was imperfect — whether the warning arrived in time was unclear.',
+  successAfterimage: 'The bell rang. The cell was empty before it stopped.',
+  failureAfterimage: 'The bell rang early. {actor} could not tell whether the prisoner had understood.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -200,37 +190,37 @@ const step1Branch: ActionStepBranch = {
 
 const CARRY_AFTERMATH = {
   overview:
-    'The magistrate\'s unnamed hand had done unnamed work. This was how the courthouse ' +
-    'had always operated — not through corruption exactly, but through the quiet ' +
-    'understanding that the law has two surfaces, and that someone must tend the underside. ' +
-    'The name that had been named at the cloister desk was no longer a name that would ' +
-    'cause problems for the magistrate. {actor}\'s debt was gone. There were no records. ' +
-    'There was, however, a family. Families, in the experience of anyone who had been ' +
-    'doing this work long enough, always found out. The question was only when, and ' +
-    'what they did with the finding.',
+    'The court recorded a fever. The magistrate signed for it, and {actor}\'s page in the ledger ' +
+    'had a line through it that nobody asked about.\n\n' +
+    'Then the family came for the body. The prisoner\'s sister washed it herself, and she had ' +
+    'nursed people through fevers. She did not say anything to the guard. She asked him, ' +
+    'politely, who had been on duty.',
   changes: [
     {
       id: 'carry_commission_done',
       kind: 'reputation' as const,
-      title: 'The Commission Carried',
-      detail: 'The magistrate\'s unnamed work is done. The debt is cleared. The family will eventually ask questions.',
+      title: 'Paid in Full',
+      detail: '{actor} killed a prisoner for the magistrate, and {their} debt to the court is gone.',
       polarity: 'mixed' as const,
     },
     {
       id: 'carry_kin_of_condemned',
       kind: 'future_hook' as const,
-      title: 'The Kin of the Condemned',
-      detail: 'A family learned that a sentence was carried by a name they could not find in any record.',
+      title: 'The Prisoner\'s Sister',
+      detail:
+        'She has seen the body and does not believe in the fever. She is asking who was there that ' +
+        'night.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The work is done. The coin is counted. The family is asking quiet questions. Choose what you hold from this.',
+    'The debt is gone and so is the prisoner. The sister is asking questions at the courthouse ' +
+    'door.',
   reactions: [
     {
       id: 'carry_react_let_it_stand',
-      label: 'Let the commission stand as it is.',
-      intent: 'The work was accepted and done. Its weight is what it is — carry it without adjustment.',
+      label: 'Let it lie.',
+      intent: '{actor} took the work and did it. Do not dress it up.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -241,13 +231,15 @@ const CARRY_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'reputation_note' as const,
           severity: 0.5,
-          label: 'the magistrate\'s unnamed hand — a sentence carried without record',
+          label: 'killed a prisoner in the cells for a magistrate, off the record',
           revealFamilies: ['iron.inquest', 'magistrate', 'courthouse'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} carried a sentence in the dark of the courthouse cloister. No record names them. The family is beginning to ask.',
+          message:
+            'A prisoner has died in the courthouse cells at {location}. The court calls it a fever. The ' +
+            'family does not.',
           significance: 0.65,
         },
         {
@@ -255,7 +247,8 @@ const CARRY_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 30,
           priority: 0.8,
-          seedLabel: 'The family of the executed seeks the hand that fell',
+          labelFitsFamily: true,
+          seedLabel: 'The prisoner\'s sister has found out who was in the cells that night',
         },
         {
           // THR-529: carrying an unnamed execution for coin is a defining moment — it marks the
@@ -269,8 +262,8 @@ const CARRY_AFTERMATH = {
     },
     {
       id: 'carry_react_distance',
-      label: 'Put distance between yourself and the courthouse.',
-      intent: 'The commission is done but the proximity is dangerous. Move the connection away from any record of the magistrate.',
+      label: 'Get {actor} out of town.',
+      intent: 'The sister is asking who was there. Let the answer be a long way off.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -285,47 +278,47 @@ const CARRY_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} carried the commission and then put ground between themselves and the cloister. The magistrate has no name to protect now.',
+          message: '{actor} left {location} in a hurry, the week a prisoner died in its cells.',
           significance: 0.55,
         },
       ],
     },
   ],
+  byOutcome: EXECUTION_LOST,
 } as const;
 
 const WARN_AFTERMATH = {
   overview:
-    'The magistrate had waited in the cloister for two hours before concluding the ' +
-    'arrangement was not proceeding. This was not a conclusion the magistrate had ' +
-    'expected to reach. They had done their research. They had understood what kind ' +
-    'of agent {title} was and what such an agent would do with a plausible-deniable ' +
-    'offer and a clean debt-erasure. The refusal was a data point the magistrate ' +
-    'had not filed for. They would spend some time deciding what it meant, and the ' +
-    'decision they arrived at would shape what they did in the quieter chambers ' +
-    'of the courthouse. The condemned, for their part, had used the warning well.',
+    'The magistrate waited in the cloister for two hours before going down to look. The cell was ' +
+    'open and the blanket was still warm.\n\n' +
+    'A magistrate who hires the {title} and gets a jailbreak has a problem. It cannot be ' +
+    'reported, because then somebody would ask what {actor} was doing in the courthouse at ' +
+    'midnight. So the debt stayed on the books, and the magistrate began to think ' +
+    'about other ways.\n\n' +
+    'The prisoner was seen two valleys away, walking fast.',
   changes: [
     {
       id: 'warn_commission_refused',
       kind: 'reputation' as const,
-      title: 'The Refused Commission',
-      detail: 'The magistrate expected compliance. The refusal is a data point they don\'t know what to do with yet.',
+      title: 'The Empty Cell',
+      detail: '{actor} was hired to kill a prisoner and warned them instead. The prisoner is alive.',
       polarity: 'gain' as const,
     },
     {
       id: 'warn_magistrate_vengeance',
       kind: 'future_hook' as const,
-      title: 'The Magistrate\'s Quiet Decision',
-      detail: 'A magistrate who expected an unnamed hand and got a refusal instead is now filing a different kind of response.',
+      title: 'The Magistrate\'s Grudge',
+      detail: 'The magistrate cannot accuse {actor} out loud, and is looking for a quieter way.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The commission was refused. The condemned had warning. The magistrate is deciding what to do with the refusal. Choose what you do next.',
+    'The prisoner got away. The magistrate knows who to blame and cannot say so.',
   reactions: [
     {
       id: 'warn_react_hold',
-      label: 'Hold still and let the magistrate decide.',
-      intent: 'The refusal spoke for itself. Let the magistrate process it without further action.',
+      label: 'Let the magistrate stew.',
+      intent: 'Neither of them can speak of it without hanging. Leave it at that.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -342,12 +335,13 @@ const WARN_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 25,
           priority: 0.75,
-          seedLabel: 'The magistrate moves against the {title} in quieter chambers',
+          labelFitsFamily: true,
+          seedLabel: 'The magistrate has found a quieter way to be rid of {actor}',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} refused the commission and warned the condemned. The magistrate waited alone in the cloister.',
+          message: 'A prisoner has vanished from the courthouse at {location}. The magistrate is not saying how.',
           significance: 0.6,
         },
         {
@@ -362,8 +356,8 @@ const WARN_AFTERMATH = {
     },
     {
       id: 'warn_react_expose',
-      label: 'Take what you know about the commission to a rival of the magistrate.',
-      intent: 'The refused commission is leverage. Move it through the court\'s other channels before the magistrate can.',
+      label: 'Tell the magistrate\'s rival what was offered.',
+      intent: 'There is another judge on that bench who would dearly like to know. Get in first.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -373,12 +367,13 @@ const WARN_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} moved what they knew about the cloister meeting through a rival\'s hands. The magistrate has a new problem now.',
+          message: 'A rival judge has learned what the magistrate at {location} tried to buy from {actor}.',
           significance: 0.65,
         },
       ],
     },
   ],
+  byOutcome: WARNING_LOST,
 } as const;
 
 
@@ -489,7 +484,7 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_EXECUTIONERS_COMMISSION_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.iron.the_executioners_commission',
   stakes: {
-    goal: 'warn the condemned before the quiet sentence falls',
+    goal: 'decide who walks away from the magistrate\'s offer',
     risk: 'send a warning that comes too late',
     won: 'warned the condemned in time to run',
     lost: 'sent a warning that may have come too late',
@@ -523,18 +518,12 @@ export const THE_EXECUTIONERS_COMMISSION_TEMPLATE: UnifiedActionTemplate = withE
 
   narrativeTemplates: {
     initiation:
-      'A magistrate finds {title} in the courthouse cloister at night. The commission ' +
-      'is wrapped in the language of plausible deniability: a civic matter, a ' +
-      'sentence, a name. The law cannot afford a clean hand for this. The magistrate ' +
-      'needs one that is already stained.',
+      'A magistrate wants a prisoner dead before the court frees them in the morning, and has sent ' +
+      'for somebody known for that kind of work: the {title}.',
     success:
-      'The cloister meeting resolved itself into either work done in silence or a ' +
-      'warning sent by a path the magistrate couldn\'t trace. Either way, the ' +
-      'commission is no longer pending.',
+      'By morning the cell was empty and the court had nothing on paper.',
     failure:
-      'The meeting left the commission in an uncertain state — the magistrate unclear ' +
-      'on whether the work would proceed, {actor} unclear on the full terms of what ' +
-      'had been offered.',
+      'The night did not go the way {actor} meant it to, and the magistrate knows it.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

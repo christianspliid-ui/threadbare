@@ -69,23 +69,22 @@ const step0TheProposal: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The back room had the quality of a space that had heard things before and was ' +
-    'not surprised to hear them again. Two lamps. A table that leaned slightly toward ' +
-    'the window. Someone had left a cup that no one had removed.\n\n' +
-    'The hood stayed up. The stranger slid into the seat across from {actor} the ' +
-    'way someone slides into a seat when they have been watching the room long enough ' +
-    'to know which approach goes unnoticed. They spoke low — names, specific names, ' +
-    'the kind of names that do not travel as far as the stranger was implying unless ' +
-    'the person saying them has actually been where the names come from. A rival master. ' +
-    'A list of contacts. An offer: shelter under the {title}\'s reach, in exchange for ' +
-    'the complete contents of the list.\n\n' +
-    'The stranger had done their research. They knew what kind of shelter the {title} ' +
-    'represents. That was the tell that mattered most.',
-  successAfterimage: 'The hood stayed up. The names were specific. The tell was in the research.',
-  failureAfterimage: 'The stranger laid out the proposal, but something in the room did not settle into the shape they had expected.',
-  successAtCostAfterimage: 'The names were laid out, and someone at the bar had seen the booth.',
-  criticalSuccessAfterimage: 'The stranger, the master and every name between them stood clear at once.',
-  criticalFailureAfterimage: 'The booth blurred into lamp-smoke and whispers, and {actor} chose half-blind.',
+    'The back room of the tavern had two lamps and one door. {actor} had the chair that faced ' +
+    'it. The stranger came in with the hood up, sat down in the other chair and did not order.\n\n' +
+    '"I work for somebody you would like to know more about," the stranger said, and gave four ' +
+    'names, quietly, one after another. {actor} knew two of them. They were right.\n\n' +
+    '"I have thirty more on paper. I want to stop working for him and still be alive at ' +
+    'midsummer. People say nobody has ever found out where {title} sleeps. I would like to sleep ' +
+    'there."',
+  successAfterimage: 'The stranger\'s hands were on the table and shaking a little. That part was not an act.',
+  failureAfterimage: '{actor} could not tell whether the fear was real or rehearsed.',
+  successAtCostAfterimage:
+    'The fear was real. So was the man at the bar who had been watching the door since the ' +
+    'stranger came in.',
+  criticalSuccessAfterimage:
+    '{actor} had it all inside a minute: who the stranger was, who the master was, and what each ' +
+    'was afraid of.',
+  criticalFailureAfterimage: 'The tavern was loud and the stranger whispered. {actor} missed the part that mattered.',
   purposeLine: 'Hear the proposal',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `honesty_cunning`; the Repertoire fills the rest of the hand.
@@ -110,8 +109,8 @@ const step0TheProposal: ActionStep = {
       poleLean: { axis: 'honesty_cunning', toward: 'negative' },
       effectLine: 'Lay out the three hands a message could pass through tonight. A clean chain argues for selling the seller.',
       bandProse: {
-        success: '{actor} saw the chain run clean to the master, and smiled.',
-        failure: '{actor} traced the cut-outs, and one link looked weak.',
+        success: '{actor} thought of three people who could carry a message and never know what it was.',
+        failure: '{actor} thought of three people who could carry a message, and did not trust the third.',
       },
     },
   ],
@@ -131,20 +130,19 @@ const step1AcceptDeal: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} said yes — not out loud, because the right answer in this kind of room ' +
-    'is a gesture, not a word. A hand placed flat on the table for a moment, then ' +
-    'lifted. The intelligence would come first; shelter would follow when it arrived ' +
-    'and was verified as what the stranger said it was.\n\n' +
-    'The stranger understood the structure of the agreement. They slid a folded paper ' +
-    'across the table — not the full list, a sample, the names on top — and {actor} ' +
-    'read it with the quality of attention that tells a room the reader knows what ' +
-    'they are looking at. The stranger watched the reader read and came to some ' +
-    'conclusion about their own safety in the arrangement. Their posture changed in ' +
-    'the way postures change when someone decides they are going to survive a decision.',
+    '{actor} named the price: the whole list, half tonight and half when the stranger had slept ' +
+    'a week in safety and could say so.\n\n' +
+    'The stranger slid a folded paper across the table. Eleven names, each with a street and a ' +
+    'trade. {actor} read it twice and asked about the sixth, because the sixth was a baker ' +
+    '{they} bought bread from.\n\n' +
+    '"She carries his letters," the stranger said, a little too quickly. It was either the best ' +
+    'thing on the list or the reason not to trust it.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The paper across the table. The quality of reading. The stranger\'s posture decided.',
-  failureAfterimage: 'The agreement structure was clear, but something in the reading suggested the names were not quite what had been promised.',
+  successAfterimage: 'The baker had flour on the seal of a letter that was not hers. The list was good.',
+  failureAfterimage:
+    'The baker had no letters, and had never had any. {actor} had already given the stranger the ' +
+    'key.',
 };
 
 const step1RevealToMaster: ActionStep = {
@@ -160,19 +158,19 @@ const step1RevealToMaster: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} did not take the deal. They took the information — which is a different thing. ' +
-    'The stranger was offering betrayal. The {title} accepted the betrayal and then ran it ' +
-    'one layer deeper: through three cut-outs, before the stranger had left the building, ' +
-    'word went to the rival master that their operative was in this room, had come to this ' +
-    'table, had offered exactly this.\n\n' +
-    'The stranger did not know. They finished speaking, received {actor}\'s considered ' +
-    'silence, and left the way they came in. They had told themselves the meeting had ' +
-    'gone well. The rival master would have a different opinion by morning, and the ' +
-    'operative would have to resolve the gap between those two versions of events.',
+    '{actor} listened to all of it, thanked the stranger, and said to come back tomorrow for an ' +
+    'answer.\n\n' +
+    'Then {they} sold the stranger. A master who has just been told about a traitor owes ' +
+    'somebody a favor, and {actor} meant to be owed. The message went by a potboy, a ferryman ' +
+    'and a widow who takes in washing. None of them knew more than the next door to knock on.\n\n' +
+    'The stranger was still finishing a drink in the front room, looking happier than an hour ' +
+    'ago.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The stranger left thinking the meeting had gone well. The cut-outs were already moving.',
-  failureAfterimage: 'The information moved, but the cut-outs weren\'t clean — something in the chain may trace back.',
+  successAfterimage: 'The stranger walked home whistling. Two men were already waiting on the stair.',
+  failureAfterimage:
+    'The widow talked to her sister. {actor} heard about it from the ferryman, too late to stop ' +
+    'it.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -314,6 +312,7 @@ const REVEAL_LOST = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 20,
           priority: 0.85,
+          labelFitsFamily: true,
           seedLabel: 'The hooded stranger returns, knowing who sold them',
         },
         {
@@ -351,35 +350,37 @@ const REVEAL_LOST = {
 const ACCEPT_AFTERMATH = {
   byOutcome: { failure: ACCEPT_LOST },
   overview:
-    'The list was complete when it arrived, which it did in two pieces, three days apart. ' +
-    'The delay was deliberate — the stranger was verifying that the shelter they had been ' +
-    'promised was real before they delivered the second half. It was real. The stranger ' +
-    'disappeared into the reach of the {title} and the rival master spent two weeks ' +
-    'trying to find them before concluding they were probably dead, which was a ' +
-    'misreading of the situation that the rival master would eventually correct at ' +
-    'cost. The list was accurate. Every name on it was where the stranger had said they were.',
+    'The second half of the list came on the eighth day, as agreed. {actor} had six of the names ' +
+    'checked. All six were where the stranger had said they would be.\n\n' +
+    'The rival master had the river dragged for the stranger and found somebody else. He has ' +
+    'told his people the traitor is dead. He is going to be very angry when he learns otherwise, ' +
+    'and he will want to know whose house it was.',
   changes: [
     {
       id: 'accept_list_delivered',
       kind: 'reputation' as const,
       title: 'The Traitor\'s List',
-      detail: 'The list arrived in two pieces. Every name was accurate. The stranger is now sheltered.',
+      detail:
+        '{actor} has thirty-four names, with streets and trades: everyone who carries messages for a ' +
+        'rival master.',
       polarity: 'gain' as const,
     },
     {
       id: 'accept_rival_searching',
       kind: 'future_hook' as const,
       title: 'The Rival Master',
-      detail: 'The rival master thinks the stranger is dead. When they discover otherwise, the correction will have consequences.',
+      detail:
+        'He thinks the stranger drowned. When he learns who hid the stranger, he will come for ' +
+        '{actor}.',
       polarity: 'mixed' as const,
     },
   ],
-  reactionPrompt: 'The list is held. The stranger is sheltered. The rival master is looking in the wrong direction. Choose what moves next.',
+  reactionPrompt: '{actor} has the list and the stranger is safe. The rival master is looking in the river.',
   reactions: [
     {
       id: 'accept_react_act',
       label: 'Move on the names.',
-      intent: 'The list was not obtained to sit. Set it in motion through whatever networks the {title} operates.',
+      intent: 'Thirty-four people do not stay in the same place for long. Use the list while it is good.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'shadow.positive', delta: 1 },
         { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
@@ -387,7 +388,7 @@ const ACCEPT_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'secret_knowledge' as const,
           severity: 0.45,
-          label: 'holds the traitor\'s list — full contact network of the rival master\'s operation',
+          label: 'holds a list of everyone who carries messages for a rival master',
           revealFamilies: ['shadow.betrayal', 'spy', 'faction'],
         },
         {
@@ -395,7 +396,8 @@ const ACCEPT_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 30,
           priority: 0.85,
-          seedLabel: 'The betrayed master moves first',
+          labelFitsFamily: true,
+          seedLabel: 'The rival master has learned who hid his traitor',
         },
         {
           kind: 'spawn_clue' as const,
@@ -408,13 +410,13 @@ const ACCEPT_AFTERMATH = {
     {
       id: 'accept_react_hold',
       label: 'Hold the list in reserve.',
-      intent: 'The intelligence is most valuable kept — not spent. Let it age.',
+      intent: 'The day {actor} uses it, the rival master knows. Wait for a day that is worth it.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'shadow.positive', delta: 1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} accepted the traitor\'s offer and holds the complete list. The stranger is sheltered. The rival master does not know where.',
+          message: 'A rival master is dragging the river for a traitor who is asleep under {actor}\'s roof.',
           significance: 0.6,
         },
       ],
@@ -425,35 +427,37 @@ const ACCEPT_AFTERMATH = {
 const REVEAL_AFTERMATH = {
   byOutcome: { failure: REVEAL_LOST },
   overview:
-    'The rival master\'s response was faster than the cut-outs had expected — which meant ' +
-    'the master had contingencies for this exact scenario, which said something about how ' +
-    'often their operatives were turned. The operative was recalled before they could act ' +
-    'further. The manner of the recall was not friendly. By the time the operative understood ' +
-    'what had happened, the rival master had already concluded that the meeting in the back ' +
-    'room had been a test — a test the operative had failed. The operative was not given ' +
-    'an opportunity to dispute this reading. None of this traced back to the {title}\'s table.',
+    'The rival master had the stranger back by midnight. Nobody at the tavern saw it happen, and ' +
+    'nobody there was asked.\n\n' +
+    'By the end of the week he had stopped trusting the rest of them as well. Two of his people ' +
+    'left in the night. A third was found in the river. He never learned who had sent the ' +
+    'warning, but he said to several people that he would like to thank them.',
   changes: [
     {
       id: 'reveal_master_purge',
       kind: 'reputation' as const,
       title: 'The Sold Traitor',
-      detail: 'A betrayal was sold back to the betrayed. The master recalled the operative. The nature of the recall was final.',
+      detail:
+        '{actor} heard the stranger\'s offer and sold them back to their master. The stranger has not ' +
+        'been seen since.',
       polarity: 'gain' as const,
     },
     {
       id: 'reveal_faction_instability',
       kind: 'future_hook' as const,
       title: 'The Purge Begins',
-      detail: 'The master is now suspecting everyone. The faction\'s internal stability has a new shape.',
+      detail: 'The rival master suspects everyone now. His own people are running from him.',
       polarity: 'mixed' as const,
     },
   ],
-  reactionPrompt: 'The betrayal was returned to its source. The master is purging. Choose what the god does with that instability.',
+  reactionPrompt:
+    'The stranger is gone, and the rival master is tearing his own house down looking for the ' +
+    'next one.',
   reactions: [
     {
       id: 'reveal_react_watch',
-      label: 'Watch the purge. Note what surfaces.',
-      intent: 'Instability reveals structure. Let the purge run and observe what it dislodges.',
+      label: 'Watch who runs.',
+      intent: 'Frightened people sell things cheaply. Have {actor} note who leaves and where they go.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'shadow.positive', delta: 1 },
         { kind: 'reputation_tally' as const, key: 'iron.positive', delta: 1 },
@@ -461,7 +465,7 @@ const REVEAL_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'concealed_action' as const,
           severity: 0.4,
-          label: 'sold a traitor back to their own master through three cut-outs — untraceable',
+          label: 'sold a traitor back to their own master by three messengers, and was not caught',
           revealFamilies: ['shadow.loyalty', 'faction', 'spy'],
         },
         {
@@ -469,20 +473,22 @@ const REVEAL_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 20,
           priority: 0.8,
-          seedLabel: 'The rival faction\'s purge begins',
+          seedLabel: 'The rival master\'s people are turning on each other',
         },
       ],
     },
     {
       id: 'reveal_react_leave',
-      label: 'Leave the faction to its own accounting.',
-      intent: 'The correction has been delivered. What it does to the faction is not the god\'s ongoing concern.',
+      label: 'Leave them to it.',
+      intent:
+        '{actor} is owed a favor by a man who does not know whom he owes. That is enough for one ' +
+        'week.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'shadow.positive', delta: 1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} sold a traitor back to their own master. The rival faction is in the early stages of a purge. No thread leads to the back room.',
+          message: 'A rival master is turning on his own people, and nobody knows who warned him.',
           significance: 0.55,
         },
       ],
@@ -598,7 +604,7 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_INFILTRATORS_APPROACH_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.shadow.the_infiltrators_approach',
   stakes: {
-    goal: 'take the hooded stranger\'s list of names',
+    goal: 'come out of the back room ahead of the stranger',
     risk: 'buy a list that is not what was promised',
     won: 'took the stranger\'s deal and their list of names',
     lost: 'took a list whose names did not match the promise',
@@ -632,16 +638,12 @@ export const THE_INFILTRATORS_APPROACH_TEMPLATE: UnifiedActionTemplate = withEnc
 
   narrativeTemplates: {
     initiation:
-      'A hooded stranger slides into the seat across from {title} in a tavern\'s back booth. ' +
-      'They propose a betrayal — selling out their own rival master in exchange for shelter ' +
-      'under the {title}\'s reputation.',
+      'A stranger in a hood wants to sell out a rival master, and wants {title} to hide them in ' +
+      'exchange.',
     success:
-      'The meeting ended with something moving — either the deal was accepted and the list ' +
-      'is coming, or the betrayal was sold back to the one being betrayed. Either way, ' +
-      'the stranger left the room without knowing which.',
+      'One of the two people in that back room had been outplayed, and it was not {actor}.',
     failure:
-      'The proposal was heard, but something in the room\'s resolution left the outcome ' +
-      'ambiguous — the deal half-made or the cut-outs incomplete.',
+      'The meeting ended with {actor} knowing less than {they} thought.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

@@ -7,6 +7,7 @@
  * pronoun tokens, and this resolver fills them for the actor the line is about.
  *
  * Tokens: `{they}` `{They}` `{them}` `{their}` `{Their}` `{theirs}` `{themselves}`,
+ * `{name}` for the mortal's name (the Chronicle and a toast have no other way to say who),
  * plus two agreement tokens for a present-tense verb after the subject pronoun:
  * `{s}` ("read{s}" → "reads" / "read") and `{is}` ("is" / "are").
  *
@@ -65,10 +66,25 @@ function capitalize(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-/** Fill the pronoun tokens in one line of ambition prose for a pronoun set. */
-export function resolveAmbitionPronouns(text: string, pronouns: AmbitionPronouns): string {
+/** Text that ends a sentence, so the next word opens one. */
+const SENTENCE_END = /[.!?]\s+$/;
+
+/** What `{name}` reads where no one mortal is meant (the Codex, the content browser). */
+const UNNAMED_MORTAL = 'the mortal';
+const UNNAMED_MORTAL_FIRST = 'A mortal';
+
+/**
+ * Fill the pronoun tokens, and `{name}`, in one line of ambition prose. With no name the
+ * line speaks of no one mortal: "A mortal" where it opens a line, "the mortal" after that.
+ */
+export function resolveAmbitionPronouns(text: string, pronouns: AmbitionPronouns, name?: string): string {
   if (!text.includes('{')) return text;
   return text
+    .replace(/\{name\}/g, (_token, at: number) => {
+      if (name) return name;
+      if (at === 0) return UNNAMED_MORTAL_FIRST;
+      return SENTENCE_END.test(text.slice(0, at)) ? capitalize(UNNAMED_MORTAL) : UNNAMED_MORTAL;
+    })
     .replace(/\{themselves\}/g, pronouns.themselves)
     .replace(/\{theirs\}/g, pronouns.theirs)
     .replace(/\{their\}/g, pronouns.their)
@@ -81,7 +97,8 @@ export function resolveAmbitionPronouns(text: string, pronouns: AmbitionPronouns
     .replace(/\{s\}/g, pronouns.s);
 }
 
-/** Fill the pronoun tokens for the actor the line is about, read from the graph. */
+/** Fill the name and pronoun tokens for the actor the line is about, read from the graph. */
 export function resolveAmbitionProseFor(text: string, graph: WorldGraph, actorId: string): string {
-  return resolveAmbitionPronouns(text, ambitionPronounsFor(graph.getNode(actorId)?.properties?.gender));
+  const actor = graph.getNode(actorId);
+  return resolveAmbitionPronouns(text, ambitionPronounsFor(actor?.properties?.gender), actor?.name);
 }

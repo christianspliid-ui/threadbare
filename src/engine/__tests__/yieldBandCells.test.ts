@@ -195,7 +195,11 @@ describe('the yield-and-leverage band on a generated world', { timeout: 30_000 }
     const s = world();
     const { mortals } = crowdedPlace(s);
     expect(mortals.length, 'the crowd is big enough for a thief, a holder and a subject').toBeGreaterThanOrEqual(3);
-    const [thief, holder, subject] = mortals;
+    const [thief, holder] = mortals;
+    // Nobody steals a secret they already know, so the subject is one the thief knows nothing about.
+    const known = new Set(s.graph.getOutgoingEdges(thief.id, 'knows_secret_of').map(e => e.target));
+    const subject = mortals.slice(2).find(m => !known.has(m.id))!;
+    expect(subject, 'somebody in the crowd is a stranger to the thief').toBeDefined();
 
     // No "before the mark existed" arm, deliberately: worldgen seeds marks of its own
     // (the `marks N` line in its log), so an empty board beforehand would be an

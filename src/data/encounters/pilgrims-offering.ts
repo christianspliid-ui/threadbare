@@ -72,26 +72,21 @@ const step0ThePilgrim: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The shrine was nothing elaborate: a cairn of white stones beside the road, cloth ' +
-    'strips tied to the branches above them — faded saffron, rain-washed blue — and the ' +
-    'quality of a place that people had been stopping at for long enough that ' +
-    'stopping there had become something different from simply stopping. The ground ' +
-    'around the cairn was worn smooth by knees and feet, which meant the stopping was ' +
-    'regular and had been regular for some time.\n\n' +
-    'The pilgrim was kneeling when {actor} arrived, head down, both hands extended in ' +
-    'the old form — palms up, fingers together, something balanced in the cup of the hands. ' +
-    'A bundle of dried herbs tied with thread the color of old honey. Not a valuable thing. ' +
-    'Very much a personal one.\n\n' +
-    'The pilgrim heard the footsteps and looked up. The look that crossed their face was ' +
-    'not fear, not surprise — it was the expression of someone who has prayed for something ' +
-    'for a long time and is now uncertain whether what has arrived is the answer or coincidence. ' +
-    'They remained kneeling. The bundle was still in their hands. "{title}," they said, ' +
-    'which was all they said, and the word held more weight than most words of that length.',
-  successAfterimage: 'The pilgrim looked up. Recognition. The offering still in their hands.',
-  failureAfterimage: 'The pilgrim looked up, uncertain — as though the recognition they had hoped for was arriving at the wrong angle.',
-  successAtCostAfterimage: 'The pilgrim knelt on, and their hands had begun to shake.',
-  criticalSuccessAfterimage: 'Every year the pilgrim had carried showed in the bundle at once.',
-  criticalFailureAfterimage: 'The shrine blurred into dust and herb-smell, and {actor} chose half-blind.',
+    'A cairn of white stones stood beside the road, with strips of cloth tied to the branches ' +
+    'above it. The ground in front was worn smooth by knees.\n\n' +
+    '{cast:pilgrim} was kneeling there with both hands held out, palms up, and a bundle of dried ' +
+    'herbs across them. The bundle was tied with honey-colored thread. It was worth perhaps two ' +
+    'coppers at a market.\n\n' +
+    'The pilgrim heard footsteps and looked round, and went still. "{title}," the pilgrim said. ' +
+    '"They told me at the last three shrines that you were on this road." The hands stayed out. ' +
+    'The herbs were no longer pointed at the cairn.',
+  successAfterimage: 'The pilgrim held the herbs out to {actor} and waited.',
+  failureAfterimage: 'The pilgrim looked again, less sure, and half lowered the herbs.',
+  successAtCostAfterimage: 'The pilgrim held the herbs out for so long that both hands had begun to shake.',
+  criticalSuccessAfterimage:
+    'Before the pilgrim had finished, {actor} knew what was tied up in the bundle, and what the ' +
+    'pilgrim did not dare to ask.',
+  criticalFailureAfterimage: 'The pilgrim\'s voice was too low to follow. {actor} nodded in the wrong places.',
   purposeLine: 'Meet the pilgrim',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `tradition_novelty`; the Repertoire fills the rest of the hand.
@@ -144,25 +139,21 @@ const step1AcceptGraciously: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} bent toward the offering — not the gesture of someone receiving ' +
-    'tribute, but the gesture of someone who understands what the bundle in the pilgrim\'s ' +
-    'hands has cost them. The herbs had been carried a long distance. The thread had been ' +
-    'tied by someone who did not have easy access to nice thread. These were not observations. ' +
-    'They were weight, and {actor} let that weight arrive in their own bearing ' +
-    'without language.\n\n' +
-    '{actor} accepted the bundle with both hands — the correct form, the one that says: ' +
-    'I am receiving what you are giving, which is not the herbs but the intention behind them. ' +
-    'The pilgrim\'s breath released in stages. Their hands did not shake exactly, but something ' +
-    'that had been held very tight in them let go.\n\n' +
-    '"I will carry this," {actor} said. It was the right thing to say. The pilgrim heard ' +
-    'the fullness of it and looked at the cairn and looked back at the {title} and did ' +
-    'not say anything else, because there was nothing else that needed to be said.',
+    '{actor} knelt down on the road and reached for the bundle with both hands. That is how an ' +
+    'offering is taken in this country. One hand is for change at a market stall.\n\n' +
+    'Close to, the thread had been knotted and picked out and knotted again by somebody who ' +
+    'wanted it to look right. The pilgrim watched {actor}\'s hands and did not breathe.\n\n' +
+    '"I will carry it," {actor} said. Now it had to sound like a promise.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The offering accepted. The pilgrim\'s hands were empty and their face was not.',
-  failureAfterimage: 'The acceptance was real but something in the moment slipped — the pilgrim felt it too.',
-  criticalSuccessAfterimage: 'The pilgrim will tell this at their own hearth for years — the day the offering was taken as if it mattered, because it did. They walk down from the cairn lighter than they climbed, carrying nothing and everything.',
-  criticalFailureAfterimage: 'The bundle changes hands and something in the pilgrim closes instead of opening. They climbed for grace and carry back a small cold certainty that no one was really listening. That certainty travels home with them, and it speaks.',
+  successAfterimage: 'The pilgrim let go of the herbs and laughed, and then had to sit down.',
+  failureAfterimage: '{actor} fumbled the bundle and caught it one-handed. The pilgrim saw it happen.',
+  criticalSuccessAfterimage:
+    '{actor} took the bundle in both hands and said the old words without a mistake. The pilgrim ' +
+    'went down the hill almost running, to tell somebody.',
+  criticalFailureAfterimage:
+    '{actor} dropped the bundle. The pilgrim picked it up, handed it over again, and left ' +
+    'without a word. People will hear about it.',
 };
 
 const step1BlessInstead: ActionStep = {
@@ -185,27 +176,23 @@ const step1BlessInstead: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} did something gentle: they turned the offering back toward the giver, ' +
-    'not as refusal but as amplification. {actor}\'s hands rested for a moment on the ' +
-    'pilgrim\'s still-extended palms — not taking, but touching — and the bundle of herbs ' +
-    'remained where it was while something else moved through the contact.\n\n' +
-    'It was the kind of blessing that does not announce itself. No light, no formality, ' +
-    'no declaration of what was being given. Just the quality of attention that makes a person ' +
-    'feel that what they have done has been seen, not by someone passing through who happens ' +
-    'to be important, but by something that has been watching for a long time and found ' +
-    'what they were looking at worth watching.\n\n' +
-    'The pilgrim went very still. Then they closed their hands around the herbs and held ' +
-    'them against their chest instead of offering them outward. A different gesture: ' +
-    'keeping rather than giving. As though what they had brought to leave at the shrine ' +
-    'was now something to carry with them. {actor} moved on. At the shrine behind them, ' +
-    'a cloth strip tied to the branches above the cairn had loosened in the still air and ' +
-    'wrapped itself once around the topmost stone.',
+    '{actor} did not take the herbs. {They} closed the pilgrim\'s fingers around the bundle and ' +
+    'held them shut.\n\n' +
+    '"You have carried this a long way to give to somebody," {actor} said. "What did you want to ' +
+    'ask them?"\n\n' +
+    'Six years of shrines, and no one had asked that. The pilgrim\'s mouth opened and shut. A ' +
+    'blessing given back can look very much like a refusal, and {actor} could feel the pilgrim ' +
+    'deciding which one this was.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'A blessing returned. The pilgrim kept the herbs — carried what they had meant to leave.',
-  failureAfterimage: 'The gesture was real but diffuse — the pilgrim felt something pass through them without fully landing.',
-  criticalSuccessAfterimage: 'The blessing does not just land — it takes root. The pilgrim goes home carrying the herbs and something steadier under them, and by spring three neighbors have made the climb to a cairn no one used to visit.',
-  criticalFailureAfterimage: 'The blessing goes sideways — gentle turning to strange as it reaches the pilgrim. They keep the herbs, but they keep a question too, and at the next shrine they pass they do not stop. Something that had been simple faith is complicated now.',
+  successAfterimage: 'The pilgrim held the herbs close and said the question out loud, for the first time.',
+  failureAfterimage: 'The pilgrim pulled both hands back, and the herbs with them.',
+  criticalSuccessAfterimage:
+    'The pilgrim stood up straighter than before. By spring three of the neighbors had walked to ' +
+    'the shrine as well.',
+  criticalFailureAfterimage:
+    '{actor} got the blessing wrong, and it came out as the one for the dead. The pilgrim knew ' +
+    'the difference, and walked past the next shrine.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -385,39 +372,36 @@ const BLESS_LOST = {
 const ACCEPT_AFTERMATH = {
   byOutcome: { failure: ACCEPT_LOST },
   overview:
-    'The herbs were small enough to carry in a belt pouch. {actor} carried them. Three ' +
-    'days later, a child in a settlement {actor} passed through recognized the bundle by ' +
-    'its smell — her grandmother had made the same preparation, had tied it the same way — ' +
-    'and asked, with the complete lack of social filtration that children have, where ' +
-    '{actor} had gotten it. {actor} told the truth. The child went to find her grandmother. ' +
-    'The grandmother, when the story was relayed to her, sat down heavily in her chair and ' +
-    'was quiet for a time and then said: that pilgrim is my brother\'s youngest, who has ' +
-    'been walking to every shrine on the road south for six years, looking for the answer ' +
-    'to a question they have never told any of us. She did not say what the question was. ' +
-    'She did not need to. Some questions announce themselves in the length of the search.',
+    '{actor} carried the herbs in a belt pouch. Three days later a girl in the next town smelled ' +
+    'them and asked where they came from, because her grandmother tied herbs the same way.\n\n' +
+    'The grandmother sat down when she heard. The pilgrim was her brother\'s youngest, who had ' +
+    'left home six years ago to walk to every shrine on the south road and had never told the ' +
+    'family why. "Then somebody has seen them," she said. "And they were well?"',
   changes: [
     {
       id: 'accept_offering_carried',
       kind: 'reputation' as const,
       title: 'The Pilgrim\'s Offering',
-      detail: 'Carried. Not set down. The pilgrim will hear of it.',
+      detail: '{actor} carries the herbs, as promised. The pilgrim will hear of it at the next shrine.',
       polarity: 'gain' as const,
     },
     {
       id: 'accept_recognition_spreading',
       kind: 'future_hook' as const,
-      title: 'The Grandmother\'s Recognition',
-      detail: 'A family has learned that {title} carries something that belongs to one of theirs.',
+      title: 'The Family Has News',
+      detail:
+        'A family has heard of its missing pilgrim for the first time in six years, because {actor} ' +
+        'carried the herbs.',
       polarity: 'gain' as const,
     },
   ],
   reactionPrompt:
-    'The offering is carried. Something it touched is moving through the world. Choose how to hold it.',
+    'The herbs are in {actor}\'s pouch, and a family has learned whose they were.',
   reactions: [
     {
       id: 'accept_react_keep',
       label: 'Keep carrying the offering.',
-      intent: 'Let the bundle remain in {actor}\'s keeping — what the pilgrim gave is not finished yet.',
+      intent: '{actor} promised to carry it. Let the promise run a while longer.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -427,14 +411,16 @@ const ACCEPT_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} carries the pilgrim\'s offering. The family has heard. The pilgrim is still walking south.',
+          message:
+            '{actor} is still carrying a pilgrim\'s herbs. The pilgrim\'s family has heard, and the ' +
+            'pilgrim is still walking south.',
           significance: 0.65,
         },
         {
           kind: 'hidden_mark' as const,
           category: 'secret_knowledge' as const,
           severity: 0.3,
-          label: 'Carries a pilgrim\'s offering — the family knows, and the pilgrim will eventually learn',
+          label: 'Carries a pilgrim\'s herbs, and the pilgrim\'s family knows it',
           revealFamilies: ['heart.devotion', 'pilgrim', 'shrine'],
         },
         // The held-open row above ("The Grandmother's Recognition") is kept here.
@@ -444,7 +430,7 @@ const ACCEPT_AFTERMATH = {
     {
       id: 'accept_react_leave_shrine',
       label: 'Leave it at the next shrine.',
-      intent: 'The offering was meant for a shrine. Let it complete its journey.',
+      intent: 'The herbs were meant for a shrine. Let them get there.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -459,7 +445,9 @@ const ACCEPT_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The pilgrim\'s herbs reach a shrine at last. The offering completes its arc — carried by the {title} to its destination.',
+          message:
+            '{actor} left a pilgrim\'s herbs at the next shrine on the south road, where they were meant ' +
+            'to go.',
           significance: 0.6,
         },
         // The family has still learned who carried it, wherever it was left.
@@ -472,36 +460,34 @@ const ACCEPT_AFTERMATH = {
 const BLESS_AFTERMATH = {
   byOutcome: { failure: BLESS_LOST },
   overview:
-    'The pilgrim carried the herbs all the way to the next settlement and did not leave ' +
-    'them at any shrine. They went instead to the elder\'s house and asked to speak privately, ' +
-    'which was unusual for a pilgrim, and the elder, who had been doing this long enough to ' +
-    'recognize when something has shifted in a person\'s posture, agreed. What was said in ' +
-    'that room was not recorded. But the pilgrim\'s face afterward had the quality ' +
-    'of someone who has resolved a question they had been carrying for a long time — not by ' +
-    'finding the answer, but by finally saying the question aloud to someone who listened.',
+    'The pilgrim walked to the next town with the herbs and did not stop at its shrine. The ' +
+    'pilgrim knocked at the elder\'s door instead and asked to talk in private.\n\n' +
+    'They were in there until the lamp needed oil. A boy who carried in the wood said the ' +
+    'pilgrim was crying and the elder was making soup. In the morning the pilgrim asked which ' +
+    'road went north, toward home.',
   changes: [
     {
       id: 'bless_pilgrim_changed',
       kind: 'reputation' as const,
       title: 'The Pilgrim',
-      detail: 'Something shifted in the pilgrim after the blessing. The search is different now.',
+      detail: 'The pilgrim has stopped walking from shrine to shrine and has turned for home.',
       polarity: 'gain' as const,
     },
     {
       id: 'bless_elder_consultation',
       kind: 'future_hook' as const,
       title: 'The Elder\'s Door',
-      detail: 'A private conversation happened. Something that was carried for years is being spoken aloud.',
+      detail: 'The pilgrim told the elder of the next town what six years of walking had been about.',
       polarity: 'gain' as const,
     },
   ],
   reactionPrompt:
-    'The pilgrim has changed direction. The blessing moved something that was stuck. Choose what remains.',
+    'The pilgrim has turned around. Six years of road lie between here and home.',
   reactions: [
     {
       id: 'bless_react_follow',
-      label: 'Keep a thread with the pilgrim.',
-      intent: 'The blessing was not a transaction. Let the god stay loosely aware of where the pilgrim walks now.',
+      label: 'Keep an eye on the pilgrim.',
+      intent: 'Going home may be harder than walking away was. Watch the road north.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -511,7 +497,7 @@ const BLESS_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title}\'s blessing travels with the pilgrim. The god watches where the changed walk leads.',
+          message: 'A pilgrim {actor} blessed on the south road has turned for home after six years.',
           significance: 0.6,
         },
         {
@@ -519,14 +505,14 @@ const BLESS_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 25,
           priority: 0.9,
-          seedLabel: 'The pilgrim arrives somewhere with the blessing still in their hands',
+          seedLabel: 'The pilgrim has come home after six years, still carrying the herbs',
         },
       ],
     },
     {
       id: 'bless_react_release',
-      label: 'Release the thread.',
-      intent: 'What was given was freely given. Let the pilgrim walk their changed road without the god behind them.',
+      label: 'Let the pilgrim go.',
+      intent: 'The pilgrim has an answer. The rest is a family matter.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -536,7 +522,7 @@ const BLESS_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The blessing is given and released. What the pilgrim does with it is entirely their own.',
+          message: 'A pilgrim {actor} met at a cairn has stopped visiting shrines and gone home.',
           significance: 0.5,
         },
       ],
@@ -652,16 +638,16 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const PILGRIMS_OFFERING_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.heart.pilgrims_offering',
   stakes: {
-    goal: 'accept the pilgrim\'s offering of herbs with grace',
+    goal: 'do right by a pilgrim with six years behind them',
     risk: 'send the pilgrim home with their faith cooled',
     won: 'accepted the pilgrim\'s herbs and sent them home glad',
-    lost: 'took the herbs in a moment that slipped',
+    lost: 'took the herbs carelessly, and the pilgrim saw it',
     lostBadly: 'took the herbs and sent the pilgrim home doubting',
     arms: {
       negative: {
         won: 'blessed the pilgrim and let them keep their herbs',
-        lost: 'blessed the pilgrim, but it did not land',
-        lostBadly: 'blessed the pilgrim and left them doubting the shrines',
+        lost: 'gave a blessing that looked like a refusal',
+        lostBadly: 'gave a blessing that left the pilgrim doubting the shrines',
       },
     },
   },
@@ -689,15 +675,12 @@ export const PILGRIMS_OFFERING_TEMPLATE: UnifiedActionTemplate = withEncounterCo
 
   narrativeTemplates: {
     initiation:
-      'A pilgrim at a roadside shrine sees {title} approaching and rises with something ' +
-      'carried for a long time now in their hands, meant for this. The offering is small. ' +
-      'The intention behind it is not.',
+      'A pilgrim at a roadside cairn has heard the {title} is on this road, and has a bundle of ' +
+      'herbs to give.',
     success:
-      'The offering changed hands, or the blessing moved from the shrine back to the giver. ' +
-      'Either way, neither the pilgrim nor {actor} is exactly the same person who arrived at this cairn.',
+      'The pilgrim got up from the cairn lighter than they had knelt down.',
     failure:
-      'The moment was real but did not land cleanly. The pilgrim left without the full ' +
-      'weight of their intention finding its target.',
+      'It went wrong in the last moment, and the pilgrim left with the question still unasked.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

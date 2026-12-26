@@ -14,7 +14,8 @@
  * with `rolledWithCards` and `cardsTurned` (rolls the played cards turned from lost to held).
  * `--steps` also prints one JSON line per held step: its hand, the chance without and with
  * the cards, the roll, the outcome and the card lines the player read; each hand entry is
- * `id|state|cost|odds shift`. `--aftermath` also prints each held scene's ending rows.
+ * `id|state|cost|odds shift`. `misread` marks a step of a scene written for a reputation: true when the
+ * mortal does not have it, or has its opposite when the name itself brought the scene (always a defect). `--aftermath` also prints each held scene's ending rows.
  * A mortal is lost when they are dead, pruned, or have let go of the thread.
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
@@ -38,6 +39,8 @@ import { spendNudgeEssence } from '../src/components/Game/encounter-stage/nudgeC
 import { withEssenceSpend } from '../src/engine/essenceMovement';
 import { addMandateSphereSpend } from '../src/engine/mandateLedger';
 import { LOSS_OUTCOMES } from '../src/types/unifiedAction';
+import { knownForTheOpposite, missingRequiredReputation } from '../src/engine/reputationFit';
+import { NAME_SCENE_SEED_PREFIX } from '../src/data/name-scene-content';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
 import { heldPlaces } from '../src/engine/heldGround';
 import { readCircleGrowth } from '../src/engine/godsCircle';
@@ -54,6 +57,7 @@ import { hexDistance } from '../src/lib/hexMath';
 import { ageSeasonIndex, AGE_SEASON_ENDS } from '../src/engine/ageSeason';
 import { recordJourneyChoice } from '../src/engine/journeyEngine';
 import { companionOfferDue, bindRoadCompanion } from '../src/engine/roadCompanions';
+import { applyEncounterAftermathReaction } from '../src/engine/encounterAftermath';
 import { COMPANION_BEAT_ID } from '../src/data/road-companion-constants';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -73,6 +77,12 @@ const play = argv.includes('--play');
 const stepsOut = argv.includes('--steps');
 /** `--aftermath`: also print each held scene's ending rows (kind, polarity, category, title). */
 const aftermathOut = argv.includes('--aftermath');
+/**
+ * `--follow`: the player also answers the choice under a finished story, and takes the option that
+ * plants a scene to come (else the first). Without it no choice is ever answered, so no follow-up
+ * scene is met: the readings before 2026-12-26 were all taken that way.
+ */
+const follow = argv.includes('--follow');
 /** `--economy`: also print one JSON line every 60 ticks: the pools, where income comes from, places controlled, map cards held. */
 const economyOut = argv.includes('--economy');
 /** `--cards K`: the test player plays at most K priced cards a step (default: every card it can pay for). */
@@ -240,6 +250,10 @@ for (const seed of seeds) {
         if (stepsOut && stepLog.has(stepKey)) quietLog(JSON.stringify({ seed, askedTwice: live.templateId, step: live.currentStep, tick: state.tick, firstTick: stepLog.get(stepKey).tick }));
         if (stepsOut) stepLog.set(stepKey, {
           tick: state.tick, template: live.templateId, step: live.currentStep, chore: isRoutineTemplate(live.templateId),
+          // Story steps whose scene is written for a reputation, and whether this mortal has it.
+          ...(template?.requiredTargetTraits?.length ? { misread: live.spawnedFromSeedId?.startsWith(NAME_SCENE_SEED_PREFIX)
+            ? knownForTheOpposite(state.graph, live.actorId, template)
+            : missingRequiredReputation(state.graph, live.actorId, template).length > 0 } : {}),
           bare: Number((phase?.baseForecast?.probability ?? NaN).toFixed?.(2)),
           hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}|${Number(c.forecastDelta ?? 0).toFixed(2)}`),
         });
@@ -410,8 +424,14 @@ for (const seed of seeds) {
       const lostIt = (LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome);
       const chore = isRoutineTemplate(a.templateId);
       scenes[chore ? (lostIt ? 'choresLost' : 'choresWon') : (lostIt ? 'lost' : 'won')]++;
+      const reactions = (follow ? a.aftermathSummary?.reactions ?? [] : []) as any[];
+      if (reactions.length > 0) {
+        const chosen = reactions.find((r) => (r.effects ?? []).some((e: any) => e.kind === 'encounter_seed')) ?? reactions[0];
+        state = applyEncounterAftermathReaction(state, a, chosen, state.tick, runtime).state;
+        touchStructure(runtime);
+      }
       if (aftermathOut && a.aftermathSummary) quietLog(JSON.stringify({
-        seed, aftermath: a.templateId, outcome: a.outcome, steps: a.stepOutcomes,
+        seed, tick: state.tick, mortal: held.get(a.actorId), aftermath: a.templateId, outcome: a.outcome, steps: a.stepOutcomes,
         rows: ((a.aftermathSummary.changes ?? []) as any[]).map((c) => `${c.kind}|${c.polarity}|${c.category ?? ''}|${c.title ?? ''}`),
       }));
     }

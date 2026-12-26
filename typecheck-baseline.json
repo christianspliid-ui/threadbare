@@ -1,5 +1,5 @@
 {
-  "total": 2656,
+  "total": 2649,
   "command": "npx tsc -b --force --pretty false",
   "perFile": {
     "src/__tests__/debug-bridge.test.ts": 3,
@@ -351,7 +351,7 @@
     "src/engine/__tests__/orchestrator-divine-proximity.test.ts": 2,
     "src/engine/__tests__/orchestrator-divine.test.ts": 10,
     "src/engine/__tests__/orchestrator-narrative.test.ts": 1,
-    "src/engine/__tests__/orchestrator.test.ts": 14,
+    "src/engine/__tests__/orchestrator.test.ts": 12,
     "src/engine/__tests__/phase3-outcomeExpansion.test.ts": 3,
     "src/engine/__tests__/phaseAgentDecision.test.ts": 1,
     "src/engine/__tests__/phaseAttention.test.ts": 2,
@@ -526,7 +526,7 @@
     "src/engine/notableAgendas.ts": 1,
     "src/engine/npcSeeding.ts": 1,
     "src/engine/openingColoration.ts": 1,
-    "src/engine/orchestrator.ts": 33,
+    "src/engine/orchestrator.ts": 28,
     "src/engine/outcomeConsequences.ts": 1,
     "src/engine/pathfinding.ts": 1,
     "src/engine/phaseAgentDecision.ts": 2,

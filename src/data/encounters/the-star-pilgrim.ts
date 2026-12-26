@@ -87,21 +87,20 @@ const step0TheChild: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The father had walked seven days with the child on his shoulders, which was visible ' +
-    'in the set of his neck and the way he moved — not tired exactly, but past the point ' +
-    'where tired was the word that applied. The child\'s breathing was shallow in the ' +
-    'way that means the body is working at something the rest of the system ' +
-    'is not being told about.\n\n' +
-    'The father did not speak first. He stopped when {actor} appeared and stood in the ' +
-    'road and waited. Then he unwrapped the blanket from around the child\'s shoulders — ' +
-    'slowly, the way people move when they are doing something they have been rehearsing ' +
-    'for a long time and are now doing for the last time. He did not say {title}. ' +
-    'He did not say anything. The unwrapping was the speech.',
-  successAfterimage: 'The blanket folded back. The child\'s shallow breath. The father waiting.',
-  failureAfterimage: 'The unwrapping, and then a silence that arrived at the wrong angle.',
-  successAtCostAfterimage: 'The child lay bare to the road, and the father\'s knees had begun to give.',
-  criticalSuccessAfterimage: 'The child\'s sickness, and what each mending would cost, stood clear at once.',
-  criticalFailureAfterimage: 'The road blurred into dust and the child\'s breathing, and {actor} chose half-blind.',
+    'A man was coming up the road with a child on his shoulders. He had been walking for seven ' +
+    'days, and he had stopped lifting his feet some time ago. The child\'s breath could be heard ' +
+    'from ten paces: short, wet and very fast.\n\n' +
+    'He had been told what to look for, and he stopped when he saw {actor}. He set the child ' +
+    'down on his folded coat and opened the blanket so that {actor} could see the ribs working.\n\n' +
+    '"Our healer said there was nothing to do," he said. "Then a peddler said there was the ' +
+    '{title}." He did not say please. He looked as if he had used it up on the way.',
+  successAfterimage: '{actor} knelt and put an ear to the child\'s chest. The left side was hardly moving.',
+  failureAfterimage: '{actor} knelt. The child coughed and twisted away, and there was not much to be learned.',
+  successAtCostAfterimage: 'The left side was hardly moving. The father\'s knees gave, and he sat down in the road.',
+  criticalSuccessAfterimage: '{actor} put an ear to the child\'s chest and knew at once what it was and how long there was.',
+  criticalFailureAfterimage:
+    'The child screamed at being touched. {actor} learned nothing, and the father held the ' +
+    'blanket shut.',
   purposeLine: 'Meet the child',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `sacrifice_survival`; the Repertoire fills the rest of the hand.
@@ -112,10 +111,12 @@ const step0TheChild: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'sacrifice_survival', toward: 'positive' },
-      effectLine: 'Show them the seven days in the father\'s neck. A walk this long argues for the full channel.',
+      effectLine:
+        'Show them what seven days of walking did to the father. A walk this long argues for giving ' +
+        'all of it.',
       bandProse: {
-        success: '{actor} saw the seven days on the father, and opened wide.',
-        failure: '{actor} saw the father\'s weariness, and held back still.',
+        success: '{actor} looked at the father\'s boots, and did not think about the cost.',
+        failure: '{actor} looked at the father\'s boots, and did think about the cost.',
       },
     },
     {
@@ -126,8 +127,8 @@ const step0TheChild: ActionStep = {
       poleLean: { axis: 'sacrifice_survival', toward: 'negative' },
       effectLine: 'Remind them the sister shrine is three hours away. A near keeper argues for a blessing.',
       bandProse: {
-        success: '{actor} remembered the shrine road, and kept their strength.',
-        failure: '{actor} thought of the shrine, and it seemed too far.',
+        success: '{actor} remembered the keeper at the sister shrine, and that the road there was flat.',
+        failure: '{actor} thought of the sister shrine, and three hours seemed a long way for that child.',
       },
     },
   ],
@@ -146,21 +147,16 @@ const step1ChannelRadiance: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} opened the full channel — the one that star-touch runs through when it ' +
-    'runs, and that costs the one who opens it — and set it moving toward the child. Not ' +
-    'curative exactly. Not a repair of something broken. More like a realignment of the ' +
-    'terms the child\'s body was operating under.\n\n' +
-    'The father felt it before the child did. His hands tightened on the child\'s legs ' +
-    'and then released, the way hands release when they recognize that what they are ' +
-    'holding has changed. The child\'s breathing shifted — not dramatically, not suddenly, ' +
-    'but in the way that a room shifts when someone opens a window: the air is the same ' +
-    'air, but it is moving now. The child opened their eyes. They looked at {actor}. ' +
-    'They did not say anything. They looked at their father. The father said: {title}. ' +
-    'It was the first word he had said since stopping.',
+    '{actor} put a hand flat on the child\'s chest and opened {themselves} to whatever it is that ' +
+    'comes.\n\n' +
+    'It does not come free. The cold went up {actor}\'s arm to the elbow and then to the ' +
+    'shoulder. Under {their} palm the small ribs fluttered, and stopped, and the father made a ' +
+    'sound.\n\n' +
+    'People call it a gift. It is closer to holding a door open in a wind. {actor} held it.',
   successMetadata: { reputationDelta: 0.08 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The child\'s breathing shifted. The father\'s hands released. The first word said.',
-  failureAfterimage: 'The reach moved, but what it arrived at was not quite the shape the child\'s body needed — partial, unresolved.',
+  successAfterimage: 'The child took one long breath, all the way down, and said, "I\'m hungry."',
+  failureAfterimage: 'The ribs began to move again. They moved as they had before, short and fast.',
 };
 
 const step1BlessAndSend: ActionStep = {
@@ -175,20 +171,17 @@ const step1BlessAndSend: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} did not open the full channel. What they gave instead was a direction and a ' +
-    'blessing of the kind that does not guarantee outcomes but changes the quality of the ' +
-    'road toward them. {actor} laid hands on the child\'s forehead for a moment — the ' +
-    'old form, which the father recognized from something his own grandmother had done, ' +
-    'which was not coincidence — and then pointed northeast, toward the sister shrine ' +
-    'the {title} knew was three hours\' travel on a flat road.\n\n' +
-    'The father listened. He wrapped the child back in the blanket. He turned northeast. ' +
-    'He had not said thank you yet, which some people read as ingratitude and {actor} ' +
-    'read correctly as a man who had run out of the kind of emotional surplus that thanks ' +
-    'requires and was saving everything remaining for the walk.',
+    '{actor} took the hand away. There was a woman at the sister shrine, three hours northeast ' +
+    'on a flat road, who had been curing lungs for thirty years, and she did not have to guess.\n\n' +
+    '{They} blessed the child with a thumb on the forehead, the old way, and the father\'s face ' +
+    'changed. His grandmother had done that.\n\n' +
+    '"Three hours," {actor} said. "Keep the child upright. Do not stop to rest." The father had ' +
+    'walked for seven days to reach {actor}, and now he was being told to walk on. Everything ' +
+    'hung on whether he believed it.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The father turned northeast. The walk had a direction now.',
-  failureAfterimage: 'The direction was given, but something in the blessing did not land with full weight.',
+  successAfterimage: 'The father picked up the child, turned northeast and lifted his feet.',
+  failureAfterimage: 'The father went, because there was nothing else to do. He did not look as if he believed it.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -372,49 +365,48 @@ const BLESS_LOST = {
 const RADIANCE_AFTERMATH = {
   byOutcome: { failure: RADIANCE_LOST },
   overview:
-    'The father carried the child the rest of the way to the nearest settlement — ' +
-    'not because the child could not walk, but because the child was asleep, which was ' +
-    'the first time they had slept without waking in eleven days. The village healer ' +
-    'examined the child and said: I don\'t know what changed, but something did. ' +
-    'The father said nothing. The healer was not asking for an answer. In the next ' +
-    'settlement, and then the next, people began saying that a child who had been ' +
-    'dying was not dying anymore, and they began saying the word {title} in the same ' +
-    'breath, and the word traveled faster than the father did.',
+    'The child slept all the way to the next town, for the first time in eleven days, and woke ' +
+    'up wanting an egg. The healer there listened to both lungs and asked the father what he had ' +
+    'done. "I walked," he said.\n\n' +
+    'The peddler is telling it now. In his version the child was dead. There are nine people on ' +
+    'the road to {actor} already, and one of them is carrying his mother.',
   changes: [
     {
       id: 'radiance_miracle_witnessed',
       kind: 'reputation' as const,
       title: 'The Miracle',
-      detail: 'A child who had been dying was not dying anymore. The word for what changed was the {title}\'s name.',
+      detail: 'The child is breathing and eating. {actor}\'s arm was numb for two days.',
       polarity: 'gain' as const,
     },
     {
       id: 'radiance_pilgrimage_starting',
       kind: 'future_hook' as const,
       title: 'The Next Valley',
-      detail: 'The story is moving faster than the father. The next valley is already expecting something.',
+      detail: 'The story is ahead of {actor} on the road. Sick people are setting out to find {them}.',
       polarity: 'gain' as const,
     },
   ],
-  reactionPrompt: 'A miracle was witnessed. The story is moving. Choose what you do with what it is becoming.',
+  reactionPrompt: 'The child lived. People have heard, and more of them are coming.',
   reactions: [
     {
       id: 'radiance_react_let_spread',
-      label: 'Let the story carry what it carries.',
-      intent: 'The miracle is what happened. What the next valley makes of it is their question, not the god\'s.',
+      label: 'Let them come.',
+      intent: '{actor} cannot help all of them. Let {them} help the ones {they} can.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'star.positive', delta: 1 },
         {
           kind: 'hidden_mark' as const,
           category: 'secret_knowledge' as const,
           severity: 0.5,
-          label: 'the pilgrim child who lived — miracle witnessed by the father and the village healer',
+          label: 'cured a dying child on the road, in front of the father',
           revealFamilies: ['star.miracle', 'pilgrim', 'divine'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} reached through the star-channel and a child\'s breathing changed. The story is moving through the valley.',
+          message:
+            '{actor} put a hand on a dying child on the road, and the child asked for food. Sick people ' +
+            'are setting out to find {them}.',
           significance: 0.8,
         },
         {
@@ -422,20 +414,20 @@ const RADIANCE_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 40,
           priority: 0.85,
-          seedLabel: 'Word of the healing reaches the next valley',
+          seedLabel: 'The sick of the next valley have set out after {actor}',
         },
       ],
     },
     {
       id: 'radiance_react_quiet',
-      label: 'Try to quiet the story.',
-      intent: 'Not every miracle should become a pilgrimage route. Press for quieter witness.',
+      label: 'Ask the father to keep quiet.',
+      intent: 'Each one costs {actor} something. Try to keep it to one.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'star.positive', delta: 1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} reached through the star-channel. The father was asked not to describe what he saw. He agreed. He does not know if he can keep that agreement.',
+          message: 'A father near {location} says his child got better by itself. He is a very bad liar.',
           significance: 0.6,
         },
       ],
@@ -446,37 +438,34 @@ const RADIANCE_AFTERMATH = {
 const BLESS_AFTERMATH = {
   byOutcome: { failure: BLESS_LOST },
   overview:
-    'The father reached the sister shrine before evening. The keeper there — an old woman ' +
-    'who had been tending that shrine for thirty years and had seen people arrive in many ' +
-    'conditions — took one look at the child and said: sit, and began a different kind of ' +
-    'care than the father had been able to provide alone. The child responded to it. ' +
-    'Three days later the child was eating. Three days after that they were walking. ' +
-    'The father sent a letter to no one in particular — addressed it to the shrine on the ' +
-    'northeast road, to whoever had said: go there — saying that the child was walking ' +
-    'and that he did not know how to name what had happened but was naming it anyway: ' +
-    '{title}\'s mercy, which was as close as he could get.',
+    'They reached the sister shrine before dark. The keeper took one look and said, "Sit. Not ' +
+    'you, the child," and put a kettle on. It was three days of steam and bitter leaves. On the ' +
+    'fourth the child ate, and on the seventh the child ran away from her down the hill, ' +
+    'laughing.\n\n' +
+    'The father cannot write. He had the keeper write it for him, to whoever it was that had ' +
+    'said to go there. It said: "You could have tried it yourself and been wrong. Thank you."',
   changes: [
     {
       id: 'bless_referred_healing',
       kind: 'reputation' as const,
       title: 'The Shrine Keeper',
-      detail: 'The direction was good. The keeper had what the father needed. The child walked.',
+      detail: 'The keeper of the sister shrine cured the child, because {actor} sent them to her in time.',
       polarity: 'gain' as const,
     },
     {
       id: 'bless_letter_sent',
       kind: 'future_hook' as const,
-      title: 'The Letter to No One',
-      detail: 'A letter was sent to the shrine. The father named what happened.',
+      title: 'The Father\'s Letter',
+      detail: 'A letter for {actor} is waiting at the shrine. It has two lines and a cross for a signature.',
       polarity: 'gain' as const,
     },
   ],
-  reactionPrompt: 'The child is walking. The letter arrived at the shrine. Choose what the direction\'s outcome means.',
+  reactionPrompt: 'The child is running about. A letter from the father is waiting at the shrine.',
   reactions: [
     {
       id: 'bless_react_acknowledge',
-      label: 'Acknowledge the letter.',
-      intent: 'The father named it. Let the god confirm what he named was real.',
+      label: 'Have {actor} read the letter.',
+      intent: '{actor} sent away a man who had walked for seven days. Let {them} know that it was right.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'star.positive', delta: 1 },
         { kind: 'reputation_tally' as const, key: 'heart.positive', delta: 1 },
@@ -485,26 +474,28 @@ const BLESS_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 25,
           priority: 0.7,
-          seedLabel: 'The father\'s journey continues with a different quality',
+          seedLabel: 'The father and the child {actor} sent to the shrine have gone home, both walking',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} sent the father northeast. The child walked. The father named it mercy.',
+          message: 'The child {actor} sent to the sister shrine is well. The father has written to say so.',
           significance: 0.55,
         },
       ],
     },
     {
       id: 'bless_react_leave',
-      label: 'Leave the letter unanswered.',
-      intent: 'The blessing was real but does not need acknowledgment to have been what it was.',
+      label: 'Let the letter wait.',
+      intent: 'It will still be true next month.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'star.positive', delta: 1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} sent a father and child northeast. The child walked. The letter at the shrine waits.',
+          message:
+            'A child who came to {actor} to be cured was cured by somebody else, on {actor}\'s advice. ' +
+            'There is a letter.',
           significance: 0.45,
         },
       ],
@@ -620,14 +611,14 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_STAR_PILGRIM_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.star.the_star_pilgrim',
   stakes: {
-    goal: 'ease the sick child\'s breathing with a touch',
+    goal: 'get the sick child to where help is',
     risk: 'send the father off with the child still sick',
     won: 'eased the child\'s breathing and heard them speak',
-    lost: 'reached the child but did not mend what was wrong',
+    lost: 'laid a hand on the child and nothing happened',
     arms: {
       negative: {
         won: 'blessed the child and sent the father to the shrine',
-        lost: 'sent the father onward with a weak blessing',
+        lost: 'sent the father on to a shrine with nobody in it',
       },
     },
   },
@@ -655,14 +646,12 @@ export const THE_STAR_PILGRIM_TEMPLATE: UnifiedActionTemplate = withEncounterCon
 
   narrativeTemplates: {
     initiation:
-      'A sick child carried on a father\'s shoulders reaches {title} — the parents walked ' +
-      'seven days believing the star-touch of the target can cure what village healers could not.',
+      'A father has carried his sick child for seven days, because a peddler told him about the ' +
+      '{title}.',
     success:
-      'Something that was closed opened — through the star-channel directly, or through ' +
-      'a direction that led to someone who could help. The child is breathing differently now.',
+      'The father walked on with a child who was going to live.',
     failure:
-      'The reach moved but did not arrive fully. The father left with a direction and something ' +
-      'less certain than a miracle.',
+      'The father walked on with the child still sick.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

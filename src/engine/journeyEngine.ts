@@ -1202,7 +1202,7 @@ export function phaseJourneyBeat(
       id: `evt_journey_${tick}_${nextEventSeq++}`,
       tick,
       type: 'journey_beat',
-      message: `A moment of destiny unfolds for ${agentNode.name}`,
+      message: `${agentNode.name} has come to a turning point.`,
       significance: beatCheck.phase === 'ordeal' ? 1.0 : 0.9,
       actorId: threadEdge.target,
     });

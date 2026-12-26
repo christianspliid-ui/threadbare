@@ -209,6 +209,7 @@ export function buildChapterRecord(
         contextFragments: template.contextFragments,
         contextFragmentTemplateId: template.id,
         bindsFaction: template.bindsFaction,
+        requiredTargetTraits: template.requiredTargetTraits,
         templateReach: openingColorationReach(template),
       },
     );

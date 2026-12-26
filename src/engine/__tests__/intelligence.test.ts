@@ -334,7 +334,7 @@ describe('applyEncounterAftermathReaction — intelligence effect', () => {
 
     const intelEvent = updated.tickEvents.find(e => e.id.includes('intel_'));
     expect(intelEvent).toBeDefined();
-    expect(intelEvent!.message).toBe('Intelligence acquired: Rival shrine location');
+    expect(intelEvent!.message).toMatch(/ has found something out: Rival shrine location$/);
     expect(intelEvent!.significance).toBe(0.6);
   });
 

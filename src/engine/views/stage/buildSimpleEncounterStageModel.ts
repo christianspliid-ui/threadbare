@@ -307,6 +307,7 @@ export function buildSimpleEncounterStageModel(
       contextFragments: template.contextFragments,
       contextFragmentTemplateId: template.id,
       bindsFaction: template.bindsFaction,
+      requiredTargetTraits: template.requiredTargetTraits,
       templateReach: openingColorationReach(template), // THR-1635 — the {frag:place_fact} line
     },
   );

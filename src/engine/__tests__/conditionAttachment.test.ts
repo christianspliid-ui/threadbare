@@ -199,6 +199,16 @@ describe('condition_attachment aftermath effect', () => {
       expect(edges).toHaveLength(2);
     });
 
+    it('can tire the same mortal twice on one tick, by the ending and by the answer under it', () => {
+      const state = buildState({ withWoundTrait: true });
+      const reaction = makeReaction({ templateId: 'trait.condition.wounded' });
+
+      applyEncounterAftermathReaction(state, makeAction(), reaction, 10, runtime);
+      const { state: next } = applyEncounterAftermathReaction(state, makeAction(), reaction, 10, runtime);
+
+      expect(next.graph.getOutgoingEdges('actor-hero', 'has_trait')).toHaveLength(2);
+    });
+
     it('respects durationOverride when supplied', () => {
       const state = buildState({ withWoundTrait: true });
       const action = makeAction('actor-hero');

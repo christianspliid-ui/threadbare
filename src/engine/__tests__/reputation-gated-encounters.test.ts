@@ -2,7 +2,8 @@
  * Contract test: reputation-gated encounters (THR-32 first tranche + THR-146 middle tranche).
  *
  * Tests two mechanisms:
- * 1. filterByReputationGates (Stage 3a) — agent pipeline, reads trait encounterGates
+ * 1. filterByReputationGates (Stage 3a) — agent pipeline, reads trait encounterGates and, since 2026-12-26, the scene's
+ *    own requiredTargetTraits: a mortal only draws a scene that calls them by a name they have
  * 2. getTargetActionSlots trait gate (Filter 3) — ActionDrawer, reads requiredTargetTraits
  *
  * Covers all five gate patterns: required-positive, blocked-by-negative, required+blocked,
@@ -58,6 +59,8 @@ import {
 import {
   THE_BLINDED_ORACLE_TEMPLATE,
 } from '../../data/encounters/the-blinded-oracle';
+import { RENOWNED_SCENE_NAME_LEVEL } from '../../data/npc-role-words';
+import { resolveAftermathVariant } from '../../types/unifiedAction';
 import { REPUTATION_TRAIT_DEFINITIONS } from '../../data/reputation-trait-content';
 import type { EncounterCacheEntry } from '../encounterCache';
 import type { TargetContext } from '../../types/targetContext';
@@ -174,6 +177,32 @@ describe('Pattern 1 — required-positive: warlords_tribute (Iron)', () => {
   it('iron.positive trait declares warlords_tribute in encounterGates.unlocks', () => {
     const ironPositive = REPUTATION_TRAIT_DEFINITIONS.find(t => t.id === 'trait.reputation.iron.positive');
     expect(ironPositive?.properties.reputationEffects?.encounterGates.unlocks).toContain(WARLORDS_TRIBUTE_TEMPLATE.id);
+  });
+
+  it('filterByReputationGates drops the scene for a mortal without the name, and keeps it for one with it', () => {
+    const graph = makeGraph();
+    addAgent(graph, 'stranger');
+    addAgent(graph, 'champion');
+    assignTrait(graph, 'champion', 'trait.reputation.iron.positive');
+    const entries = [makeEntry({ templateId: WARLORDS_TRIBUTE_TEMPLATE.id }), makeEntry()];
+
+    expect(filterByReputationGates(entries, 'stranger', graph).map(e => e.templateId)).toEqual(['tmpl-default']);
+    expect(filterByReputationGates(entries, 'champion', graph)).toHaveLength(2);
+  });
+
+  it('does not greet a mortal as famous for strength alone', () => {
+    const graph = makeGraph();
+    addAgent(graph, 'strong');
+    addAgent(graph, 'famous');
+    assignTrait(graph, 'strong', 'trait.reputation.power.renown', 3);
+    assignTrait(graph, 'strong', 'trait.reputation.stone.positive', RENOWNED_SCENE_NAME_LEVEL - 1);
+    for (const [target, level] of [['trait.reputation.power.renown', 1], ['trait.reputation.stone.positive', RENOWNED_SCENE_NAME_LEVEL]] as const) {
+      graph.addEdge({ id: `edge-famous-${target}`, source: 'famous', target, type: 'has_trait', properties: { level } });
+    }
+    const entries = [makeEntry({ templateId: THE_RENOWNED_DUEL_TEMPLATE.id })];
+
+    expect(filterByReputationGates(entries, 'strong', graph)).toHaveLength(0);
+    expect(filterByReputationGates(entries, 'famous', graph)).toHaveLength(1);
   });
 
   it('ActionDrawer shows template only when target has iron.positive trait', () => {
@@ -488,6 +517,30 @@ describe('All five templates — structural invariants', () => {
     for (const t of TRANCHE) {
       const allProse = JSON.stringify(t);
       expect(allProse, `${t.id} missing {title} enrichment`).toContain('{title}');
+    }
+  });
+});
+
+describe('a lost reputation scene has its own ending', () => {
+  const LOSSES = ['failure', 'critical_failure'] as const;
+  const SCENES = [
+    WARLORDS_TRIBUTE_TEMPLATE, PILGRIMS_OFFERING_TEMPLATE, THE_VEILED_CONSULTATION_TEMPLATE, THE_STONES_JUDGEMENT_TEMPLATE,
+    THE_MERCHANTS_FAVOR_TEMPLATE, THE_ORACLE_CONSULTED_TEMPLATE, THE_STAR_PILGRIM_TEMPLATE, THE_INFILTRATORS_APPROACH_TEMPLATE,
+    THE_RENOWNED_DUEL_TEMPLATE, THE_EXECUTIONERS_COMMISSION_TEMPLATE, THE_UNMARKED_CROSSING_TEMPLATE, THE_SILENT_CHAMBER_TEMPLATE,
+    THE_JURY_OF_THE_RUINED_TEMPLATE, THE_BLINDED_ORACLE_TEMPLATE,
+  ];
+
+  it.each(SCENES.map(scene => [scene.id, scene] as const))('%s, on every arm', (_id, scene) => {
+    const config = scene.aftermathConfig!;
+    for (const [choiceId, variant] of Object.entries(config.variants)) {
+      for (const outcome of LOSSES) {
+        const history = [{ stepIndex: config.branchOnStep, choiceId }] as unknown as Parameters<typeof resolveAftermathVariant>[1];
+        const ending = resolveAftermathVariant(config, history, outcome);
+        expect(ending.overview, `${choiceId} ${outcome}`).not.toBe('');
+        expect(ending.overview, `${choiceId} ${outcome}`).not.toBe(variant.overview);
+        expect(ending.changes.some(change => change.polarity === 'gain'), `${choiceId} ${outcome}`).toBe(false);
+        expect(ending.reactions?.length, `${choiceId} ${outcome}`).toBeGreaterThan(0);
+      }
     }
   });
 });

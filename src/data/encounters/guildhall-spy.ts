@@ -132,6 +132,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
             targetAgentId: '$actor',
             delayTicks: 48,
             priority: 0.8,
+            labelFitsFamily: true,
             seedLabel: 'Word of the spy reaches the Merchant Consortium, which has work for {actor}.',
           },
         ],
