@@ -1,7 +1,7 @@
 /**
  * Warlord's Tribute — reputation-gated encounter, Iron reach, required-positive.
  *
- * Gate: requiredTargetTraits: ['trait.reputation.iron.positive'] at level 2+ (Known).
+ * Gate: requiredTargetTraits: ['trait.reputation.iron.positive'].
  * Pattern: required-positive — encounter surfaces only for agents with recognized martial honor.
  *
  * THR-32: First tranche of reputation-gated content.
@@ -27,6 +27,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { ACCEPT_LOST, OATH_LOST, WITHDRAWN_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -79,24 +80,21 @@ const step0TheHall: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The warlord\'s hall smelled of tallow smoke and old iron. Banners hung from the ' +
-    'rafters — war-bands that had bled for him, factions that owed their survival to his ' +
-    'blade — and the men on the benches had the stillness of soldiers who have ' +
-    'learned to read a room before they move. When {actor} entered, the stillness deepened. ' +
-    'Not from fear. From recognition.\n\n' +
-    'The warlord himself sat on a raised chair at the hall\'s far end, not a throne but close ' +
-    'enough — a statement made of carved oak and elevation rather than jewels. He was watching ' +
-    'with the careful, professional attention of a man who had survived his profession long ' +
-    'enough to develop a taxonomy of dangerous people. He had clearly placed {actor} in a ' +
-    'specific category of that taxonomy. The placement, from his expression, was not unflattering.\n\n' +
-    '{title}. The guards at the door had parted without being asked. That was how it started ' +
-    'with the ones who carried that weight. The warlord set down the cup he was ' +
-    'holding and made a small gesture that sent most of the room away.',
-  successAfterimage: 'The hall fell quiet around the two of them. A recognition between dangerous people.',
-  failureAfterimage: 'The hall fell quiet, but the recognition felt different — calculation rather than respect.',
-  successAtCostAfterimage: 'The hall fell quiet, and a lieutenant\'s hand stayed on his hilt.',
-  criticalSuccessAfterimage: 'Every man on the benches, and what each wanted, stood clear at once.',
-  criticalFailureAfterimage: 'The hall closed in, all smoke and stares, and {actor} chose half-blind.',
+    'Forty men were eating in the warlord\'s hall when {actor} walked in, and then forty men were ' +
+    'not eating. The guards at the door had stepped aside without being told to.\n\n' +
+    '{cast:warlord} sat at the far end on a big oak chair and looked {actor} over, the way a ' +
+    'butcher looks at a bull that is not tied up. "The {title}," the warlord said. "I had a ' +
+    'brother-in-law at the ford. He said you were taller."\n\n' +
+    'A wave of the hand cleared the nearest benches. On the table lay a purse, a short sword in ' +
+    'a new sheath, and a third place set for supper. The warlord would sooner buy {actor} than ' +
+    'fight {them}, and was not embarrassed about it.',
+  successAfterimage: '{actor} sat down. The hall began to eat again, quietly.',
+  failureAfterimage: '{actor} stayed on {their} feet too long. A few of the men started to look at the odds.',
+  successAtCostAfterimage: '{actor} sat down. One lieutenant did not go back to his food, and kept a hand on his hilt.',
+  criticalSuccessAfterimage:
+    '{actor} sat down and had already seen which of the forty would get up, and which would only ' +
+    'shout.',
+  criticalFailureAfterimage: '{actor} knocked over a cup sitting down. Somebody laughed, and it was not a friendly laugh.',
   purposeLine: 'Read the hall',
   // THR-2159 — the fork's argument. Two specials naming two of the three routes;
   // the restraint route is argued by its axis (`courage_prudence`) through the
@@ -104,14 +102,14 @@ const step0TheHall: ActionStep = {
   nudges: [
     {
       id: 'tribute.weigh_the_blade',
-      name: 'The Alliance Blade',
+      name: 'The Captain\'s Sword',
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { route: 'accept_the_tribute' },
-      effectLine: 'Let them feel what the alliance blade means. A gift this plain argues for taking it.',
+      effectLine: 'Let them feel what the sword means. A gift this plain argues for taking it.',
       bandProse: {
-        success: '{actor} saw what the blade was for, and reached for it.',
-        failure: '{actor} weighed the blade, and the gift sat oddly in the hand.',
+        success: '{actor} saw what the sword was for, and reached for it.',
+        failure: '{actor} looked at the sword, and wondered who had worn it last.',
       },
     },
     {
@@ -120,10 +118,10 @@ const step0TheHall: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { route: 'demand_the_oath' },
-      effectLine: 'Show them the warlord cannot win this room. A cornered man argues for an oath.',
+      effectLine: 'Show them how few of the forty would get up. A captain in doubt argues for an oath.',
       bandProse: {
-        success: '{actor} saw the warlord\'s time run out, and pressed.',
-        failure: '{actor} looked for the weakness, and the warlord hid it well.',
+        success: '{actor} counted the men who would really get up, and it was not many.',
+        failure: '{actor} counted the men who would really get up, and lost count.',
       },
     },
   ],
@@ -151,23 +149,17 @@ const step1AcceptTribute: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} chose to receive it, and stood with the gravity that choice asked for — not ' +
-    'heat, not force, but the weight of someone who has earned the right to receive what is being ' +
-    'offered. The warlord rose from his chair, which he would not have done for most people ' +
-    'in that room. He crossed to a locked chest behind the dais and unlocked it with a key ' +
-    'he wore at his belt.\n\n' +
-    'The tribute was generous: coin enough to matter, and a single short blade — the kind a ' +
-    'captain gives to mark an alliance, not the kind they give to arm a soldier. The warlord ' +
-    'placed it on the table between them with both hands and stepped back. The men on the ' +
-    'benches watched without watching. Everyone understood what was happening. The {title} ' +
-    'had walked into their hall and their leader had acknowledged the weight.\n\n' +
-    '{actor} accepted. Not eagerly — that would have been wrong — but with the ' +
-    'economy of someone for whom this kind of recognition is not new, and for whom the blade ' +
-    'means what the warlord intended it to mean.',
+    '{actor} picked up the sword and left the purse where it was for the moment.\n\n' +
+    'In this hall a purse makes you hired. The sword is different. A captain gives one to ' +
+    'somebody he wants beside him, and everybody on the benches knew it, and they had all ' +
+    'stopped chewing again.\n\n' +
+    '"If I wear this," {actor} said, "and somebody comes for you, I come too. And the same for ' +
+    'me." The warlord had only meant to be polite. Now it had to be answered in front of forty ' +
+    'people.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: -0.05 },
-  successAfterimage: 'The tribute accepted, the alliance acknowledged. The warlord\'s blade rests in {actor}\'s keeping.',
-  failureAfterimage: 'The tribute felt awkward in its acceptance — something in the weight of the moment failed to land.',
+  successAfterimage: '"Done," said the warlord, and filled {actor}\'s cup personally.',
+  failureAfterimage: '"Let\'s say so," said the warlord, a moment late, and looked at the purse.',
 };
 
 const step1DemandOath: ActionStep = {
@@ -191,24 +183,18 @@ const step1DemandOath: ActionStep = {
   ],
   failBehavior: 'fail_action',
   narrativeTemplate:
-    '{actor} let the demand show — iron-edged, precise, the kind of force that does not ' +
-    'ask permission to reshape what it touches. The tribute was not enough. {actor} ' +
-    'wanted the man\'s oath, which was a different thing entirely: not gold, ' +
-    'not a blade, but a binding. The room understood this immediately. The men on the benches ' +
-    'shifted their weight.\n\n' +
-    'The warlord did not sit back down. That was the tell — a man who sits back down is buying ' +
-    'time, and this one\'s time had run out. He looked at {actor} with the expression of someone ' +
-    'who has fought enough battles to know which ones he cannot win before the first blow is struck. ' +
-    'The calculation was visible and it was honest. Then he placed his right fist against his chest.\n\n' +
-    'He named three conditions. {actor} accepted one and rejected two. That was not the speech he ' +
-    'had prepared — the rejection of the other two was clearly not in the script — but the warlord ' +
-    'incorporated the revision without stumbling. Professional. The oath was given in the old form, ' +
-    'witnessed by his own commanders, and the room smelled different when it was done: like something ' +
-    'that had been one thing was now another thing, and the change could not be undone.',
+    '{actor} pushed the purse and the sword back across the table. "I don\'t want a present," ' +
+    '{they} said. "I want your oath. Out loud. Here."\n\n' +
+    'Somebody dropped a knife. The warlord did not move at all. There were forty men in the ' +
+    'hall, and {actor} was one person sitting down, and both of them were working out how many ' +
+    'of the forty would really get up.\n\n' +
+    '"I\'d have three conditions," the warlord said at last. "You can have one," said {actor}.',
   successMetadata: { reputationDelta: -0.05 },
   failureMetadata: { reputationDelta: -0.15 },
-  successAfterimage: 'An oath extracted under pressure. The warlord gave it, but his commanders saw the cost.',
-  failureAfterimage: 'The demand for an oath broke against the warlord\'s pride. He refused — and the hall saw it happen.',
+  successAfterimage:
+    'The warlord stood up, put a fist to the chest and swore it. None of the lieutenants looked ' +
+    'at each other.',
+  failureAfterimage: '"No," the warlord said, and all over the hall benches scraped back.',
 };
 
 const step1WithdrawHand: ActionStep = {
@@ -219,17 +205,18 @@ const step1WithdrawHand: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} pressed nothing and let the moment find its own shape. The warlord ' +
-    'offered what he had prepared — the coin, the blade, the formal words — and {actor} ' +
-    'received them with the measured courtesy of someone who neither needed the tribute ' +
-    'nor wanted to make its inadequacy visible. A clean exchange. Both parties preserved.\n\n' +
-    'The warlord\'s men relaxed in stages, the way soldiers do when the kind of ' +
-    'tension that means somebody might die has resolved without dying. Someone near the back ' +
-    'of the hall let out a breath that the person next to them pretended not to hear.',
+    '{actor} took the purse, thanked the warlord for it, and left the sword on the table.\n\n' +
+    'It was a careful thing to do. The purse said there was no quarrel. The sword said there was ' +
+    'no friendship either. The warlord looked at it lying there and understood it perfectly ' +
+    'well.\n\n' +
+    'What mattered now was getting from the table to the door. It was a long hall. {actor} ' +
+    'walked down it at the pace of somebody with nothing to hurry for.',
   successMetadata: { reputationDelta: 0 },
   failureMetadata: { reputationDelta: 0 },
-  successAfterimage: 'A clean exchange, neither pressed nor refused. The warlord\'s hall breathed again.',
-  failureAfterimage: 'Withdrawn, but the moment felt incomplete — like a debt deferred rather than settled.',
+  successAfterimage: 'Nobody got up. Behind {actor} somebody laughed, and the dice came out again.',
+  failureAfterimage:
+    '"You forgot something," the warlord called after {actor}, not loudly. The sword was still ' +
+    'on the table.',
 };
 
 /**
@@ -275,36 +262,36 @@ const ACCEPT_AFTERMATH = {
     success_at_cost: [{ kind: 'economy_shift', quantity: 'means', amount: MEANS_STEP }],
   },
   overview:
-    'The warlord\'s blade was housed in {actor}\'s quarters before the evening fires were ' +
-    'lit. In the hall, his commanders had gone back to their conversation, but it was a different ' +
-    'conversation than before — one that had {actor}\'s name in it, used in a specific way. ' +
-    'The warlord himself sent three men to the east gate before dawn: an informal honor guard, ' +
-    'or something close to it. He would not have done that for a stranger. He was doing it for ' +
-    'the {title}, which was a thing he understood even if he would have been hard-pressed to ' +
-    'explain why he understood it.',
+    '{actor} was given a room with a door that locked and three men to stand outside it, who ' +
+    'said that they were there for {their} comfort.\n\n' +
+    'By morning the hall was calling {them} "ours". It means that nobody in this valley will rob ' +
+    '{actor} or refuse {them} a horse. It also means that when the warlord goes to war, somebody ' +
+    'will knock on that door and expect {actor} to be dressed.',
   changes: [
     {
       id: 'accept_tribute_alliance',
       kind: 'reputation' as const,
       title: 'The Warlord',
-      detail: 'A professional alliance acknowledged. The warlord\'s hall knows {actor}\'s name now.',
+      detail: '{actor} and the warlord have promised to come when the other one calls.',
       polarity: 'gain' as const,
     },
     {
       id: 'accept_tribute_blade',
       kind: 'future_hook' as const,
-      title: 'The Captain\'s Blade',
-      detail: 'The short blade marks an alliance. The warlord\'s men will remember who carries it.',
+      title: 'The Captain\'s Sword',
+      detail:
+        '{actor} wears the warlord\'s sword. The warlord\'s men know it on sight, and so do the ' +
+        'warlord\'s enemies.',
       polarity: 'gain' as const,
     },
   ],
   reactionPrompt:
-    'The tribute is held. The warlord\'s recognition is real. Choose what you keep from this.',
+    '{actor} has a warlord for an ally. Sooner or later the warlord will need one as well.',
   reactions: [
     {
       id: 'accept_react_hold_alliance',
-      label: 'Hold the alliance close.',
-      intent: 'Keep the warlord\'s recognition as a living thread — the alliance will have future weight.',
+      label: 'Keep the alliance warm.',
+      intent: 'Forty men are worth a few suppers. Have {actor} stay on good terms.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -325,7 +312,7 @@ const ACCEPT_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The warlord\'s tribute is accepted. The {title}\'s name is spoken differently in that hall now.',
+          message: '{actor} wears a sword from the warlord\'s own table. The warlord\'s men call {them} "ours".',
           significance: 0.65,
         },
         {
@@ -333,14 +320,14 @@ const ACCEPT_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#company_errand'] },
           delayTicks: 20,
           priority: 1.0,
-          seedLabel: 'Warlord calls on the alliance',
+          seedLabel: 'The warlord has gone to war with the next valley',
         },
       ],
     },
     {
       id: 'accept_react_redistribute',
-      label: 'Pass the coin to the settlement.',
-      intent: 'The tribute flows through {actor} to the people of this place — a different kind of recognition.',
+      label: 'Give the purse to the town.',
+      intent: 'Most of that coin came from here. Send it back.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -350,7 +337,9 @@ const ACCEPT_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The warlord\'s gold finds its way to the settlement\'s common stores. The {title} gives what they were given.',
+          message:
+            'The warlord\'s purse has turned up in the common chest at {location}. {actor} says it fell ' +
+            'in.',
           significance: 0.55,
         },
         // THR-1953 (S3): the common stores the line names now fill (THR-1872 defect 11).
@@ -358,6 +347,7 @@ const ACCEPT_AFTERMATH = {
       ],
     },
   ],
+  byOutcome: ACCEPT_LOST,
 } as const;
 
 const OATH_AFTERMATH = {
@@ -369,35 +359,34 @@ const OATH_AFTERMATH = {
     success_at_cost: [WARLORD_DEMANDED_OATH],
   },
   overview:
-    'The oath sat in the warlord\'s chest like a stone he had not chosen to swallow. His ' +
-    'commanders were careful with him for three days after. {actor} had gotten what they ' +
-    'came for — but the lieutenants had seen the extraction, and a warlord\'s lieutenants ' +
-    'have long memories. Whatever future the alliance held, it had been built on a foundation ' +
-    'that the warlord would spend years deciding how to interpret. Depending on the world, ' +
-    'that might mean loyalty hardened by pride, or a debt that would find its own way to be repaid.',
+    'The warlord has not mentioned it since. The warlord\'s lieutenants have noticed that.\n\n' +
+    'A captain who is made to swear at the supper table by one person sitting down has a problem ' +
+    'with everyone who watched. Two of them have been heard to say they would have got up, if ' +
+    'only somebody had got up first. The oath is good. The warlord will keep it, and would very ' +
+    'much like not to have to.',
   changes: [
     {
       id: 'oath_alliance_strained',
       kind: 'reputation' as const,
       title: 'The Warlord',
-      detail: 'An oath given under pressure. He will honor it, but the manner of its giving lives in the hall.',
+      detail: 'The warlord is sworn to {actor}, in front of forty witnesses, and hates it.',
       polarity: 'mixed' as const,
     },
     {
       id: 'oath_lieutenants_watching',
       kind: 'future_hook' as const,
       title: 'The Lieutenants',
-      detail: 'Three commanders watched their leader bow. The weight of that moment is distributed now.',
+      detail: 'The warlord\'s own lieutenants saw it. Two of them think the hall needs a stronger captain.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The oath is held. The price of holding it lives in the warlord\'s hall. Choose how you carry this.',
+    '{actor} has the warlord\'s oath. The warlord\'s lieutenants have begun to talk.',
   reactions: [
     {
       id: 'oath_react_let_it_harden',
-      label: 'Let the oath harden on its own.',
-      intent: 'Leave the obligation where it landed and let the warlord make of it what he will.',
+      label: 'Let them talk.',
+      intent: 'An oath is an oath. What it does to the warlord\'s sleep is the warlord\'s trouble.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -408,21 +397,23 @@ const OATH_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'betrayal' as const,
           severity: 0.4,
-          label: 'Extracted an oath from the warlord under public pressure — his lieutenants remember',
+          label: 'Made a warlord swear an oath in front of the hall, and the lieutenants have not forgotten',
           revealFamilies: ['iron.alliance', 'mercenary', 'military'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The warlord\'s oath is held at cost. His commanders have filed what they witnessed.',
+          message:
+            '{actor} made a warlord swear an oath over supper, in front of forty men. None of them got ' +
+            'up.',
           significance: 0.6,
         },
       ],
     },
     {
       id: 'oath_react_acknowledge_price',
-      label: 'Send word that the demand was recognized.',
-      intent: 'The god acknowledges the burden of what was asked. The warlord receives something that is not an apology but is not nothing either.',
+      label: 'Send the warlord a gift.',
+      intent: '{actor} got what {they} asked for. Let the warlord have something to show the lieutenants.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -432,7 +423,9 @@ const OATH_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The god\'s attention passes through the warlord\'s hall once more — not forgiveness, but acknowledgement. The stone in the warlord\'s chest shifts slightly.',
+          message:
+            'A good horse has come to the warlord\'s hall from {actor}, with a respectful message. The ' +
+            'lieutenants have been shown it.',
           significance: 0.6,
         },
         {
@@ -440,49 +433,58 @@ const OATH_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#company_errand'] },
           delayTicks: 15,
           priority: 1.1,
-          seedLabel: 'Warlord tests the oath he was made to give',
+          seedLabel:
+            'The warlord\'s lieutenants have moved against the warlord, and the oath to {actor} is the ' +
+            'reason',
         },
       ],
     },
   ],
+  byOutcome: OATH_LOST,
 } as const;
 
 const WITHDRAWN_AFTERMATH = {
+  // The purse is taken home on this road, so it is worth something.
+  outcomeEffects: {
+    critical_success: [{ kind: 'economy_shift', quantity: 'means', amount: MEANS_STEP }],
+    success: [{ kind: 'economy_shift', quantity: 'means', amount: MEANS_STEP }],
+    success_at_cost: [{ kind: 'economy_shift', quantity: 'means', amount: MEANS_STEP }],
+  },
   overview:
-    'The exchange completed without drama and left without drama. The warlord poured two ' +
-    'cups of something after and did not offer explanations. His men went back to their dice. ' +
-    'Whatever the meeting had been — alliance, acknowledgment, a simple recognition of professional ' +
-    'courtesy — it had not become a story yet. Stories require some shape of consequence to grow ' +
-    'around. This one had been smooth all the way through, which was either wisdom or a missed chance.',
+    'The warlord had the sword put back in the chest. "Polite," the warlord said to the nearest ' +
+    'lieutenant. "I hate polite."\n\n' +
+    '{actor} left the valley with a heavy purse and no promises. Nobody followed {them}. The ' +
+    'warlord has not decided whether {actor} is a friend, and has told the men on the road to be ' +
+    'civil until that is settled.',
   changes: [
     {
       id: 'withdrawn_clean_exchange',
       kind: 'reputation' as const,
       title: 'The Warlord',
-      detail: 'An unremarkable meeting by his standards. Neither debt nor alliance.',
+      detail: '{actor} took the coin and refused the sword. The warlord is neither a friend nor an enemy.',
       polarity: 'mixed' as const,
     },
   ],
   reactionPrompt:
-    'A clean exchange. No shape was pressed. Choose whether to leave it smooth.',
+    '{actor} walked out with the purse. The sword is back in the warlord\'s chest.',
   reactions: [
     {
       id: 'withdrawn_react_leave',
-      label: 'Leave it smooth.',
-      intent: 'The moment is already what it is. Walk away from the hall without adding weight to it.',
+      label: 'Leave it there.',
+      intent: 'Nobody owes anybody anything. That is rarer than it sounds.',
       effects: [
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The god did not press the warlord\'s hall into a shape. The meeting was what it was.',
+          message: '{actor} had supper with a warlord and left on civil terms, which is not usual.',
           significance: 0.4,
         },
       ],
     },
     {
       id: 'withdrawn_react_plant_seed',
-      label: 'Let the blade become an opening.',
-      intent: 'The tribute blade is a beginning, not a record. Leave a thread of intention in the warlord\'s awareness.',
+      label: 'Put {actor} in the warlord\'s mind.',
+      intent: 'The offer is still in that chest. Let the warlord think of it when things go badly.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -494,17 +496,18 @@ const WITHDRAWN_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#company_errand'] },
           delayTicks: 25,
           priority: 0.9,
-          seedLabel: 'Warlord remembers the blade he gave and what it meant',
+          seedLabel: 'The warlord has sent the sword after {actor}, with a message this time',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The tribute blade is still carried. The warlord did not forget he gave it.',
+          message: 'A warlord keeps taking a sword out of a chest and looking at it. It was meant for {actor}.',
           significance: 0.5,
         },
       ],
     },
   ],
+  byOutcome: WITHDRAWN_LOST,
 } as const;
 
 
@@ -615,18 +618,18 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const WARLORDS_TRIBUTE_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.iron.warlords_tribute',
   stakes: {
-    goal: 'accept the warlord\'s tribute of coin and blade',
-    risk: 'leave the warlord\'s hall with a debt unsettled',
-    won: 'accepted the tribute and the warlord\'s alliance',
-    lost: 'took the tribute in an exchange that sat badly',
+    goal: 'leave the warlord\'s hall with the upper hand',
+    risk: 'leave the hall with an enemy at the head of it',
+    won: 'took the sword and an ally with it',
+    lost: 'took the sword, and the warlord was sorry to have offered it',
     arms: {
       demand_the_oath: {
-        won: 'forced an oath from the warlord before his men',
-        lost: 'saw the warlord refuse the oath before his hall',
+        won: 'made the warlord swear an oath in front of the hall',
+        lost: 'was refused an oath in front of the hall',
       },
       withdraw_your_hand: {
-        won: 'took the tribute in a clean, quiet exchange',
-        lost: 'left the exchange feeling like a debt deferred',
+        won: 'took the coin, refused the sword and walked out',
+        lost: 'refused the sword, and the warlord took it badly',
       },
     },
   },
@@ -653,15 +656,12 @@ export const WARLORDS_TRIBUTE_TEMPLATE: UnifiedActionTemplate = withEncounterCon
 
   narrativeTemplates: {
     initiation:
-      'A warlord recognizes the {title} and offers tribute — coin and blade, the language ' +
-      'of professional respect. The hall has gone quiet in the way halls do when ' +
-      'dangerous people are deciding what they mean to each other.',
+      'A warlord has heard of the {title} and would sooner make a friend than an enemy. There is a ' +
+      'purse on the table, and a sword.',
     success:
-      'The exchange concluded with both parties knowing something about the other they did ' +
-      'not know before. The warlord\'s tribute has changed hands, and the hall will remember it.',
+      '{actor} walked out of the hall, and forty men had seen how it went.',
     failure:
-      'The exchange did not complete cleanly. The warlord\'s tribute remains ungiven, or given ' +
-      'in a way that left a residue neither party wanted.',
+      '{actor} walked out of the hall, and forty men had seen it go wrong.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

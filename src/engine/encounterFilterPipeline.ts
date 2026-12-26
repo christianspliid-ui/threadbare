@@ -70,6 +70,7 @@ import { getFactionDefinition } from '../data/faction-definition-lookup';
 import type { FactionEncounterMeta } from '../types/faction';
 import { meetsFactionRankRequirement } from './factionReputation';
 import { meetsReputationWithRequirement } from './reputation';
+import { missingRequiredReputation } from './reputationFit';
 import type { HoldReader } from './holdStanding';
 import type { EligibilityFunnelCounters } from './kpi/gameplayKpi';
 import { KPI_FUNNEL_MAX_TEMPLATES } from './kpi/kpiConstants';
@@ -521,50 +522,52 @@ export function filterByPrerequisites(
 // ─── Stage 3a: Reputation Gate Filter ────────────────────────────
 
 /**
- * Filter encounters that are blocked (or require unlock) by the agent's reputation traits.
+ * Keep only the scenes that fit the name the agent goes by.
  *
- * Reads `encounterGates.blocks` and `encounterGates.unlocks` from reputation trait definitions.
- * - If any held trait blocks the encounter → filtered out.
- * - If any held trait unlocks the encounter → it passes (even if another trait blocks it — unlock wins).
+ * - A scene written for a reputation (`requiredTargetTraits`, see `reputationFit.ts`) is dropped
+ *   for an agent who does not have it, so no scene greets a mortal as someone they are not.
+ * - A scene that a held reputation blocks (`encounterGates.blocks`) is dropped. A block beats the
+ *   requirement: an agent known for both is still turned away.
  *
- * Fail-soft: missing agent/trait nodes → pass through all entries unchanged.
+ * Each scene dropped for a missing reputation is traced once.
+ * Fail-soft: missing agent → pass through all entries unchanged.
  */
 export function filterByReputationGates(
   entries: readonly EncounterCacheEntry[],
   agentId: string,
   graph: WorldGraph,
+  tick = 0,
 ): EncounterCacheEntry[] {
-  const agentNode = graph.getNode(agentId);
-  if (!agentNode) return [...entries];
+  if (!graph.getNode(agentId)) return [...entries];
 
-  const traitEdges = graph.getOutgoingEdges(agentId, 'has_trait');
-
-  // Collect all unlocked and blocked template IDs from reputation traits
-  const unlocked = new Set<string>();
   const blocked = new Set<string>();
-
-  for (const edge of traitEdges) {
-    const traitNode = graph.getNode(edge.target);
-    if (!traitNode) continue;
-
-    const props = traitNode.properties as unknown as TraitDefinitionProperties;
-    if (props.subcategory !== 'reputation') continue;
-
-    const effects = props.reputationEffects;
-    if (!effects?.encounterGates) continue;
-
-    for (const id of effects.encounterGates.unlocks) unlocked.add(id);
-    for (const id of effects.encounterGates.blocks) blocked.add(id);
+  for (const edge of graph.getOutgoingEdges(agentId, 'has_trait')) {
+    const props = graph.getNode(edge.target)?.properties as unknown as TraitDefinitionProperties | undefined;
+    if (props?.subcategory !== 'reputation') continue;
+    for (const id of props.reputationEffects?.encounterGates?.blocks ?? []) blocked.add(id);
   }
 
-  // Fast path: no gates defined
-  if (unlocked.size === 0 && blocked.size === 0) return [...entries];
-
+  // One template stands at many places, so its fit is read once.
+  const fits = new Map<string, boolean>();
   return entries.filter(entry => {
-    // Blocks take priority over unlocks (explicit exclusion wins)
     if (blocked.has(entry.templateId)) return false;
-    if (unlocked.has(entry.templateId)) return true;
-    return true;
+    let fit = fits.get(entry.templateId);
+    if (fit === undefined) {
+      const missing = missingRequiredReputation(graph, agentId, getUnifiedTemplateById(entry.templateId));
+      fit = missing.length === 0;
+      fits.set(entry.templateId, fit);
+      if (!fit) {
+        emitTrace({
+          category: 'encounter.filter.reputation_fit',
+          tick,
+          agentId,
+          templateId: entry.templateId,
+          missing: [...missing],
+          summary: `${entry.templateId} waits for a mortal known for it: ${agentId} has no ${missing.join(', ')}`,
+        });
+      }
+    }
+    return fit;
   });
 }
 
@@ -1218,7 +1221,7 @@ export function runFilterPipeline(
     // Keep previous stage's output
   }
   try {
-    current = filterByReputationGates(current, agentId, graph);
+    current = filterByReputationGates(current, agentId, graph, tick);
   } catch {
     // Keep previous stage's output
   }

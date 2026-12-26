@@ -24,6 +24,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { VERDICT_LOST, CENSURE_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -71,28 +72,23 @@ const step0TheCircle: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The grange had burned two winters ago. What remained was the stone walls and ' +
-    'the sky. The roof was gone and the overcast light came in evenly, the way light ' +
-    'comes in when there is nothing left to obstruct it — a ' +
-    'flat light, an absence of shadow that made everything visible equally.\n\n' +
-    'The circle sat on salvaged stones arranged around the approximate center of ' +
-    'what had been the grange\'s floor. Seven people, maybe eight. The accused ' +
-    'stood in the middle of the circle: two neighbors, both of them looking at ' +
-    'the ground with the attention of people who have considered running ' +
-    'and decided against it. The charge was water rights sold that were not theirs ' +
-    'to sell — which was a precise kind of theft, the kind that takes from ' +
-    'everyone downstream.\n\n' +
-    'The circle looked at {title} when {actor} entered. Not at the accused. ' +
-    'At {actor}. A circle like this one only calls for a judge whose own name ' +
-    'is broken — they understand, because they live it, that the high seats are ' +
-    'not always right, and they want a verdict from someone who has been on the ' +
-    'wrong side of one. No record is being kept. The overcast light is impartial.',
-  successAfterimage: 'The circle waiting. The accused in the center. No record being kept.',
-  failureAfterimage: 'The circle acknowledged the arrival but something in the atmosphere hadn\'t settled into the shape of a proceeding yet.',
-  successAtCostAfterimage: 'The circle heard the case out, and the accused\'s families pressed at the door.',
-  criticalSuccessAfterimage: 'The charge, the grief and what the evidence held all stood clear at once.',
-  criticalFailureAfterimage: 'The grange blurred into flat light and raised voices, and {actor} chose half-blind.',
-  purposeLine: 'Hear the circle',
+    'The grange had burned two winters ago. Eight people sat in what was left of it, on stones ' +
+    'they had pulled out of the walls. There was no roof, and a thin rain was coming in.\n\n' +
+    'Two of their neighbors stood in the middle. They were accused of selling the stream: a ' +
+    'miller upriver had paid them for the water, and since then the lower fields had been dust.\n\n' +
+    '"We don\'t want a proper judge," said the woman who spoke for the eight. "A proper judge ' +
+    'burned us out. We asked for the {title}, because whatever else they say about you, they say ' +
+    'you never took back a word." Nobody was writing anything down.',
+  successAfterimage: 'The eight told it in turn, and the two accused did not deny the money.',
+  failureAfterimage: 'Everyone talked at once. {actor} could not get a straight account of who had sold what.',
+  successAtCostAfterimage:
+    'The eight told it in turn. By the end the families of the accused were at the broken ' +
+    'doorway, listening.',
+  criticalSuccessAfterimage: '{actor} had it straight at once: who was paid, how much, and what for.',
+  criticalFailureAfterimage:
+    'Two of the eight came to blows about the order of speaking. {actor} heard very little about ' +
+    'the stream.',
+  purposeLine: 'Hear the eight',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `loyalty_ambition`; the Repertoire fills the rest of the hand.
   nudges: [
@@ -102,10 +98,10 @@ const step0TheCircle: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'loyalty_ambition', toward: 'positive' },
-      effectLine: 'Remind them the circle called on one of its own. A shared wound argues for standing with them.',
+      effectLine: 'Remind them what these eight have lost. A loss this big argues for standing with them.',
       bandProse: {
-        success: '{actor} felt their own broken name, and sat with the circle.',
-        failure: '{actor} remembered their own ruin, and it felt far away.',
+        success: '{actor} looked at the burned walls, and thought of who had lived there.',
+        failure: '{actor} looked at the burned walls, and wondered what they had to do with a stream.',
       },
     },
     {
@@ -114,10 +110,12 @@ const step0TheCircle: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'loyalty_ambition', toward: 'negative' },
-      effectLine: 'Show them what the sale records actually say. Evidence this thin argues against the circle.',
+      effectLine:
+        'Show them there is a paper nobody has asked to see. Evidence this thin argues against the ' +
+        'eight.',
       bandProse: {
-        success: '{actor} read the deed, and saw the charge would not hold.',
-        failure: '{actor} read the deed, and the ink said little.',
+        success: '{actor} noticed that nobody had said what the miller\'s money was for.',
+        failure: '{actor} wondered about the miller\'s money, and did not get an answer.',
       },
     },
   ],
@@ -136,17 +134,18 @@ const step1DeliverVerdict: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The {title} walked to the center of the circle and ruled against the accused. ' +
-    'Then the {title} had to stand there and hold the ruling.\n\n' +
-    'The accused begged. Their families shouted from the broken doorway. One of ' +
-    'the circle stood up and asked whether the judge was sure, and two more stood ' +
-    'with her. A ruling in a circle like this has no appeal and no guard behind ' +
-    'it: it stands only as long as the judge does. The {title} stood in the flat ' +
-    'light and repeated the verdict, word for word, until the circle sat down again.',
+    '{actor} found against them. The two would give the miller his money back, open the stream, ' +
+    'and work the lower fields without pay until harvest.\n\n' +
+    'The younger one started to beg. His mother shouted from the doorway. Then one of the eight ' +
+    'stood up and asked whether that was too hard, and another stood up beside her.\n\n' +
+    'There was no guard here and no court above this one. The verdict was worth exactly as much ' +
+    'as {actor}\'s willingness to stand in the rain and say it again.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The ruling held. The circle sat back down. The accused were quiet.',
-  failureAfterimage: 'The {title} gave ground under the shouting, and the ruling came out softer the second time. The circle noticed.',
+  successAfterimage: '{actor} said it again, word for word. The eight sat down. The mother stopped shouting.',
+  failureAfterimage:
+    '{actor} said it again, and it came out softer: until midsummer, not harvest. Everybody ' +
+    'noticed.',
 };
 
 const step1RuleAgainstCircle: ActionStep = {
@@ -161,21 +160,21 @@ const step1RuleAgainstCircle: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} chose the harder thing: not the verdict the circle wanted, but ' +
-    'the verdict that the evidence actually supported. The {title} examined what ' +
-    'had been brought before the circle — the claims about the water rights, ' +
-    'the records of what had been sold, the testimony of the accused themselves — ' +
-    'and found the circle\'s case weaker than its grief. The ruling went the ' +
-    'other direction.\n\n' +
-    'The circle rose against it. They had called for a broken name because they ' +
-    'expected it to vote with them, and now all eight of them stood and told the ' +
-    '{title} so, one after another. The {title} had to hold the ruling under the ' +
-    'whole circle\'s anger, with no guard and no record behind it, and not take ' +
-    'back a word.',
+    '{actor} asked to see what the miller had paid for. One of the accused had the paper in his ' +
+    'boot. It sold him the water of the east ditch. The stream was not in it.\n\n' +
+    '"They sold what was theirs," {actor} said. "The miller took the rest. You have the wrong ' +
+    'two people."\n\n' +
+    'Eight people had walked here in the rain to hear something else. They stood up one after ' +
+    'another and told {actor} what they thought of that, and the paper went from hand to hand ' +
+    'and got wet.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The circle expected solidarity. The ruling gave them the evidence instead.',
-  failureAfterimage: 'The {title} wavered under the circle\'s anger, and the ruling trailed off unfinished. The circle wasn\'t certain they\'d been heard.',
+  successAfterimage:
+    '{actor} did not take back a word. The woman who spoke for them read the paper last, and ' +
+    'swore, and sat down.',
+  failureAfterimage:
+    '{actor} had to shout to be heard, and gave up before the end. Nobody had looked properly at ' +
+    'the paper.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -193,37 +192,35 @@ const step1Branch: ActionStepBranch = {
 
 const VERDICT_AFTERMATH = {
   overview:
-    'The accused had left the grange before the circle dispersed. One of them ' +
-    'had gone to find relatives in the next valley; the other had stayed in the ' +
-    'settlement and begun to do the slow work of people who have been ruled against ' +
-    'and intend to find allies who will remember it. The circle\'s justice was ' +
-    'rough and collective and had no official weight, but it had the weight of ' +
-    'the circle, which was the weight of everyone the accused had to walk past ' +
-    'every morning. The {title} had given that weight a verdict, and the verdict ' +
-    'would carry for as long as the circle\'s memory held.',
+    'The stream was running again within the week. The older of the two accused came to the ' +
+    'lower fields every morning and worked without talking to anyone.\n\n' +
+    'The younger one went over the hill to his cousins and told them that eight beggars and the ' +
+    '{title} had made a slave of his brother. His cousins have horses.',
   changes: [
     {
       id: 'verdict_ruling_made',
       kind: 'reputation' as const,
-      title: 'The Ruined Circle\'s Verdict',
-      detail: 'The ruling stands in the circle\'s memory. The accused found allies. The {title}\'s name is on a verdict that no record will ever show.',
+      title: 'The Stream Runs Again',
+      detail: 'The lower fields have water, on {actor}\'s word and nothing else.',
       polarity: 'mixed' as const,
     },
     {
       id: 'verdict_accused_moves',
       kind: 'future_hook' as const,
-      title: 'The Accused\'s Allies',
-      detail: 'One of the accused is looking for people who remember what the circle did. They have a name now.',
+      title: 'The Cousins Over the Hill',
+      detail:
+        'One of the two went to his cousins with {actor}\'s name. They have horses, and time before ' +
+        'harvest.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The verdict is given. The circle has what they asked for. The accused have a grievance and a name. Choose what you carry from the grange.',
+    'The farmers have their water. One of the two they judged has gone to fetch his cousins.',
   reactions: [
     {
       id: 'verdict_react_hold',
-      label: 'Hold the verdict as it is.',
-      intent: 'The ruling was given in a roofless grange with no record. It was the right verdict for that court. Let it stand without addition.',
+      label: 'Let the verdict stand.',
+      intent: '{actor} said it twice in the rain. There is nothing to add.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -234,28 +231,29 @@ const VERDICT_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'reputation_note' as const,
           severity: 0.4,
-          label: 'signed onto the ruined circle\'s work — a verdict with the circle\'s weight and no official record',
+          label: 'judged a stolen stream for the burned-out farmers, with no court behind it',
           revealFamilies: ['stone.dispossessed', 'grange', 'water_rights'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} delivered the ruling the ruined circle asked for, in the open shell of a burned grange. The accused are finding allies. No record was kept.',
+          message: 'The burned-out farmers near {location} have their stream back. {actor} was their judge.',
           significance: 0.6,
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', anyTags: ['#court_errand', '#thieves_errand'] },
+          encounterFamily: 'shadow.rival_strike',
           delayTicks: 30,
           priority: 0.75,
-          seedLabel: 'One of the accused finds allies who remember the circle\'s sentence',
+          labelFitsFamily: true,
+          seedLabel: 'The cousins from over the hill have come about the verdict at the grange',
         },
       ],
     },
     {
       id: 'verdict_react_stay_visible',
-      label: 'Stay visible to the circle after the ruling.',
-      intent: 'The verdict is given. Let the {title} remain present in the circle\'s space for a while — the ruling is still settling.',
+      label: 'Have {actor} stay until harvest.',
+      intent: 'The verdict is only as good as the one who gave it. Let {them} be seen there.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -270,47 +268,49 @@ const VERDICT_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} gave the ruined circle their verdict and stayed after. The circle is deciding what kind of judge they just had.',
+          message:
+            '{actor} judged a stolen stream at the burned grange, and has been seen in the lower fields ' +
+            'since.',
           significance: 0.55,
         },
       ],
     },
   ],
+  byOutcome: VERDICT_LOST,
 } as const;
 
 const CIRCLE_CENSURE_AFTERMATH = {
   overview:
-    'The circle had not expected to be ruled against. This was the failure ' +
-    'mode of a court convened by grief: the people in it had been certain enough of ' +
-    'their case that calling a judge felt like a formality, not a risk. They had ' +
-    'wanted validation, and the {title} had given them the evidence instead. The ' +
-    'circle\'s censure would find its way to {actor} through whatever channels ' +
-    'a circle of the dispossessed used — which was mainly word of mouth and the ' +
-    'weight of every conversation in the settlement that began with a ' +
-    'reference to what had happened at the ruined grange.',
+    'The eight went home without thanking anyone. For a week nobody in the lower fields would ' +
+    'sell {actor} an egg.\n\n' +
+    'The paper made the rounds, though. On the eighth day two of the eight walked upriver with ' +
+    'the two they had accused, to have a look at the miller\'s sluice. It was wider than it had ' +
+    'any right to be.',
   changes: [
     {
       id: 'ruled_against_law_held',
       kind: 'reputation' as const,
-      title: 'The Law Held at the Grange',
-      detail: 'The circle expected solidarity. The {title} gave them the evidence. The circle has passed their own censure.',
+      title: 'The East Ditch',
+      detail: 'The two accused went free. They had sold a ditch, and the miller had taken a stream.',
       polarity: 'mixed' as const,
     },
     {
       id: 'ruled_against_censure',
       kind: 'future_hook' as const,
-      title: 'The Circle\'s Censure',
-      detail: 'A circle of the dispossessed is deciding what to do about a {title} who ruled against them in their own court.',
+      title: 'Nobody Sells {title} an Egg',
+      detail:
+        'The farmers wanted a verdict against their neighbors and did not get one. They have not ' +
+        'forgiven {actor} for it.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The evidence ruled. The circle censured you for it. The accused are cautiously relieved. Choose what you do with the circle\'s judgment.',
+    '{actor} was right and nobody thanked {them}. The farmers have begun to look at the miller.',
   reactions: [
     {
       id: 'ruled_react_hold',
-      label: 'Let the censure stand.',
-      intent: 'The ruling was right and the circle\'s displeasure is the cost of it being right. Carry the censure without response.',
+      label: 'Let them be angry.',
+      intent: 'They will work it out at the sluice. {actor} need not be there to hear it said.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -327,20 +327,23 @@ const CIRCLE_CENSURE_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 25,
           priority: 0.75,
-          seedLabel: 'The ruined circle passes their own judgement on the {title}',
+          labelFitsFamily: true,
+          seedLabel: 'The burned-out farmers have made up their minds about {actor}',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} ruled against the ruined circle on the evidence. The circle has passed their own censure. The accused are deciding whether to be grateful.',
+          message:
+            '{actor} was asked to judge two farmers at the burned grange and found for them. The rest ' +
+            'are furious.',
           significance: 0.6,
         },
       ],
     },
     {
       id: 'ruled_react_explain',
-      label: 'Return to the circle and explain the ruling.',
-      intent: 'They asked for a judge and got one. They deserve to understand why the ruling went the way it did — not to reverse it, but to let them see how the evidence looked from outside their grief.',
+      label: 'Send {actor} back to explain.',
+      intent: 'Eight people heard "you are wrong" and nothing after it. Let them hear the rest.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -350,12 +353,15 @@ const CIRCLE_CENSURE_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} returned to the ruined circle after ruling against them and gave an explanation. The circle listened. Whether they accepted it is still uncertain.',
+          message:
+            '{actor} went back to the burned grange with the miller\'s paper and read it to anyone who ' +
+            'would stand still.',
           significance: 0.55,
         },
       ],
     },
   ],
+  byOutcome: CENSURE_LOST,
 } as const;
 
 
@@ -466,14 +472,14 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_JURY_OF_THE_RUINED_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.stone.the_jury_of_the_ruined',
   stakes: {
-    goal: 'rule against the accused for the ruined circle',
-    risk: 'leave the circle unsure it was heard',
-    won: 'ruled against the accused as the circle wanted',
-    lost: 'gave the ruling, but it fell flat with the circle',
+    goal: 'give a verdict that the burned-out farmers will live with',
+    risk: 'leave the farmers without a verdict they believe in',
+    won: 'found against the two accused and made it hold',
+    lost: 'found against the two accused and then gave ground',
     arms: {
       negative: {
-        won: 'ruled on the evidence, against the circle\'s grief',
-        lost: 'ruled against the circle without being heard',
+        won: 'found for the two accused, on the evidence',
+        lost: 'found for the two accused and was shouted down',
       },
     },
   },
@@ -501,16 +507,12 @@ export const THE_JURY_OF_THE_RUINED_TEMPLATE: UnifiedActionTemplate = withEncoun
 
   narrativeTemplates: {
     initiation:
-      'In the roofless shell of a grange burned two winters ago, a circle of the ' +
-      'dispossessed waits. They will only hear from a judge whose name is already ' +
-      'broken — {title} is invited to the circle. Two neighbors stand accused of ' +
-      'selling water rights that were not theirs to sell. No record is being kept.',
+      'Eight burned-out farmers are holding their own trial in a grange with no roof, and they ' +
+      'want the {title} to judge it.',
     success:
-      'A verdict was rendered in the ruined grange, for better or against. The circle ' +
-      'received what the judge gave. The overcast sky was the only witness.',
+      'The verdict held. The eight walked home in the rain.',
     failure:
-      'The proceeding stalled — the verdict incomplete, or the circle uncertain ' +
-      'whether what they had been given was what they had called for.',
+      'The trial broke up with nobody sure what had been decided.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

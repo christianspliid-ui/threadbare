@@ -203,7 +203,7 @@ describe('rolling the Ordeal', () => {
   test('the reply line follows the rolled outcome, with the old line as fallback', () => {
     const vision = ordealVision(world());
     const pour = vision.choices.find(c => c.id === 'ordeal_direct')!;
-    expect(ordealConsequence(pour, 'broken')).toBe('You poured yourself into the thread, and still he broke.');
+    expect(ordealConsequence(pour, 'broken')).toBe('You gave the thread everything you had, and still he broke.');
     const bare = { ...pour, effects: { ...pour.effects, consequenceByOutcome: undefined } };
     expect(ordealConsequence(bare, 'broken')).toBe(pour.effects.consequenceProse);
   });

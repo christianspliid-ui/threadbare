@@ -218,6 +218,7 @@ import { pruneResolvedActions } from './resolvedActionRetention';
 import { recordStoryChapterEnd } from './attentionCadence';
 import { noteFirstPathRecall } from './firstPath';
 import { noteFirstThread } from './firstThread';
+import { noteEarnedNames } from './nameScenes';
 import { stampStakesContexts } from './encounters/stakesLine';
 import { getUnifiedTemplateById as getStakesTemplateById } from '../data/unified-action-templates';
 import type { ChapterRecord } from '../types/chapterRecord';
@@ -3697,6 +3698,9 @@ export function runTick(state: GameState, scryTargets: import('../types').HexCoo
   // Phase 2b.1b: The First's own thread — once per bond, plant the seed for the scene
   // that brings the opening's premise back (`first-thread-stories.ts`).
   noteFirstThread(s);
+
+  // Phase 2b.1c: an earned name brings the scene written for it (`nameScenes.ts`).
+  noteEarnedNames(s);
 
   // Phase 2b.2: Encounter Visibility, pause-mode pass (THR-1715) — a pause-mode
   // mortal's encounter created by agent decision this tick gets its step-0

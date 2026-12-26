@@ -1,3 +1,5 @@
+import { NAME_SCENE_FOLLOWS_LEAD, NAME_SCENE_SEED_PREFIX } from '../../../data/name-scene-content';
+
 /** The seed-id prefix `undertakingClimax.ts` stamps on a work's deciding hour. */
 const WORK_CLIMAX_SEED_PREFIX = 'seed_climax_';
 /** The lead a work's deciding hour shows instead of "An earlier choice comes due". */
@@ -26,15 +28,17 @@ const PREMISE_SHAPE = /^\p{Lu}.*\s/u;
 
 /**
  * The header's "an earlier choice comes due" line for a seed-spawned scene. A label
- * with a token left unfilled is dropped rather than shown with braces in it.
+ * with a token left unfilled is dropped rather than shown with braces in it, and so is a
+ * label about another story than the scene (agent players, round 7: a contested deed's return
+ * stood over a scene about forging tools).
  */
 export function followsFromHeader(
-  seed: { spawnedFromSeedId?: string; spawnedFromSeedLabel?: string } | undefined,
+  seed: { spawnedFromSeedId?: string; spawnedFromSeedLabel?: string; seedLabelTellsAnotherStory?: boolean } | undefined,
   focalName: string | undefined,
 ): { followsFrom?: string; followsFromLead?: string } {
   const seedId = seed?.spawnedFromSeedId;
   const seedLabel = seed?.spawnedFromSeedLabel;
-  if (!seedId || !seedLabel) return {};
+  if (!seedId || !seedLabel || seed?.seedLabelTellsAnotherStory) return {};
   if (!PLAYER_PREMISE_SEED_PREFIXES.some(prefix => seedId.startsWith(prefix))) return {};
   const filled = seedLabel.replace(SEED_LABEL_NAME_TOKENS, focalName ?? 'them').trim();
   if (filled.includes('{') || !PREMISE_SHAPE.test(filled)) return {};
@@ -44,5 +48,6 @@ export function followsFromHeader(
   if (seedId.startsWith(WORK_CLIMAX_SEED_PREFIX)) return { followsFrom, followsFromLead: WORK_CLIMAX_FOLLOWS_LEAD };
   // An old enemy's return follows from a loss.
   if (seedId.startsWith(ENEMY_RETURN_SEED_PREFIX)) return { followsFrom, followsFromLead: ENEMY_RETURN_FOLLOWS_LEAD };
+  if (seedId.startsWith(NAME_SCENE_SEED_PREFIX)) return { followsFrom, followsFromLead: NAME_SCENE_FOLLOWS_LEAD };
   return { followsFrom };
 }

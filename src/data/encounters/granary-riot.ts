@@ -254,6 +254,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
             targetAgentId: '$actor',
             delayTicks: 48,
             priority: 0.8,
+            labelFitsFamily: true,
             seedLabel: 'A town watch has heard how {actor} settled the granary, and has work for them.',
           },
           {

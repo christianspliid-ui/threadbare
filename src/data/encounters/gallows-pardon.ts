@@ -257,6 +257,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
             targetAgentId: '$actor',
             delayTicks: 36,
             priority: 0.8,
+            labelFitsFamily: true,
             seedLabel: 'The builders who worked beside the youth heard {actor} speak for him at the gallows, and have '
               + 'work for them.',
           },
@@ -284,6 +285,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
             targetAgentId: '$actor',
             delayTicks: 36,
             priority: 0.8,
+            labelFitsFamily: true,
             seedLabel: 'The builders who worked beside the youth heard {actor} speak for him at the gallows, and have '
               + 'work for them.',
           },

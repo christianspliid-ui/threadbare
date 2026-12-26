@@ -21,6 +21,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { INTERCEDE_LOST, MARK_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -69,21 +70,25 @@ const step0TheKneeling: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The merchant was not well. The caravan had been hit three days out — robbed clean, ' +
-    'the driver left on the road with a broken wrist — and now the guildhall was talking ' +
-    'about whose fault it was, which was not the same conversation as talking about what ' +
-    'to do about it. He had borrowed travel money from his sister. The boards of the room ' +
-    'he had taken were uneven. He had asked around about who might help, and enough people ' +
-    'had said {title} that he was here.\n\n' +
-    'He did not kneel exactly, but he inclined at a steeper angle than he had probably ' +
-    'practiced. The pouch was empty and he showed it — upended, tapped twice. He was not ' +
-    'asking for coin. He was asking for a word spoken in the right ear at the guildhall, ' +
-    'at a moment when the guildhall was not listening to men with empty pouches.',
-  successAfterimage: 'The empty pouch. The angle of the incline. A man who has run out of people to ask.',
-  failureAfterimage: 'He looked up uncertain — as if the recognition he had been pointed toward was arriving sideways.',
-  successAtCostAfterimage: 'The merchant told it all, and the telling cost him his pride.',
-  criticalSuccessAfterimage: 'The robbery and the guildhall\'s politics stood plain at once.',
-  criticalFailureAfterimage: 'The merchant\'s story blurred into numbers, and {actor} chose half-blind.',
+    '{cast:merchant} had lost a caravan. It had been robbed three days out, down to the harness, ' +
+    'and the driver was left on the road with a broken wrist. The guildhall was not discussing ' +
+    'the robbery. It was discussing whether {cast:merchant} could still pay.\n\n' +
+    'The merchant had borrowed the fare here from a sister, and turned out an empty purse on the ' +
+    'table to show that it was true. A button fell out.\n\n' +
+    '"I am not asking for coin," the merchant said. "I asked who in {location} the guild listens ' +
+    'to, and six people said {title}. I need somebody to say my name in there before they strike ' +
+    'it off."',
+  successAfterimage:
+    '{actor} had the whole story: the road, the day, the driver, and what the guild meant to do ' +
+    'on the last day of the month.',
+  failureAfterimage:
+    'The merchant told it out of order and twice, and {actor} was not sure what was being asked ' +
+    'for.',
+  successAtCostAfterimage: 'The merchant told all of it, went red, and could not look at {actor} afterward.',
+  criticalSuccessAfterimage:
+    '{actor} saw how the robbery had been done, and what the guild would do about it, before the ' +
+    'merchant had finished.',
+  criticalFailureAfterimage: 'The merchant\'s story turned into a list of sums, and {actor} lost the thread.',
   purposeLine: 'Hear the merchant',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `asceticism_extravagance`; the Repertoire fills the rest of the hand.
@@ -96,8 +101,8 @@ const step0TheKneeling: ActionStep = {
       poleLean: { axis: 'asceticism_extravagance', toward: 'positive' },
       effectLine: 'Turn their eyes to what the merchant lost. A ruined man argues for spending your standing.',
       bandProse: {
-        success: '{actor} looked at the empty pouch and could not leave it.',
-        failure: '{actor} saw the empty pouch, and the guildhall seemed far.',
+        success: '{actor} looked at the button on the table, and could not leave it at that.',
+        failure: '{actor} looked at the empty purse, and thought of other empty purses.',
       },
     },
     {
@@ -106,10 +111,10 @@ const step0TheKneeling: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'asceticism_extravagance', toward: 'negative' },
-      effectLine: 'Let them see the pattern in how the caravan fell. A pattern argues for profit, not pity.',
+      effectLine: 'Let them see that the robbers knew the day. A pattern argues for profit, not pity.',
       bandProse: {
-        success: '{actor} saw the shape of the robbery, and its worth.',
-        failure: '{actor} looked for a pattern, and found only bad luck.',
+        success: '{actor} noticed that the robbers had known the day.',
+        failure: '{actor} looked for a pattern in it, and found only bad luck.',
       },
     },
   ],
@@ -129,20 +134,19 @@ const step1Intercede: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} walked to the guildhall with the quality of ' +
-    'presence that makes doors open before a hand reaches them. The guildmaster was in the ' +
-    'middle of something — ledgers, a heated exchange about a border tariff — and he stopped ' +
-    'when {title} entered, the way men stop when they have learned that certain interruptions ' +
-    'cost more to ignore than to hear.\n\n' +
-    'The merchant\'s name was said. The loss was named. The guildmaster\'s expression did not ' +
-    'move much, but the conversation about the tariff was ended, which meant something about ' +
-    'where the guildmaster\'s real attention was. He said: let him come in tomorrow morning. ' +
-    'He said it to his clerk, not to {actor}, which was the correct form — as though the ' +
-    'matter was already decided and only the paperwork remained.',
+    '{actor} went to the guildhall. The guildmaster was having an argument about a tariff and ' +
+    'broke it off when he saw who had come in, since the last three people to be snubbed by him ' +
+    'had not paid for the new roof.\n\n' +
+    '{actor} asked for one thing. The merchant should be heard as a man who had been robbed, ' +
+    'before he was written down as a man who had not paid.\n\n' +
+    'The guildmaster turned a pen over. A favor like that is spent once. He was deciding whether ' +
+    'this was really what {actor} wanted to spend it on.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The guildmaster\'s clerk wrote a name in the morning ledger. The merchant would come in.',
-  failureAfterimage: 'The guildmaster listened, but something in the exchange did not resolve — the door opened, but not fully.',
+  successAfterimage:
+    '"Tomorrow morning," the guildmaster said, to his clerk. The clerk wrote down the merchant\'s ' +
+    'name.',
+  failureAfterimage: '"I will look into it," the guildmaster said, and picked up the tariff again.',
 };
 
 const step1MarkRobbers: ActionStep = {
@@ -158,20 +162,20 @@ const step1MarkRobbers: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} said nothing about the guildhall. The guildhall was a lobby of an argument ' +
-    'that would resolve itself when it was ready. What was useful was the description of ' +
-    'the road, the point where the caravan had stopped, the pattern of a robbery ' +
-    'that left drivers alive — and {actor} filed all of this in the part of awareness ' +
-    'that tracks things for later.\n\n' +
-    'The merchant left without a commitment and understood he was not getting one. What he ' +
-    'got instead was a question about the driver\'s condition — asked with a precision that ' +
-    'implied someone might look in on the driver, which no one else had mentioned. The ' +
-    'merchant\'s expression shifted. Not hope exactly. But the recalculation of what kind ' +
-    'of help was available.',
+    '{actor} did not offer to go to the guildhall. {They} asked about the robbery instead: which ' +
+    'bend in the road, what time of day, what they had left behind.\n\n' +
+    'They had left the driver alive and the lamp oil on the cart. Only somebody with oil of ' +
+    'their own nearby does that. And robbers who knew the day a caravan passed had been told it ' +
+    'by someone.\n\n' +
+    '"What is the driver called?" {actor} asked. The merchant had to think. It was the first ' +
+    'useful question anybody had put to the merchant since it happened, and it was not the help ' +
+    'that had been asked for.',
   successMetadata: { reputationDelta: -0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'A question about the driver. The merchant left without what he came for, and got something else.',
-  failureAfterimage: 'The inquiry fell flat — the merchant left with nothing specific and felt the gap.',
+  successAfterimage: 'Ossian. The driver was called Ossian, and he had seen a face.',
+  failureAfterimage:
+    'The merchant did not know the driver\'s name, and left thinking {actor} had been amusing ' +
+    '{themselves}.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -194,35 +198,33 @@ const INTERCEDE_AFTERMATH = {
     success: [{ kind: 'economy_shift', quantity: 'means', amount: MEANS_STEP, targetAgentId: '$cast:merchant' }],
   },
   overview:
-    'The merchant came in the next morning. The guildmaster\'s clerk had the file. An hour ' +
-    'later the merchant was in front of the full committee with documentation of the robbery — ' +
-    'documentation the guild then used to formally record the loss, which changed his status ' +
-    'from defaulter to victim, which was not a small change. The merchant\'s sister got her ' +
-    'money back six weeks later when the merchant settled a supply contract that the recorded ' +
-    'loss had unlocked. He did not know how to say the sequence back to the {title}, so he ' +
-    'sent a bolt of cloth instead, which arrived without a note, which was a kind of note.',
+    'The merchant stood in front of the full committee the next morning, and by noon was written ' +
+    'down as robbed and no longer as a defaulter. That meant credit. Six weeks later there was a ' +
+    'supply contract, and the sister had her money back.\n\n' +
+    'A bolt of good blue cloth came for {actor} by carrier. There was no note with it. Folded ' +
+    'into the middle was a button.',
   changes: [
     {
       id: 'intercede_guild_standing',
       kind: 'reputation' as const,
       title: 'The Guildhall Door',
-      detail: 'A word was spoken. The merchant came in the next morning. That sequence is now known.',
+      detail: '{actor} spoke for the merchant and the guild listened. The merchant is trading again.',
       polarity: 'gain' as const,
     },
     {
       id: 'intercede_merchant_thread',
       kind: 'future_hook' as const,
-      title: 'The Cloth Without a Note',
-      detail: 'The merchant found a way to repay without language. He has not finished.',
+      title: 'Blue Cloth and a Button',
+      detail: 'The merchant has begun to pay {actor} back, and does not seem to think that cloth covers it.',
       polarity: 'gain' as const,
     },
   ],
-  reactionPrompt: 'The guildhall opened. The merchant\'s debt to you is real but unstated. Choose what to hold.',
+  reactionPrompt: 'The merchant is back on the guild\'s books and knows whom to thank.',
   reactions: [
     {
       id: 'intercede_react_hold',
-      label: 'Let the thread run.',
-      intent: 'The merchant\'s future is not a settled account. Leave the connection open.',
+      label: 'Stay in touch.',
+      intent: 'A merchant who owes {actor} a living hears things on every road. Keep the door open.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'gold.positive', delta: 1 },
         {
@@ -239,7 +241,9 @@ const INTERCEDE_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} opened the guildhall door for a ruined merchant. The cloth arrived without a note.',
+          message:
+            '{actor} got a ruined merchant back on the guild\'s books at {location}. The merchant has ' +
+            'sent cloth.',
           significance: 0.6,
         },
         {
@@ -247,65 +251,68 @@ const INTERCEDE_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#consortium_errand'] },
           delayTicks: 30,
           priority: 0.8,
-          seedLabel: 'The merchant\'s repayment',
+          seedLabel: 'The merchant {actor} spoke for is rich again, and has paid every debt but one',
         },
       ],
     },
     {
       id: 'intercede_react_close',
-      label: 'Regard it as settled.',
-      intent: 'The merchant got what he needed. The god does not hold open accounts on this scale.',
+      label: 'Call it even.',
+      intent: 'It was one word in one room. Keep the cloth and close the account.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'gold.positive', delta: 1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} interceded at the guildhall and did not wait for the accounting. Word of it moved anyway.',
+          message:
+            '{actor} spoke for a ruined merchant at the guildhall and wanted nothing for it. People are ' +
+            'repeating that part.',
           significance: 0.5,
         },
       ],
     },
   ],
+  byOutcome: INTERCEDE_LOST,
 } as const;
 
 const MARK_AFTERMATH = {
   overview:
-    'Someone went to check on the driver, who had a name: Ossian, which had been in no ' +
-    'documents because no one had written him one in some time. The driver was found in ' +
-    'the next settlement, wrist splinted with someone else\'s wood. The robbery pattern ' +
-    '{actor} had noticed moved through three people before it reached someone who knew which ' +
-    'stretch of road the bandits used as their base. The merchant did not know any of this. ' +
-    'The driver eventually got home. None of the people who helped him knew why a road they ' +
-    'had never walked had suddenly become visible to them.',
+    '{actor} found Ossian in the next town with his wrist tied to somebody\'s chair leg. He had ' +
+    'seen the face of the man who counted the crates, and he had seen it before, behind the ' +
+    'counter of the guild\'s own warehouse.\n\n' +
+    'The merchant was struck off at the end of the month and never knew that {actor} had done ' +
+    'anything at all. But {actor} knew which bend in the road, and which clerk.',
   changes: [
     {
       id: 'mark_shadow_trace',
       kind: 'reputation' as const,
       title: 'The Road Note',
-      detail: 'Someone looked into the robbery from a direction no one had pointed at.',
+      detail: '{actor} knows how the caravan was robbed, and that a guild clerk sold them the day.',
       polarity: 'mixed' as const,
     },
     {
       id: 'mark_bandit_thread',
       kind: 'future_hook' as const,
       title: 'The Pattern',
-      detail: 'The robbery pattern was noted. Someone now knows which road the bandits use.',
+      detail:
+        'The robbers have a camp near the bend, and a friend in the guild warehouse. {actor} knows ' +
+        'both.',
       polarity: 'loss' as const,
     },
   ],
-  reactionPrompt: 'The score was noted. The robbers have a pattern now, and someone else holds it. Choose what moves.',
+  reactionPrompt: 'The merchant is ruined. {actor} knows who did it and who helped them.',
   reactions: [
     {
       id: 'mark_react_pursue',
-      label: 'Follow the pattern through.',
-      intent: 'The intelligence on the robbers is live. Let it move toward an outcome.',
+      label: 'Go after the robbers.',
+      intent: 'A camp, a clerk and a road they will use again. Do not let {actor} sit on it.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'shadow.positive', delta: 1 },
         {
           kind: 'hidden_mark' as const,
           category: 'secret_knowledge' as const,
           severity: 0.35,
-          label: 'spoke no favor but took the score — holds bandit pattern from the merchant\'s robbery',
+          label: 'knows which road the robbers use and which guild clerk sells them the days',
           revealFamilies: ['gold.betrayal', 'shadow.retribution'],
         },
         {
@@ -313,25 +320,29 @@ const MARK_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 20,
           priority: 0.75,
-          seedLabel: 'The bandits discover someone noticed',
+          labelFitsFamily: true,
+          seedLabel: 'The caravan robbers have learned that {actor} knows about them',
         },
       ],
     },
     {
       id: 'mark_react_release',
-      label: 'Let the pattern disperse.',
-      intent: 'The information moves, but the god does not direct it.',
+      label: 'Let it get about.',
+      intent: 'Tell a carter or two which bend to avoid. That is worth something to everybody.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'gold.positive', delta: -1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} did not open the guildhall door. A different kind of attention moved instead.',
+          message:
+            'Carters out of {location} have stopped using a certain bend in the road. {actor} told them ' +
+            'why.',
           significance: 0.4,
         },
       ],
     },
   ],
+  byOutcome: MARK_LOST,
 } as const;
 
 
@@ -442,13 +453,13 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_MERCHANTS_FAVOR_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.gold.the_merchants_favor',
   stakes: {
-    goal: 'get the robbed merchant heard at the guildhall',
+    goal: 'turn the merchant\'s robbery to somebody\'s good',
     risk: 'leave the merchant on the books as a defaulter',
     won: 'got the robbed merchant before the guild committee',
-    lost: 'got the guildmaster\'s ear but not his help',
+    lost: 'got the guildmaster to listen but not to help',
     arms: {
       negative: {
-        won: 'took down the robbers\' pattern and the driver\'s name',
+        won: 'learned how the robbers work and what the driver saw',
         lost: 'sent the merchant off with nothing in hand',
       },
     },
@@ -476,13 +487,12 @@ export const THE_MERCHANTS_FAVOR_TEMPLATE: UnifiedActionTemplate = withEncounter
 
   narrativeTemplates: {
     initiation:
-      'A merchant with an empty pouch seeks {title} — not for coin, but for a word ' +
-      'spoken at a guildhall where men with empty pouches are not currently being heard.',
+      'A merchant who has been robbed of everything needs one word said at the guildhall, and has ' +
+      'come to {title} to ask for it.',
     success:
-      'What the merchant needed moved through the connection the {title} represents. ' +
-      'Whether a door was opened or a road examined, something that was stuck is not stuck anymore.',
+      'The merchant left with more than an empty purse.',
     failure:
-      'The connection was there but did not translate cleanly into the form the merchant needed.',
+      'The merchant left with the button, the purse, and a promise that did not sound like one.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

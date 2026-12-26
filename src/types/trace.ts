@@ -502,6 +502,7 @@ export type TraceCategory =
   // The First keeps her trade (THR-1982)
   | 'first.trade.written'
   | 'encounter.filter.role_fit'
+  | 'encounter.filter.reputation_fit'
   // The threading rite — one writer; The First is the first (THR-1644 S1)
   | 'thread.court_position_resolved'
   | 'rite.queued'
@@ -1237,6 +1238,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   // The First keeps her trade (THR-1982)
   'first.trade.written',
   'encounter.filter.role_fit',
+  'encounter.filter.reputation_fit',
   // The threading rite (THR-1644 S1)
   'thread.court_position_resolved',
   'rite.queued',
@@ -6415,6 +6417,7 @@ export type TraceEntry =
   | MeetingBondResolvedTrace
   | FirstTradeWrittenTrace
   | RoleFitRejectTrace
+  | ReputationFitRejectTrace
   // The threading rite (THR-1644 S1)
   | ThreadCourtPositionResolvedTrace
   | RiteQueuedTrace
@@ -6743,6 +6746,16 @@ export interface RoleFitRejectTrace extends TraceBase {
   templateId: string;
   actorRole: string;
   allowedRoles: string[];
+}
+
+/**
+ * Trace: `filterByReputationGates` dropped a scene written for a reputation the actor
+ * does not have (`requiredTargetTraits`). One per rejected template.
+ */
+export interface ReputationFitRejectTrace extends TraceBase {
+  category: 'encounter.filter.reputation_fit';
+  templateId: string;
+  missing: string[];
 }
 
 /**

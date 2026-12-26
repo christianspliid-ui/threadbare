@@ -545,6 +545,12 @@ export type EncounterAftermathReactionEffect =
     readonly priority?: number;
     readonly seedLabel: string;
     /**
+     * Set when the label is true of any scene the `query` may draw ("the guild has work for
+     * {actor}"). A query draws a whole family, so a label that names one story (a deed
+     * contested again) is not shown over whatever errand came up.
+     */
+    readonly labelFitsFamily?: boolean;
+    /**
      * THR-697 (Slice D) — opt-in scene-context inheritance. When true, the planting
      * site copies the source action's `targetId` and `supportBindings` onto the seed so
      * the follow-up encounter stars the same people (see `PendingEncounterSeed`). Default
@@ -1623,6 +1629,8 @@ export interface PendingEncounterSeed {
   readonly eligibleAfterTick: number;
   readonly priority: number;
   readonly seedLabel: string;
+  /** Copied from the planting effect: the label is true of any scene its query may draw. */
+  readonly labelFitsFamily?: boolean;
   readonly plantedTick: number;
   /** Event node ID of the source encounter that planted this seed (THR-143). */
   readonly sourceEventNodeId?: string;
@@ -2615,16 +2623,17 @@ export function resolveAftermathVariant(
   const base = branchChoice
     ? config.variants[branchChoice.choiceId] ?? config.fallback
     : config.fallback;
-  if (base && outcome && LOSS_OUTCOMES.has(outcome) && !base.byOutcome?.[outcome] && isWinShapedVariant(base)) {
+  const authoredLoss = LOSS_OUTCOME_ORDER.find(o => base?.byOutcome?.[o]);
+  if (base && outcome && LOSS_OUTCOMES.has(outcome) && !base.byOutcome?.[outcome] && (authoredLoss || isWinShapedVariant(base))) {
     // 2026-12-06 — a lost encounter never wears the win's ending. An un-banded
     // variant that hands out a gain is written for the encounter going well
     // ("the child walked"), so a loss with no band of its own first borrows the
     // nearest authored loss band, and failing that shows no authored ending at
     // all: the engine's own result line and derived consequences then stand
     // alone, which is thin but true. A variant with no gain in it is written to
-    // hold either way ("the deal is done or it isn't") and stays.
-    const sibling = LOSS_OUTCOME_ORDER.find(o => base.byOutcome?.[o]);
-    return sibling ? applyAftermathOutcomeBand(base, sibling) : { ...EMPTY_AFTERMATH_VARIANT, byOutcome: base.byOutcome };
+    // hold either way ("the deal is done or it isn't") and stays, unless its author
+    // wrote a loss band: that band is then the ending for every kind of loss.
+    return authoredLoss ? applyAftermathOutcomeBand(base, authoredLoss) : { ...EMPTY_AFTERMATH_VARIANT, byOutcome: base.byOutcome };
   }
   return applyAftermathOutcomeBand(base ?? EMPTY_AFTERMATH_VARIANT, outcome);
 }
@@ -3595,6 +3604,11 @@ export interface UnifiedAction {
   readonly spawnedFromSeedId?: string;
   /** Seed label that spawned this action, for causation edge properties (THR-143). */
   readonly spawnedFromSeedLabel?: string;
+  /**
+   * Set when the seed's label tells another story than this scene: a query drew the scene from
+   * a family, and the label did not say it fits them all. The scene's header stays silent.
+   */
+  readonly seedLabelTellsAnotherStory?: boolean;
   /**
    * THR-1727 — why the mortal is here, frozen by `stampStakesContext` on the tick
    * path once the encounter action exists, so the stakes line and the result line

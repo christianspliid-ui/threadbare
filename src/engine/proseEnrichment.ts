@@ -28,6 +28,7 @@
  *   {?no_X}...{/no_X}   → inverse conditional block
  */
 
+import { requiredReputations } from './reputationFit';
 import { mulberry32, hashString } from '../lib/prng';
 import { substituteFactionName } from './factionNameSubstitution';
 import { displayTradeWord } from './firstTrade';
@@ -534,6 +535,8 @@ export function gatherNarrativeContext(
     templateReach?: string;
     /** THR-2096 — the rendering template's `bindsFaction`, for `{faction}` / `{rival_faction}`. */
     bindsFaction?: FactionBindingMode;
+    /** The rendering template's `requiredTargetTraits`: the name `{title}` reads in a scene written for one. */
+    requiredTargetTraits?: readonly string[];
   },
 ): NarrativeContext {
   const agentNode = graph.getNode(agentId);
@@ -600,10 +603,15 @@ export function gatherNarrativeContext(
   // here made this filter always empty, so `{title}` silently fell back to the agent name and
   // `{?has_title}` was permanently false (THR-787).
   const traits = getActorTraits(graph, agentId);
-  const titles = traits
-    .filter(t => t.trait.properties?.subcategory === 'reputation')
-    .map(t => t.trait.name)
-    .slice(0, 3);
+  // A scene written for a reputation calls the mortal by that one, not by whichever they hold
+  // first: the elder who sent for the Steadfast Builder does not greet "the Renowned".
+  const sceneTitles = requiredReputations(opts)
+    .map(id => graph.getNode(id)?.name)
+    .filter((name): name is string => !!name);
+  const titles = [...new Set([
+    ...sceneTitles,
+    ...traits.filter(t => t.trait.properties?.subcategory === 'reputation').map(t => t.trait.name),
+  ])].slice(0, 3);
 
   // Completed phases from beat history
   const completedPhases = [...new Set((beatHistory ?? []).map(b => b.phase))];

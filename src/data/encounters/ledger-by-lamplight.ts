@@ -204,6 +204,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
             },
             targetAgentId: '$actor',
             delayTicks: 96,
+            labelFitsFamily: true,
             seedLabel: 'When the rival house wants another thing it should not have, its factor sends for the one who '
               + 'copied the page.',
             inheritContext: true,

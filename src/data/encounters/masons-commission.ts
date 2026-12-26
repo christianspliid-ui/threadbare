@@ -216,6 +216,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
             },
             targetAgentId: '$actor',
             delayTicks: 96,
+            labelFitsFamily: true,
             seedLabel: 'When the town lets its next work, its works office sends for the mason whose footing held.',
             inheritContext: true,
           },

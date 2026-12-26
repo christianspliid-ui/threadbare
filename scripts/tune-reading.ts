@@ -14,7 +14,8 @@
  * with `rolledWithCards` and `cardsTurned` (rolls the played cards turned from lost to held).
  * `--steps` also prints one JSON line per held step: its hand, the chance without and with
  * the cards, the roll, the outcome and the card lines the player read; each hand entry is
- * `id|state|cost|odds shift`. `--aftermath` also prints each held scene's ending rows.
+ * `id|state|cost|odds shift`. `misread` marks a step of a scene written for a reputation: true when the
+ * mortal does not have it, or has its opposite when the name itself brought the scene (always a defect). `--aftermath` also prints each held scene's ending rows.
  * A mortal is lost when they are dead, pruned, or have let go of the thread.
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
@@ -38,6 +39,8 @@ import { spendNudgeEssence } from '../src/components/Game/encounter-stage/nudgeC
 import { withEssenceSpend } from '../src/engine/essenceMovement';
 import { addMandateSphereSpend } from '../src/engine/mandateLedger';
 import { LOSS_OUTCOMES } from '../src/types/unifiedAction';
+import { knownForTheOpposite, missingRequiredReputation } from '../src/engine/reputationFit';
+import { NAME_SCENE_SEED_PREFIX } from '../src/data/name-scene-content';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
 import { heldPlaces } from '../src/engine/heldGround';
 import { readCircleGrowth } from '../src/engine/godsCircle';
@@ -240,6 +243,10 @@ for (const seed of seeds) {
         if (stepsOut && stepLog.has(stepKey)) quietLog(JSON.stringify({ seed, askedTwice: live.templateId, step: live.currentStep, tick: state.tick, firstTick: stepLog.get(stepKey).tick }));
         if (stepsOut) stepLog.set(stepKey, {
           tick: state.tick, template: live.templateId, step: live.currentStep, chore: isRoutineTemplate(live.templateId),
+          // Story steps whose scene is written for a reputation, and whether this mortal has it.
+          ...(template?.requiredTargetTraits?.length ? { misread: live.spawnedFromSeedId?.startsWith(NAME_SCENE_SEED_PREFIX)
+            ? knownForTheOpposite(state.graph, live.actorId, template)
+            : missingRequiredReputation(state.graph, live.actorId, template).length > 0 } : {}),
           bare: Number((phase?.baseForecast?.probability ?? NaN).toFixed?.(2)),
           hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}|${Number(c.forecastDelta ?? 0).toFixed(2)}`),
         });

@@ -27,6 +27,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { PROPHECY_LOST, STORY_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
   EncounterSupportBundle,
@@ -83,29 +84,23 @@ const step0TheSeer: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'The grove was dying in the specific way groves die when the soil beneath them ' +
-    'has been changed by something that doesn\'t announce itself — thinning canopy, ' +
-    'bark that had the wrong color in the wrong places, a quality of light through ' +
-    'the remaining leaves that made everything underneath look like it was happening ' +
-    'at the wrong time of day. The hut at its edge was the kind of structure that had ' +
-    'been there long enough that nobody could remember when it hadn\'t been.\n\n' +
-    'The seer was seated inside, facing the door. The eyes were open and the eyes ' +
-    'were not there, in the way of eyes that have been gone long enough that the ' +
-    'face has reorganized itself around their absence. She did not turn her head ' +
-    'when {actor} arrived, because she had already known they were coming in ' +
-    'the way she knew most things — by means that the people who had taken her ' +
-    'sight had been trying to address when they took it.\n\n' +
-    '"I know who stands in the doorway," she said. Not a question. "{title}." ' +
-    'She gestured toward the low bench against the wall without looking at it. ' +
-    '"Sit. You can hear what I have to give. Others could not. I do not speak to ' +
-    'the famed. I do not speak to the proud. You have come here because the world ' +
-    'no longer believes your sight. That is why I will speak to you." ' +
-    'She had a prophecy. She had been keeping it for some time.',
-  successAfterimage: 'She knew who stood in the doorway. She gestured to the bench without turning.',
-  failureAfterimage: 'She sensed the arrival but something in the threshold hadn\'t fully resolved — the acknowledgment partial.',
-  successAtCostAfterimage: 'She named {actor}, and something in the dying grove had begun to watch.',
-  criticalSuccessAfterimage: 'The seer, her prophecy and the wound behind it all stood clear at once.',
-  criticalFailureAfterimage: 'The hut blurred into wrong-hour light and her voice, and {actor} chose half-blind.',
+    'The grove was dying from the ground up. The bark had gone gray to the height of a child, ' +
+    'and the leaves above it were coming down green. The hut at its edge had one door and no ' +
+    'window, since the woman inside had no use for one.\n\n' +
+    'She sat facing the door. Somebody had put her eyes out years ago and had been neat about ' +
+    'it. "Two steps, and then you stopped to listen," she said. "So you are the {title}. Sit."\n\n' +
+    '"I had a prophecy the week before they did this to me. I have not told a priest and I have ' +
+    'not told a lord. They would shout it. You make your living by hearing things and keeping ' +
+    'your mouth shut. I would like it to go to somebody like that."',
+  successAfterimage: '{actor} sat down on the bench. The seer moved her own chair closer.',
+  failureAfterimage: '{actor} hesitated at the door. The seer heard it, and folded her hands.',
+  successAtCostAfterimage:
+    '{actor} sat down. Out among the gray trees a branch snapped, and the seer tilted her head ' +
+    'at it.',
+  criticalSuccessAfterimage:
+    '{actor} knew before she spoke again that she had two things to tell, and that she wanted to ' +
+    'be asked about the second.',
+  criticalFailureAfterimage: 'She spoke too low and {actor} asked her to repeat it. She did not like that.',
   purposeLine: 'Sit with the seer',
   // THR-2160 — the fork's argument. Two specials, one per pole of
   // `revelation_discretion`; the Repertoire fills the rest of the hand.
@@ -150,22 +145,19 @@ const step1TakeProphecy: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} sat, paid the cost of receiving, and let the prophecy ' +
-    'arrive. Not gently — the seer had been keeping this for long enough that it ' +
-    'had accumulated the density of words that have been held rather than ' +
-    'spoken, and it arrived in the {title}\'s awareness with the weight of a thing ' +
-    'that has been waited for.\n\n' +
-    'The seer spoke for a long time. Not all of it was immediately comprehensible. ' +
-    'This was expected — prophesied things tend to become clear around their edges ' +
-    'before they become clear at their center, which is why prophets give them to ' +
-    'people who have time rather than people who are accustomed to immediate results. ' +
-    'The {title} paid the essence the encounter demanded and carried the prophecy ' +
-    'out of the hut, into the dying grove, where the light was still doing that thing ' +
-    'with the angle that made everything feel like the wrong time of day.',
+    '{actor} asked for the prophecy.\n\n' +
+    '"Three things," said the seer. "First the water under this grove turns bitter. Then a man ' +
+    'with a burned hand asks you for shelter. Then you are given a door to open or to leave ' +
+    'shut, and you will want very much to open it." She said it flatly, like someone reading out ' +
+    'a debt.\n\n' +
+    'Then she said it again with every word in its place, and told {actor} to say it back. A ' +
+    'prophecy carried out of here with one word wrong would be worse than none.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The prophecy given and received. The seer sat back. The grove outside unchanged.',
-  failureAfterimage: 'The prophecy began to arrive but something in the reception was partial — not all of it landed.',
+  successAfterimage: '{actor} said it back without a slip. The seer leaned back and breathed out.',
+  failureAfterimage:
+    '{actor} got two of the three. On the third the seer shook her head, and would not say it ' +
+    'again.',
 };
 
 const step1AskAboutSight: ActionStep = {
@@ -180,24 +172,16 @@ const step1AskAboutSight: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} turned their attention from the prophecy to the seer — from ' +
-    'what she was about to give to what had been taken from her. The {title} sat on ' +
-    'the bench and did not ask for the prophecy. They asked the older question: ' +
-    'how did you lose your sight?\n\n' +
-    'She was quiet for a long time. The sitting-quiet of someone deciding whether ' +
-    'the question was earned. It had been earned, she decided, which was why she ' +
-    'had given the bench to someone whose sight the world had dismissed — because ' +
-    'a person who knows what it is to have their seeing taken away has some claim ' +
-    'on understanding how sight is taken.\n\n' +
-    'She answered slowly, with the precision of someone relating events they have ' +
-    'told themselves many times in private and are now telling aloud for the first ' +
-    'or second time. There was an order. They had a name. The reason was institutional ' +
-    'and also specific. The {title} left the hut knowing something about the shape ' +
-    'of what had been done that the seer had been holding alone for a very long time.',
+    '{actor} left the prophecy where it was and asked who had done this to her.\n\n' +
+    'Nobody had asked her that since it happened. She was quiet long enough for the fire to need ' +
+    'wood. "They call themselves the Lamplit Order," she said. "They keep a list of people who ' +
+    'see true. I was the ninth."\n\n' +
+    'She stopped there. She was working out whether {actor} was asking for her sake or for a ' +
+    'buyer\'s.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The older question asked. She answered it. Something long held alone was shared.',
-  failureAfterimage: 'The question was asked but she wasn\'t yet certain the asking was earned — the answer partial.',
+  successAfterimage: 'She gave three names and the town where the list is kept.',
+  failureAfterimage: 'She gave the order\'s name and nothing else. "The rest when I know who pays you," she said.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -215,38 +199,37 @@ const step1Branch: ActionStepBranch = {
 
 const PROPHECY_AFTERMATH = {
   overview:
-    'The prophecy had conditions. The first condition was environmental — something about ' +
-    'the state of the dying grove — and it became visible within the first few weeks. ' +
-    'The second condition was about a person. The third was about a choice. The {title} ' +
-    'had not yet arrived at the second or third condition, but the first one\'s becoming-visible ' +
-    'was enough to confirm that the seer had been speaking about something real. ' +
-    'This was simultaneously reassuring and not. The order that had taken her sight ' +
-    'maintained watchers at specific places for exactly the reason that prophets were ' +
-    'dangerous when they found recipients — someone would notice that a {title} had been ' +
-    'to the hut at the dying grove, and would begin to ask why.',
+    'The water went first. Within the month the well nearest the grove turned bitter, and a ' +
+    'farmer who had drunk from it all his life could not keep it down.\n\n' +
+    'So the other two are coming as well: the man with the burned hand, and the door. The ' +
+    'Lamplit Order, who blinded the seer, pay a woodcutter to tell them who visits her. He has ' +
+    'told them about {actor}.',
   changes: [
     {
       id: 'prophecy_received',
       kind: 'reputation' as const,
       title: 'The Blinded Oracle\'s Prophecy',
-      detail: 'Carried now by the one the world does not believe. Its first condition has already begun. The order that blinded her has watchers.',
+      detail:
+        '{actor} carries a prophecy in three parts. The first, the bitter water, has already come ' +
+        'true.',
       polarity: 'mixed' as const,
     },
     {
       id: 'prophecy_order_notices',
       kind: 'future_hook' as const,
-      title: 'The Order\'s Watchers',
-      detail: 'They see who visits the hut. A {title} with a discredited sight visiting a blinded seer is not a random event to the order that blinded her.',
+      title: 'The Lamplit Order',
+      detail: 'The people who put out the seer\'s eyes know that {actor} sat with her.',
       polarity: 'loss' as const,
     },
   ],
   reactionPrompt:
-    'The prophecy is held. Its first condition is already becoming visible. The order that blinded her has noticed your visit. Choose how you carry what was given.',
+    'One part of the prophecy has come true and two have not. The order that blinded the seer ' +
+    'has {actor}\'s description.',
   reactions: [
     {
       id: 'prophecy_react_hold',
-      label: 'Hold the prophecy close and wait for its second condition.',
-      intent: 'The first condition is visible. The second hasn\'t arrived yet. Wait without moving toward it — let it come.',
+      label: 'Keep quiet and wait for the burned hand.',
+      intent: '{actor} was chosen for keeping a secret. Let {them} keep it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -257,13 +240,13 @@ const PROPHECY_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'divine_favor' as const,
           severity: 0.55,
-          label: 'carries the blinded oracle\'s prophecy — its conditions are beginning to unfold',
+          label: 'carries the blind seer\'s prophecy: the bitter water, the burned hand, the door',
           revealFamilies: ['eye.prophecy', 'oracle', 'seer'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} received a prophecy from the blinded oracle. The world did not believe their sight — she gave the prophecy to them because of it. Its first condition is already visible.',
+          message: 'The well by the dying grove has turned bitter. {actor} was told that it would.',
           significance: 0.75,
         },
         {
@@ -271,14 +254,14 @@ const PROPHECY_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#temple_errand'] },
           delayTicks: 45,
           priority: 0.85,
-          seedLabel: 'The prophecy\'s first condition is fully resolved; the second begins',
+          seedLabel: 'A man with a burned hand is asking for shelter, as the blind seer said he would',
         },
       ],
     },
     {
       id: 'prophecy_react_investigate_order',
-      label: 'Investigate the order that blinded her.',
-      intent: 'The prophecy is one thread. The order that took her sight is another. Follow the second before the first requires it.',
+      label: 'Look into the order that blinded her.',
+      intent: 'They will come asking sooner or later. Better that {actor} knows who they are first.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -293,7 +276,9 @@ const PROPHECY_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} received the prophecy and then began investigating the order that blinded the seer. The order\'s watchers have noticed both movements.',
+          message:
+            '{actor} has begun asking about the Lamplit Order, who put out a seer\'s eyes. The order has ' +
+            'noticed.',
           significance: 0.7,
         },
         {
@@ -305,42 +290,40 @@ const PROPHECY_AFTERMATH = {
       ],
     },
   ],
+  byOutcome: PROPHECY_LOST,
 } as const;
 
 const STORY_AFTERMATH = {
   overview:
-    'The seer had told the story of her blinding twice before: once to herself, ' +
-    'the night it happened, as a way of turning it into something she could hold ' +
-    'without being destroyed by it; and once to a traveler who had asked the wrong ' +
-    'question with the right quality of attention. The {title} made the third telling. ' +
-    'Each telling had shaped the story slightly differently — not the facts, but the ' +
-    'weight of the different parts, the way long-held things adjust themselves to fit ' +
-    'the ear that receives them. The order had a name. The reason had a structure. ' +
-    'The {title} left the hut having asked the older question and received the older answer. ' +
-    'The prophecy was still in the seer\'s keeping. It would wait.',
+    'She had told it once before, to a peddler who did not want to hear it. This time she told ' +
+    'it in order: the men at the door, the one who apologized, the one who held the lamp.\n\n' +
+    '{actor} left with an order\'s name and what it does to people who see true. The prophecy ' +
+    'stayed with the seer. "It will keep," she said. "I have."\n\n' +
+    'A woodcutter who is paid to watch the hut had already gone to tell somebody.',
   changes: [
     {
       id: 'story_told',
       kind: 'reputation' as const,
-      title: 'The Older Question',
-      detail: 'The story of her blinding told to someone who earned the asking. The order that did it now knows an outsider came to the hut.',
+      title: 'What Was Done to Her',
+      detail: '{actor} knows who blinded the seer and why. They keep a list of people who see true.',
       polarity: 'gain' as const,
     },
     {
       id: 'story_order_movement',
       kind: 'future_hook' as const,
-      title: 'The Order Investigates',
-      detail: 'The order that blinded her has watchers. An outsider asking the older question is the kind of event they notice.',
+      title: 'The Lamplit Order',
+      detail: 'The order that blinded the seer has heard that a stranger was asking about it.',
       polarity: 'mixed' as const,
     },
   ],
   reactionPrompt:
-    'The older question was answered. The prophecy is still in the seer\'s keeping. The order that blinded her has noticed your visit. Choose what you do with what you now know.',
+    '{actor} has the name of the order that blinded the seer, and they have heard that somebody ' +
+    'asked.',
   reactions: [
     {
       id: 'story_react_investigate',
       label: 'Investigate the order.',
-      intent: 'The seer gave a name and a structure. Act on what was told before the order can adjust for the telling.',
+      intent: 'She gave a name. Use it before they move their list somewhere else.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -357,20 +340,21 @@ const STORY_AFTERMATH = {
           encounterFamily: 'shadow.rival_strike',
           delayTicks: 30,
           priority: 0.7,
-          seedLabel: 'The order that blinded her notices an outsider asked',
+          labelFitsFamily: true,
+          seedLabel: 'The Lamplit Order has learned that {actor} was asking about it',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} asked the blinded oracle how she lost her sight. She answered. The order that blinded her has noticed the visit.',
+          message: '{actor} knows who put out a seer\'s eyes, and is asking about them.',
           significance: 0.6,
         },
       ],
     },
     {
       id: 'story_react_hold',
-      label: 'Hold what you were told without acting on it yet.',
-      intent: 'The older question has an older answer now. Let it settle before deciding what it asks of you.',
+      label: 'Keep the name and do nothing yet.',
+      intent: 'She trusted {actor} with it because {they} can keep a secret. Keep it.',
       effects: [
         {
           kind: 'reputation_tally' as const,
@@ -380,12 +364,15 @@ const STORY_AFTERMATH = {
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} sat with the blinded oracle and asked how she lost her sight. The story was told. The prophecy was not taken. It will wait.',
+          message:
+            '{actor} sat with a blind seer in a dying grove and learned who took her eyes. She still has ' +
+            'a prophecy nobody has heard.',
           significance: 0.55,
         },
       ],
     },
   ],
+  byOutcome: STORY_LOST,
 } as const;
 
 
@@ -496,8 +483,8 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_BLINDED_ORACLE_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.eye.the_blinded_oracle',
   stakes: {
-    goal: 'receive the blind seer\'s long-kept prophecy',
-    risk: 'come away with only half of what she meant',
+    goal: 'leave the blind seer\'s hut with what she knows',
+    risk: 'come away with only half of what she had to tell',
     won: 'received the blind seer\'s prophecy whole',
     lost: 'took in only part of the seer\'s prophecy',
     arms: {
@@ -531,16 +518,13 @@ export const THE_BLINDED_ORACLE_TEMPLATE: UnifiedActionTemplate = withEncounterC
 
   narrativeTemplates: {
     initiation:
-      'In a hermit\'s hut at the edge of a dying grove, a blinded seer does not turn ' +
-      'when {title} arrives at the doorway. She already knows who stands there. She ' +
-      'speaks only to those the world no longer believes. She refuses the famed and ' +
-      'the proud. She has a prophecy that has been waiting for the right ear.',
+      'A blind seer in a dying grove has kept a prophecy to herself for years. She wants to tell ' +
+      'it to somebody who can keep a secret, and she has heard of the {title}.',
     success:
-      'The hut was left changed — either the prophecy was received and carries its ' +
-      'conditions forward, or the older question was asked and the older answer given.',
+      '{actor} left the hut knowing what no one else alive had been told.',
     failure:
-      'The arrival was acknowledged but the exchange did not complete — the prophecy ' +
-      'partially given or the question only partially answered.',
+      '{actor} left the hut with half of it. The seer shut the door and could be heard dragging a ' +
+      'chair against it.',
   },
 
   supportBundle: SUPPORT_BUNDLE,

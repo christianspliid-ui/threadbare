@@ -146,6 +146,7 @@ Do not load this file whole: it is 46 KB. Search it for the term you need (`grep
 - **[BOND](./Encounters.md#bond)** — consequence category: who now stands with or against the character; absorbs STANDING; not Bond Reception
 - **[BOON](./Encounters.md#boon)** — consequence category: what they earned *and why*; absorbs PRIZE + growth chips
 - **[PATH](./Encounters.md#path)** — consequence category: a way that has opened; absorbs SEED; the one category with no magnitude
+- **[Name Scene](./Encounters.md#name-scene)** — a scene an earned reputation brings to a held mortal; its header says "A name gets around"
 - **[Encounter Seed](./Encounters.md#encounter-seed)** — a `PendingEncounterSeed` that matures into an encounter at a future tick
 - **[Drawable](./Encounters.md#drawable)** — whether the decision board may offer a template unprompted; `drawable: false` marks a seed-only sequel only its planter starts (THR-1526)
 - **[Hidden Mark](./Encounters.md#hidden-mark)** — a concealed seed attached to an agent; invisible until triggered
@@ -302,4 +303,4 @@ Do not load this file whole: it is 46 KB. Search it for the term you need (`grep
 
 ---
 
-*Census: 7 shards, **254 terms: 249 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 73, Encounters 68, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **254 of 254**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 7 shards, **255 terms: 250 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 73, Encounters 69, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **255 of 255**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*

@@ -80,22 +80,23 @@ const step0TheTablet: ActionStep = {
   onFailure: [],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    'They had carried it wrapped in oilcloth for three days, which was visible in the ' +
-    'careful way they unwrapped it — slowly, with the corners first, the cloth folded ' +
-    'back rather than peeled. A clay tablet, palm-sized, the kind made when something ' +
-    'needs to last. The inscription was old enough that the scholars had not been able ' +
-    'to find anyone who recognized the script, until enough people pointed them at {title}.\n\n' +
-    'The glyphs were not magic. They were an ancestor script — a writing system the guild ' +
-    'that trained these scholars had lost two hundred years ago, which meant the scholars ' +
-    'knew the guild had once had it, and knew what its loss implied about what else had ' +
-    'been lost in the same period. The tablet sat on the trestle table between them. ' +
-    'Candlelight moved across it. The two scholars did not speak. They had said what ' +
-    'they needed to say before the unwrapping.',
-  successAfterimage: 'The tablet on the trestle table. The oilcloth folded back. The scholars waiting.',
-  failureAfterimage: 'The tablet unwrapped, but the recognition it required arrived at an oblique angle.',
-  successAtCostAfterimage: 'The tablet gave up its script, and the scholars crowded too close.',
-  criticalSuccessAfterimage: 'The whole inscription, and the grammar beneath it, stood clear at once.',
-  criticalFailureAfterimage: 'The script swam on the stone, and {actor} chose half-blind.',
+    'Two scholars had carried a clay tablet for three days, wrapped in oilcloth, taking turns. ' +
+    '{cast:scholar_one} unwrapped it on the table, one corner at a time. {cast:scholar_two} ' +
+    'stood by with both hands out in case it rolled.\n\n' +
+    'It was the size of a palm and covered in small wedge-shaped marks. Their own guild had once ' +
+    'been able to read that script. The last person who could had died two hundred years ago, ' +
+    'and nobody had thought to ask before the funeral.\n\n' +
+    '"We tried eleven people," said {cast:scholar_one}. "The last four all said to go and find ' +
+    '{title}." One mark, near the bottom, had been cut three times, deeper each time.',
+  successAfterimage: '{actor} turned the tablet to the light, and the marks began to come apart into words.',
+  failureAfterimage: '{actor} turned the tablet to the light. About half of it looked like words.',
+  successAtCostAfterimage:
+    'The marks began to come apart into words. The scholars leaned in so far that they were in ' +
+    'the light.',
+  criticalSuccessAfterimage:
+    '{actor} turned the tablet to the light and could simply read it, from the first line to the ' +
+    'last.',
+  criticalFailureAfterimage: 'The marks would not hold still. {actor} was guessing, and knew it.',
   purposeLine: 'Read the tablet',
   // THR-2159 — the fork's argument. Two specials, one per pole of
   // `revelation_discretion`; the Repertoire fills the rest of the hand.
@@ -106,10 +107,10 @@ const step0TheTablet: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'positive' },
-      effectLine: 'Let them catch the name the tablet repeats three times. A name argues for reading aloud.',
+      effectLine: 'Let them notice the word that is cut three times. A name argues for reading aloud.',
       bandProse: {
-        success: '{actor} heard the repeated name and wanted it spoken.',
-        failure: '{actor} caught the name, and lost it again in the script.',
+        success: '{actor} found the word that was cut three times, and wanted to say it aloud.',
+        failure: '{actor} found the word that was cut three times, and lost the line it was on.',
       },
     },
     {
@@ -118,10 +119,10 @@ const step0TheTablet: ActionStep = {
       essenceCost: 1,
       forecastDelta: 0.06,
       poleLean: { axis: 'revelation_discretion', toward: 'negative' },
-      effectLine: 'Show them how hungry the scholars are to be told. That hunger argues for a riddle.',
+      effectLine: 'Show them how much the scholars want to do it themselves. That hunger argues for a riddle.',
       bandProse: {
-        success: '{actor} saw the scholars would learn more by working.',
-        failure: '{actor} watched the scholars, and misread their hurry.',
+        success: '{actor} saw that the scholars would sooner learn it than be told it.',
+        failure: '{actor} watched the scholars, and took their hurry for impatience.',
       },
     },
   ],
@@ -140,22 +141,25 @@ const step1ReadOpenly: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} leaned their whole attention into the inscription and let it speak. The ' +
-    'script was a survival-system — designed to be read under duress, by someone who ' +
-    'knew the underlying grammar but not the surface forms. {actor} read it aloud: ' +
-    'a land-grant, a disputed border, and a name repeated three times that the scholars ' +
-    'would spend the next year understanding the significance of.\n\n' +
-    'The first scholar\'s hands moved to their satchel and back without reaching into it. ' +
-    'The second scholar sat down, which they had not done before. The reading took twelve ' +
-    'minutes. The silence after it took longer. The {title} had given them not an ' +
-    'interpretation but the actual text, which was worse and better than an interpretation ' +
-    'in all the ways that actual texts are worse and better.',
+    '{actor} read it out loud, a line at a time, and {cast:scholar_two} wrote it down.\n\n' +
+    'It was a grant of land, from a river to a hill, to be held for as long as the hill stood. ' +
+    'The hill had a town on it now. So did the river. There was a third town in between.\n\n' +
+    'Then came the mark that had been cut three times. It could be a man\'s name, and it could be ' +
+    'the word for an office that many men had held. If it was a name, somebody\'s ' +
+    'great-grandchildren owned three towns. Both scholars had stopped writing and were looking ' +
+    'at {actor}.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The reading completed. The second scholar sat down. The name repeated three times.',
-  failureAfterimage: 'The reading reached most of the text but not all — something in the resolution lost its edge.',
-  criticalSuccessAfterimage: 'The reading does not just complete — it opens a door the scholars did not know was there. The name repeated three times turns out to unlock a second inscription they had shelved as unreadable. They will build a decade of work on this morning, and they will remember who read it first.',
-  criticalFailureAfterimage: 'The reading runs off the rails at the crucial line, and the {title} does not notice, and the scholars do not either. They copy it down as gospel — a border, a name, a claim — all subtly wrong. A year from now a dispute will be settled on the strength of a mistranslation no one thought to question.',
+  successAfterimage:
+    '"It is an office," {actor} said. "Steward. It belonged to whoever held the job." ' +
+    '{cast:scholar_two} sat down on the floor.',
+  failureAfterimage: '{actor} took it for a name and said so, and was less sure of it a moment later.',
+  criticalSuccessAfterimage:
+    '"Steward," {actor} said, "and it is the same word that is on your broken bowl." The ' +
+    'scholars had not mentioned a bowl. They had one at home that nobody could read either.',
+  criticalFailureAfterimage:
+    '{actor} read the key line wrong and did not notice. The scholars wrote it down and ' +
+    'underlined it.',
 };
 
 const step1GiveRiddle: ActionStep = {
@@ -170,22 +174,25 @@ const step1GiveRiddle: ActionStep = {
   ],
   failBehavior: 'continue_weakened',
   narrativeTemplate:
-    '{actor} read the tablet and gave back something true but not literal — a frame that ' +
-    'pointed at the meaning without delivering it, so the scholars would have to close the ' +
-    'remaining distance themselves. This was not cruelty. It was the difference between ' +
-    'being told where the water is and learning to read the land for it.\n\n' +
-    'The first scholar heard the frame and reached for paper. The second heard the same ' +
-    'frame and said: that\'s a border claim, isn\'t it, and the first said: it is, but ' +
-    'which border, and then they were talking to each other faster than they had been ' +
-    'talking to the {title}, which meant the answer was arriving through them rather ' +
-    'than at them. After three minutes of this the first scholar looked up and said: ' +
-    'the name. What about the name. {actor} left them with that.',
+    '{actor} read it through once without a word and put it down. {They} could have told them. ' +
+    'But the scholars would go home with one answer, and their guild would still not be able to ' +
+    'read.\n\n' +
+    '"It gives something away," {actor} said. "Look for what, and where it stops. Then ask ' +
+    'yourselves why anyone would cut one word three times."\n\n' +
+    'The scholars looked at the tablet, and at each other. One of them reached for paper. A ' +
+    'riddle like that either starts two people talking or sends them home feeling stupid.',
   successMetadata: { reputationDelta: 0.05 },
   failureMetadata: { reputationDelta: 0.00 },
-  successAfterimage: 'The scholars talking faster than they had been. The name, hanging. {actor} left.',
-  failureAfterimage: 'The frame was offered but did not catch — the scholars looked at each other and then at their hands.',
-  criticalSuccessAfterimage: 'The frame lands like a struck flint. The scholars race past the answer the {title} withheld and arrive somewhere better — a whole reading the tablet only hinted at — and when they publish it, the credit runs backward to the oracle who would not simply tell them.',
-  criticalFailureAfterimage: 'The frame points the scholars at exactly the wrong meaning, and being clever, they follow it a long way. Months from now they will still be defending a reading built on a wrong turn, and the {title} who meant to teach them the land has taught them to trust a false map.',
+  successAfterimage:
+    '"It\'s a border," said one. "Which border?" said the other. They did not notice when {actor} ' +
+    'left.',
+  failureAfterimage: 'They thanked {actor} politely and wrapped the tablet up again, one corner at a time.',
+  criticalSuccessAfterimage:
+    'By nightfall the scholars had the answer, and had found a second one that {actor} had ' +
+    'missed. They will say in print who made them look.',
+  criticalFailureAfterimage:
+    'The riddle pointed the wrong way, and the scholars are clever. They will follow it a long ' +
+    'way before they find out.',
 };
 
 const step1Branch: ActionStepBranch = {
@@ -363,35 +370,37 @@ const RIDDLE_LOST = {
 const READ_AFTERMATH = {
   byOutcome: { failure: READ_LOST },
   overview:
-    'The scholars transcribed the reading that same evening. The land-grant it described ' +
-    'was for territory that three current settlements were built on, which the scholars ' +
-    'spent two weeks deciding whether to publish. They published it. The reaction was, ' +
-    'as the scholars had expected, complicated. A third scholar at a different institution ' +
-    'heard about the reading and wrote a letter asking about the lost script — not the ' +
-    'tablet\'s content but the script itself, how much of it remained readable, where ' +
-    'else examples might be found. The letter was addressed to {title}.',
+    'The scholars spent two weeks deciding whether to publish a paper that says who first owned ' +
+    'three towns. Then they published it. Two town councils wrote angry letters, and the third ' +
+    'asked for a copy to hang on the wall.\n\n' +
+    'A scholar in another city wrote as well, to {actor}. She did not care about the land. She ' +
+    'had nine more tablets, and she wanted to know if {actor} could teach her to read them.',
   changes: [
     {
       id: 'read_openly_transcript',
       kind: 'reputation' as const,
       title: 'The Lost Script',
-      detail: 'The reading was given plain. The scholars published it. The complication followed.',
+      detail:
+        '{actor} read a script that had been lost for two hundred years, and got it right in front ' +
+        'of witnesses.',
       polarity: 'gain' as const,
     },
     {
       id: 'read_third_scholar',
       kind: 'future_hook' as const,
       title: 'The Letter',
-      detail: 'A third scholar wrote to ask about the script itself — not the content, the system.',
+      detail: 'A scholar in another city has nine more tablets, and would like to be taught.',
       polarity: 'gain' as const,
     },
   ],
-  reactionPrompt: 'The reading is out. The complication is live. The third scholar\'s letter is waiting.',
+  reactionPrompt:
+    'The reading is out and three towns are arguing about it. A letter about nine more tablets ' +
+    'is waiting.',
   reactions: [
     {
       id: 'read_react_answer',
-      label: 'Answer the third scholar\'s letter.',
-      intent: 'The lost script has a reader. Let that thread continue.',
+      label: 'Answer the letter.',
+      intent: 'One person alive can read this. Two would be better.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
         {
@@ -409,13 +418,15 @@ const READ_AFTERMATH = {
           kind: 'hidden_mark' as const,
           category: 'secret_knowledge' as const,
           severity: 0.4,
-          label: 'holds the tablet\'s true reading — the lost script is partially recovered through this encounter',
+          label: 'can read the lost wedge script, and has been asked to teach it',
           revealFamilies: ['eye.revelation', 'scholar', 'archive'],
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} read the lost script aloud. The scholars published it. A third scholar wrote.',
+          message:
+            '{actor} has read a tablet nobody could read for two hundred years. Three towns are arguing ' +
+            'about what it says.',
           significance: 0.55,
         },
         // The held-open row above ("The Letter") is kept here.
@@ -430,14 +441,14 @@ const READ_AFTERMATH = {
     },
     {
       id: 'read_react_leave',
-      label: 'Leave the scholars to the complication.',
-      intent: 'The reading was given. What it sets in motion is theirs to manage.',
+      label: 'Leave the towns to argue.',
+      intent: '{actor} read what was there. What they do about it is for the towns to settle.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} read the lost script and left. The scholars are managing the complication.',
+          message: '{actor} read an old land grant for two scholars and left before the shouting started.',
           significance: 0.45,
         },
       ],
@@ -448,36 +459,37 @@ const READ_AFTERMATH = {
 const RIDDLE_AFTERMATH = {
   byOutcome: { failure: RIDDLE_LOST },
   overview:
-    'The scholars worked out the answer themselves, which took four days and produced two ' +
-    'competing interpretations that they then spent a week reconciling into one. The ' +
-    'reconciled version was more accurate than either interpretation alone, which was the ' +
-    'point. The name they had been stuck on turned out to be a title, not a person, which ' +
-    'changed the nature of the land-grant substantially. A rival scholar at a different ' +
-    'institution heard about the process and was bothered by the method — not the answer, ' +
-    'the method — and wrote a document criticizing it that circulated in circles the ' +
-    'two scholars had not previously been part of. The criticism made them known.',
+    'It took them four days. By then they had two answers and were barely speaking, and it took ' +
+    'another week to see that both were half right. The word that was cut three times was an ' +
+    'office and no man\'s name.\n\n' +
+    'They can read it now. It is slow, and they fight over every line, but there are two people ' +
+    'in the world who can do it who could not a month ago. A rival has written eleven pages on ' +
+    'why their method is a disgrace. Everyone in their trade has read it, and so everyone knows ' +
+    'who they are.',
   changes: [
     {
       id: 'riddle_scholars_arrived',
       kind: 'reputation' as const,
       title: 'The Earned Answer',
-      detail: 'The scholars worked it out. The method became the story as much as the answer.',
+      detail: 'The two scholars worked the tablet out for themselves. They can read the script now.',
       polarity: 'gain' as const,
     },
     {
       id: 'riddle_rival_attention',
       kind: 'future_hook' as const,
       title: 'The Rival\'s Notice',
-      detail: 'A rival scholar is bothered by the method. Criticism that makes you known is not entirely loss.',
+      detail:
+        'A rival scholar has written eleven angry pages about the riddle, and wants to meet whoever ' +
+        'set it.',
       polarity: 'mixed' as const,
     },
   ],
-  reactionPrompt: 'The scholars earned their answer. A rival is now paying attention. Choose how to hold that.',
+  reactionPrompt: 'Two more people can read the lost script. A rival is furious about how they learned.',
   reactions: [
     {
       id: 'riddle_react_let_echo',
-      label: 'Let the riddle\'s echo reach where it will.',
-      intent: 'The method was deliberate. What it attracted — including the rival — is part of the design.',
+      label: 'Let the rival come.',
+      intent: 'Anybody that angry about a method is worth an evening\'s talk.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
         { kind: 'reputation_tally' as const, key: 'shadow.positive', delta: 1 },
@@ -486,26 +498,30 @@ const RIDDLE_AFTERMATH = {
           encounterFamily: 'eye.riddle_pursued',
           delayTicks: 35,
           priority: 0.7,
-          seedLabel: 'The rival scholar follows the method\'s trail',
+          seedLabel: 'The rival scholar has come to argue with {actor} in person',
         },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} gave the truth as a riddle. The scholars arrived. The rival noticed the method.',
+          message:
+            '{actor} answered two scholars with a riddle, and they learned to read a lost script by ' +
+            'solving it.',
           significance: 0.5,
         },
       ],
     },
     {
       id: 'riddle_react_quiet',
-      label: 'Let the scholars have their answer quietly.',
-      intent: 'The rival\'s attention is not invited. Let the work stand without amplification.',
+      label: 'Give the scholars the credit.',
+      intent: 'They did the work. Keep {actor}\'s name out of it.',
       effects: [
         { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
         {
           kind: 'recent_event' as const,
           eventType: 'narrative' as const,
-          message: 'The {title} spoke in riddle. The scholars worked it out themselves. The answer arrived earned.',
+          message:
+            'Two scholars have learned to read a script lost for two hundred years. They will not say ' +
+            'who helped them.',
           significance: 0.45,
         },
       ],
@@ -621,10 +637,10 @@ function withEncounterContract(template: UnifiedActionTemplate): UnifiedActionTe
 export const THE_ORACLE_CONSULTED_TEMPLATE: UnifiedActionTemplate = withEncounterContract({
   id: 'reputation.eye.the_oracle_consulted',
   stakes: {
-    goal: 'read the scholars\' sealed clay tablet aloud',
+    goal: 'send the two scholars home with the truth about the tablet',
     risk: 'send the scholars off with a wrong reading',
-    won: 'read the tablet\'s land-grant aloud in full',
-    lost: 'read most of the tablet but lost the last lines',
+    won: 'read the whole tablet aloud, and read it right',
+    lost: 'read most of the tablet and guessed the last lines',
     lostBadly: 'misread the key line and the scholars wrote it down',
     arms: {
       negative: {
@@ -658,14 +674,13 @@ export const THE_ORACLE_CONSULTED_TEMPLATE: UnifiedActionTemplate = withEncounte
 
   narrativeTemplates: {
     initiation:
-      'Two scholars arrive with a sealed clay tablet whose inscription they cannot decipher. ' +
-      'Word of {title} brought them across three days of road.',
+      'Two scholars have a clay tablet that nobody alive can read, and everyone they asked sent ' +
+      'them to {title}.',
     success:
-      'The tablet gave up its meaning — either plainly, or in a form the scholars had to ' +
-      'close the distance to themselves. Either way, what was sealed is not sealed anymore.',
+      'The scholars went home with the tablet and something to argue about for the rest of their ' +
+      'lives.',
     failure:
-      'The reading reached most of the text but something in the resolution lost its edge — ' +
-      'the scholars left with more than they arrived with, but not as much as the tablet held.',
+      'The scholars went home with part of an answer and were not sure which part.',
   },
 
   supportBundle: SUPPORT_BUNDLE,
