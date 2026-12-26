@@ -145,7 +145,7 @@ describe('the name a god remembers (2026-12-26)', () => {
     graph.addNode({ id: 'god', type: 'actor', name: divineName, properties: { actorType: 'god' } });
     return {
       tick: 30, graph, ascendantId: 'god', ascendantIdentity: identity, recentEvents: [],
-      coldOpen: { ...createColdOpenState(), bondTick: 1 },
+      coldOpen: { ...createColdOpenState(drawColdOpenOffers(emptyAccount(SEED), SEED)[0].candidate), bondTick: 1 },
     } as unknown as GameState;
   };
 
