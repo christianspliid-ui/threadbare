@@ -479,8 +479,8 @@ export function sumVariantDifficultyDelta(variants: readonly TraitVariant[]): nu
  * Rider remaps, defined over the **full six-value `StepOutcome` domain** so
  * every input is deterministic and no case falls through by accident.
  *
- * `floor_at_cost` floors `near_miss` alongside `failure`: a near miss is a
- * failure texture, and floors with it.
+ * `floor_at_cost` floors every losing band (`near_miss`, `failure`,
+ * `critical_failure`): the card's words promise the step cannot end worse.
  */
 const RIDER_MAPS: Readonly<Record<NudgeRider, Readonly<Record<StepOutcome, StepOutcome>>>> = {
   no_crit_fail: {
@@ -497,7 +497,9 @@ const RIDER_MAPS: Readonly<Record<NudgeRider, Readonly<Record<StepOutcome, StepO
     success_at_cost: 'success_at_cost',
     near_miss: 'success_at_cost',
     failure: 'success_at_cost',
-    critical_failure: 'critical_failure',
+    // 2026-12-26: the card says the step cannot end worse than a win at a price, so a
+    // disaster floors too. It used to pass through and a player lost badly on a floor card.
+    critical_failure: 'success_at_cost',
   },
   /**
    * The Gambit (THR-885) — widen both ends. Every non-critical band steps one

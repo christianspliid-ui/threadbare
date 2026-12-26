@@ -804,4 +804,4 @@ export function nudgeHandSharedHintLine(hint: string): string {
 }
 
 /** Hover on the floor mark beside the odds while a floor card (Soft Landing) is staged. */
-export const NUDGE_FLOOR_STAGED_HOVER = 'With your card, a loss on this step ends as a win at a price. Only a disaster still loses it.';
+export const NUDGE_FLOOR_STAGED_HOVER = 'With your card, a loss on this step ends as a win at a price.';

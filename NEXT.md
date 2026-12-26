@@ -79,7 +79,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
-- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.3 of 4; round 7 (12-24): all three maybe-yes; round 8 (12-26): maybe, maybe-yes, maybe. All three: the scenes are the game, and the run of teaching pop-ups on the map was the worst part (quiet since 12-26, his word).
+- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.3 of 4; round 7 (12-24): all three maybe-yes; round 8 (12-26): maybe, maybe-yes, maybe; round 9 (12-26, quiet controls): maybe, maybe-no, maybe. Nobody named the pop-ups; all three quit on a loss they could not check (no roll shown, good odds lost).
 - **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; the map scene rebuilt whole every game day until 12-26 (now only its place layers; `data-scene-builds` counts, 2 in 10 days); nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
@@ -92,7 +92,8 @@ Fix when the screen is open anyway.
 - Rail and notices: "Needs you" rows stuck on "after this" for a season; upkeep is invisible.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: "your presence is not here" beside the god's marker (not traced); a lost claim followed at once by "A long work comes to its hour" for the same claim.
-- Round 8: cards slide below the panel after step 1; the At stake meter needs its word nearer; free cards show no downside.
+- Round 8: the At stake meter needs its word nearer; free cards show no downside.
+- Round 9: chapters opening on step 2 with a card credited (not traced); the best odds are a grey disc; cards that raise the chance are sold when the odds cannot move; the win text is cut after three lines; the same three reward cards twice; the Grand Tournament final showed no result; the card list's header changes name.
 - Map tag "wavered" beside a scene's Won or Lost.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.
