@@ -297,6 +297,16 @@ function alreadyAppliedRefusal(
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+/**
+ * An edge id nothing holds yet. A story's own outcome and the player's answer under it can both
+ * tire the same mortal on one tick, and an id made of mortal, condition and tick then named two edges.
+ */
+function freeEdgeId(graph: WorldGraph, wanted: string): string {
+  let id = wanted;
+  for (let copy = 2; graph.getEdge(id); copy++) id = `${wanted}_${copy}`;
+  return id;
+}
+
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
@@ -2669,7 +2679,7 @@ export function applyEncounterAftermathReaction(
           tick,
           intensity: effect.intensity,
           durationTicks: effect.durationTicks,
-          edgeId: `has_trait_${resolvedId}_${effect.conditionTraitId}_${tick}_${i}`,
+          edgeId: freeEdgeId(state.graph, `has_trait_${resolvedId}_${effect.conditionTraitId}_${tick}_${i}`),
           edgeProperties: { sourceEncounterId: encounterId, sourceReactionId: reaction.id },
           onApplied: ({ intensity, durationTicks }) => {
             const targetNode = state.graph.getNode(resolvedId)!;
@@ -3049,7 +3059,7 @@ export function applyEncounterAftermathReaction(
         // Apply the condition once per stack
         const caEdgeIds: string[] = [];
         for (let s = 0; s < caStackCount; s++) {
-          const caEdgeId = `has_trait_${resolvedId}_${effect.templateId}_${tick}_${i}_s${s}`;
+          const caEdgeId = freeEdgeId(state.graph, `has_trait_${resolvedId}_${effect.templateId}_${tick}_${i}_s${s}`);
           state.graph.addEdge({
             id: caEdgeId,
             source: resolvedId,

@@ -29,6 +29,7 @@
  * - The step-1 prose is re-voiced so the reader does it, not the god.
  */
 
+import { THE_STOPPED_RIVER_ID } from './name-sequels';
 import { PLAIN_READING_LOST, WITHHELD_LOST, REFUSAL_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
@@ -315,7 +316,9 @@ const PLAIN_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#circle_errand'] },
+          templateId: THE_STOPPED_RIVER_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 30,
           priority: 1.0,
           seedLabel: 'The sage\'s friend has tried the water working at full strength, and a river has stopped',

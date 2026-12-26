@@ -25,6 +25,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { SALT_FISH_ID } from './name-sequels';
 import { SEALING_LOST, TURNING_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
@@ -247,7 +248,9 @@ const SIGN_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'gold.customs_inquiry',
+          templateId: SALT_FISH_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 30,
           priority: 0.75,
           seedLabel: 'A customs officer has been asking about {actor} and some salt fish',

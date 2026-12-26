@@ -57,6 +57,7 @@ import { hexDistance } from '../src/lib/hexMath';
 import { ageSeasonIndex, AGE_SEASON_ENDS } from '../src/engine/ageSeason';
 import { recordJourneyChoice } from '../src/engine/journeyEngine';
 import { companionOfferDue, bindRoadCompanion } from '../src/engine/roadCompanions';
+import { applyEncounterAftermathReaction } from '../src/engine/encounterAftermath';
 import { COMPANION_BEAT_ID } from '../src/data/road-companion-constants';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -76,6 +77,12 @@ const play = argv.includes('--play');
 const stepsOut = argv.includes('--steps');
 /** `--aftermath`: also print each held scene's ending rows (kind, polarity, category, title). */
 const aftermathOut = argv.includes('--aftermath');
+/**
+ * `--follow`: the player also answers the choice under a finished story, and takes the option that
+ * plants a scene to come (else the first). Without it no choice is ever answered, so no follow-up
+ * scene is met: the readings before 2026-12-26 were all taken that way.
+ */
+const follow = argv.includes('--follow');
 /** `--economy`: also print one JSON line every 60 ticks: the pools, where income comes from, places controlled, map cards held. */
 const economyOut = argv.includes('--economy');
 /** `--cards K`: the test player plays at most K priced cards a step (default: every card it can pay for). */
@@ -417,8 +424,14 @@ for (const seed of seeds) {
       const lostIt = (LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome);
       const chore = isRoutineTemplate(a.templateId);
       scenes[chore ? (lostIt ? 'choresLost' : 'choresWon') : (lostIt ? 'lost' : 'won')]++;
+      const reactions = (follow ? a.aftermathSummary?.reactions ?? [] : []) as any[];
+      if (reactions.length > 0) {
+        const chosen = reactions.find((r) => (r.effects ?? []).some((e: any) => e.kind === 'encounter_seed')) ?? reactions[0];
+        state = applyEncounterAftermathReaction(state, a, chosen, state.tick, runtime).state;
+        touchStructure(runtime);
+      }
       if (aftermathOut && a.aftermathSummary) quietLog(JSON.stringify({
-        seed, aftermath: a.templateId, outcome: a.outcome, steps: a.stepOutcomes,
+        seed, tick: state.tick, mortal: held.get(a.actorId), aftermath: a.templateId, outcome: a.outcome, steps: a.stepOutcomes,
         rows: ((a.aftermathSummary.changes ?? []) as any[]).map((c) => `${c.kind}|${c.polarity}|${c.category ?? ''}|${c.title ?? ''}`),
       }));
     }

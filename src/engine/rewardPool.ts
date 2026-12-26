@@ -1339,6 +1339,8 @@ export function instantiateAgreementReward(
   if (!recipient) return null;
 
   const edgeId = `agreement_${recipientId}_${counterpartyId}_${tick}_${template.id}`;
+  // A story's ending and the player's answer under it can grant the same favour on one tick: it is one favour.
+  if (graph.getEdge(edgeId)) return { edgeId, displayName: template.name };
 
   graph.addEdge({
     id: edgeId,

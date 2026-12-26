@@ -267,6 +267,7 @@ import { BELL_TOWER_SEQUELS } from './encounters/bell-tower-sequels';
 import { FIRST_THREAD_SCENES } from './first-thread-stories';
 import { PROMISED_SEQUELS } from './encounters/promised-sequels';
 import { KEPT_PROMISES } from './encounters/kept-promises';
+import { NAME_SEQUELS } from './encounters/name-sequels';
 import { COURTYARD_SEQUELS } from './encounters/courtyard-sequels';
 import { RIVAL_STRIKES } from './encounters/rival-strikes';
 import { WORK_CLIMAXES } from './encounters/work-climaxes';
@@ -6597,6 +6598,7 @@ const RAW_UNIFIED_ACTION_TEMPLATES: UnifiedActionTemplate[] = [
   ...FIRST_THREAD_SCENES,
   ...PROMISED_SEQUELS,
   ...KEPT_PROMISES,
+  ...NAME_SEQUELS,
   ...COURTYARD_SEQUELS,
   ...RIVAL_STRIKES,
   // 2026-12-09 — a big work's deciding hour, staged by `undertakingClimax.ts` only.

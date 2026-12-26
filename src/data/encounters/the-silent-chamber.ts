@@ -24,6 +24,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { THE_KITCHEN_BOOK_ID } from './name-sequels';
 import { READING_LOST, BURNING_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
@@ -326,7 +327,9 @@ const DESTROY_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#guild_errand'] },
+          templateId: THE_KITCHEN_BOOK_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 40,
           priority: 0.7,
           seedLabel: 'One of the guild\'s last members has lit a candle for whoever burned the book',

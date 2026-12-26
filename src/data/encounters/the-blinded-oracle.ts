@@ -27,6 +27,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { BURNED_HAND_ID } from './name-sequels';
 import { PROPHECY_LOST, STORY_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
@@ -251,7 +252,9 @@ const PROPHECY_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#temple_errand'] },
+          templateId: BURNED_HAND_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 45,
           priority: 0.85,
           seedLabel: 'A man with a burned hand is asking for shelter, as the blind seer said he would',

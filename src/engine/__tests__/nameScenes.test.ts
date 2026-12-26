@@ -57,6 +57,21 @@ describe('an earned name brings the scene written for it', () => {
     expect(new Set(state.pendingEncounterSeeds!.map(seed => seed.templateId)).size).toBe(2);
   });
 
+  it('does not call a second mortal to a scene the player has already read', () => {
+    const state = world(['stone.positive']);
+    const { graph } = state;
+    graph.addNode({ id: 'other', type: 'actor', name: 'Taven', properties: { actorType: 'individual' } });
+    graph.addEdge({ id: 'thread-2', source: GOD, target: 'other', type: 'thread', properties: {} });
+    graph.addEdge({ id: 'has-2', source: 'other', target: 'trait.reputation.stone.positive', type: 'has_trait', properties: { level: 1 } });
+    expect(noteEarnedNames(state)).toBe(true);
+    const [first] = state.pendingEncounterSeeds!;
+    state.pendingEncounterSeeds = [];
+    state.tick += NAME_SCENE_MIN_TICKS_APART;
+    noteEarnedNames(state);
+    const second = state.pendingEncounterSeeds!.find(seed => seed.targetAgentId !== first.targetAgentId);
+    expect(second?.templateId).not.toBe(first.templateId);
+  });
+
   it('brings nothing for strength alone, for half of a pair of names, or for a mortal the god does not hold', () => {
     expect(noteEarnedNames(world(['power.renown']))).toBe(false);
     expect(noteEarnedNames(world(['veil.positive']))).toBe(false);

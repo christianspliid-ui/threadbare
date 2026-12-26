@@ -27,6 +27,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { SOMEBODY_KNOCKS_ID } from './name-sequels';
 import { ACCEPT_LOST, OATH_LOST, WITHDRAWN_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
@@ -317,7 +318,9 @@ const ACCEPT_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#company_errand'] },
+          templateId: SOMEBODY_KNOCKS_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 20,
           priority: 1.0,
           seedLabel: 'The warlord has gone to war with the next valley',

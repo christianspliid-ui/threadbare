@@ -23,6 +23,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { UNPAID_RENT_ID } from './name-sequels';
 import { OLDER_CLAIM_LOST, TRANSFORMING_CLAIM_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
@@ -259,7 +260,9 @@ const OLDER_CLAIM_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
+          templateId: UNPAID_RENT_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 50,
           priority: 1.2,
           seedLabel: 'The grain-sellers have stopped paying rent on the granary field',
@@ -286,7 +289,9 @@ const OLDER_CLAIM_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          query: { kind: 'encounter_template', tags: ['#fellowship_errand'] },
+          templateId: UNPAID_RENT_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 50,
           priority: 1.0,
           seedLabel: 'The grain-sellers have stopped paying rent on the granary field',

@@ -23,6 +23,7 @@
  * - The step-1 prose is re-voiced so the mortal does it, not the god.
  */
 
+import { THE_OTHER_SHOULDER_ID } from './name-sequels';
 import { DUEL_LOST, DECLINE_LOST } from './reputation-loss-endings';
 import type { UnifiedActionTemplate, ActionStep, ActionStepBranch } from '../../types/unifiedAction';
 import type {
@@ -234,7 +235,9 @@ const DUEL_AFTERMATH = {
         },
         {
           kind: 'encounter_seed' as const,
-          encounterFamily: 'iron.rivalry_arc',
+          templateId: THE_OTHER_SHOULDER_ID,
+          targetAgentId: '$actor',
+          inheritContext: true,
           delayTicks: 40,
           priority: 0.8,
           seedLabel: 'The young challenger has won a first real bout, and told everyone whose advice it was',

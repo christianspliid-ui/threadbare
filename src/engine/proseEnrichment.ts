@@ -829,6 +829,9 @@ export function resolveEncounterTitle(
   }
 }
 
+/** Text after which the next word opens a sentence: nothing, a line break, or a full stop and a space. */
+const SENTENCE_START = /(?:^|\n|[.!?]["'”’)]?\s+)["“]?$/u;
+
 /**
  * Resolve all placeholders in a prose template using narrative context.
  *
@@ -996,9 +999,12 @@ export function enrichProse(
   // A *missing block* is a caller that did not thread a bundle (every non-encounter path)
   // — strip silently, same as `{intel:*}` without a view. Only a key missing from a block
   // that exists is the authoring error worth warning about.
-  result = result.replace(/\{cast:([A-Za-z0-9_.-]+)\}/g, (_match, key: string) => {
+  result = result.replace(/\{cast:([A-Za-z0-9_.-]+)\}/g, (_match, key: string, offset: number, whole: string) => {
     const member = ctx.cast?.[key];
-    if (member) return member.name;
+    // Some people are only ever called by their trade ("the Sage"), which has to open a sentence as "The Sage".
+    if (member) {
+      return SENTENCE_START.test(whole.slice(0, offset)) ? member.name.charAt(0).toUpperCase() + member.name.slice(1) : member.name;
+    }
     if (ctx.cast && import.meta.env?.DEV) {
       console.warn(`[enrichProse] {cast:${key}} — no such key in this encounter's support bundle.`);
     }

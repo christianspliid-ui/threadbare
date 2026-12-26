@@ -868,6 +868,12 @@ describe('enrichProse — scene cast placeholders (THR-696)', () => {
       .toBe('Captain Merrow watches Harried Courier.');
   });
 
+  it('opens a sentence with a capital when the person is only known by a trade', () => {
+    const ctx = createMinimalContext({ cast: { sage: { name: 'the Sage', role: 'scholar', reused: false } } });
+    expect(enrichProse('{cast:sage} sat down. "{cast:sage} is tired," said {cast:sage}.\n\n{cast:sage} left.', ctx))
+      .toBe('The Sage sat down. "The Sage is tired," said the Sage.\n\nThe Sage left.');
+  });
+
   it('strips an undeclared key and warns — an authoring error, not a runtime state', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const ctx = createMinimalContext({ cast });
