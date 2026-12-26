@@ -27,6 +27,9 @@ import { useCallback, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Tooltip } from '../../../shared/Tooltip';
 import { ReachIcon } from '../../../icons';
+import { Icon } from '../../../shared/Icon';
+import { CARD_JOB_DISPLAY } from '../../../../data/nudge-card-display';
+import { NUDGE_FLOOR_STAGED_HOVER } from '../../../../data/nudge-stage-content';
 import { ReachStanding } from '../../../shared/ReachStanding';
 import { OddsPips } from '../../../shared/OddsPips';
 import { FORECAST_TIER_COLORS } from '../../../shared/CardFace';
@@ -103,6 +106,8 @@ export interface NudgeReadingMarksProps {
   /** Forecast with nothing selected, for the "was …" read. */
   baseForecast: EncounterStageForecastModel;
   forecastMoved: boolean;
+  /** A staged card floors the step; the floor mark is drawn beside the odds. */
+  floorStaged?: boolean;
   designerView: boolean;
   /** The acting mortal's name, so the skill word says whose it is. */
   actorName?: string;
@@ -140,6 +145,7 @@ export function NudgeReadingMarks({
   forecast,
   baseForecast,
   forecastMoved,
+  floorStaged,
   designerView,
   actorName,
 }: NudgeReadingMarksProps) {
@@ -222,6 +228,15 @@ export function NudgeReadingMarks({
         >
           <ForecastWedge tier={forecast.tier} word={forecast.word} />
         </Tooltip>
+        {/* 2026-12-26 — the wedge counts clean wins. A staged floor card (Soft Landing)
+            does not move it, so its own mark stands beside the odds, word in the hover. */}
+        {floorStaged && (
+          <Tooltip label={CARD_JOB_DISPLAY.floor.label} desc={NUDGE_FLOOR_STAGED_HOVER}>
+            <span data-testid="nudge-floor-staged" style={{ display: 'inline-flex', cursor: 'help' }}>
+              <Icon name={CARD_JOB_DISPLAY.floor.iconName} size="floor" label={CARD_JOB_DISPLAY.floor.label} />
+            </span>
+          </Tooltip>
+        )}
         {forecastMoved && (() => {
           // 2026-12-26 — the mark alone on the title row, its sentence in the hover (and
           // on the hand bar, where the hand is played). The whole sentence here wrapped

@@ -340,7 +340,8 @@
         "The Doom shows the days left at this pace as a number and arrives with the Mandate. Each mortal you hold shows a quintessence meter and, once it is above zero, the chance that the next lost story is the last; a scene shows the same chance under At stake.",
         "Hovering anywhere on a scene card says what it does and what it costs. Picking a card no longer moves the hand or the Play button.",
         "Small untruths fixed: the name you type is the name you go by, no fixed text calls every mortal \"she\", and a loss summary no longer says none of your cards were on it after you played some.",
-        "The map no longer blinks: it redrew every town and road about once a game day, and now redraws only the place marks. The Mandate bar draws its fill, and the scene deck is named apart from the cards you play on the map. After the agent players: the Walk button starts a walk, a cast's result carries the card's name, a place's pay reads +5, and a card's hover opens below it, off the story."
+        "The map no longer blinks: it redrew every town and road about once a game day, and now redraws only the place marks. The Mandate bar draws its fill, and the scene deck is named apart from the cards you play on the map. After the agent players: the Walk button starts a walk, a cast's result carries the card's name, a place's pay reads +5, and a card's hover opens below it, off the story.",
+  "A story a scene promises comes back as that mortal's next scene instead of after unrelated ones, and the fire's clue has its scene, The Carved Peg. A deed says how many points it gave the Mandate, and a card that makes a step safe shows a mark beside the odds."
       ],
       "aimed": [
         "agent-verdict",

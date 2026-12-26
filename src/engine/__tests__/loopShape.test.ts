@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { buildLoops, verdict, ageShape, bindingOfferTicks, tierTicks, RETURN_DELAYS } from '../../../scripts/loop-model';
-import { storyBreathForHeld, RETURN_DELAY_MAX_TICKS, STORY_BREATH_MIN_TICKS, STORY_BREATH_MAX_TICKS, CHAPTER_SPACING_TICKS, CHAPTER_STORY_TICKS } from '../../data/loop-shape';
+import { storyBreathForHeld, heldSequelDelayTicks, FIRST_THREAD_TEMPLATE_PREFIX, RETURN_DELAY_MAX_TICKS, STORY_BREATH_MIN_TICKS, STORY_BREATH_MAX_TICKS, CHAPTER_SPACING_TICKS, CHAPTER_STORY_TICKS } from '../../data/loop-shape';
 import { TICKS_PER_DAY } from '../../data/attention-constants';
 
 describe('the loop model', () => {
@@ -54,5 +54,26 @@ describe('the loop model', () => {
 
   it('nothing planted waits longer than a season to come back', () => {
     for (const [name, ticks] of Object.entries(RETURN_DELAYS)) expect(ticks, name).toBeLessThanOrEqual(RETURN_DELAY_MAX_TICKS);
+  });
+});
+
+describe('a held mortal\'s promised story is her next chapter', () => {
+  const base = { authoredDelayTicks: 36, breathTicks: 12, targetIsHeld: true, templateId: 'rival.strike.sequel', isAppointment: false };
+
+  it('holds the authored delay under her story breath', () => {
+    expect(heldSequelDelayTicks(base)).toBe(12);
+  });
+
+  it('keeps a shorter authored delay, and the authored one when the breath is unknown', () => {
+    expect(heldSequelDelayTicks({ ...base, authoredDelayTicks: 5 })).toBe(5);
+    expect(heldSequelDelayTicks({ ...base, breathTicks: 0 })).toBe(36);
+  });
+
+  it('leaves alone a mortal nobody holds, the First\'s own thread and an appointment', () => {
+    expect(heldSequelDelayTicks({ ...base, targetIsHeld: false })).toBe(36);
+    expect(heldSequelDelayTicks({ ...base, templateId: `${FIRST_THREAD_TEMPLATE_PREFIX}patron.rent_day` })).toBe(36);
+    expect(heldSequelDelayTicks({ ...base, isAppointment: true })).toBe(36);
+    expect(heldSequelDelayTicks({ ...base, templateId: undefined })).toBe(36);
+    expect(heldSequelDelayTicks({ ...base, authoredDelayTicks: 96 })).toBe(96);
   });
 });

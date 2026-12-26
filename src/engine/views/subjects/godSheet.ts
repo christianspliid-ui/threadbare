@@ -55,7 +55,6 @@ import type { IconName } from '../../../data/icons/iconRegistry';
 import { landNameFor } from './landName';
 import type { SignaturePathState } from '../../../data/ascendant-bar-content';
 import { mandateDeedLine, mandateFillLine } from '../../../data/ascendant-bar-content';
-import { MANDATE_DEED_STRONG_POINTS } from '../../../data/game-config';
 import { mandateTrendOf } from '../../mandateLedger';
 import { measureWinPaths, WIN_PATHS_ENABLED, type WinPathId } from '../../winPaths';
 import { WIN_PATH_WORDS } from '../../../data/win-path-content';
@@ -589,7 +588,7 @@ export function selectMandateRow(gameState: GameState): MandateRowView | null {
   // cumulative 2%-of-the-world gate it used to, which read "Holding" for most of a run.
   const trend = mandateTrendOf(state.recentLedgerDelta);
   const recentDeedLines = (state.recentDeeds ?? []).map(d =>
-    mandateDeedLine(d.actorName, sphereWord(d.sphere), d.points >= MANDATE_DEED_STRONG_POINTS));
+    mandateDeedLine(d.actorName, sphereWord(d.sphere), d.points));
 
   const STAGE_LABELS = ['I', 'II', 'III'] as const;
 

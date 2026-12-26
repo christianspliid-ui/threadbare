@@ -14,7 +14,7 @@ import { sphereWord } from '../shared/formatEssence';
 import type { SphereName } from '../../types';
 import { sphereHasAscendantCard } from '../../engine/views/subjects/godSheet';
 import { MANDATE_RAISED_BY_LINE, MANDATE_RECENT_DEEDS_HEADING, mandateDeedLine } from '../../data/ascendant-bar-content';
-import { MANDATE_DEED_STRONG_POINTS, MANDATE_RECENT_DEEDS_KEPT } from '../../data/game-config';
+import { MANDATE_RECENT_DEEDS_KEPT } from '../../data/game-config';
 import type { RaceLeverView, RaceView } from '../../engine/views/subjects/godSheet';
 import { RaceForecastLine, RaceLeverLine } from './RaceForecast';
 
@@ -47,7 +47,7 @@ const STAGE_ORDER: MandateStage[] = ['setup', 'escalation', 'culmination'];
  * ref router (Law 21); a nameless record reads the fallback line as plain text.
  */
 function DeedLine({ deed }: { deed: MandateDeedRecord }) {
-  const line = mandateDeedLine(deed.actorName, sphereWord(deed.sphere), deed.points >= MANDATE_DEED_STRONG_POINTS);
+  const line = mandateDeedLine(deed.actorName, sphereWord(deed.sphere), deed.points);
   const name = deed.actorName?.trim();
   if (!name || !line.startsWith(name)) return <>{line}</>;
   return (

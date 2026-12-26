@@ -268,7 +268,7 @@ import { FIRST_THREAD_SCENES } from './first-thread-stories';
 import { PROMISED_SEQUELS } from './encounters/promised-sequels';
 import { KEPT_PROMISES } from './encounters/kept-promises';
 import { COURTYARD_SEQUELS } from './encounters/courtyard-sequels';
-import { RIVAL_STRIKES } from './encounters/rival-strikes';
+import { RIVAL_STRIKES, STRIKE_SEQUELS } from './encounters/rival-strikes';
 import { WORK_CLIMAXES } from './encounters/work-climaxes';
 import { ENEMY_RETURNS } from './encounters/enemy-returns';
 import { WORK_OPENINGS } from './encounters/work-openings';
@@ -6599,6 +6599,7 @@ const RAW_UNIFIED_ACTION_TEMPLATES: UnifiedActionTemplate[] = [
   ...KEPT_PROMISES,
   ...COURTYARD_SEQUELS,
   ...RIVAL_STRIKES,
+  ...STRIKE_SEQUELS,
   // 2026-12-09 — a big work's deciding hour, staged by `undertakingClimax.ts` only.
   ...WORK_CLIMAXES,
   ...ENEMY_RETURNS,

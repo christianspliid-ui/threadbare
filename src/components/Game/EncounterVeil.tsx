@@ -2485,6 +2485,7 @@ export function EncounterVeil({
                 forecast={nudgeHand.forecast}
                 baseForecast={nudgeHand.baseForecast}
                 forecastMoved={nudgeHand.forecastMoved}
+                floorStaged={nudgeHand.floorStaged}
                 designerView={nudgeDesignerView}
                 actorName={model.header.agentName}
               />

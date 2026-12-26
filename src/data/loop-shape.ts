@@ -60,6 +60,47 @@ export function storyBreathForHeld(mortalsHeld: number): number {
 export const RETURN_DELAY_MAX_TICKS = 96;
 
 /**
+ * A story a scene promised to a mortal the god holds comes back as her next chapter, not
+ * after two unrelated ones (agent players, 2026-12-26: "after a scene leaves me a hook,
+ * give me the next scene of that story"; Christian, 2026-12-09: chapters of different
+ * stories interleaved are "hard to follow"). The authored delay is held under her story
+ * breath, so the sequel takes the slot a drawn scene would have had: no chapter is added
+ * or lost. Not for the First's own thread (`first.` scenes, timed to the seasons), an
+ * appointment, which has its own day, a seed that names no scene, or a long delay
+ * (`HELD_SEQUEL_MAX_AUTHORED_TICKS`).
+ */
+export const HELD_SEQUEL_NEXT_CHAPTER: boolean = true;
+
+/**
+ * Only a named sequel written to come soon is brought forward. A longer delay is the
+ * point of its story ("at the next fork", "next season", a teacher met again), and a seed
+ * that names a family and no scene is a threat on its own clock.
+ */
+export const HELD_SEQUEL_MAX_AUTHORED_TICKS = 48;
+
+/** Scene ids of the First's own returning story; their delays are left as written. */
+export const FIRST_THREAD_TEMPLATE_PREFIX = 'first.';
+
+/**
+ * The delay a promised sequel waits: the authored one, or the held mortal's breath when
+ * that is shorter. A delay written shorter than the breath stays as written.
+ */
+export function heldSequelDelayTicks(args: {
+  authoredDelayTicks: number;
+  breathTicks: number;
+  targetIsHeld: boolean;
+  templateId?: string;
+  isAppointment: boolean;
+}): number {
+  const authored = Number.isFinite(args.authoredDelayTicks) ? args.authoredDelayTicks : 0;
+  if (!HELD_SEQUEL_NEXT_CHAPTER || !args.targetIsHeld || args.isAppointment) return authored;
+  if (!args.templateId || args.templateId.startsWith(FIRST_THREAD_TEMPLATE_PREFIX)) return authored;
+  if (authored > HELD_SEQUEL_MAX_AUTHORED_TICKS) return authored;
+  const breath = Number.isFinite(args.breathTicks) && args.breathTicks > 0 ? args.breathTicks : authored;
+  return Math.min(authored, breath);
+}
+
+/**
  * Binding offers stop when the age's autumn begins (Doom progress, `JOURNEY_TRIALS_PHASE_END`
  * is the same number): a mortal bound later has under ten days and too few stories for an arc.
  */

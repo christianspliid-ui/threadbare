@@ -681,6 +681,7 @@ export function NudgePhaseShell({
                 forecast={hand.forecast}
                 baseForecast={hand.baseForecast}
                 forecastMoved={hand.forecastMoved}
+                floorStaged={hand.floorStaged}
                 designerView={designerView}
               />
             </div>

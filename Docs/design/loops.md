@@ -28,7 +28,7 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 - **The Doom is the age's length.** Failures feed it, so its clock is set longer than the year. Anything that makes mortals fail more often shortens the game. See age-and-winning.
 - **Seasons are read off the Doom**, and the First's journey stages share the same marks (Call, Trials, Crisis, Ordeal, Return). Rungs, binding offers and the First's own chapters are timed to land inside those stages.
 - **Chapters are the god's attention.** One story is open at a time, and chapters start at one pace shared by every mortal held (the chapter clock), so more mortals means each one's story comes round less often, not a faster game.
-- **Returns must come back inside the age.** A sequel, an enemy coming back or a planted threat may wait one season at most (`RETURN_DELAY_MAX_TICKS`).
+- **Returns must come back inside the age.** A sequel, an enemy coming back or a planted threat may wait one season at most (`RETURN_DELAY_MAX_TICKS`). A named sequel written to come soon (`HELD_SEQUEL_MAX_AUTHORED_TICKS`) and promised to a held mortal waits no longer than her story breath, so it is her next chapter (`HELD_SEQUEL_NEXT_CHAPTER`, `heldSequelDelayTicks`); the First's own thread, appointments, family threats and long returns keep their written days.
 - **Each chapter ends with one decision on the map** (bind, lean a road, take a card, move, claim). See map-and-places and economy.
 - **The first map is quiet**: panels arrive one per story, and the god's own controls arrive as lessons (move, claim, tend, defend, seek), each when the one before is done, and the free pick of a second mortal after two of her stories (screens-and-text).
 

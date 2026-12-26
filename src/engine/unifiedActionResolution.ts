@@ -3575,7 +3575,7 @@ export function mandateDeedForChapter(
   const top = credits.reduce((best, c) => (c.points > best.points ? c : best), credits[0]);
   const total = credits.reduce((sum, c) => sum + c.points, 0);
   const strong = total >= MANDATE_DEED_STRONG_POINTS;
-  const detail = mandateDeedLine(actorName, sphereWord(top.sphere), strong);
+  const detail = mandateDeedLine(actorName, sphereWord(top.sphere), top.points);
   const change: EncounterAftermathChange = {
     id: `${action.actionId}:mandate_deed`,
     kind: 'shell_state',
@@ -3584,7 +3584,7 @@ export function mandateDeedForChapter(
     polarity: 'gain',
     category: 'boon',
     direction: 'gain',
-    // THR-2258 — the cluster reads the same threshold as the "far" in `detail`.
+    // THR-2258 — the cluster reads the deed's whole size; `detail` says the named sphere's points.
     magnitude: { ladder: 'mandate', band: strong ? 1 : 0, raw: total },
     stateNoun: { text: 'Mandate', tooltipId: 'ui.mandate_tracker' },
     storyWeight: 'beat',

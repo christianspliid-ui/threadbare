@@ -335,7 +335,7 @@ export const SPINE_BEAT_PRESENTATION: Readonly<Record<string, SpineBeatPresentat
     eyebrow: 'The First Word',
     title: 'The First Word',
     prose:
-      'Until now you have only watched. But a god is known by what it asks of the world. Choose your first word and let it fall into a mortal mind — not a command, but a pressure, a leaning, a dream they will mistake for their own. This is how gods are made: one whisper at a time.',
+      'A god is known by what it asks of the world. Choose your first word and let it fall into a mortal mind — not a command, but a pressure, a leaning, a dream they will mistake for their own. This is how gods are made: one whisper at a time.',
     cta: 'Speak',
   },
   'beat.spine.a_path_opens': {
