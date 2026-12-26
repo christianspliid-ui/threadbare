@@ -18,7 +18,7 @@ import { TICKS_PER_DAY } from '../../data/attention-constants';
 import { doomFloorMetAtTick } from '../doomClock';
 
 /** The hover's line; `{days}` is filled. */
-export const DOOM_DAYS_LEFT_HOVER = 'About {days} left at this pace. Each lost story quickens the pace.';
+export const DOOM_DAYS_LEFT_HOVER = 'About {days} left at this pace. Lost stories feed the clock.';
 
 export function doomDaysLeft(
   clock: DoomClockState | undefined,

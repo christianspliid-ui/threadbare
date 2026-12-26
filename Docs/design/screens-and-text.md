@@ -27,7 +27,7 @@ This page holds the rules. The references are live pages, and they win over this
 - **The always-on screen is a budget.** The game fills exactly one screen. Something always visible must say what it displaces. New panels arrive by use or one per story on the first map (loops).
 - **The scene screen** is where the core decision is made (scenes-and-cards); marks there are read dozens of times a game, so they come first.
 - **Prose** carries story, names and the choices themselves. Mechanics do not go in prose any more. The First's path still pulls her chapters, but no scene says so now (`FIRST_PATH_FIT_LINE_IN_STORY` off); it has no mark yet.
-- **A lesson's gift delivers itself** like an opening gift, at the moment the scene in front of it closes (`beatDeliversItself`); one that comes due on the open map waits behind its pill until then. Pool beats keep their pill.
+- **A lesson's gift waits behind its pill** (`LESSONS_DELIVER_THEMSELVES` off). Opening by itself at a scene's close was tried 2026-12-26 and all three agent players named the run of teaching pop-ups the worst part. Pool beats keep their pill too.
 - **Pictures** follow the card and scene art; every card, moment and place a player meets often should have one.
 
 ## Decided

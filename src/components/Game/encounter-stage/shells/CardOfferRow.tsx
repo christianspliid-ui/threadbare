@@ -10,6 +10,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { CardFace, type CardFaceModel } from '../../../shared/CardFace';
 import { Tooltip } from '../../../shared/Tooltip';
+import { sphereWord } from '../../../shared/formatEssence';
 import { gradientIndexForId } from '../../../../data/entity-visual-fallbacks';
 import { resolveEncounterImagePath } from '../../../../data/encounterImageResolver';
 import { CARD_JOB_DISPLAY, CARD_JOB_PICTURE_TAGS } from '../../../../data/nudge-card-display';
@@ -70,6 +71,21 @@ export function offeredCardFace(cardId: string, state: 'open' | 'taken' | 'passe
   } as CardFaceModel;
 }
 
+/**
+ * The hover of a whole offered card: what it does and what it costs, as in a scene hand.
+ * Agent players, round 8: two of three took a reward card blind. Never empty.
+ */
+export function offeredCardHover(cardId: string): string {
+  const member = nudgeCardMember(cardId);
+  const profile = PLAY_PROFILES[cardId];
+  if (!member || !profile) return '';
+  const job = cardJob(profile);
+  const mark = job === 'other' ? undefined : CARD_JOB_DISPLAY[job];
+  const cost = Math.max(0, profile.essenceCost ?? 0) * NUDGE_ESSENCE_COST_SCALE;
+  const price = cost > 0 ? `Costs ${cost}${member.sphere ? ` ${sphereWord(member.sphere)}` : ''} essence.` : 'Free.';
+  return [mark?.desc, profile.effectLine, price].filter((part): part is string => Boolean(part && part.trim())).join(' ');
+}
+
 export interface CardOfferRowProps {
   readonly offer: CardOffer;
   /** The card already taken from this offer, when one was. */
@@ -104,7 +120,9 @@ export function CardOfferRow({ offer, takenCardId, onTake }: CardOfferRowProps) 
       </Tooltip>
       <div style={{ display: 'flex', gap: OFFER_CARD_GAP_PX, alignItems: 'stretch' }}>
         {faces.map((face) => (
-          <CardFace key={face.id} model={face} designerView={designerView} onToggle={() => onTake(offer.id, face.id)} />
+          <Tooltip key={face.id} label={face.name} desc={offeredCardHover(face.id)} fit focusable={false}>
+            <CardFace model={face} designerView={designerView} onToggle={() => onTake(offer.id, face.id)} />
+          </Tooltip>
         ))}
       </div>
     </section>
