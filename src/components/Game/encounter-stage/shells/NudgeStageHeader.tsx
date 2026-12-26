@@ -42,6 +42,7 @@ import {
   FORECAST_TIER_LADDER,
   NUDGE_FACTOR_KIND_TAGS,
   NUDGE_HEADER_TEST_LABEL,
+  NUDGE_ODDS_DIFFICULTY_LINE,
   FORECAST_TIER_CHANCE_WORDS,
   nudgeHeaderActorShortName,
   SCENE_KEYS_ON_SCREEN,
@@ -209,7 +210,16 @@ export function NudgeReadingMarks({
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: READING_LABEL_GAP_PX, flexShrink: 0 }}>
         {/* The chance wedge (Christian, 2026-12-11): the mark on screen, the
             odds word and its chance in the hover. It refills as the hand moves the tier. */}
-        <Tooltip id={`ui.forecast.${forecast.tier}`}>
+        {/* 2026-12-26 — the hover says how hard the test itself is: a mortal strong in one
+            skill and weak in another showed the same odds on two scenes and nothing said why
+            (agent players, round 7: "there must be a hidden difficulty rating"). A word in
+            the hover, no second scale on the row (2026-10-04). */}
+        <Tooltip
+          id={`ui.forecast.${forecast.tier}`}
+          {...(testPanel.difficultyWord
+            ? { desc: `${NUDGE_ODDS_DIFFICULTY_LINE(testPanel.difficultyWord, skillOwner)} ${getUITooltip(`ui.forecast.${forecast.tier}`)?.desc ?? ''}`.trim() }
+            : {})}
+        >
           <ForecastWedge tier={forecast.tier} word={forecast.word} />
         </Tooltip>
         {forecastMoved && (() => {

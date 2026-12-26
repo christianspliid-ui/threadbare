@@ -112,7 +112,7 @@ describe('THR-2265 · mandateNamed', () => {
 });
 
 describe('THR-2265 · the rail row arrives with the first mention', () => {
-  it('(a) a credited chapter before the Seat brings the Mandate at that chapter, alone; Doom stays queued', () => {
+  it('(a) a credited chapter before the Seat brings the Mandate at that chapter, and the Doom with it (2026-12-26)', () => {
     // Notables is ready and due on the same chapter close: the Mandate is this chapter's arrival.
     const beats = ['beat.spine.opening', 'beat.spine.the_first_word'];
     const before = makeState({ tick: 18, resolvedBeats: beats, chapterAt: [14] });
@@ -127,20 +127,21 @@ describe('THR-2265 · the rail row arrives with the first mention', () => {
     expect(l.arrived.notables).toBeUndefined();
     const read = selectOpeningReveal(after, { ledger: l });
     expect(read.rows.mandate).toEqual({ revealed: true, reason: 'queued', readyReason: 'mandate_named' });
-    expect(read.rows.doom).toEqual({ revealed: false, reason: 'waiting:beat.spine.the_seat' });
+    expect(l.arrived.doom).toBe(20);
+    expect(read.rows.doom).toEqual({ revealed: true, reason: 'queued', readyReason: 'mandate_named' });
   });
 
-  it('(b) the Seat first, no credit yet: the Mandate arrives on the Seat render, ahead of Doom and Rivals', () => {
+  it('(b) the Seat first, no credit yet: the Mandate and the Doom arrive on the Seat render, ahead of Investiture and Rivals', () => {
     // An arrival just happened (tick 15), so nothing else is due on tick 16.
     let l: OpeningArrivalLedger = { arrived: { chapter_ledger: 15 }, lastArrivalTick: 15 };
     const seat = makeState({ tick: 16, resolvedBeats: ['beat.spine.opening', MANDATE_NAMED_GIFT_BEAT] });
     const ready = readyQueuedSurfaces(selectOpeningReveal(seat));
     expect(ready).toEqual(expect.arrayContaining(['doom', 'mandate', 'investiture']));
     l = releaseOpeningArrivals(l, ready, at(16));
-    expect(Object.keys(l.arrived).sort()).toEqual(['chapter_ledger', 'mandate']);
+    expect(Object.keys(l.arrived).sort()).toEqual(['chapter_ledger', 'doom', 'mandate']);
     expect(l.arrived.mandate).toBe(16);
     const read = selectOpeningReveal(seat, { ledger: l });
-    expect(read.queued[0]).toBe('doom');
+    expect(read.queued[0]).toBe('investiture');
     expect(read.rows.rivals.revealed).toBe(false);
   });
 
@@ -152,12 +153,12 @@ describe('THR-2265 · the rail row arrives with the first mention', () => {
     expect(releaseOpeningArrivals(l, ready, at(20, [15]))).toBe(l); // a chapter before the arrival does not count
     expect(releaseOpeningArrivals(l, ready, at(21, [20]))).toBe(l);
     l = releaseOpeningArrivals(l, ready, at(22, [20, 21]));
-    expect(l.arrived.doom).toBe(22);
+    expect(l.arrived.investiture).toBe(22);
   });
 
   it('a first-render seed with the Mandate ready is not an arrival burst', () => {
     const l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ['doom', 'mandate'], at(16));
-    expect(Object.keys(l.arrived)).toEqual(['mandate']);
+    expect(Object.keys(l.arrived).sort()).toEqual(['doom', 'mandate']);
   });
 });
 
