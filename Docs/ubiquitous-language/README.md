@@ -13,7 +13,7 @@ Do not load this file whole: it is 46 KB. Search it for the term you need (`grep
 | Shard | Content | Content-adjacent |
 |---|---|---|
 | [Cosmology.md](./Cosmology.md) | Reaches, Spheres, Foundation/Creation, Tradition, domain capability, prerequisites | ✅ |
-| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar, Cast range, Circle of influence, Held ground, Lesson, Claimed place | ✅ |
+| [Agents.md](./Agents.md) | Agent, Actor, Ascendant, The First, Rite of the Thread, The God's Mark, Faction, Realm, Pulling seat, Congregation, Fringe, Monster, Rival, Thread, Avatar, Cast range, Circle of influence, Held ground, Lesson, Anchor, Claimed place | ✅ |
 | [Encounters.md](./Encounters.md) | Encounter, Template, UAT, Aftermath, Reaction, Seed, Hidden Mark, Awareness | ✅ |
 | [Traits.md](./Traits.md) | Trait, Trait Category, Destiny, Trait Ref, TraitPredicate, Trait Hook, Visibility — plus the attachment layer: Attachment, Effect, Power, Spell, Bestowal, Innate Power, Temper, Strained | ✅ |
 | [Prose.md](./Prose.md) | IPK, Enrichment Placeholder, Resolver, Strata, Narrative Lexicon, Chronicle | ✅ |
@@ -84,6 +84,7 @@ Do not load this file whole: it is 46 KB. Search it for the term you need (`grep
 - **[Avatar](./Agents.md#avatar)** — a physical Ascendant manifestation connected via `avatar_of` edge
 - **[Cast range](./Agents.md#cast-range)** — how far from the god's presence a card lands: touch (default), near, far, anywhere
 - **[Circle of influence](./Agents.md#circle-of-influence)** — the hexes around the god's presence where its cards land harder for a held mortal; grows with the places held, up to a ceiling set by the god's rung
+- **[Anchor](./Agents.md#anchor)** — something the god has invested in (a claimed place, a bound mortal) that gives sight and a place to cast from
 - **[Lesson](./Agents.md#lesson)** — one step in the order the god's own controls arrive, opened by doing the one before
 - **[Held ground](./Agents.md#held-ground)** — a place held for the god and the hexes beside it; a held mortal's story step there is easier
 - **[Claimed place](./Agents.md#claimed-place)** — a place the god has made its own, which pays essence every day and which a rival god can contest and desecrate
@@ -303,4 +304,4 @@ Do not load this file whole: it is 46 KB. Search it for the term you need (`grep
 
 ---
 
-*Census: 7 shards, **255 terms: 250 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 73, Encounters 69, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **255 of 255**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*
+*Census: 7 shards, **256 terms: 251 canonical, 2 deprecated, 1 rejected, 1 proposed, 1 retired**; per-shard: Agents 74, Encounters 69, Graph 26, Cosmology 30, Traits 23, Process 20, Prose 14; index coverage: **256 of 256**. Machine-checked by `src/data/__tests__/ulReadmeCensus.test.ts` (THR-2271; the self-detecting guard THR-959 asked for) — it counts `**Status:**` lines and `### ` headings, and diffs shard headings against index rows both directions with `slugifyHeading`. Seat a term, index it in the same commit, and edit these numbers to what the test reports.*

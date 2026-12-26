@@ -449,6 +449,8 @@ for (const seed of seeds) {
     seed, play, ranTo, seconds: Math.round((Date.now() - started) / 1000),
     held: held.size, lost: ends.size, firstLost: firstId ? ends.has(firstId) : false,
     scenes, heldSteps, cardsPlayed, cardsWon: (state.wonCardIds ?? []).length, groundShown, onHeldGround, placesHeld: heldPlaces(state.graph, state.ascendantId).length, circle: readCircleGrowth(state), rung: state.godProgression?.rung ?? 0, circleLog, lessons: lessonsTaken,
+    // Anchors (2026-12-22): how much of the map is in sight now, and has ever been seen.
+    sight: (() => { const all = [...(state.visibilityMap?.values() ?? [])]; const n = Math.max(1, all.length); return { hexes: all.length, visible: Number((all.filter(v => v.state === 'visible').length / n).toFixed(2)), seen: Number((all.filter(v => v.state !== 'unexplored').length / n).toFixed(2)) }; })(),
     pace: {
       stepsBySeason, seasonEndedAtTick, rungOpenedAtTick: state.godProgression?.rungOpenedTick ?? {},
       doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(doomFed.toFixed(1)), doomCardsPlayed, marksAtTick,
