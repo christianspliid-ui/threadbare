@@ -82,8 +82,8 @@ export const MEASURED = {
   dominionStandard: 5,
   /** Places counting for Dominion on day 24 for a player who claims every two days (`--claim 14 --claimEvery 24`): 14, 12; pools empty by winter. */
   dominionFocused: 13,
-  /** Held mortals lost in an age, standard player, six worlds on the final numbers (seeds 42, 99, 7, 1, 2, 3): 5 of 18 (1 of 18 before the wear retune of 2026-12-22). Target a quarter to a third. */
-  mortalsLostShare: 5 / 18,
+  /** Held mortals lost in an age, standard player, six worlds on the final numbers (seeds 42, 99, 7, 1, 2, 3): 7 of 18 on 2026-12-26 with `HELD_STORY_WORST_STEP_FLOOR` 0.3 (13 of 18 that day before the floor, once reputation scenes were held back; 5 of 18 after the wear retune of 2026-12-22). Target a quarter to a third. */
+  mortalsLostShare: 7 / 18,
   /** Share of rolls with cards played that the cards turned: 17/52, 14/42, 14/49. */
   cardsTurnedShare: 0.31,
   /** Pools' fill at the end of spring, summer, autumn and the age: 0.23, 0.33, 0.43, 0.53. */
