@@ -775,6 +775,9 @@ export const WHISPER_UNSETTLED_NEXT_STEP_SENTENCE =
 
 // ─── Reading the hand (2026-12-06) ─────────────────────────────────
 
+/** Leads the odds hover on the scene's title row: how hard the step is, apart from who attempts it. */
+export const NUDGE_ODDS_DIFFICULTY_LINE = (difficultyWord: string, actorName?: string): string =>
+  `The test itself is ${difficultyWord.toLowerCase()}${actorName ? `; the odds weigh it against ${actorName}'s skill` : ''}.`;
 /** Beside the bar's odds when the staged cards leave the odds where they were. */
 export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
 /** Heads the reach mark in the scene's title row: what this step tests. */
@@ -799,3 +802,6 @@ export function nudgeHeaderActorShortName(name: string | undefined): string {
 export function nudgeHandSharedHintLine(hint: string): string {
   return `Every card here: ${hint.charAt(0).toLowerCase()}${hint.slice(1)}`;
 }
+
+/** Hover on the floor mark beside the odds while a floor card (Soft Landing) is staged. */
+export const NUDGE_FLOOR_STAGED_HOVER = 'With your card, a loss on this step ends as a win at a price. Only a disaster still loses it.';

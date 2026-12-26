@@ -13,6 +13,8 @@ import { outcomeVerdict } from '../../aftermathWords';
 import { openingColorationReach } from '../../openingColoration';
 import type { WorldGraph } from '../../graph';
 import type { GameState } from '../../../types/gameState';
+import { CHORES_WEAR_MORTALS, chancePercent, storyRiskOf } from '../../lossWear';
+import { isRoutineTemplate } from '../../attentionCadence';
 import type { SphereName } from '../../../types/index';
 import { enrichProse, gatherNarrativeContext, resolveEncounterTitle } from '../../proseEnrichment';
 import { followsFromHeader } from './followsFromHeader';
@@ -424,7 +426,9 @@ function buildNarrative(
   if (recall) paragraphs.unshift(autoLinkNarrative('para-first-path', recall, linkEntries));
   // THR-2156 — any other chapter of hers the path pulls says so on its opening step,
   // in the same slot ("Fits the reader of secrets."). The recall chapter never doubles up.
-  const fit = recall
+  // 2026-12-26 — off (`FIRST_PATH_FIT_LINE_IN_STORY`): as the story's first paragraph
+  // it read as "a label that fell into the story" (agent players, rounds 5 and 7).
+  const fit = recall || !FIRST_PATH_FIT_LINE_IN_STORY
     ? null
     : firstPathFitFor(graph, args.gameState?.ascendantId, activeAction, {
       reach: template.reach,
@@ -1046,7 +1050,48 @@ export function buildFalloutPreview(
     });
   }
 
+  // 2026-12-26 — the other thing a loss can take: the mortal's story itself. Shown only
+  // when the roll's own chance is above zero (agent players, round 7: a lost scene put
+  // Thorne one loss from death and "At stake" had listed only Reputation).
+  const storyChip = storyAtStake(args);
+  if (storyChip) fallout.push(storyChip);
+
   return fallout;
+}
+
+/**
+ * Whether a chapter the First's path pulls opens with "Fits the reader of secrets." as
+ * its first paragraph. Off since 2026-12-26: a system's label in the story's own voice.
+ * God's Will still shows the line on its options, where it is a reason to pick one.
+ */
+export const FIRST_PATH_FIT_LINE_IN_STORY = false;
+
+/**
+ * The story chip: the mortal's quintessence meter and the chance as a number, the sentence
+ * in its hover. No word on screen: "story" also names the chapter being played.
+ */
+export const STORY_AT_STAKE_LABEL = '{percent}%';
+export const STORY_AT_STAKE_HOVER =
+  'If this story is lost, there is about a {percent}% chance it is {actor}\'s last. Lost stories wear a mortal down; won ones mend. A disaster takes more.';
+
+function storyAtStake(args: BuildUnifiedEncounterStageModelArgs): EncounterStageFalloutModel | null {
+  try {
+    const { gameState, activeAction, template } = args;
+    if (!gameState || activeAction.resolved) return null;
+    if (!CHORES_WEAR_MORTALS && isRoutineTemplate(template.id)) return null;
+    const risk = storyRiskOf(gameState, activeAction.actorId);
+    if (!risk || !(risk.nextLossChance > 0)) return null;
+    const percent = String(chancePercent(risk.nextLossChance));
+    const actor = gameState.graph.getNode(activeAction.actorId)?.name ?? 'this mortal';
+    return {
+      kind: 'story',
+      label: STORY_AT_STAKE_LABEL.replace('{percent}', percent),
+      quintessenceRatio: risk.ratio,
+      hover: STORY_AT_STAKE_HOVER.replace('{percent}', percent).replace('{actor}', actor),
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ─── Main Builder ─────────────────────────────────────────────────

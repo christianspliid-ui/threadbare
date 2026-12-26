@@ -173,6 +173,111 @@
           "findings": ["Lost twice on Favorable and felt the cards were pointless", "\"Mirael thinks less of Mirael now\" in the ring fight's aftermath", "A lost claim followed at once by \"A long work comes to its hour\" for the same claim", "A loss still paid a Mandate boon"]
         }
       ]
+    },
+    {
+      "round": 6,
+      "date": "2026-12-21",
+      "build": "Distinct scene cards, a deck that grows, held ground and the god's circle",
+      "commit": "607fe16",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Ondra, four scenes won and three lost, god ascended as The Watching Hand, Mandate 27%",
+          "best": "The Low Field: the frost warning and the headman's offer came back as a barn in a flood field; \"Somebody kept a place for her at it... now it shows.\"",
+          "worst": "Read the Threads: a wall of empire names and the Singularity, Mandate and Chronicle in one sentence, right after falling for Ondra.",
+          "wouldQuit": "Nearly at the history page after the opening.",
+          "findings": ["\"Ondra's deed raised your Mandate far\" while the bar did not move", "A vision or memory scene grabbed the screen when she clicked Ledger or Needs you", "A result screen for a step she never saw, played while she was in a vision", "The scene said Lost while the map tag said wavered"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Thorne, three scenes won and one lost, one broke unseen, a wellspring claimed and lost, Mandate 7%",
+          "best": "The card hand in a chapter: odds bands on hover, Floor and No disaster on the cards, and The Men Who Paid calling back the bolt he restored.",
+          "worst": "A run of Journey visions with no visible effect while essence sat full and the Mandate stuck at 7% beside \"Doom lands first\".",
+          "wouldQuit": "At the third Journey vision in a row, summer of year 1.",
+          "findings": ["No number for how near the Doom is", "Fated, the best odds, is grey while Favorable is green", "A held wellspring was contested and desecrated off screen with no warning", "Tutorial hovers call Thorne \"she\"", "\"Until now you have only watched\" after four scenes of played cards"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Spring of year 1 with Mirael, two scenes won and four lost, a Seat taken, Mandate 7% to 13%",
+          "best": "The Call: Mirael feels warmth with no fire near and knows someone is watching.",
+          "worst": "Losing The Writ and The Story Got Here First back to back on Heart, her lowest reach, without seeing what the cards did.",
+          "wouldQuit": "At the second loss in a row, about action 95; first near-quit at the history page.",
+          "findings": ["A green pie with four cards still broke", "A card won into the deck left \"Your cards\" unchanged", "Scenes kept testing her lowest reach", "Seven pools arriving one by one with no word why"]
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "date": "2026-12-24",
+      "build": "One-year age, loops that fit it, the god's controls as lessons",
+      "commit": "9a45130",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra, four scenes won (three at a price), none lost, Mandate 27%",
+          "best": "Tell Me First: the headman climbs to her hut with a jug because of what she said at the feast; \"I'd buy the game for that scene.\"",
+          "worst": "The start of summer: \"Doom lands first\", a vague journey vision and the Pressure Front box, three in a row she could not picture or act on.",
+          "wouldQuit": "At the Gathering Forces box at the start of summer.",
+          "findings": ["The secret vision says \"a scroll in a ruin, or a dying stranger, or a pattern\" and never picks one", "\"Fits the voice in the wilderness.\" opened a chapter like a fallen label", "A line about an altar in a scene with no altar", "\"Your cards turned it\" followed at once by \"your cards did not move the choice\"", "Reward cards join the deck but never show under Your cards"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Thorne, two scenes won and two lost, worn thin, Mandate 13%",
+          "best": "The Men Who Paid: caused by his own opening choice, a named enemy, and \"your cards turned it: without them it was lost\".",
+          "worst": "Forge New Tools: his worst skill at one in ten, a callback that made no sense, and a loss that put his life at risk unwarned.",
+          "wouldQuit": null,
+          "findings": ["No doom clock, though Borrowed Time is paid in doom", "Losing could end the mortal, but At stake named only Reputation", "\"A generation has passed\" on a forging scene in the same spring as the ruling", "Soft Landing guarantees the step while the dial still says one in four", "A clumsy saboteur is sent for as the Steadfast Builder"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Thorne, three scenes won and three lost, Mandate 13%",
+          "best": "The Men Who Paid: short, from the very first choice, and the cards turned it. \"That is the game the store page promised.\"",
+          "worst": "The Stone's Judgement, right after the opening: a long page about a famous builder, not the saboteur he picked, and then a loss.",
+          "wouldQuit": "At the Road of Trials vision at the start of summer, about 70 actions in.",
+          "findings": ["The first full chapter was about the wrong man", "Two pop-ups call Thorne \"she\"", "Pressed Walk and another scene took over", "Warned twice that another loss could end Thorne, then lost and nothing ended", "Grey for the best odds looks switched off"]
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "date": "2026-12-26",
+      "build": "What can end your game, cards that say what they do, a map that no longer blinks",
+      "commit": "7ee528f",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Ondra and a second mortal, two scenes won and one lost, Mandate 13%",
+          "best": "Tell Me First: \"She still eats alone. A few people have started nodding to her at the well.\"",
+          "worst": "The map between scenes: one teaching pop-up after another, each handing her a card with a grand name and no reason to use it.",
+          "wouldQuit": "On the map right after Tell Me First, with four cards she did not understand and a goal bar that was not moving.",
+          "findings": ["Nothing on the map says what to do next to move the Mandate", "A second mortal's binding rite showed another face and told another person's story", "A reward card had no hover", "Cards and the play button slid below the panel after step 1", "One lost scene gave three scars and a 5% chance of her last story"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Thorne, four scenes and none lost, Mandate 17%",
+          "best": "The Men Who Paid, and the odds dial that gives a real frequency on hover.",
+          "worst": "Four teaching pop-ups in a row, a pause on every arrival, and a Move he could not follow.",
+          "wouldQuit": "Mildly, at the pop-up chain right after naming himself.",
+          "findings": ["The red pips and 4% under At stake never said what they are a percent of", "Free cards have no visible downside, so the choice is to select everything free", "Mandate rose for spending, not for choosing well", "Places: 5 reads as a count and is income", "First Devotion's result is titled Consecrate a Source", "The Seat went to a town he never chose"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Mirael, four scenes won and one lost, Mandate 13%",
+          "best": "Smoke Under the Door: his own loud cards caused the fire, and \"Pegs can be traced.\"",
+          "worst": "The fifteen minutes after it: a Walk pop-up whose button did nothing, a lore wall, a memory screen, two claim-a-place pop-ups, and an unrelated exam.",
+          "wouldQuit": "Nearly, right after the fire scene, in the run of pop-ups and map waiting.",
+          "findings": ["Nothing followed the hook the fire scene left", "The Walk button on The God Walks only closes it", "A card's hover covered the story text three times", "Ascendant read as the mortal for half the session", "The same sentence about the Castren in two unrelated scenes"]
+        }
+      ]
     }
   ]
 }

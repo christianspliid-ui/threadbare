@@ -41,6 +41,8 @@ import {
 import type { AgentStrategicSummary } from '../../engine/strategicPresentation';
 import type { AppointmentBadgeModel } from './appointmentBadgeModel';
 import type { EncounterStakesRowLine } from './encounterStakesRows';
+import type { StoryRisk } from '../../engine/lossWear';
+import { StoryMeter } from './StoryMeter';
 import { STRATEGIC_BADGE_BG_OPACITY } from '../../engine/strategicPresentation';
 import { THREAD_PIP_LABEL } from '../../data/frame-content';
 
@@ -250,6 +252,8 @@ interface ThreadsPanelProps {
    * resolves, until the next encounter replaces it.
    */
   encounterStakesLines?: Map<string, EncounterStakesRowLine>;
+  /** 2026-12-26: how near each held mortal's story is to ending (`storyRiskOf`), by agent id. */
+  storyRisks?: Map<string, StoryRisk>;
   /**
    * Sustained-control rows from `getSustainedControlNodes`. THR-418 — renders Hexes
    * and Sources sections in the right-bar plus a folded "claim status" line on
@@ -288,6 +292,8 @@ interface CompactThreadRowProps {
   appointmentBadge?: AppointmentBadgeModel;
   /** THR-1727: the row's stakes line (live) or result line (resolved), if any. */
   encounterStakesLine?: EncounterStakesRowLine;
+  /** 2026-12-26: the row's quintessence meter, for a mortal the god holds. */
+  storyRisk?: StoryRisk;
   /** THR-664: pending encounter notifications anchored to this row, if any. */
   encounterBadge?: EncounterBadgeModel;
   /** Opens the encounter modal for the badge's primary notification. */
@@ -466,6 +472,7 @@ function CompactThreadRow({
   strategicSummary,
   appointmentBadge,
   encounterStakesLine,
+  storyRisk,
   encounterBadge,
   onOpenEncounterBadge,
   tugBadge,
@@ -722,6 +729,11 @@ function CompactThreadRow({
             {/* Sphere icon — agents only */}
             {node.category === 'agent' && sphere && (
               <SphereIcon sphere={sphere} size={16} />
+            )}
+
+            {/* 2026-12-26: how much of this mortal is left, and the chance a loss ends it. */}
+            {node.category === 'agent' && storyRisk && (
+              <StoryMeter risk={storyRisk} name={node.name} />
             )}
           </div>
 
@@ -1162,6 +1174,7 @@ export const ThreadsPanel = React.memo(function ThreadsPanel({
   agentStrategicSummaries,
   appointmentBadges,
   encounterStakesLines,
+  storyRisks,
   encounterBadges,
   onOpenEncounterBadge,
   tugBadges,
@@ -1335,6 +1348,7 @@ export const ThreadsPanel = React.memo(function ThreadsPanel({
                             strategicSummary={node.category === 'agent' ? agentStrategicSummaries?.get(node.id) : undefined}
                             appointmentBadge={node.category === 'agent' ? appointmentBadges?.get(node.id) : undefined}
                             encounterStakesLine={node.category === 'agent' ? encounterStakesLines?.get(node.id) : undefined}
+                            storyRisk={node.category === 'agent' ? storyRisks?.get(node.id) : undefined}
                             encounterBadge={node.category === 'agent' ? encounterBadges?.get(node.id) : undefined}
                             onOpenEncounterBadge={onOpenEncounterBadge}
                             tugBadge={node.category === 'agent' ? tugBadges?.get(node.id) : undefined}

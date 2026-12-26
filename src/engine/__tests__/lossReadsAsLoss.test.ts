@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { foldGrowthOnLoss, LOSS_GROWTH_ROW_ID, LOSS_GROWTH_ROW_TITLE } from '../aftermathWords';
-import { WORN_ROW_ID, WORN_ROW_LINES, STORY_ENDING_BELOW_RATIO, wornRowFor } from '../lossWear';
+import { WORN_ROW_ID, WORN_ROW_LINES, wornRowFor } from '../lossWear';
 import type { EncounterAftermathChange } from '../../types/unifiedAction';
 
 const grew = (reach: string, beat = false): EncounterAftermathChange => ({
@@ -39,11 +39,13 @@ describe('foldGrowthOnLoss', () => {
 
 describe('wornRowFor', () => {
   it('is a cost row that names the mortal, and warns once another loss can end the story', () => {
-    const wearing = wornRowFor('agent_t', 'Thorne', 0.9);
+    const wearing = wornRowFor('agent_t', 'Thorne', 0);
     expect(wearing.id).toBe(WORN_ROW_ID);
     expect(wearing.polarity).toBe('loss');
     expect(wearing.detail).toBe(WORN_ROW_LINES.wearing.replace('{actor}', 'Thorne'));
-    const thin = wornRowFor('agent_t', 'Thorne', STORY_ENDING_BELOW_RATIO - 0.1);
-    expect(thin.detail).toBe("Thorne is worn thin. Another loss could end Thorne's story.");
+    const thin = wornRowFor('agent_t', 'Thorne', 0.25);
+    expect(thin.detail).toBe("Thorne is worn down. One more lost story has a 25% chance of being Thorne's last.");
+    // A real chance never prints as 0%.
+    expect(wornRowFor('agent_t', 'Thorne', 0.004).detail).toContain('a 1% chance');
   });
 });

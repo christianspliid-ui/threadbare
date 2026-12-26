@@ -30,6 +30,7 @@ import { createSignifierMesh } from './scene/SignifierMesh';
 import { createPaintedGroundMesh, bakePaintedGround, type PaintedGroundPicture } from './scene/PaintedGroundMesh';
 import { createLocationIconMesh, scaleFarLandmarks, LOCATION_ICON_THRESHOLD } from './scene/LocationIconMesh';
 import { createLandmarkCanvasCache, farLandmarkBoost } from './scene/LandmarkMarks';
+import { useStableByContent } from '../../lib/stableByContent';
 import { createSettlementModelMesh, disposeSettlementModelMesh } from './scene/SettlementModelMesh';
 import type { LocationNode } from './scene/LocationIconMesh';
 import { createAgentSpriteMesh, loadAgentPortraits, tickAvatarPulse, updateZoomVisibility } from './scene/AgentSpriteMesh';
@@ -114,6 +115,7 @@ import {
 import type { ZoomTier } from './scene/ZoomVisibilityMatrix';
 import {
   buildOriginalColorCache,
+  isLayerVisibleForHex,
 } from './scene/FogCulling';
 import { getActivePalette, resolveTerrainSymbolStyle } from './palette/activePalette';
 import { capitalInk } from './scene/borderInk';
@@ -686,11 +688,21 @@ export const LENS_LAYER_FACTORIES = {
 
 const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
   function HexMapV2(
-    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, godsCircle = null, heldGround = null, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
+    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection: realmProjectionProp, realmHolderIndex: realmHolderIndexProp, areaProjection: areaProjectionProp, locations: locationsProp, anomalies: anomaliesProp, roadPaths: roadPathsProp, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, godsCircle = null, heldGround = null, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef    = useRef<HTMLCanvasElement>(null);
+
+    // The inputs the whole scene is built from keep their identity while their content is
+    // unchanged (`stableByContent.ts`): the host hands each back as a new object whenever the
+    // world's structure counter moves, and every such object used to rebuild the scene.
+    const realmProjection = useStableByContent(realmProjectionProp);
+    const realmHolderIndex = useStableByContent(realmHolderIndexProp);
+    const areaProjection = useStableByContent(areaProjectionProp);
+    const locations = useStableByContent(locationsProp);
+    const anomalies = useStableByContent(anomaliesProp);
+    const roadPaths = useStableByContent(roadPathsProp);
 
     // Worldgen data refs — available for scene setup (Plan 03-02+ will use these for river/lake rendering)
     const riverPathsRef = useRef<RiverPath[]>(riverPaths ?? []);
@@ -741,6 +753,17 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     const dominionDropLayerRef = useRef<DominionDropLayer | null>(null);
     // Bumped after every scene build so incremental layers re-attach to the new scene.
     const [sceneEpoch, setSceneEpoch] = useState(0);
+    /** Bumped when the place layers alone were rebuilt, so their zoom and cover effects re-apply. */
+    const [locationsEpoch, setLocationsEpoch] = useState(0);
+    /** Moves whenever the scene or its place layers were rebuilt. */
+    const placeLayersEpoch = sceneEpoch + locationsEpoch;
+    /** The latest place list, for the scene build and the place-layer rebuild. */
+    const locationsRef = useRef(locations);
+    locationsRef.current = locations;
+    /** The list the place layers were last built from. */
+    const locationsBuiltRef = useRef<typeof locations>(undefined);
+    /** Set by the scene build: disposes and rebuilds the place layers in the live scene. */
+    const rebuildLocationLayersRef = useRef<(() => void) | null>(null);
 
     // Thread line and activity icon layer refs (Attention UI)
     const threadLineLayerRef = useRef<ThreadLineLayer | null>(null);
@@ -1176,6 +1199,9 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         const w = width  || 800;
         const h = height || 600;
         hexScene = createHexScene(canvas, w, h);
+        // How many times the whole map scene has been built this session. A rebuild blanks
+        // every town and road for a moment, so it should happen only when the map itself changes.
+        container.dataset.sceneBuilds = String(Number(container.dataset.sceneBuilds ?? '0') + 1);
         const { renderer, scene, camera } = hexScene;
 
         cameraRef.current = camera;
@@ -1344,8 +1370,8 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         // Build set of hex keys that have centered (full/medium) location icons.
         // Signifiers on these hexes are hidden to avoid overlapping with the location art.
         const centeredLocationHexes = new Set<string>();
-        if (locations) {
-          for (const loc of locations) {
+        if (locationsRef.current) {
+          for (const loc of locationsRef.current) {
             const iconDef = LOCATION_ICON_REGISTRY[loc.locationType as keyof typeof LOCATION_ICON_REGISTRY];
             if (iconDef && CENTERED_SIZE_CLASSES.has(iconDef.sizeClass)) {
               centeredLocationHexes.add(hexKey(loc.hexCol, loc.hexRow));
@@ -1367,65 +1393,126 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         // Build location icon sprites — settlement and landmark icons (Plan 06-01)
         // Renders at RENDER_ORDER.LOCATIONS (8), above signifiers.
         // Hidden by default; visible only at regional+ zoom (k >= LOCATION_ICON_THRESHOLD).
-        let locationGroup: THREE.Group | null = null;
-        if (locations && locations.length > 0) {
-          // THR-1902: a capital's ring takes the ink of the Realm claiming its hex.
-          const unheldInk = getActivePalette().borderInkUnheld;
-          const capitalInkAt = realmProjection
-            ? (col: number, row: number): string | null => {
-                const realmId = realmProjection.hexRealmId.get(`${col},${row}`);
-                return realmId ? capitalInk(realmHolderIndex?.get(realmId) ?? -1, unheldInk) : null;
+        // The place layers (icons, painted landmarks, rarity marks, names, city models) are
+        // built by a function of their own: the world's places change about once a game day
+        // (a waypoint comes and goes, a lair is cleared, a hamlet is founded), and a change
+        // there now rebuilds these layers alone instead of the whole scene.
+        const disposeLocationLayers = () => {
+          for (const group of [locationGroupRef.current, farLandmarkGroupRef.current]) {
+            if (!group) continue;
+            scene.remove(group);
+            for (const child of group.children) {
+              if (child instanceof THREE.Sprite) {
+                (child.material as THREE.SpriteMaterial).map?.dispose();
+                child.material.dispose();
               }
-            : undefined;
-          // On the painted map the named places are painted landmarks; the big ones go
-          // into their own group so they can be drawn from far away too.
-          const farLandmarks = getActivePalette().paintedGround ? new THREE.Group() : null;
-          locationGroup = createLocationIconMesh(
-            locations,
-            capitalInkAt,
-            farLandmarks ? { cache: landmarkCacheRef.current, farGroup: farLandmarks } : undefined,
-          );
-          scene.add(locationGroup);
-          locationGroup.visible = false; // Hidden until zoom reaches regional tier
-          if (farLandmarks) {
-            scene.add(farLandmarks);
-            farLandmarks.visible = false; // Shown by the zoom effect below
+            }
           }
-          farLandmarkGroupRef.current = farLandmarks;
+          locationGroupRef.current = null;
+          farLandmarkGroupRef.current = null;
+          if (locationRaritySignifierLayerRef.current) {
+            scene.remove(locationRaritySignifierLayerRef.current.signifierGroup);
+            locationRaritySignifierLayerRef.current.dispose();
+            locationRaritySignifierLayerRef.current = null;
+          }
+          if (settlementModelGroupRef.current) {
+            scene.remove(settlementModelGroupRef.current);
+            disposeSettlementModelMesh(settlementModelGroupRef.current);
+            settlementModelGroupRef.current = null;
+          }
+        };
+        const buildLocationLayers = () => {
+          const locations = locationsRef.current;
+          let locationGroup: THREE.Group | null = null;
+          if (locations && locations.length > 0) {
+            // THR-1902: a capital's ring takes the ink of the Realm claiming its hex.
+            const unheldInk = getActivePalette().borderInkUnheld;
+            const capitalInkAt = realmProjection
+              ? (col: number, row: number): string | null => {
+                  const realmId = realmProjection.hexRealmId.get(`${col},${row}`);
+                  return realmId ? capitalInk(realmHolderIndex?.get(realmId) ?? -1, unheldInk) : null;
+                }
+              : undefined;
+            // On the painted map the named places are painted landmarks; the big ones go
+            // into their own group so they can be drawn from far away too.
+            const farLandmarks = getActivePalette().paintedGround ? new THREE.Group() : null;
+            locationGroup = createLocationIconMesh(
+              locations,
+              capitalInkAt,
+              farLandmarks ? { cache: landmarkCacheRef.current, farGroup: farLandmarks } : undefined,
+            );
+            scene.add(locationGroup);
+            locationGroup.visible = false; // Hidden until zoom reaches regional tier
+            if (farLandmarks) {
+              scene.add(farLandmarks);
+              farLandmarks.visible = false; // Shown by the zoom effect below
+            }
+            farLandmarkGroupRef.current = farLandmarks;
 
-          const rarityLayer = createLocationRaritySignifierLayer(locations);
-          scene.add(rarityLayer.signifierGroup);
-          rarityLayer.signifierGroup.visible = false;
-          locationRaritySignifierLayerRef.current = rarityLayer;
+            // A place under the uncharted cover is not drawn. `useFogCulling` re-runs only
+            // when the cover changes, so new sprites take the cover as it stands now.
+            if (fogEnabledRef.current && visibilityMapRef.current) {
+              for (const child of locationGroup.children) {
+                const key = (child.userData as { hexKey?: string }).hexKey;
+                if (!key) continue;
+                child.visible = isLayerVisibleForHex(visibilityMapRef.current.get(key)?.state ?? 'unexplored', 'location');
+              }
+            }
 
-          // Derive location label data from location nodes
-          const labelData: LocationLabelData[] = locations.map(loc => ({
-            id: `loc-${loc.hexCol}-${loc.hexRow}-${loc.name}`,
-            ...(loc.id ? { nodeId: loc.id } : {}),
-            name: loc.name,
-            hexCol: loc.hexCol,
-            hexRow: loc.hexRow,
-            importance: LOCATION_IMPORTANCE_MAP[loc.locationType as keyof typeof LOCATION_IMPORTANCE_MAP] ?? 'small',
-            locationType: loc.locationType,
-            // THR-1960: the icon pass draws no undiscovered anomaly, so neither does its name
-            ...(loc.isAnomalyLocation && !loc.discoveredByExploration ? { hidden: true } : {}),
-          }));
-          setLocationLabels(labelData);
-        } else {
-          locationRaritySignifierLayerRef.current = null;
-          setLocationLabels([]);
-        }
-        locationGroupRef.current = locationGroup;
+            const rarityLayer = createLocationRaritySignifierLayer(locations);
+            scene.add(rarityLayer.signifierGroup);
+            rarityLayer.signifierGroup.visible = false;
+            locationRaritySignifierLayerRef.current = rarityLayer;
 
-        // Build 3D city models — for city/capital locations (asynchronous, fail-soft)
-        // Renders at same zoom tier as location icons (regional+).
-        // Group is added to scene immediately; GLTF instances appear once loaded.
-        // The painted map draws settlements as landmarks instead (see above).
-        if (locations && locations.length > 0 && !farLandmarkGroupRef.current) {
-          const settlementModelGroup = createSettlementModelMesh(locations, scene);
-          settlementModelGroup.visible = false; // Hidden until zoom reaches regional tier
-          settlementModelGroupRef.current = settlementModelGroup;
-        }
+            // Derive location label data from location nodes
+            const labelData: LocationLabelData[] = locations.map(loc => ({
+              id: `loc-${loc.hexCol}-${loc.hexRow}-${loc.name}`,
+              ...(loc.id ? { nodeId: loc.id } : {}),
+              name: loc.name,
+              hexCol: loc.hexCol,
+              hexRow: loc.hexRow,
+              importance: LOCATION_IMPORTANCE_MAP[loc.locationType as keyof typeof LOCATION_IMPORTANCE_MAP] ?? 'small',
+              locationType: loc.locationType,
+              // THR-1960: the icon pass draws no undiscovered anomaly, so neither does its name
+              ...(loc.isAnomalyLocation && !loc.discoveredByExploration ? { hidden: true } : {}),
+            }));
+            setLocationLabels(labelData);
+          } else {
+            locationRaritySignifierLayerRef.current = null;
+            setLocationLabels([]);
+          }
+          locationGroupRef.current = locationGroup;
+
+          // Build 3D city models — for city/capital locations (asynchronous, fail-soft)
+          // Renders at same zoom tier as location icons (regional+).
+          // Group is added to scene immediately; GLTF instances appear once loaded.
+          // The painted map draws settlements as landmarks instead (see above).
+          if (locations && locations.length > 0 && !farLandmarkGroupRef.current) {
+            const settlementModelGroup = createSettlementModelMesh(locations, scene);
+            settlementModelGroup.visible = false; // Hidden until zoom reaches regional tier
+            settlementModelGroupRef.current = settlementModelGroup;
+          }
+          locationsBuiltRef.current = locations;
+        };
+        buildLocationLayers();
+        rebuildLocationLayersRef.current = () => {
+          // The new layers take the old ones' zoom state at once, so no frame draws
+          // without them; the zoom and cover effects then re-apply on `placeLayersEpoch`.
+          const shown = {
+            icons: locationGroupRef.current?.visible,
+            far: farLandmarkGroupRef.current?.visible,
+            rarity: locationRaritySignifierLayerRef.current?.signifierGroup.visible,
+            models: settlementModelGroupRef.current?.visible,
+          };
+          disposeLocationLayers();
+          buildLocationLayers();
+          if (locationGroupRef.current && shown.icons !== undefined) locationGroupRef.current.visible = shown.icons;
+          if (farLandmarkGroupRef.current && shown.far !== undefined) farLandmarkGroupRef.current.visible = shown.far;
+          if (locationRaritySignifierLayerRef.current && shown.rarity !== undefined) {
+            locationRaritySignifierLayerRef.current.signifierGroup.visible = shown.rarity;
+          }
+          if (settlementModelGroupRef.current && shown.models !== undefined) settlementModelGroupRef.current.visible = shown.models;
+        };
 
         // Build agent sprites — single sprite per agent with material swap (Plan 06-04)
         // Renders at RENDER_ORDER.AGENTS (9), above location icons.
@@ -1861,15 +1948,9 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
               child.material.dispose();
             }
           }
-          // Dispose location icon sprite materials and textures
-          if (locationGroup) {
-            for (const child of locationGroup.children) {
-              if (child instanceof THREE.Sprite) {
-                (child.material as THREE.SpriteMaterial).map?.dispose();
-                child.material.dispose();
-              }
-            }
-          }
+          // Dispose the place layers (icons, landmarks, rarity marks, city models)
+          rebuildLocationLayersRef.current = null;
+          disposeLocationLayers();
           // Dispose army and battle indicator layers
           if (armyLayerRef.current) {
             armyLayerRef.current.dispose();
@@ -1949,7 +2030,17 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     // animation state (prevPositions, animStates, trailGroup) and preventing movement
     // animations from ever triggering.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tiles, cols, rows, seed, riverPaths, realmProjection, realmHolderIndex, areaProjection, locations, anomalies, roadPaths]);
+    // `locations` is left out too: the place layers follow it by themselves (the effect below).
+    }, [tiles, cols, rows, seed, riverPaths, realmProjection, realmHolderIndex, areaProjection, anomalies, roadPaths]);
+
+    // ── Places changed: rebuild their layers alone ──
+    // Declared after the scene effect, so a commit that rebuilds the scene has already
+    // drawn the new list and this one finds nothing to do.
+    useEffect(() => {
+      if (!rebuildLocationLayersRef.current || locationsBuiltRef.current === locations) return;
+      rebuildLocationLayersRef.current();
+      setLocationsEpoch(epoch => epoch + 1);
+    }, [locations]);
 
     // The zoom as last applied, for readers outside React's render (THR-1899).
     const zoomStateRef = useRef({ k: zoomK, tier: zoomTier });
@@ -2034,7 +2125,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
     useZoomLayerVisibility({
       zoomTier,
       zoomK,
-      sceneEpoch,
+      sceneEpoch: placeLayersEpoch,
       groups: {
         signifiers: signifierGroupRef,
         locations: locationGroupRef,
@@ -2057,7 +2148,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
       if (!far) return;
       far.visible = ZOOM_VISIBILITY_MATRIX.landmarks[zoomTier];
       scaleFarLandmarks(far, farLandmarkBoost(zoomK));
-    }, [zoomTier, zoomK, sceneEpoch]);
+    }, [zoomTier, zoomK, placeLayersEpoch]);
 
     // ── Far landmarks under the uncharted cover: a place nobody has seen is not drawn ──
     useEffect(() => {
@@ -2069,7 +2160,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
         child.visible = !fogEnabled || !visibilityMap
           || (visibilityMap.get(hexKey)?.state ?? 'unexplored') !== 'unexplored';
       }
-    }, [visibilityMap, fogEnabled, sceneEpoch]);
+    }, [visibilityMap, fogEnabled, placeLayersEpoch]);
 
     // ── Anomaly shimmer/halo zoom sync — same visibility tier as locations ──
     useEffect(() => {
@@ -2079,14 +2170,14 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
       const visible = locGroup?.visible ?? false;
       anomalyLayer.shimmerGroup.visible = visible;
       anomalyLayer.haloGroup.visible = visible;
-    }, [zoomTier, sceneEpoch]);
+    }, [zoomTier, placeLayersEpoch]);
 
     useEffect(() => {
       const rarityLayer = locationRaritySignifierLayerRef.current;
       const locGroup = locationGroupRef.current;
       if (!rarityLayer) return;
       rarityLayer.signifierGroup.visible = locGroup?.visible ?? false;
-    }, [zoomTier, sceneEpoch]);
+    }, [zoomTier, placeLayersEpoch]);
 
     // Reach-signature signifier zoom sync — same visibility tier as locations (THR-554)
     useEffect(() => {
@@ -2094,7 +2185,7 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
       const locGroup = locationGroupRef.current;
       if (!layer) return;
       layer.signifierGroup.visible = locGroup?.visible ?? false;
-    }, [zoomTier, sceneEpoch]);
+    }, [zoomTier, placeLayersEpoch]);
 
     // Toggle organic shore (coastline) mesh visibility
     useEffect(() => {

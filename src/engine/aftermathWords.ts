@@ -1155,8 +1155,10 @@ export const CAUSE_ALONE = (actorName: string): string => `${actorName} faced it
  * not the deciding one. "Faced it alone" there contradicted the essence the god paid.
  * 2026-12-16 — "your cards were on another step, and this one was faced alone" ran
  * three clauses on one "and"; the short form says the same.
+ * 2026-12-26 — "none of your cards were on it" read as "you played no cards" to a player
+ * who had played two on the step before (agent players, round 7). It now says where they were.
  */
-export const CAUSE_GOD_ELSEWHERE = 'none of your cards were on it';
+export const CAUSE_GOD_ELSEWHERE = 'your cards were on another step';
 /**
  * THR-2218 — on a chapter that was won, the step the god's hand was on, named in
  * its own sentence after the deciding step. "Your cards were on another step"
@@ -1275,6 +1277,10 @@ export function buildAftermathCauseLine(args: {
   // unless the cards decided its roll too.
   const sway = args.steps.find(step => step.cardSway)?.cardSway;
   if (!sway) return buildCauseLineCore(args);
+  // 2026-12-26 — "your cards did not move the choice" is dropped when the cards
+  // decided a roll in the same story: straight after "your cards turned it: without
+  // them it was lost" it read as the game contradicting itself (agent players, rounds 4 and 7).
+  if (sway === 'unmoved' && args.steps.some(step => step.cardSwing)) return buildCauseLineCore(args);
   const steps = args.steps.map(step => (step.cardSway && !step.cardSwing ? { ...step, godTouched: false } : step));
   return `${buildCauseLineCore({ ...args, steps })} ${CAUSE_CARD_SWAY[sway](args.actorName)}`;
 }
@@ -1378,7 +1384,7 @@ function costStepDetail(actorName: string, steps: readonly CauseLineStep[]): str
   if (!worst) return null;
   const noun = causeStepNoun(worst) ?? 'One part of it';
   if (worst.band === 'near_miss') {
-    return `${noun} nearly broke, and ${actorName} learned less from it than a clean win teaches.`;
+    return `${noun} nearly broke, so ${actorName} grew less than a clean win would have taught.`;
   }
   if (worst.band === 'failure') {
     return `${noun} failed, and ${actorName} won without what it would have brought.`;
@@ -1496,7 +1502,7 @@ export function priceRowFor(args: {
   // `mixed` draws as a cost chip too (`isCost`, buildAftermathConsequences.ts).
   if (args.changes.some(change => change.polarity === 'loss' || change.polarity === 'mixed')) return null;
   const detail = args.paidAtCostStep
-    ? `It took something out of ${args.actorName}, and ${args.actorName} learned less from it than a clean win teaches.`
+    ? `It took something out of ${args.actorName}, so ${args.actorName} grew less than a clean win would have taught.`
     : costStepDetail(args.actorName, args.steps ?? []);
   if (!detail) return null;
   const noun: EncounterAftermathConceptRef = {

@@ -192,6 +192,7 @@ import {
 import { HOMED_SURFACES, type HomedSurfaceKind, type StageHomedKind } from '../../data/homed-surfaces';
 import { selectEncounterBadges, type EncounterBadgeModel } from './encounterBadgeModel';
 import { selectEncounterStakesLines, stakesLineForNotification } from './encounterStakesRows';
+import { storyRiskOf, type StoryRisk } from '../../engine/lossWear';
 import { selectThreadTugBadges } from './threadTugBadgeModel';
 import {
   selectEntityNoticeBadges, buildRevealedNotices,
@@ -226,7 +227,9 @@ import {
   giftHoldingInterrupts,
   PLAYER_SURFACE_INTERRUPT_IDS,
   type GiftDelivery,
+  beatDeliversItself,
 } from './giftDelivery';
+import { LESSON_MOVE_BEAT_ID } from '../../data/lessons-content';
 import { installQuietWindowStamp } from './inputQuietWindow';
 import { getUnifiedTemplateById, UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import { preparePlayerCast, commitPlayerCast } from '../../engine/playerCastDispatch';
@@ -1512,6 +1515,22 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     [threadedNodes, gameState.unifiedActions, gameState.chapterArchive, gameState.tick],
   );
 
+  // 2026-12-26 — each held mortal's quintessence meter: how much is left and the chance
+  // that the next lost story is the last (the roll's own number, `storyRiskOf`).
+  const storyRisks = useMemo(
+    () => {
+      const out = new Map<string, StoryRisk>();
+      for (const n of threadedNodes) {
+        if (n.category !== 'agent') continue;
+        const risk = storyRiskOf(gameState, n.id);
+        if (risk) out.set(n.id, risk);
+      }
+      return out;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [threadedNodes, gameState.tick, runtime.worldVersion],
+  );
+
   // THR-665: the same treatment for thread tugs — the shaping-tier "about to
   // happen" signal. Replaces the map's tug vibration, which no player perceived.
   // Depends on the pool so an unaffordable tug renders as such.
@@ -2112,6 +2131,9 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     const pending = current?.ascendantBeats?.pending;
     if (!current || !pending || pending.kind !== 'delivery') {
       handleResolveBeat(chosenActionId);
+      // The walking lesson's button says "Walk": it starts a walk, so the next click on the
+      // map picks where to (agent players, round 8: the button only closed the window).
+      if (pending?.beatId === LESSON_MOVE_BEAT_ID) handleAvatarMoveClick();
       return;
     }
     const sourceTemplateId = sourceTemplateIdOf(pending.beatId);
@@ -2167,7 +2189,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       }
     }
     handleResolveBeat(chosenActionId);
-  }, [handleResolveBeat, setGameState, runtime]);
+  }, [handleResolveBeat, setGameState, runtime, handleAvatarMoveClick]);
 
   // Spine beats present modally so the opening is not missable; pool beats wait behind
   // the offer affordance. THR-1744: a gift waits while a journey vignette is pending, so
@@ -4218,7 +4240,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       pendingBeatId: pendingBeat?.beatId ?? null,
       // The offer of new mortals enters by itself at a quiet moment, as a gift does: left
       // behind the pill it held the one beat slot and nothing else could arrive.
-      isSpine: !!pendingBeat && (isSpineBeatId(pendingBeat.beatId) || pendingBeat.kind === 'companions'),
+      isSpine: beatDeliversItself(pendingBeat),
       isArrivalBeat: !!pendingBeat && isGiftHoldExempt(pendingBeat.beatId),
       suppressed: interruptsSuppressed,
       journeyVignettePending,
@@ -5161,6 +5183,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
               agentStrategicSummaries={agentStrategicSummaries}
               appointmentBadges={appointmentBadges}
               encounterStakesLines={encounterStakesLines}
+              storyRisks={storyRisks}
               encounterBadges={encounterBadges}
               handleOpenEncounterBadge={handleOpenEncounterBadge}
               tugBadges={tugBadges}

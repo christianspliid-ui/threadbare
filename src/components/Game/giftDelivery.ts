@@ -25,7 +25,9 @@ import {
   GIFT_HOLD_EXEMPT_BEAT_IDS,
   GIFT_HOLD_SURFACES,
   GIFT_QUIET_AFTER_INPUT_MS,
+  isSpineBeatId,
 } from '../../data/ascendant-beat-content';
+import { isLessonBeatId } from '../../data/lessons-content';
 
 export interface GiftDeliveryInput {
   pendingBeatId: string | null;
@@ -131,6 +133,24 @@ export function giftHoldingInterrupts(
     held.push(ANSWERING_CARD_SURFACE_ID);
   }
   return held;
+}
+
+/**
+ * Which pending beats enter by themselves at a quiet moment (`GiftDeliveryInput.isSpine`):
+ * the opening's gifts, the offer of new mortals (left behind the pill it held the one
+ * beat slot and nothing else could arrive) and, behind `LESSONS_DELIVER_THEMSELVES`, the lessons.
+ */
+/**
+ * Whether a lesson's gift opens by itself when the scene in front of it closes. Tried on
+ * 2026-12-26 because a lesson sat unseen as "after this" (agent players, round 7); off the
+ * same day: with it on, all three players of round 8 named the run of teaching pop-ups
+ * after a scene as the worst part of the game. A lesson waits behind its pill again.
+ * How the god's controls should be taught at all is Christian's open call.
+ */
+export const LESSONS_DELIVER_THEMSELVES = false;
+export function beatDeliversItself(pending: { beatId: string; kind?: string } | null): boolean {
+  if (!pending) return false;
+  return isSpineBeatId(pending.beatId) || pending.kind === 'companions' || (LESSONS_DELIVER_THEMSELVES && isLessonBeatId(pending.beatId));
 }
 
 /** True for Beat 0 and any other gift that opens at once regardless (THR-1716). */

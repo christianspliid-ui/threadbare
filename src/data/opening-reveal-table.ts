@@ -151,12 +151,15 @@ export const OPENING_REVEAL_TABLE: readonly OpeningRevealRow[] = [
   { surface: 'notables', trigger: gift('beat.spine.the_first_word'), newLabel: 'Notables' },
   { surface: 'reaches', trigger: gift('beat.spine.a_path_opens'), newLabel: 'your Reaches' },
   { surface: 'dominion', trigger: gift('beat.spine.a_path_opens'), newLabel: 'Dominion', arrivesWith: 'reaches' },
-  { surface: 'doom', trigger: gift('beat.spine.the_seat'), newLabel: 'Doom' },
   { surface: 'rivals', trigger: { kind: 'rival_acted' }, newLabel: 'Rivals' },
   // THR-2265: the Mandate arrives with its first mention — the Seat gift or the first
   // Aftermath that credits it — and jumps the queue, so the row is on screen when the
   // words "raised your Mandate" are.
   { surface: 'mandate', trigger: { kind: 'mandate_named' }, newLabel: 'Mandates', jumpsQueue: true },
+  // 2026-12-26: the Doom comes with the Mandate, the two clocks of one race. It waited
+  // for the Seat gift and then its turn behind five panels, while the rail already said
+  // "Doom lands first" and a card was priced in Doom (agent players, round 7).
+  { surface: 'doom', trigger: { kind: 'mandate_named' }, newLabel: 'Doom', arrivesWith: 'mandate' },
   { surface: 'investiture', trigger: gift('beat.spine.the_seat'), newLabel: 'Investiture' },
   { surface: 'lens_threads', trigger: gift('beat.spine.the_seat'), newLabel: 'the Threads lens' },
   { surface: 'world_soul', trigger: gift('beat.spine.a_path_opens'), newLabel: 'the World-Soul' },

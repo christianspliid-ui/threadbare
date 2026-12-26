@@ -297,7 +297,7 @@ export type EncounterAftermathDirection = 'gain' | 'loss' | 'opens';
 export interface EncounterAftermathMagnitude {
   /**
    * THR-2258 — `mandate` is the two-rung deed ladder (0 ordinary, 1 strong at
-   * `MANDATE_DEED_STRONG_POINTS`), so the row's "far" and its cluster read one value.
+   * `MANDATE_DEED_STRONG_POINTS`), so the row's cluster reads one value.
    */
   readonly ladder: 'growth' | 'reputation' | 'tally' | 'mandate';
   readonly band: number;

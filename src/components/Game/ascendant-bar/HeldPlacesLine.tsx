@@ -49,7 +49,7 @@ export function HeldPlacesLine({ line, onCenter }: HeldPlacesLineProps) {
             {p.icon
               ? <Icon name={p.icon} size="floor" decorative style={{ verticalAlign: '-0.125em' }} />
               : <span aria-hidden>◆</span>}
-            <span className={styles.heldPlacePay} style={p.state === 'desecrated' ? { textDecoration: 'line-through' } : undefined}>{p.pay}{p.state === 'contested' ? HELD_PLACE_CONTESTED_MARK : ''}</span>
+            <span className={styles.heldPlacePay} style={p.state === 'desecrated' ? { textDecoration: 'line-through' } : undefined}>+{p.pay}{p.state === 'contested' ? HELD_PLACE_CONTESTED_MARK : ''}</span>
           </button>
         </Tooltip>
       ))}

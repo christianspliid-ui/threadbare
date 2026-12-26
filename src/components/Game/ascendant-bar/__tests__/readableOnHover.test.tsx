@@ -219,6 +219,23 @@ const PANEL = {
 } as unknown as EncounterStageTestPanelModel;
 
 describe('forecast words (D5)', () => {
+  it('a staged floor card puts its mark beside the odds, and only then', () => {
+    const marks = (floorStaged: boolean) => (
+      <NudgeReadingMarks
+        testPanel={PANEL}
+        forecast={{ tier: 'doomed', word: 'Doomed', probability: 0.1 }}
+        baseForecast={{ tier: 'doomed', word: 'Doomed', probability: 0.1 }}
+        forecastMoved={false}
+        floorStaged={floorStaged}
+        designerView={false}
+      />
+    );
+    const { container, rerender } = render(marks(false));
+    expect(container.querySelector('[data-testid="nudge-floor-staged"]')).toBeNull();
+    rerender(marks(true));
+    expect(container.querySelector('[data-testid="nudge-floor-staged"]')).not.toBeNull();
+  });
+
   it('the dilemma pill hovers its own tier, and changes when the hand moves it', () => {
     const marks = (tier: (typeof FORECAST_TIERS)[number]) => (
       <NudgeReadingMarks

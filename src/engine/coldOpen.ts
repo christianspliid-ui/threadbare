@@ -291,6 +291,13 @@ export function applyRemembering(state: GameState, choice: RememberedChoice, see
         mortalTags: [...choice.fragment.tags, ...(drive?.tags ?? [])],
         personalitySeed: drive ? buildPersonalitySeed(choice.fragment, drive, hunger, seed) : identity.personalitySeed,
       };
+      // 2026-12-26 — a god with no name yet goes by the name it has just remembered,
+      // until it remembers what it is called now. Two agent players typed a name here
+      // and "stayed The Unnamed for the rest of the session".
+      const typed = choice.mortalName.trim();
+      if (identity.divineName === COLD_OPEN_UNNAMED && typed !== '' && typed !== COLD_OPEN_UNNAMED) {
+        next = { ...next, divineName: typed };
+      }
       line = line.replace('{mortalName}', choice.mortalName);
     } else if (choice.piece === 'drive') {
       const origin = originOf(identity.originFragmentId);
@@ -320,7 +327,7 @@ export function applyRemembering(state: GameState, choice: RememberedChoice, see
           });
         }
       }
-      if (choice.piece === 'name') state.graph.updateNode(node.id, { name: next.divineName });
+      if (next.divineName !== identity.divineName) state.graph.updateNode(node.id, { name: next.divineName });
     }
 
     const event: TickEvent = {

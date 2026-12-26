@@ -26,7 +26,8 @@ This page holds the rules. The references are live pages, and they win over this
 - **Every concept a player meets needs one name**, used in code, hovers and messages to Christian, with a word list entry in the build that adds it.
 - **The always-on screen is a budget.** The game fills exactly one screen. Something always visible must say what it displaces. New panels arrive by use or one per story on the first map (loops).
 - **The scene screen** is where the core decision is made (scenes-and-cards); marks there are read dozens of times a game, so they come first.
-- **Prose** carries story, names and the choices themselves. Mechanics do not go in prose any more.
+- **Prose** carries story, names and the choices themselves. Mechanics do not go in prose any more. The First's path still pulls her chapters, but no scene says so now (`FIRST_PATH_FIT_LINE_IN_STORY` off); it has no mark yet.
+- **A lesson's gift waits behind its pill** (`LESSONS_DELIVER_THEMSELVES` off). Opening by itself at a scene's close was tried 2026-12-26 and all three agent players named the run of teaching pop-ups the worst part. Pool beats keep their pill too.
 - **Pictures** follow the card and scene art; every card, moment and place a player meets often should have one.
 
 ## Decided
@@ -58,6 +59,6 @@ This page holds the rules. The references are live pages, and they win over this
 
 - Six of fifteen scales are still words only and the dot does six jobs (NEXT.md goal 7).
 - No check yet fails when a label repeats on one screen.
-- Lessons cover the god's map controls and binding. Doom, Mandate, Rivals and the panels still arrive by gift or by turn. Sight and casting from anchors (map-and-places) has no gift of its own; the Tend and bind gifts say it.
+- Lessons cover the god's map controls and binding. Rivals and the panels still arrive by gift or by turn; the Doom arrives with the Mandate, at its first mention, and shows the days left as a number. Sight and casting from anchors (map-and-places) has no gift of its own; the Tend and bind gifts say it.
 - Is a first ten minutes that is 97% reading a fault? Christian's call.
 - Many code comments still cite the retired "words, never numerals" laws; follow the 2026-12-11 rule.
