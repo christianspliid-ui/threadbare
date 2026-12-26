@@ -92,7 +92,7 @@ Fix when the screen is open anyway.
 - Rail and notices: "Needs you" rows stuck on "after this" for a season (a lesson opening by itself made the pop-up run worse, 12-26); upkeep is invisible.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: "your presence is not here" beside the god's marker (not traced); a lost claim followed at once by "A long work comes to its hour" for the same claim.
-- Round 8: the Walk button on The God Walks only closes it; a card's hover covers the story above it; cards slide below the panel after step 1; First Devotion's result is titled "Consecrate a Source"; "Places: 5" is income; the At stake meter needs its word nearer.
+- Round 8: cards slide below the panel after step 1; the At stake meter needs its word nearer; free cards show no downside.
 - "Raised your Mandate far" at 4 points, bar unmoved; "Until now you have only watched" after played scenes; map tag "wavered" beside a scene's Won or Lost.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.

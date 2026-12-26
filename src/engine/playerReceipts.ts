@@ -448,7 +448,9 @@ export function processPlayerReceipts(state: GameState, _ctx: PhaseContext): Pha
       id: `receipt_${action.actionId}`,
       actionId: action.actionId,
       templateId: action.templateId,
-      templateName: template.name,
+      // The name the player played it under (Law 14): the card says "First Devotion", so the
+      // result does too, not the template's own "Consecrate a Source" (agent players, round 8).
+      templateName: templateWord,
       targetId: action.targetId,
       targetName,
       sphere: template.sphereAffinity,

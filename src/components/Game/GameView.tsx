@@ -229,6 +229,7 @@ import {
   type GiftDelivery,
   beatDeliversItself,
 } from './giftDelivery';
+import { LESSON_MOVE_BEAT_ID } from '../../data/lessons-content';
 import { installQuietWindowStamp } from './inputQuietWindow';
 import { getUnifiedTemplateById, UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import { preparePlayerCast, commitPlayerCast } from '../../engine/playerCastDispatch';
@@ -2130,6 +2131,9 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     const pending = current?.ascendantBeats?.pending;
     if (!current || !pending || pending.kind !== 'delivery') {
       handleResolveBeat(chosenActionId);
+      // The walking lesson's button says "Walk": it starts a walk, so the next click on the
+      // map picks where to (agent players, round 8: the button only closed the window).
+      if (pending?.beatId === LESSON_MOVE_BEAT_ID) handleAvatarMoveClick();
       return;
     }
     const sourceTemplateId = sourceTemplateIdOf(pending.beatId);
@@ -2185,7 +2189,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       }
     }
     handleResolveBeat(chosenActionId);
-  }, [handleResolveBeat, setGameState, runtime]);
+  }, [handleResolveBeat, setGameState, runtime, handleAvatarMoveClick]);
 
   // Spine beats present modally so the opening is not missable; pool beats wait behind
   // the offer affordance. THR-1744: a gift waits while a journey vignette is pending, so

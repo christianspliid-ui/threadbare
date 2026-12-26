@@ -741,7 +741,7 @@ export function NudgePhaseShell({
                     alone: three agent players in a row could not tell what most cards do
                     ("I hovered over one card and got only a highlight"). The marks keep
                     their own hovers: the innermost trigger wins. */}
-                <Tooltip label={card.name} desc={cardWholeHoverLine(card)} fit focusable={false}>
+                <Tooltip label={card.name} desc={cardWholeHoverLine(card)} fit focusable={false} preferBelow>
                   <NudgeCard
                     card={card}
                     designerView={designerView}
