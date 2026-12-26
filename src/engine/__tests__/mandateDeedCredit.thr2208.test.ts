@@ -136,8 +136,8 @@ describe('THR-2208 — mandateDeedForChapter', () => {
     const state = makeState();
     const deed = mandateDeedForChapter(state, chapter({ mandateSphereSpend: { mind: 2 } }), { sphereAffinity: 'mind' }, 'Kael Thornweaver', 40);
     expect(deed?.credits[0]).toMatchObject({ sphere: 'mind', points: MANDATE_DEED_BASE_POINTS + 2 });
-    expect(deed?.change.detail).toBe("Kael Thornweaver's deed raised your Mandate in Mind.");
-    expect(deed?.change.detail).not.toMatch(/\d/);
+    // The row says the points (2026-12-26): "far" for 4 of 155 read as a lie beside the bar.
+    expect(deed?.change.detail).toBe(`Kael Thornweaver's deed raised your Mandate by ${MANDATE_DEED_BASE_POINTS + 2} in Mind.`);
   });
 
   it('an unthreaded mortal credits nothing', () => {
@@ -171,7 +171,8 @@ describe('THR-2208 — the Mandate folds deeds and reads the last day', () => {
     expect(row.trend).toBe('rising');
     expect(MANDATE_TREND_WORD[row.trend]).toBe('Rising');
     expect(INSPECTOR_WORDS.mandateTrend[row.trend]).toBe('Rising');
-    expect(row.recentDeedLines).toEqual(["Kael Thornweaver's deed raised your Mandate in Mind."]);
+    expect(row.recentDeedLines).toHaveLength(1);
+    expect(row.recentDeedLines[0]).toMatch(/^Kael Thornweaver's deed raised your Mandate by [\d.]+ in Mind\.$/);
 
     state = step(state, 40 + MANDATE_TREND_WINDOW_TICKS);
     expect(state.mandateState?.recentLedgerDelta).toBe(0);
@@ -180,11 +181,15 @@ describe('THR-2208 — the Mandate folds deeds and reads the last day', () => {
     expect(selectMandateRow(state)?.recentDeedLines).toHaveLength(1);
   });
 
-  it('a strong deed reads "far"', () => {
+  it('a deed line carries its points, never a word for their size', () => {
     let state = step(makeState(), MANDATE_BASELINE_SETTLE_TICK);
     const credits = mandateDeedCredit({ actorId: 'kael', chapterSphere: 'mind', band: 'critical_success', mandateSphereSpend: { mind: 4 }, primary: 'mind', secondary: 'spirit' });
     state = step(state, 40, { pendingMandateCredits: credits });
-    expect(selectMandateRow(state)?.recentDeedLines[0]).toBe("Kael Thornweaver's deed raised your Mandate far in Mind.");
+    const points = credits.reduce((sum, c) => sum + c.points, 0);
+    const line = selectMandateRow(state)?.recentDeedLines[0] ?? '';
+    expect(line).toMatch(/^Kael Thornweaver's deed raised your Mandate by [\d.]+ in Mind\.$/);
+    expect(line).not.toContain('far');
+    expect(points).toBeGreaterThan(0);
   });
 });
 
@@ -206,8 +211,8 @@ describe('THR-2208 — trend, window and lines', () => {
   });
 
   it('an empty mortal slot reads "A mortal bound to you"', () => {
-    expect(mandateDeedLine(undefined, 'Mind', false)).toMatch(/^A mortal bound to you/);
-    expect(mandateDeedLine('', 'Mind', false)).toMatch(/^A mortal bound to you/);
+    expect(mandateDeedLine(undefined, 'Mind', 1)).toMatch(/^A mortal bound to you/);
+    expect(mandateDeedLine('', 'Mind', 1)).toMatch(/^A mortal bound to you/);
   });
 
   it('the card hint is the plan\'s exact text', () => {

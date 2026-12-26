@@ -73,7 +73,7 @@ describe('THR-2139 — 3: no "at a price" without a named price', () => {
 
   it('an at-cost step keeps the existing price line', () => {
     const row = priceRowFor({ ...base, paidAtCostStep: true, steps: [step('success_at_cost')] });
-    expect(row?.detail).toContain('learned less');
+    expect(row?.detail).toContain('grew less');
   });
 
   it('every at-cost ending that missed a step names a price', () => {

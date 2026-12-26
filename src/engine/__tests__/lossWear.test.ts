@@ -20,6 +20,9 @@ import {
   lossWearOf,
   regenCeiling,
   storyEndingChance,
+  storyRiskOf,
+  chancePercent,
+  WORN_ROW_LINES,
 } from '../lossWear';
 import { UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import { phaseQuintessence } from '../phaseQuintessence';
@@ -149,5 +152,37 @@ describe('losses wear a held mortal down', () => {
     expect(r).toBeNull();
     expect(lossWearOf(state.graph.getNode('seren'))).toBe(0);
     expect(state.graph.getNode('seren')!.properties.quintessence).toBe(1);
+  });
+});
+
+describe('the screens show the roll\'s own chance (2026-12-26)', () => {
+  it('a whole mortal risks nothing; after one loss the next can be the last, and the row says so', () => {
+    const state = baseState();
+    expect(storyRiskOf(state, 'seren')).toEqual({ ratio: 1, nextLossChance: 0, isFirst: false });
+    expect(storyRiskOf(state, 'ilsa')).toBeNull();
+
+    const r = applyLossWear(state, scene('failure'), 'heart', args);
+    // The loss that just landed could not end the story, the next one can.
+    const risk = storyRiskOf(state, 'seren')!;
+    expect(risk.ratio).toBeCloseTo(1 - LOSS_WEAR_PER_LOSS);
+    expect(risk.nextLossChance).toBeCloseTo(storyEndingChance(1 - 2 * LOSS_WEAR_PER_LOSS));
+    expect(risk.nextLossChance).toBeGreaterThan(0);
+    expect(r?.wornRow?.detail).toBe(
+      WORN_ROW_LINES.thin.replace(/\{actor\}/g, 'Seren').replace('{percent}', String(chancePercent(risk.nextLossChance))),
+    );
+  });
+
+  it('the chance shown is the chance rolled', () => {
+    const state = baseState(0.5);
+    const shown = storyRiskOf(state, 'seren')!.nextLossChance;
+    applyLossWear(state, scene('failure'), 'heart', args);
+    const ratioAfter = (state.graph.getNode('seren')!.properties.quintessence as number);
+    expect(shown).toBeCloseTo(storyEndingChance(ratioAfter));
+  });
+
+  it('a real chance never prints as 0%', () => {
+    expect(chancePercent(0)).toBe(0);
+    expect(chancePercent(0.004)).toBe(1);
+    expect(chancePercent(0.25)).toBe(25);
   });
 });

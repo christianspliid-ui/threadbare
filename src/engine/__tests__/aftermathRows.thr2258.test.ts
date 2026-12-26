@@ -7,6 +7,7 @@
  * 2. A Mandate deed's cluster reads the same threshold as its "far".
  * 3. One attachment with two effects on the step's reach reads as one HELPS line.
  */
+import { mandateDeedPointsWord } from '../../data/ascendant-bar-content';
 import { describe, it, expect } from 'vitest';
 import { WorldGraph } from '../graph';
 import { rewardSentence } from '../aftermathWords';
@@ -197,18 +198,19 @@ function deedChip(spend: number) {
   return { deed, total, chip };
 }
 
-describe('THR-2258 — a Mandate deed\'s "far" and its cluster agree', () => {
-  it('a strong deed says "far" and draws more than one glyph', () => {
+describe('THR-2258 — a Mandate deed\'s points and its cluster agree', () => {
+  it('a strong deed says its points and draws more than one glyph', () => {
     const { deed, total, chip } = deedChip(MANDATE_DEED_STRONG_POINTS + 2);
     expect(total).toBeGreaterThanOrEqual(MANDATE_DEED_STRONG_POINTS);
-    expect(deed.change.detail).toMatch(/ far /);
+    // 2026-12-26: the row says the points; "far" for 4 of 155 read false beside the bar.
+    expect(deed.change.detail).toContain(` by ${mandateDeedPointsWord(total)} in `);
     expect(chip.delta?.count).toBeGreaterThan(1);
   });
 
-  it('an ordinary deed has no "far" and draws one glyph', () => {
+  it('an ordinary deed says its points and draws one glyph', () => {
     const { deed, total, chip } = deedChip(0);
     expect(total).toBeLessThan(MANDATE_DEED_STRONG_POINTS);
-    expect(deed.change.detail).not.toMatch(/ far /);
+    expect(deed.change.detail).toContain(` by ${mandateDeedPointsWord(total)} in `);
     expect(chip.delta?.count).toBe(1);
   });
 });

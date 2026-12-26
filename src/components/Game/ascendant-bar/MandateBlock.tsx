@@ -6,6 +6,9 @@ import { Tooltip } from '../../shared/Tooltip';
 import { RACE_TOOLTIP_ID } from '../../../data/race-content';
 import { mandatePercent } from '../../../engine/views/godRail';
 
+/** How solid the fill starts at its left end, as a percent of the trend colour. */
+const MANDATE_FILL_START_MIX = 55;
+
 interface MandateBlockProps {
   mandate: MandateRowView;
   onOpen: () => void;
@@ -69,9 +72,12 @@ export function MandateBlock({ mandate, onOpen }: MandateBlockProps) {
       {/* Progress bar + trend */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div className={styles.mandateFillBar}>
-          <div style={{
+          <div data-testid="mandate-fill" style={{
             height: '100%', width: `${fillPct}%`,
-            background: `linear-gradient(90deg, ${trendColor}88, ${trendColor})`,
+            // The trend colours are CSS variables, so a hex alpha suffix ("var(--x)88") made
+            // the whole declaration invalid and the bar drew empty at any percent (agent
+            // players, round 7). color-mix takes a variable.
+            background: `linear-gradient(90deg, color-mix(in srgb, ${trendColor} ${MANDATE_FILL_START_MIX}%, transparent), ${trendColor})`,
             boxShadow: mandate.trend === 'rising' ? `0 0 8px ${trendColor}` : undefined,
             transition: 'width 0.4s ease-out',
           }} />

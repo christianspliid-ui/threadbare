@@ -47,6 +47,12 @@ interface TooltipProps {
    * inherited line-height, which grew a 14px pip row to 27px on the card face.
    */
   fit?: boolean;
+  /**
+   * Open below the trigger when there is room (it flips above when there is not). For a
+   * trigger with text right above it that the player is reading: a scene card's hover
+   * opened over the story (agent players, round 8).
+   */
+  preferBelow?: boolean;
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -177,6 +183,7 @@ export const Tooltip = React.memo(function Tooltip({
   focusable,
   block = false,
   fit = false,
+  preferBelow = false,
 }: TooltipProps) {
   const tooltipId = useId();
   const triggerRef = useRef<HTMLElement | SVGGElement>(null);
@@ -312,6 +319,11 @@ export const Tooltip = React.memo(function Tooltip({
       }
       if (left < VIEWPORT_MARGIN) {
         left = VIEWPORT_MARGIN;
+      }
+
+      if (preferBelow) {
+        setPosition({ top: triggerRect.bottom + TOOLTIP_OFFSET + TOOLTIP_ARROW_SIZE, left, placement: 'below' });
+        return;
       }
 
       // Default: above. Use CSS `bottom` so tooltip grows upward naturally.

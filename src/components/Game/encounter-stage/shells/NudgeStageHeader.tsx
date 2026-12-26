@@ -27,6 +27,9 @@ import { useCallback, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Tooltip } from '../../../shared/Tooltip';
 import { ReachIcon } from '../../../icons';
+import { Icon } from '../../../shared/Icon';
+import { CARD_JOB_DISPLAY } from '../../../../data/nudge-card-display';
+import { NUDGE_FLOOR_STAGED_HOVER } from '../../../../data/nudge-stage-content';
 import { ReachStanding } from '../../../shared/ReachStanding';
 import { OddsPips } from '../../../shared/OddsPips';
 import { FORECAST_TIER_COLORS } from '../../../shared/CardFace';
@@ -42,6 +45,7 @@ import {
   FORECAST_TIER_LADDER,
   NUDGE_FACTOR_KIND_TAGS,
   NUDGE_HEADER_TEST_LABEL,
+  NUDGE_ODDS_DIFFICULTY_LINE,
   FORECAST_TIER_CHANCE_WORDS,
   nudgeHeaderActorShortName,
   SCENE_KEYS_ON_SCREEN,
@@ -102,6 +106,8 @@ export interface NudgeReadingMarksProps {
   /** Forecast with nothing selected, for the "was …" read. */
   baseForecast: EncounterStageForecastModel;
   forecastMoved: boolean;
+  /** A staged card floors the step; the floor mark is drawn beside the odds. */
+  floorStaged?: boolean;
   designerView: boolean;
   /** The acting mortal's name, so the skill word says whose it is. */
   actorName?: string;
@@ -139,6 +145,7 @@ export function NudgeReadingMarks({
   forecast,
   baseForecast,
   forecastMoved,
+  floorStaged,
   designerView,
   actorName,
 }: NudgeReadingMarksProps) {
@@ -209,23 +216,46 @@ export function NudgeReadingMarks({
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: READING_LABEL_GAP_PX, flexShrink: 0 }}>
         {/* The chance wedge (Christian, 2026-12-11): the mark on screen, the
             odds word and its chance in the hover. It refills as the hand moves the tier. */}
-        <Tooltip id={`ui.forecast.${forecast.tier}`}>
+        {/* 2026-12-26 — the hover says how hard the test itself is: a mortal strong in one
+            skill and weak in another showed the same odds on two scenes and nothing said why
+            (agent players, round 7: "there must be a hidden difficulty rating"). A word in
+            the hover, no second scale on the row (2026-10-04). */}
+        <Tooltip
+          id={`ui.forecast.${forecast.tier}`}
+          {...(testPanel.difficultyWord
+            ? { desc: `${NUDGE_ODDS_DIFFICULTY_LINE(testPanel.difficultyWord, skillOwner)} ${getUITooltip(`ui.forecast.${forecast.tier}`)?.desc ?? ''}`.trim() }
+            : {})}
+        >
           <ForecastWedge tier={forecast.tier} word={forecast.word} />
         </Tooltip>
-        {forecastMoved && (
-          <span
-            data-testid="nudge-forecast-moved"
-            style={{
-              fontFamily: FONT_PROSE,
-              fontSize: 'var(--text-xs)',
-              color: TEXT_WHISPER,
-              fontStyle: 'italic',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {forecastMoveLine(forecastMoveDetail(baseForecast, forecast))}
-          </span>
+        {/* 2026-12-26 — the wedge counts clean wins. A staged floor card (Soft Landing)
+            does not move it, so its own mark stands beside the odds, word in the hover. */}
+        {floorStaged && (
+          <Tooltip label={CARD_JOB_DISPLAY.floor.label} desc={NUDGE_FLOOR_STAGED_HOVER}>
+            <span data-testid="nudge-floor-staged" style={{ display: 'inline-flex', cursor: 'help' }}>
+              <Icon name={CARD_JOB_DISPLAY.floor.iconName} size="floor" label={CARD_JOB_DISPLAY.floor.label} />
+            </span>
+          </Tooltip>
         )}
+        {forecastMoved && (() => {
+          // 2026-12-26 — the mark alone on the title row, its sentence in the hover (and
+          // on the hand bar, where the hand is played). The whole sentence here wrapped
+          // the title row and pushed the hand down under the pointer as a card was
+          // picked (agent players, round 7: "it moved the next card out from under my click").
+          const line = forecastMoveLine(forecastMoveDetail(baseForecast, forecast));
+          const mark = line.slice(0, 1);
+          return (
+            <Tooltip label={line.slice(1).trim()}>
+              <span
+                data-testid="nudge-forecast-moved"
+                style={{ fontSize: 'var(--text-xs)', color: TEXT_WHISPER, whiteSpace: 'nowrap', cursor: 'help' }}
+              >
+                <span aria-hidden="true">{mark}</span>
+                <span className="sr-only">{line.slice(1)}</span>
+              </span>
+            </Tooltip>
+          );
+        })()}
       </span>
       {designerView && (
         <span style={{ fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontVariantNumeric: 'var(--figures-tabular)' }}>

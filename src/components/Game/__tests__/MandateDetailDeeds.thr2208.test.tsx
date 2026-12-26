@@ -49,8 +49,7 @@ describe('THR-2208 — Mandate detail last deeds', () => {
     );
     const block = baseElement.querySelector('[data-testid="mandate-recent-deeds"]');
     expect(block?.textContent).toContain('Last deeds');
-    expect(block?.textContent).toContain("Kael Thornweaver's deed raised your Mandate in Mind.");
-    expect(block?.textContent).not.toMatch(/\d/);
+    expect(block?.textContent).toContain("Kael Thornweaver's deed raised your Mandate by 1 in Mind.");
     const link = [...(block?.querySelectorAll('button') ?? [])].find(b => b.textContent === 'Kael Thornweaver');
     expect(link).toBeTruthy();
     fireEvent.click(link!);
@@ -63,7 +62,7 @@ describe('THR-2208 — Mandate detail last deeds', () => {
         state={stateWith([{ tick: 40, actorId: 'gone', sphere: 'spirit', points: 5 }])} />,
     );
     expect(baseElement.querySelector('[data-testid="mandate-recent-deeds"]')?.textContent)
-      .toContain("A mortal bound to you's deed raised your Mandate far in Spirit.");
+      .toContain("A mortal bound to you's deed raised your Mandate by 5 in Spirit.");
     unmount();
     const empty = render(<MandateDetail open onClose={() => {}} definition={definition} currentTick={50} state={stateWith([])} />);
     expect(empty.baseElement.textContent).toContain('The Rising Mind');

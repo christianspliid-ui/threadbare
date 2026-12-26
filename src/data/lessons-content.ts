@@ -88,6 +88,15 @@ export const LESSON_TABLE: readonly LessonRow[] = [
   { id: 'bind', beatId: LESSON_BIND_BEAT_ID, grants: [], handsOver: [LESSON_BIND_CARD], title: 'Another Thread' },
 ];
 
+/**
+ * True for a gift that tells a lesson. A lesson delivers itself like an opening gift
+ * (at the moment the scene in front of it closes): left behind the waiting list it sat
+ * as "after this" for most of a game of back-to-back scenes (agent players, round 7).
+ */
+export function isLessonBeatId(beatId: string): boolean {
+  return LESSON_TABLE.some(row => row.beatId === beatId);
+}
+
 export function lessonRow(id: LessonId): LessonRow {
   return LESSON_TABLE.find(r => r.id === id) ?? { id, grants: [] };
 }

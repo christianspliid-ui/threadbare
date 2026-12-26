@@ -65,7 +65,7 @@ function staged(o: { tick: number; beats?: string[]; credited?: boolean; chapter
 afterEach(cleanup);
 
 describe('THR-2265 · the rail row arrives with the first credited Aftermath (useOpeningReveal)', () => {
-  it('shows the Mandate and toasts it once, on the credited render, with nothing else arriving', () => {
+  it('shows the Mandate and the Doom and toasts them once, on the credited render', () => {
     const toasts: string[] = [];
     const beats = ['beat.spine.opening', 'beat.spine.the_first_word'];
     const { result, rerender } = renderHook(
@@ -80,13 +80,13 @@ describe('THR-2265 · the rail row arrives with the first credited Aftermath (us
     expect(result.current.show.mandate).toBe(false);
     toasts.length = 0;
 
-    // The next chapter credits the Mandate: it arrives now, alone.
+    // The next chapter credits the Mandate: it arrives now, and the Doom with it (2026-12-26).
     rerender({ s: staged({ tick: 20, beats, chapters: [14, 15.5, 16, 19], credited: true }), v: 3 });
     expect(result.current.show.mandate).toBe(true);
     expect(result.current.reveal.rows.mandate).toEqual({ revealed: true, reason: 'queued', readyReason: 'mandate_named' });
-    expect(result.current.show.doom).toBe(false);
+    expect(result.current.show.doom).toBe(true);
     expect(toasts).toHaveLength(1);
-    expect(toasts[0].startsWith('New: Mandates.')).toBe(true);
+    expect(toasts[0].startsWith('New: Mandates and Doom.')).toBe(true);
   });
 });
 

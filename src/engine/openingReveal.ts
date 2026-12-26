@@ -338,8 +338,8 @@ export function applyArrivalLedger(reveal: OpeningReveal, ledger: OpeningArrival
  * `OPENING_REVEAL_CHAPTERS_PER_ARRIVAL` First chapters have closed since the last
  * arrival, or when `OPENING_REVEAL_ARRIVAL_IDLE_TICKS` ticks have run since it.
  *
- * THR-2265: a waiting row flagged `jumpsQueue` arrives at once, due or not, and
- * alone — it is this step's arrival, so no second toast lands with it.
+ * THR-2265: a waiting row flagged `jumpsQueue` arrives at once, due or not, with only
+ * the rows that `arrivesWith` it — it is this step's arrival, so no second toast lands.
  */
 export function releaseOpeningArrivals(
   ledger: OpeningArrivalLedger,
@@ -350,7 +350,13 @@ export function releaseOpeningArrivals(
   if (waiting.length === 0) return ledger;
   const jumper = waiting.find(s => JUMPS_QUEUE.has(s));
   if (jumper !== undefined) {
-    return { arrived: { ...ledger.arrived, [jumper]: ctx.tick }, lastArrivalTick: ctx.tick };
+    // 2026-12-26: a ready row that `arrivesWith` the jumper comes with it (the Doom
+    // with the Mandate), in the same step and the same notice.
+    const arrived = { ...ledger.arrived, [jumper]: ctx.tick };
+    for (const row of OPENING_REVEAL_TABLE) {
+      if (row.arrivesWith === jumper && waiting.includes(row.surface)) arrived[row.surface] = ctx.tick;
+    }
+    return { arrived, lastArrivalTick: ctx.tick };
   }
   const last = ledger.lastArrivalTick;
   const due = last === null

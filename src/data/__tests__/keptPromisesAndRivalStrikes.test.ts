@@ -5,7 +5,7 @@ import {
   COURIER_WITHOUT_CERTAINTY_ID, KEPT_PROMISES, MAN_WHO_WAS_LED_ID, SECOND_THRESHOLD_ID,
   WHAT_THE_RIVER_KEPT_ID,
 } from '../encounters/kept-promises';
-import { RIVAL_STRIKES } from '../encounters/rival-strikes';
+import { RIVAL_STRIKES, STRIKE_SEQUELS, SMOKE_UNDER_THE_DOOR_ID, THE_CARVED_PEG_ID } from '../encounters/rival-strikes';
 
 interface SeedLike { readonly templateId?: string; readonly inheritContext?: boolean }
 
@@ -76,5 +76,24 @@ describe('kept promises and rival strikes', () => {
   it('the grudge family has more than one answer', () => {
     const family = UNIFIED_ACTION_TEMPLATES.filter(t => t.tags?.includes('#rival_strike'));
     expect(family.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('the fire\'s clue is followed (2026-12-26)', () => {
+  it('both endings of Smoke Under the Door plant The Carved Peg', () => {
+    const planted = seedsIn(getUnifiedTemplateById(SMOKE_UNDER_THE_DOOR_ID)).filter(s => s.templateId === THE_CARVED_PEG_ID);
+    expect(planted.length).toBe(2);
+    expect(planted.every(s => s.inheritContext === true)).toBe(true);
+  });
+
+  it('The Carved Peg is registered, seed-only, outside the grudge family, and names no pronoun', () => {
+    for (const template of STRIKE_SEQUELS) {
+      const registered = getUnifiedTemplateById(template.id);
+      expect(registered?.drawable).toBe(false);
+      expect(registered?.tags ?? []).not.toContain('#rival_strike');
+      const last = template.steps[template.steps.length - 1] as unknown as StepLike;
+      expect(last.failureMetadata?.effects?.length ?? 0).toBeGreaterThanOrEqual(2);
+    }
+    expect(JSON.stringify(STRIKE_SEQUELS)).not.toMatch(/\{name\}(?:'s)? (?:she|he|her|his|him)\b/iu);
   });
 });

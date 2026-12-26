@@ -28,6 +28,11 @@ import { expandSettings } from '../settingClasses';
 export const STORY_GOT_HERE_FIRST_ID = 'rival.strike.the_story_got_here_first';
 export const THE_WRIT_ID = 'rival.strike.the_writ';
 export const SMOKE_UNDER_THE_DOOR_ID = 'rival.strike.smoke_under_the_door';
+export const THE_CARVED_PEG_ID = 'rival.strike.the_carved_peg';
+
+/** Ticks from the fire to the morning the peg can be followed: two days. A held mortal's
+ *  sequel is brought forward to her next chapter (`HELD_SEQUEL_NEXT_CHAPTER`). */
+export const CARVED_PEG_DELAY_TICKS = 24;
 
 /**
  * Where a strike can land: places with houses, a common room and elders, the same
@@ -61,6 +66,9 @@ const STRIKE_COMPULSION_TICKS = 180;
 /** Trust moved with the local who stood with the mortal, won or lost. */
 const LOCAL_TRUST_GAIN = 0.15;
 const LOCAL_TRUST_LOSS = -0.15;
+
+/** The line above The Carved Peg when it comes: what the fire left. */
+const PEG_SEED_LABEL = 'The peg that wedged the door on the night of the fire was carved for the job.';
 
 /** One local person at the mortal's feet who is caught up in the strike. */
 const neighbour: EncounterSupportActorSpec = {
@@ -618,6 +626,10 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
       successMetadata: {
         effects: [
           { kind: 'bond_change', withAgentId: '$cast:neighbour', sentimentDelta: LOCAL_TRUST_GAIN * 2, trustDelta: LOCAL_TRUST_GAIN * 2 },
+          {
+            kind: 'encounter_seed', templateId: THE_CARVED_PEG_ID, targetAgentId: '$actor',
+            delayTicks: CARVED_PEG_DELAY_TICKS, seedLabel: PEG_SEED_LABEL, inheritContext: true,
+          },
           { kind: 'reputation_score', delta: ANSWERED_REPUTATION_DELTA },
           {
             kind: 'recent_event', eventType: 'narrative',
@@ -628,6 +640,10 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
       },
       failureMetadata: {
         effects: [
+          {
+            kind: 'encounter_seed', templateId: THE_CARVED_PEG_ID, targetAgentId: '$actor',
+            delayTicks: CARVED_PEG_DELAY_TICKS, seedLabel: PEG_SEED_LABEL, inheritContext: true,
+          },
           { kind: 'apply_condition', conditionTraitId: 'trait.condition.wounded', targetAgentId: '$actor' },
           { kind: 'apply_condition', conditionTraitId: 'trait.condition.grieving', targetAgentId: '$cast:neighbour' },
           { kind: 'bond_change', withAgentId: '$cast:neighbour', sentimentDelta: LOCAL_TRUST_LOSS, trustDelta: 0 },
@@ -712,6 +728,233 @@ export const SMOKE_UNDER_THE_DOOR: UnifiedActionTemplate = {
     },
   },
 };
+
+// ─── The Carved Peg ───────────────────────────────────────────────────────────
+
+/**
+ * What the fire's peg promised (2026-12-26). Both endings of Smoke Under the Door showed
+ * "The Carved Peg" as a story to come and planted nothing, so a player who took the hook
+ * got unrelated scenes (agent players: "nothing followed the peg"). Planted by the fire's
+ * last step; not in the grudge family, so no other grudge resolves to it.
+ */
+/** Reading whose knife cut a peg. */
+const PEG_TRACE_DIFFICULTY = 0.4;
+/** Getting a paid man to say who paid him. */
+const PEG_NAME_DIFFICULTY = 0.5;
+
+/** Whoever carved it. The prose uses no pronoun: the cast can be any local. */
+const carver: EncounterSupportActorSpec = {
+  kind: 'actor', key: 'carver', delivery: 'lazy-materialize-on-trigger', persistence: 'must-persist',
+  reuseNpcRoles: ['laborer', 'merchant', 'villager'],
+  supportRole: 'host', spawnNpcRole: 'laborer', spawnName: 'Oswin Pell',
+};
+
+export const THE_CARVED_PEG: UnifiedActionTemplate = {
+  id: THE_CARVED_PEG_ID,
+  stakes: {
+    goal: 'find who carved the peg, and who paid for it',
+    risk: 'warn the one who paid that someone is looking',
+    won: 'found the carver and got the name of who paid',
+    lost: 'found the carver, who sold the news that someone was asking',
+  },
+  locationSubtypes: STRIKE_SETTINGS,
+  drawable: false,
+  name: 'The Carved Peg',
+  description: 'The peg that wedged {name}\'s door on the night of the fire was carved for the job. Someone here carved it.',
+  rarityTier: 2,
+  intrinsicTier: 'background',
+  reach: 'eye',
+  crudType: 'read',
+  scale: 'local',
+  apCost: 1,
+  actorAffinities: ['individual'],
+  motivations: ['honesty_cunning', 'courage_prudence'],
+  supportBundle: [carver],
+  steps: [
+    {
+      reach: 'eye',
+      duration: { min: 1, max: 2 },
+      difficulty: PEG_TRACE_DIFFICULTY,
+      failBehavior: 'continue_weakened',
+      onSuccess: [],
+      onFailure: [],
+      purposeLine: 'Find whose knife cut it',
+      narrativeTemplate:
+        'The peg is ash wood, a hand long, cut to a wedge on one side and left square on the other so a mallet could drive it. ' +
+        'It was made with a hooked knife, the kind a spoon carver uses, and the blade has a nick in it that left the same thin ridge on every cut. ' +
+        'Three people here work wood for money: a cooper, a wheelwright, and someone who sells spoons and bowls from a blanket on market days. ' +
+        'None of them has said a word about the fire, and all of them have heard about the peg.',
+      successAfterimage: '{name} found the same thin ridge on a row of spoons, on a blanket, on market day.',
+      failureAfterimage: '{name} asked the cooper and the wheelwright first, and by the time {name} reached the spoon seller, the spoon seller had been told.',
+      successAtCostAfterimage: '{name} found the ridge on a spoon, and bought the spoon, and the seller watched {name} look at it.',
+      criticalSuccessAfterimage: '{name} found the ridge on a spoon and the offcut of the peg itself in the seller\'s kindling.',
+      criticalFailureAfterimage: '{name} showed the peg to all three, loudly, and the blanket was empty by noon.',
+      deal: { count: 3, tags: ['insight', 'social'] },
+      nudges: [
+        {
+          id: 'peg.morning_light',
+          name: 'Low Sun',
+          sphere: 'light',
+          essenceCost: 1,
+          forecastDelta: 0.08,
+          imageTag: 'generic.light',
+          effectLine: 'Put the morning sun across the blanket, low and from the side, so every tool mark on it stands up.',
+          bandProse: {
+            success: 'The sun came along the blanket sideways, and the ridge showed on every spoon in the row.',
+            failure: 'The sun came along the blanket, and the seller turned the spoons over.',
+          },
+        },
+        {
+          id: 'peg.loose_talk',
+          name: 'Loose Tongue',
+          sphere: 'mind',
+          essenceCost: 1,
+          forecastDelta: 0.06,
+          imageTag: 'generic.rumor',
+          effectLine: 'Let the cooper say more than the cooper meant to about who has been spending new coin.',
+          bandProse: {
+            success: 'The cooper said the spoon seller had paid a debt in full last week, and then looked sorry to have said it.',
+            failure: 'The cooper started to say it, and thought better.',
+          },
+        },
+      ],
+    },
+    {
+      reach: 'heart',
+      duration: { min: 1, max: 2 },
+      difficulty: PEG_NAME_DIFFICULTY,
+      failBehavior: 'fail_action',
+      onSuccess: [],
+      onFailure: [],
+      purposeLine: 'Get the name of who paid',
+      narrativeTemplate:
+        '{cast:carver} carved it. {cast:carver} does not deny it for long: a stranger paid eight silver for a wedge and a mallet and said it was for a stuck gate. ' +
+        '{cast:carver} knew by the price it was not for a gate. {cast:carver} has a mother who has been ill since the winter, and eight silver is a month of the physician. ' +
+        'The stranger was not the one who wanted the fire. The stranger carried the coin for someone, and said the name once, by mistake, counting it out. ' +
+        '{cast:carver} remembers the name. {cast:carver} is also afraid of whoever owns it, and is working out which of the two people in front of the blanket to be more afraid of.',
+      successAfterimage: '{cast:carver} said the name, quietly, and then said it again so it could not be taken back.',
+      failureAfterimage: '{cast:carver} said nothing, packed the blanket, and was seen that evening on the road the stranger had come by.',
+      criticalFailureAfterimage: '{cast:carver} shouted that {name} was making threats, and the market took the side of the face it knew.',
+      successAtCostAfterimage: '{cast:carver} gave the name for the price of the physician, and {name} paid it.',
+      criticalSuccessAfterimage: '{cast:carver} gave the name, and the stranger\'s face, and the inn the stranger is still sleeping at.',
+      deal: { count: 3, tags: ['presence', 'social'] },
+      nudges: [
+        {
+          id: 'peg.the_sick_room',
+          name: 'Easier Night',
+          sphere: 'life',
+          essenceCost: 2,
+          forecastDelta: 0.1,
+          imageTag: 'generic.vigor',
+          effectLine: 'Give the carver\'s mother one night without the cough. People who have slept are less afraid.',
+          bandProse: {
+            success: 'She slept through, the first time since winter, and {cast:carver} came to the blanket late and already decided.',
+            failure: 'She slept through, and {cast:carver} took it as a sign to leave things as they were.',
+          },
+        },
+        {
+          id: 'peg.weight_of_it',
+          name: 'Smell of Smoke',
+          sphere: 'spirit',
+          essenceCost: 2,
+          forecastDelta: 0.12,
+          imageTag: 'generic.oath',
+          effectLine: 'Let the smoke of that house stay in the carver\'s coat and bread and bed until it is spoken of.',
+          bandProse: {
+            success: 'Everything {cast:carver} owned smelled of the fire, and it stopped when the name was said.',
+            failure: 'Everything {cast:carver} owned smelled of the fire, and {cast:carver} left it all behind.',
+          },
+        },
+      ],
+      successMetadata: {
+        effects: [
+          { kind: 'bond_change', withAgentId: '$cast:carver', sentimentDelta: LOCAL_TRUST_GAIN, trustDelta: LOCAL_TRUST_GAIN },
+          { kind: 'reputation_score', delta: ANSWERED_REPUTATION_DELTA },
+          {
+            kind: 'recent_event', eventType: 'narrative',
+            message: 'Whoever carved the peg for the fire has said who paid for it. {name} has the name.',
+            significance: 0.6,
+          },
+        ],
+      },
+      failureMetadata: {
+        effects: [
+          { kind: 'bond_change', withAgentId: '$cast:carver', sentimentDelta: LOCAL_TRUST_LOSS, trustDelta: LOCAL_TRUST_LOSS },
+          {
+            kind: 'hidden_mark', category: 'debt', severity: 0.45,
+            label: 'Whoever paid for the fire has been told that {name} is asking',
+            revealFamilies: ['shadow.retribution', 'investigation', 'iron'],
+          },
+          {
+            kind: 'recent_event', eventType: 'narrative',
+            message: 'Whoever carved the peg for the fire left by the road the buyer came by. Whoever paid now knows {name} is looking.',
+            significance: 0.6,
+          },
+        ],
+      },
+    },
+  ],
+  narrativeTemplates: {
+    initiation: '{name} has the peg from the fire, and it was carved by someone here.',
+    success: '{name} found who carved the peg and learned who paid for the fire.',
+    failure: '{name} found who carved the peg. The carver went to the one who paid.',
+  },
+  aftermathConfig: {
+    branchOnStep: 1,
+    variants: {},
+    fallback: {
+      byOutcome: {
+        failure: {
+          overview:
+            'The blanket is gone from the market and the house behind the cooper\'s is shut. {cast:carver} took the sick mother and the tools and went up the road the stranger came by. ' +
+            'Eight silver bought a peg. The news that {name} is asking will have bought more. {name} still has the peg, and now also a spoon with the same ridge on it.',
+          changes: [
+            {
+              id: 'peg_lost_carver',
+              kind: 'shell_state',
+              title: '{cast:carver}',
+              detail: 'Carved the peg, would not name the buyer, and has gone to the buyer with the news.',
+              polarity: 'loss',
+              concepts: [{ text: 'gone to the buyer', entityId: '$cast:carver', visualKind: 'agent' }],
+            },
+            {
+              id: 'peg_lost_warned',
+              kind: 'reputation',
+              title: 'They Know',
+              detail: 'Whoever paid for the fire knows {name} lived and is asking questions.',
+              polarity: 'loss',
+              concepts: [{ text: 'is asking questions', entityId: '$actor', visualKind: 'agent' }],
+            },
+          ],
+        },
+      },
+      overview:
+        '{cast:carver} said the name twice and then asked what happens to a carver now. Nobody had an answer. The eight silver is still under the floor at home, and {cast:carver} says it cannot be spent and cannot be thrown away. ' +
+        '{name} has the peg and the name of the one who paid.',
+      changes: [
+        {
+          id: 'peg_won_name',
+          kind: 'shell_state',
+          title: 'A Name',
+          detail: '{name} knows who paid for the fire, and has a witness who carved the proof.',
+          polarity: 'gain',
+          concepts: [{ text: 'knows who paid', entityId: '$actor', visualKind: 'agent' }],
+        },
+        {
+          id: 'peg_won_carver',
+          kind: 'shell_state',
+          title: '{cast:carver}',
+          detail: 'Told the truth and is frightened of it. Has not spent the silver.',
+          polarity: 'mixed',
+          concepts: [{ text: 'Told the truth', entityId: '$cast:carver', visualKind: 'agent' }],
+        },
+      ],
+    },
+  },
+};
+
+/** Scenes a strike's ending plants. Registered, seed-only, and outside the grudge family. */
+export const STRIKE_SEQUELS: readonly UnifiedActionTemplate[] = [THE_CARVED_PEG];
 
 export const RIVAL_STRIKES: readonly UnifiedActionTemplate[] = [
   THE_STORY_GOT_HERE_FIRST,

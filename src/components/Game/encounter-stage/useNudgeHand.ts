@@ -170,6 +170,13 @@ export interface UseNudgeHandResult {
    * movement, so the player read the card as dead).
    */
   forecastMoved: boolean;
+  /**
+   * A staged card puts a floor under the step (`floor_at_cost`): a plain loss ends as a
+   * win at a price. The odds mark counts clean wins and cannot say it, so the header
+   * draws the floor mark beside it (agent players, 2026-12-24: "the dial still says one
+   * in four" with Soft Landing played).
+   */
+  floorStaged: boolean;
   toggle: (nudgeId: string) => void;
   clear: () => void;
 }
@@ -280,6 +287,7 @@ export function useNudgeHand(
     budget,
     payers,
     forecastMoved: !!phase && forecastHasMoved(phase.baseForecast, forecast),
+    floorStaged: cards.some((card) => card.selected && card.job === 'floor'),
     toggle,
     clear,
   };

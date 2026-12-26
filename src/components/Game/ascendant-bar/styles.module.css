@@ -346,8 +346,8 @@
 
 .mandateFillBar {
   flex: 1;
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 3px;
   background: var(--bg-raised);
   overflow: hidden;
   border: 1px solid var(--border-subtle);

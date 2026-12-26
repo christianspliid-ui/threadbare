@@ -131,10 +131,12 @@ export const MANDATE_TREND_WORD: Record<string, string> = {
 
 // ─── Mandate deeds — a bound mortal's chapter raised it (THR-2208) ────────────
 
-/** The aftermath row and the Mandate block's "last deeds" line. No number reaches the player. */
-export const MANDATE_DEED_LINE = "{mortal}'s deed raised your Mandate in {Sphere}.";
-/** The same, for a deed at or above `MANDATE_DEED_STRONG_POINTS`. */
-export const MANDATE_DEED_LINE_STRONG = "{mortal}'s deed raised your Mandate far in {Sphere}.";
+/**
+ * The aftermath row and the Mandate block's "last deeds" line. It carries the points
+ * (2026-12-26): the old strong line said "raised your Mandate far" for 4 points of a
+ * target of 155, and a player saw the bar unmoved beside it.
+ */
+export const MANDATE_DEED_LINE = "{mortal}'s deed raised your Mandate by {points} in {Sphere}.";
 /** An empty `{mortal}` slot reads this (PC-3). */
 export const MANDATE_DEED_MORTAL_FALLBACK = 'A mortal bound to you';
 /** The aftermath row's title. */
@@ -161,9 +163,18 @@ export function mandateCastDeedLine(placeName: string | undefined, sphereWord: s
 }
 
 /** Render a deed line. `sphereWord` is the display word ("Mind"); `strong` picks the "far" line. */
-export function mandateDeedLine(mortalName: string | undefined, sphereWord: string, strong: boolean): string {
+/** Deed points as a player reads them: whole when whole, one decimal otherwise, never "0". */
+export function mandateDeedPointsWord(points: number): string {
+  const safe = Number.isFinite(points) && points > 0 ? points : 0;
+  const rounded = Math.round(safe * 10) / 10;
+  if (rounded < 0.1) return '0.1';
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+export function mandateDeedLine(mortalName: string | undefined, sphereWord: string, points: number): string {
   const mortal = mortalName && mortalName.trim() ? mortalName.trim() : MANDATE_DEED_MORTAL_FALLBACK;
-  return (strong ? MANDATE_DEED_LINE_STRONG : MANDATE_DEED_LINE)
+  return MANDATE_DEED_LINE
+    .replace('{points}', () => mandateDeedPointsWord(points))
     .replace('{mortal}', () => mortal)
     .replace('{Sphere}', () => sphereWord);
 }

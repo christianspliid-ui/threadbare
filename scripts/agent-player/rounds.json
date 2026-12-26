@@ -243,6 +243,41 @@
           "findings": ["The first full chapter was about the wrong man", "Two pop-ups call Thorne \"she\"", "Pressed Walk and another scene took over", "Warned twice that another loss could end Thorne, then lost and nothing ended", "Grey for the best odds looks switched off"]
         }
       ]
+    },
+    {
+      "round": 8,
+      "date": "2026-12-26",
+      "build": "What can end your game, cards that say what they do, a map that no longer blinks",
+      "commit": "7ee528f",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Ondra and a second mortal, two scenes won and one lost, Mandate 13%",
+          "best": "Tell Me First: \"She still eats alone. A few people have started nodding to her at the well.\"",
+          "worst": "The map between scenes: one teaching pop-up after another, each handing her a card with a grand name and no reason to use it.",
+          "wouldQuit": "On the map right after Tell Me First, with four cards she did not understand and a goal bar that was not moving.",
+          "findings": ["Nothing on the map says what to do next to move the Mandate", "A second mortal's binding rite showed another face and told another person's story", "A reward card had no hover", "Cards and the play button slid below the panel after step 1", "One lost scene gave three scars and a 5% chance of her last story"]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Thorne, four scenes and none lost, Mandate 17%",
+          "best": "The Men Who Paid, and the odds dial that gives a real frequency on hover.",
+          "worst": "Four teaching pop-ups in a row, a pause on every arrival, and a Move he could not follow.",
+          "wouldQuit": "Mildly, at the pop-up chain right after naming himself.",
+          "findings": ["The red pips and 4% under At stake never said what they are a percent of", "Free cards have no visible downside, so the choice is to select everything free", "Mandate rose for spending, not for choosing well", "Places: 5 reads as a count and is income", "First Devotion's result is titled Consecrate a Source", "The Seat went to a town he never chose"]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Mirael, four scenes won and one lost, Mandate 13%",
+          "best": "Smoke Under the Door: his own loud cards caused the fire, and \"Pegs can be traced.\"",
+          "worst": "The fifteen minutes after it: a Walk pop-up whose button did nothing, a lore wall, a memory screen, two claim-a-place pop-ups, and an unrelated exam.",
+          "wouldQuit": "Nearly, right after the fire scene, in the run of pop-ups and map waiting.",
+          "findings": ["Nothing followed the hook the fire scene left", "The Walk button on The God Walks only closes it", "A card's hover covered the story text three times", "Ascendant read as the mortal for half the session", "The same sentence about the Castren in two unrelated scenes"]
+        }
+      ]
     }
   ]
 }

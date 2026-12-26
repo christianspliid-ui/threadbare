@@ -194,6 +194,8 @@ import { buildingForPlaceType, getSettlementBuilding } from '../data/settlement-
 import {
   IS_BUILDING_PROP, buildingSlotsOf, markMortalBuilding, raiseBuilding, readBuildings,
 } from './settlementEconomy/building';
+import { heldSequelDelayTicks } from '../data/loop-shape';
+import { isPausedThreadActor, storyBreathTicks } from './attentionCadence';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -1839,6 +1841,14 @@ export function applyEncounterAftermathReaction(
           }
         }
 
+        // A held mortal's promised story is her next chapter (`HELD_SEQUEL_NEXT_CHAPTER`).
+        const sequelDelayTicks = heldSequelDelayTicks({
+          authoredDelayTicks: effect.delayTicks,
+          breathTicks: storyBreathTicks(state.graph, seedTargetId),
+          targetIsHeld: isPausedThreadActor(state.graph, seedTargetId),
+          templateId: effect.templateId,
+          isAppointment: !!effect.appointment,
+        });
         const seed: PendingEncounterSeed = {
           seedId,
           sourceEncounterId: encounterId,
@@ -1850,7 +1860,7 @@ export function applyEncounterAftermathReaction(
           // stood twenty ticks before the sequel is owed.
           query: effect.query,
           targetAgentId: seedTargetId,
-          eligibleAfterTick: tick + effect.delayTicks,
+          eligibleAfterTick: tick + sequelDelayTicks,
           priority: effect.priority ?? 1.0,
           seedLabel: effect.seedLabel,
           plantedTick: tick,

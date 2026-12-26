@@ -22,7 +22,7 @@ describe('HeldPlacesLine', () => {
       chip({}),
     ] }} />);
     const chips = [...container.querySelectorAll('[data-held-place]')];
-    expect(chips.map(n => `${n.getAttribute('data-held-place-state')}:${n.textContent}`)).toEqual(['contested:◆1!', 'new:◆5']);
+    expect(chips.map(n => `${n.getAttribute('data-held-place-state')}:${n.textContent}`)).toEqual(['contested:◆+1!', 'new:◆+5']);
     expect(chips[0].getAttribute('aria-label')).toContain('Pinedale');
     fireEvent.click(chips[0]);
     expect(onCenter).toHaveBeenCalledWith('c_town');

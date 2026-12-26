@@ -1057,7 +1057,7 @@ The god's one way to steer where a held mortal goes: pay essence to make one roa
 
 ### Loss Wear
 
-**Aliases:** wear; `lossWear` (0 to 1, node property)
+**Aliases:** wear; `lossWear` (0 to 1, node property). On screen: the quintessence meter on a held mortal's rail row and on a scene's At stake chip, with the chance that the next lost story is the last as a percent (`storyRiskOf`, `StoryMeter`)
 **Also see:** `[[Quintessence]]`, `[[Thread]]`
 **Status:** canonical (seated 2026-12-11; Christian, 2026-12-10: "as the losses mount the quintessence stat should fall")
 
