@@ -29,6 +29,7 @@ import {
   MANDATE_BASELINE_SETTLE_TICK,
   MANDATE_CHECKPOINT_THRESHOLDS,
   MANDATE_PRIMARY_TARGET_POINTS,
+  MANDATE_POOL_TARGET_POINTS,
   MANDATE_SECONDARY_TARGET_POINTS,
 } from '../../data/game-config';
 
@@ -94,10 +95,11 @@ describe('THR-2081 — phaseMandate god ledger', () => {
   it('flag on: the settle tick writes the point targets and rescales the deltas', () => {
     const state = step(makeState(), MANDATE_BASELINE_SETTLE_TICK, makeAggregate(160, 200));
     const def = state.mandateDefinition!;
-    expect(def.primaryTargetPoints).toBe(MANDATE_PRIMARY_TARGET_POINTS);
-    expect(def.secondaryTargetPoints).toBe(MANDATE_SECONDARY_TARGET_POINTS);
-    expect(def.primaryTargetDelta).toBeCloseTo(MANDATE_PRIMARY_TARGET_POINTS / 160, 9);
-    expect(def.secondaryTargetDelta).toBeCloseTo(MANDATE_SECONDARY_TARGET_POINTS / 200, 9);
+    // One pool: both spheres are measured against the same target.
+    expect(def.primaryTargetPoints).toBe(MANDATE_POOL_TARGET_POINTS);
+    expect(def.secondaryTargetPoints).toBe(MANDATE_POOL_TARGET_POINTS);
+    expect(def.primaryTargetDelta).toBeCloseTo(MANDATE_POOL_TARGET_POINTS / 160, 9);
+    expect(def.secondaryTargetDelta).toBeCloseTo(MANDATE_POOL_TARGET_POINTS / 200, 9);
     def.checkpoints!.forEach((checkpoint, i) => {
       expect(checkpoint.requiredPrimaryDelta).toBeCloseTo(def.primaryTargetDelta! * MANDATE_CHECKPOINT_THRESHOLDS[i], 9);
       expect(checkpoint.requiredSecondaryDelta).toBeCloseTo(def.secondaryTargetDelta! * MANDATE_CHECKPOINT_THRESHOLDS[i], 9);
@@ -109,6 +111,18 @@ describe('THR-2081 — phaseMandate god ledger', () => {
     state = step(state, 300, makeAggregate(1000, 1000));
     expect(state.mandateState?.progress).toBe(0);
     expect(state.mandateState?.completed).toBe(false);
+  });
+
+  it('one pool: the two spheres add up, and one sphere alone can fill it', () => {
+    let state = step(makeState(), MANDATE_BASELINE_SETTLE_TICK, makeAggregate(160, 160));
+    const credit = (sphere: string, points: number) => ({ entityId: sphere, sphere, points, cause: 'god', sources: ['claim'] });
+    state = { ...state, pendingMandateCredits: [credit('mind', MANDATE_POOL_TARGET_POINTS / 2), credit('spirit', MANDATE_POOL_TARGET_POINTS / 4)] } as GameState;
+    state = step(state, 10, makeAggregate(160, 160));
+    expect(state.mandateState?.progress).toBeCloseTo(0.75, 6);
+    expect(state.mandateState?.completed).toBe(false);
+    state = { ...state, pendingMandateCredits: [credit('mind', MANDATE_POOL_TARGET_POINTS / 4)] } as GameState;
+    state = step(state, 11, makeAggregate(160, 160));
+    expect(state.mandateState?.completed).toBe(true);
   });
 
   it('flag on: the god\'s points fill it, and the full targets complete it', () => {

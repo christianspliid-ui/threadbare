@@ -267,7 +267,7 @@ for (const seed of seeds) {
           if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= (ageSeasonIndex(state.doomClock?.progress ?? 0) >= 2 ? cardsLateMax : cardsMax)) continue;
           if (c.job === 'doom') { if (!bargain) continue; doomCardsPlayed++; }
           if ((c.essenceCost ?? 0) > 0) pricedPlayed++;
-          const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
+          const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any, phase?.payableSpheres);
           if (r.ok) { sceneSpent += Math.max(0, c.essenceCost ?? 0); pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
         }
       }
@@ -354,9 +354,14 @@ for (const seed of seeds) {
     if (claimMax > 0) {
       const pay = (cost: number): boolean => {
         const pool = { ...state.essencePool } as Record<string, number>;
-        const k = Object.keys(pool).sort((x, y) => pool[y] - pool[x])[0];
+        // As the game does (`playerCastDispatch.ts`): a place cast bills the god's primary
+        // sphere, and what it cost counts toward Remembrance (`mandateCastCredit`).
+        const own = [state.mandateDefinition?.primarySphere, state.mandateDefinition?.secondarySphere].filter(Boolean) as string[];
+        const k = own.find(x => pool[x] >= cost) ?? Object.keys(pool).sort((x, y) => pool[y] - pool[x])[0];
         if (!k || pool[k] < cost) return false;
-        pool[k] -= cost; state = { ...state, essencePool: pool }; claimSpent += cost; return true;
+        pool[k] -= cost; claimSpent += cost;
+        const credit = own.includes(k) ? [{ entityId: state.ascendantId, sphere: k, points: cost, cause: 'god', sources: ['divine_action'], source: 'cast' }] : [];
+        state = { ...state, essencePool: pool, pendingMandateCredits: [...(state.pendingMandateCredits ?? []), ...credit] } as any; return true;
       };
       const mine = () => state.graph.getOutgoingEdges(state.ascendantId, 'controls').map((e: any) => e.target).filter((id: string) => state.graph.getNode(id)?.properties?.essenceSource?.sphereAffinity);
       // The claim card arrives with its lesson (`engine/lessons.ts`); the player cannot claim before it.
@@ -488,7 +493,7 @@ for (const seed of seeds) {
           cardTakenAtTick, tierAtTick: [...tierAtTick.values()], poolFillByDay,
           boundByOffer, offerLog, winPathsLog,
           omens: (state.mandateState?.checkpointResults ?? []).map((c: any) => `${c.index}:${c.passed ? (c.exceeded ? 'room' : 'held') : 'missed'}${c.heldByWay ? `(${c.heldByWay})` : ''}`),
-          gains: (state.mandateState?.recentGains ?? []).length,
+          gains: (state.mandateState?.recentGains ?? []).length, ledger: state.mandateState?.godLedger, mandateSpheres: [state.mandateDefinition?.primarySphere, state.mandateDefinition?.secondarySphere],
           storiesAskedBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k).length),
           storiesWonBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k && x.won).length),
           seasonDays: [0, 1, 2, 3].map(k => { const from = k === 0 ? 0 : seasonEndedAtTick[k - 1]; const to = seasonEndedAtTick[k] ?? ranTo; return from === null ? null : Number(((to - from) / 12).toFixed(1)); }),

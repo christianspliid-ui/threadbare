@@ -19,6 +19,7 @@ import type { GameState } from '../types/gameState';
 import type { DoomClockState } from '../types/doomClock';
 import type { RaceSample, RaceState, RaceWatch, RaceWayFills, RaceWayId } from '../types/mandate';
 import type { SphereName } from '../types/index';
+import { MANDATE_ONE_POOL_ENABLED, MANDATE_POOL_SECONDARY_FLOOR_SHARE } from '../data/game-config';
 import {
   RACE_CLOSE_SHARE,
   RACE_MIN_SAMPLES,
@@ -332,7 +333,7 @@ export function raceLeverPlaceId(
   }
 }
 
-/** The Mandate sphere furthest from its target (the lower share filled); the primary on a tie. */
+/** The Mandate sphere to advise spending in. Two targets: the one furthest from its target (the lower share filled); the primary on a tie. */
 export function shortMandateSphere(
   gameState: Pick<GameState, 'mandateDefinition' | 'mandateState'>,
 ): SphereName | null {
@@ -340,6 +341,8 @@ export function shortMandateSphere(
   const ms = gameState.mandateState;
   if (!def?.primarySphere) return null;
   if (!def.secondarySphere) return def.primarySphere;
+  // One pool: either sphere fills it and only the primary can be steered, so advise that one.
+  if (MANDATE_ONE_POOL_ENABLED && !(MANDATE_POOL_SECONDARY_FLOOR_SHARE > 0)) return def.primarySphere;
   const share = (delta: number | undefined, target: number | undefined): number =>
     target && target > 0 && Number.isFinite(delta ?? 0) ? (delta ?? 0) / target : 0;
   const p = share(ms?.primaryDelta, def.primaryTargetDelta);
