@@ -31,6 +31,7 @@ import type { PendingBeat } from '../types/ascendantBeat';
 import type { ChronicleEntry } from '../types/narrative';
 import {
   LESSONS_ENABLED,
+  LESSONS_ARRIVE_QUIETLY,
   LESSON_MOVE_IDLE_TICKS,
   LESSON_CLAIM_IDLE_TICKS,
   LESSON_SEEK_PLACES,
@@ -96,6 +97,10 @@ export interface LessonStep {
   /** `unlockedActionIds` with a gift-less lesson's cards added. */
   readonly unlockedActionIds?: readonly string[];
   readonly chronicle?: Omit<ChronicleEntry, 'promptContext'>;
+  /** Every Chronicle line of this tick, when more than one lesson opened quietly. */
+  readonly chronicles?: readonly Omit<ChronicleEntry, 'promptContext'>[];
+  /** Lessons that opened this tick. */
+  readonly opened?: readonly LessonId[];
 }
 
 type Chapter = { resolved?: boolean; actorId?: string; resolvedTick?: number };
@@ -163,6 +168,8 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     // ── What opens next (one gift a tick) ──
     let pending: PendingBeat | undefined;
     let chronicle: LessonStep['chronicle'];
+    const chronicles: NonNullable<LessonStep['chronicle']>[] = [];
+    const opened: LessonId[] = [];
     let unlockedActionIds: string[] | undefined;
     // Until the bind lesson opens, a staged game keeps Mortal Thread out of the hand:
     // the First was bound by the opening, and the free pick of a second mortal waits
@@ -189,7 +196,11 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
       // A gift left unread holds the one beat slot. A lesson that is due by the clock
       // waits LESSON_GIFT_WAIT_TICKS for the slot, then opens without its gift.
       const waitedOut = overdueSince !== undefined && turn >= overdueSince + LESSON_GIFT_WAIT_TICKS && (!slotFree || !!pending);
-      if (waitedOut && !allHeld) {
+      if (LESSONS_ARRIVE_QUIETLY && !allHeld) {
+        // No gift: the cards come to the hand and the Chronicle notes it (`LESSONS_ARRIVE_QUIETLY`).
+        if (row.grants.length > 0) unlockedActionIds = [...new Set([...have, ...row.grants])];
+        if (row.title) { chronicle = { id: `lesson-${id}-${turn}`, tier: 'chronicle', title: row.title, prose: LESSON_CHRONICLE[id] ?? '', tick: turn }; chronicles.push(chronicle); }
+      } else if (waitedOut && !allHeld) {
         if (row.grants.length > 0) unlockedActionIds = [...new Set([...have, ...row.grants])];
       } else if (row.beatId && !allHeld) {
         if (!slotFree || pending) return false;
@@ -200,6 +211,7 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
       }
       if (row.handsOver?.length) unlockedActionIds = [...new Set([...(unlockedActionIds ?? have), ...row.handsOver])];
       openedAt[id] = turn;
+      opened.push(id);
       changed = true;
       emitTrace({ category: 'ascendant.progression.milestone_enqueued', tick: turn, turn, beatId: `lesson.${id}.opened`, summary: `Lesson opened: ${id} (${why})` });
       return true;
@@ -207,7 +219,8 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
 
     // Binding runs beside the map lessons: it waits on her stories, not on the god's ground.
     // Once Move is open it goes first, so a map lesson's gift cannot keep it waiting (its
-    // gift is the only place its rule is told, so it never opens without one).
+    // gift was the only place its rule was told, so with pop-ups on it never opens without
+    // one; arriving quietly, the rule is in the card's hover).
     if (openedAt.bind === undefined && openedAt.move !== undefined) {
       if (storiesClosed >= LESSON_BIND_STORIES) open('bind', `${storiesClosed} of her stories closed`);
       else if (turn >= bondTick + LESSON_BIND_IDLE_TICKS) open('bind', 'idle');
@@ -236,6 +249,8 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
       ...(pending ? { pending } : {}),
       ...(unlockedActionIds ? { unlockedActionIds } : {}),
       ...(chronicle ? { chronicle } : {}),
+      ...(chronicles.length > 0 ? { chronicles } : {}),
+      ...(opened.length > 0 ? { opened } : {}),
     };
   } catch (err) {
     console.warn(`[stepLessons] error (turn ${turn}): ${err instanceof Error ? err.message : String(err)}`);

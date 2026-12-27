@@ -43,6 +43,7 @@ import { buildHexMovementPath } from './hexMovementPath';
 import { findShortestPath } from './pathfinding';
 import { computeEdgeCost } from './movementCost';
 import { emitTrace, emitPhaseTiming, isProfilingEnabled, isTracingEnabled } from './traceBuffer';
+import { heldStoryTooHard } from './heldStoryFloor';
 import { countConsecutiveFailures, isFailedOutcome, computeSetbackShift, computeEngagementFit } from './engagementWindow';
 import { createStandingModifierReader, forecastEncounterExpectedUtility } from './plannerForecast';
 import { isEncounterAction } from './chapterArchive';
@@ -1285,6 +1286,7 @@ export function phaseAgentDecision(
       let roadStanding: ReturnType<typeof createStandingModifierReader> | null = null;
       const engages = (e: EncounterCacheEntry): boolean => {
         roadStanding ??= createStandingModifierReader(graph, agentId);
+        if (heldStoryTooHard(graph, agentId, e, roadStanding)) return false;
         return computeEngagementFit(
           forecastEncounterExpectedUtility(e, agentId, graph, undefined, roadStanding).engagementForecast,
           0, 0,

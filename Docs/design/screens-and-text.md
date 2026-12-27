@@ -27,7 +27,7 @@ This page holds the rules. The references are live pages, and they win over this
 - **The always-on screen is a budget.** The game fills exactly one screen. Something always visible must say what it displaces. New panels arrive by use or one per story on the first map (loops).
 - **The scene screen** is where the core decision is made (scenes-and-cards); marks there are read dozens of times a game, so they come first.
 - **Prose** carries story, names and the choices themselves. Mechanics do not go in prose any more. The First's path still pulls her chapters, but no scene says so now (`FIRST_PATH_FIT_LINE_IN_STORY` off); it has no mark yet.
-- **A lesson's gift waits behind its pill** (`LESSONS_DELIVER_THEMSELVES` off). Opening by itself at a scene's close was tried 2026-12-26 and all three agent players named the run of teaching pop-ups the worst part. Pool beats keep their pill too.
+- **A lesson arrives quietly** (`LESSONS_ARRIVE_QUIETLY`). No pop-up: the control or card appears with a gold ring (`HAND_NEW_CARD_RING_MS`), one notice names it, the Chronicle notes it, and its rule is in its hover. The agent players of 2026-12-26 named the run of teaching pop-ups the worst part. Pool beats keep their pill.
 - **Pictures** follow the card and scene art; every card, moment and place a player meets often should have one.
 
 ## Decided
@@ -39,13 +39,14 @@ This page holds the rules. The references are live pages, and they win over this
 - 2026-12-12, decision card: new art follows "A. Card and scene art". The oil-paint direction in the old `STYLE.md` was "left behind 9 months ago".
 - 2026-12-06, on the story above and the cards below on the scene screen: "if we can scroll it is fine." Long prose is welcome where it is story.
 - 2026-12-16: the first map opens quiet; the rest arrives by use or one per story.
-- 2026-12-22: "people need an onboarding where they learn how to manipulate a single mortal. They learn how to move their god around and take control of the map, build things in the map, create line of sight ... building the tutorial into how the game slowly uncovers new functionality." The builder's reading, not his words: the order things arrive in is the tutorial: a control comes when the one before it has been used, told by one gift, never by a hint line.
+- 2026-12-22: "people need an onboarding where they learn how to manipulate a single mortal. They learn how to move their god around and take control of the map, build things in the map, create line of sight ... building the tutorial into how the game slowly uncovers new functionality." The builder's reading, not his words: the order things arrive in is the tutorial: a control comes when the one before it has been used, told by its own hover (by one gift until 2026-12-26), never by a hint line.
+- 2026-12-26, asked whether the god's map controls should keep being taught by pop-ups or appear quietly with the lesson in their hover: "Sure let's go with that" (quietly).
 - Always dark, desktop only, 1920 by 1080 the floor.
 
 ## Levers
 
 - What arrives when on the first map: `src/data/opening-reveal-table.ts`, `QUIET_FIRST_MAP`, `FIRST_USE_CAPTIONS_ON_SCREEN`.
-- The lessons: `LESSON_TABLE`, `LESSONS_ENABLED`, `LESSON_MOVE_IDLE_TICKS`, `LESSON_CLAIM_IDLE_TICKS`, `LESSON_SEEK_IDLE_TICKS`, `LESSON_BIND_STORIES`, `LESSON_BIND_IDLE_TICKS`, `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE` (`src/data/lessons-content.ts`).
+- The lessons: `LESSON_TABLE`, `LESSONS_ENABLED`, `LESSON_MOVE_IDLE_TICKS`, `LESSON_CLAIM_IDLE_TICKS`, `LESSON_SEEK_IDLE_TICKS`, `LESSON_BIND_STORIES`, `LESSON_BIND_IDLE_TICKS`, `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE`, `LESSONS_ARRIVE_QUIETLY`, `HAND_NEW_CARD_RING_MS` (`src/data/lessons-content.ts`).
 - Standing rules for building screens are in the frontend-ui skill; for prose and card names in the prose-content skill; for the map in the hexmap skill.
 
 ## How it is measured
@@ -59,6 +60,6 @@ This page holds the rules. The references are live pages, and they win over this
 
 - Six of fifteen scales are still words only and the dot does six jobs (NEXT.md goal 7).
 - No check yet fails when a label repeats on one screen.
-- Lessons cover the god's map controls and binding. Rivals and the panels still arrive by gift or by turn; the Doom arrives with the Mandate, at its first mention, and shows the days left as a number. Sight and casting from anchors (map-and-places) has no gift of its own; the Tend and bind gifts say it.
+- Lessons cover the god's map controls and binding. Rivals and the panels still arrive by gift or by turn; the Doom arrives with the Mandate, at its first mention, and shows the days left as a number. Sight and casting from anchors (map-and-places) is told in the hovers of First Devotion, the place cards and the Threads line; nothing shows it on the map itself.
 - Is a first ten minutes that is 97% reading a fault? Christian's call.
 - Many code comments still cite the retired "words, never numerals" laws; follow the 2026-12-11 rule.

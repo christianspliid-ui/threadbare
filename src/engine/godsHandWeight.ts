@@ -105,7 +105,7 @@ export function cardOddsShift(forecastDelta: number, step: WeightStep | undefine
 }
 
 /** Is the actor held on a live "Asks you" thread? Missing thread or unreadable → false. */
-function heldOnAsksYou(graph: WorldGraph, actorId: string): boolean {
+export function heldOnAsksYou(graph: WorldGraph, actorId: string): boolean {
   try {
     const thread = getThreadTo(graph, actorId);
     if (!thread) return false;

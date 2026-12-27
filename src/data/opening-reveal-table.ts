@@ -73,7 +73,7 @@ export type OpeningRevealTrigger =
    * chapter that credits it (`mandateNamed`, `src/engine/mandateNamed.ts`).
    */
   | { readonly kind: 'mandate_named' }
-  /** 2026-12-22: once this lesson has opened (`engine/lessons.ts`). No newLabel: its gift announces it. */
+  /** 2026-12-22: once this lesson has opened (`engine/lessons.ts`). No newLabel: its gift, or its quiet notice (`LESSON_MOVE_NOTICE`), announces it. */
   | { readonly kind: 'lesson'; readonly lesson: import('./lessons-content').LessonId };
 
 export interface OpeningRevealRow {

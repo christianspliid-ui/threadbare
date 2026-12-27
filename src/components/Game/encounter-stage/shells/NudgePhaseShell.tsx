@@ -623,6 +623,16 @@ export function NudgePhaseShell({
   const sharedMandateHint = sharedHandHint(hand.cards);
   // Cards wait under the bar and none is staged: the bar's lit button leads to them.
   const handUnseen = cardsBelowBar > 0 && hand.selectedIds.length === 0;
+  // 2026-12-26 — once "See your cards" has led the bar in this step, its slot stays. The
+  // button used to vanish as the hand came into view and the silent commit slid under the
+  // pointer, so a second click on the same spot let fate answer with no card played
+  // (agent players, round 9: "a step lost on pressing the button to look at my hand").
+  const [handLead, setHandLead] = useState<{ step: number; label: string } | null>(null);
+  const handLeadLabel = handUnseen ? nudgeHandMoreLine(cardsBelowBar, hand.cards.length) : null;
+  useEffect(() => {
+    if (handLeadLabel) setHandLead(prev => (prev?.step === phase.stepIndex && prev.label === handLeadLabel ? prev : { step: phase.stepIndex, label: handLeadLabel }));
+  }, [handLeadLabel, phase.stepIndex]);
+  const handLeadSlot = !handUnseen && handLead?.step === phase.stepIndex ? handLead.label : null;
 
   return (
     <div ref={shellRef} data-testid="nudge-phase-shell" style={{ marginTop: 24 }}>
@@ -876,6 +886,11 @@ export function NudgePhaseShell({
             >
               {nudgeHandMoreLine(cardsBelowBar, hand.cards.length)}
             </button>
+          )}
+          {handLeadSlot && (
+            <span data-testid="nudge-hand-lead-slot" aria-hidden="true" style={{ ...PRIMARY_BAR_BUTTON_STYLE, visibility: 'hidden' }}>
+              {handLeadSlot}
+            </span>
           )}
           <button
             type="button"

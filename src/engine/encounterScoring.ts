@@ -164,6 +164,7 @@ import type { NpcRole } from '../types/npc';
 import type { HexTile } from '../types/index';
 import { getRarityTier } from './rarity';
 import { computeEngagementFit, type EngagementZone } from './engagementWindow';
+import { heldStoryTooHard } from './heldStoryFloor';
 import {
   BRANCHING_QUEST_WINDOW_EXEMPT_SCOPE,
   type BranchingQuestWindowExemptScope,
@@ -1601,8 +1602,10 @@ export function scoreAndSelect(
       : computeEngagementFit(engagementForecast, courageLean, consecutiveFailures, {
         exemptTooEasy: questKeepsShipped,
       });
-    const engagementFit = engagementFitResult?.fit ?? 1;
-    const engagementZone: EngagementZone = engagementFitResult?.zone ?? 'in';
+    // A held mortal passes by a story with a step she would almost surely lose (2026-12-26).
+    const tooHardForHeld = !windowBypassed && heldStoryTooHard(graph, agentId, entry, standing);
+    const engagementFit = tooHardForHeld ? 0 : engagementFitResult?.fit ?? 1;
+    const engagementZone: EngagementZone = tooHardForHeld ? 'refused' : engagementFitResult?.zone ?? 'in';
     const finalScore = preNoveltyScore * noveltyMultiplier * ceilingMultiplier * emaCeilingMultiplier * globalShareMultiplier
       * engagementFit;
 

@@ -125,7 +125,7 @@ export const HAND_GROUP_HEADER = '{sphere} · {n}';
 export const HAND_UNPAYABLE_REASON = 'Not enough {sphere} essence';
 /** The two core verbs that head the hand. */
 export const HAND_CORE_VERBS = {
-  move: { label: 'Move', desc: 'Send your own presence to a hex. Your cards land on the hex you stand on, and the land there is uncovered. A thread reaches its mortal from anywhere.' },
+  move: { label: 'Move', desc: 'Send your own presence to a hex. Your cards land on the hex you stand on, and the land there is uncovered. A thread reaches its mortal from anywhere, and a card played for a mortal does more while you stand near. Moving costs only time.' },
   investiture: { label: 'Investiture', desc: 'Manage your divine court' },
 } as const;
 

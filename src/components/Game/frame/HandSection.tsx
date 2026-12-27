@@ -39,6 +39,7 @@ import {
 } from '../../../data/frame-content';
 import { GOD_RAIL_HAND_GROUP_KEY, godRailSectionIcon } from '../../../data/frame-registry';
 import { NEWLY_REVEALED_STYLE } from '../GameView/openingReveal';
+import { HAND_NEW_CARD_RING_MS } from '../../../data/lessons-content';
 import { CARD_DRAG_MIME, useArmedCard, useHandDragStart, useHandPress } from './HandPressContext';
 import {
   GOD_RAIL_HAND_MIN_ROWS,
@@ -97,7 +98,7 @@ const labelStyle: CSSProperties = {
 /** THR-2099 — the "Your cards" heading's shape, from the hand's rail row. */
 const HAND_ICON = godRailSectionIcon('hand');
 
-function CardRow({ card, rest, armed }: { card: HandCardVM; rest: HandRest; armed: boolean }) {
+function CardRow({ card, rest, armed, newly = false }: { card: HandCardVM; rest: HandRest; armed: boolean; newly?: boolean }) {
   const press = useHandPress();
   // THR-1914: with an arming provider a card can be dragged onto a row or the map — a
   // shortcut that chooses a target and never casts; the click always works.
@@ -123,6 +124,7 @@ function CardRow({ card, rest, armed }: { card: HandCardVM; rest: HandRest; arme
       data-pay-sphere={card.paySphere}
       data-payable={card.payable ? 'true' : 'false'}
       data-armed={armed ? 'true' : undefined}
+      data-newly-arrived={newly ? 'true' : undefined}
       data-row-layout="line"
       data-hover-open={faceOpen ? 'true' : undefined}
       aria-pressed={dragStart ? armed : undefined}
@@ -164,6 +166,8 @@ function CardRow({ card, rest, armed }: { card: HandCardVM; rest: HandRest; arme
         borderRadius: 'var(--radius-control)',
         cursor: rest ? 'default' : 'pointer',
         opacity: card.payable ? 1 : 0.6,
+        // A card that has just come to the hand: the same gold ring a new control gets.
+        ...(newly ? { boxShadow: NEWLY_REVEALED_STYLE.boxShadow, transition: NEWLY_REVEALED_STYLE.transition } : {}),
       }}
     >
       <span data-testid="hand-card-name" style={{ flex: '1 1 auto', minWidth: 0 }}>
@@ -223,6 +227,27 @@ function CardRow({ card, rest, armed }: { card: HandCardVM; rest: HandRest; arme
   );
 }
 
+/** Ids of cards that came to the hand after its first render, each for `HAND_NEW_CARD_RING_MS`. */
+export function useNewlyArrivedCards(cards: readonly { readonly id: string }[]): ReadonlySet<string> {
+  const seen = useRef<Set<string> | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  const key = cards.map((c) => c.id).join('|');
+  useEffect(() => {
+    const ids = key ? key.split('|') : [];
+    if (seen.current === null) { seen.current = new Set(ids); return; }
+    const arrived = ids.filter((id) => !seen.current!.has(id));
+    if (arrived.length === 0) return;
+    for (const id of arrived) seen.current.add(id);
+    setFresh((prev) => new Set([...prev, ...arrived]));
+    timers.current.push(setTimeout(() => {
+      setFresh((prev) => new Set([...prev].filter((id) => !arrived.includes(id))));
+    }, HAND_NEW_CARD_RING_MS));
+  }, [key]);
+  useEffect(() => () => { for (const t of timers.current) clearTimeout(t); }, []);
+  return fresh;
+}
+
 export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, showInvestiture, investitureNewlyRevealed = false, onMove, onInvestiture, rest }: HandSectionProps) {
   const armedId = useArmedCard();
   const regionRef = useRef<HTMLDivElement>(null);
@@ -236,6 +261,11 @@ export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, 
   const [groupPref, setGroupPref] = useState<string | null>(() => readGroupPref());
 
   const cards = hand.cards;
+
+  // 2026-12-26 — a card that arrives after the hand was first shown keeps a gold ring for
+  // a while. Since the lessons stopped opening a pop-up (`LESSONS_ARRIVE_QUIETLY`) this
+  // ring is how a new card says it is new; what it does is in its hover.
+  const newCardIds = useNewlyArrivedCards(cards);
 
   // The free height: the hand region's own box, which takes what the pinned sections,
   // the core-verb row and the open folded rows leave (one ResizeObserver).
@@ -364,7 +394,7 @@ export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, 
           <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontStyle: 'italic' }}>{HAND_EMPTY_LINE}</div>
         ) : mode === 'whole' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: HAND_ROW_GAP_PX }}>
-            {cards.map((c) => <CardRow key={c.id} card={c} rest={rest} armed={c.id === armedId} />)}
+            {cards.map((c) => <CardRow key={c.id} card={c} rest={rest} armed={c.id === armedId} newly={newCardIds.has(c.id)} />)}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: HAND_ROW_GAP_PX }}>
@@ -393,7 +423,7 @@ export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, 
                   </button>
                   {isOpen && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: HAND_ROW_GAP_PX, marginTop: HAND_ROW_GAP_PX }}>
-                      {g.cards.map((c) => <CardRow key={c.id} card={c} rest={rest} armed={c.id === armedId} />)}
+                      {g.cards.map((c) => <CardRow key={c.id} card={c} rest={rest} armed={c.id === armedId} newly={newCardIds.has(c.id)} />)}
                     </div>
                   )}
                 </div>

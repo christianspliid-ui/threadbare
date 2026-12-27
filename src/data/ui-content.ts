@@ -607,7 +607,7 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // World Pulse retired with this slice; its four ids had no reader.
   'ui.threads': {
     label: 'Threads',
-    desc: 'The mortals you are threaded to, one row each. A row marked "A chapter waits" has a moment of its story ready for you.',
+    desc: 'The mortals you are threaded to, one row each. A row marked "A chapter waits" has a moment of its story ready for you. You see the land around each, and your cards can land where they stand.',
   },
   'ui.ledger_fold': {
     label: 'Fold',

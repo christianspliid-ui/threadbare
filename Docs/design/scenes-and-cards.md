@@ -28,7 +28,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 
 ## How it connects
 
-- **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (inside the circle a priced card counts more) and the cards played. A held mortal's story is made harder before cards, so a card is what saves it. Change any of these and you change how many mortals a game loses.
+- **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (inside the circle a priced card counts more) and the cards played. A held mortal's story is made harder before cards, so a card is what saves it, but she passes by a story with a step she would win less than `HELD_STORY_WORST_STEP_FLOOR` of the time before cards. Change any of these and you change how many mortals a game loses.
 - **Cards cost essence.** Price follows strength and is lower in the god's own spheres. The economy can pay for about half of what hands offer; that squeeze is the decision. See economy.
 - **The hand** is at most five picture cards, one per job (better odds, a floor, no disaster, an urge and so on), dealt from the god's deck plus cards the scene wrote itself plus two for the kind of moment.
 - **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three and you keep one; a claimed place gives one. So winning stories and holding places change later hands.
@@ -51,7 +51,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 
 ## Levers
 
-- Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `HELD_STORY_RISE_BY_SEASON` (stories harden from spring to winter), `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`).
+- Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `HELD_STORY_RISE_BY_SEASON` (stories harden from spring to winter), `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`); `HELD_STORY_WORST_STEP_FLOOR` (`src/data/loop-shape.ts`, read in `src/engine/heldStoryFloor.ts`).
 - Hand: `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`; jobs in `src/engine/encounters/cardJob.ts`.
 - Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
 - Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.

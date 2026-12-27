@@ -23,10 +23,30 @@
  * | LESSON_GIFT_WAIT_TICKS        | 12   | Ticks a clock-due lesson waits for a busy gift slot, then opens without its gift (an unread gift must not keep Move closed) |
  * | LESSON_BIND_STORIES           | 2    | Stories the First must close before Mortal Thread (the free pick of a second mortal) comes to the hand |
  * | LESSON_BIND_IDLE_TICKS        | 48   | Ticks after the bond when its gift is offered anyway (the day the first story-given binding offer may arrive); it always waits for a free gift slot, since its gift is the only place the rule is told |
+ * | LESSONS_ARRIVE_QUIETLY        | true | A lesson opens with no pop-up: the control or card arrives ringed, a notice names it, its rule is in its hover |
+ * | HAND_NEW_CARD_RING_MS         | 45000 | How long a card new to the hand keeps its gold ring |
  * | PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE | true | Until Move opens the presence stays where the First is, so the hidden circle never weakens her cards |
  */
 
 export const LESSONS_ENABLED: boolean = true;
+
+/**
+ * Christian, 2026-12-26, asked whether the god's map controls should keep being taught
+ * by pop-ups or "just appear quietly with the lesson in their hover": "Sure let's go with
+ * that". Three agent players had each named the run of lesson pop-ups after a scene as the
+ * worst part of the game. With this on, a lesson opens without a gift: its control or
+ * cards arrive in the hand with a gold ring for a while, the Chronicle notes it, and what
+ * it does is said in its hover. False brings the pop-ups back.
+ */
+export const LESSONS_ARRIVE_QUIETLY: boolean = true;
+
+/** The notice when Move arrives quietly. It brings no card, so nothing else would say it. */
+export const LESSON_MOVE_NOTICE = 'New: Move. Walk the land yourself.';
+/** How loud a quiet lesson's notice is: a toast, like a gift's new card. */
+export const LESSON_NOTICE_SIGNIFICANCE = 0.85;
+
+/** How long a card that has just come to the hand keeps its gold ring. */
+export const HAND_NEW_CARD_RING_MS = 45_000;
 
 export type LessonId = 'one_mortal' | 'move' | 'claim' | 'tend' | 'defend' | 'seek' | 'bind';
 

@@ -105,8 +105,8 @@ describe('nudge band riders', () => {
     // near-miss band unbought.
     expect(applyRider('failure', 'floor_at_cost')).toBe('success_at_cost');
     expect(applyRider('near_miss', 'floor_at_cost')).toBe('success_at_cost');
-    // and leaves the rest — including critical_failure — alone
-    expect(applyRider('critical_failure', 'floor_at_cost')).toBe('critical_failure');
+    // a disaster floors too: the card promises the step cannot end worse (2026-12-26)
+    expect(applyRider('critical_failure', 'floor_at_cost')).toBe('success_at_cost');
     expect(applyRider('critical_success', 'floor_at_cost')).toBe('critical_success');
     expect(applyRider('success', 'floor_at_cost')).toBe('success');
     expect(applyRider('success_at_cost', 'floor_at_cost')).toBe('success_at_cost');
@@ -131,10 +131,10 @@ describe('nudge band riders', () => {
       nudge({ id: 'a', rider: 'floor_at_cost' }),
       nudge({ id: 'b', rider: 'no_crit_fail' }),
     ]);
-    // Both committed; NUDGE_RIDER_PRIORITY puts no_crit_fail first.
-    expect(selectActiveRider(step, ['a', 'b'], 'test')).toBe('no_crit_fail');
+    // Both committed; NUDGE_RIDER_PRIORITY puts floor_at_cost first.
+    expect(selectActiveRider(step, ['a', 'b'], 'test')).toBe('floor_at_cost');
     // Order of commitment must not change the answer.
-    expect(selectActiveRider(step, ['b', 'a'], 'test')).toBe('no_crit_fail');
+    expect(selectActiveRider(step, ['b', 'a'], 'test')).toBe('floor_at_cost');
   });
 
   it('selects nothing when no committed nudge carries a rider', () => {

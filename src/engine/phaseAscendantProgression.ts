@@ -22,7 +22,7 @@
  * Deterministic (NFP #3): pure derivation from graph state; no PRNG.
  */
 
-import type { GameState } from '../types/gameState';
+import type { GameState, TickEvent } from '../types/gameState';
 import type { ReachDomain } from '../types/traits';
 import type { AscendantProperties } from '../types/influence';
 import type { PendingBeat, GodProgressionState } from '../types/ascendantBeat';
@@ -36,7 +36,8 @@ import {
   rungGiftDefinition,
   isRungOpeningOffer,
 } from './godProgression';
-import { resolveReachSignatureGrant } from './ascendantBeat';
+import { resolveReachSignatureGrant, buildGiftCardsEvent } from './ascendantBeat';
+import { MAX_RECENT_EVENTS } from '../types/gameState';
 import { getUnifiedTemplateById } from '../data/unified-action-templates';
 import { playerFacingTemplateName } from './unifiedActionResolution';
 import { RUNG_GIFT_SPACING, RUNG_BEAT_PRESENTATION, RUNG_GIFT_UNNAMED_CARD } from '../data/god-progression-content';
@@ -75,7 +76,7 @@ import {
 import { DRAW_TOGETHER_MIN_THREADED_FOR_UNLOCK } from '../data/group-constants';
 import { isBrokenMortal } from './brokenState';
 import { stepLessons } from './lessons';
-import { LESSONS_ENABLED } from '../data/lessons-content';
+import { LESSONS_ENABLED, LESSONS_ARRIVE_QUIETLY, LESSON_MOVE_NOTICE, LESSON_NOTICE_SIGNIFICANCE } from '../data/lessons-content';
 
 type EmitInput = Parameters<typeof emitTrace>[0];
 
@@ -600,15 +601,21 @@ export function phaseAscendantProgression(state: GameState): Partial<GameState> 
   // The lessons (2026-12-22): the god's own controls, one at a time, each opened by
   // doing the one before. Like the Wellspring they do not wait for the spine to end.
   const lesson = stepLessons(state, canEnqueueDuringSpine && !pending, turn);
-  if (lesson.pending) {
-    pending = lesson.pending;
-    if (lesson.chronicle) {
-      newChronicle.push({
-        ...lesson.chronicle,
-        promptContext: { actors: [ascId], location: '', sphere: primarySphere, mood: 'reverent' },
-      });
-    }
+  if (lesson.pending) pending = lesson.pending;
+  // The Chronicle notes a lesson whether a gift told it or it arrived quietly.
+  const lessonLines = LESSONS_ARRIVE_QUIETLY ? (lesson.chronicles ?? []) : (lesson.pending && lesson.chronicle ? [lesson.chronicle] : []);
+  for (const line of lessonLines) {
+    newChronicle.push({ ...line, promptContext: { actors: [ascId], location: '', sphere: primarySphere, mood: 'reverent' } });
   }
+  // A card a quiet lesson put in the hand is named by the same small notice a gift's card gets.
+  const lessonCardsEvent = LESSONS_ARRIVE_QUIETLY && lesson.unlockedActionIds
+    ? buildGiftCardsEvent('lesson', lesson.unlockedActionIds.filter(id => !(state.unlockedActionIds ?? []).includes(id)), turn)
+    : null;
+  // Move brings no card, so it gets its own notice: the god stops following the First that tick.
+  const lessonMoveEvent: TickEvent | null = LESSONS_ARRIVE_QUIETLY && lesson.opened?.includes('move')
+    ? { id: `lesson_move_${turn}`, tick: turn, type: 'narrative', message: LESSON_MOVE_NOTICE, significance: LESSON_NOTICE_SIGNIFICANCE, notification: { channel: 'toast' } }
+    : null;
+  const lessonEvents = [lessonMoveEvent, lessonCardsEvent].filter((e): e is TickEvent => !!e);
 
   const ladder = stepGodProgression(state, canEnqueue && !pending, turn);
   if (ladder.pending) {
@@ -627,6 +634,10 @@ export function phaseAscendantProgression(state: GameState): Partial<GameState> 
   const patch: Partial<GameState> = {};
   if (ladder.godProgression) patch.godProgression = ladder.godProgression;
   if (lesson.unlockedActionIds) patch.unlockedActionIds = [...lesson.unlockedActionIds];
+  if (lessonEvents.length > 0) {
+    patch.tickEvents = [...(state.tickEvents ?? []), ...lessonEvents];
+    patch.recentEvents = [...(state.recentEvents ?? []), ...lessonEvents].slice(-MAX_RECENT_EVENTS);
+  }
   if (pending && beats) {
     patch.ascendantBeats = { ...beats, pending, lastBeatTurn: turn };
   }
