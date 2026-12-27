@@ -24,7 +24,7 @@ export const WIN_PATH_WORDS = {
   } satisfies Record<WinPathId, string>,
   /** What adds one, and what does not: the hover on each way's mark. */
   rule: {
-    spheres: 'Rises when you spend essence of your two spheres on a held mortal\'s story or on a place. Both spheres must fill.',
+    spheres: 'Rises when you spend your two spheres\' essence on a held mortal\'s story or on a place. Both spheres must fill.',
     legend: 'One for each story a held mortal wins with your card played or under your compulsion. Daily work and stories won without you do not count.',
     dominion: 'One for each place you claim and each place, holding or road a held mortal owns. A place lost takes one away.',
     apotheosis: 'A held mortal\'s thread must reach the fourth tier. Then they are offered The Apotheosis, and must win it.',
