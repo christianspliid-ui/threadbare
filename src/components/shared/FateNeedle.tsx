@@ -23,6 +23,7 @@ import {
   FATE_NEEDLE_TOOLTIP_LABEL,
   FATE_NEEDLE_TOOLTIP_LINES,
   FATE_NEEDLE_TOOLTIP_TAIL,
+  fateNumbersLine,
   fateNeedleAngle,
   planFateNeedle,
   type FateNeedlePlan,
@@ -179,7 +180,7 @@ export function FateNeedle({
   return (
     <Tooltip
       label={FATE_NEEDLE_TOOLTIP_LABEL}
-      desc={`${FATE_NEEDLE_TOOLTIP_LINES[plan.kind]} ${FATE_NEEDLE_TOOLTIP_TAIL}`}
+      desc={[FATE_NEEDLE_TOOLTIP_LINES[plan.kind], fateNumbersLine(fate), FATE_NEEDLE_TOOLTIP_TAIL].filter(Boolean).join(' ')}
     >
       <svg
         data-testid={testId}

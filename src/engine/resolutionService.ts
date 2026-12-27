@@ -155,11 +155,16 @@ function isDoubles(roll: number): boolean {
  * - High threshold (skilled actor) → more doubles fall under threshold → more crit successes, fewer crit failures
  * - Low threshold (unskilled actor) → fewer doubles under threshold → fewer crit successes, more crit failures
  */
+/** The d100 number a step must roll at or under: the chance in whole points, rounded down. */
+export function resolutionThreshold(probability: number): number {
+  return Math.floor(probability * 100);
+}
+
 export function classifyResolutionRoll(
   probability: number,
   roll: number,
 ): ResolutionRollBreakdown {
-  const threshold = Math.floor(probability * 100);
+  const threshold = resolutionThreshold(probability);
   const doubles = isDoubles(roll);
   const margin = roll - threshold;
   const success = roll <= threshold;
@@ -285,7 +290,7 @@ export function classifyForecast(p: number): ForecastTier {
  */
 export function computeOutcomeProbabilities(inputs: ResolutionInput): ResolutionProbabilitySummary {
   const probability = computeResolutionThreshold(inputs);
-  const threshold = Math.floor(probability * 100);
+  const threshold = resolutionThreshold(probability);
 
   // Count doubles at or under threshold
   let doublesUnder = 0;

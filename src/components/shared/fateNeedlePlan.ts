@@ -12,6 +12,7 @@
  * how long. `FateNeedle.tsx` draws it. Every number is a named constant.
  */
 
+import { resolutionThreshold } from '../../engine/resolutionService';
 import { isStepFailure, type StepOutcome } from '../../types/unifiedAction';
 import type { StepFateView } from '../../engine/views/stage/types';
 
@@ -150,3 +151,34 @@ export const FATE_NEEDLE_TOOLTIP_LINES: Readonly<Record<FateNeedleKind, string>>
   disaster: 'A rare double, outside the chance: disaster.',
 };
 export const FATE_NEEDLE_TOOLTIP_TAIL = 'The circle fills as far as the step could win; the spark is the roll.';
+
+/**
+ * The roll in numbers, for the hover (agent players, round nine: "a loss at the
+ * best odds with no roll shown"). The d100 wins at or under the chance, so the
+ * line says which way is good. Where the band and the bare roll disagree (a
+ * floor, a resist), the spark was drawn across the edge and the line says so.
+ */
+export const FATE_NUMBERS_LINE = 'Needed {need} or less of 100. Rolled {roll}.';
+export const FATE_NUMBERS_BARE = 'Without your cards: {bare} or less.';
+export const FATE_NUMBERS_HELD_ANYWAY = 'The roll alone would have failed; something else held it.';
+export const FATE_NUMBERS_BROKE_ANYWAY = 'The roll alone would have held; something else broke it.';
+
+export function fateNumbersLine(fate: Pick<StepFateView, 'roll' | 'probability' | 'cardFreeProbability' | 'outcome'>): string {
+  if (!Number.isFinite(fate.roll) || !Number.isFinite(fate.probability)) return '';
+  // The resolver's own threshold (rounded down), so the line never disagrees with the band.
+  const need = resolutionThreshold(clamp01(fate.probability));
+  const roll = Math.round(fate.roll);
+  const parts = [FATE_NUMBERS_LINE.replace('{need}', String(need)).replace('{roll}', String(roll))];
+  const bare = fate.cardFreeProbability;
+  if (bare !== undefined && Number.isFinite(bare)) {
+    const bareNeed = resolutionThreshold(clamp01(bare));
+    if (bareNeed !== need) parts.push(FATE_NUMBERS_BARE.replace('{bare}', String(bareNeed)));
+  }
+  if (fate.outcome !== 'success_at_cost') {
+    const held = !isStepFailure(fate.outcome);
+    const rollHeld = roll <= need;
+    if (held && !rollHeld) parts.push(FATE_NUMBERS_HELD_ANYWAY);
+    if (!held && rollHeld) parts.push(FATE_NUMBERS_BROKE_ANYWAY);
+  }
+  return parts.join(' ');
+}

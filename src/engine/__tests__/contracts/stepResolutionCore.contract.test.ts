@@ -310,6 +310,9 @@ describe('contract 2 — one band ladder in the engine', () => {
       // `scaledStepProbability` (`scaledForecast.ts`, below), so the planner cannot
       // forecast a step past the scale offset and floor the core applies.
       'meetingEncounter.ts',
+      // Added 2026-12-27, deliberately: reads the constant `PROBABILITY_CEILING` only, to
+      // tell when a paid odds card can buy nothing. It rolls nothing and classifies no band.
+      'oddsCardAtCeiling.ts',
       'plannerForecast.ts',
       // Added by THR-1002, deliberately and in the open. `playerCastReadout.ts`
       // imports the two *clamp bounds* only — `PROBABILITY_FLOOR` and

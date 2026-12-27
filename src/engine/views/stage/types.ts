@@ -859,6 +859,12 @@ export interface EncounterStageNudgeCardModel {
    * a result line (`NUDGE_GRANT_RESULT_LINES`).
    */
   resultLine?: string;
+  /**
+   * 2026-12-27 — the card does more than move the odds: it leans the mortal's
+   * choice, drifts a value, reveals, grants, carries a rider or a cost of its own.
+   * `oddsCardAtCeiling` never withholds such a card.
+   */
+  otherWork?: true;
 }
 
 /** A card the player stage withholds — designer view only. */

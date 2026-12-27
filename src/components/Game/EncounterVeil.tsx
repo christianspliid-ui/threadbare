@@ -59,6 +59,7 @@ import {
   NUDGE_BLOCKED_REASONS,
   NUDGE_COMMIT_LABEL,
   lastStepAnswer,
+  finalStepAnswer,
 } from '../../data/nudge-stage-content';
 import { getDurationWord } from '../../data/domain-words';
 import { AftermathCardOffer } from './encounter-stage/shells/CardOfferRow';
@@ -1125,6 +1126,27 @@ export function EncounterVeil({
           >
             {aftermath.title ?? 'Aftermath'}
           </div>
+
+          {/* 2026-12-27 — the roll that decided the chapter, on the same needle the
+              earlier steps wear; its hover carries the numbers. */}
+          {(() => {
+            const final = finalStepAnswer(model.history);
+            if (!final) return null;
+            return (
+              <div
+                data-testid="aftermath-final-step"
+                style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, ...aftermathEntrance(0.85, 0.8) }}
+              >
+                <FateNeedle
+                  key={`final|${final.fate.roll}`}
+                  fate={final.fate}
+                  testId="aftermath-fate-needle"
+                  delayMs={ceremonialDelay(0.9) * 1000}
+                />
+                <div style={{ fontSize: 'var(--text-xs)', color: GOLD, letterSpacing: '0.04em' }}>{final.line}</div>
+              </div>
+            );
+          })()}
 
           {/* THR-2178 — a chapter no step of which offered the god a move opens its
               ending saying so, in one plain line above the overview. */}
