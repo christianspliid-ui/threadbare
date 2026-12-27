@@ -17,6 +17,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
+import { oddsCardAtCeiling } from '../../../engine/encounters/oddsCardAtCeiling';
 import { forecastAction } from '../../../engine/resolutionService';
 import { forecastActionAtScale } from '../../../engine/scaledForecast';
 import { FORECAST_TIER_WORDS, NUDGE_BLOCKED_REASONS } from '../../../data/nudge-stage-content';
@@ -256,6 +257,18 @@ export function useNudgeHand(
         : ownPayer
           ? card.essenceCost <= ownPayer.remaining + 1e-9 && card.essenceCost <= remainingEssence + 1e-9
           : card.essenceCost <= remainingEssence + 1e-9);
+      // 2026-12-27 — a paid odds card is not sold while the chance stands at its ceiling.
+      const wasted = !selected && card.state !== 'dimmed' && oddsCardAtCeiling(card, forecast.probability);
+      if (wasted) {
+        return {
+          ...card,
+          selected,
+          interactive: false,
+          state: 'dimmed' as const,
+          blockedCode: 'odds_at_ceiling' as const,
+          blockedReason: NUDGE_BLOCKED_REASONS.odds_at_ceiling,
+        };
+      }
       const blocked = card.state === 'dimmed' || !affordable;
       return {
         ...card,
@@ -274,7 +287,7 @@ export function useNudgeHand(
           : { shortSphere: card.payingSphere }),
       };
     });
-  }, [phase, selectedIds, remainingEssence, budget, payers]);
+  }, [phase, selectedIds, remainingEssence, budget, payers, forecast.probability]);
 
   return {
     cards,

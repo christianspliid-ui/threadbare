@@ -50,6 +50,22 @@ export const FORECAST_TIER_CHANCE_WORDS: Readonly<Record<ForecastTier, string>> 
 };
 
 /**
+ * 2026-12-27 — the step's exact chance, for the wedge's hover while the hand is
+ * being chosen (agent players, round nine: "the odds before and after each card
+ * as a number"). The same count the needle's hover gives after the roll.
+ */
+export const FORECAST_EXACT_LINE = 'This step: {now} in 100.';
+export const FORECAST_EXACT_LINE_MOVED = 'This step: {now} in 100, {base} without your cards.';
+export function forecastExactLine(now: number, base?: number): string {
+  if (!Number.isFinite(now)) return '';
+  const n = Math.round(Math.max(0, Math.min(1, now)) * 100);
+  const b = base !== undefined && Number.isFinite(base) ? Math.round(Math.max(0, Math.min(1, base)) * 100) : n;
+  return b === n
+    ? FORECAST_EXACT_LINE.replace('{now}', String(n))
+    : FORECAST_EXACT_LINE_MOVED.replace('{now}', String(n)).replace('{base}', String(b));
+}
+
+/**
  * How far the chance wedge fills for each word: the same shares the chance
  * words say ("one time in ten" … "six times in seven"), so the mark and its
  * hover never disagree. Christian chose the wedge on 2026-12-11.
@@ -283,6 +299,8 @@ export const NUDGE_BLOCKED_REASONS: Readonly<Record<NudgeBlockedCode, string>> =
   trait_missing: 'They do not carry this',
   // THR-2147 — withheld: the card would end a condition the mortal does not carry.
   no_target: 'Nothing here for it to end',
+  // 2026-12-27 — a paid card whose only job is the odds, with the odds at their ceiling.
+  odds_at_ceiling: 'The odds are as high as they go. This card would add nothing here.',
 };
 
 /**
@@ -536,6 +554,31 @@ export function lastStepAnswer(
 
 /** The stage model's no-prose afterimage fallback (`buildHistory`). Never shown as the answer's prose. */
 const LAST_STEP_BARE_STATUS_WORDS: ReadonlySet<string> = new Set(['Succeeded', 'Failed']);
+
+/**
+ * 2026-12-27 — the chapter's last step, for the aftermath page. `lastStepAnswer`
+ * only speaks at the top of the next step, so the roll that decided a chapter
+ * was the one roll never shown (agent players, round nine: "a loss at the best
+ * odds with no roll shown"). Null while any step is unresolved, when the last
+ * step carries no band word, or when it froze no roll.
+ */
+export function finalStepAnswer(
+  history: ReadonlyArray<LastStepAnswerSource> | undefined,
+): { line: string; fate: StepFateView } | null {
+  if (!history || history.length === 0) return null;
+  if (history.some(step => step.status === 'current')) return null;
+  let at = -1;
+  history.forEach((step, index) => { if (step.status === 'resolved') at = index; });
+  const last = at >= 0 ? history[at] : undefined;
+  if (!last || !last.outcomeWord || !last.fate) return null;
+  const choice = last.choiceDecided ? undefined : last.choiceText?.trim().replace(/[.!?]+$/, '');
+  const line = CHAPTER_LAST_STEP_ANSWER_LINE
+    .replace('{n}', String(at + 1))
+    .replace('{word}', last.outcomeWord)
+    + (choice ? CHAPTER_LAST_STEP_CHOICE_SUFFIX.replace('{choice}', `${choice}.`) : '')
+    + (last.oddsMissedLine ? ` ${last.oddsMissedLine}` : '');
+  return { line, fate: last.fate };
+}
 
 /** Fill `{chapter}` in a chapter-answer string; an unresolved name reads "this chapter". */
 export function chapterAnswerText(template: string, chapterName: string | null | undefined): string {

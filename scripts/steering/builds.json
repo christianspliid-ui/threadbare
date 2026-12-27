@@ -368,6 +368,21 @@
       ],
       "said": "Asked whether the map controls should keep being taught by pop-ups or appear quietly with the lesson in the hover: \"Sure let's go with that\" (quietly).",
       "verdict": null
+    },
+    {
+      "build": "every roll can be checked",
+      "date": "2026-12-27",
+      "commit": null,
+      "changed": [
+        "The step that ends a chapter now shows its roll on the closing page, on the same needle the earlier steps wear.",
+        "The needle's hover gives the roll in numbers (what was needed, what was rolled, the chance without your cards), and the odds mark's hover gives the exact chance before you play.",
+        "A paid card that can only raise the odds is greyed while the odds are already at their top, and its hover says why."
+      ],
+      "aimed": [
+        "agent-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

@@ -29,11 +29,12 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 ## How it connects
 
 - **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (inside the circle a priced card counts more) and the cards played. A held mortal's story is made harder before cards, so a card is what saves it, but she passes by a story with a step she would win less than `HELD_STORY_WORST_STEP_FLOOR` of the time before cards. Change any of these and you change how many mortals a game loses.
+- **Checkable:** each roll's needle carries its numbers in the hover; at the ceiling a paid odds-only card is greyed (`oddsCardAtCeiling`, never one that also leans, reveals or grants).
 - **Cards cost essence.** Price follows strength and is lower in the god's own spheres. The economy can pay for about half of what hands offer; that squeeze is the decision. See economy.
 - **The hand** is at most five picture cards, one per job (better odds, a floor, no disaster, an urge and so on), dealt from the god's deck plus cards the scene wrote itself plus two for the kind of moment.
 - **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three and you keep one; a claimed place gives one. So winning stories and holding places change later hands.
 - **Outcomes feed everything else**: a loss wears the mortal (mortals), feeds the Doom (age-and-winning), and should leave a mark or plant a sequel; a win with the god's hand in it counts toward Legend; an ending can plant a return that must come back inside the age (loops).
-- **A scene fits its mortal.** A scene written for a reputation or a trade is only drawn for a mortal who has it (`src/engine/reputationFit.ts`), so earning a name opens scenes. Won stories earn a name (one or two are enough); "the Renowned" comes from strength and needs a well-known deed beside it. The name then brings its scene (`src/engine/nameScenes.ts`), one at a time and never the same scene for two mortals. Eight of them come back as a scene of their own that opens on what the player chose (`src/data/encounters/name-sequels.ts`). A sequel drawn from a family only claims to be the earlier choice when its seed says any scene of that family tells it (`labelFitsFamily`), as grudges do.
+- **A scene fits its mortal.** A scene written for a reputation or a trade is only drawn for a mortal who has it (`src/engine/reputationFit.ts`), so earning a name opens scenes. Won stories earn a name (one or two are enough); "the Renowned" comes from strength and needs a well-known deed beside it. The name then brings its scene (`src/engine/nameScenes.ts`), one at a time and never the same scene for two mortals. Eight of them come back as a scene of their own that opens on what the player chose (`src/data/encounters/name-sequels.ts`). A family sequel only claims the earlier choice when its seed allows it (`labelFitsFamily`).
 - **The clock stops** for a step and the answer arrives after the world has turned a little.
 
 ## Decided
@@ -47,12 +48,11 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 - 2026-12-18: hands must be distinct choices: "the encounter choice design can deliver many choices like here, but they all need to be distinct." Then: "a tighter 4-5 choices and a much clearer less text driven (maybe a basic image) and icons a la slay the spire".
 - 2026-12-18, decision card: "Small deck, win a card per story". Rejected: played cards spent until the season turns; keeping every card from the start.
 - 2026-12-18: card names follow Magic and Arkham Horror grammar, and name the god's hand, never the mortal's choice (rules in the prose-content skill).
-- 2026-12-10: a near miss on the Mandate "is a fine ending, and should probably get an achievement".
 
 ## Levers
 
 - Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `HELD_STORY_RISE_BY_SEASON` (stories harden from spring to winter), `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`); `HELD_STORY_WORST_STEP_FLOOR` (`src/data/loop-shape.ts`, read in `src/engine/heldStoryFloor.ts`).
-- Hand: `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`; jobs in `src/engine/encounters/cardJob.ts`.
+- Hand: `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`, `ODDS_CARD_AT_CEILING_NOT_SOLD`; jobs in `src/engine/encounters/cardJob.ts`.
 - Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
 - Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.
 - Loss: `FINAL_STEP_FAILURE_LOSES`.
@@ -68,7 +68,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 ## Open
 
 - A trap: `cardJob` calls a card that leans an answer or needs a trait "odds" too; those are real choices and must never be thinned from a hand.
-- The free card is always played, so it is a click. Whether it should apply itself is unanswered.
+- The free card is always played, so it is a click. Apply itself?
 - Is a step that opens Doomed and that paid cards fix a fair warning? Christian's call, asked 2026-12-16.
 - No screen tells the player that stories harden by season.
 - Cards from mortals and rivals are not built. No screen shows the whole deck.

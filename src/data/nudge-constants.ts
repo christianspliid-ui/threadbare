@@ -797,3 +797,12 @@ export const CARD_BAND_FALLBACK: Readonly<Partial<Record<StepOutcome, StepOutcom
   near_miss: 'failure',
   critical_failure: 'failure',
 };
+
+/**
+ * 2026-12-27 — a paid card whose only job is better odds is not sold while the
+ * step's chance already stands at the ceiling (`PROBABILITY_CEILING`): it is
+ * greyed and its hover says why. Agent players, round nine: "paid 12 for
+ * nothing". Free cards from the mortal's own nature stay playable, and so does
+ * every card with another job. Read by `oddsCardAtCeiling`.
+ */
+export const ODDS_CARD_AT_CEILING_NOT_SOLD: boolean = true;
