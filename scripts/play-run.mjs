@@ -546,7 +546,9 @@ async function play(page) {
       if (open && open.mark && open.chapters > movesTakenAtChapter) {
         movesTakenAtChapter = open.chapters;
         if (ticks < MAP_SHOTS_UNTIL_TICK * MOVE_SHOTS_STRETCH) await shot(page, 'move', open.mark);
-        await page.locator(`[data-god-move="${open.mark}"]`).click({ timeout: 5000 }).catch(() => {});
+        const markEl = page.locator(`[data-god-move="${open.mark}"]`);
+        const face = await markEl.evaluate(el => `${el.getAttribute('data-move-kind')} "${(el.textContent ?? '').trim()}" ${Math.round(el.getBoundingClientRect().x)},${Math.round(el.getBoundingClientRect().y)} of ${document.querySelectorAll('[data-god-move]').length}`).catch(() => 'gone');
+        const pressed = await markEl.click({ timeout: 5000 }).then(() => 'pressed', err => `press failed: ${String(err?.message ?? err).split('\n')[0]}`);
         await page.waitForTimeout(500);
         const cast = page.locator('[data-armed-cast]');
         const castLine = (await cast.count()) > 0 ? oneLine((await cast.first().innerText().catch(() => '')) ?? '', 80) : '';
@@ -554,7 +556,7 @@ async function play(page) {
         await page.waitForTimeout(500);
         // A cast that was refused leaves the card armed: put it down so the next scene is not opened over it.
         if ((await page.locator('[data-armed-cast]').count()) > 0) await page.keyboard.press('Escape').catch(() => {});
-        record('move', { date, title: open.asked ? 'the game asked' : 'offered on the map', text: `${open.label ?? open.mark} (${open.found} open; presence at ${open.at}${open.towns.length ? `; claim card on ${open.towns.join(', ')}` : ''})`, played: castLine || 'walked' });
+        record('move', { date, title: open.asked ? 'the game asked' : 'offered on the map', text: `${open.label ?? open.mark} (${open.found} open; presence at ${open.at}${open.towns.length ? `; claim card on ${open.towns.join(', ')}` : ''})`, played: castLine || (open.mark.startsWith('walk') ? 'walked' : 'no cast offered'), mark: `${face}; ${pressed}` });
       }
     }
     // The lessons (2026-12-22): one line whenever one opens or is done, so a transcript shows the order.

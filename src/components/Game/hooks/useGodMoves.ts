@@ -128,6 +128,7 @@ export function useGodMoves({
   const press = useCallback((move: GodMoveVM) => {
     try {
       if (move.cardId && move.ref) {
+        focusOn?.(move.hex);
         armOn(move.cardId, move.ref);
         return;
       }
@@ -140,7 +141,7 @@ export function useGodMoves({
     } catch (err) {
       console.warn('[useGodMoves] press failed:', err);
     }
-  }, [armOn, tiles, cols, rows, setGameState, setRunning]);
+  }, [armOn, focusOn, tiles, cols, rows, setGameState, setRunning]);
 
   return { moves: covered ? NO_MOVES : shown.current.moves, askedId, press };
 }

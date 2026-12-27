@@ -115,11 +115,13 @@ export const GOD_MOVE_RIVAL_FALLBACK = 'A rival god';
 export const GOD_MOVE_MARK = {
   WIDTH_PX: 34,
   HEIGHT_PX: 42,
+  /** How far inside the map's edge a mark for a place outside the view is held. */
+  EDGE_PAD_PX: 56,
   RADIUS_PX: 4,
   /** The mark stands this share of the hex's on-screen height below its centre, clear of the place's picture and the numbered roads above it. */
   DROP_HEX_FRACTION: 0.3,
   /** Marks that share a hex stand this far apart. */
-  SPREAD_PX: 28,
+  SPREAD_PX: 38,
   /** Seconds per breath of the gold edge on the move the clock is held for. */
   ASKED_PULSE_S: 2.4,
 } as const;

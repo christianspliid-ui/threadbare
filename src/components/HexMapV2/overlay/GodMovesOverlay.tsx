@@ -24,7 +24,6 @@ import { HEX_CONSTANTS } from '../scene/HexFillMesh';
 import { Icon } from '../../shared/Icon';
 import { Tooltip } from '../../shared/Tooltip';
 import { MAP_OVERLAY_Z } from './mapOverlayZ';
-import { STORY_MARKS } from './StoryMarksOverlay';
 
 export interface GodMovesOverlayProps {
   moves: readonly GodMoveVM[];
@@ -64,26 +63,38 @@ export function GodMovesOverlay({ moves, askedId = null, onPress, cameraRef, can
     const last = new Map<Element, string>();
     const hexHeightPx = Math.sqrt(3) * HEX_CONSTANTS.HEX_SIZE * zoomK;
     const drop = hexHeightPx * GOD_MOVE_MARK.DROP_HEX_FRACTION;
-    const margin = STORY_MARKS.OFFSCREEN_MARGIN_PX;
 
     const update = () => {
       if (!running) return;
       const camera = cameraRef.current;
       if (camera) {
+        const placed: { x: number; y: number }[] = [];
         moves.forEach((move, i) => {
           const el = markRefs.current.get(move.id);
           if (!el) return;
           const world = hexToWorld(move.hex, HEX_CONSTANTS.HEX_SIZE);
           vec.set(world.x, world.y, 0).project(camera);
           const { index, count } = spread[i];
-          const x = (vec.x + 1) / 2 * canvasWidth + (index - (count - 1) / 2) * GOD_MOVE_MARK.SPREAD_PX;
-          const y = (1 - vec.y) / 2 * canvasHeight + drop;
-          const shown = x >= -margin && x <= canvasWidth + margin && y >= -margin && y <= canvasHeight + margin;
-          const next = shown ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` : '';
+          const rawX = (vec.x + 1) / 2 * canvasWidth + (index - (count - 1) / 2) * GOD_MOVE_MARK.SPREAD_PX;
+          const rawY = (1 - vec.y) / 2 * canvasHeight + drop;
+          // A move outside the view stays at the edge of the map: a mark nobody can see is no offer
+          // (a played age pressed five hidden marks and claimed nothing).
+          const pad = GOD_MOVE_MARK.EDGE_PAD_PX;
+          let x = Math.min(Math.max(rawX, pad), Math.max(pad, canvasWidth - pad));
+          const y = Math.min(Math.max(rawY, pad), Math.max(pad, canvasHeight - pad));
+          // Two marks never share a spot (two places off the same edge would): the later one steps aside.
+          const step = x > canvasWidth / 2 ? -GOD_MOVE_MARK.SPREAD_PX : GOD_MOVE_MARK.SPREAD_PX;
+          for (let tries = 0; tries < moves.length; tries++) {
+            if (!placed.some(p => Math.abs(p.x - x) < GOD_MOVE_MARK.SPREAD_PX && Math.abs(p.y - y) < GOD_MOVE_MARK.HEIGHT_PX)) break;
+            x += step;
+          }
+          placed.push({ x, y });
+          const next = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
           if (last.get(el) === next) return;
           last.set(el, next);
-          el.style.display = shown ? '' : 'none';
-          if (shown) el.style.transform = next;
+          el.style.display = '';
+          el.dataset.offMap = x !== rawX || y !== rawY ? 'true' : 'false';
+          el.style.transform = next;
         });
       }
       raf = requestAnimationFrame(update);
