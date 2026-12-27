@@ -428,6 +428,12 @@ export interface GameState {
    */
   placeCardsGiven?: Readonly<Record<string, string>>;
   /**
+   * What the game has already asked about the god's moves on the map: closed chapters
+   * looked at, kinds of move the clock was held for, holds by season
+   * (`engine/views/godMoves.ts`, 2026-12-27). Absent on a new or older game.
+   */
+  godMoveAsks?: import('../engine/views/godMoves').GodMoveAskLedger;
+  /**
    * THR-1844 — god cards this run may not be offered: the account's sealed set,
    * copied in at world creation so the tick loop never reads storage. Read by
    * `offerableCards`. Absent (dev routes, tests, the CLI) = nothing sealed.

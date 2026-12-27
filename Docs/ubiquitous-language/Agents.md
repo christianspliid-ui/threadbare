@@ -390,6 +390,18 @@ A place the god has made its own with First Devotion or Taken for a God, which t
 
 ---
 
+### Open move
+
+**Aliases:** move, map move, the map's ask
+**Also see:** `[[Claimed place]]`, `[[Circle of influence]]`, `[[Cast range]]`, `[[Lesson]]`
+**Status:** proposed (Christian, 2026-12-17, chose "One real decision per chapter"; 2026-12-27 "Y" to fixing "I never did anything on the map except wait")
+
+Something the god can do on the map right now, worked out from the god's own cards, pools and presence (`src/engine/views/godMoves.ts`, words and numbers in `src/data/god-moves-content.ts`). Four kinds, in this order of weight: defend a claimed place a rival contests, walk to a held mortal whose story lies outside the Circle of influence, claim a place the claim card reaches (or walk to a known town just out of reach), tend a claimed place. A card move is listed only when the cast path would take it and a pool can pay it, so a mark never leads to a refusal. At most `GOD_MOVES_SHOWN` (3) are open at once. When a held mortal's chapter closes, the clock is held on the best open move only when it is the first of its kind, a rival is at a place, or the next story lies outside the circle; never in a chapter where a Lesson arrived and at most `GOD_MOVE_ASKS_PER_SEASON` (2) times a season. Not the same as the Move control, which is the god walking by hand.
+
+**Display rule:** on the map, a small card standing above the place: the card's essence price as a number, or the Move mark for a walk. Gold and pulsing while the clock is held on it. The name of the card, what it would pay a day and why it is offered are in the hover. A press aims the card at that place (one more press casts it) or sends the presence there.
+
+---
+
 ### AxiologicalProfile
 
 **Aliases:** Axiological Profile, Value Profile, Agent Values

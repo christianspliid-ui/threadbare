@@ -169,6 +169,7 @@ export type TraceCategory =
   | 'mandate.deed_credit' // THR-2208
   | 'mandate.race_turned' // THR-2251
   | 'mandate.win_path_moved' // a way to win moved, with what moved it
+  | 'map.god_move_ask' // a closed chapter was looked at for a move on the map: held the clock, or why not
   | 'revelation' | 'tick_health' | 'tick_crash'
   | 'agent_revelation' | 'interaction_depth'
   | 'faction_ambition'
@@ -873,6 +874,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'mandate.deed_credit',
   'mandate.race_turned',
   'mandate.win_path_moved',
+  'map.god_move_ask',
   'revelation', 'tick_health', 'tick_crash',
   'agent_revelation', 'interaction_depth',
   'faction_ambition',
@@ -3460,6 +3462,19 @@ export interface MandateWinPathMovedTrace extends TraceBase {
   delta: number;
 }
 
+/** Trace: a closed chapter was looked at for a move on the map (`views/godMoves.ts`, `stepGodMoveAsk`). */
+export interface GodMoveAskTrace extends TraceBase {
+  category: 'map.god_move_ask';
+  /** Whether the clock was held. */
+  asked: boolean;
+  /** Why it was held, or why it stayed quiet. */
+  why: string;
+  /** The best move at that moment (`kind:targetId`), or null when none was open. */
+  moveId: string | null;
+  /** Moves open at that moment, before the cap. */
+  movesOpen: number;
+}
+
 /** Trace: control effect ticked (per-tick drain, income, threshold check) */
 export interface ControlEffectTickTrace extends TraceBase {
   category: 'control_effect';
@@ -6029,6 +6044,7 @@ export type TraceEntry =
   | MandateDeedCreditTrace
   | MandateRaceTurnedTrace
   | MandateWinPathMovedTrace
+  | GodMoveAskTrace
   | ControlEffectTickTrace
   | ControlEffectLapseTrace
   | ControlEffectEstablishedTrace

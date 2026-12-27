@@ -3377,6 +3377,27 @@ if (import.meta.env.DEV) {
         cards: (state.unlockedActionIds ?? []).filter(id => id.startsWith('loc.')),
       };
     },
+    getGodMoves: async () => {
+      const state = _gameStateProvider?.();
+      if (!state) return null;
+      const { buildGodMoves, closedHeldChapters } = await import('./engine/views/godMoves');
+      const vm = buildGodMoves(state);
+      // Why a nearby place has no claim mark: the claim card's verdict on every place within three hexes.
+      const { evaluateCardOnTarget } = await import('./engine/views/armedTargets');
+      const { presenceHex } = await import('./engine/godsCircle');
+      const { getLocationNodes } = await import('./engine/sublocationShape');
+      const { resolveLocationToHex } = await import('./engine/encounterAwareness');
+      const { hexDistance } = await import('./engine/delivery');
+      const { GOD_MOVE_CARD } = await import('./data/god-moves-content');
+      const here = presenceHex(state.graph, state.ascendantId);
+      const claimNearby = here ? getLocationNodes(state.graph).flatMap(n => {
+        const hex = resolveLocationToHex(state.graph, n.id);
+        if (!hex || hexDistance(here, hex) > 3) return [];
+        const verdict = evaluateCardOnTarget(state, GOD_MOVE_CARD.claim, { kind: 'location', id: n.id });
+        return [{ id: n.id, name: n.name, subtype: n.properties?.locationSubtype, away: hexDistance(here, hex), state: verdict.state, reason: verdict.reason }];
+      }) : [];
+      return { ...vm, presence: here, claimNearby, asks: state.godMoveAsks ?? null, closedHeldChapters: closedHeldChapters(state) };
+    },
     getHeldGround: async (agentId?: string) => {
       const state = _gameStateProvider?.();
       if (!state) return null;

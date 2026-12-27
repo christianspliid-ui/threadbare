@@ -90,6 +90,8 @@ export interface CardArming {
   handPress: HandPressValue;
   /** THR-1915 — a card picked in Find arms (`origin: 'find'`). */
   armFromFind: (cardId: string) => void;
+  /** A move's mark on the map: arm the card with that target already chosen. Never casts. */
+  armOn: (cardId: string, ref: WorldRef) => void;
   /** The armed card on one ref (rows the build did not draw — Connections are open). */
   evaluate: (ref: WorldRef) => CardOnTarget;
   /** A map click or a drop on a thing: stage it, or answer why not. Never casts. */
@@ -197,6 +199,16 @@ export function useCardArming({ gameState, runtime, castOnTarget, pushToast, ope
     traceArm(live.current.gameState.tick, cardId, 'armed', 'find');
     setArmedCleared(null);
     setArmed(next);
+  }, [setArmed, setArmedCleared]);
+
+  const armOn = useCallback((cardId: string, ref: WorldRef) => {
+    const prev = live.current.armed;
+    const t = live.current.gameState.tick;
+    if (prev) traceArm(t, prev.actionId, 'disarmed', prev.origin, prev.target);
+    traceArm(t, cardId, 'armed', 'map');
+    traceArm(t, cardId, 'staged', 'map', ref);
+    setArmedCleared(null);
+    setArmed(stageTarget(pressHandCard(null, cardId, 'hand'), ref));
   }, [setArmed, setArmedCleared]);
 
   const choose = useCallback((ref: WorldRef, origin: UiCardArmOrigin) => {
@@ -317,7 +329,7 @@ export function useCardArming({ gameState, runtime, castOnTarget, pushToast, ope
     // gameState: the target's name and effect line read the live world.
   }, [armed, cardName, targetName, evaluate, gameState]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { armed, vm, cardName, handPress, armFromFind: armFind, evaluate, choose, chooseHex, castOn, disarm, targetName, commitLine };
+  return { armed, vm, cardName, handPress, armFromFind: armFind, armOn, evaluate, choose, chooseHex, castOn, disarm, targetName, commitLine };
 }
 
 function cardNameOf(actionId: string): string {
