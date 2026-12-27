@@ -81,7 +81,7 @@ import { resolveAftermathContextForAgent } from '../../../engine/encounterAfterm
 import { type BeatDismissalRecord, type BeatInterruptSurface, selectDefaultBeatChoice } from '../beatDismissal';
 import type { WorldRef } from '../../../types/worldRef';
 import { isHexTargetId } from '../../../engine/hexActionBridge';
-import { MANDATE_PRIMARY_TARGET_POINTS, MANDATE_SECONDARY_TARGET_POINTS } from '../../../data/game-config';
+import { MANDATE_ONE_POOL_ENABLED, MANDATE_PRIMARY_TARGET_POINTS, MANDATE_SECONDARY_TARGET_POINTS } from '../../../data/game-config';
 
 /** The argument a bridge's `_register*` method takes. */
 type Registered<K extends keyof DebugBridge> =
@@ -489,7 +489,8 @@ export function useGameDebugLevers(ctx: GameDebugLeverContext): void {
       // targets are what `phaseMandate` writes there at the settle.
       const godLedger = {
         primary: (def.primaryTargetPoints ?? MANDATE_PRIMARY_TARGET_POINTS) * fraction,
-        secondary: (def.secondaryTargetPoints ?? MANDATE_SECONDARY_TARGET_POINTS) * fraction,
+        // One pool: the primary alone carries the fraction, or the two would add to twice it.
+        secondary: MANDATE_ONE_POOL_ENABLED ? 0 : (def.secondaryTargetPoints ?? MANDATE_SECONDARY_TARGET_POINTS) * fraction,
       };
       const godHeld = heldAt
         ? {

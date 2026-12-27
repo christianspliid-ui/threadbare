@@ -180,10 +180,35 @@ export const MANDATE_GOD_LEDGER_ENABLED = true;
  * age at P 34-55, S 82-96. 155 / 235 fills the full player's Mandate between doom 0.45
  * and 0.9, and leaves cards alone short, so spheres take tending places as well.
  */
+// With `MANDATE_ONE_POOL_ENABLED` on, these two targets are not read.
 export const MANDATE_PRIMARY_TARGET_POINTS = 155;
 
 /** The second sphere's target, from the same census (it filled in under 100 days at 23). */
 export const MANDATE_SECONDARY_TARGET_POINTS = 235;
+
+/**
+ * Remembrance is one pool: what the god's own hand raised in either of its two spheres,
+ * against one target. Before 2026-12-27 each sphere had its own target (155 and 235) and
+ * both had to fill. Nothing a player does steers essence into the second sphere (a
+ * sphere-less card and a place cast bill the primary first), so in modelled ages it ended
+ * at 7 to 42 of 235 and the way could not be won. `false` restores the two targets.
+ */
+export const MANDATE_ONE_POOL_ENABLED = true;
+
+/**
+ * The pool's target. Set from `tune:reading` on seeds 42, 99 and 7 with the one-year age:
+ * a god who spends on its spheres (two cards a step, three from autumn, four places)
+ * gathers 283 to 363 points by tick 320 to 336; the standard god 213 to 313; cards alone
+ * 116 to 192. At 300 the first fills it between about tick 200 and 290 in two worlds of
+ * three (level with its Legend), and the others end short or level with their Legend.
+ */
+export const MANDATE_POOL_TARGET_POINTS = 300;
+
+/**
+ * The share of the pool's target the second sphere must hold by itself. 0 while nothing
+ * feeds the second sphere by choice; raise it when cards or casts priced in it exist.
+ */
+export const MANDATE_POOL_SECONDARY_FLOOR_SHARE = 0;
 
 /** How far ahead of a checkpoint target the player must be to earn a counter-omen. */
 export const MANDATE_COUNTER_OMEN_MARGIN = 0.02;

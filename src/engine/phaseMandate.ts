@@ -27,6 +27,9 @@ import {
   MANDATE_GOD_LEDGER_ENABLED,
   MANDATE_PRIMARY_TARGET_POINTS,
   MANDATE_SECONDARY_TARGET_POINTS,
+  MANDATE_ONE_POOL_ENABLED,
+  MANDATE_POOL_TARGET_POINTS,
+  MANDATE_POOL_SECONDARY_FLOOR_SHARE,
   MANDATE_PRIMARY_TARGET_DELTA,
   MANDATE_SECONDARY_TARGET_DELTA,
   MANDATE_RECENT_DEEDS_KEPT,
@@ -54,7 +57,7 @@ const WIN_PATH_GAIN_EVENT_SIGNIFICANCE = 0.6;
 /**
  * An omen asks whether the god is keeping pace with the Doom. It is held when the way to win
  * the god is furthest along is at least as full as the Doom's clock at that omen, not only
- * when both spheres are. Before 2026-12-27 only sphere growth was judged, so a god ahead on
+ * when Remembrance is. Before 2026-12-27 only sphere growth was judged, so a god ahead on
  * stories or places was told each omen was missed and the Doom struck harder for it.
  * `false` judges sphere growth alone.
  */
@@ -413,13 +416,17 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
   // the god's making, written once (at the settle, or the first tick a pre-build save is
   // read); the relative target and checkpoint deltas are rescaled to them so every
   // reader of `primaryDelta` / `primaryTargetDelta` stays correct.
-  if (MANDATE_GOD_LEDGER_ENABLED && definition.primaryTargetPoints == null) {
-    const primaryTargetDelta = MANDATE_PRIMARY_TARGET_POINTS / Math.max(1, definition.primaryBaseline ?? 0);
-    const secondaryTargetDelta = MANDATE_SECONDARY_TARGET_POINTS / Math.max(1, definition.secondaryBaseline ?? 0);
+  // One pool: both spheres are measured against the same target, so each sphere's share of
+  // it adds to the whole. A game saved under the two targets is rescaled once.
+  const primaryPoints = MANDATE_ONE_POOL_ENABLED ? MANDATE_POOL_TARGET_POINTS : MANDATE_PRIMARY_TARGET_POINTS;
+  const secondaryPoints = MANDATE_ONE_POOL_ENABLED ? MANDATE_POOL_TARGET_POINTS : MANDATE_SECONDARY_TARGET_POINTS;
+  if (MANDATE_GOD_LEDGER_ENABLED && (definition.primaryTargetPoints !== primaryPoints || definition.secondaryTargetPoints !== secondaryPoints)) {
+    const primaryTargetDelta = primaryPoints / Math.max(1, definition.primaryBaseline ?? 0);
+    const secondaryTargetDelta = secondaryPoints / Math.max(1, definition.secondaryBaseline ?? 0);
     definition = {
       ...definition,
-      primaryTargetPoints: MANDATE_PRIMARY_TARGET_POINTS,
-      secondaryTargetPoints: MANDATE_SECONDARY_TARGET_POINTS,
+      primaryTargetPoints: primaryPoints,
+      secondaryTargetPoints: secondaryPoints,
       primaryTargetDelta,
       secondaryTargetDelta,
       checkpoints: definition.checkpoints?.map((checkpoint) => ({
@@ -483,7 +490,13 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
   const secondaryTargetDelta = definition.secondaryTargetDelta ?? 0;
   const primaryRatio = primaryTargetDelta > 0 ? primaryDelta / primaryTargetDelta : 0;
   const secondaryRatio = secondaryTargetDelta > 0 ? secondaryDelta / secondaryTargetDelta : 0;
-  const progress = clamp01((clamp01(primaryRatio) + clamp01(secondaryRatio)) / 2);
+  // One pool: the two shares add, and the second sphere's floor (when set) caps the whole.
+  const onePool = MANDATE_GOD_LEDGER_ENABLED && MANDATE_ONE_POOL_ENABLED;
+  const poolFill = Math.max(0, primaryRatio) + Math.max(0, secondaryRatio);
+  const floorFill = MANDATE_POOL_SECONDARY_FLOOR_SHARE > 0 ? Math.max(0, secondaryRatio) / MANDATE_POOL_SECONDARY_FLOOR_SHARE : Infinity;
+  const progress = onePool
+    ? clamp01(Math.min(poolFill, floorFill))
+    : clamp01((clamp01(primaryRatio) + clamp01(secondaryRatio)) / 2);
 
   // THR-2251 — the race: sample both clocks once a day, project which lands first at the
   // window's pace, and settle it through the two-day hold. Pure; see raceForecast.ts.
@@ -514,13 +527,15 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
     if (state.doomClock.progress < checkpoint.doomProgressThreshold) continue;
     if (checkpointResults.some((result) => result.index === checkpoint.index)) continue;
 
-    const spheresPassed =
-      primaryDelta >= checkpoint.requiredPrimaryDelta &&
-      secondaryDelta >= checkpoint.requiredSecondaryDelta;
-    const spheresExceeded =
-      spheresPassed &&
-      primaryDelta >= checkpoint.requiredPrimaryDelta + primaryMargin &&
-      secondaryDelta >= checkpoint.requiredSecondaryDelta + secondaryMargin;
+    const spheresPassed = onePool
+      ? progress >= checkpoint.doomProgressThreshold
+      : primaryDelta >= checkpoint.requiredPrimaryDelta &&
+        secondaryDelta >= checkpoint.requiredSecondaryDelta;
+    const spheresExceeded = onePool
+      ? progress >= checkpoint.doomProgressThreshold + OMEN_LEADING_WAY_MARGIN
+      : spheresPassed &&
+        primaryDelta >= checkpoint.requiredPrimaryDelta + primaryMargin &&
+        secondaryDelta >= checkpoint.requiredSecondaryDelta + secondaryMargin;
     // The way the god leads on, when it is not sphere growth.
     const leading = OMENS_JUDGE_THE_LEADING_WAY
       ? winPaths.reduce<WinPathReading | null>((best, p) => (!best || p.progress > best.progress ? p : best), null)
@@ -614,7 +629,9 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
       notification: { channel: 'alert', icon: 'mandate' },
     });
   }
-  const sphereWon = primaryDelta >= primaryTargetDelta && secondaryDelta >= secondaryTargetDelta;
+  const sphereWon = onePool
+    ? Math.min(poolFill, floorFill) >= 1
+    : primaryDelta >= primaryTargetDelta && secondaryDelta >= secondaryTargetDelta;
   const wonByPath = sphereWon ? null : completedWinPath(winPaths);
   const completed = sphereWon || wonByPath !== null;
   const failed = !completed && state.doomClock.expired;
