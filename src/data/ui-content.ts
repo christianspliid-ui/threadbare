@@ -448,13 +448,18 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
     // places of power, aspects); mandates grant no essence.
     desc: 'Your power reserve. Spent on {{ui.your_cards}}. It flows in every day from your threads, your {{ui.home_seat}}, the places of power you hold and your aspects.',
   },
+  // The Legend way to win, named on a story's aftermath row (`legendRowForChapter`).
+  'ui.win_legend': {
+    label: 'Legend',
+    desc: 'A way to win your {{ui.mandate_tracker}}. One for each story a held mortal wins with your card played or under your compulsion. Daily work and stories won without you do not count.',
+  },
   'ui.mandate_tracker': {
     label: 'Active Mandates',
     // THR-2004 — a mandate neither slows the Doom nor grants essence: a checkpoint kept
     // well banks counter-omens that soften the next stage (phaseDoom computeEscalationSeverity).
     // THR-2208 — a bound mortal's deeds count. THR-2236 — the trend word reads the last
     // three days (MANDATE_TREND_WINDOW_TICKS), and the line names the act that counts.
-    desc: 'Races the {{ui.doom_bar}}; a kept checkpoint blunts its next blow. Rising or Slipping: how it moved in the last three days. Any card you play for a mortal bound to you, paid in its spheres, counts.',
+    desc: 'Your goal for the age, racing the {{ui.doom_bar}}. Four ways to win it, each with its own count; the first one filled wins. Hover a count for what adds to it.',
   },
 
   // ─── Ascendant identity (THR-1118) ─────────────────────────────

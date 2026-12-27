@@ -308,6 +308,8 @@ export function reachSummary(reachLabel: string, tierWord: string): string {
  */
 export function mandateSummary(mandate: MandateRowView | null): string {
   if (!mandate) return '';
+  // The ways to win, a count each; the rail draws them as marks (`WinPathMarks`).
+  if (mandate.paths && mandate.paths.length > 0) return mandate.paths.map(p => p.reading).join(' · ');
   // THR-2252 — while the race is shown, the row trades its trend word for the race word.
   const trend = mandate.race?.word ?? MANDATE_TREND_WORD[mandate.trend] ?? MANDATE_TREND_WORD.steady;
   const pct = String(mandatePercent(mandate));

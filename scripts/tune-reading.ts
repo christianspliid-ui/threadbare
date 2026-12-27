@@ -345,7 +345,7 @@ for (const seed of seeds) {
       while (seenTiers.length < tier) seenTiers.push(state.tick);
       tierAtTick.set(e.target, seenTiers);
     }
-    if (state.tick % 72 === 0) { try { const w = measureWinPaths(state) as any[]; winPathsLog.push(`${state.tick}:${w.map(x => x.current).join('/')}`); } catch { /* reading only */ } }
+    if (state.tick % 72 === 0) { try { const w = measureWinPaths(state) as any[]; winPathsLog.push(`${state.tick}:${w.map(x => x.current).join('/')}/r${Math.round((state.mandateState?.progress ?? 0) * 100)}`); } catch { /* reading only */ } }
     if (state.tick % 12 === 0) {
       const capNow = computeMaxEssence(state.graph, state.ascendantId);
       const poolsNow = Object.values(state.essencePool ?? {}) as number[];
@@ -487,6 +487,8 @@ for (const seed of seeds) {
           storyStartsByWeek: [0, 1, 2, 3, 4].map(w => askedStories.filter(x => Math.floor(x.t0 / 84) === w).length),
           cardTakenAtTick, tierAtTick: [...tierAtTick.values()], poolFillByDay,
           boundByOffer, offerLog, winPathsLog,
+          omens: (state.mandateState?.checkpointResults ?? []).map((c: any) => `${c.index}:${c.passed ? (c.exceeded ? 'room' : 'held') : 'missed'}${c.heldByWay ? `(${c.heldByWay})` : ''}`),
+          gains: (state.mandateState?.recentGains ?? []).length,
           storiesAskedBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k).length),
           storiesWonBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k && x.won).length),
           seasonDays: [0, 1, 2, 3].map(k => { const from = k === 0 ? 0 : seasonEndedAtTick[k - 1]; const to = seasonEndedAtTick[k] ?? ranTo; return from === null ? null : Number(((to - from) / 12).toFixed(1)); }),

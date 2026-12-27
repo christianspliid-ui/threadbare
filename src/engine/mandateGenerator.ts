@@ -110,7 +110,7 @@ export function generateRememberedMandate({
     index,
     doomProgressThreshold: threshold,
     label: OMEN_LABELS[index],
-    description: `${OMEN_LABELS[index]} must find ${formatSphereName(primarySphere)} and ${formatSphereName(secondarySphere)} still rising.`,
+    description: `${OMEN_LABELS[index]} must find your furthest way to win keeping pace with the Doom.`,
     requiredPrimaryDelta: MANDATE_PRIMARY_TARGET_DELTA * threshold,
     requiredSecondaryDelta: MANDATE_SECONDARY_TARGET_DELTA * threshold,
   }));

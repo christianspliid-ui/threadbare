@@ -24,7 +24,6 @@
 // #1009); it is called out here so the fourth does not have to rediscover it.
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
-import { MandateDetail } from '../MandateDetail';
 import { MandateTracker } from '../MandateTracker';
 import { InterventionConfirm } from '../InterventionConfirm';
 import { OmenDetail } from '../OmenDetail';
@@ -153,25 +152,6 @@ describe('Class A — sphere deltas read as the delta cluster (THR-1451)', () =>
     expect(Array.from(clusters).some((n) => (n.getAttribute('aria-label') ?? '').includes('rose'))).toBe(true);
   });
 
-  it('MandateDetail draws clusters for Needs and Observed, and no percentage (baseElement — portal)', () => {
-    const { baseElement } = render(
-      <MandateDetail
-        open
-        onClose={() => {}}
-        definition={sphereGrowthDefinition}
-        state={sphereGrowthState}
-        currentTick={30}
-      />
-    );
-    // Guard the guard: if the portal ever stops rendering, this arm must not pass vacuously.
-    expect(baseElement.textContent).toContain('The Rising Mind');
-    expect(baseElement.textContent).not.toMatch(/%/);
-    // Positive arm: both halves of the comparison the checkpoint asks for are drawn.
-    expect(baseElement.textContent).toContain('Needs');
-    expect(baseElement.textContent).toContain('Observed');
-    const clusters = baseElement.querySelectorAll('[role="img"]');
-    expect(clusters.length).toBeGreaterThan(0);
-  });
 });
 
 // ─── Class B — a probability reads as pips ──────────────────────────

@@ -116,6 +116,10 @@ export interface MandateState {
   winPaths?: ReadonlyArray<{ id: 'spheres' | 'legend' | 'dominion' | 'apotheosis'; current: number; target: number; progress: number }>;
   /** The way the Mandate was won, when it was won by one of `winPaths` rather than sphere growth. */
   wonByPath?: 'legend' | 'dominion' | 'apotheosis';
+  /** Last tick's reading of what each way is made of, so a change can be named (`winPathGains`). */
+  winPathSeen?: { readonly legend: readonly string[]; readonly held: readonly string[]; readonly aspects: readonly string[] };
+  /** The last moves of the ways to win and what caused each, newest first (`WIN_PATH_GAINS_KEPT`). */
+  recentGains?: ReadonlyArray<import('../engine/winPaths').WinPathGain>;
   /** The tick a won age began to wait for the First's Return (`ageCloses.ts`). */
   ageWaitsFromTick?: number;
   /** Current aggregate totals for remembrance-driven mandates. */
@@ -136,6 +140,8 @@ export interface MandateState {
     evaluatedTick: number;
     requiredPrimaryDelta: number;
     observedPrimaryDelta: number;
+    /** The way to win that carried the omen when it was not sphere growth (`OMENS_JUDGE_THE_LEADING_WAY`). */
+    heldByWay?: 'legend' | 'dominion' | 'apotheosis';
   }>;
   /** Accumulated rewards and penalties handed to the doom clock. */
   counterOmensEarned?: number;
@@ -181,7 +187,13 @@ export interface RaceSample {
   tick: number;
   mandate: number;
   doom: number;
+  /** How full each way to win that fills by degrees was (0–1). Absent on an older sample. */
+  ways?: RaceWayFills;
 }
+
+/** The ways to win a pace can be read from. The Apotheosis is 0 or 1, so it has no pace. */
+export type RaceWayId = 'spheres' | 'legend' | 'dominion';
+export type RaceWayFills = Readonly<Record<RaceWayId, number>>;
 
 /** THR-2251 — the race reading kept on the Mandate state (`raceForecast.ts`). */
 export interface RaceWatch {
@@ -191,6 +203,8 @@ export interface RaceWatch {
   shown: RaceState;
   /** True once the race has been shown this age, so a first sight is told once. */
   seen: boolean;
+  /** The way to win the forecast is read from: the one that lands first, else the fullest. */
+  leadWay?: RaceWayId;
   /** A computed state that differs from `shown`, and the tick it was first computed. */
   pending?: { state: RaceState; since: number };
   /**

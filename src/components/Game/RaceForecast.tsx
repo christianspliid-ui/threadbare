@@ -52,6 +52,13 @@ export function RaceLeverLine({ lever, onStay, color }: { lever: RaceLeverView; 
       </p>
     );
   }
+  if (lever.kind === 'way') {
+    return (
+      <p data-testid="race-lever" data-lever-kind={lever.way} style={{ ...LINE_STYLE, color: 'var(--text-secondary)' }}>
+        {lever.line}
+      </p>
+    );
+  }
   return (
     <div
       data-testid="race-lever"

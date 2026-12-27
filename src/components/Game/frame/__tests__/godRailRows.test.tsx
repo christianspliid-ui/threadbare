@@ -85,10 +85,12 @@ describe('the god rail from GOD_RAIL_SECTIONS', () => {
   });
 
   // THR-2183 U2 — an opened row starts with its hover's first sentence.
-  it('an opened Mandate row starts with its definition line, and the summary says "Goal N% · …"', () => {
+  it('an opened Mandate row starts with its definition line, and the summary is a count per way to win', () => {
     renderBar();
     expect(screen.queryByTestId('god-rail-row-definition-mandate')).toBeNull();
-    expect(screen.getByTestId('god-rail-row-summary-mandate').textContent).toMatch(/^(Goal )?\d{1,3}% · /);
+    // Legend, Dominion, the nearest thread tier, Remembrance: "0/15", "1/12", "2/4", "0%".
+    expect(screen.getByTestId('god-rail-row-summary-mandate').textContent).toMatch(/^\d+\/\d+\d+\/\d+\d+\/\d+\d{1,3}%$/);
+    expect(screen.getByTestId('win-path-mark-legend')).toBeTruthy();
     fireEvent.click(screen.getByTestId('god-rail-row-mandate'));
     const body = screen.queryByTestId('god-rail-row-body-mandate');
     if (!body) return; // no Mandate body on this world — nothing opens, nothing to define

@@ -324,6 +324,8 @@ export const ICON_REGISTRY = {
   path: { meaning: 'A path: what it opened', ...carved('open-gate') },
   champion: { meaning: 'The god’s champion', ...carved('winged-sword') },
   aspect: { meaning: 'An Aspect of the god', ...carved('aura') },
+  'way-legend': { meaning: 'Legend: stories won with your hand in them (a way to win)', ...carved('laurel-crown') },
+  'way-remembrance': { meaning: 'Remembrance: your spheres grow in the world (a way to win)', ...carved('concentric-crescents') },
   undertaking: { meaning: 'An undertaking', ...carved('compass') },
   'divine-actions': { meaning: 'The god’s own actions', ...carved('sun-radiations') },
   cards: { meaning: 'The repertoire of cards', ...carved('card-pickup') },

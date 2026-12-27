@@ -227,7 +227,7 @@ describe('THR-1426 — tick timestamps and per-tick rates', () => {
       // Positive control: the modal really did render, so the two absence assertions below
       // are about a surface that exists rather than about an empty string.
       expect(modalText).toContain('Node Dominance');
-      expect(modalText).toContain('Details');
+      expect(modalText).toContain('Establish control');
 
       expect(modalText).not.toMatch(/Assigned/);
       expect(modalText).not.toMatch(/tick/i);

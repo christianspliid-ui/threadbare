@@ -302,7 +302,7 @@ How far a new world leans toward the spheres earlier gods drew on. Each run end 
 **Also see:** `[[Way to Win]]`, `[[Doom]]`, `[[Honour]]`, `[[Run]]`
 **Status:** canonical (seated 2026-12-11; Christian, 2026-12-09: "a great, flexible set of win conditions")
 
-What the god is trying to do in an age, and the game's win condition. It is fulfilled by the first `[[Way to Win]]` to reach its target, and it races the `[[Doom]]`: the age ends when one of them is full. The Mandate window shows one bar for each way. Code anchor: `src/engine/mandate.ts`, `phaseMandate.ts`. Measured on the dashboards by the scorecard rows `age-length`, `win-paths` and `mandate-hands-off`.
+What the god is trying to do in an age, and the game's win condition. It is fulfilled by the first `[[Way to Win]]` to reach its target, and it races the `[[Doom]]`: the age ends when one of them is full. The rail shows one mark and one count for each way (`WinPathMarks`), and the Mandate window says what adds to each and what last moved it. Code anchor: `src/engine/mandate.ts`, `phaseMandate.ts`. Measured on the dashboards by the scorecard rows `age-length`, `win-paths` and `mandate-hands-off`.
 
 ---
 
@@ -314,7 +314,9 @@ What the god is trying to do in an age, and the game's win condition. It is fulf
 
 One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (the god and the bound mortals hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.
 
-**Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* only in the Mandate window.
+**Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* in the Mandate window, in the hover of its mark on the rail (the `claim` mark, never the word on the rail's face) and in the notice a move of the count raises ("Dominion 2/12. You claimed Blackwood."). Two things with one name is still a fault; a new name for the way is Christian's call.
+
+**Gain.** A move of a way's count with what caused it (`WinPathGain`, `winPathGains`): a story won with the god's hand in it, a place claimed or lost, a mortal made an aspect. Each raises one notice and is listed under its way in the Mandate window.
 
 ---
 

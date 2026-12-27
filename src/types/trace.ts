@@ -168,6 +168,7 @@ export type TraceCategory =
   | 'mandate_ledger_credit' // THR-2081
   | 'mandate.deed_credit' // THR-2208
   | 'mandate.race_turned' // THR-2251
+  | 'mandate.win_path_moved' // a way to win moved, with what moved it
   | 'revelation' | 'tick_health' | 'tick_crash'
   | 'agent_revelation' | 'interaction_depth'
   | 'faction_ambition'
@@ -871,6 +872,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'mandate_ledger_credit',
   'mandate.deed_credit',
   'mandate.race_turned',
+  'mandate.win_path_moved',
   'revelation', 'tick_health', 'tick_crash',
   'agent_revelation', 'interaction_depth',
   'faction_ambition',
@@ -3449,6 +3451,15 @@ export interface MandateRaceTurnedTrace extends TraceBase {
   doomEndTick: number | null;
 }
 
+/** Trace: a way to win moved, with the count after the move (`winPaths.ts`, `winPathGains`). */
+export interface MandateWinPathMovedTrace extends TraceBase {
+  category: 'mandate.win_path_moved';
+  path: 'legend' | 'dominion' | 'apotheosis';
+  current: number;
+  target: number;
+  delta: number;
+}
+
 /** Trace: control effect ticked (per-tick drain, income, threshold check) */
 export interface ControlEffectTickTrace extends TraceBase {
   category: 'control_effect';
@@ -6017,6 +6028,7 @@ export type TraceEntry =
   | MandateLedgerCreditTrace
   | MandateDeedCreditTrace
   | MandateRaceTurnedTrace
+  | MandateWinPathMovedTrace
   | ControlEffectTickTrace
   | ControlEffectLapseTrace
   | ControlEffectEstablishedTrace

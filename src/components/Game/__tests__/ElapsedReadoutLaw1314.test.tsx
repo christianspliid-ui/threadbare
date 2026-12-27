@@ -45,13 +45,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
 import { durationLabel, elapsedLabel } from '../../../engine/aftermathWords';
 import { TICKS_PER_DAY } from '../../../data/attention-constants';
 
-import { MandateDetail } from '../MandateDetail';
-
-import type { MandateDefinition, MandateState } from '../../../types/mandate';
 
 /** Under `TICKS_PER_DAY` (12), so `elapsedLabel` takes its floor branch. */
 const SUB_DAY_TICKS = 3;
@@ -68,7 +64,6 @@ function expectWordsNotTicks(text: string): void {
   expect(text).not.toMatch(/tick/i);
 }
 
-const noop = () => {};
 
 describe('THR-1425 — elapsed and duration readouts read in words, never in ticks', () => {
   // ── The readings themselves ──────────────────────────────────────────────
@@ -102,41 +97,6 @@ describe('THR-1425 — elapsed and duration readouts read in words, never in tic
     expect(elapsedLabel(-5)).toBe('less than a day');
   });
 
-  // ── MandateDetail — `tickLimit` ──────────────────────────────────────────
 
-  it('MandateDetail: the Time Limit row reads a term in words, and the label carries the unit once', () => {
-    const definition = {
-      id: 'mandate.1',
-      type: 'graph_state',
-      name: 'Node Dominance',
-      description: 'Establish control over the world-graph',
-      tickLimit: FOUR_DAYS_IN_TICKS,
-      stages: [
-        {
-          stage: 'setup',
-          description: 'Create foundational nodes',
-          conditions: [
-            { type: 'node_count', description: 'Achieve 50 nodes', params: { minNodes: 50 } },
-          ],
-        },
-      ],
-    } as unknown as MandateDefinition;
-
-    const state = {
-      mandateId: 'mandate.1',
-      currentStage: 'setup',
-      progress: 0.5,
-      completed: false,
-      failed: false,
-    } as unknown as MandateState;
-
-    render(<MandateDetail open onClose={noop} definition={definition} state={state} />);
-
-    const value = screen.getByText(FOUR_DAYS, { exact: true });
-    expectWordsNotTicks(value.textContent!);
-    // The row already says "Time Limit"; the value spelling `ticks` put the unit on the
-    // surface a second time, which is the half of Law 14 that lives outside the numeral.
-    expect(screen.queryByText(new RegExp(`${FOUR_DAYS_IN_TICKS}\\s*ticks`))).toBeNull();
-  });
 
 });

@@ -21,7 +21,7 @@ const stay: RaceLeverView = { kind: 'stay', line: RACE_LEVER_STAY, button: 'Stay
 
 const row = (r: RaceView | null): MandateRowView => ({
   name: 'M', flavorLine: 'A hunger for order.', boundCount: 1, fillLine: 'Rises when…', progress: 0.3, nearest: 0.3, stage: 'I',
-  trend: 'steady', recentDeedLines: [], race: r, paths: [],
+  trend: 'steady', recentDeedLines: [], race: r, paths: [], lastGainLine: null,
 });
 
 const mandateDef = { id: 'm', name: 'Seat of Rule', description: 'A hunger for order.', type: 'graph_state', runtimeKind: 'sphere_growth', stages: [], checkpoints: [] } as unknown as MandateDefinition;
@@ -44,18 +44,27 @@ const doomState: DoomClockState = {
   nextEscalationSeverityModifier: 0, counterOmens: 0, resolvedEvents: [],
 };
 
-describe('THR-2252 — MandateBlock', () => {
-  it('keeps the flavour line while the race is hidden', () => {
-    render(<MandateBlock mandate={row(null)} onOpen={() => {}} />);
-    expect(screen.getByText('A hunger for order.')).toBeTruthy();
-    expect(screen.queryByTestId('mandate-race-line')).toBeNull();
+const way = (over: Partial<MandateRowView['paths'][number]>): MandateRowView['paths'][number] => ({
+  id: 'legend', name: 'Legend', counts: 'Stories.', rule: 'One for each story.', icon: 'way-legend', progress: 0.2,
+  barFill: 0.2, reading: '3/15', needs: '12 more stories to win.', won: false, lead: false, gains: [], ...over,
+});
+
+// 2026-12-27 — the opened block is the four ways to win. The forecast moved off the block's
+// face into the hover of the way that leads, and the flavour line into the Mandate window.
+describe('MandateBlock — the ways to win', () => {
+  it('draws a line per way with its count, and no flavour or forecast sentence on its face', () => {
+    const paths = [way({ lead: true }), way({ id: 'dominion', name: 'Dominion', icon: 'claim', reading: '1/12' })];
+    render(<MandateBlock mandate={{ ...row(race), paths }} onOpen={() => {}} />);
+    expect(screen.getByTestId('win-path-row-legend').textContent).toContain('3/15');
+    expect(screen.getByTestId('win-path-row-dominion').textContent).toContain('1/12');
+    expect(screen.getByTestId('win-path-row-legend').getAttribute('data-lead')).toBe('true');
+    expect(screen.queryByText('A hunger for order.')).toBeNull();
+    expect(screen.queryByText(RACE_FORECAST_LINES.doom_first)).toBeNull();
   });
 
-  it('puts the forecast in the flavour slot, with the ui.race hover', () => {
-    const { container } = render(<MandateBlock mandate={row(race)} onOpen={() => {}} />);
-    expect(screen.getByTestId('mandate-race-line').textContent).toBe(RACE_FORECAST_LINES.doom_first);
-    expect(screen.queryByText('A hunger for order.')).toBeNull();
-    expect(container.querySelector('[data-tooltip-id="ui.race"]')).toBeTruthy();
+  it('shows the last thing that moved a way', () => {
+    render(<MandateBlock mandate={{ ...row(null), paths: [way({})], lastGainLine: 'Legend 3/15. Kael won The Errand.' }} onOpen={() => {}} />);
+    expect(screen.getByTestId('mandate-last-gain').textContent).toBe('Legend 3/15. Kael won The Errand.');
   });
 });
 

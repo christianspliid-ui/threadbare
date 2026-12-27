@@ -56,12 +56,12 @@ import { landNameFor } from './landName';
 import type { SignaturePathState } from '../../../data/ascendant-bar-content';
 import { mandateDeedLine, mandateFillLine } from '../../../data/ascendant-bar-content';
 import { mandateTrendOf } from '../../mandateLedger';
-import { measureWinPaths, WIN_PATHS_ENABLED, type WinPathId } from '../../winPaths';
-import { WIN_PATH_WORDS } from '../../../data/win-path-content';
+import { APOTHEOSIS_THREAD_TIER, measureWinPaths, nearestApotheosisTier, WIN_PATHS_ENABLED, type WinPathId } from '../../winPaths';
+import { WIN_PATH_WORDS, winPathGainCauseLine, winPathGainLine } from '../../../data/win-path-content';
 import { sphereWord } from '../../../data/essence-format';
 import type { RaceState } from '../../../types/mandate';
 import { raceLever, shownRaceState } from '../../raceForecast';
-import { raceChapterLeverRuns, racePlaceLeverRuns, raceForecastLine, raceRailWord, RACE_LEVER_STAY, type RaceLeverRun } from '../../../data/race-content';
+import { raceWayLeverLine, raceChapterLeverRuns, racePlaceLeverRuns, raceForecastLine, raceRailWord, RACE_LEVER_STAY, type RaceLeverRun } from '../../../data/race-content';
 import { DOOM_STAY_ACTIVE_LINE, DOOM_STAY_BUTTON } from '../../../data/doom-stay-content';
 import { godsPeopleIds } from '../knowledge';
 import { REACH_SIGNATURE_CONTENT_TEMPLATES } from '../../../data/reach-signature-content';
@@ -450,10 +450,12 @@ export interface MandateRowView {
    */
   race: RaceView | null;
   /**
-   * Build twenty-four — every way to win, in table order, the spheres first. The
-   * Mandate is won by whichever fills first. A bar per path; never a number.
+   * Build twenty-four — every way to win: stories, places, the aspect, then the spheres. The
+   * Mandate is won by whichever fills first. A mark, a bar and a count per path.
    */
   paths: WinPathView[];
+  /** The newest move of any way, as its notice read: "Legend 3/15. Kael won The Page's Errand." */
+  lastGainLine: string | null;
 }
 
 /** One way to win, as the Mandate block shows it. */
@@ -465,7 +467,31 @@ export interface WinPathView {
   progress: number;
   /** The path is the one this god's Mandate was won by. */
   won: boolean;
+  /** The way's own mark. */
+  icon: IconName;
+  /** What adds one and what does not, for the mark's hover. */
+  rule: string;
+  /** The number beside the mark: "2/15", "8%", or the nearest thread tier "2/4". */
+  reading: string;
+  /** How full to draw its bar (0–1). The Apotheosis draws the nearest thread tier. */
+  barFill: number;
+  /** "13 more stories to win." / "Nearest: Kael, thread tier 2 of 4." Empty when won. */
+  needs: string;
+  /** The way furthest along (never more than one). */
+  lead: boolean;
+  /** Its last moves, newest first: "3/15 · Kael won The Page's Errand". */
+  gains: string[];
 }
+
+/** The mark for each way to win (the symbol page's "Ways to win" row). */
+export const WIN_PATH_ICON: Readonly<Record<WinPathId, IconName>> = {
+  legend: 'way-legend',
+  dominion: 'claim',
+  apotheosis: 'aspect',
+  spheres: 'way-remembrance',
+};
+/** Gains shown under one way in the Mandate window. */
+export const WIN_PATH_GAINS_SHOWN_PER_WAY = 3;
 
 /** THR-2252 — the shown race reading, in words. */
 export interface RaceView {
@@ -485,6 +511,8 @@ export type RaceLeverView =
   | { kind: 'chapter'; runs: RaceLeverRun[]; line: string; mortalId: string; sphere: SphereName }
   /** THR-2254 — tend the god's strongest place in the short sphere (an `EntityLink`, Law 21). */
   | { kind: 'place'; runs: RaceLeverRun[]; line: string; placeId: string; sphere: SphereName }
+  /** A counted way leads: the act that adds one to it. */
+  | { kind: 'way'; way: 'legend' | 'dominion'; line: string; mortalId: string | null }
   | { kind: 'stay'; line: string; button?: string };
 
 /** THR-2252 — the shown race as words, or `null` while hidden or unreadable (fail-soft). */
@@ -505,6 +533,12 @@ export function selectRaceLever(gameState: GameState): RaceLeverView | null {
     if (!lever) return null;
     if (lever.kind === 'stay') {
       return lever.held ? { kind: 'stay', line: DOOM_STAY_ACTIVE_LINE } : { kind: 'stay', line: RACE_LEVER_STAY, button: DOOM_STAY_BUTTON };
+    }
+    if (lever.kind === 'legend' || lever.kind === 'dominion') {
+      const mortalId = lever.kind === 'legend' ? lever.mortalId : null;
+      let held: string | undefined;
+      try { held = mortalId ? gameState.graph.getNode(mortalId)?.name : undefined; } catch { held = undefined; }
+      return { kind: 'way', way: lever.kind, line: raceWayLeverLine(lever.kind, held), mortalId };
     }
     if (lever.kind === 'place') {
       let placeName: string | undefined;
@@ -615,6 +649,7 @@ export function selectMandateRow(gameState: GameState): MandateRowView | null {
     recentDeedLines,
     race: selectRaceView(gameState),
     paths,
+    lastGainLine: state.recentGains?.[0] ? winPathGainLine(state.recentGains[0]) : null,
   };
 }
 
@@ -624,17 +659,62 @@ export function nearestWinFill(progress: number, paths: readonly Pick<WinPathVie
   return Math.max(0, Math.min(1, fills.length > 0 ? Math.max(...fills) : 0));
 }
 
-/** Build twenty-four — the ways to win: the spheres (the Mandate's own fill), then the mortal-judged paths. */
+/** Build twenty-four — the ways to win: the mortal-judged paths, then the spheres (the Mandate's own fill). */
 export function selectWinPaths(gameState: GameState, sphereProgress: number): WinPathView[] {
   if (!WIN_PATHS_ENABLED) return [];
   const st = gameState.mandateState;
   const mortal = st?.winPaths ?? measureWinPaths(gameState);
   const wonBy = st?.wonByPath;
   const sphereWon = !!st?.completed && !wonBy;
-  return [
-    { id: 'spheres' as WinPathId, progress: sphereProgress, won: sphereWon },
-    ...mortal.map(p => ({ id: p.id, progress: p.progress, won: wonBy === p.id })),
-  ].map(p => ({ ...p, name: WIN_PATH_WORDS.name[p.id], counts: WIN_PATH_WORDS.counts[p.id] }));
+  const clamp = (n: number): number => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
+  const rows: Array<{ id: WinPathId; progress: number; won: boolean; current?: number; target?: number }> = [
+    ...mortal.map(p => ({ id: p.id, progress: clamp(p.progress), won: wonBy === p.id, current: p.current, target: p.target })),
+    { id: 'spheres' as WinPathId, progress: clamp(sphereProgress), won: sphereWon },
+  ];
+  // The way furthest along; nothing leads while every way is empty.
+  const top = rows.reduce((best, r) => (r.progress > best.progress ? r : best), rows[0]);
+  // While the forecast shows, the way it was read from leads, so the amber count, the
+  // forecast in its hover and the advice line all speak of the same way.
+  const raceShown = shownRaceState(st?.raceWatch) !== 'hidden';
+  const forecastWay = raceShown ? st?.raceWatch?.leadWay : undefined;
+  const leadId = forecastWay ?? (top && top.progress > 0 ? top.id : null);
+  let nearest: { tier: number; mortalId: string | null } = { tier: 0, mortalId: null };
+  let nearestName = '';
+  try {
+    nearest = nearestApotheosisTier(gameState);
+    nearestName = nearest.mortalId ? gameState.graph.getNode(nearest.mortalId)?.name ?? '' : '';
+  } catch { /* fail-soft: nobody is near */ }
+  return rows.map((p) => {
+    let reading = `${Math.round(p.progress * 100)}%`;
+    let barFill = p.progress;
+    let needs = '';
+    if (p.id === 'legend' || p.id === 'dominion') {
+      const current = p.current ?? 0;
+      const target = p.target ?? 0;
+      reading = `${current}/${target}`;
+      const left = Math.max(0, target - current);
+      needs = p.won || left === 0 ? '' : WIN_PATH_WORDS.needs(left, WIN_PATH_WORDS.unit[p.id](left));
+    } else if (p.id === 'apotheosis') {
+      if (p.won || p.progress >= 1) {
+        reading = `${p.current ?? 1}/${p.target ?? 1}`;
+      } else {
+        reading = `${nearest.tier}/${APOTHEOSIS_THREAD_TIER}`;
+        barFill = clamp(nearest.tier / APOTHEOSIS_THREAD_TIER);
+        needs = nearest.mortalId
+          ? WIN_PATH_WORDS.nearestTier(nearestName || 'a held mortal', nearest.tier, APOTHEOSIS_THREAD_TIER)
+          : WIN_PATH_WORDS.noneHeld;
+      }
+    }
+    const gains = (st?.recentGains ?? [])
+      .filter(g => g.path === p.id)
+      .slice(0, WIN_PATH_GAINS_SHOWN_PER_WAY)
+      .map(g => `${g.current}/${g.target} · ${winPathGainCauseLine(g)}`);
+    return {
+      id: p.id, progress: p.progress, won: p.won,
+      name: WIN_PATH_WORDS.name[p.id], counts: WIN_PATH_WORDS.counts[p.id], rule: WIN_PATH_WORDS.rule[p.id],
+      icon: WIN_PATH_ICON[p.id], reading, barFill, needs, lead: p.id === leadId, gains,
+    };
+  });
 }
 
 // ─── Reaches — the two permanent domains + current depth (THR-613 §5.D) ───────
