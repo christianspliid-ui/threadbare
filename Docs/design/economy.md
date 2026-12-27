@@ -52,6 +52,7 @@ What follows from that:
 ## Levers
 
 - Income: `BASE_SOURCE_INCOME`, `ESSENCE_PER_THREAD_BY_TIER`; places `SOURCE_FLOWERING_MULTIPLIER`, `SOURCE_DR_BASE`, `SOURCE_CONTROL_SUSTAIN`, `SOURCE_UPKEEP_RISE_PER_PLACE`, `SOURCE_CONTESTED_PENALTY` (`src/data/essence-sources.ts`).
+- `GOD_MOVE_PAYING_PLACES` (the map's marks) is copied from this model: retune it with `SOURCE_UPKEEP_RISE_PER_PLACE`.
 - Pools: `BASE_MAX_ESSENCE`, `MAX_ESSENCE_PER_THREAD`.
 - Prices: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`, `COMPANION_COST_PER_BOUND`.
 - What only play can tell (steps a day, what a hand asks, how much of a place's pay is realised) is the `MEASURED` block in `scripts/economy-model.ts`. Recalibrate it from `npm run tune:reading -- --play --economy` after a change to scenes or places.
@@ -69,5 +70,5 @@ What follows from that:
 - The dearest thread's upkeep rises as fast as its pay, so deepening the First's thread earns nothing more.
 - Is binding every offered mortal always right? Not modeled.
 - No sink for full pools late in the game (proposed: the god's works on held ground).
-- A rising claim price is not built; what a claim would pay is not shown before claiming.
+- A rising claim price is not built. (What a claim would pay is in its mark's hover on the map.)
 - The older `npm run model:power` and `npm run model:god-cards` still assume the long age.

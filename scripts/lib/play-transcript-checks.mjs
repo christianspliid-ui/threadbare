@@ -99,7 +99,7 @@ export function checkTranscript(events) {
   const tickMs = lateTickMs(events);
   const summary = [
     `play-run: ${count('season')} seasons, ${scenes.length} scene steps in ${stories.size} stories, ` +
-      `${count('choice')} choices, ${count('moment')} moments, ${count('notice')} notices, ` +
+      `${count('choice')} choices, ${count('moment')} moments, ${count('move')} map moves, ${count('notice')} notices, ` +
       `${count('ending') > 0 ? 'reached the ending' : 'no ending'}.`,
   ];
   if (tickMs !== null) {

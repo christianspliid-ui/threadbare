@@ -279,6 +279,14 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;p
     <dt>Verdict</dt><dd><span class="v mix">mixed</span> A shape and a number, with every word in the hover. State is colour plus one mark ("!"), and amber sits close to gold. The map itself does not mark a claimed place's state yet.</dd>
     <dt>Word list</dt><dd><a href="/?view=ul">Claimed place</a></dd>
     <dt>Measured</dt><dd><code>npm run tune:reading -- --play --economy</code> prints where essence comes from every 60 ticks; <code>--claim N</code> lets the test player claim and tend N places</dd></dl></div></div>
+  <div class="key"><div class="shot"><img src="img/god-moves-map.png" alt="The map: a small card with the number 5 standing on a place inside the god's circle; its hover reads First Devotion on Sacred Grove, 5 essence, what it would pay a day"></div>
+  <div><h3>21. Open move</h3><dl>
+    <dt>Looks</dt><dd>A small card standing on a place on the map. A number on it is the essence price of the card that would land there; the walking mark means the god should walk there. Gold and pulsing while the clock is held on it.</dd>
+    <dt>Where</dt><dd>The map, between stories, at most three at once: a claimed place a rival contests, a held mortal whose story lies outside the circle, a place the claim card reaches, a claimed place that can be tended. Hidden while a scene, a card being aimed or the Move control is up.</dd>
+    <dt>Hover</dt><dd>The card and the place ("First Devotion on Sacred Grove"), then the price, what the place would pay a day after upkeep, which place in the count toward Dominion it would be, and what a press does. For a walk: who, how far outside the circle, and what the circle gives.</dd>
+    <dt>Verdict</dt><dd><span class="v sym">symbol</span> A number and a shape, every word in the hover. The number is the same essence price a card wears in its corner, and the walking mark is the Move button's own, so neither gains a second meaning. Not marked yet: town cards, a lean, a binding.</dd>
+    <dt>Word list</dt><dd><a href="/?view=ul">Open move</a></dd>
+    <dt>Measured</dt><dd><code>npm run play:run</code> counts map moves taken; <code>npm run model:loops</code> row "The map move"; the trace <code>map.god_move_ask</code> says why a chapter did or did not hold the clock</dd></dl></div></div>
 </div></section>
 
 <section class="band" id="kinds" style="background:#0f0f14"><div class="wrap">

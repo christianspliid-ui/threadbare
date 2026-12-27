@@ -129,6 +129,7 @@ import { rememberFindRecent, type FindCodexSeed } from '../../engine/views/find'
 import { refForMapNode } from '../../engine/views/armedTargets';
 import { useArmedDebugBridge } from './inspector/useArmedDebugBridge';
 import { ArmedBanner, ArmedCardProvider, isCardDrag } from './inspector/ArmedCard';
+import { useGodMoves } from './hooks/useGodMoves';
 import { HandPressProvider } from './frame/HandPressContext';
 import type { InspectorPageReport } from './inspector/InspectorPage';
 import { currentEntry, isInspectorOpen, openFromMap, openSubject, stepFullToDocked } from './inspector/inspectorState';
@@ -4773,6 +4774,24 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     armedChooseAgentRef.current = (agentId: string) => armingChoose({ kind: 'agent', id: agentId }, 'map');
   }, [armingChoose]);
   useArmedDebugBridge(arming, gameState, lensSuppressed);
+  // The god's open moves on the map, and the one hold a closed chapter may ask for
+  // (`engine/views/godMoves.ts`): marks only while the map is in front of the player.
+  const focusMapOn = useCallback((hex: { col: number; row: number }) => hexMapRef.current?.focusOn(hex), [hexMapRef]);
+  const godMoves = useGodMoves({
+    gameState,
+    setGameState,
+    runtime,
+    tiles,
+    cols: COLS,
+    rows: ROWS,
+    covered: clockHeldBySurface || stageOpen || moveMode || Boolean(tieredEncounterState && encounterVeilModel),
+    running,
+    setRunning,
+    interruptHoldRef,
+    setNamedPause,
+    armOn: arming.armOn,
+    focusOn: focusMapOn,
+  });
   // The map's "waits for you" mark: while a card is armed the click aims at that scene's
   // mortal, as a click on the mortal would, instead of opening the scene over the aim
   // (agent players, round 4; reproduced in the browser 2026-12-16).
@@ -5090,6 +5109,9 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
               hexLens={hexLensVM}
               // Under the Stage the map is the moment's backdrop: no armed lighting on top of it.
               armedHighlight={stageOpen ? null : (arming.vm?.map ?? null)}
+              godMoves={godMoves.moves}
+              godMoveAskedId={godMoves.askedId}
+              onGodMovePress={godMoves.press}
               setMapLensFromBar={setMapLensFromBar}
               shownLenses={shownLenses}
               dominionBandColors={dominionBandColors}
