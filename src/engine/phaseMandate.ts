@@ -15,8 +15,8 @@ import type {
 import type { SpherePressureEvent } from '../types/sphereAffinity';
 import { MANDATE_PRESSURE_MILESTONE, MANDATE_PRESSURE_COMPLETION } from '../types/sphereAffinity';
 import { evaluateMandate, advanceMandateStage } from './mandate';
-import { completedWinPath, measureWinPaths } from './winPaths';
-import { WIN_PATH_WORDS } from '../data/win-path-content';
+import { completedWinPath, measureWinPathDetail, winPathGains, winPathSeenOf, WIN_PATH_GAINS_KEPT, type WinPathReading } from './winPaths';
+import { WIN_PATH_WORDS, winPathGainLine } from '../data/win-path-content';
 import { emitTrace } from './traceBuffer';
 import { TWILIGHT_WORDS } from '../data/twilight-content';
 import {
@@ -32,13 +32,14 @@ import {
   MANDATE_RECENT_DEEDS_KEPT,
 } from '../data/game-config';
 import { applyMandateCredits, rollLedgerWindow, type AppliedMandateCredit } from './mandateLedger';
-import type { MandateDeedRecord, RaceState, RaceWatch } from '../types/mandate';
+import type { MandateDeedRecord, RaceState, RaceWatch, RaceWayFills } from '../types/mandate';
 import type { SphereName } from '../types/index';
 import { mandateTrendOf } from './mandateLedger';
-import { emptyRaceWatch, projectRace, raceLever, sampleRace, settleRace, shownRaceState } from './raceForecast';
+import { emptyRaceWatch, projectRace, raceLever, raceWayFillsOf, sampleRace, settleRace, shownRaceState } from './raceForecast';
 import {
   RACE_FIRST_SIGHT_LEAD,
   RACE_LEVER_STAY,
+  raceWayLeverLine,
   RACE_TURN_LEAD,
   raceChapterLeverLine,
   raceForecastLine,
@@ -48,6 +49,18 @@ import { sphereWord } from '../data/essence-format';
 
 /** THR-2251 — a race turn or first sight is an alert-channel Chronicle row, like a checkpoint. */
 const MANDATE_RACE_EVENT_SIGNIFICANCE = 0.65;
+/** A way to win moved: worth a notice, below the forecast turning. */
+const WIN_PATH_GAIN_EVENT_SIGNIFICANCE = 0.6;
+/**
+ * An omen asks whether the god is keeping pace with the Doom. It is held when the way to win
+ * the god is furthest along is at least as full as the Doom's clock at that omen, not only
+ * when both spheres are. Before 2026-12-27 only sphere growth was judged, so a god ahead on
+ * stories or places was told each omen was missed and the Doom struck harder for it.
+ * `false` judges sphere growth alone.
+ */
+export const OMENS_JUDGE_THE_LEADING_WAY = true;
+/** How far past an omen's mark the leading way must be to bank a counter-omen. */
+export const OMEN_LEADING_WAY_MARGIN = 0.1;
 
 /**
  * THR-2208 — one record per mortal whose chapter credited the Mandate this tick: the
@@ -92,14 +105,21 @@ function readRace(
   mandateState: MandateState,
   definition: MandateDefinition,
   progress: number,
+  wayFills?: RaceWayFills,
 ): { watch: RaceWatch; event?: TickEvent } {
   const previous = mandateState.raceWatch ?? emptyRaceWatch();
   try {
     const doomProgress = state.doomClock?.progress;
-    const sampled = sampleRace(previous, state.tick, progress, doomProgress ?? Number.NaN);
+    const sampled = sampleRace(previous, state.tick, progress, doomProgress ?? Number.NaN, wayFills);
     const trendRising = mandateTrendOf(mandateState.recentLedgerDelta) === 'rising';
-    const projection = projectRace(sampled, state.doomClock, state.tick, { mandateProgress: progress, trendRising });
-    const settled = settleRace(sampled, projection.state, state.tick);
+    const projection = projectRace(sampled, state.doomClock, state.tick, { mandateProgress: progress, trendRising, wayFills });
+    const settledRaw = settleRace(sampled, projection.state, state.tick);
+    const { leadWay: _oldLead, ...watchRest } = settledRaw.watch;
+    const settled = {
+      ...settledRaw,
+      watch: { ...watchRest, ...(projection.leadWay ? { leadWay: projection.leadWay } : {}) } as RaceWatch,
+    };
+    mandateState = { ...mandateState, raceWatch: settled.watch };
     if (!settled.turned) return { watch: settled.watch };
 
     emitTrace({
@@ -147,6 +167,11 @@ function raceLeverLine(
   const lever = raceLever(shown, { ...state, mandateDefinition: definition, mandateState });
   if (!lever) return undefined;
   if (lever.kind === 'stay') return lever.held ? undefined : RACE_LEVER_STAY;
+  if (lever.kind === 'legend' || lever.kind === 'dominion') {
+    let held: string | undefined;
+    try { held = lever.kind === 'legend' && lever.mortalId ? state.graph.getNode(lever.mortalId)?.name : undefined; } catch { held = undefined; }
+    return raceWayLeverLine(lever.kind, held);
+  }
   if (lever.kind === 'place') {
     let placeName: string | undefined;
     try { placeName = state.graph.getNode(lever.placeId)?.name; } catch { placeName = undefined; }
@@ -462,7 +487,10 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
 
   // THR-2251 — the race: sample both clocks once a day, project which lands first at the
   // window's pace, and settle it through the two-day hold. Pure; see raceForecast.ts.
-  const race = readRace(state, mandateState, definition, progress);
+  // Build twenty-four — the mortal-judged ways to win are open beside sphere growth.
+  const winDetail = measureWinPathDetail(state);
+  const winPaths: WinPathReading[] = winDetail.readings;
+  const race = readRace(state, mandateState, definition, progress, raceWayFillsOf({ progress, winPaths }));
   mandateState = { ...mandateState, raceWatch: race.watch };
   const raceLine = raceForecastLine(shownRaceState(race.watch));
 
@@ -486,13 +514,22 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
     if (state.doomClock.progress < checkpoint.doomProgressThreshold) continue;
     if (checkpointResults.some((result) => result.index === checkpoint.index)) continue;
 
-    const passed =
+    const spheresPassed =
       primaryDelta >= checkpoint.requiredPrimaryDelta &&
       secondaryDelta >= checkpoint.requiredSecondaryDelta;
-    const exceeded =
-      passed &&
+    const spheresExceeded =
+      spheresPassed &&
       primaryDelta >= checkpoint.requiredPrimaryDelta + primaryMargin &&
       secondaryDelta >= checkpoint.requiredSecondaryDelta + secondaryMargin;
+    // The way the god leads on, when it is not sphere growth.
+    const leading = OMENS_JUDGE_THE_LEADING_WAY
+      ? winPaths.reduce<WinPathReading | null>((best, p) => (!best || p.progress > best.progress ? p : best), null)
+      : null;
+    const leadPassed = !!leading && leading.progress >= checkpoint.doomProgressThreshold;
+    const leadExceeded = !!leading && leading.progress >= checkpoint.doomProgressThreshold + OMEN_LEADING_WAY_MARGIN;
+    const passed = spheresPassed || leadPassed;
+    const exceeded = spheresExceeded || leadExceeded;
+    const heldByWay = !spheresPassed && leadPassed && leading && leading.id !== 'spheres' ? leading.id : undefined;
 
     checkpointResults.push({
       index: checkpoint.index,
@@ -502,6 +539,7 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
       evaluatedTick: state.tick,
       requiredPrimaryDelta: checkpoint.requiredPrimaryDelta,
       observedPrimaryDelta: primaryDelta,
+      ...(heldByWay ? { heldByWay } : {}),
     });
 
     if (passed && exceeded) {
@@ -553,8 +591,29 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
     ? secondaryObjectiveCurrent >= definition.secondaryObjective.target
     : false;
   const passedCount = checkpointResults.filter((result) => result.passed).length;
-  // Build twenty-four — the mortal-judged ways to win are open beside sphere growth.
-  const winPaths = measureWinPaths(state);
+  // What moved a way to win this tick, named with its cause, kept and told as a notice.
+  const gains = winPathGains(mandateState.winPathSeen, winDetail, state);
+  for (const gain of gains) {
+    emitTrace({
+      category: 'mandate.win_path_moved',
+      tick: state.tick,
+      agentId: state.ascendantId,
+      summary: winPathGainLine(gain),
+      path: gain.path,
+      current: gain.current,
+      target: gain.target,
+      delta: gain.delta,
+    });
+    events.push({
+      id: nextEventId(state.tick),
+      tick: state.tick,
+      type: 'mandate_progress',
+      message: winPathGainLine(gain),
+      significance: WIN_PATH_GAIN_EVENT_SIGNIFICANCE,
+      // alert-chronicle: mandate_progress
+      notification: { channel: 'alert', icon: 'mandate' },
+    });
+  }
   const sphereWon = primaryDelta >= primaryTargetDelta && secondaryDelta >= secondaryTargetDelta;
   const wonByPath = sphereWon ? null : completedWinPath(winPaths);
   const completed = sphereWon || wonByPath !== null;
@@ -661,6 +720,10 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
     completed,
     failed,
     winPaths,
+    winPathSeen: winPathSeenOf(winDetail),
+    ...(gains.length > 0
+      ? { recentGains: [...[...gains].reverse(), ...(mandateState.recentGains ?? [])].slice(0, WIN_PATH_GAINS_KEPT) }
+      : {}),
     ...(wonByPath ? { wonByPath } : {}),
     primaryCurrent,
     secondaryCurrent,

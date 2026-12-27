@@ -19,6 +19,7 @@ import type { AscendantArchetype } from '../../../types/influence';
 import type { AscendantIdentity } from '../../../types/remembrance';
 import type { CodexRunStateFilter } from '../../Codex/codexRunState';
 import { countHooks, countVowFaces } from './HooksBlock';
+import { WinPathMarks } from './WinPathMarks';
 import styles from './styles.module.css';
 import { NEWLY_REVEALED_STYLE, type OpeningRevealShow } from '../GameView/openingReveal';
 import type { OpeningRevealSurfaceId } from '../../../data/opening-reveal-table';
@@ -110,12 +111,15 @@ function FoldedRow({
   summary,
   summaryTooltipId,
   summaryHover,
+  summaryNode,
   open,
   onToggle,
   children,
 }: {
   def: GodRailSectionDef;
   summary: string;
+  /** Marks in place of the summary words (the Mandate row's ways to win); each carries its own hover. */
+  summaryNode?: ReactElement | null;
   /** THR-2252 — a hover on the summary word (the Mandate row's race word). */
   summaryTooltipId?: string;
   /** The reason behind the summary word; wins over `summaryTooltipId` when given. */
@@ -156,7 +160,9 @@ function FoldedRow({
         data-testid={`god-rail-row-${def.id}`}
       >
         {def.tooltipId ? <Tooltip id={def.tooltipId} focusable={false}>{label}</Tooltip> : label}
-        {summary && (
+        {summaryNode ? (
+          <span data-testid={`god-rail-row-summary-${def.id}`} style={{ minWidth: 0, overflow: 'hidden' }}>{summaryNode}</span>
+        ) : summary && (
           <span data-testid={`god-rail-row-summary-${def.id}`} style={{ color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
             {summaryHover
               ? <Tooltip label={summaryHover.label} desc={summaryHover.desc} focusable={false}>{summary}</Tooltip>
@@ -278,7 +284,7 @@ export function AscendantBar({
         <div data-testid="god-rail-folded-rows" className={styles.foldedRows}>
           {folded.map((def) => (
             <div key={def.id} {...ring(def, { flexShrink: 0 })}>
-              <FoldedRow def={def} summary={rowOf(def.id)?.summary ?? ''} summaryTooltipId={rowOf(def.id)?.summaryTooltipId} summaryHover={rowOf(def.id)?.summaryHover} open={openRows.includes(def.id)} onToggle={() => toggleRow(def.id)}>
+              <FoldedRow def={def} summary={rowOf(def.id)?.summary ?? ''} summaryNode={def.id === 'mandate' && vm.bodies.mandate && vm.bodies.mandate.paths.length > 0 ? <WinPathMarks paths={vm.bodies.mandate.paths} race={vm.bodies.mandate.race} shape="row" /> : null} summaryTooltipId={rowOf(def.id)?.summaryTooltipId} summaryHover={rowOf(def.id)?.summaryHover} open={openRows.includes(def.id)} onToggle={() => toggleRow(def.id)}>
                 {GOD_RAIL_COMPONENTS[def.id](bag)}
               </FoldedRow>
             </div>

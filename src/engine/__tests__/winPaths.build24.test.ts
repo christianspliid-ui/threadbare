@@ -19,7 +19,7 @@ function world() {
   return g;
 }
 const rec = (actorId: string, templateId: string, outcome: string, godPaid = true) =>
-  ({ actorId, templateId, outcome, routine: templateId === ROUTINE, ...(godPaid ? { godPaid: true } : {}) }) as unknown as ChapterRecord;
+  ({ actorId, templateId, outcome, threaded: actorId !== 'x', routine: templateId === ROUTINE, ...(godPaid ? { godPaid: true } : {}) }) as unknown as ChapterRecord;
 
 describe('measureWinPaths (build twenty-four)', () => {
   it('legend counts won story chapters of bound mortals only', () => {

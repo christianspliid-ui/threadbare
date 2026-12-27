@@ -7,6 +7,7 @@ code:
   - src/engine/mandate*.ts
   - src/engine/phaseMandate.ts
   - src/engine/winPaths.ts
+  - src/engine/raceForecast.ts
   - src/engine/ageCloses.ts
   - src/engine/ageSeason.ts
   - src/engine/godProgression.ts
@@ -35,6 +36,9 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
   - Dominion: places held (map-and-places);
   - Apotheosis: a mortal becomes the god's aspect (mortals, thread tier).
   Each way is fed by a different system, so a retune anywhere moves which ways are reachable. A way nobody can reach in a standard game, or one always won by midsummer, is a fault.
+- **Every move of a way is named** (`winPathGains`): one notice with the count and the cause ("Legend 3/15. Kael won The Page's Errand."), and a held mortal's won story says in its aftermath whether it counted. The rail shows a mark and a count per way, never one blended percent.
+- **Omens are a pace check on the way the god leads.** At Doom 40, 60, 80 and 100% an omen is held when the fullest way is at least that full, or both spheres are. Held with room softens the Doom's next blow; missed, it lands harder (in two modelled games two and three omens flipped to held and no measured number moved, so the weight of an omen is unproven).
+- **The forecast** reads each way that fills by degrees at its own pace and speaks of the one that lands first; its advice names the act for that way.
 - **A won age does not stop**: it runs on to the First's Return and through a short winter, because a game is her whole arc.
 - **Rungs** open by attunement marks. A rung raises the ceiling of the circle of influence and opens stronger cards (the card ladder).
 - **Days left** is the number beside the Doom bar (`doomDaysLeft`): the clock that is left at the present pace, counted to where a won age closes. It starts on the long side and falls as lost stories feed the clock.
@@ -49,11 +53,13 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 - 2026-12-18, decision card: the circle grows by "Both" rung and places held.
 - 2026-12-22: the one-year age (a shorter Doom clock, rungs on about days 3, 6, 11 and 16, a short winter after a won Return) was merged on his go-ahead. He has not played it yet.
 - Not confirmed by Christian: the four ways and their targets shipped as the builder's reading of his words.
+- Not confirmed by Christian (2026-12-27): omens judged on the leading way, not sphere growth alone (a god ahead on stories was told each omen was missed and paid with a harder Doom).
 
 ## Levers
 
 - Age length and stages: `DEFAULT_DOOM_TICKS`, `DOOM_MIN_RUN_TICKS_AFTER_BOND`, the `JOURNEY_` phase ends (`src/data/game-config.ts`); a Doom-priced card `DOOM_CARD_RATE_STEP`.
 - Winning: `WIN_LEGEND_TARGET`, `WIN_DOMINION_TARGET`, `WIN_APOTHEOSIS_TARGET`, `LEGEND_NEEDS_THE_GODS_HAND`, `LEGEND_KEEPS_ENDED_STORIES` (`src/engine/winPaths.ts`).
+- Reading: `OMENS_JUDGE_THE_LEADING_WAY`, `OMEN_LEADING_WAY_MARGIN` (`phaseMandate.ts`), `RACE_READS_EVERY_WAY` (`raceForecast.ts`), `WIN_PATH_GAINS_ENABLED`, `WIN_PATH_GAINS_KEPT`, `APOTHEOSIS_THREAD_TIER` (`winPaths.ts`), `WIN_PATH_GAINS_SHOWN_PER_WAY` (`godSheet.ts`), `LEGEND_AFTERMATH_ROW` (`unifiedActionResolution.ts`).
 - Closing: `MANDATE_WAITS_FOR_THE_FIRSTS_RETURN`, `WON_AGE_WINTER_ENDS_AT_DOOM` (`src/engine/ageCloses.ts`).
 - Rungs: `PROGRESSION_RUNG_MARKS` (`src/data/god-progression-content.ts`); a card's place on the ladder is data on the card.
 
@@ -67,6 +73,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 ## Open
 
 - Since 2026-12-22 the god's own places count toward Dominion and its target is lower, and thread tiers fit the year so the Apotheosis can be offered. Whether all four ways are now seen in played games is not yet read (`win-paths`).
-- Legend's count fell when a held mortal was lost in winter, against the code's own comment. Not looked into.
+- Remembrance is not in the loop model (`tune:reading` logs it as `r` in `winPathsLog`); a way nobody reaches is a fault.
+- The way called Dominion shares its name with the graded ground and the map lens.
 - Rungs arrive by the clock in every world; they should be earned by what the god holds.
 - The ending does not yet retell the player's own choices (NEXT.md goal 10).

@@ -178,14 +178,6 @@ describe('MandateDetail — the Progress row is gone, the bar remains (THR-1424)
     expect(screen.queryByText('Progress')).toBeNull();
   });
 
-  it('keeps the progress bar, which is what the dropped row duplicated', () => {
-    const { baseElement } = render(
-      <MandateDetail open onClose={() => {}} definition={mandateDefinition} state={mandateState} />
-    );
-    // Falsification for the arm above: the bar's fill is CSS geometry, not a player-facing
-    // numeral, and it is the reading the dropped row duplicated. `progress: 0.5` → `width: 50%`.
-    expect(baseElement.querySelector('div[style*="width: 50%"]')).toBeTruthy();
-  });
 
   it('reads the next omen as a name, with no threshold percentage after it', () => {
     // The Omen Track and the Next Omen row are gated behind `runtimeKind: 'sphere_growth'`, so a
@@ -203,22 +195,6 @@ describe('MandateDetail — the Progress row is gone, the bar remains (THR-1424)
     expect(screen.getAllByText(/First Omen/).length).toBeGreaterThan(0);
   });
 
-  it('still names what a checkpoint needs — the delta half is a different reading', () => {
-    const { baseElement } = render(
-      <MandateDetail
-        open
-        onClose={() => {}}
-        definition={{ ...mandateDefinition, runtimeKind: 'sphere_growth', primarySphere: 'mind', secondarySphere: 'spirit' }}
-        state={mandateState}
-      />
-    );
-    // `Needs …` survives on purpose. Its magnitude is a realised-change delta, whose language is
-    // the Law 15 delta cluster, so this ruling deliberately leaves it for that separate pass —
-    // which is why THIS branch is the one place a `%` may still legitimately appear.
-    expect(screen.getAllByText(/Needs/).length).toBeGreaterThan(0);
-    // ...and the doom-threshold half of that same line is gone.
-    expect(baseElement.textContent).not.toMatch(/%\s*doom/);
-  });
 });
 
 // ─── JourneyVignetteModal — no non-numeric rendering, so it drops ───

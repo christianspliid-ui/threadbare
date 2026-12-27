@@ -120,6 +120,9 @@ import { emitTrace } from './traceBuffer';
 import { deedBandOf, mandateCastCredit, mandateDeedCredit, mandateDeedSpheres } from './mandateLedger';
 import { MANDATE_DEED_STRONG_POINTS } from '../data/game-config';
 import { MANDATE_DEED_TITLE, mandateCastDeedLine, mandateDeedLine } from '../data/ascendant-bar-content';
+import { isWonOutcome, measureWinPaths, storyCountsForLegend, WIN_LEGEND_TARGET, WIN_PATHS_ENABLED } from './winPaths';
+import { WIN_PATH_WORDS } from '../data/win-path-content';
+import { actionGodPaid } from './unifiedActionLifecycle';
 import { sphereWord } from '../data/essence-format';
 import type { MandateCredit } from '../types/sphereAffinity';
 import { progressActionsWithPlayerHolds } from './playerStepHold';
@@ -3468,6 +3471,8 @@ export function executeStepResult(
       aftermathChanges.push(deed.change);
       finalAction = { ...finalAction, mandateDeedCredits: deed.credits };
     }
+    const legendRow = legendRowForChapter(state, finalAction, template);
+    if (legendRow) aftermathChanges.push(legendRow);
   }
 
   // THR-1936 — the outcome table, once per resolved action, before the summary.
@@ -3609,6 +3614,49 @@ export function mandateDeedForChapter(
   return { credits, change };
 }
 
+/** Show the Legend row in a held mortal's aftermath. `false` shows none. */
+export const LEGEND_AFTERMATH_ROW = true;
+
+/**
+ * The aftermath row that ties the Legend count to the story just won (2026-12-27): the new
+ * count when the god's hand was in it, and a plain "unchanged" row when a held mortal won
+ * without the god, so "why did my goal not move" has its answer where the story ends.
+ * `undefined` for a lost story, daily work, or a mortal the god does not hold. The count
+ * shown is the archive's count plus this story, which is archived after this row is built.
+ */
+export function legendRowForChapter(
+  state: GameState,
+  action: UnifiedAction,
+  template: Pick<UnifiedActionTemplate, 'routine'>,
+): EncounterAftermathChange | undefined {
+  if (!LEGEND_AFTERMATH_ROW || !WIN_PATHS_ENABLED) return undefined;
+  if (!state.mandateState || state.mandateState.completed || state.mandateState.failed) return undefined;
+  if (template.routine === true || !isWonOutcome(action.outcome)) return undefined;
+  try {
+    if (!state.ascendantId || action.actorId === state.ascendantId) return undefined;
+    const held = state.graph.getIncomingEdges(action.actorId, 'thread').some(e => e.source === state.ascendantId);
+    if (!held) return undefined;
+    if (state.graph.getOutgoingEdges(action.actorId, 'avatar_of').some(e => e.target === state.ascendantId)) return undefined;
+    const counted = storyCountsForLegend({
+      outcome: action.outcome, routine: false, godPaid: actionGodPaid(action), compelled: !!action.compelledByGod,
+    });
+    const before = measureWinPaths(state).find(p => p.id === 'legend')?.current ?? 0;
+    return {
+      id: `${action.actionId}:legend`,
+      kind: 'shell_state',
+      title: WIN_PATH_WORDS.storyCountedTitle,
+      detail: counted ? WIN_PATH_WORDS.storyCounted(before + 1, WIN_LEGEND_TARGET) : WIN_PATH_WORDS.storyNotCounted,
+      polarity: counted ? 'gain' : 'info',
+      ...(counted ? { category: 'boon' as const, direction: 'gain' as const } : {}),
+      stateNoun: { text: 'Legend', tooltipId: 'ui.win_legend' },
+      storyWeight: counted ? 'beat' : 'incidental',
+      actorId: action.actorId,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * THR-2249 (plan 2026-11-19-thr-2245 Decision 3) — the Mandate credit the god's own cast
  * on a place earns by what it cost, and the aftermath row that tells the player.
@@ -3746,6 +3794,8 @@ function executeFightNoRollEnd(
       aftermathChanges.push(deed.change);
       finalAction = { ...finalAction, mandateDeedCredits: deed.credits };
     }
+    const legendRow = legendRowForChapter(state, finalAction, template);
+    if (legendRow) aftermathChanges.push(legendRow);
   }
   finalAction = applyOutcomeEffectsTable(state, finalAction, template, tick, runtime, aftermathChanges);
   finalAction = appendAftermathChanges(finalAction, aftermathChanges, []);

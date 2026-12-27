@@ -69,6 +69,18 @@ export const RACE_LEVER_PLACE_NO_NAME = 'Tend a place in {Sphere} to raise your 
 export const RACE_LEVER_PLACE_NO_SPHERE = 'Tend {Place} to raise your Mandate.';
 /** THR-2254 — place lever with neither name. */
 export const RACE_LEVER_PLACE_BARE = 'Tend a place you hold to raise your Mandate.';
+/** The Legend way leads: the act that adds one. `{Mortal}` is filled. */
+export const RACE_LEVER_LEGEND = 'Play a card in {Mortal}\'s next story and win it.';
+/** The Legend way leads and nobody is held. */
+export const RACE_LEVER_LEGEND_NO_MORTAL = 'Bind a mortal, then play a card in their story and win it.';
+/** The Dominion way leads: the act that adds one. */
+export const RACE_LEVER_DOMINION = 'Claim another place.';
+/** The advice line when a counted way leads. */
+export function raceWayLeverLine(way: 'legend' | 'dominion', mortalName: string | undefined): string {
+  if (way === 'dominion') return RACE_LEVER_DOMINION;
+  const name = mortalName?.trim();
+  return name ? RACE_LEVER_LEGEND.replace('{Mortal}', () => name) : RACE_LEVER_LEGEND_NO_MORTAL;
+}
 /** Stay lever (the surfaces add THR-2240's "Stay it" button beside it). */
 export const RACE_LEVER_STAY = 'Stay the Unmaking to slow Doom.';
 

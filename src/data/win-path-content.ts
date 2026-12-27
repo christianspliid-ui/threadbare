@@ -1,7 +1,8 @@
 /**
  * Build twenty-four — the words for the ways to win (`src/engine/winPaths.ts`).
  */
-import type { WinPathId } from '../engine/winPaths';
+import type { WinPathGain, WinPathGainCause, WinPathId } from '../engine/winPaths';
+import { WIN_PATH_GAIN_NAMES_SHOWN } from '../engine/winPaths';
 
 export const WIN_PATH_WORDS = {
   heading: 'Ways to win',
@@ -21,6 +22,28 @@ export const WIN_PATH_WORDS = {
     dominion: 'Places you have claimed, and the places, holdings and roads your mortals hold.',
     apotheosis: 'One of your mortals becomes your aspect.',
   } satisfies Record<WinPathId, string>,
+  /** What adds one, and what does not: the hover on each way's mark. */
+  rule: {
+    spheres: 'Rises when you spend your two spheres\' essence on a held mortal\'s story or on a place. Both spheres must fill.',
+    legend: 'One for each story a held mortal wins with your card played or under your compulsion. Daily work and stories won without you do not count.',
+    dominion: 'One for each place you claim and each place, holding or road a held mortal owns. A place lost takes one away.',
+    apotheosis: 'A held mortal\'s thread must reach the fourth tier. Then they are offered The Apotheosis, and must win it.',
+  } satisfies Record<WinPathId, string>,
+  /** The noun a count is of, for "13 more stories". */
+  unit: {
+    legend: (n: number): string => (n === 1 ? 'story' : 'stories'),
+    dominion: (n: number): string => (n === 1 ? 'place' : 'places'),
+  },
+  /** "13 more stories to win." */
+  needs: (left: number, unit: string): string => `${left} more ${unit} to win.`,
+  /** The Apotheosis's reading before it is won: the nearest held mortal's thread tier. */
+  nearestTier: (name: string, tier: number, of: number): string => `Nearest: ${name}, thread tier ${tier} of ${of}.`,
+  noneHeld: 'No mortal is held.',
+  lastGainsHeading: 'Last',
+  /** The aftermath row when a won story counts, and when it does not. */
+  storyCountedTitle: 'Legend',
+  storyCounted: (current: number, target: number): string => `${current}/${target}. A story won with your hand in it.`,
+  storyNotCounted: 'Unchanged. Won without a card of yours, so it does not count toward Legend.',
   /** The Chronicle line the age ends on when this path wins. */
   /** The won age runs on until the First's journey closes (`ageCloses.ts`). */
   runsOnLine: (firstName: string | null): string => firstName
@@ -32,3 +55,29 @@ export const WIN_PATH_WORDS = {
     apotheosis: 'A mortal of yours has become part of you. Your Mandate is won by Apotheosis.',
   })[id],
 };
+
+/** One cause, as the player reads it. */
+function causeLine(c: WinPathGainCause): string {
+  switch (c.kind) {
+    case 'story': return `${c.actorName || 'A held mortal'} won ${c.title}`;
+    case 'claimed': return `you claimed ${c.placeName || 'a place'}`;
+    case 'mortal_holds': return `${c.holderName || 'a held mortal'} holds ${c.placeName || 'a place'}`;
+    case 'place_lost': return `${c.placeName || 'a place'} was lost`;
+    case 'aspect': return `${c.actorName || 'a held mortal'} became your aspect`;
+  }
+}
+
+/** "Kael won The Page's Errand" / "You claimed Blackwood and Pinedale" / "…, Y and 2 more". */
+export function winPathGainCauseLine(gain: Pick<WinPathGain, 'causes'>): string {
+  const lines = gain.causes.map(causeLine);
+  const shown = lines.slice(0, WIN_PATH_GAIN_NAMES_SHOWN);
+  const more = lines.length - shown.length;
+  const joined = more > 0 ? `${shown.join(', ')} and ${more} more` : shown.join(' and ');
+  return joined.charAt(0).toUpperCase() + joined.slice(1);
+}
+
+/** The notice and the Mandate window's line: "Legend 3/15. Kael won The Page's Errand." */
+export function winPathGainLine(gain: WinPathGain): string {
+  const cause = winPathGainCauseLine(gain);
+  return `${WIN_PATH_WORDS.name[gain.path]} ${gain.current}/${gain.target}.${cause ? ` ${cause}.` : ''}`;
+}

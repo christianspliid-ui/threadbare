@@ -17,7 +17,7 @@
  */
 import type { GameState } from '../types/gameState';
 import type { DoomClockState } from '../types/doomClock';
-import type { RaceSample, RaceState, RaceWatch } from '../types/mandate';
+import type { RaceSample, RaceState, RaceWatch, RaceWayFills, RaceWayId } from '../types/mandate';
 import type { SphereName } from '../types/index';
 import {
   RACE_CLOSE_SHARE,
@@ -54,12 +54,18 @@ export interface RaceProjection {
   mandateEndTick: number | null;
   /** Projected tick Doom ends the age (never before the post-bond floor); `null` when hidden. */
   doomEndTick: number | null;
+  /** The way the reading is of: the one that lands first, else the fullest. Absent when one clock was read. */
+  leadWay?: RaceWayId;
 }
 
 export type RaceLever =
   | { kind: 'chapter'; sphere: SphereName; mortalId: string }
   /** THR-2254 — tend the god's place holding the most of the short sphere's `godHeld`. */
   | { kind: 'place'; sphere: SphereName; placeId: string }
+  /** Win a held mortal's story with the god's hand in it (the Legend way leads). */
+  | { kind: 'legend'; mortalId: string | null }
+  /** Claim a place (the Dominion way leads). */
+  | { kind: 'dominion' }
   /** `held` — Stay is already active; the surfaces show THR-2240's held line, no button. */
   | { kind: 'stay'; held: boolean };
 
@@ -92,18 +98,31 @@ export function sampleRace(
   tick: number,
   mandateProgress: number,
   doomProgress: number,
+  ways?: RaceWayFills,
 ): RaceWatch {
   const base = watch ?? emptyRaceWatch();
   if (!Number.isFinite(tick) || !Number.isFinite(mandateProgress) || !Number.isFinite(doomProgress)) return base;
   const last = base.samples[base.samples.length - 1];
   if (last && tick - last.tick < RACE_SAMPLE_EVERY_TICKS) return base;
-  const sample: RaceSample = { tick, mandate: mandateProgress, doom: doomProgress };
+  const readable = ways && RACE_WAY_IDS.every(id => Number.isFinite(ways[id]));
+  const sample: RaceSample = { tick, mandate: mandateProgress, doom: doomProgress, ...(readable ? { ways } : {}) };
   return { ...base, samples: [...base.samples, sample].slice(-RACE_WINDOW_SAMPLES) };
 }
+
+/** The ways a pace is read from, in the order a tie breaks. */
+export const RACE_WAY_IDS: readonly RaceWayId[] = ['legend', 'dominion', 'spheres'];
+/**
+ * The forecast reads every way to win that fills by degrees and names the one that lands
+ * first. `false` reads sphere growth alone, as before 2026-12-27, when a god ahead on stories
+ * or places was told the Doom would win.
+ */
+export const RACE_READS_EVERY_WAY = true;
 
 export interface ProjectRaceInput {
   /** The Mandate's progress this tick (0–1). */
   mandateProgress: number;
+  /** How full each way is this tick; absent reads `mandateProgress` alone. */
+  wayFills?: RaceWayFills;
   /** True while the Mandate's trend word reads Rising (`mandateTrendOf === 'rising'`). */
   trendRising: boolean;
 }
@@ -147,6 +166,29 @@ export function projectRace(
   }
   doomEndTick = Math.max(doomEndTick, floor);
 
+  // Every way that fills by degrees, each at its own pace; the earliest end is the Mandate's.
+  const waySamples = RACE_READS_EVERY_WAY && input.wayFills ? samples.filter(s => s.ways) : [];
+  if (waySamples.length >= 2 && input.wayFills) {
+    const wFirst = waySamples[0];
+    const wLast = waySamples[waySamples.length - 1];
+    const wSpan = wLast.tick - wFirst.tick;
+    let best: { way: RaceWayId; end: number } | null = null;
+    let fullest: RaceWayId = RACE_WAY_IDS[0];
+    for (const way of RACE_WAY_IDS) {
+      const now = input.wayFills[way];
+      if (!Number.isFinite(now)) continue;
+      if (now > input.wayFills[fullest]) fullest = way;
+      const wayRise = wLast.ways![way] - wFirst.ways![way];
+      if (!(wSpan > 0) || !(wayRise > RACE_STALL_EPSILON)) continue;
+      const end = tick + Math.max(0, 1 - now) / (wayRise / wSpan);
+      if (Number.isFinite(end) && (!best || end < best.end)) best = { way, end };
+    }
+    if (!best) {
+      return { state: input.trendRising ? 'doom_first' : 'stalled', mandateEndTick: null, doomEndTick, leadWay: fullest };
+    }
+    return { state: raceStateOf(best.end, doomEndTick, tick), mandateEndTick: best.end, doomEndTick, leadWay: best.way };
+  }
+
   // Mandate — no rise across the window gets no end tick (no division).
   const rise = last.mandate - first.mandate;
   if (!(rise > RACE_STALL_EPSILON)) {
@@ -154,12 +196,14 @@ export function projectRace(
   }
   const mandateEndTick = tick + Math.max(0, 1 - mandateNow) / (rise / span);
   if (!Number.isFinite(mandateEndTick)) return HIDDEN;
+  return { state: raceStateOf(mandateEndTick, doomEndTick, tick), mandateEndTick, doomEndTick };
+}
 
+/** Which clock lands first, or `close` when the ends are within `RACE_CLOSE_SHARE` of the time left. */
+function raceStateOf(mandateEndTick: number, doomEndTick: number, tick: number): RaceState {
   const timeLeftToDoom = Math.max(1, doomEndTick - tick);
-  let state: RaceState;
-  if (Math.abs(mandateEndTick - doomEndTick) <= RACE_CLOSE_SHARE * timeLeftToDoom) state = 'close';
-  else state = mandateEndTick < doomEndTick ? 'mandate_first' : 'doom_first';
-  return { state, mandateEndTick, doomEndTick };
+  if (Math.abs(mandateEndTick - doomEndTick) <= RACE_CLOSE_SHARE * timeLeftToDoom) return 'close';
+  return mandateEndTick < doomEndTick ? 'mandate_first' : 'doom_first';
 }
 
 /**
@@ -199,6 +243,31 @@ export function settleRace(watch: RaceWatch, computed: RaceState, tick: number):
     return { watch, turned: null, firstSight: false, from };
   }
   return { watch: { ...cleared, pending: { state: computed, since: tick } }, turned: null, firstSight: false, from };
+}
+
+/** The living mortals the god holds a thread to, the First first. Avatars are not held mortals. */
+export function livingHeldMortalIds(gameState: Pick<GameState, 'graph' | 'ascendantId'>): string[] {
+  try {
+    const { graph, ascendantId } = gameState;
+    if (!graph || !ascendantId) return [];
+    const avatars = new Set(graph.getIncomingEdges(ascendantId, 'avatar_of').map(e => e.source));
+    const ordered: string[] = [];
+    let firstId: string | null = null;
+    try { firstId = getFirstId(graph, ascendantId); } catch { firstId = null; }
+    if (firstId) ordered.push(firstId);
+    for (const e of graph.getOutgoingEdges(ascendantId, 'thread')) {
+      if (!ordered.includes(e.target)) ordered.push(e.target);
+    }
+    return ordered.filter(id => {
+      if (id === ascendantId || avatars.has(id)) return false;
+      const node = graph.getNode(id);
+      if (node?.type !== 'actor') return false;
+      const p = node.properties ?? {};
+      return !(p.deceased === true || p.status === 'dead' || p.deceasedTick != null);
+    });
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -278,6 +347,16 @@ export function shortMandateSphere(
   return s < p ? def.secondarySphere : def.primarySphere;
 }
 
+/** How full each by-degrees way is, from the Mandate state. */
+export function raceWayFillsOf(ms: Pick<NonNullable<GameState['mandateState']>, 'progress' | 'winPaths'>): RaceWayFills {
+  const fill = (id: string): number => {
+    const p = ms.winPaths?.find(w => w.id === id)?.progress ?? 0;
+    return Number.isFinite(p) ? Math.max(0, Math.min(1, p)) : 0;
+  };
+  const spheres = Number.isFinite(ms.progress) ? Math.max(0, Math.min(1, ms.progress)) : 0;
+  return { spheres, legend: fill('legend'), dominion: fill('dominion') };
+}
+
 /**
  * The whole race reading for inspection (`window.__DEBUG.getRace`) and the views:
  * the shown, settled and forced states, this tick's projection, the samples, the pending
@@ -306,6 +385,7 @@ export function raceReading(
     ? projectRace(watch, gameState.doomClock, gameState.tick, {
         mandateProgress: ms.progress ?? 0,
         trendRising: mandateTrendOf(ms.recentLedgerDelta) === 'rising',
+        wayFills: raceWayFillsOf(ms),
       })
     : HIDDEN;
   const shown = shownRaceState(watch);
@@ -338,6 +418,14 @@ export function raceLever(
   > & Partial<Pick<GameState, 'doomClock'>>,
 ): RaceLever | null {
   if (!LEVER_STATES.has(state)) return null;
+  // The advice is for the way the forecast was read from.
+  const leadWay = gameState.mandateState?.raceWatch?.leadWay;
+  if (leadWay === 'legend') {
+    let mortalId: string | null = null;
+    try { mortalId = livingHeldMortalIds(gameState)[0] ?? null; } catch { mortalId = null; }
+    return { kind: 'legend', mortalId };
+  }
+  if (leadWay === 'dominion') return { kind: 'dominion' };
   const sphere = shortMandateSphere(gameState);
   const mortalId = sphere ? raceLeverMortalIds(gameState)[0] : undefined;
   if (sphere && mortalId) return { kind: 'chapter', sphere, mortalId };
