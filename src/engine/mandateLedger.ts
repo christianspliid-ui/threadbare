@@ -24,6 +24,8 @@ import {
   MANDATE_DEED_BAND_FACTOR,
   MANDATE_DEED_BASE_POINTS,
   MANDATE_CAST_POINTS_PER_ESSENCE,
+  MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE,
+  MANDATE_CAST_POINTS_CAP_PER_PLACE,
   MANDATE_DEED_POINTS_PER_ESSENCE,
   MANDATE_TREND_WINDOW_TICKS,
 } from '../data/game-config';
@@ -149,6 +151,12 @@ export function heldKey(entityId: string, sphere: SphereName): string {
   return `${entityId}|${sphere}`;
 }
 
+/** Cast points a place can still take toward Remembrance in `sphere` (0 at its cap). */
+export function castRoomLeft(castHeld: Record<string, number> | undefined, entityId: string, sphere: SphereName): number {
+  const have = castHeld?.[heldKey(entityId, sphere)] ?? 0;
+  return Math.max(0, MANDATE_CAST_POINTS_CAP_PER_PLACE - (Number.isFinite(have) ? have : 0));
+}
+
 /**
  * Fold credits into the ledger. A credit adds to the ledger and to what the god holds
  * on that entity in that sphere; a debit takes back at most what is held there, so wear
@@ -161,9 +169,13 @@ export function applyMandateCredits(
   credits: MandateCredit[],
   primary: SphereName,
   secondary: SphereName,
-): { ledger: MandateLedger; held: Record<string, number>; applied: AppliedMandateCredit[] } {
+  castHeld: Record<string, number> = {},
+): { ledger: MandateLedger; held: Record<string, number>; castHeld: Record<string, number>; applied: AppliedMandateCredit[] } {
   const nextLedger = { ...ledger };
   const nextHeld = { ...held };
+  // What the god's casts alone have ever put on each place: the cap counts these only, so
+  // pressure the god raised there takes no room, and rival wear does not reopen it.
+  const nextCast = { ...castHeld };
   const applied: AppliedMandateCredit[] = [];
   for (const c of credits) {
     const slot = c.sphere === primary ? 'primary' : c.sphere === secondary ? 'secondary' : null;
@@ -171,7 +183,11 @@ export function applyMandateCredits(
     const key = heldKey(c.entityId, c.sphere);
     let moved: number;
     if (c.points > 0) {
-      moved = c.points;
+      // A place holds only so many cast points: tending full ground adds nothing.
+      const room = c.source === 'cast' ? castRoomLeft(nextCast, c.entityId, c.sphere) : Infinity;
+      moved = Math.min(c.points, room);
+      if (!(moved > 0)) continue;
+      if (c.source === 'cast') nextCast[key] = (nextCast[key] ?? 0) + moved;
       nextHeld[key] = (nextHeld[key] ?? 0) + moved;
     } else {
       const have = nextHeld[key] ?? 0;
@@ -184,7 +200,7 @@ export function applyMandateCredits(
     nextLedger[slot] += moved;
     applied.push({ ...c, applied: moved, ledgerAfter: nextLedger[slot] });
   }
-  return { ledger: nextLedger, held: nextHeld, applied };
+  return { ledger: nextLedger, held: nextHeld, castHeld: nextCast, applied };
 }
 
 // ─── THR-2208 — a bound mortal's deeds fill the Mandate ──────────────────────────
@@ -249,6 +265,8 @@ export interface MandateCastCreditInput {
   band: DeedBand;
   primary: SphereName;
   secondary: SphereName;
+  /** The cast claimed the place (`loc.consecrate_source`): credited at the claim rate. */
+  claim?: boolean;
 }
 
 /**
@@ -263,7 +281,8 @@ export function mandateCastCredit(input: MandateCastCreditInput): MandateCredit[
   if (sphere !== input.primary && sphere !== input.secondary) return [];
   if (typeof essencePaid !== 'number' || !Number.isFinite(essencePaid) || !(essencePaid > 0)) return [];
   const factor = MANDATE_DEED_BAND_FACTOR[input.band] ?? 0;
-  const points = essencePaid * MANDATE_CAST_POINTS_PER_ESSENCE * factor;
+  const rate = input.claim ? MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE : MANDATE_CAST_POINTS_PER_ESSENCE;
+  const points = essencePaid * rate * factor;
   if (!(points > 0) || !Number.isFinite(points)) return [];
   return [{ entityId: input.targetId, sphere, points, cause: 'god', sources: ['divine_action'], source: 'cast' }];
 }

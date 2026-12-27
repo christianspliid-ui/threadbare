@@ -30,7 +30,7 @@ import {
   RACE_WINDOW_SAMPLES,
 } from '../data/race-content';
 import { doomFloorMetAtTick } from './doomClock';
-import { mandateDeedSpheres, mandateTrendOf } from './mandateLedger';
+import { castRoomLeft, mandateDeedSpheres, mandateTrendOf } from './mandateLedger';
 import { doomStayNotice } from './views/doomStayNotice';
 import { getFirstId } from './meetingEncounter';
 import { isPlaceNode } from './sublocationShape';
@@ -309,23 +309,38 @@ export function raceLeverMortalIds(
  * an artifact or a faction holding points is not a place to tend. Ties break on the id
  * (NFP 3). Fail-soft: a graph read that throws names no place.
  */
+/** `false` restores the order from before 2026-12-27: a chapter first, then a place. */
+export const RACE_LEVER_PLACE_FIRST = true;
+
 export function raceLeverPlaceId(
-  gameState: Pick<GameState, 'graph' | 'mandateState'>,
+  gameState: Pick<GameState, 'graph' | 'mandateState'> & Partial<Pick<GameState, 'ascendantId'>>,
   sphere: SphereName,
 ): string | null {
   try {
-    const held = gameState.mandateState?.godHeld;
     const graph = gameState.graph;
-    if (!held || !graph) return null;
-    let best: { id: string; points: number } | null = null;
-    for (const [key, points] of Object.entries(held)) {
-      if (!Number.isFinite(points) || points <= 0) continue;
+    if (!graph) return null;
+    const held = gameState.mandateState?.godHeld ?? {};
+    const cast = gameState.mandateState?.godCastHeld;
+    // Every place the god has points on, and every place it holds (a claim alone leaves no points).
+    const points = new Map<string, number>();
+    for (const [key, value] of Object.entries(held)) {
+      if (!Number.isFinite(value) || value <= 0) continue;
       const bar = key.lastIndexOf('|');
       if (bar <= 0 || key.slice(bar + 1) !== sphere) continue;
-      const id = key.slice(0, bar);
+      points.set(key.slice(0, bar), value);
+    }
+    if (gameState.ascendantId) {
+      for (const e of graph.getOutgoingEdges(gameState.ascendantId, 'controls')) {
+        if (!points.has(e.target)) points.set(e.target, 0);
+      }
+    }
+    let best: { id: string; points: number } | null = null;
+    for (const [id, value] of points) {
+      // A place at its cap takes no more: tending it would add nothing.
+      if (castRoomLeft(cast, id, sphere) <= 0) continue;
       const node = graph.getNode(id);
       if (!node || !(node.type === 'location' || isPlaceNode(node))) continue;
-      if (!best || points > best.points || (points === best.points && id < best.id)) best = { id, points };
+      if (!best || value > best.points || (value === best.points && id < best.id)) best = { id, points: value };
     }
     return best?.id ?? null;
   } catch {
@@ -430,9 +445,11 @@ export function raceLever(
   }
   if (leadWay === 'dominion') return { kind: 'dominion' };
   const sphere = shortMandateSphere(gameState);
+  // Tending a place fills Remembrance far faster than a card in a story, so it is named first.
+  const placeId = sphere ? raceLeverPlaceId(gameState, sphere) : null;
+  if (RACE_LEVER_PLACE_FIRST && sphere && placeId) return { kind: 'place', sphere, placeId };
   const mortalId = sphere ? raceLeverMortalIds(gameState)[0] : undefined;
   if (sphere && mortalId) return { kind: 'chapter', sphere, mortalId };
-  const placeId = sphere ? raceLeverPlaceId(gameState, sphere) : null;
   if (sphere && placeId) return { kind: 'place', sphere, placeId };
   try {
     const stay = doomStayNotice(gameState);

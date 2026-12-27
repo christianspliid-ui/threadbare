@@ -31,7 +31,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 
 - **The Doom is the calendar.** Seasons and the First's journey stages are marks on the Doom's progress (loops). Lost stories feed it, so everything that changes how often mortals fail changes the game's length. A card with a Doom price buys power with time.
 - **Four ways to win**, all open the whole game, first one filled wins:
-  - Remembrance: essence the god spends in either of its two spheres on held stories and places, one pool against one target;
+  - Remembrance: the god tends and defends its places; cards in held stories add a little; claiming adds nothing;
   - Legend: stories won by held mortals with the god's hand in them (scenes-and-cards, mortals);
   - Dominion: places held (map-and-places);
   - Apotheosis: a mortal becomes the god's aspect (mortals, thread tier).
@@ -58,7 +58,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 ## Levers
 
 - Age length and stages: `DEFAULT_DOOM_TICKS`, `DOOM_MIN_RUN_TICKS_AFTER_BOND`, the `JOURNEY_` phase ends (`src/data/game-config.ts`); a Doom-priced card `DOOM_CARD_RATE_STEP`.
-- Winning: `MANDATE_ONE_POOL_ENABLED`, `MANDATE_POOL_TARGET_POINTS`, `MANDATE_POOL_SECONDARY_FLOOR_SHARE` (`game-config.ts`), `WIN_LEGEND_TARGET`, `WIN_DOMINION_TARGET`, `WIN_APOTHEOSIS_TARGET`, `LEGEND_NEEDS_THE_GODS_HAND`, `LEGEND_KEEPS_ENDED_STORIES` (`src/engine/winPaths.ts`).
+- Winning: `MANDATE_ONE_POOL_ENABLED`, `MANDATE_POOL_TARGET_POINTS`, `MANDATE_POOL_SECONDARY_FLOOR_SHARE`, `MANDATE_CAST_POINTS_PER_ESSENCE`, `MANDATE_DEED_POINTS_PER_ESSENCE`, `MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE`, `MANDATE_CAST_POINTS_CAP_PER_PLACE` (`game-config.ts`), `WIN_LEGEND_TARGET`, `WIN_DOMINION_TARGET`, `WIN_APOTHEOSIS_TARGET`, `LEGEND_NEEDS_THE_GODS_HAND`, `LEGEND_KEEPS_ENDED_STORIES` (`src/engine/winPaths.ts`).
 - Reading: `OMENS_JUDGE_THE_LEADING_WAY`, `OMEN_LEADING_WAY_MARGIN` (`phaseMandate.ts`), `RACE_READS_EVERY_WAY` (`raceForecast.ts`), `WIN_PATH_GAINS_ENABLED`, `WIN_PATH_GAINS_KEPT`, `APOTHEOSIS_THREAD_TIER` (`winPaths.ts`), `WIN_PATH_GAINS_SHOWN_PER_WAY` (`godSheet.ts`), `LEGEND_AFTERMATH_ROW` (`unifiedActionResolution.ts`).
 - Closing: `MANDATE_WAITS_FOR_THE_FIRSTS_RETURN`, `WON_AGE_WINTER_ENDS_AT_DOOM` (`src/engine/ageCloses.ts`).
 - Rungs: `PROGRESSION_RUNG_MARKS` (`src/data/god-progression-content.ts`); a card's place on the ladder is data on the card.
@@ -73,7 +73,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 ## Open
 
 - Whether all four ways are seen in played games is not yet read (`win-paths`).
-- Remembrance (300; a god spending on its spheres fills it tick 216 to 290, level with Legend; the standard god ends 68 to 100%) is not in the loop model. Nothing steers essence into the second sphere, so its floor is 0.
-- The way called Dominion shares its name with the graded ground and the map lens.
+- Remembrance is not in the loop model. Three seeds: tending five places fills it tick 288 to 330; cards alone end at 27 to 36%, the standard god at 82 to 91%. Christian has not confirmed it.
+- The way called Dominion shares its name with the map lens.
 - Rungs arrive by the clock in every world; they should be earned by what the god holds.
 - The ending does not yet retell the player's own choices (NEXT.md goal 10).

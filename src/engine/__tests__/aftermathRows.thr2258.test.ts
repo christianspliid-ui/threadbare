@@ -21,7 +21,7 @@ import { generateRememberedMandate } from '../mandateGenerator';
 import { createMandateStateWith } from '../mandate';
 import { ANOMALY_CONDITIONS } from '../../data/anomaly-reward-catalog';
 import { REWARD_POSSESSIONS } from '../../data/reward-attachment-catalog';
-import { MANDATE_DEED_STRONG_POINTS } from '../../data/game-config';
+import { MANDATE_DEED_POINTS_PER_ESSENCE, MANDATE_DEED_STRONG_POINTS } from '../../data/game-config';
 import type { GameState } from '../../types/gameState';
 import type { SphereAggregate } from '../../types/worldSoul';
 import type { EncounterAftermathChange, UnifiedAction } from '../../types/unifiedAction';
@@ -200,7 +200,7 @@ function deedChip(spend: number) {
 
 describe('THR-2258 — a Mandate deed\'s points and its cluster agree', () => {
   it('a strong deed says its points and draws more than one glyph', () => {
-    const { deed, total, chip } = deedChip(MANDATE_DEED_STRONG_POINTS + 2);
+    const { deed, total, chip } = deedChip((MANDATE_DEED_STRONG_POINTS + 2) / MANDATE_DEED_POINTS_PER_ESSENCE);
     expect(total).toBeGreaterThanOrEqual(MANDATE_DEED_STRONG_POINTS);
     // 2026-12-26: the row says the points; "far" for 4 of 155 read false beside the bar.
     expect(deed.change.detail).toContain(` by ${mandateDeedPointsWord(total)} in `);

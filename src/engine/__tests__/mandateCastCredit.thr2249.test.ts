@@ -19,12 +19,14 @@ import { createDoomClockState } from '../doomClock';
 import type { GameState } from '../../types/gameState';
 import type { SphereAggregate } from '../../types/worldSoul';
 import type { UnifiedAction } from '../../types/unifiedAction';
-import { heldKey, mandateCastCredit } from '../mandateLedger';
+import { applyMandateCredits, heldKey, mandateCastCredit } from '../mandateLedger';
 import { mandateCastForPlace, mandateDeedForChapter } from '../unifiedActionResolution';
 import { phaseMandate, resetMandateCounter } from '../phaseMandate';
 import {
   MANDATE_BASELINE_SETTLE_TICK,
   MANDATE_CAST_POINTS_PER_ESSENCE,
+  MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE,
+  MANDATE_CAST_POINTS_CAP_PER_PLACE,
   MANDATE_DEED_BAND_FACTOR,
 } from '../../data/game-config';
 import { MANDATE_CAST_PLACE_FALLBACK, MANDATE_DEED_TITLE, mandateCastDeedLine } from '../../data/ascendant-bar-content';
@@ -91,6 +93,19 @@ function cast(over: Partial<UnifiedAction> = {}): UnifiedAction {
 describe('THR-2249 — mandateCastCredit', () => {
   const base = { targetId: 'shrine', primary: 'mind', secondary: 'spirit' } as const;
 
+  it('the cast that claims a place credits at the claim rate: ground taken is Dominion\'s count', () => {
+    const tend = mandateCastCredit({ ...base, sphere: 'mind', essencePaid: 5, band: 'success' });
+    const claim = mandateCastCredit({ ...base, sphere: 'mind', essencePaid: 5, band: 'success', claim: true });
+    expect(tend[0].points).toBe(5 * MANDATE_CAST_POINTS_PER_ESSENCE);
+    expect(claim.reduce((n, c) => n + c.points, 0)).toBe(5 * MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE);
+  });
+
+  it('one place holds at most the cap in cast points; a deed is not capped', () => {
+    const cast = { entityId: 'shrine', sphere: 'mind' as const, points: MANDATE_CAST_POINTS_CAP_PER_PLACE, cause: 'god' as const, sources: [], source: 'cast' as const };
+    const folded = applyMandateCredits({ primary: 0, secondary: 0 }, {}, [cast, { ...cast, points: 10 }, { ...cast, entityId: 'kael', source: 'deed', points: 500 }], 'mind', 'spirit');
+    expect(folded.ledger.primary).toBe(MANDATE_CAST_POINTS_CAP_PER_PLACE + 500);
+  });
+
   it('credits essence × per-essence × band factor on a Mandate sphere, keyed to the place', () => {
     for (const band of Object.keys(MANDATE_DEED_BAND_FACTOR) as (keyof typeof MANDATE_DEED_BAND_FACTOR)[]) {
       const credits = mandateCastCredit({ ...base, sphere: 'spirit', essencePaid: 4, band });
@@ -119,7 +134,7 @@ describe('THR-2249 — mandateCastCredit', () => {
 describe('THR-2249 — mandateCastForPlace', () => {
   it('the god\'s cast on a sublocation credits and says so in one aftermath row', () => {
     const out = mandateCastForPlace(makeState(), cast(), { sphereAffinity: 'mind' }, 40);
-    expect(out?.credits).toEqual([expect.objectContaining({ entityId: 'shrine', sphere: 'mind', points: 3, source: 'cast' })]);
+    expect(out?.credits).toEqual([expect.objectContaining({ entityId: 'shrine', sphere: 'mind', points: 3 * MANDATE_CAST_POINTS_PER_ESSENCE, source: 'cast' })]);
     expect(out?.change.title).toBe(MANDATE_DEED_TITLE);
     expect(out?.change.detail).toBe('Your hand on Shrine of Ash raised your Mandate in Mind.');
     expect(out?.change.detail).not.toMatch(/\d/);
@@ -128,7 +143,7 @@ describe('THR-2249 — mandateCastForPlace', () => {
   it('credits the sphere the cast was charged from, so a card with no sphere of its own counts', () => {
     // Claim Dominion has no sphereAffinity and pays from the god's primary.
     const out = mandateCastForPlace(makeState(), cast({ castSphere: 'mind' }), {}, 40);
-    expect(out?.credits[0]).toMatchObject({ entityId: 'shrine', sphere: 'mind', points: 3 });
+    expect(out?.credits[0]).toMatchObject({ entityId: 'shrine', sphere: 'mind', points: 3 * MANDATE_CAST_POINTS_PER_ESSENCE });
     expect(mandateCastForPlace(makeState(), cast(), {}, 40)).toBeUndefined();
     expect(mandateCastForPlace(makeState(), cast({ castSphere: 'force' }), { sphereAffinity: 'mind' }, 40)).toBeUndefined();
   });

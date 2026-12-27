@@ -117,7 +117,7 @@ import { revealBestSecret } from './secretsFavorsConsequences';
 import { SCHISM_PENDING_DURATION_TICKS } from '../data/game-config';
 import { GATE_DUTY_NUDGE_IDS } from '../data/civic-guard-encounter-content';
 import { emitTrace } from './traceBuffer';
-import { deedBandOf, mandateCastCredit, mandateDeedCredit, mandateDeedSpheres } from './mandateLedger';
+import { castRoomLeft, deedBandOf, mandateCastCredit, mandateDeedCredit, mandateDeedSpheres } from './mandateLedger';
 import { MANDATE_DEED_STRONG_POINTS } from '../data/game-config';
 import { MANDATE_DEED_TITLE, mandateCastDeedLine, mandateDeedLine } from '../data/ascendant-bar-content';
 import { isWonOutcome, measureWinPaths, storyCountsForLegend, WIN_LEGEND_TARGET, WIN_PATHS_ENABLED } from './winPaths';
@@ -3667,6 +3667,9 @@ export function legendRowForChapter(
  * which credits nothing for the ascendant's own actions. Fail-soft: a graph read that
  * throws credits nothing.
  */
+/** The cast that claims a place; it counts for Dominion, not Remembrance. */
+const CLAIM_PLACE_TEMPLATE_IDS: ReadonlySet<string> = new Set(['loc.consecrate_source', 'loc.claim_source']);
+
 export function mandateCastForPlace(
   state: GameState,
   action: UnifiedAction,
@@ -3692,8 +3695,11 @@ export function mandateCastForPlace(
     band,
     primary: def.primarySphere,
     secondary: def.secondarySphere,
+    claim: CLAIM_PLACE_TEMPLATE_IDS.has(action.templateId),
   });
   if (credits.length === 0) return undefined;
+  // A place at its cap takes no more, so the aftermath does not say the Mandate rose.
+  if (credits.every(c => castRoomLeft(state.mandateState?.godCastHeld, c.entityId, c.sphere) <= 0)) return undefined;
   const placeName = place?.name;
   const change: EncounterAftermathChange = {
     id: `${action.actionId}:mandate_cast`,

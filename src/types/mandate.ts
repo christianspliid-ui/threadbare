@@ -159,6 +159,8 @@ export interface MandateState {
   godLedger?: { primary: number; secondary: number };
   /** Points the god holds per `entityId|sphere` — the most opposition wear can take back there. */
   godHeld?: Record<string, number>;
+  /** Cast points ever put on each place (`entityId|sphere`), for the per-place cap. Never debited. */
+  godCastHeld?: Record<string, number>;
   /**
    * THR-2208 — the ledger's net moves (both spheres) inside the last
    * `MANDATE_TREND_WINDOW_TICKS`, and their sum. The trend word reads the sum: above 0

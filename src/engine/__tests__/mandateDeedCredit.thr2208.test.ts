@@ -36,7 +36,7 @@ import {
   MANDATE_DEED_POINTS_PER_ESSENCE,
   MANDATE_TREND_WINDOW_TICKS,
 } from '../../data/game-config';
-import { MANDATE_CARD_HINT, MANDATE_TREND_WORD, mandateDeedLine } from '../../data/ascendant-bar-content';
+import { MANDATE_CARD_HINT, MANDATE_TREND_WORD, mandateDeedLine, mandateDeedPointsWord } from '../../data/ascendant-bar-content';
 import { INSPECTOR_WORDS } from '../../data/view-content';
 
 function aggregate(): SphereAggregate {
@@ -135,9 +135,9 @@ describe('THR-2208 — mandateDeedForChapter', () => {
   it('a threaded mortal\'s closed chapter credits and says so in one aftermath row', () => {
     const state = makeState();
     const deed = mandateDeedForChapter(state, chapter({ mandateSphereSpend: { mind: 2 } }), { sphereAffinity: 'mind' }, 'Kael Thornweaver', 40);
-    expect(deed?.credits[0]).toMatchObject({ sphere: 'mind', points: MANDATE_DEED_BASE_POINTS + 2 });
+    expect(deed?.credits[0]).toMatchObject({ sphere: 'mind', points: MANDATE_DEED_BASE_POINTS + 2 * MANDATE_DEED_POINTS_PER_ESSENCE });
     // The row says the points (2026-12-26): "far" for 4 of 155 read as a lie beside the bar.
-    expect(deed?.change.detail).toBe(`Kael Thornweaver's deed raised your Mandate by ${MANDATE_DEED_BASE_POINTS + 2} in Mind.`);
+    expect(deed?.change.detail).toBe(`Kael Thornweaver's deed raised your Mandate by ${mandateDeedPointsWord(MANDATE_DEED_BASE_POINTS + 2 * MANDATE_DEED_POINTS_PER_ESSENCE)} in Mind.`);
   });
 
   it('an unthreaded mortal credits nothing', () => {
@@ -152,7 +152,7 @@ describe('THR-2208 — mandateDeedForChapter', () => {
 
   it('a chapter with no sphereAffinity still credits the spend part', () => {
     const deed = mandateDeedForChapter(makeState(), chapter({ mandateSphereSpend: { spirit: 1 } }), {}, 'Kael', 40);
-    expect(deed?.credits).toEqual([expect.objectContaining({ sphere: 'spirit', points: 1 })]);
+    expect(deed?.credits).toEqual([expect.objectContaining({ sphere: 'spirit', points: 1 * MANDATE_DEED_POINTS_PER_ESSENCE })]);
   });
 });
 
