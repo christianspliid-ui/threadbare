@@ -81,6 +81,8 @@ import { MortalRoadsOverlay } from './overlay/MortalRoadsOverlay';
 import { createGodsCircleLayer, type GodsCircleLayer, type GodsCircleMapVM } from './scene/GodsCircleLayer';
 import { createHeldGroundLayer, type HeldGroundLayer, type HeldGroundMapVM } from './scene/HeldGroundLayer';
 import { CrossroadsMarksOverlay, type CrossroadsMapMarks } from './overlay/CrossroadsMarksOverlay';
+import { GodMovesOverlay } from './overlay/GodMovesOverlay';
+import type { GodMoveVM } from '../../engine/views/godMoves';
 import type { MapHeldMortalVM } from '../../engine/views/map/heldMortals';
 import type { MapStorySceneVM } from '../../engine/views/map/storyMarkers';
 import { createDominionDropLayer, DOMINION_DROP_LAYER_NAME } from './scene/DominionDropBadge';
@@ -416,6 +418,11 @@ export interface HexMapV2Props {
   crossroadsHoveredRank?: number | null;
   onCrossroadsHover?: (rank: number | null) => void;
   onCrossroadsPress?: (rank: number) => void;
+  /** The moves open to the god, marked on their hexes (`map.godMoves`). */
+  godMoves?: readonly GodMoveVM[];
+  /** The move the clock is held for, or null. */
+  godMoveAskedId?: string | null;
+  onGodMovePress?: (move: GodMoveVM) => void;
   /** True while the next click on the map chooses a hex (the god's own move): the pointer becomes a crosshair. */
   pickingHex?: boolean;
   /** Story marks — open and just-resolved scenes, from `buildStoryScenes`. */
@@ -566,6 +573,7 @@ export interface HexMapV2Handle {
 /** One empty list for every render with no story scenes, so the overlay's effect does not restart. */
 const EMPTY_STORY_SCENES: readonly MapStorySceneVM[] = [];
 const EMPTY_HELD_MORTALS: readonly MapHeldMortalVM[] = [];
+const EMPTY_GOD_MOVES: readonly GodMoveVM[] = [];
 
 // ─── Selected hex ring geometry ──────────────────────────────────────────────
 
@@ -688,7 +696,7 @@ export const LENS_LAYER_FACTORIES = {
 
 const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
   function HexMapV2(
-    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection: realmProjectionProp, realmHolderIndex: realmHolderIndexProp, areaProjection: areaProjectionProp, locations: locationsProp, anomalies: anomaliesProp, roadPaths: roadPathsProp, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, godsCircle = null, heldGround = null, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, onStorySceneClick, tick = 0 },
+    { tiles, cols, rows, seed = 42, hoveredHex, selectedHex, onHexClick, onHexHover, onAgentClick, onArmyClick, onPlaceLabelClick, riverPaths, lakeIds, realmProjection: realmProjectionProp, realmHolderIndex: realmHolderIndexProp, areaProjection: areaProjectionProp, locations: locationsProp, anomalies: anomaliesProp, roadPaths: roadPathsProp, agents, armies, reachSignatureMarkers, battles, threadLines, companies, activityIcons, strategicOverlays, attentionRatio = 1.0, visibilityMap, fogEnabled = false, showOrganicShore = true, overlayOpen = false, selectionColor, moveDestinationHex, onCameraCenterHex, locationActivityMap, spotlightedAgentId, spotlightThreadColor, shouldCenterOnAgent, dominionLens, dominionTooltip, hexLens = null, armedHighlight = null, firstHex = null, seatHex = null, storyFirst = null, storyFirstHex = null, storyScenes = EMPTY_STORY_SCENES, heldMortals = EMPTY_HELD_MORTALS, godsCircle = null, heldGround = null, pickingHex = false, crossroadsMarks = null, crossroadsHoveredRank = null, onCrossroadsHover, onCrossroadsPress, godMoves = EMPTY_GOD_MOVES, godMoveAskedId = null, onGodMovePress, onStorySceneClick, tick = 0 },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -2722,6 +2730,18 @@ const HexMapV2 = forwardRef<HexMapV2Handle, HexMapV2Props>(
             onHoverRank={onCrossroadsHover}
             onPressRank={onCrossroadsPress}
             agentSpriteGroupRef={agentSpriteGroupRef}
+            cameraRef={cameraRef}
+            canvasWidth={canvasDimensions.w}
+            canvasHeight={canvasDimensions.h}
+            zoomK={zoomK}
+          />
+        )}
+        {/* The god's open moves: a small card on each hex a card can be played on now */}
+        {!overlayOpen && !stageFocus && !pickingHex && godMoves.length > 0 && (
+          <GodMovesOverlay
+            moves={godMoves}
+            askedId={godMoveAskedId}
+            onPress={onGodMovePress}
             cameraRef={cameraRef}
             canvasWidth={canvasDimensions.w}
             canvasHeight={canvasDimensions.h}

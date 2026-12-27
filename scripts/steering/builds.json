@@ -383,6 +383,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "the map shows what you can do",
+      "date": "2026-12-27",
+      "commit": null,
+      "changed": [
+        "Between stories the map marks what the god can do now: a small card on a place where one of your cards would land, with its price on it, and a walking mark where a held mortal's story lies outside your circle.",
+        "The hover says what the move gives: what a claimed place would pay a day, which place toward Dominion it would be, or what standing beside your mortal does for your cards. A press aims the card or sends the god walking.",
+        "When a chapter closes and the best move is new or matters (the first claim, a rival at your place, a story outside your circle) the clock holds on it once, at most twice a season, and never beside a new control arriving."
+      ],
+      "aimed": [
+        "agent-verdict"
+      ],
+      "said": "Asked which of three things the agent players hit to fix (one was \"I never did anything on the map except wait\"): \"Y\" to all three.",
+      "verdict": null
     }
   ]
 }

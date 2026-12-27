@@ -126,6 +126,10 @@ export interface GameMapProps extends MapAnchoredDialogsProps {
   hexLens: HexLensVM | null;
   /** THR-1914 — an armed card's lit hexes (the lens is suppressed meanwhile), or null. */
   armedHighlight?: HexMapV2Props['armedHighlight'];
+  /** The god's open moves, marked on their hexes (`map.godMoves`). */
+  godMoves?: HexMapV2Props['godMoves'];
+  godMoveAskedId?: HexMapV2Props['godMoveAskedId'];
+  onGodMovePress?: HexMapV2Props['onGodMovePress'];
   setMapLensFromBar: MapLensSwitchProps['onChange'];
   dominionBandColors: MapLensSwitchProps['bandColors'];
   /** THR-2060 — the lenses whose reveal has arrived (the bar shows only these). */
@@ -183,6 +187,9 @@ export function GameMap({
   lensSuppressed,
   hexLens,
   armedHighlight = null,
+  godMoves,
+  godMoveAskedId,
+  onGodMovePress,
   moveMode = false,
   onCancelMove,
   crossroadsActs = null,
@@ -400,6 +407,9 @@ export function GameMap({
         crossroadsHoveredRank={crossroadsHover}
         onCrossroadsHover={setCrossroadsHover}
         onCrossroadsPress={pressCrossroadsMark}
+        godMoves={armedHighlight ? undefined : godMoves}
+        godMoveAskedId={godMoveAskedId}
+        onGodMovePress={onGodMovePress}
         onStorySceneClick={onStorySceneClick}
         seatHex={seatHex}
         tick={gameState.tick}

@@ -135,6 +135,8 @@ const collectedTraces = new Map();
 const MAX_SCREEN_SHOTS = 60;
 /** The bare map is pictured before each clock advance until this many ticks have run. */
 const MAP_SHOTS_UNTIL_TICK = Number(process.env.PLAY_RUN_MAP_SHOTS ?? 120);
+/** Pictures of the map's offered moves are kept for this many times that stretch. */
+const MOVE_SHOTS_STRETCH = 3;
 const shotKeys = new Set();
 
 /**
@@ -231,6 +233,7 @@ async function play(page) {
   let loopsWithoutTime = 0;
   let ticksAtLastLoop = -1;
   let passRepeats = 0;
+  let movesTakenAtChapter = 0;
 
   while (ticks < MAX_TICKS) {
     if (Date.now() - startedAt > WALL_CLOCK_LIMIT_MS) {
@@ -530,6 +533,30 @@ async function play(page) {
     stepAsks.clear();
     // The bare map between stories, through the first stretch: what a new player lands on.
     if (ticks < MAP_SHOTS_UNTIL_TICK) await shot(page, 'map', `tick-${ticks}`);
+    // The god's move (2026-12-27): once for each story a held mortal closes, press the first
+    // mark the map offers (the one the clock is held for, when there is one) and its cast
+    // button, as a player who answers the map would. Agent players never used the map.
+    {
+      const open = await page.evaluate(async () => {
+        const m = await window.__DEBUG.getGodMoves?.();
+        const mark = document.querySelector('[data-god-move][data-asked]') ?? document.querySelector('[data-god-move]');
+        const towns = (m?.claimNearby ?? []).filter((c) => c.state !== 'not_a_target').map((c) => `${c.name} ${c.away} away: ${c.state}${c.reason ? ` (${c.reason})` : ''}`);
+        return { chapters: m?.closedHeldChapters ?? 0, found: m?.found ?? 0, at: m?.presence ? `${m.presence.col},${m.presence.row}` : '?', towns, mark: mark?.getAttribute('data-god-move') ?? null, label: mark?.getAttribute('aria-label') ?? null, asked: mark?.hasAttribute('data-asked') ?? false };
+      }).catch(() => null);
+      if (open && open.mark && open.chapters > movesTakenAtChapter) {
+        movesTakenAtChapter = open.chapters;
+        if (ticks < MAP_SHOTS_UNTIL_TICK * MOVE_SHOTS_STRETCH) await shot(page, 'move', open.mark);
+        await page.locator(`[data-god-move="${open.mark}"]`).click({ timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(500);
+        const cast = page.locator('[data-armed-cast]');
+        const castLine = (await cast.count()) > 0 ? oneLine((await cast.first().innerText().catch(() => '')) ?? '', 80) : '';
+        if (castLine) await cast.first().click({ timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(500);
+        // A cast that was refused leaves the card armed: put it down so the next scene is not opened over it.
+        if ((await page.locator('[data-armed-cast]').count()) > 0) await page.keyboard.press('Escape').catch(() => {});
+        record('move', { date, title: open.asked ? 'the game asked' : 'offered on the map', text: `${open.label ?? open.mark} (${open.found} open; presence at ${open.at}${open.towns.length ? `; claim card on ${open.towns.join(', ')}` : ''})`, played: castLine || 'walked' });
+      }
+    }
     // The lessons (2026-12-22): one line whenever one opens or is done, so a transcript shows the order.
     {
       const lessons = await page.evaluate(async () => {

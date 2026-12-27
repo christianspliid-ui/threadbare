@@ -2647,6 +2647,8 @@ export interface DebugBridge {
    */
   /** Held ground (`engine/heldGround.ts`): the places held for the god and how a mortal (default the First) stands to the nearest. Always `await`. */
   getHeldGround(agentId?: string): Promise<unknown>;
+  /** The god's open moves on the map (`engine/views/godMoves.ts`): each with its score and reasons, the count before the cap, and the ledger of what the game has asked. Always `await`. */
+  getGodMoves(): Promise<unknown>;
   /** The lessons (`engine/lessons.ts`): which have opened, which are done, the place cards held. Always `await`. */
   getLessons(): Promise<unknown>;
   /** Dev: grants a mortal (default the First) the place they stand in, or the place named, through the holdings writer. Always `await`. */
