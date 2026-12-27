@@ -241,9 +241,9 @@ describe('THR-2251 — raceLever', () => {
     expect(raceLever('hidden', gs)).toBeNull();
   });
 
-  it('names a chapter in the short Mandate sphere first', () => {
+  it('names a chapter in the primary sphere: one pool, and only the primary can be steered', () => {
     const gs = leverState({ threaded: ['a'], unlocked: true, primaryShare: 0.6, secondaryShare: 0.2 });
-    expect(raceLever('doom_first', gs)).toEqual({ kind: 'chapter', sphere: 'mind', mortalId: 'a' });
+    expect(raceLever('doom_first', gs)).toEqual({ kind: 'chapter', sphere: 'order', mortalId: 'a' });
     const tie = leverState({ threaded: ['a'], primaryShare: 0.3, secondaryShare: 0.3 });
     expect(shortMandateSphere(tie)).toBe('order');
   });

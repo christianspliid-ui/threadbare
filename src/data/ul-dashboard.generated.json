@@ -14,7 +14,7 @@
       "filename": "Agents.md",
       "title": "Agents",
       "contentAdjacent": true,
-      "termCount": 72,
+      "termCount": 74,
       "blurb": "Content-adjacent shard. Terms covering entities in the simulation: agents, actors, Ascendant, factions, and their relationships."
     },
     {
@@ -22,7 +22,7 @@
       "filename": "Encounters.md",
       "title": "Encounters",
       "contentAdjacent": true,
-      "termCount": 68,
+      "termCount": 69,
       "blurb": "Content-adjacent shard. Terms covering the encounter pipeline: templates, resolution, aftermath, awareness, and causation."
     },
     {
@@ -812,7 +812,7 @@
       "status": "canonical",
       "statusNote": "seated 2026-12-11; Christian, 2026-12-09: \"a great, flexible set of win conditions\"",
       "oneLiner": "what the god is trying to do in an age and the game's win condition; fulfilled by the first way to win to reach its target; races the Doom",
-      "body": "What the god is trying to do in an age, and the game's win condition. It is fulfilled by the first `[[Way to Win]]` to reach its target, and it races the `[[Doom]]`: the age ends when one of them is full. The Mandate window shows one bar for each way. Code anchor: `src/engine/mandate.ts`, `phaseMandate.ts`. Measured on the dashboards by the scorecard rows `age-length`, `win-paths` and `mandate-hands-off`.",
+      "body": "What the god is trying to do in an age, and the game's win condition. It is fulfilled by the first `[[Way to Win]]` to reach its target, and it races the `[[Doom]]`: the age ends when one of them is full. The rail shows one mark and one count for each way (`WinPathMarks`), and the Mandate window says what adds to each and what last moved it. Code anchor: `src/engine/mandate.ts`, `phaseMandate.ts`. Measured on the dashboards by the scorecard rows `age-length`, `win-paths` and `mandate-hands-off`.",
       "seeAlso": [
         {
           "raw": "Way to Win",
@@ -851,7 +851,7 @@
       "status": "canonical",
       "statusNote": "seated 2026-12-11",
       "oneLiner": "one of four ways to fulfil the Mandate, open all age: Remembrance, Legend, Dominion, Apotheosis (`WinPathId`)",
-      "body": "One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (the god's spheres grow), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (they hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.\n\n**Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* only in the Mandate window.",
+      "body": "One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Remembrance** (essence the god spends in either of its two spheres fills one pool, `MANDATE_POOL_TARGET_POINTS`), **Legend** (bound mortals win `WIN_LEGEND_TARGET` stories with the god's hand in them: a card played or a compulsion), **Dominion** (the god and the bound mortals hold `WIN_DOMINION_TARGET` places) and **Apotheosis** (one becomes the god's aspect). Targets sit above what an age with nobody playing reaches, so a win takes the god's hand. Code anchor: `src/engine/winPaths.ts`.\n\n**Collision: Dominion.** The way to win counts places held. `[[Dominion]]` in this file is how much one world object is the god's. Player text for the way to win says *Dominion* in the Mandate window, in the hover of its mark on the rail (the `claim` mark, never the word on the rail's face) and in the notice a move of the count raises (\"Dominion 2/12. You claimed Blackwood.\"). Two things with one name is still a fault; a new name for the way is Christian's call.\n\n**Gain.** A move of a way's count with what caused it (`WinPathGain`, `winPathGains`): a story won with the god's hand in it, a place claimed or lost, a mortal made an aspect. Each raises one notice and is listed under its way in the Mandate window.",
       "seeAlso": [
         {
           "raw": "Mandate",
@@ -878,7 +878,8 @@
       "name": "Doom",
       "aliases": [
         "the doom clock",
-        "the Doom bar"
+        "the Doom bar; days left (the number beside the bar",
+        "`doomDaysLeft`: the clock that is left at the present pace)"
       ],
       "status": "canonical",
       "statusNote": "seated 2026-12-11",
@@ -1817,6 +1818,76 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Agents.md#held-ground",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "lesson",
+      "name": "Lesson",
+      "aliases": [
+        "the lessons",
+        "onboarding",
+        "tutorial"
+      ],
+      "status": "canonical",
+      "statusNote": "Christian, 2026-12-22: \"building the tutorial into how the game slowly uncovers new functionality\"",
+      "oneLiner": "one step in the order the god's own controls arrive, opened by doing the one before",
+      "body": "One step in the order the god's own controls arrive: one mortal, move, claim, tend, defend, seek, and bind beside them (`LESSON_TABLE` in `src/data/lessons-content.ts`, `src/engine/lessons.ts`). A lesson opens when the player has done the one before it, or after an idle wait so nobody is stuck, and brings only what it needs: Move and the circle's line; First Devotion; Tended Ground; Held Against Them the moment a rival contests a place; The Seeking Sight and Taken for a God (find hidden ground, then take it) at the second place; Mortal Thread, the free pick of a second mortal, once the First has closed two stories. Until Move opens the presence stays where the First is. Not the same as a rung, which is the god's progression by season.\n\n**Display rule:** a lesson is told by one gift (the same window as the Seat) and never by a hint line on the map. What has not opened is not on screen.",
+      "seeAlso": [
+        {
+          "raw": "Circle of influence",
+          "termName": "Circle of influence",
+          "resolvedSlug": "agents#circle-of-influence"
+        },
+        {
+          "raw": "Claimed place",
+          "termName": "Claimed place",
+          "resolvedSlug": "agents#claimed-place"
+        },
+        {
+          "raw": "Held ground",
+          "termName": "Held ground",
+          "resolvedSlug": "agents#held-ground"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#lesson",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "agents",
+      "slug": "anchor",
+      "name": "Anchor",
+      "aliases": [
+        "line of sight",
+        "invested node"
+      ],
+      "status": "canonical",
+      "statusNote": "Christian, 2026-12-22: \"the god can invest in certain nodes in the graph (consecreated places, threaded agents and artifacts) that could potentially give line of sight and allow for the casting of god powers in that area\"",
+      "oneLiner": "something the god has invested in (a claimed place, a bound mortal) that gives sight and a place to cast from",
+      "body": "Something the god has invested in that gives sight and a place to cast from: a claimed place, the seat, a place on a thread, a bound mortal (`godAnchors` in `src/engine/anchors.ts`, numbers in `src/data/anchors-content.ts`). An anchor lifts the fog around itself, and a card with the default cast range lands at it without the god walking there. Cards with a range of their own are measured from the presence only. A contested place sees but gives no casting; a desecrated one gives neither.\n\n**Display rule:** no word on screen. The range hover and the Places chip hover say what a held place lets you do; an armed card lights the hexes it can land on.",
+      "seeAlso": [
+        {
+          "raw": "Claimed place",
+          "termName": "Claimed place",
+          "resolvedSlug": "agents#claimed-place"
+        },
+        {
+          "raw": "Cast range",
+          "termName": "Cast range",
+          "resolvedSlug": "agents#cast-range"
+        },
+        {
+          "raw": "Circle of influence",
+          "termName": "Circle of influence",
+          "resolvedSlug": "agents#circle-of-influence"
+        },
+        {
+          "raw": "Thread",
+          "termName": "Thread",
+          "resolvedSlug": "agents#thread"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Agents.md#anchor",
       "contentAdjacent": true
     },
     {
@@ -3476,7 +3547,9 @@
       "name": "Loss Wear",
       "aliases": [
         "wear; `lossWear` (0 to 1",
-        "node property)"
+        "node property). On screen: the quintessence meter on a held mortal's rail row and on a scene's At stake chip",
+        "with the chance that the next lost story is the last as a percent (`storyRiskOf`",
+        "`StoryMeter`)"
       ],
       "status": "canonical",
       "statusNote": "seated 2026-12-11; Christian, 2026-12-10: \"as the losses mount the quintessence stat should fall\"",
@@ -3868,6 +3941,32 @@
         }
       ],
       "sourcePath": "Docs/ubiquitous-language/Encounters.md#path",
+      "contentAdjacent": true
+    },
+    {
+      "shardId": "encounters",
+      "slug": "name-scene",
+      "name": "Name Scene",
+      "aliases": [
+        "a name gets around"
+      ],
+      "status": "canonical",
+      "statusNote": null,
+      "oneLiner": "a scene an earned reputation brings to a held mortal; its header says \"A name gets around\"",
+      "body": "A scene written for a mortal with one earned reputation (\"the Steadfast Builder\"), brought to a held mortal once they earn it. Its header says \"A name gets around\" and who is called what. One at a time over all held mortals (`NAME_SCENE_MIN_TICKS_APART`). Code anchors: `src/engine/nameScenes.ts`, `src/data/name-scene-content.ts`, `src/engine/reputationFit.ts`.",
+      "seeAlso": [
+        {
+          "raw": "Encounter Seed",
+          "termName": "Encounter Seed",
+          "resolvedSlug": "encounters#encounter-seed"
+        },
+        {
+          "raw": "Reputation Tally",
+          "termName": "Reputation Tally",
+          "resolvedSlug": "agents#reputation-tally"
+        }
+      ],
+      "sourcePath": "Docs/ubiquitous-language/Encounters.md#name-scene",
       "contentAdjacent": true
     },
     {
@@ -4636,7 +4735,7 @@
       "status": "canonical",
       "statusNote": null,
       "oneLiner": "mechanical remap of an already-resolved band (`no_crit_fail`, `floor_at_cost`); zero PRNG draws, never stacks",
-      "body": "A **mechanical** remap of an already-resolved `StepOutcome`, carried by a `[[Nudge]]`. Exactly two exist: `no_crit_fail` (`critical_failure` → `failure`) and `floor_at_cost` (`failure` **and** `near_miss` → `success_at_cost`).\n\nRiders take **zero draws** from any PRNG stream — they are pure band-mapping applied after the d100 has landed, so the same seed plus the same nudges yields the same roll and every downstream stream consumer is untouched. A rider that re-rolled was considered and rejected for exactly that reason. At most one rider applies per step; the strongest wins (`NUDGE_RIDER_PRIORITY`) and they never stack.\n\n**Not a `[[Band Fragment]]`.** A rider changes what happened.",
+      "body": "A **mechanical** remap of an already-resolved `StepOutcome`, carried by a `[[Nudge]]`. Exactly two exist: `no_crit_fail` (`critical_failure` → `failure`) and `floor_at_cost` (`critical_failure`, `failure` **and** `near_miss` → `success_at_cost`; the stronger of the two since 2026-12-26).\n\nRiders take **zero draws** from any PRNG stream — they are pure band-mapping applied after the d100 has landed, so the same seed plus the same nudges yields the same roll and every downstream stream consumer is untouched. A rider that re-rolled was considered and rejected for exactly that reason. At most one rider applies per step; the strongest wins (`NUDGE_RIDER_PRIORITY`) and they never stack.\n\n**Not a `[[Band Fragment]]`.** A rider changes what happened.",
       "seeAlso": [
         {
           "raw": "Nudge",
@@ -4693,7 +4792,10 @@
       "slug": "repertoire",
       "name": "Repertoire",
       "aliases": [
-        "deck (the word a player reads)",
+        "scene deck (the words a player reads",
+        "apart from \"Your cards\"",
+        "the cards played on the map)",
+        "deck",
         "card repertoire",
         "RepertoireEntry",
         "buildRepertoire"
@@ -5198,7 +5300,7 @@
       "status": "canonical",
       "statusNote": "seated by THR-1445, delegated seating 2026-09-11",
       "oneLiner": "the five-word **pre-roll** odds reading (*doomed · perilous · uncertain · favorable · fated*); never an outcome word, and never interconverts with one",
-      "body": "The five-word odds reading shown to the player **before** a roll: *doomed · perilous · uncertain · favorable · fated*. It is the game's way of naming a probability without printing one (Laws 4 and 13).\n\n**Pre-roll, and that is the whole distinction from the two outcome vocabularies it is mistaken for.** A Forecast tier is what the odds *look like*; `StepOutcome` and `EncounterOutcomeBand` are what actually *happened*. They are different types over different domains and never interconvert — a `favorable` forecast that resolves `failure` is an ordinary event, not an inconsistency. Reading a forecast word as an outcome word is the recurring error this entry exists to stop.\n\n**Its five words belong to no other ladder (THR-1790, seated by delegation 2026-10-09).** The nudge-stage header prints the mortal's skill word for the step's reach two pills from the forecast word, so a skill word that is also an odds word reads as a second odds reading. Star's skill ladder is therefore *Lost · Guided · **Charted** · Destined · Cosmic* — \"Fated\" was its third rung until warm round 1 showed testers \"FATED / FAVORABLE\" on one moment. \"Fated\" stays the forecast's top rung and the ★ odds-pip tier. A test in `src/data/__tests__/domain-words.test.ts` holds the rule for every reach.\n\n**It is reused, not re-derived, wherever a system needs \"how did this look going in\".** The `[[Motive Receipt]]`'s `expectation` field is a Forecast tier computed from `completionProb`, which is why the receipt can say what an agent expected rather than only what befell them.\n\nCode anchors: `src/types/resolution.ts` (`ForecastTier`, alongside `OutcomeType` so the contrast is visible at the definition), `src/types/foreshadowing.ts` (`MotiveReceipt.expectation`).",
+      "body": "The five-word odds reading shown to the player **before** a roll: *doomed · perilous · uncertain · favorable · fated*. The word and its wedge are on screen; the step's exact chance (\"This step: 72 in 100, 58 without your cards.\") is in the wedge's hover.\n\n**Pre-roll, and that is the whole distinction from the two outcome vocabularies it is mistaken for.** A Forecast tier is what the odds *look like*; `StepOutcome` and `EncounterOutcomeBand` are what actually *happened*. They are different types over different domains and never interconvert — a `favorable` forecast that resolves `failure` is an ordinary event, not an inconsistency. Reading a forecast word as an outcome word is the recurring error this entry exists to stop.\n\n**Its five words belong to no other ladder (THR-1790, seated by delegation 2026-10-09).** The nudge-stage header prints the mortal's skill word for the step's reach two pills from the forecast word, so a skill word that is also an odds word reads as a second odds reading. Star's skill ladder is therefore *Lost · Guided · **Charted** · Destined · Cosmic* — \"Fated\" was its third rung until warm round 1 showed testers \"FATED / FAVORABLE\" on one moment. \"Fated\" stays the forecast's top rung and the ★ odds-pip tier. A test in `src/data/__tests__/domain-words.test.ts` holds the rule for every reach.\n\n**It is reused, not re-derived, wherever a system needs \"how did this look going in\".** The `[[Motive Receipt]]`'s `expectation` field is a Forecast tier computed from `completionProb`, which is why the receipt can say what an agent expected rather than only what befell them.\n\nCode anchors: `src/types/resolution.ts` (`ForecastTier`, alongside `OutcomeType` so the contrast is visible at the definition), `src/types/foreshadowing.ts` (`MotiveReceipt.expectation`).",
       "seeAlso": [
         {
           "raw": "cast (verb)",
@@ -5234,7 +5336,7 @@
       "status": "canonical",
       "statusNote": "Christian chose \"Needle on the wedge\", 2026-12-11",
       "oneLiner": "the spark that circles the chance wedge when a scene reopens and stops where the step's roll landed; inside the fill it held, outside it broke",
-      "body": "The moment a scene step's roll is shown. When a scene reopens on its next step, a spark circles the step's chance wedge and stops where the d100 landed: inside the fill the step held, outside it broke. The fill is the chance the roll really met (not the tier's share the header wedge draws), and the god's cards' share of it is a gold slice, or a red one when they cost the step, so a card that won the roll is seen winning it. A rare double inside is brilliance (gold rays), outside is disaster.\n\n**It never contradicts the band.** A floor or a resist can move a step to the other side of the edge after the roll; the spark then stops just across the edge on the band's side. A step held at a price is shown where it fell.\n\n**Paced by stakes, not by a setting.** One quick pass on an ordinary step; the long pass, with a held breath at the edge, for near misses, doubles, a step the cards decided, and the first needles of a session. A click skips; reduced motion shows where it landed at once. The word lives in the hover.\n\nCode anchors: `src/components/shared/fateNeedlePlan.ts` (the pure plan and its constants), `src/components/shared/FateNeedle.tsx`, `StepProseRecord.fate` in `src/types/stepProseRecord.ts` (the frozen roll), `cardFreeProbe` in `src/engine/unifiedActionResolution.ts`.",
+      "body": "The moment a scene step's roll is shown. When a scene reopens on its next step, and on the aftermath for the step that ended the chapter, a spark circles the step's chance wedge and stops where the d100 landed: inside the fill the step held, outside it broke. The fill is the chance the roll really met (not the tier's share the header wedge draws), and the god's cards' share of it is a gold slice, or a red one when they cost the step, so a card that won the roll is seen winning it. A rare double inside is brilliance (gold rays), outside is disaster.\n\n**It never contradicts the band.** A floor or a resist can move a step to the other side of the edge after the roll; the spark then stops just across the edge on the band's side. A step held at a price is shown where it fell.\n\n**Paced by stakes, not by a setting.** One quick pass on an ordinary step; the long pass, with a held breath at the edge, for near misses, doubles, a step the cards decided, and the first needles of a session. A click skips; reduced motion shows where it landed at once. The word lives in the hover, with the roll in numbers: what was needed (the resolver's threshold, rounded down), what was rolled, and the chance without the cards.\n\nCode anchors: `src/components/shared/fateNeedlePlan.ts` (the pure plan and its constants), `src/components/shared/FateNeedle.tsx`, `StepProseRecord.fate` in `src/types/stepProseRecord.ts` (the frozen roll), `cardFreeProbe` in `src/engine/unifiedActionResolution.ts`.",
       "seeAlso": [
         {
           "raw": "Forecast tier",

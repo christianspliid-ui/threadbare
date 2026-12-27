@@ -229,14 +229,14 @@ export function MandateDetail({ open, onClose, definition, state, currentTick: _
   );
 }
 
-/** One of the two spheres Remembrance needs, as a small bar. Both must fill. */
+/** One of the god's two spheres, as its part of Remembrance's one total. The two parts add up. */
 function SphereBar({ label, delta, target }: { label: string; delta: number | undefined; target: number | undefined }) {
   const fill = target && target > 0 ? clamp01((delta ?? 0) / target) : 0;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr 36px', alignItems: 'center', gap: 6, fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
       <span>{label}</span>
-      <ProgressBar progress={fill} color="var(--text-secondary)" glow={fill >= 1} />
-      <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{Math.round(fill * 100)}%</span>
+      <ProgressBar progress={fill} color="var(--text-secondary)" />
+      <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>+{Math.round(fill * 100)}%</span>
     </div>
   );
 }
