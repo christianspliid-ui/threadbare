@@ -88,6 +88,8 @@ export type NudgeBlockedCode =
   | 'sphere_locked'
   | 'unlock_missing'
   | 'trait_missing'
+  /** The odds are at their ceiling and the card's only work is raising them (2026-12-27). */
+  | 'odds_at_ceiling'
   /**
    * THR-2147 — a card whose only work is ending a condition the mortal does not
    * carry (The Balm on an unhurt mortal). Paying for it changes nothing, so the

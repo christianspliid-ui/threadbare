@@ -813,7 +813,10 @@ export function buildNudgePhaseModel(
   const actorName = graph.getNode(actorId)?.name ?? 'them';
   const withResultLine = (card: EncounterStageNudgeCardModel, nudge: StepNudge): EncounterStageNudgeCardModel => {
     const resultLine = nudgeResultLine(nudge, graph, actorName);
-    return resultLine ? { ...card, resultLine } : card;
+    const more = nudge as { poleLean?: unknown; valueDrift?: unknown; reveals?: unknown; grants?: readonly unknown[]; rider?: unknown; costs?: unknown };
+    const otherWork = Boolean(more.poleLean || more.valueDrift || more.reveals || (more.grants?.length ?? 0) > 0 || more.rider || more.costs);
+    const marked: EncounterStageNudgeCardModel = otherWork ? { ...card, otherWork: true } : card;
+    return resultLine ? { ...marked, resultLine } : marked;
   };
 
   // The god's circle: the same scale the roll reads (godsCircle.ts).

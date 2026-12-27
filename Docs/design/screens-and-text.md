@@ -23,6 +23,7 @@ This page holds the rules. The references are live pages, and they win over this
 ## How it connects
 
 - **Every scale a system adds needs a mark** with one meaning, a hover with its word, and a row on the symbol page. Check "Same mark, two meanings" before reusing a shape.
+- **A roll is a mark with its numbers in the hover.** The needle shows where the roll fell; "Needed 72 or less of 100. Rolled 81." is in its hover, and the exact chance is in the odds wedge's hover.
 - **Every concept a player meets needs one name**, used in code, hovers and messages to Christian, with a word list entry in the build that adds it.
 - **The always-on screen is a budget.** The game fills exactly one screen. Something always visible must say what it displaces. New panels arrive by use or one per story on the first map (loops).
 - **The scene screen** is where the core decision is made (scenes-and-cards); marks there are read dozens of times a game, so they come first.

@@ -93,7 +93,7 @@ Fix when the screen is open anyway.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: "your presence is not here" beside the god's marker (not traced); a lost claim followed at once by "A long work comes to its hour" for the same claim.
 - Round 8: the At stake meter needs its word nearer; free cards show no downside.
-- Round 9: chapters opening on step 2 with a card credited (not traced); the best odds are a grey disc; cards that raise the chance are sold when the odds cannot move; the win text is cut after three lines; the same three reward cards twice; the Grand Tournament final showed no result; the card list's header changes name.
+- Round 9: a chapter opening on step 2 with a card credited (not reproduced by hand; the reward cards and Continue sit where the next hand does); the best odds are a grey disc; the win text is cut after three lines; the same three reward cards twice; the Grand Tournament final showed no result; the card list's header changes name.
 - Map tag "wavered" beside a scene's Won or Lost.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.

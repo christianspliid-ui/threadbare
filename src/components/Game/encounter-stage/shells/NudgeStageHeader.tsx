@@ -46,6 +46,7 @@ import {
   NUDGE_FACTOR_KIND_TAGS,
   NUDGE_HEADER_TEST_LABEL,
   NUDGE_ODDS_DIFFICULTY_LINE,
+  forecastExactLine,
   FORECAST_TIER_CHANCE_WORDS,
   nudgeHeaderActorShortName,
   SCENE_KEYS_ON_SCREEN,
@@ -222,9 +223,11 @@ export function NudgeReadingMarks({
             the hover, no second scale on the row (2026-10-04). */}
         <Tooltip
           id={`ui.forecast.${forecast.tier}`}
-          {...(testPanel.difficultyWord
-            ? { desc: `${NUDGE_ODDS_DIFFICULTY_LINE(testPanel.difficultyWord, skillOwner)} ${getUITooltip(`ui.forecast.${forecast.tier}`)?.desc ?? ''}`.trim() }
-            : {})}
+          desc={[
+            forecastExactLine(forecast.probability, baseForecast?.probability),
+            testPanel.difficultyWord ? NUDGE_ODDS_DIFFICULTY_LINE(testPanel.difficultyWord, skillOwner) : '',
+            getUITooltip(`ui.forecast.${forecast.tier}`)?.desc ?? '',
+          ].filter(Boolean).join(' ')}
         >
           <ForecastWedge tier={forecast.tier} word={forecast.word} />
         </Tooltip>

@@ -651,7 +651,7 @@ Code anchors: `src/engine/stepResolutionCore.ts` (the player floor), `src/data/p
 **Also see:** `[[cast (verb)]]`, `[[Nudge]]`, `[[Motive Receipt]]`, `[[Reputation]]`
 **Status:** canonical (seated by THR-1445, delegated seating 2026-09-11)
 
-The five-word odds reading shown to the player **before** a roll: *doomed · perilous · uncertain · favorable · fated*. It is the game's way of naming a probability without printing one (Laws 4 and 13).
+The five-word odds reading shown to the player **before** a roll: *doomed · perilous · uncertain · favorable · fated*. The word and its wedge are on screen; the step's exact chance ("This step: 72 in 100, 58 without your cards.") is in the wedge's hover.
 
 **Pre-roll, and that is the whole distinction from the two outcome vocabularies it is mistaken for.** A Forecast tier is what the odds *look like*; `StepOutcome` and `EncounterOutcomeBand` are what actually *happened*. They are different types over different domains and never interconvert — a `favorable` forecast that resolves `failure` is an ordinary event, not an inconsistency. Reading a forecast word as an outcome word is the recurring error this entry exists to stop.
 
@@ -669,11 +669,11 @@ Code anchors: `src/types/resolution.ts` (`ForecastTier`, alongside `OutcomeType`
 **Also see:** `[[Forecast tier]]`, `[[Nudge]]`
 **Status:** canonical (Christian chose "Needle on the wedge", 2026-12-11)
 
-The moment a scene step's roll is shown. When a scene reopens on its next step, a spark circles the step's chance wedge and stops where the d100 landed: inside the fill the step held, outside it broke. The fill is the chance the roll really met (not the tier's share the header wedge draws), and the god's cards' share of it is a gold slice, or a red one when they cost the step, so a card that won the roll is seen winning it. A rare double inside is brilliance (gold rays), outside is disaster.
+The moment a scene step's roll is shown. When a scene reopens on its next step, and on the aftermath for the step that ended the chapter, a spark circles the step's chance wedge and stops where the d100 landed: inside the fill the step held, outside it broke. The fill is the chance the roll really met (not the tier's share the header wedge draws), and the god's cards' share of it is a gold slice, or a red one when they cost the step, so a card that won the roll is seen winning it. A rare double inside is brilliance (gold rays), outside is disaster.
 
 **It never contradicts the band.** A floor or a resist can move a step to the other side of the edge after the roll; the spark then stops just across the edge on the band's side. A step held at a price is shown where it fell.
 
-**Paced by stakes, not by a setting.** One quick pass on an ordinary step; the long pass, with a held breath at the edge, for near misses, doubles, a step the cards decided, and the first needles of a session. A click skips; reduced motion shows where it landed at once. The word lives in the hover.
+**Paced by stakes, not by a setting.** One quick pass on an ordinary step; the long pass, with a held breath at the edge, for near misses, doubles, a step the cards decided, and the first needles of a session. A click skips; reduced motion shows where it landed at once. The word lives in the hover, with the roll in numbers: what was needed (the resolver's threshold, rounded down), what was rolled, and the chance without the cards.
 
 Code anchors: `src/components/shared/fateNeedlePlan.ts` (the pure plan and its constants), `src/components/shared/FateNeedle.tsx`, `StepProseRecord.fate` in `src/types/stepProseRecord.ts` (the frozen roll), `cardFreeProbe` in `src/engine/unifiedActionResolution.ts`.
 
