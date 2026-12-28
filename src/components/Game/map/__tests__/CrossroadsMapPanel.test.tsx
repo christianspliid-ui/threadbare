@@ -11,7 +11,6 @@ import { WorldGraph } from '../../../../engine/graph';
 import type { GameState } from '../../../../types/gameState';
 import { buildMapCrossroads } from '../../../../engine/views/map/crossroadsRoads';
 import type { CardActHandlers } from '../../../shared/CardActStrip';
-import { CROSSROADS_MAP_PANEL } from '../../../../data/crossroads-content';
 import { CrossroadsMapPanel } from '../CrossroadsMapPanel';
 
 function makeVm(withGod = false) {
@@ -55,12 +54,12 @@ function mount(armRequest: { rank: number; seq: number } | null = null) {
 }
 
 describe('CrossroadsMapPanel', () => {
-  it('lists each road on one line with where it leads and how far, and says the mortal cannot be walked', () => {
-    const { container, getByTestId } = mount();
+  it('lists each road on one line with where it leads and how far, each with its balance', () => {
+    const { container } = mount();
     const where = [...container.querySelectorAll('[data-crossroads-road-where]')].map(n => n.textContent);
     expect(where[0]).toContain('Greyford · 3 hexes away');
     expect(where[1]).toContain('Hawk-crest · here');
-    expect(getByTestId('crossroads-map-panel-hint').textContent).toBe(CROSSROADS_MAP_PANEL.hint);
+    expect(container.querySelectorAll('[data-lean-balance]')).toHaveLength(2);
     expect(container.querySelector('[data-crossroads-road-open]')).toBeNull();
   });
 
@@ -73,9 +72,10 @@ describe('CrossroadsMapPanel', () => {
     expect(open.map(n => n.getAttribute('data-crossroads-road'))).toEqual(['1']);
   });
 
-  it('a mark pressed on the map opens that road', () => {
+  it('a mark pressed on the map opens that road and pays for nothing', () => {
     const { container } = mount({ rank: 1, seq: 1 });
     expect(container.querySelector('[data-crossroads-road-open]')!.getAttribute('data-crossroads-road')).toBe('1');
+    expect(handlers.fire).not.toHaveBeenCalled();
   });
 
   it('folds to its heading', () => {

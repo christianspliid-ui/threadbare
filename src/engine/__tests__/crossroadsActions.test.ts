@@ -4,7 +4,7 @@
  * `placeCrossroadsLean` refuses (writing and spending nothing) for each of: unthreaded,
  * unreadable, no reading, stale option, already held, away on a non-leader,
  * unaffordable. On success it writes the lean and does NOT spend — the spend is the
- * caller's (THR-1783). `liftCrossroadsLean` clears it with no refund.
+ * caller's (THR-1783). `liftCrossroadsLean` clears it and names what the grace returns.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -18,7 +18,7 @@ import { WorldGraph } from '../graph';
 import { placeCrossroadsLean, liftCrossroadsLean } from '../crossroadsActions';
 import type { GameState } from '../../types/gameState';
 import type { CrossroadsSnapshot } from '../crossroads';
-import { CROSSROADS_LEAN_COST_BASE, CROSSROADS_LEAN_COST_PER_RANK } from '../../data/premonition-constants';
+import { CROSSROADS_LIFT_GRACE_TICKS, CROSSROADS_LEAN_COST_BASE, CROSSROADS_LEAN_COST_PER_RANK } from '../../data/premonition-constants';
 import { CROSSROADS_ANSWER, CROSSROADS_ANSWER_DEFAULT, LEAN_FORECAST, OUTCOME_TOAST, SETTLEDNESS_LINE } from '../../data/crossroads-content';
 
 const GOD = 'god';
@@ -130,10 +130,12 @@ describe('placeCrossroadsLean succeeds (THR-1926)', () => {
     expect(LEAN_FORECAST.away.likely).toBe('If {name} reaches for it again, your hand will likely turn them from it.');
   });
 
-  it('liftCrossroadsLean clears it with no refund', () => {
+  it('liftCrossroadsLean clears it, and past the grace returns nothing', () => {
     const state = makeState();
     placeCrossroadsLean(state, KAEL, SNAPSHOT.options[0], 'away');
+    state.tick += CROSSROADS_LIFT_GRACE_TICKS;
     const lift = liftCrossroadsLean(state, KAEL);
+    expect(lift.refund).toBe(0);
     expect(lift.success).toBe(true);
     expect(lift.message).toBe('You lift your hand from Kael.');
     expect(state.graph.getNode(KAEL)?.properties.crossroadsLean).toBeUndefined();

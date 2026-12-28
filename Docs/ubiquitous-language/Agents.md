@@ -1063,7 +1063,7 @@ A held mortal's next few choices, read off their own decision board and shown to
 **Also see:** `[[Crossroads]]`
 **Status:** canonical (seated 2026-12-11)
 
-The god's one way to steer where a held mortal goes: pay essence to make one road at the `[[Crossroads]]` more likely (toward) or less (away). It is one more multiplier on the mortal's board, held until their next full decision; the mortal may still keep to their own road. Never *move* or *send*: the god cannot walk a mortal anywhere. Code anchor: `crossroadsLeanMultiplier` in `src/engine/crossroads.ts`.
+The god's one way to steer where a held mortal goes: pay essence to make one road at the `[[Crossroads]]` more likely (toward) or less (away). It is one more multiplier on the mortal's board, held until they next face that road (at most `CROSSROADS_HOLD_MAX_TICKS`); the mortal may still keep to their own road. On screen it is a weight on a beam: one press places it, one more lifts it, and within a day of placing (`CROSSROADS_LIFT_GRACE_TICKS`) lifting returns the essence. The weight wears the Reach the road mostly tests. Never *move* or *send*: the god cannot walk a mortal anywhere. Code anchor: `crossroadsLeanMultiplier` in `src/engine/crossroads.ts`.
 
 ---
 

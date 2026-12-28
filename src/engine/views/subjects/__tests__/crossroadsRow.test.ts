@@ -22,6 +22,7 @@ import { forecastLean } from '../../../crossroads';
 import { placeCrossroadsLean } from '../../../crossroadsActions';
 import { buildCrossroadsSection, crossroadsRowResolver, CROSSROADS_ROW_TYPE_ID } from '../crossroadsRow';
 import { crossroadsBadgeFor, selectCrossroadsBadges } from '../../../../components/Game/crossroadsBadgeModel';
+import { CROSSROADS_LIFT_GRACE_TICKS } from '../../../../data/premonition-constants';
 import { DETAIL_PAGE_REGISTRY } from '../../../../data/detailPageTemplates';
 import { CROSSROADS_CONTROLS, LEAN_FORECAST, SETTLEDNESS_LINE } from '../../../../data/crossroads-content';
 
@@ -106,15 +107,17 @@ describe('the row words the reading (plan § UI pillar)', () => {
     expect(s.tiles[2].byLine?.ref).toMatchObject({ kind: 'location', id: 'ruin_1' });
     for (const t of s.tiles) {
       expect(t.title).not.toMatch(/^(duel|feast|survey)$/);
-      const words = [t.title, t.kindWord, ...t.lines, ...(t.offers ?? []).flatMap(o => [o.label, o.forecast, o.confirm])];
+      const words = [t.title, t.kindWord, ...t.lines, ...(t.offers ?? []).flatMap(o => [o.label, o.desc])];
       for (const w of words) expect(w).not.toMatch(/[{}]/);
     }
   });
 
-  it('"Lean away" is offered on the first road only; "Lean toward" on every road', () => {
+  it('away is offered on the first road only; toward on every road', () => {
     const s = buildCrossroadsSection(makeState(), KAEL)!;
     expect(s.tiles.map(t => (t.offers ?? []).map(o => o.direction))).toEqual([['toward', 'away'], ['toward'], ['toward']]);
-    expect(s.tiles[0].offers?.[0].label).toBe(CROSSROADS_CONTROLS.toward);
+    // The weight wears the road's own Reach.
+    expect(s.tiles.map(t => t.offers?.[0].reach)).toEqual(['iron', 'gold', 'eye']);
+    expect(s.tiles[1].offers?.[0].label).toBe('Lean toward · Gold');
   });
 
   it('THR-2189: no "Lean away" when the first road is a work; toward stays on every road', () => {
@@ -126,12 +129,14 @@ describe('the row words the reading (plan § UI pillar)', () => {
   it('THR-2189: the away offer says, before paying, that the hand waits for the reach', () => {
     const s = buildCrossroadsSection(makeState(), KAEL)!;
     const awayOffer = s.tiles[0].offers?.find(o => o.direction === 'away');
-    expect(awayOffer?.forecast).toBe('If Kael reaches for it again, your hand will likely turn them from it.');
+    // A conditional promise never tips the beam all the way.
+    expect(awayOffer?.tip).toBe('half');
+    expect(awayOffer?.desc).toContain('If Kael reaches for it again, your hand will likely turn them from it.');
   });
 
   it('THR-2189: a held away lean says it waits until the mortal reaches for that road again', () => {
     const s = buildCrossroadsSection(makeState({ lean: { ...HELD, templateId: 'duel', direction: 'away', rankWhenPlaced: 0 } }), KAEL)!;
-    expect(s.act?.held?.line).toMatch(/^Your hand rests on Kael, away from .+. It waits until Kael reaches for that road again.$/);
+    expect(s.tiles[0].heldWeight?.desc).toMatch(/^Your hand rests on Kael, away from .+. It waits until Kael reaches for that road again\./);
   });
 
   it('every offer says before paying what the spend then charges (Laws 17, 18)', () => {
@@ -140,30 +145,41 @@ describe('the row words the reading (plan § UI pillar)', () => {
       for (const offer of tile.offers ?? []) {
         const road = TORN.options[offer.optionIndex];
         const word = forecastLean(TORN, { ...road, direction: offer.direction });
-        expect(offer.forecast).toBe(LEAN_FORECAST[offer.direction][word].replace('{name}', 'Kael'));
+        expect(offer.desc).toContain(LEAN_FORECAST[offer.direction][word].replace('{name}', 'Kael'));
         const placed = placeCrossroadsLean(makeState(), KAEL, road, offer.direction);
         expect(placed.success).toBe(true);
         expect(offer.cost).toBe(placed.essenceCost);
         expect(offer.sphere).toBe(placed.sphere);
         expect(offer.blockedReason).toBeNull();
-        // The confirm names the pool; the price is pips, never a numeral (Laws 13, 15).
-        expect(offer.confirm).toMatch(/essence/);
-        expect(offer.confirm).not.toMatch(/\d/);
+        expect(offer.desc).toContain(`Costs ${placed.essenceCost} `);
       }
     }
   });
 
-  it('an unpayable price dims "Lean" with its reason (Law 25)', () => {
+  it('an unpayable price dims the weight with its reason (Law 25)', () => {
     const s = buildCrossroadsSection(makeState({ pool: 0 }), KAEL)!;
     expect(s.tiles[1].offers?.[0].blockedReason).toBe('Not enough Life essence.');
   });
 
-  it('a held lean: the held line, the leaned road marked, no other controls', () => {
+  it('a held lean: the weight rests on its road, the others stay on show and say why not', () => {
     const s = buildCrossroadsSection(makeState({ lean: HELD }), KAEL)!;
-    expect(s.act?.held?.line).toMatch(/^Your hand rests on Kael, toward .+\. It waits until Kael next faces that road\.$/);
-    expect(s.act?.held?.liftLabel).toBe(CROSSROADS_CONTROLS.lift);
+    expect(s.act?.held).toBeUndefined();
     expect(s.tiles.map(t => t.marked === true)).toEqual([false, true, false]);
-    expect(s.tiles.every(t => (t.offers ?? []).length === 0)).toBe(true);
+    expect(s.tiles[1].offers).toEqual([]);
+    expect(s.tiles[1].heldWeight).toMatchObject({ direction: 'toward', reach: 'gold', sphere: 'life', refund: 3 });
+    expect(s.tiles[0].offers?.map(o => o.blockedReason)).toEqual(Array(2).fill('Your hand already rests on Kael.'));
+  });
+
+  it('a held lean past the grace returns nothing and says so', () => {
+    const s = buildCrossroadsSection(makeState({ lean: { ...HELD, tick: 10 - CROSSROADS_LIFT_GRACE_TICKS } }), KAEL)!;
+    expect(s.tiles[1].heldWeight?.refund).toBe(0);
+    expect(s.tiles[1].heldWeight?.desc).toContain('The essence is spent.');
+  });
+
+  it('a held lean whose road left the reading can still be lifted', () => {
+    const s = buildCrossroadsSection(makeState({ lean: { ...HELD, templateId: 'gone' } }), KAEL)!;
+    expect(s.tiles.some(t => t.marked)).toBe(false);
+    expect(s.act?.held?.liftLabel).toBe(CROSSROADS_CONTROLS.lift);
   });
 });
 

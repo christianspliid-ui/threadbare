@@ -10,6 +10,7 @@ code:
   - src/data/lessons-content.ts
   - src/engine/lessons.ts
   - src/engine/phaseAscendantProgression.ts
+  - src/engine/views/subjects/crossroadsRow.ts
 ---
 
 # Screens and text

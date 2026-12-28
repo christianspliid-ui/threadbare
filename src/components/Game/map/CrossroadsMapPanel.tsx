@@ -4,15 +4,14 @@
  * The Crossroads is the god's one way to steer a mortal: lean them toward (or away from)
  * a road they already weigh. It lived at the bottom of the mortal's page. This panel puts
  * the same reading in the map's bottom-left corner: each road numbered as it is on the
- * map, where it leads and how far, and the same arm-then-fire controls the page uses
- * (`CardActStrip`), so the price, the forecast and the refusal can never disagree with
- * the page (Law 18).
+ * map, where it leads and how far, and the same balance the page uses (`CardActStrip`),
+ * so the price, the forecast and the refusal can never disagree with the page (Law 18).
  *
  * Whose roads: the held mortal whose page is open, else the First.
  *
  * NFP #1: sizes are in `CROSSROADS_PANEL`.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MapCrossroadsVM } from '../../../engine/views/map/crossroadsRoads';
 import { roadDistanceWords } from '../../../engine/views/map/crossroadsRoads';
 import { CROSSROADS_MAP_PANEL } from '../../../data/crossroads-content';
@@ -20,9 +19,6 @@ import {
   CardActContext,
   CardActStripHead,
   CardActTileControls,
-  liveOfferKeys,
-  offerKey,
-  useCardActArming,
   type CardActHandlers,
 } from '../../shared/CardActStrip';
 import { Icon } from '../../shared/Icon';
@@ -47,7 +43,7 @@ export interface CrossroadsMapPanelProps {
   /** The road the pointer is on (in the panel or on the map), by rank. */
   hoveredRank: number | null;
   onHoverRank: (rank: number | null) => void;
-  /** A road's mark was pressed on the map: arm its "Lean toward". `seq` re-asks for the same road. */
+  /** A road's mark was pressed on the map: open that road here. It never pays. `seq` re-asks for the same road. */
   armRequest: { rank: number; seq: number } | null;
 }
 
@@ -81,21 +77,16 @@ export function RoadDisc({ rank, lit, marked }: { rank: number; lit: boolean; ma
 
 export function CrossroadsMapPanel({ vm, handlers, hoveredRank, onHoverRank, armRequest }: CrossroadsMapPanelProps) {
   const [folded, setFolded] = useState(false);
-  // One road open at a time: its line and its lean. Closed, a road is one line.
+  // One road open at a time, for its line. The balance stands on every road, open or not.
   const [openRank, setOpenRank] = useState<number | null>(null);
-  const tiles = useMemo(() => vm.roads.map(r => r.tile), [vm.roads]);
-  const liveKeys = useMemo(() => liveOfferKeys(vm.act, tiles), [vm.act, tiles]);
-  const { armed, setArmed, disarm } = useCardActArming(liveKeys);
 
-  // A mark pressed on the map opens that road and arms its "Lean toward".
+  // A mark pressed on the map opens that road.
   const requestSeq = armRequest?.seq ?? null;
   useEffect(() => {
     if (!armRequest) return;
-    const offer = vm.roads[armRequest.rank]?.tile.offers?.find(o => o.direction === 'toward');
     setFolded(false);
     setOpenRank(armRequest.rank);
-    if (offer) setArmed(offerKey(offer));
-    // Only a new press re-arms; a reading rewritten under it is handled by the arming hook.
+    // Only a new press opens it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestSeq]);
 
@@ -142,17 +133,14 @@ export function CrossroadsMapPanel({ vm, handlers, hoveredRank, onHoverRank, arm
           }}
         >
           <Icon name="road" size="floor" decorative />
-          <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 'var(--text-xs)' }}>{vm.heading}</span>
+          <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 'var(--text-xs)' }}>
+            <Tooltip id="ui.crossroads" focusable={false}><span>{vm.heading}</span></Tooltip>
+          </span>
           <span aria-hidden style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>{folded ? '▸' : '▾'}</span>
         </button>
         {!folded && (
           <div style={{ padding: '0 12px 12px', overflowY: 'auto', minHeight: 0 }}>
             <CardActStripHead strip={vm.act} />
-            {!vm.act.held && openRank === null && (
-              <div data-testid="crossroads-map-panel-hint" style={{ marginBottom: 8, fontSize: 'var(--text-xs)', fontStyle: 'italic', color: 'var(--text-secondary)' }}>
-                {CROSSROADS_MAP_PANEL.hint}
-              </div>
-            )}
             <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
               {vm.roads.map(road => {
                 const lit = hoveredRank === road.rank;
@@ -174,19 +162,18 @@ export function CrossroadsMapPanel({ vm, handlers, hoveredRank, onHoverRank, arm
                       background: 'var(--bg-deep)',
                     }}
                   >
+                    <div style={{ display: 'flex', alignItems: 'center', paddingRight: 8 }}>
                     <button
                       type="button"
                       aria-expanded={open}
                       data-crossroads-road-toggle={road.rank}
-                      onClick={() => {
-                        if (open) disarm();
-                        setOpenRank(open ? null : road.rank);
-                      }}
+                      onClick={() => setOpenRank(open ? null : road.rank)}
                       style={{
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: 8,
-                        width: '100%',
+                        flex: 1,
+                        minWidth: 0,
                         padding: '6px 8px',
                         background: 'none',
                         border: 'none',
@@ -200,7 +187,7 @@ export function CrossroadsMapPanel({ vm, handlers, hoveredRank, onHoverRank, arm
                       <span style={{ minWidth: 0, flex: 1 }}>
                         <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--text-xs)', overflowWrap: 'anywhere' }}>{road.tile.title}</span>
                         <span data-crossroads-road-where style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
-                          {where}{road.tile.marked ? ` · ${CROSSROADS_MAP_PANEL.marked}` : ''}
+                          {where}
                           {/* Where the god's hand will count on this road: the circle's ringed dot (gold inside,
                               dim outside) and the keep when it ends on held ground. Words are in the hovers. */}
                           {road.circle && (
@@ -229,14 +216,13 @@ export function CrossroadsMapPanel({ vm, handlers, hoveredRank, onHoverRank, arm
                       </span>
                       <span aria-hidden style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>{open ? '▾' : '▸'}</span>
                     </button>
-                    {open && (
+                    <CardActTileControls strip={vm.act} tile={road.tile} />
+                    </div>
+                    {open && road.tile.lines?.[0] && (
                       <div style={{ padding: '0 10px 10px 38px' }}>
-                        {road.tile.lines?.[0] && (
-                          <div style={{ fontSize: 'var(--text-xs)', fontStyle: 'italic', color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>
-                            {road.tile.lines[0]}
-                          </div>
-                        )}
-                        <CardActTileControls strip={vm.act} tile={road.tile} armed={armed} onArm={setArmed} onDisarm={disarm} />
+                        <div style={{ fontSize: 'var(--text-xs)', fontStyle: 'italic', color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>
+                          {road.tile.lines[0]}
+                        </div>
                       </div>
                     )}
                   </li>

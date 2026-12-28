@@ -4,33 +4,34 @@
  *
  * Reads the snapshot slice A writes at each full decision (`crossroads`) and the held
  * lean (`crossroadsLean`) and words them as one `cards` section with an act strip:
- * "Next, Kael weighs", the settledness line, up to three roads, and on each road the
- * arm-then-fire offers — "Lean toward" on every road, "Lean away" on the first only
- * (Law 25: away on a non-leader cannot matter), and only when that first road is a
- * chance, not a work (THR-2189). Each offer carries the forecast word,
- * the price and the confirm sentence before paying (Law 17), computed with the same
- * functions `placeCrossroadsLean` uses, so the strip and the spend never disagree (Law 18).
+ * "Next, Kael weighs", the settledness line, up to three roads, and on each road a balance
+ * the god puts weight on — toward on every road, away on the first only (Law 25: away on a
+ * non-leader cannot matter), and only when that first road is a chance, not a work
+ * (THR-2189). Each weight wears the Reach the road mostly tests and its price, tips the beam
+ * by its forecast, and says the rest in its hover, computed with the same functions
+ * `placeCrossroadsLean` uses, so the balance and the spend never disagree (Law 18).
  *
  * Gated exactly as the action is: the Crossroads on, a thread from the god, the mind
  * readable (`canReadIntention`, THR-1433), a reading with at least one road. Otherwise
  * null — nothing renders (Law 25). Pure: reads state, writes nothing.
  */
 import { isAgentGone } from '../../groups/groupQueries';
-import type { CardActOffer, CardTile, CardsSection, SentencePart } from '../../../types/detailPage';
+import type { CardActOffer, CardHeldWeight, CardTile, CardsSection, LeanTip, SentencePart } from '../../../types/detailPage';
 import type { GameState } from '../../../types/gameState';
 import type { WorldRef } from '../../../types/worldRef';
 import type { SimulationRuntime } from '../../simulationRuntime';
 import type { SectionResolver } from '../../detailPageResolvers';
-import { CROSSROADS_ENABLED, REACH_TO_SPHERE } from '../../../data/premonition-constants';
+import { CROSSROADS_ENABLED, CROSSROADS_LIFT_GRACE_TICKS, REACH_TO_SPHERE } from '../../../data/premonition-constants';
 import {
   CROSSROADS_CONTROLS,
   CROSSROADS_HEADING,
   CROSSROADS_KIND_WORD,
   CROSSROADS_TARGET_LEAD,
-  LEAN_CONFIRM,
   LEAN_FORECAST,
   LEAN_HELD,
+  LEAN_REACH_KIND,
   LEAN_REFUSAL,
+  LEAN_WEIGHT,
   SETTLEDNESS_LINE,
   fillCrossroadsLine,
 } from '../../../data/crossroads-content';
@@ -41,10 +42,12 @@ import {
   readCrossroadsSnapshot,
   sameRoad,
   settledness,
+  type CrossroadsLean,
   type CrossroadsOption,
   type LeanDirection,
+  type LeanForecast,
 } from '../../crossroads';
-import { godThreadsMortal } from '../../crossroadsActions';
+import { godThreadsMortal, liftRefund } from '../../crossroadsActions';
 import { crossroadsRoadName } from '../../crossroadsNames';
 import { canReadIntention } from '../../intentionReading';
 import { castTargetBand, dominionScaledCost } from '../../dominion';
@@ -98,6 +101,9 @@ function roadTarget(state: GameState, option: CrossroadsOption): WorldRef | unde
   return node && kind ? { kind, id: node.id, name: node.name } : undefined;
 }
 
+/** The forecast as a tip of the beam. */
+const FORECAST_TIP: Readonly<Record<LeanForecast, LeanTip>> = { likely: 'full', may: 'half', not_enough: 'slight' };
+
 /** What one offer says and costs, through the same functions the spend uses. */
 function offerFor(
   state: GameState,
@@ -106,27 +112,50 @@ function offerFor(
   snapshot: { tick: number; options: CrossroadsOption[] },
   rank: number,
   direction: LeanDirection,
+  heldLean: CrossroadsLean | null,
 ): CardActOffer {
   const option = snapshot.options[rank];
   const sphere = REACH_TO_SPHERE[option.reach];
   const band = castTargetBand(state.graph, state.ascendantId, agentId);
   const cost = dominionScaledCost(leanBaseCost(rank, direction), band);
   const forecast = forecastLean(snapshot, { ...option, direction });
-  const road = crossroadsRoadName(option);
+  const reach = capitalize(option.reach);
   const sphereWord = capitalize(sphere);
   const affordable = (state.essencePool[sphere] ?? 0) >= cost;
   return {
     optionIndex: rank,
     road: { family: option.family, templateId: option.templateId, targetId: option.targetId },
     direction,
-    label: CROSSROADS_CONTROLS[direction],
-    labelTooltipId: 'ui.crossroads.lean',
-    forecast: fillCrossroadsLine(LEAN_FORECAST[direction][forecast], { name }),
-    forecastTooltipId: 'ui.crossroads.forecast',
-    confirm: fillCrossroadsLine(LEAN_CONFIRM[direction], { name, road, sphere: sphereWord }),
+    reach: option.reach,
+    // An away lean waits for the mortal to reach for the road again, so its "likely" is a
+    // conditional promise: it never tips the beam all the way.
+    tip: direction === 'away' && forecast === 'likely' ? 'half' : FORECAST_TIP[forecast],
+    label: fillCrossroadsLine(LEAN_WEIGHT[direction], { reach }),
+    desc: fillCrossroadsLine(LEAN_WEIGHT.desc, {
+      forecast: fillCrossroadsLine(LEAN_FORECAST[direction][forecast], { name }),
+      name, reach, kind: LEAN_REACH_KIND[option.reach], cost: String(cost), sphere: sphereWord,
+    }) + (CROSSROADS_LIFT_GRACE_TICKS > 0 ? LEAN_WEIGHT.undo : ''),
     cost,
     sphere,
-    blockedReason: affordable ? null : fillCrossroadsLine(LEAN_REFUSAL.unaffordable, { sphere: sphereWord }),
+    blockedReason: heldLean
+      ? fillCrossroadsLine(LEAN_REFUSAL.held, { name })
+      : affordable ? null : fillCrossroadsLine(LEAN_REFUSAL.unaffordable, { sphere: sphereWord }),
+  };
+}
+
+/** The weight the god already rests on a road. */
+function heldWeightFor(state: GameState, name: string, lean: CrossroadsLean, option: CrossroadsOption): CardHeldWeight {
+  const refund = Math.floor(liftRefund(state, lean));
+  const line = fillCrossroadsLine(LEAN_HELD[lean.direction], { name, road: crossroadsRoadName(lean) });
+  return {
+    direction: lean.direction,
+    reach: option.reach,
+    sphere: lean.sphere,
+    refund,
+    label: fillCrossroadsLine(LEAN_WEIGHT.held, { reach: capitalize(option.reach) }),
+    desc: fillCrossroadsLine(refund > 0 ? LEAN_WEIGHT.heldRefund : LEAN_WEIGHT.heldSpent, {
+      line, cost: String(refund), sphere: capitalize(lean.sphere),
+    }),
   };
 }
 
@@ -174,10 +203,12 @@ export function buildCrossroadsSection(
     const ref = roadTarget(state, option);
     const roadName = crossroadsRoadName(option);
     const line = roadLine(state, agentId, option, runtime);
-    const offers = lean ? [] : [
-      offerFor(state, agentId, name, snapshot, rank, 'toward'),
+    const marked = lean !== null && sameRoad(lean, option);
+    // While a weight rests on one road the others stay on show, dimmed, and say why.
+    const offers = marked ? [] : [
+      offerFor(state, agentId, name, snapshot, rank, 'toward', lean),
       // THR-2189: no "Lean away" on a work (Law 25) — a work runs on its own.
-      ...(rank === 0 && snapshot.options.length > 1 && option.family === 'encounter' ? [offerFor(state, agentId, name, snapshot, rank, 'away')] : []),
+      ...(rank === 0 && snapshot.options.length > 1 && option.family === 'encounter' ? [offerFor(state, agentId, name, snapshot, rank, 'away', lean)] : []),
     ];
     return {
       title: roadName,
@@ -187,7 +218,7 @@ export function buildCrossroadsSection(
       // The road's place or target, as a link (Law 21).
       ...(ref ? { byLine: { lead: CROSSROADS_TARGET_LEAD, name: ref.name ?? '', ref } } : {}),
       offers,
-      ...(lean && sameRoad(lean, option) ? { marked: true } : {}),
+      ...(lean && marked ? { marked: true, heldWeight: heldWeightFor(state, name, lean, option) } : {}),
     };
   });
 
@@ -210,9 +241,8 @@ export function buildCrossroadsSection(
       kind: 'crossroads',
       subjectId: agentId,
       ...(intro ? { intro } : {}),
-      fireLabel: CROSSROADS_CONTROLS.fire,
-      cancelLabel: CROSSROADS_CONTROLS.cancel,
-      ...(lean ? {
+      // The road can leave the row while its lean waits; the lean must still be liftable.
+      ...(lean && !tiles.some(t => t.marked) ? {
         held: {
           line: fillCrossroadsLine(LEAN_HELD[lean.direction], { name, road: leanedRoad }),
           liftLabel: CROSSROADS_CONTROLS.lift,

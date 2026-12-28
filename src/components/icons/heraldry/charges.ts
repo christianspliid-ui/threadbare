@@ -56,11 +56,9 @@ const gold: ShapeFn = (color) =>
   `<circle cx="0" cy="-2" r="8" fill="${color}" />` +
   `<rect x="-14" y="18" width="28" height="6" rx="2" fill="${color}" />`;
 
-/** veil: crescent — arc path + two trailing wisps */
+/** veil: crescent, horns up (both arcs run through the bottom, or it draws outside its frame) */
 const veil: ShapeFn = (color) =>
-  `<path d="M-12,-18 A20,20 0 1,1 12,-18 A14,14 0 1,0 -12,-18 Z" fill="${color}" />` +
-  `<path d="M14,0 Q22,10 12,18" fill="none" stroke="${color}" stroke-width="2.5" />` +
-  `<path d="M10,8 Q20,16 10,24" fill="none" stroke="${color}" stroke-width="2" />`;
+  `<path d="M-12,-18 A20,20 0 1,0 12,-18 A14,14 0 1,1 -12,-18 Z" fill="${color}" />`;
 
 /** heart: classic heart shape */
 const heart: ShapeFn = (color) =>
