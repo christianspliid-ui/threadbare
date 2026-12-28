@@ -1501,23 +1501,23 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // *Forecast tier*), then chains the ladder. Cast cards route to
   // `ui.forecast.cast.*` below, because a cast never fails outright.
   'ui.forecast.doomed': {
-    label: 'Doomed: wins about one time in ten',
+    label: 'Doomed: wins under 20 times in 100',
     desc: 'As things stand, this attempt will almost surely fail. Your cards can lift it; fate still rolls. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.perilous': {
-    label: 'Perilous: wins about one time in four',
+    label: 'Perilous: wins 20 to 39 times in 100',
     desc: 'As things stand, this attempt is more likely to fail than succeed. A card or two can turn it. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.uncertain': {
-    label: 'Uncertain: wins about one time in two',
+    label: 'Uncertain: wins 40 to 59 times in 100',
     desc: 'As things stand, this attempt could go either way. Your cards tip it; the roll settles it. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.favorable': {
-    label: 'Favorable: wins about two times in three',
+    label: 'Favorable: wins 60 to 79 times in 100',
     desc: 'As things stand, this attempt will likely succeed. Likely is not certain — fate still rolls. See {{ui.nudge_forecast}}.',
   },
   'ui.forecast.fated': {
-    label: 'Fated: wins about six times in seven',
+    label: 'Fated: wins 80 or more times in 100',
     desc: 'The best word on the ladder: a sure thing needs no god. Nearly sure, never certain: fate still rolls, and now and then even a Fated step misses. See {{ui.nudge_forecast}}.',
   },
 

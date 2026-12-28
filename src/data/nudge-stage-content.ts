@@ -40,13 +40,16 @@ export const FORECAST_TIER_WORDS: Readonly<Record<ForecastTier, string>> = {
  * success at Doomed 6%, Perilous 28%, Uncertain 47%, Favorable 62%, Fated 86%.
  * Three agent players lost trust in "Favorable" and "Fated" because nothing said
  * that the first misses one time in three and the second still misses.
+ * 2026-12-28: the words are the tier's own band (`classifyForecast`), because the measured
+ * average beside the step's exact chance read as two numbers that disagree (agent players,
+ * round ten: "about one time in two" over 40 in 100).
  */
 export const FORECAST_TIER_CHANCE_WORDS: Readonly<Record<ForecastTier, string>> = {
-  doomed: 'wins about one time in ten',
-  perilous: 'wins about one time in four',
-  uncertain: 'wins about one time in two',
-  favorable: 'wins about two times in three',
-  fated: 'wins about six times in seven',
+  doomed: 'wins under 20 times in 100',
+  perilous: 'wins 20 to 39 times in 100',
+  uncertain: 'wins 40 to 59 times in 100',
+  favorable: 'wins 60 to 79 times in 100',
+  fated: 'wins 80 or more times in 100',
 };
 
 /**
@@ -67,7 +70,7 @@ export function forecastExactLine(now: number, base?: number): string {
 
 /**
  * How far the chance wedge fills for each word: the same shares the chance
- * words say ("one time in ten" … "six times in seven"), so the mark and its
+ * words say ("under 20 times in 100" … "80 or more"), so the mark and its
  * hover never disagree. Christian chose the wedge on 2026-12-11.
  */
 export const FORECAST_TIER_WEDGE_SHARE: Readonly<Record<ForecastTier, number>> = {

@@ -44,7 +44,7 @@ import {
   type UnifiedAction,
   type UnifiedActionTemplate,
 } from '../types/unifiedAction';
-import { getUnifiedTemplateById } from '../data/unified-action-templates';
+import { getUnifiedTemplateById, isEncounterShapedTemplate, UNIFIED_ACTION_TEMPLATES } from '../data/unified-action-templates';
 import { getAnyEncounterById } from '../data/encounter-content';
 import { FIRST_THREAD_TEMPLATES } from '../data/first-thread-stories';
 import { isBranchingTemplate, isFactoryEncounterTemplate } from './kpi/gameplayKpi';
@@ -75,8 +75,24 @@ const DEPARTED_MORTAL = 'a departed mortal';
  * branching quest templates are encounters, and so is every factory-compiled
  * encounter, linear or not (THR-1676). Divine actions are none of these.
  */
+/**
+ * Every scene in the registry that a mortal walks into (faction quests, town scenes,
+ * sequels, rival strikes, anomalies). Agent players, 2026-12-28: a won faction quest
+ * showed "Legend 1/15" and the count stayed at 0, because 242 of 722 story templates
+ * were scenes on screen and verbs to this predicate. `false` restores the old reading.
+ */
+export const REGISTRY_SCENES_ARE_CHAPTERS = true;
+
+let registrySceneIds: Set<string> | undefined;
+function isRegistryScene(templateId: string): boolean {
+  if (!REGISTRY_SCENES_ARE_CHAPTERS) return false;
+  registrySceneIds ??= new Set(UNIFIED_ACTION_TEMPLATES.filter(isEncounterShapedTemplate).map(t => t.id));
+  return registrySceneIds.has(templateId);
+}
+
 export function isEncounterAction(templateId: string): boolean {
-  return getAnyEncounterById(templateId) !== undefined
+  return isRegistryScene(templateId)
+    || getAnyEncounterById(templateId) !== undefined
     // The First's own thread lives in the registry only; its scenes are chapters too,
     // and the ending retells them from the archive.
     || FIRST_THREAD_TEMPLATES.has(templateId)

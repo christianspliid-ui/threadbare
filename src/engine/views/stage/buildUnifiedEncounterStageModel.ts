@@ -1006,9 +1006,15 @@ function buildAftermath(
     actorMoments: actorMomentArray.length > 0 ? actorMomentArray : undefined,
     highlights: highlights.length > 0 ? highlights : undefined,
     consequences: consequences.length > 0 ? consequences : undefined,
-    reactionPrompt: authoredVariant?.reactionPrompt ?? summary.reactionPrompt,
+    // Agent players, 2026-12-28: "The herbs are in {actor}'s pouch". The prompt was the one
+    // aftermath line that skipped the enricher.
+    reactionPrompt: enrichOptional(authoredVariant?.reactionPrompt ?? summary.reactionPrompt, ctx),
     reactions: reactions && reactions.length > 0 ? reactions : undefined,
   };
+}
+
+function enrichOptional(text: string | undefined, ctx: Parameters<typeof enrichProse>[1]): string | undefined {
+  return text ? enrichProse(text, ctx) : text;
 }
 
 /** The At stake line's direction marks, the aftermath's own triangles. */
