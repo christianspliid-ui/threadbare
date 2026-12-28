@@ -1592,15 +1592,15 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   // was never a cost, and nothing said so. Words match `nudge-pip-vocabulary.ts`.
   'ui.card.odds.faint': {
     label: 'A small push',
-    desc: 'This card lifts the odds a little: the bright slice on the wedge, added to the step\'s chance. The price is the number in the corner.',
+    desc: 'This card lifts the odds a little: the bright slice on the wedge, added to the step\'s chance. The number beside it is how many more wins in 100. The price is the number in the corner.',
   },
   'ui.card.odds.strong': {
     label: 'A real push',
-    desc: 'This card lifts the odds a fair way: the bright slice on the wedge, added to the step\'s chance. The price is the number in the corner.',
+    desc: 'This card lifts the odds a fair way: the bright slice on the wedge, added to the step\'s chance. The number beside it is how many more wins in 100. The price is the number in the corner.',
   },
   'ui.card.odds.potent': {
     label: 'A heavy push',
-    desc: 'This card lifts the odds a long way: the bright slice on the wedge, added to the step\'s chance. The price is the number in the corner.',
+    desc: 'This card lifts the odds a long way: the bright slice on the wedge, added to the step\'s chance. The number beside it is how many more wins in 100. The price is the number in the corner.',
   },
   'ui.card.odds.fated': {
     label: 'The strongest push',

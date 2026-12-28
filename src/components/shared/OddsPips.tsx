@@ -31,6 +31,8 @@ const ODDS_WEDGE_DIAL_COLOR = 'var(--veil-gold)';
 const ODDS_WEDGE_BASE_OPACITY = 0.3;
 /** The wedge sits a little larger than the old glyph row's font size. */
 const ODDS_WEDGE_EXTRA_PX = 4;
+/** Between the push's number and its wedge. */
+const ODDS_POINTS_GAP_PX = 4;
 
 export interface OddsPipsProps {
   /**
@@ -58,6 +60,11 @@ export interface OddsPipsProps {
   tierTooltip?: boolean;
   /** The step's chance the push sits on (0–1). Absent: the slice starts at 12 o'clock. */
   base?: number;
+  /**
+   * Write the push as a number beside the wedge: "+18" is 18 more wins in 100
+   * (agent players, round eleven: "a card never says how much it adds").
+   */
+  showPoints?: boolean;
   'data-testid'?: string;
 }
 
@@ -72,6 +79,7 @@ export const OddsPips = memo(function OddsPips({
   muted = false,
   tierTooltip = false,
   base,
+  showPoints = false,
   'data-testid': dataTestId,
 }: OddsPipsProps) {
   const reading = oddsPips(value);
@@ -89,6 +97,10 @@ export const OddsPips = memo(function OddsPips({
     ? { from: Math.max(0, from - push), to: from, color: reading.tier.color }
     : { from, to: Math.min(1, from + push), color: reading.tier.color };
 
+  // The push in wins per 100, held to what the step can still gain or lose.
+  const room = reading.polarity === 'penalty' ? from : 1 - from;
+  const points = Math.round(Math.sign(value) * Math.min(Math.abs(value), base == null ? 1 : room) * 100);
+
   const row = (
     <span
       data-testid={dataTestId}
@@ -97,8 +109,17 @@ export const OddsPips = memo(function OddsPips({
       role="img"
       aria-label={pipReadingLabel(reading)}
       title={tierTooltip ? undefined : pipReadingLabel(reading)}
-      style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 1, opacity: muted ? 0.5 : 1 }}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: ODDS_POINTS_GAP_PX, lineHeight: 1, opacity: muted ? 0.5 : 1 }}
     >
+      {showPoints && points !== 0 && (
+        <span
+          aria-hidden="true"
+          data-odds-points={points}
+          style={{ font: 'var(--type-body-small)', fontVariantNumeric: 'tabular-nums', color: reading.polarity === 'penalty' ? reading.tier.color : ODDS_WEDGE_DIAL_COLOR }}
+        >
+          {points > 0 ? `+${points}` : `\u2212${Math.abs(points)}`}
+        </span>
+      )}
       <ChanceWedge
         share={from}
         slice={slice}

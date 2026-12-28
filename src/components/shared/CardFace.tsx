@@ -804,6 +804,7 @@ export function CardFace({
             <OddsPips
               value={model.odds.value}
               base={model.odds.base}
+              showPoints
               size={CARD_ODDS_PIP_PX}
               muted={dimmed}
               // THR-1713 D4 — the ★ is the *Fated odds* pip, not a cost; say so.
@@ -896,6 +897,7 @@ export function CardFace({
             <OddsPips
               value={model.odds.value}
               base={model.odds.base}
+              showPoints
               size={CARD_ODDS_PIP_PX}
               muted={dimmed}
               tierTooltip={model.markTooltips ?? false}
