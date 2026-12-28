@@ -82,7 +82,7 @@ import { HEX_CONSTANTS } from '../HexMapV2/scene/HexFillMesh';
 import { EssencePanel } from './EssencePanel';
 import { GameViewTopBar, type TopBarFrameFixture } from './GameView/GameViewTopBar';
 import { beatOfferWords } from './AscendantBeatModal';
-import { buildNeedsYou, withNeedsYouFaces, needsYouFixtureSubject, needsYouStamp, type NeedsYouHeldChapter, type NeedsYouNamedPause, type NeedsYouRowVM, type NeedsYouSources } from '../../engine/views/needsYou';
+import { beatOfferLine, buildNeedsYou, withNeedsYouFaces, needsYouFixtureSubject, needsYouStamp, type NeedsYouHeldChapter, type NeedsYouNamedPause, type NeedsYouRowVM, type NeedsYouSources } from '../../engine/views/needsYou';
 import type { AlertItem } from '../../types/notification';
 import { shouldCenterOnAgentMove } from './cameraInteractionGate';
 import { REACH_TO_SPHERE, SPHERE_COLORS } from '../icons/constants';
@@ -184,6 +184,9 @@ import { closeThreadingRite, isRiteAgentMissing, type RiteClose } from '../../en
 import { firstClaimedMessage } from '../../data/threading-rite-prose';
 import { useNotifications } from './hooks/useNotifications';
 import { useActionToasts } from './hooks/useActionToasts';
+import { useWorldStops } from './hooks/useWorldStops';
+import { WorldClock } from './frame/WorldClock';
+import { QUIET_NEWS_TICKS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
 import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type InterruptAutoPauseHandle } from './hooks/useInterruptAutoPause';
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
@@ -421,7 +424,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     running, speed, harvestResult, doTick, runTicksSync, getLiveState, commitLiveState, handleWakeNewWorld,
     concludedRun, baseAccount, endAgeNow, previewRunEnd,
     twilightBeats, completeTwilightNow, beginTwilightNow,
-    handleToggleRunning, setRunning, setSpeed, seasonName, year, maxEssence, COLS, ROWS,
+    handleToggleRunning, setRunning, setSpeed, quiet, setQuiet, seasonName, year, maxEssence, COLS, ROWS,
     runtime, clockEverRan, arrivalBeatOffered, noteClockRunSource,
   } = useSimulation({ archetype: arrivalArchetype, avatarName, cosmology, seed, scryState, mapSize, ascendantIdentity: arrivalIdentity, coldOpenCandidate, seedFirst, seedTestPackage, placeAvatarForMeeting, doomArchetype, account, shapeWorldFromAccount, persistAccount, accountSaveFailed, onWakeNewWorld });
 
@@ -4792,6 +4795,34 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     armOn: arming.armOn,
     focusOn: focusMapOn,
   });
+  // Time runs only while nothing needs the player (`hooks/useWorldStops.ts`).
+  const mapCovered = clockHeldBySurface || stageOpen || moveMode || Boolean(tieredEncounterState && encounterVeilModel);
+  const waitingOffer = needsYouSources.beatOffer;
+  const openOfferId = waitingOffer && !waitingOffer.blocked ? waitingOffer.beatId : null;
+  const openOfferLine = waitingOffer ? beatOfferLine(waitingOffer) : '';
+  const worldOffer = useMemo(() => (openOfferId ? { id: openOfferId, line: openOfferLine } : null), [openOfferId, openOfferLine]);
+  useWorldStops({
+    gameState,
+    running,
+    covered: mapCovered,
+    offer: worldOffer,
+    // A chapter held for the quiet day may be skipped to; one held for a click may not run away.
+    answering: Boolean(chapterAnswer.answerStatus),
+    somethingToRead: shownToasts.length > 0 || Boolean(chapterAnswer.answerStatus)
+      || needsYouSources.alerts.some(a => gameState.tick - a.tick < QUIET_NEWS_TICKS)
+      || Boolean(heldEncounterRef.current && !heldEncounterRef.current.heldBy.includes('breather')),
+    setRunning: setRunningPlain,
+    setNamedPause,
+    setQuiet,
+    focusOn: focusMapOn,
+  });
+  const stillAction = useMemo(() => {
+    if (!namedPause) return null;
+    const { agent, hex, covers } = namedPause;
+    if (agent) return { label: WORLD_CLOCK_WORDS.see.replace('{name}', agent.name), onPress: () => handleNotificationNavigate({ kind: 'agent', agentId: agent.id }) };
+    if (covers === 'beat_offer' && openOfferId) return { label: WORLD_CLOCK_WORDS.open, onPress: () => setBeatEntered(true) };
+    return hex ? { label: WORLD_CLOCK_WORDS.show, onPress: () => focusMapOn(hex) } : null;
+  }, [namedPause, openOfferId, handleNotificationNavigate, focusMapOn, setBeatEntered]);
   // The map's "waits for you" mark: while a card is armed the click aims at that scene's
   // mortal, as a click on the mortal would, instead of opening the scene over the aim
   // (agent players, round 4; reproduced in the browser 2026-12-16).
@@ -4948,6 +4979,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
         encounterOpen={Boolean(tieredEncounterState && encounterVeilModel) || stageOpen}
         firstRunPrompt={firstRunPrompt}
         speed={speed}
+        quiet={quiet}
         handleToggleRunning={handlePlayControlToggle}
         doTick={doTick}
         setSpeed={setSpeed}
@@ -5038,6 +5070,16 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
           <div className="flex-1 overflow-hidden relative" onDragOver={handleMapDragOver} onDrop={handleMapDrop}>
             {/* THR-1914 — with the Inspector closed, the armed card's banner sits over the map. */}
             {!inspectorIsOpen && <ArmedBanner floating />}
+            {/* The day line, and the card over a still map. */}
+            <WorldClock
+              tick={gameState.tick}
+              running={running}
+              quiet={quiet}
+              still={running || mapCovered || Boolean(harvestResult) || gameState.phase !== 'playing'
+                ? null
+                : { reason: namedPause?.line ?? chapterAnswer.answerStatus ?? null, action: stillAction }}
+              onGoOn={handlePlayControlToggle}
+            />
             {/* Toast notifications */}
             <ToastStack
               toasts={shownToasts}

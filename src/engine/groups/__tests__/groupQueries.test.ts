@@ -215,6 +215,14 @@ describe('formation eligibility', () => {
     expect(isGroupEligibleAgent(g, g.getNode('agent.3')!)).toBe(true);
   });
 
+  it("leaves a god's presence out, so no company's road walks it", () => {
+    const g = buildGraph();
+    expect(isGroupEligibleAgent(g, g.getNode('agent.3')!)).toBe(true);
+    g.addNode({ id: 'god', type: 'actor', name: 'God', properties: { actorType: 'ascendant' } });
+    g.addEdge({ id: 'e.avatar', source: 'agent.3', target: 'god', type: 'avatar_of', properties: {} });
+    expect(isGroupEligibleAgent(g, g.getNode('agent.3')!)).toBe(false);
+  });
+
   it('excludes non-spotlight tiers, factions, and the dead', () => {
     const g = buildGraph();
     expect(isGroupEligibleAgent(g, g.getNode('faction.1')!)).toBe(false);

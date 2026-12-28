@@ -26,7 +26,7 @@ This page holds the rules. The references are live pages, and they win over this
 - **Every scale a system adds needs a mark** with one meaning, a hover with its word, and a row on the symbol page. Check "Same mark, two meanings" before reusing a shape.
 - **A roll is a mark with its numbers in the hover.** The needle shows where the roll fell; "Needed 72 or less of 100. Rolled 81." is in its hover, and the exact chance is in the odds wedge's hover.
 - **Every concept a player meets needs one name**, used in code, hovers and messages to Christian, with a word list entry in the build that adds it.
-- **The always-on screen is a budget.** The game fills exactly one screen. Something always visible must say what it displaces. New panels arrive by use or one per story on the first map (loops).
+- **The always-on screen is a budget.** The game fills exactly one screen. Something always visible must say what it displaces (the day line takes the map's top 8 pixels). New panels arrive by use or one per story on the first map (loops).
 - **The scene screen** is where the core decision is made (scenes-and-cards); marks there are read dozens of times a game, so they come first.
 - **Prose** carries story, names and the choices themselves. Mechanics do not go in prose any more. The First's path still pulls her chapters, but no scene says so now (`FIRST_PATH_FIT_LINE_IN_STORY` off); it has no mark yet.
 - **A lesson arrives quietly** (`LESSONS_ARRIVE_QUIETLY`). No pop-up: the control or card appears with a gold ring (`HAND_NEW_CARD_RING_MS`), one notice names it, the Chronicle notes it, and its rule is in its hover. The agent players of 2026-12-26 named the run of teaching pop-ups the worst part. Pool beats keep their pill.

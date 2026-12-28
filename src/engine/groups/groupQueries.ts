@@ -446,6 +446,8 @@ export function isGroupEligibleAgent(graph: WorldGraph, node: GraphNode): boolea
   if (props.actorType !== 'individual') return false;
   if ((props.spotlightTier ?? 'spotlight') !== 'spotlight') return false;
   if (isAgentGone(node)) return false;
+  // A god's presence joins no company: the company's road would walk it, and only its god moves it.
+  if (graph.getOutgoingEdges(node.id, 'avatar_of').length > 0) return false;
   if (isGrouped(graph, node.id)) return false;
   return true;
 }

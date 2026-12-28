@@ -4,7 +4,7 @@ import { IconButton } from '../shared/IconButton';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { FIRST_RUN_PROMPT_CAPTION, CLOCK_HELD_STAYS_PAUSED_DESC } from '../../data/ui-content';
 import { clockHeldStatus } from '../../data/nudge-stage-content';
-import { SPEED_DOWN_ARIA, SPEED_UP_ARIA, NAMED_PAUSE_STATUS } from '../../data/frame-content';
+import { SPEED_DOWN_ARIA, SPEED_UP_ARIA, NAMED_PAUSE_STATUS, QUIET_SKIP_STATUS } from '../../data/frame-content';
 import { Icon } from '../shared/Icon';
 
 interface SimulationControlsProps {
@@ -18,6 +18,8 @@ interface SimulationControlsProps {
   year: number;
   running: boolean;
   speed: number;
+  /** A quiet stretch: the clock runs faster by itself until something needs the player. */
+  quiet?: boolean;
   onToggle: () => void;
   onStep: () => void;
   onSpeedChange: (speed: number) => void;
@@ -91,7 +93,7 @@ const SEASON_ICONS: Record<string, string> = {
 export function SimulationControls({
   season, year, running, speed,
   onToggle, onStep, onSpeedChange, compact, held = false, heldBy, answerStatus, firstRunPrompt = false,
-  namedPause, statusNarrow = false,
+  namedPause, statusNarrow = false, quiet = false,
 }: SimulationControlsProps) {
   const reducedMotion = usePrefersReducedMotion();
   function speedDown() {
@@ -115,7 +117,7 @@ export function SimulationControls({
       : namedPause && !running ? NAMED_PAUSE_STATUS.replace('{line}', namedPause)
       : prompting ? FIRST_RUN_PROMPT_CAPTION
       // THR-1893: the speed stepper beside the date shows the speed, so the line no longer repeats it.
-      : running ? 'running' : 'paused';
+      : running ? (quiet ? QUIET_SKIP_STATUS : 'running') : 'paused';
     const playButton = (
       <IconButton
         icon={<Icon name={running ? 'pause' : 'play'} size="chip" decorative />}
@@ -201,7 +203,7 @@ export function SimulationControls({
               data-status-narrow={statusNarrow ? 'true' : undefined}
               style={{
                 font: 'var(--type-body-small)',
-                color: prompting ? 'var(--text-secondary)' : 'var(--text-tertiary)',
+                color: running && !held ? 'var(--accent-gold)' : prompting || namedPause ? 'var(--text-secondary)' : 'var(--text-tertiary)',
                 fontStyle: 'italic',
                 whiteSpace: 'nowrap',
                 display: 'block',

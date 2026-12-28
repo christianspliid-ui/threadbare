@@ -402,6 +402,18 @@ Something the god can do on the map right now, worked out from the god's own car
 
 ---
 
+### Day line
+
+**Aliases:** the still map, "Go on", quiet skip
+**Also see:** `[[Open move]]`, `[[The First]]`
+**Status:** proposed (Christian, 2026-12-28: "it's also very invisible, frankly, for the player, whether time is running or not")
+
+The line along the top edge of the map that shows whether time runs. Twelve parts, one per tick, so it fills once a day (`src/engine/views/worldClock.ts`, words and numbers in `src/data/world-clock-content.ts`, drawn by `frame/WorldClock.tsx`). Time runs only while nothing needs the player: the clock stops by itself for a scene, an offer, an open move, the god's arrival and a held mortal idle for `IDLE_STOP_TICKS`, once per idle spell.
+
+**Display rule:** gold with a bright leading part while time runs, pale when it stands still, when the map also dims and a card names the reason with one press to look and "Go on". After `QUIET_SKIP_AFTER_TICKS` quiet ticks the clock runs `QUIET_SKIP_FACTOR` times faster until something needs the player.
+
+---
+
 ### AxiologicalProfile
 
 **Aliases:** Axiological Profile, Value Profile, Agent Values
