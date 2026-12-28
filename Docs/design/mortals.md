@@ -68,7 +68,7 @@ A game holds three to six mortals. The First is the main character: a game is he
 
 ## Open
 
-- Mortals lost is a little over the target: 7 of 18 in six modelled ages on 2026-12-26 (the First in 1 of 6). It was 13 before `HELD_STORY_WORST_STEP_FLOOR`; 0.35 did no better than 0.3, so look next at runs of losses, not the floor.
+- Mortals lost is at the target: 6 of 18 in six modelled ages on 2026-12-28 (the First in 1 of 6), 7 of 18 on 2026-12-26. It was 13 before `HELD_STORY_WORST_STEP_FLOOR`; 0.35 did no better than 0.3, so look next at runs of losses, not the floor.
 - `held-keep-story` tests a game nobody plays: the wrong yardstick for harder held stories.
 - The First has nothing of her own after the first year's three chapters; everyday scenes cast "the Father", not named people who return.
 - A hunter always knows where the enemy is; no vow reached the player in a full run (NEXT.md goal 9).

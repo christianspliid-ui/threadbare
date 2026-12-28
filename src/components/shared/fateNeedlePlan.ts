@@ -151,7 +151,7 @@ export const FATE_NEEDLE_TOOLTIP_LINES: Readonly<Record<FateNeedleKind, string>>
   disaster: 'A rare double, outside the chance: disaster.',
 };
 /** A step that held at a price with the roll inside the chance (agent players, round ten: "outside the chance", rolled 73 of 74). */
-export const FATE_NEEDLE_PRICE_INSIDE_LINE = 'The spark stopped inside the chance: the step held, and it still had its price.';
+export const FATE_NEEDLE_PRICE_INSIDE_LINE = 'The spark stopped inside the chance, within 5 of its edge: the step held at a price.';
 
 /** The hover's first line: the kind's words, except a price paid on a roll that was inside. */
 export function fateNeedleLine(kind: FateNeedleKind, fate: Pick<StepFateView, 'roll' | 'probability'>): string {

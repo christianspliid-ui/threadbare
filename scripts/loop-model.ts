@@ -79,14 +79,14 @@ export const MEASURED = {
   cardsWonPerAge: 9,
   /** Tick each rung opened: 37, 81 to 90, 144 to 155, 202 to 212. */
   rungAtTick: [37, 86, 150, 207] as readonly number[],
-  /** Legend wins when the age closed: 17, 17, 19; on day 24 (tick 288): 15, 15, 17. */
-  legendAtDay24: 15.7,
+  /** Legend wins on day 24 (tick 288), six worlds, every scene counted (2026-12-28): 17, 15, 21, 22, 16, 11. */
+  legendAtDay24: 17.0,
   /** Places counting for Dominion at the end, standard player (four claims): 5, 5, 5. */
   dominionStandard: 5,
   /** Places counting for Dominion on day 24 for a player who claims every two days (`--claim 14 --claimEvery 24`): 14, 12; pools empty by winter. */
   dominionFocused: 13,
-  /** Held mortals lost in an age, standard player, six worlds on the final numbers (seeds 42, 99, 7, 1, 2, 3): 7 of 18 on 2026-12-26 with `HELD_STORY_WORST_STEP_FLOOR` 0.3 (13 of 18 that day before the floor, once reputation scenes were held back; 5 of 18 after the wear retune of 2026-12-22). Target a quarter to a third. */
-  mortalsLostShare: 7 / 18,
+  /** Held mortals lost in an age, standard player, six worlds on the final numbers (seeds 42, 99, 7, 1, 2, 3): 6 of 18 on 2026-12-28 once every scene counts as a chapter; 7 of 18 on 2026-12-26 with `HELD_STORY_WORST_STEP_FLOOR` 0.3 (13 of 18 that day before the floor, once reputation scenes were held back; 5 of 18 after the wear retune of 2026-12-22). Target a quarter to a third. */
+  mortalsLostShare: 6 / 18,
   /** Share of rolls with cards played that the cards turned: 17/52, 14/42, 14/49. */
   cardsTurnedShare: 0.31,
   /** Pools' fill at the end of spring, summer, autumn and the age: 0.23, 0.33, 0.43, 0.53. */

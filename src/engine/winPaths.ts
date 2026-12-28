@@ -30,11 +30,12 @@ export type WinPathId = 'spheres' | 'legend' | 'dominion' | 'apotheosis';
 
 /**
  * Story chapters with the god's hand in them that bound mortals must win for the legend
- * path. Census 2026-12-10 (agency-census, seeds 42 and 99): a bot that plays every card
- * holds 10-14 such wins when the age ends; a player tending 3-6 mortals should pass 15 in
- * the last act.
+ * path. 2026-12-28: every scene a held mortal plays now counts (`REGISTRY_SCENES_ARE_CHAPTERS`),
+ * and six ages of the standard player hold 17, 15, 21, 22, 16 and 11 such wins on day 24
+ * (17.0 on average; 9 to 14 before, when a third of scenes went uncounted). 18 keeps the
+ * loop model's "Legend is won" row at 0.94: two of six over by the First's Return.
  */
-export const WIN_LEGEND_TARGET = 15;
+export const WIN_LEGEND_TARGET = 18;
 /**
  * Places, holdings and roads the god and its bound mortals must hold for the dominion path.
  *

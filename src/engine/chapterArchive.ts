@@ -83,6 +83,7 @@ const DEPARTED_MORTAL = 'a departed mortal';
  */
 export const REGISTRY_SCENES_ARE_CHAPTERS = true;
 
+// Derived once from the static registry, the same for every session, so module scope is safe.
 let registrySceneIds: Set<string> | undefined;
 function isRegistryScene(templateId: string): boolean {
   if (!REGISTRY_SCENES_ARE_CHAPTERS) return false;
