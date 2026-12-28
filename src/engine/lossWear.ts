@@ -109,6 +109,20 @@ export const STORY_ENDING_LINES: Readonly<Record<StoryEndingKind, string>> = {
   madness: '{actor} had lost too often to stay whole. After {scene}, something in {actor} broke, and your thread slipped through hands that no longer knew it.',
 };
 
+/**
+ * The ending's headline on the scene that ended a mortal's story, in place of "Lost"
+ * (agent players, round eleven: "my main character's death is a clipped grey line").
+ * `false` on the switch restores the grey row under the ledger.
+ */
+export const STORY_ENDING_IS_THE_HEADLINE: boolean = true;
+export const STORY_ENDING_VERDICTS: Readonly<Record<StoryEndingKind, string>> = {
+  death: 'Dead',
+  grief: 'Gone in grief',
+  madness: 'Lost to madness',
+};
+/** Under the ending's line: what stays with the god. */
+export const STORY_ENDING_KEPT_LINE = 'The stories they won with your hand in them stay in your Legend.';
+
 /** Stamped on a mortal whose story ended this way (read by the ending and the sheet). */
 export const STORY_ENDED_PROPERTY = 'storyEnded';
 
@@ -302,6 +316,8 @@ export interface StoryEndingRow {
   readonly stateNoun: EncounterAftermathConceptRef;
   readonly direction: 'loss';
   readonly storyWeight: 'beat';
+  /** How the story ended, for the scene's headline. */
+  readonly storyEnding: StoryEndingKind;
 }
 
 export interface LossWearResult {
@@ -403,6 +419,7 @@ export function applyLossWear(
       stateNoun: chip,
       direction: 'loss',
       storyWeight: 'beat',
+      storyEnding: kind,
     };
     return { wearBefore, wearAfter, ratioAfter, ending: kind, row };
   } catch {

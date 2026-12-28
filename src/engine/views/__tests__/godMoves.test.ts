@@ -163,10 +163,10 @@ describe('stepGodMoveAsk', () => {
   });
 
   it('holds the clock for the first move of a kind, and names the place', () => {
-    const step = stepGodMoveAsk(makeState({ chapters: 2, asks: seen() }), vm(move('claim')));
+    const step = stepGodMoveAsk(makeState({ chapters: 2, asks: seen() }), vm(move('claim', { what: 'First Devotion on Millford' })));
     expect(step.ask?.kind).toBe('claim');
     expect(step.why).toBe('first_of_kind');
-    expect(step.line).toBe('A move is open at Millford.');
+    expect(step.line).toBe('A move is open: First Devotion on Millford, 5 essence.');
     expect(step.ledger).toMatchObject({ chaptersSeen: 2, kindsAsked: ['claim'], asksBySeason: [1, 0, 0, 0] });
   });
 
