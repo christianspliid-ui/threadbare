@@ -46,7 +46,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 6. **The first year pulls you in and is quiet enough to hear the story.**
    - **Met when:** a new player meets a scene and a moving world early, is never stuck, and the first year does not talk over the story.
    - **Scorecard:** `first-scene`, `world-moves`, `reading-share`, `longest-wait`, `trips`
-   - **Now:** the game opens on three mortals, the First's first scene is three cards written for her own moment, the map opens clear and running, and the god's origin, grudge and name come back in spring (`src/engine/coldOpen.ts`). Not yet: spheres that follow the cards played, a court choice. The first map is quiet (`QUIET_FIRST_MAP`): the First, her thread, the hand, one pool; a panel every second story; no hint lines (Christian). Lessons (`lessons-content.ts`): Move and the circle wait for her first closed story, then claim, tend, defend and seek each come when the one before is done. Agent players: a waiting chapter is left to find on the map; a vision takes the click; 12-28: the god walks unordered and each arrival pauses the clock (8 times, the skimmer's quit point). Whether 97% reading is a fault is Christian's call.
+   - **Now:** the game opens on three mortals, the First's first scene is three cards written for her own moment, the map opens clear and running, and the god's origin, grudge and name come back in spring (`src/engine/coldOpen.ts`). Not yet: spheres that follow the cards played, a court choice. The first map is quiet (`QUIET_FIRST_MAP`): the First, her thread, the hand, one pool; a panel every second story; no hint lines (Christian). Lessons (`lessons-content.ts`): Move and the circle wait for her first closed story, then claim, tend, defend and seek each come when the one before is done. Agent players: a waiting chapter is left to find on the map; a vision takes the click; Round 11: the clock stopped 9 to 11 times in a season and a half and a third of the stops had nothing to decide (one-button gifts, Acknowledge); offers now wait half a day after a stop (`OFFER_STOPS_APART_TICKS`); "A move is open" does not say what the move is. Whether 97% reading is a fault is Christian's call.
    - **Next:** no pause for a walk nobody ordered (`avatar_arrival`; lead: a company routes the god as a member); agree the targets with Christian, and whether the quiet first map is right (he was asked 12-16); lessons for Rivals and the panels (still a turn in line); lessons arrive quietly now, so show sight from held ground on the map; the arrival notices are still sentences; the Chronicle opens on old lore, not her story.
 
 7. **Screens speak in marks, not in repeated words.** Christian, 2026-12-11: "move the concept word to the tooltip, use the icon in the UI is the general rule."
@@ -79,7 +79,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
-- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.7 of 4 (rounds in `rounds.json`). Round 10 (12-28): maybe-yes, maybe-yes, maybe; the shown roll is a best moment; nobody lost a scene.
+- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.7 of 4 (rounds in `rounds.json`). Round 10 (12-28): maybe-yes, maybe-yes, maybe. Round 11 (12-28, new clock): maybe-yes, maybe, maybe-no; the skimmer lost seven rolls of seven on good odds (the model wins 22 of 23).
 - **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
@@ -88,16 +88,15 @@ Scorecard rows with no goal. Promote one when it turns red and matters more than
 
 Fix when the screen is open anyway.
 
-- Scene: the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; a result cut mid-sentence; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors").
+- Scene: the deciding step's prose tells the act as done before the roll; a time-running window (Read the Threads) lets a step go by; every scene shows the First's portrait; the same sentence in three chapters ("The Shushia keep no closed doors").
 - Rail and notices: "Needs you" rows stuck on "after this" for a season; upkeep is invisible.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: "your presence is not here" beside the god's marker (not traced); a lost claim followed at once by "A long work comes to its hour" for the same claim.
-- The At stake meter needs its word nearer; free cards show no downside.
-- Round 9: a chapter opening on step 2 (again 12-28); the same three reward cards twice; the Grand Tournament final showed no result; the win text cut after three lines; the card list's header changes name.
+- Round 9: a chapter opening on step 2 (again 12-28); the same three reward cards twice; the Grand Tournament final showed no result.
 - Round 10: a scene's header and corner name different towns; First Devotion refused one hex away; the culture line about a reeve's warrant fits no fight or fire; a real Earth map in the trading-house memory.
-- Map tag "wavered" beside a scene's Won or Lost.
+- Round 11: a mortal's death is one grey row, no scene of its own; a second mortal's result arrives after the First's next story; a held mortal's portrait is a letter in stories; a card never says how much it adds; the god's own cast shows no odds; skill is a word, not a number; The Call has no hover and no stated effect.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
-- Numbers one hover away (veteran player): odds as a percent, boon size, upkeep per tick, what an origin, flaw or path does.
+- Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
 
 ## The director's loop
 

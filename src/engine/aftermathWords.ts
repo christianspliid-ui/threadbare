@@ -1282,7 +1282,15 @@ export function buildAftermathCauseLine(args: {
   // them it was lost" it read as the game contradicting itself (agent players, rounds 4 and 7).
   if (sway === 'unmoved' && args.steps.some(step => step.cardSwing)) return buildCauseLineCore(args);
   const steps = args.steps.map(step => (step.cardSway && !step.cardSwing ? { ...step, godTouched: false } : step));
-  return `${buildCauseLineCore({ ...args, steps })} ${CAUSE_CARD_SWAY[sway](args.actorName)}`;
+  // 2026-12-28 — with the god's cards only on that choice, the core said "{name} faced it
+  // alone" straight before "Your cards ..." and beside "a story won with your hand in it"
+  // (agent players, round ten). On a won story the sway sentence is the credit and the alone
+  // clause goes; on a lost one it still says the losing step had no cards on it.
+  const won = args.outcome === 'success' || args.outcome === 'critical_success' || args.outcome === 'success_at_cost' || args.outcome === 'contested_won';
+  const core = !won || steps.some(step => step.godTouched)
+    ? buildCauseLineCore({ ...args, steps })
+    : buildCauseLineCore({ ...args, steps }).replace(`, and ${CAUSE_ALONE(args.actorName)}.`, '.');
+  return `${core} ${CAUSE_CARD_SWAY[sway](args.actorName)}`;
 }
 
 /** The ending's sentence for a choice the mortal made with the god's cards in it. */

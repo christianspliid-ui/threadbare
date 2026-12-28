@@ -5,7 +5,7 @@ import { WorldGraph } from '../../../../engine/graph';
 import type { GameState } from '../../../../types/gameState';
 import type { NeedsYouNamedPause } from '../../../../engine/views/needsYou';
 import { useWorldStops, type UseWorldStopsParams } from '../useWorldStops';
-import { IDLE_STOP_TICKS, QUIET_SKIP_AFTER_TICKS } from '../../../../data/world-clock-content';
+import { IDLE_STOP_TICKS, OFFER_STOPS_APART_TICKS, QUIET_SKIP_AFTER_TICKS } from '../../../../data/world-clock-content';
 
 function setup() {
   const graph = new WorldGraph();
@@ -53,6 +53,20 @@ describe('useWorldStops', () => {
     log.running = true;
     for (let t = 3; t < 20; t++) step(t, { busy: true, offer });
     expect(log.stops).toBe(1);
+  });
+
+  it('an offer keeps its distance from the stop before it (2026-12-28)', () => {
+    const { log, step } = setup();
+    // The clock stood still at tick 5 for something else, then went on.
+    log.running = false;
+    step(5, { busy: true });
+    log.running = true;
+    const offer = { id: 'gift', line: 'A gift waits' };
+    for (let t = 6; t < 5 + OFFER_STOPS_APART_TICKS; t++) step(t, { busy: true, offer });
+    expect(log.running).toBe(true);
+    step(5 + OFFER_STOPS_APART_TICKS, { busy: true, offer });
+    expect(log.running).toBe(false);
+    expect(log.pause).toMatchObject({ covers: 'beat_offer' });
   });
 
   it('sets time going again once the offer is answered, and not when it is put back', () => {

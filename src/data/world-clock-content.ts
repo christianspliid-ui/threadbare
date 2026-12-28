@@ -10,6 +10,7 @@
  * | IDLE_STOP_TICKS | 4 | Ticks a held mortal stands idle before the stop (a third of a day) |
  * | IDLE_STOPS_APART_TICKS | 6 | Least ticks between any stop of the clock and an idle stop |
  * | OFFER_STOPS_ENABLED | true | The clock stops once when an offer or gift comes to wait |
+ * | OFFER_STOPS_APART_TICKS | 6 | Least ticks between any stop of the clock and an offer's stop (half a day) |
  * | HARM_STOPS_ENABLED | true | The clock stops when a rival presses on or breaks a held place |
  * | QUIET_NEWS_TICKS | 3 | Ticks a fresh alert keeps the clock at the player's own speed |
  * | QUIET_SKIP_ENABLED | true | A quiet stretch runs faster |
@@ -22,6 +23,11 @@ export const IDLE_STOPS_ENABLED: boolean = true;
 export const IDLE_STOP_TICKS = 4;
 export const IDLE_STOPS_APART_TICKS = 6;
 export const OFFER_STOPS_ENABLED: boolean = true;
+/**
+ * Agent players, round eleven: four stops back to back, "Go on and stopped again before a
+ * day passed, three times". An offer waits in Needs you until time has run this long.
+ */
+export const OFFER_STOPS_APART_TICKS = 6;
 export const HARM_STOPS_ENABLED: boolean = true;
 export const QUIET_NEWS_TICKS = 3;
 export const QUIET_SKIP_ENABLED: boolean = true;

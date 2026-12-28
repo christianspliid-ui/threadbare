@@ -110,6 +110,8 @@ export const ESSENCE_PRIMARY_LINE_ON_SCREEN = false;
 export const ATTENTION_LABEL = 'Attention';
 /** "Your First is Kael Thorne" — a sentence, after the bond only (Laws 16, 56; THR-2125). */
 export const YOUR_FIRST_LEAD = 'Your First is';
+/** After their story ended: dead, or lost to grief or madness. */
+export const YOUR_FIRST_GONE_LEAD = 'Your First was';
 
 /** The hand's header on screen. "Your cards", never "Your hand" (UL: a hand is a step's dealt cards). */
 export const HAND_HEADER = 'Your cards';
@@ -121,6 +123,8 @@ export const HAND_REST_LINES = {
 } as const;
 /** A grouped hand's header: "Spirit · 4". */
 export const HAND_GROUP_HEADER = '{sphere} · {n}';
+/** The group of cards any pool pays for: "Any essence · 8". */
+export const HAND_ANY_POOL_GROUP_WORD = 'Any essence';
 /** A card the pool cannot pay even on sovereign ground. */
 export const HAND_UNPAYABLE_REASON = 'Not enough {sphere} essence';
 /** The two core verbs that head the hand. */

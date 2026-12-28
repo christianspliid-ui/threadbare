@@ -389,6 +389,62 @@
           ]
         }
       ]
+    },
+    {
+      "round": 11,
+      "date": "2026-12-28",
+      "build": "Every won story counts, and the clock that stops when it matters",
+      "commit": "9276ec8",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra and Gerrit, five or six scenes won and none lost, Legend 6/18",
+          "best": "The dying clerk on the road, ending on \"His sister,\" said Ondra.",
+          "worst": "Back on the map, paused on \"A move is open\", with no sentence saying what the game wanted.",
+          "wouldQuit": "No; nearest was a move she did not understand and a Go on that needed two clicks.",
+          "findings": [
+            "Time stopped 11 times on the map; 5 had a real decision, 3 were one button, 3 were an open move she could not read",
+            "The Renowned Duel's ending paragraph was cut after two lines behind the choice boxes (fixed in the next build)",
+            "The folded card group changed name each look: Matter 8, Time 8, Darkness 8, Life 8 (fixed in the next build)",
+            "Gerrit's portrait is a letter in a square in stories, a painting in his rite",
+            "Blind, lowest of five, for a star-reader reading the sky",
+            "Your cards did not move them, right after spending"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Ondra and Idris Vell, three scenes won and none lost, Legend 3/18",
+          "best": "Tell Me First: 50 to 82 with two cards, and the prose paid it off.",
+          "worst": "The Call: a two-way choice with nothing to weigh and no visible result.",
+          "wouldQuit": "No; nearest was two acknowledge-only windows back to back after a cast taxed by a roll he was never shown.",
+          "findings": [
+            "Time stopped 10 times on the map and three gave a decision; the clock said running twice",
+            "A card never says how much it adds, and the exact odds need a hover on a small disc",
+            "His own cast landed at a cost with no odds shown before Cast",
+            "Skill is a word (Observant, second of five), not a number",
+            "Essence caps rose 40 to 55 with no message",
+            "One-button gifts each hand over a card he did not choose"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Summer of year 1 with Ondra and Gerrit, no scene won and six lost, Legend 0/18",
+          "best": "One Body Short: the count of the dead comes out one short.",
+          "worst": "A fourth loss on green odds, then his First's death in a half-hidden grey line.",
+          "wouldQuit": "At the fifth loss in five, each after paying to make the odds look good.",
+          "findings": [
+            "Seven dice results and seven losses, two on Fated and three on Favorable (the simulation wins 22 of 23 at those odds: a bad run, not a fault found)",
+            "Ondra is dead, said one line; then she had a new Journey vision (fixed in the next build)",
+            "A result for Gerrit arrived after the next story of Ondra's had been played",
+            "Four stops back to back with the Doom at 19 days: Go on, and stopped again (offers now wait half a day)",
+            "See Gerrit on an idle stop opened a character sheet with nothing to do",
+            "Go to High Irongate opened an encyclopedia page and the card named was not offered"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -29,7 +29,7 @@ import { Tooltip } from '../../shared/Tooltip';
 import { sphereWord } from '../../../data/essence-format';
 import { ESSENCE_HEADING_HOVER } from '../../../data/essence-refill-content';
 import { REACH_EMPTY_COPY } from '../../../data/ascendant-bar-content';
-import { ESSENCE_LABEL, ESSENCE_PRIMARY_LEAD, ESSENCE_PRIMARY_LINE_ON_SCREEN, YOUR_FIRST_LEAD } from '../../../data/frame-content';
+import { ESSENCE_LABEL, ESSENCE_PRIMARY_LEAD, ESSENCE_PRIMARY_LINE_ON_SCREEN, YOUR_FIRST_LEAD, YOUR_FIRST_GONE_LEAD } from '../../../data/frame-content';
 import { SectionLabel } from '../../shared/Section';
 import { HandSection, type HandRest } from './HandSection';
 import { NEWLY_REVEALED_STYLE } from '../GameView/openingReveal';
@@ -70,7 +70,7 @@ function IdentityBody({ vm, onOpenSheet }: GodRailBag): ReactElement | null {
           style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}
         >
           {/* THR-2125 R1.4 — a sentence, not a label strip (Law 16); on the rail's one left edge. */}
-          <span>{YOUR_FIRST_LEAD}</span>
+          <span>{first.gone ? YOUR_FIRST_GONE_LEAD : YOUR_FIRST_LEAD}</span>
           {first.visual ? (
             <Chip role="identity" size="sm" target={{ kind: 'agent', id: first.id }} label={first.name} visual={first.visual} />
           ) : (

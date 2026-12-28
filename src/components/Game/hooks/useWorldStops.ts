@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { GameState } from '../../../types/gameState';
 import type { NeedsYouNamedPause } from '../../../engine/views/needsYou';
 import { hexOfPlace, isQuietStretch, stepIdleWatch, type IdleWatch } from '../../../engine/views/worldClock';
-import { HARM_STOPS_ENABLED, idleStopLine, OFFER_STOPS_ENABLED } from '../../../data/world-clock-content';
+import { HARM_STOPS_ENABLED, idleStopLine, OFFER_STOPS_APART_TICKS, OFFER_STOPS_ENABLED } from '../../../data/world-clock-content';
 import { emitTrace } from '../../../engine/traceBuffer';
 
 export interface UseWorldStopsParams {
@@ -73,7 +73,8 @@ export function useWorldStops({
         stopFor({ line: harm.message, hex: hexOfPlace(now.gameState, harm.refs?.find(r => r.kind === 'location')?.id), tick: now.gameState.tick }, 'harm');
         return;
       }
-      if (OFFER_STOPS_ENABLED && mayStop && now.offer && offerTold.current !== now.offer.id) {
+      const offerApart = lastStopTick.current === null || now.gameState.tick - lastStopTick.current >= OFFER_STOPS_APART_TICKS;
+      if (OFFER_STOPS_ENABLED && mayStop && offerApart && now.offer && offerTold.current !== now.offer.id) {
         // The idle watch keeps its spell untold: it may stop later, when the offer is behind the player.
         offerTold.current = now.offer.id;
         stoppedForOffer.current = { id: now.offer.id, still: false };

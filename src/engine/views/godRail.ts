@@ -95,6 +95,8 @@ export interface GodRailFirst {
   name: string;
   /** THR-2099: The First's face tile; the Your First line draws it through the identity chip. */
   visual?: EntityVisualDescriptor;
+  /** Their story has ended: dead, or lost to grief or madness. */
+  gone?: boolean;
 }
 
 export interface GodRailIdentity {
@@ -419,6 +421,8 @@ export function buildGodRail(state: GameState, rawArgs: GodRailArgs): GodRailVM 
           name: firstNode.name ?? firstId,
           // THR-2099 (R6) — The First's face, by the same resolver call as their page header (PC-6).
           visual: mortalFace(state.graph, firstId, state.familiarityMap) ?? undefined,
+          // 2026-12-28 — a First whose story ended is spoken of in the past ("Your First was").
+          ...(firstNode.properties.deceased === true || firstNode.properties.status === 'dead' || firstNode.properties.storyEnded != null ? { gone: true } : {}),
         }
         : null,
     },

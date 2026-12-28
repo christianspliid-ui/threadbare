@@ -34,6 +34,7 @@ import {
   HAND_CORE_VERBS,
   HAND_EMPTY_LINE,
   HAND_GROUP_HEADER,
+  HAND_ANY_POOL_GROUP_WORD,
   HAND_HEADER,
   HAND_REST_LINES,
 } from '../../../data/frame-content';
@@ -79,6 +80,10 @@ function readGroupPref(): string | null {
     return null;
   }
 }
+
+/** The group of the cards any pool pays for. */
+const HAND_ANY_POOL_GROUP = 'any';
+const groupKeyOf = (c: HandCardVM): string => (c.anyPool ? HAND_ANY_POOL_GROUP : c.paySphere);
 
 function writeGroupPref(sphere: string): void {
   try {
@@ -303,17 +308,22 @@ export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, 
   }, [neededPx, freePx]);
 
   const groups = useMemo(() => {
-    const bySphere = new Map<SphereName, HandCardVM[]>();
+    // A card any pool pays for has a group of its own. Grouped under the fullest pool, its
+    // header changed name every few ticks ("Matter 8", "Time 8", "Life 8": agent players,
+    // rounds nine to eleven, read it as a bug).
+    const bySphere = new Map<string, HandCardVM[]>();
     for (const c of cards) {
-      const list = bySphere.get(c.paySphere) ?? [];
+      const key = groupKeyOf(c);
+      const list = bySphere.get(key) ?? [];
       list.push(c);
-      bySphere.set(c.paySphere, list);
+      bySphere.set(key, list);
     }
-    const order = hand.sphereOrder.length > 0 ? hand.sphereOrder : [...bySphere.keys()];
+    const order: string[] = [...(hand.sphereOrder.length > 0 ? hand.sphereOrder : [...bySphere.keys()]).filter((s) => s !== HAND_ANY_POOL_GROUP), HAND_ANY_POOL_GROUP];
     return order.filter((s) => bySphere.has(s)).map((s) => ({ sphere: s, cards: bySphere.get(s)! }));
   }, [cards, hand.sphereOrder]);
 
-  const armedGroup = armedId ? (cards.find((c) => c.id === armedId)?.paySphere ?? null) : null;
+  const armedCard = armedId ? cards.find((c) => c.id === armedId) : undefined;
+  const armedGroup = armedCard ? groupKeyOf(armedCard) : null;
   const openGroup = mode === 'grouped' ? openHandGroup(groups.map((g) => g.sphere), armedGroup, groupPref) : null;
 
   const restLine = rest ? HAND_REST_LINES[rest] : null;
@@ -413,12 +423,12 @@ export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, 
                     style={{
                       display: 'flex', alignItems: 'center', gap: 6, width: '100%', minHeight: 24,
                       background: 'transparent', border: 'none', padding: '2px 0', cursor: 'pointer',
-                      borderLeft: `3px solid ${getSphereColor(g.sphere)}`, paddingLeft: 8,
+                      borderLeft: `3px solid ${g.sphere === HAND_ANY_POOL_GROUP ? 'var(--text-tertiary)' : getSphereColor(g.sphere as SphereName)}`, paddingLeft: 8,
                     }}
                   >
                     <Icon name="disclosure" size="floor" decorative style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(90deg)' }} />
                     <span style={{ ...labelStyle, color: 'var(--text-secondary)' }}>
-                      {countWords(g.cards.length, { one: HAND_GROUP_HEADER, other: HAND_GROUP_HEADER }, { sphere: sphereWord(g.sphere) })}
+                      {countWords(g.cards.length, { one: HAND_GROUP_HEADER, other: HAND_GROUP_HEADER }, { sphere: g.sphere === HAND_ANY_POOL_GROUP ? HAND_ANY_POOL_GROUP_WORD : sphereWord(g.sphere as SphereName) })}
                     </span>
                   </button>
                   {isOpen && (
