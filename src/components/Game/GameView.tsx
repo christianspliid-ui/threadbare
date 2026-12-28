@@ -4819,10 +4819,12 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   const stillAction = useMemo(() => {
     if (!namedPause) return null;
     const { agent, hex, covers } = namedPause;
-    if (agent) return { label: WORLD_CLOCK_WORDS.see.replace('{name}', agent.name), onPress: () => handleNotificationNavigate({ kind: 'agent', agentId: agent.id }) };
+    // An idle mortal's page opens at what they weigh next, where a lean is one press (agent
+    // players, round eleven: "See Gerrit opened a character sheet, nothing to give him to do").
+    if (agent) return { label: WORLD_CLOCK_WORDS.see.replace('{name}', agent.name), onPress: () => handleOpenCrossroadsBadge({ agentId: agent.id } as CrossroadsBadgeModel) };
     if (covers === 'beat_offer' && openOfferId) return { label: WORLD_CLOCK_WORDS.open, onPress: () => setBeatEntered(true) };
     return hex ? { label: WORLD_CLOCK_WORDS.show, onPress: () => focusMapOn(hex) } : null;
-  }, [namedPause, openOfferId, handleNotificationNavigate, focusMapOn, setBeatEntered]);
+  }, [namedPause, openOfferId, handleOpenCrossroadsBadge, focusMapOn, setBeatEntered]);
   // The map's "waits for you" mark: while a card is armed the click aims at that scene's
   // mortal, as a click on the mortal would, instead of opening the scene over the aim
   // (agent players, round 4; reproduced in the browser 2026-12-16).

@@ -483,6 +483,15 @@ const AFTERMATH_PIN_FADE_PX = 24;
 const AFTERMATH_PIN_PAD_BOTTOM_PX = 24;
 
 /**
+ * The exit block stays pinned only while it takes at most this share of the column. Agent
+ * players, rounds nine and eleven: with two choices and three reward cards the pinned block
+ * was 600 px of a 1000 px column, and the ending's paragraph showed a line and a half behind
+ * it ("the payoff I wanted most"). Above the share it sits in flow, and the column scrolls
+ * from the story down to the choices (Christian, 2026-12-06: scrolling there is fine).
+ */
+export const AFTERMATH_PIN_MAX_COLUMN_SHARE = 0.4;
+
+/**
  * THR-2140 — breathing room under the choice path's pinned Play. Small, because
  * the column already reserves the footer strip below it.
  */
@@ -737,6 +746,23 @@ export function EncounterVeil({
   // THR-1856 — the scrolling content column, so a wheel anywhere on the veil
   // scrolls it (`forwardVeilWheel`). One ref: only one path renders at a time.
   const contentColumnRef = useRef<HTMLDivElement>(null);
+  const pinnedExitRef = useRef<HTMLDivElement>(null);
+  const [exitInFlow, setExitInFlow] = useState(false);
+  useEffect(() => {
+    const column = contentColumnRef.current;
+    const exit = pinnedExitRef.current;
+    if (!column || !exit) { setExitInFlow(false); return; }
+    const measure = () => {
+      const columnPx = column.clientHeight;
+      setExitInFlow(columnPx > 0 && exit.offsetHeight > columnPx * AFTERMATH_PIN_MAX_COLUMN_SHARE);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(column);
+    observer.observe(exit);
+    return () => observer.disconnect();
+  });
   const handleVeilWheel = useCallback((event: WheelEvent<HTMLDivElement>) => {
     // THR-1895 — a left column long enough to scroll keeps its own wheel, so the
     // cast list scrolls without dragging the scene along with it.
@@ -1676,14 +1702,16 @@ export function EncounterVeil({
               past y 1080, so a real decision and the only way out sat below the
               fold. When the ending fits, the block simply sits in flow. */}
           <div
+            ref={pinnedExitRef}
             data-testid="aftermath-pinned-exit"
+            data-exit-in-flow={exitInFlow ? 'true' : 'false'}
             style={{
-              position: 'sticky',
+              position: exitInFlow ? 'static' : 'sticky',
               bottom: 0,
               zIndex: 2,
               paddingTop: AFTERMATH_PIN_FADE_PX,
               paddingBottom: AFTERMATH_PIN_PAD_BOTTOM_PX,
-              background: `linear-gradient(to bottom, transparent 0px, ${VOID} ${AFTERMATH_PIN_FADE_PX}px)`,
+              background: exitInFlow ? 'transparent' : `linear-gradient(to bottom, transparent 0px, ${VOID} ${AFTERMATH_PIN_FADE_PX}px)`,
             }}
           >
           {/* Reactions */}

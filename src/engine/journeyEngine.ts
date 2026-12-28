@@ -1013,6 +1013,10 @@ export function phaseJourneyBeat(
     const threadProps = threadEdge.properties as ThreadEdgeProperties;
     const agentNode = graph.getNode(threadEdge.target);
     if (!agentNode) continue;
+    // Agent players, 2026-12-28: "Ondra is dead", then a new Journey vision for her. A First
+    // whose story ended (dead and kept, or lost to grief or madness) walks no further stage.
+    const firstProps = agentNode.properties as Record<string, unknown>;
+    if (firstProps.deceased === true || firstProps.status === 'dead' || firstProps.storyEnded != null) continue;
 
     // Skip if this agent already has a pending vignette (waiting for player choice)
     if (newVignettes.some(v => v.data.agentId === threadEdge.target)) continue;
