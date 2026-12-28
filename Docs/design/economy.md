@@ -31,7 +31,7 @@ Income, per tick, into twelve sphere pools:
 Spending:
 
 - cards in scenes, by far the largest (scenes-and-cards),
-- the map: claiming, tending and defending places; leaning a mortal's road,
+- the map: claiming, tending and defending places; leaning a mortal's road (refunded if lifted within a day, before it is answered),
 - binding a mortal, dearer for each already held.
 
 What follows from that:

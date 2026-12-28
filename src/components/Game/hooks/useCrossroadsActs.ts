@@ -10,8 +10,9 @@
  * Both writes touch the world (no change detection on graph identity) and hand down a new
  * state so the Inspector rebuilds the row in its held / unheld shape at once (Law 47).
  *
- * Placement does not toast — the row's held line is the acknowledgement. A refusal comes
- * back as the strip's reason line. A lift toasts "You lift your hand from Kael." (no refund).
+ * Placement does not toast — the weight on the balance is the acknowledgement. A refusal
+ * comes back as the tile's reason line. A lift toasts, and inside
+ * `CROSSROADS_LIFT_GRACE_TICKS` returns what was paid, never past the pool's limit.
  */
 import { useCallback, useMemo, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { GameState } from '../../../types/gameState';
@@ -35,7 +36,7 @@ export interface CrossroadsActsDeps {
 }
 
 /**
- * Lean on one road, named by identity — the road the player armed. A road the live reading
+ * Lean on one road, named by identity — the road the player pressed. A road the live reading
  * no longer holds is refused `stale_option` by `placeCrossroadsLean`, spending nothing.
  * Pure of React: the hook and the tests call it.
  */
@@ -47,18 +48,26 @@ export function leanOnRoad(deps: CrossroadsActsDeps, agentId: string, road: Card
   const cost = result.essenceCost;
   deps.setGameState(prev => {
     const pool = spendPremonitionEssence(prev.essencePool, sphere, cost);
+    // The pool fell short between the press and this update: nothing was paid, so a lift
+    // must return nothing.
+    if (pool === prev.essencePool && result.lean) result.lean.essencePaid = 0;
     return { ...prev, ...withEssenceSpend(prev, pool, 'crossroads') };
   });
   return { ok: true };
 }
 
-/** Lift the held lean (no refund) and say so. */
+/** Lift the held lean, return what the grace still returns, and say so. */
 export function liftLean(deps: CrossroadsActsDeps, agentId: string): CardActResult {
   const live = deps.gameStateRef.current;
   const result = liftCrossroadsLean(live, agentId);
   if (!result.success) return { ok: false, message: result.message };
   if (deps.runtime) touchWorld(deps.runtime);
-  deps.setGameState(prev => ({ ...prev }));
+  const { refund, sphere } = result;
+  deps.setGameState(prev => {
+    if (!sphere || refund <= 0) return { ...prev };
+    const pool = { ...prev.essencePool, [sphere]: (prev.essencePool[sphere] ?? 0) + refund };
+    return { ...prev, ...withEssenceSpend(prev, pool, 'crossroads') };
+  });
   deps.pushToast({
     id: `toast_crossroads_lift_${agentId}_${live.tick}`,
     message: result.message,

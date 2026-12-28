@@ -108,8 +108,8 @@ export function roadDistanceWords(hexesAway: number | null): string | null {
 export function mapCrossroadsSignature(vm: MapCrossroadsVM | null): string {
   if (!vm) return '';
   const roads = vm.roads.map(r => {
-    const offers = (r.tile.offers ?? []).map(o => `${o.direction}:${o.cost}:${o.forecast}:${o.blockedReason ?? ''}`).join(',');
-    return `${r.tile.title}|${r.tile.lines?.[0] ?? ''}|${r.hex ? `${r.hex.col},${r.hex.row}` : ''}|${r.hexesAway ?? ''}|${r.circle ? (r.circle.inside ? 'in' : r.circle.tooltip) : ''}|${r.heldGround?.tooltip ?? ''}|${r.tile.marked ? 1 : 0}|${offers}`;
+    const offers = (r.tile.offers ?? []).map(o => `${o.direction}:${o.cost}:${o.desc}:${o.blockedReason ?? ''}`).join(',');
+    return `${r.tile.title}|${r.tile.lines?.[0] ?? ''}|${r.hex ? `${r.hex.col},${r.hex.row}` : ''}|${r.hexesAway ?? ''}|${r.circle ? (r.circle.inside ? 'in' : r.circle.tooltip) : ''}|${r.heldGround?.tooltip ?? ''}|${r.tile.marked ? 1 : 0}|${r.tile.heldWeight?.desc ?? ''}|${offers}`;
   }).join('\n');
   const mortal = vm.mortalHex ? `${vm.mortalHex.col},${vm.mortalHex.row}` : '';
   return `${vm.agentId}|${vm.heading}|${mortal}|${vm.act.held?.line ?? ''}|${(vm.act.intro ?? []).map(p => (typeof p === 'string' ? p : p.text)).join('')}\n${roads}`;

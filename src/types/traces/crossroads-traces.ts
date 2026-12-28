@@ -35,12 +35,14 @@ export interface CrossroadsLeanPlacedTrace extends TraceBase {
   sphere: CreationSphereName;
 }
 
-/** The player lifted a held lean (no refund). */
+/** The player lifted a held lean. */
 export interface CrossroadsLeanLiftedTrace extends TraceBase {
   category: 'crossroads_lean_lifted';
   agentId: string;
   templateId: string;
   heldTicks: number;
+  /** Essence returned: the price inside the grace, else 0. */
+  refund: number;
 }
 
 /** A held lean resolved at the mortal's next full decision. */

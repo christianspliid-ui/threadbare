@@ -38,6 +38,7 @@ import {
   CROSSROADS_LEAN_COST_PER_RANK,
   CROSSROADS_LEAN_AWAY_COST,
   CROSSROADS_HOLD_MAX_TICKS,
+  CROSSROADS_LIFT_GRACE_TICKS,
   CROSSROADS_AWAY_WAITS_FOR_REACH,
 } from '../data/premonition-constants';
 import { BOARD_SCORE_FLOOR } from '../data/strategic-action-constants';
@@ -273,6 +274,16 @@ export function forecastLean(
 export function leanBaseCost(rank: number, direction: LeanDirection): number {
   if (direction === 'away') return CROSSROADS_LEAN_AWAY_COST;
   return CROSSROADS_LEAN_COST_BASE + CROSSROADS_LEAN_COST_PER_RANK * Math.max(0, Math.floor(rank));
+}
+
+/**
+ * What a held lean is still worth if lifted now: the essence it was paid with inside
+ * `CROSSROADS_LIFT_GRACE_TICKS`, else 0. The stored price, never a fresh quote (Dominion
+ * may have moved since). A lean the mortal has answered is already cleared, so it is
+ * never here to refund.
+ */
+export function leanRefund(lean: Pick<CrossroadsLean, 'tick' | 'essencePaid'>, tick: number): number {
+  return tick - lean.tick < CROSSROADS_LIFT_GRACE_TICKS ? Math.max(0, lean.essencePaid) : 0;
 }
 
 // ─── Resolution ─────────────────────────────────────────────────

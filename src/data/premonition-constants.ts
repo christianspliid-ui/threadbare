@@ -173,6 +173,11 @@ export const CROSSROADS_LEAN_AWAY_COST = 2;
  * Matches the THR-1781 holds. 72 ticks = 6 game days. @range 24–144 */
 export const CROSSROADS_HOLD_MAX_TICKS = 72;
 
+/** A lean is paid on one press, so it can be taken back: lifted within this many ticks
+ * of being placed, while the mortal has not yet answered it, it returns the essence paid.
+ * Later it returns nothing. 12 ticks = one game day. 0 = never a refund. @range 0-24 */
+export const CROSSROADS_LIFT_GRACE_TICKS = 12;
+
 /** THR-2188: a held lean whose road is on no list at a full decision waits for the
  * next decision (traced `crossroads_lean_waiting`) instead of lapsing; it still ends at
  * `CROSSROADS_HOLD_MAX_TICKS`. One-flag revert: `false` restores the THR-1926
