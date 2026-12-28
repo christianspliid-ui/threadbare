@@ -446,6 +446,7 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
       state.pendingMandateCredits ?? [],
       definition.primarySphere!,
       definition.secondarySphere!,
+      mandateState.godCastHeld ?? {},
     );
     for (const credit of folded.applied) {
       emitTrace({
@@ -474,6 +475,7 @@ function evaluateSphereGrowthMandate(state: GameState): Partial<GameState> {
       ...mandateState,
       godLedger: folded.ledger,
       godHeld: folded.held,
+      godCastHeld: folded.castHeld,
       recentLedgerMoves: window.moves,
       recentLedgerDelta: window.delta,
       ...(deeds.length > 0

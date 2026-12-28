@@ -17,14 +17,14 @@ export const WIN_PATH_WORDS = {
   } satisfies Record<WinPathId, string>,
   /** What counts, one line under the name. */
   counts: {
-    spheres: 'Your spheres grow in the world.',
+    spheres: 'Your places are tended deep.',
     legend: 'Stories your mortals win with your hand in them.',
     dominion: 'Places you have claimed, and the places, holdings and roads your mortals hold.',
     apotheosis: 'One of your mortals becomes your aspect.',
   } satisfies Record<WinPathId, string>,
   /** What adds one, and what does not: the hover on each way's mark. */
   rule: {
-    spheres: 'Rises when you spend your two spheres\' essence on a held mortal\'s story or on a place. Both spheres fill one total.',
+    spheres: 'Rises most when you tend or defend a place you hold. Your cards in a held mortal\'s story add a little. Claiming adds nothing.',
     legend: 'One for each story a held mortal wins with your card played or under your compulsion. Daily work and stories won without you do not count.',
     dominion: 'One for each place you claim and each place, holding or road a held mortal owns. A place lost takes one away.',
     apotheosis: 'A held mortal\'s thread must reach the fourth tier. Then they are offered The Apotheosis, and must win it.',

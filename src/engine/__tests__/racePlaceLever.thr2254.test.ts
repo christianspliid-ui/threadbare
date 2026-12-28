@@ -91,12 +91,13 @@ describe('THR-2254 — raceLeverPlaceId', () => {
   });
 });
 
-describe('THR-2254 — raceLever order: chapter, then place, then Stay', () => {
+describe('THR-2254 — raceLever order: place, then chapter, then Stay', () => {
   const places = [{ id: 'shrine_a', name: 'Ashford' }];
   const held = { 'shrine_a|order': 4 };
 
-  it('a bound mortal still wins over a held place', () => {
-    expect(raceLever('doom_first', world({ threaded: ['kael'], places, held, unlocked: true }))).toMatchObject({ kind: 'chapter' });
+  it('a held place wins over a bound mortal: tending fills Remembrance fastest', () => {
+    expect(raceLever('doom_first', world({ threaded: ['kael'], places, held, unlocked: true }))).toMatchObject({ kind: 'place' });
+    expect(raceLever('doom_first', world({ threaded: ['kael'], places, unlocked: true }))).toMatchObject({ kind: 'chapter' });
   });
 
   it('a held place wins over Stay when no mortal is bound', () => {
