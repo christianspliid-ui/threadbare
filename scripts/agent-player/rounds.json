@@ -336,6 +336,59 @@
           ]
         }
       ]
+    },
+    {
+      "round": 10,
+      "date": "2026-12-28",
+      "build": "The map marks what the god can do, and the Mandate is four counts",
+      "commit": "fbeceb3",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Ondra and Gerrit, three chapters won and none lost, Legend 3/15",
+          "best": "Tell Me First: Gerrit came back with a jug because of an earlier choice, and \"She still eats alone.\"",
+          "worst": "The map after the Seat scene: goal bars, Doom, Trouble, cards and tiles all at once.",
+          "wouldQuit": "No hard point; closest on that map, if the next scene had been weak.",
+          "findings": [
+            "The story text showed {actor} instead of Ondra's name",
+            "The game kept pausing because her own god arrived somewhere she had not sent it",
+            "A card that says it raises the chance cost 3 and did not move the odds",
+            "Pilgrim's Offering named two different towns, and they swapped between steps",
+            "She never knew whether she needs one goal bar or all four"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Thorne, four scenes won and none lost, Legend 2/15",
+          "best": "The Ledger by Lamplight: 46 to 84, rolled 50, \"Your cards turned this. Without them it was lost.\"",
+          "worst": "Prove Your Worth to the Court: raw code in the text, a roll that contradicts itself, an outcome that will not commit, a lost Legend point.",
+          "wouldQuit": "No; closest at \"Needed 74 or less. Rolled 73\" called outside the chance.",
+          "findings": [
+            "A won story promised Legend 1/15 and was never counted",
+            "A roll of 73 against 74 read as outside the chance after he paid for Soft Landing",
+            "The Court scene printed {?!has_faction} in its first line",
+            "The exact odds and the shown roll are the best thing in the game",
+            "Apotheosis went from 1 to 2 with no reason given"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Mirael, three scenes won and none lost, Legend 2/15",
+          "best": "Word from the Wall: the thing under the drain came back and the first choice mattered.",
+          "worst": "Pressing play over and over between two stories while the god's own walks stopped the clock.",
+          "wouldQuit": "After claiming Harrowgate, when the game paused again for the god arriving at Ash Vein.",
+          "findings": [
+            "The god walked by itself and paused the game eight times",
+            "The fire story said Legend 2/15 and the bar stayed at 1/15",
+            "First Devotion was refused on the town next to the god",
+            "The same line about a reeve's warrant opened a ring fight and a house fire",
+            "Scenes name two or more places at once"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -85,6 +85,8 @@ export type GamePhase = 'playing' | 'twilight' | 'harvest' | 'transition';
 
 /** A single event produced during a tick, for the UI to display */
 export interface TickEvent {
+  /** The player must act on this: the clock stops for it and names it (`useWorldStops`). */
+  stopsClock?: boolean;
   id: string;
   tick: number;
   type: 'agent_action' | 'agent_action_resolved' | 'doom_escalation' | 'rival_action'

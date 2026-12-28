@@ -7,6 +7,7 @@ import type { RiverPath } from '../../../engine/worldGenData';
 import { initializeGameState, initializeGameStateFromIdentity, devSeedTheFirst, devSeedAscendantTestPackage, devPlaceAvatarAtSettlement, MAP_SIZE_PRESETS, DEFAULT_MAP_SIZE } from '../../../engine/gameInit';
 import type { MapSizePreset } from '../../../engine/gameInit';
 import type { AscendantIdentity } from '../../../types/remembrance';
+import { tickMs } from '../../../engine/views/worldClock';
 import { runTick, resetEventCounter, resetDecisionCache } from '../../../engine/orchestrator';
 import { createSimulationRuntime, resetRuntimeCaches, ensureAreaProjection, ensureRealmProjection } from '../../../engine/simulationRuntime';
 import type { SimulationRuntime } from '../../../engine/simulationRuntime';
@@ -187,6 +188,8 @@ export function useSimulation({
     });
   }, []);
   const [speed, setSpeed] = useState(1);
+  /** A quiet stretch: nothing needs the player, so the clock runs faster (`engine/views/worldClock.ts`). */
+  const [quiet, setQuiet] = useState(false);
   const [harvestResult, setHarvestResult] = useState<HarvestResult | null>(null);
   /**
    * THR-1381 — the end-of-age ceremony's beats, built once when the Twilight opens;
@@ -312,7 +315,7 @@ export function useSimulation({
   // ── Auto-play ──
   useEffect(() => {
     if (running && gameState.phase !== 'harvest' && gameState.phase !== 'transition') {
-      const ms = Math.max(50, 1000 / speed);
+      const ms = tickMs(speed, quiet);
       intervalRef.current = setInterval(doTick, ms);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -321,7 +324,7 @@ export function useSimulation({
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [running, speed, doTick, gameState.phase]);
+  }, [running, speed, quiet, doTick, gameState.phase]);
 
   // ── The run end (THR-1813 E6) ──
   // The run is folded into the account and saved the moment the harvest is known,
@@ -451,6 +454,8 @@ export function useSimulation({
     running,
     speed,
     setSpeed,
+    quiet,
+    setQuiet,
     harvestResult,
     /** THR-1381: the end-of-age ceremony's beats (null outside the Twilight). */
     twilightBeats,

@@ -119,6 +119,8 @@ export interface GameViewTopBarProps {
    */
   encounterOpen?: boolean;
   speed: number;
+  /** A quiet stretch runs faster than the player's own speed. */
+  quiet?: boolean;
   handleToggleRunning: () => void;
   doTick: () => void;
   setSpeed: (speed: number) => void;
@@ -220,6 +222,7 @@ export function GameViewTopBar({
   firstRunPrompt = false,
   encounterOpen = false,
   speed,
+  quiet = false,
   handleToggleRunning,
   doTick,
   setSpeed,
@@ -323,6 +326,7 @@ export function GameViewTopBar({
         season={seasonName}
         year={year}
         running={running}
+        quiet={quiet}
         held={clockHeldShown}
         heldBy={heldByShown}
         answerStatus={clockAnswerStatus}

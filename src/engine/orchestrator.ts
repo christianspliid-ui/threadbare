@@ -2268,6 +2268,7 @@ export function phaseRivalActions(state: GameState): Partial<GameState> {
                     type: 'rival_action',
                     message: fillRivalSourceNotice(RIVAL_SOURCE_NOTICES.contested, rival.name, targetName),
                     significance: 0.8,
+                    stopsClock: true,
                     notification: { channel: 'toast' },
                     refs: [{ kind: 'location', id: targetId }], // THR-2185: opens the place
                   });
@@ -2300,6 +2301,7 @@ export function phaseRivalActions(state: GameState): Partial<GameState> {
                     type: 'rival_action',
                     message: fillRivalSourceNotice(RIVAL_SOURCE_NOTICES.desecrated, rival.name, targetName),
                     significance: 0.9,
+                    stopsClock: true,
                     notification: { channel: 'toast' },
                     refs: [{ kind: 'location', id: targetId }], // THR-2185: opens the place
                   });
