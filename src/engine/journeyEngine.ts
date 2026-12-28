@@ -1013,10 +1013,6 @@ export function phaseJourneyBeat(
     const threadProps = threadEdge.properties as ThreadEdgeProperties;
     const agentNode = graph.getNode(threadEdge.target);
     if (!agentNode) continue;
-    // Agent players, 2026-12-28: "Ondra is dead", then a new Journey vision for her. A First
-    // whose story ended (dead and kept, or lost to grief or madness) walks no further stage.
-    const firstProps = agentNode.properties as Record<string, unknown>;
-    if (firstProps.deceased === true || firstProps.status === 'dead' || firstProps.storyEnded != null) continue;
 
     // Skip if this agent already has a pending vignette (waiting for player choice)
     if (newVignettes.some(v => v.data.agentId === threadEdge.target)) continue;
@@ -1024,7 +1020,15 @@ export function phaseJourneyBeat(
     const storyPhase = threadProps.storyPhase ?? 'call';
     const beatHistory = threadProps.beatHistory ?? [];
 
-    const beatCheck = shouldBeatFire(doomProgress, prevDoomProgress, storyPhase, beatHistory, threadProps.journeyStartDoom);
+    let beatCheck = shouldBeatFire(doomProgress, prevDoomProgress, storyPhase, beatHistory, threadProps.journeyStartDoom);
+    // Agent players, 2026-12-28: "Ondra is dead", then a new Journey vision for her. A First
+    // whose story ended (dead and kept, or lost to grief or madness) walks no further stage
+    // and is asked nothing; only the Return still comes, because it closes the age's story.
+    const firstProps = agentNode.properties as Record<string, unknown>;
+    if (firstProps.deceased === true || firstProps.status === 'dead' || firstProps.storyEnded != null) {
+      if (getJourneyPhase(doomProgress) !== 'return') continue;
+      beatCheck = { shouldFire: true, phase: 'return', beatIndex: 0 };
+    }
 
     if (!beatCheck.shouldFire) continue;
 
