@@ -240,7 +240,7 @@ export const MANDATE_FAILURE_EVENT_SIGNIFICANCE = 0.95;
 export const MANDATE_DEED_BASE_POINTS = 1.5;
 
 /** Credit per essence the god paid in a Mandate sphere on that chapter's cards. */
-export const MANDATE_DEED_POINTS_PER_ESSENCE = 1.0;
+export const MANDATE_DEED_POINTS_PER_ESSENCE = 0.4;
 
 /**
  * THR-2249 (plan 2026-11-19-thr-2245 Decisions 3–4) — Mandate points per essence the god
@@ -253,7 +253,20 @@ export const MANDATE_DEED_POINTS_PER_ESSENCE = 1.0;
  * finishes before Doom 0.8 on 3/3 seeds (42 at t616), hands-off 0/3, chapters-only 0/3,
  * purse refused 675/832 place casts (0.81).
  */
-export const MANDATE_CAST_POINTS_PER_ESSENCE = 1.0;
+export const MANDATE_CAST_POINTS_PER_ESSENCE = 3.0;
+
+/**
+ * The cast that claims a place credits at this rate, not the one above: taking ground is
+ * Dominion's count, tending it is Remembrance's. 0 = a claim adds nothing to Remembrance.
+ */
+export const MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE = 0;
+
+/**
+ * The most cast points one place can hold toward Remembrance. Tending a place that is
+ * already full changes nothing on the map, so past this it credits nothing either: about
+ * a place tended from bare to full (seven casts of 3) and defended a few times.
+ */
+export const MANDATE_CAST_POINTS_CAP_PER_PLACE = 90;
 
 /**
  * How the chapter ended scales its credit (Law 23: the hand shows at every band). Every

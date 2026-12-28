@@ -20,6 +20,7 @@
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
 import { LESSONS_ENABLED } from '../src/data/lessons-content';
+import { MANDATE_CAST_POINTS_PER_ESSENCE } from '../src/data/game-config';
 import { takeOfferedCard } from '../src/engine/cardDeck';
 import { initializeGameStateFromIdentity, devSeedTheFirst, devSeedAscendantTestPackage, DEV_ASCENDANT_IDENTITY } from '../src/engine/gameInit';
 import type { MapSizePreset } from '../src/engine/gameInit';
@@ -113,7 +114,7 @@ const DEFEND_COST = 4;
  */
 const claimMax = Number(arg('--claim') ?? 0);
 /** `--claimEvery T`: ticks between two claims (default 60, five days). */
-const CLAIM_COST = 5, DEEPEN_COST = 3, CLAIM_EVERY = Number(arg('--claimEvery') ?? 60), CLAIM_FROM = 30, DEEPEN_EVERY = 30;
+const CLAIM_COST = 5, DEEPEN_COST = 3, CLAIM_EVERY = Number(arg('--claimEvery') ?? 60), CLAIM_FROM = 30, DEEPEN_EVERY = Number(arg('--deepenEvery') ?? 30);
 const quietLog = console.log;
 console.log = () => {}; console.warn = () => {};
 
@@ -352,7 +353,7 @@ for (const seed of seeds) {
       poolFillByDay.push(Number((poolsNow.reduce((x, y) => x + (Number(y) || 0), 0) / Math.max(1, capNow * poolsNow.length)).toFixed(2)));
     }
     if (claimMax > 0) {
-      const pay = (cost: number): boolean => {
+      const pay = (cost: number, placeId?: string): boolean => {
         const pool = { ...state.essencePool } as Record<string, number>;
         // As the game does (`playerCastDispatch.ts`): a place cast bills the god's primary
         // sphere, and what it cost counts toward Remembrance (`mandateCastCredit`).
@@ -360,7 +361,7 @@ for (const seed of seeds) {
         const k = own.find(x => pool[x] >= cost) ?? Object.keys(pool).sort((x, y) => pool[y] - pool[x])[0];
         if (!k || pool[k] < cost) return false;
         pool[k] -= cost; claimSpent += cost;
-        const credit = own.includes(k) ? [{ entityId: state.ascendantId, sphere: k, points: cost, cause: 'god', sources: ['divine_action'], source: 'cast' }] : [];
+        const credit = own.includes(k) && placeId ? [{ entityId: placeId, sphere: k, points: cost * MANDATE_CAST_POINTS_PER_ESSENCE, cause: 'god', sources: ['divine_action'], source: 'cast' }] : [];
         state = { ...state, essencePool: pool, pendingMandateCredits: [...(state.pendingMandateCredits ?? []), ...credit] } as any; return true;
       };
       const mine = () => state.graph.getOutgoingEdges(state.ascendantId, 'controls').map((e: any) => e.target).filter((id: string) => state.graph.getNode(id)?.properties?.essenceSource?.sphereAffinity);
@@ -386,12 +387,12 @@ for (const seed of seeds) {
       // `--defend`: answer a rival's contest or desecration with Held Against Them (4 essence).
       if (defend) for (const id of mine()) {
         const src: any = state.graph.getNode(id)?.properties?.essenceSource;
-        if ((src?.contestedBy || src?.desecrated) && pay(DEFEND_COST)) {
+        if ((src?.contestedBy || src?.desecrated) && pay(DEFEND_COST, id)) {
           executeGraphOps(state.graph, [{ op: 'defend_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: id, locationId: id, tick: state.tick });
           defends++;
         }
       }
-      if (state.tick % DEEPEN_EVERY === 0) for (const id of mine()) if (!(state.graph.getNode(id)?.properties as any)?.essenceSource?.desecrated && (((state.graph.getNode(id)?.properties as any)?.essenceSource?.sanctity ?? 0) < 0.9) && pay(DEEPEN_COST)) {
+      if (state.tick % DEEPEN_EVERY === 0) for (const id of mine()) if (!(state.graph.getNode(id)?.properties as any)?.essenceSource?.desecrated && (((state.graph.getNode(id)?.properties as any)?.essenceSource?.sanctity ?? 0) < 0.9) && pay(DEEPEN_COST, id)) {
         executeGraphOps(state.graph, [{ op: 'sanctify_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: id, locationId: id, tick: state.tick });
         deepens++;
       }
