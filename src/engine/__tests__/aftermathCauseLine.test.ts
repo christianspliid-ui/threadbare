@@ -267,6 +267,14 @@ describe('the cause line says what the cards did to a choice the mortal made', (
     });
     expect(line).toBe('Vara lost The Star Pilgrim. The work on Star failed, and Vara faced it alone. Vara was undecided at the choice, and your cards tipped it.');
   });
+  it('a won story with the cards on the choice never says the mortal faced it alone (2026-12-28)', () => {
+    const line = buildAftermathCauseLine({
+      actorName: 'Ondra', templateName: 'Tell Me First', outcome: 'success',
+      steps: [{ band: 'success', reach: 'heart', godTouched: true, cardSway: 'swayed' }],
+    });
+    expect(line).not.toContain('faced it alone');
+    expect(line).toContain('Your cards swayed');
+  });
   it('says so when the cards did not move the choice', () => {
     const line = buildAftermathCauseLine({
       actorName: 'Vara', templateName: 'The Star Pilgrim', outcome: 'success',
