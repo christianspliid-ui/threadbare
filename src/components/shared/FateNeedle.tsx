@@ -21,7 +21,7 @@ import {
   FATE_NEEDLE_PLAY_PX,
   FATE_NEEDLE_REST_PX,
   FATE_NEEDLE_TOOLTIP_LABEL,
-  FATE_NEEDLE_TOOLTIP_LINES,
+  fateNeedleLine,
   FATE_NEEDLE_TOOLTIP_TAIL,
   fateNumbersLine,
   fateNeedleAngle,
@@ -180,7 +180,7 @@ export function FateNeedle({
   return (
     <Tooltip
       label={FATE_NEEDLE_TOOLTIP_LABEL}
-      desc={[FATE_NEEDLE_TOOLTIP_LINES[plan.kind], fateNumbersLine(fate), FATE_NEEDLE_TOOLTIP_TAIL].filter(Boolean).join(' ')}
+      desc={[fateNeedleLine(plan.kind, fate), fateNumbersLine(fate), FATE_NEEDLE_TOOLTIP_TAIL].filter(Boolean).join(' ')}
     >
       <svg
         data-testid={testId}
@@ -189,7 +189,7 @@ export function FateNeedle({
         data-fate-landing={plan.landing.toFixed(3)}
         data-fate-done={done ? 'true' : 'false'}
         role="img"
-        aria-label={FATE_NEEDLE_TOOLTIP_LINES[plan.kind]}
+        aria-label={fateNeedleLine(plan.kind, fate)}
         width={size}
         height={size}
         viewBox={`0 0 ${VIEW} ${VIEW}`}
