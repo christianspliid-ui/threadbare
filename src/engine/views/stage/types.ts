@@ -654,6 +654,8 @@ export interface EncounterStageAftermathModel {
   resultLine?: string;
   /** The ending as a headline ("Won, at a price") and how to colour it. */
   verdict?: { readonly word: string; readonly tone: 'gain' | 'cost' | 'loss' };
+  /** The scene ended this mortal's story: the line that says how, and what the god keeps. */
+  storyEnding?: { readonly line: string; readonly kept: string };
   /** The ending's story: the overview after `resultLine`, or the last step's account when no ending was written. Present exactly when `resultLine` is. */
   overviewStory?: string;
   /**

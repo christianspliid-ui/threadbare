@@ -102,8 +102,9 @@ export const GOD_MOVE_HOVER = {
   pressWalk: ' Press to go.',
 } as const;
 
-/** The clock's line while it is held for a move: "paused · A move is open at Harrowgate." */
-export const GOD_MOVE_ASK_LINE = 'A move is open at {place}.';
+/** The clock's line while it is held for a move: "paused · A move is open: First Devotion on Harrowgate, 5 essence."
+ * It names the move (agent players, round eleven: "A move is open" did not say which). */
+export const GOD_MOVE_ASK_LINE = 'A move is open: {what}, {price} essence.';
 export const GOD_MOVE_ASK_LINE_WALK = 'A move is open: walk to {place}.';
 
 /** The mark's accessible name: "Move open: First Devotion on Harrowgate". */

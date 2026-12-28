@@ -404,6 +404,8 @@ export function stepGodMoveAsk(state: GameState, moves: GodMovesVM): GodMoveAskS
     ledger: { ...seen, kindsAsked: ledger.kindsAsked.includes(best.kind) ? ledger.kindsAsked : [...ledger.kindsAsked, best.kind], asksBySeason },
     ask: best,
     why,
-    line: fill(best.kind === 'walk' ? GOD_MOVE_ASK_LINE_WALK : GOD_MOVE_ASK_LINE, { place: best.name }),
+    line: best.kind === 'walk' || best.price == null
+      ? fill(GOD_MOVE_ASK_LINE_WALK, { place: best.name })
+      : fill(GOD_MOVE_ASK_LINE, { what: best.what, price: best.price }),
   };
 }

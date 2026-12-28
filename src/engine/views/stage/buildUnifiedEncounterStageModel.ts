@@ -17,6 +17,7 @@ import { CHORES_WEAR_MORTALS, chancePercent, storyRiskOf } from '../../lossWear'
 import { isRoutineTemplate } from '../../attentionCadence';
 import type { SphereName } from '../../../types/index';
 import { enrichProse, gatherNarrativeContext, resolveEncounterTitle } from '../../proseEnrichment';
+import { STORY_ENDING_IS_THE_HEADLINE, STORY_ENDING_KEPT_LINE, STORY_ENDING_ROW_ID, STORY_ENDING_VERDICTS, type StoryEndingKind } from '../../lossWear';
 import { followsFromHeader } from './followsFromHeader';
 import type { NarrativeContext } from '../../proseEnrichment';
 import type { SimulationRuntime } from '../../simulationRuntime';
@@ -798,9 +799,18 @@ function buildAftermath(
         activeAction.outcome,
       )
     : undefined;
-  const displayChanges = authoredVariant
+  const mergedChanges = authoredVariant
     ? mergeAftermathChanges(summary.changes, authoredVariant.changes)
     : summary.changes;
+  // A mortal's end is the scene's headline and a paragraph of its own, not a row in the ledger.
+  const endingRow = STORY_ENDING_IS_THE_HEADLINE
+    ? mergedChanges.find(change => change.id === STORY_ENDING_ROW_ID) as (typeof mergedChanges[number] & { storyEnding?: StoryEndingKind }) | undefined
+    : undefined;
+  // The dead learn nothing: a gain row ("lost, and still learned a little") is dropped with it.
+  const endedInDeath = endingRow?.storyEnding === 'death';
+  const displayChanges = endingRow
+    ? mergedChanges.filter(change => change !== endingRow && !(endedInDeath && change.direction === 'gain'))
+    : mergedChanges;
   // THR-1964 — the resolver stores the authored overview behind its cause line
   // ("Kael won …, at a price. The work on Gold nearly broke …"). Prefer that
   // stored line whenever it carries this variant's overview, so the cause line
@@ -814,7 +824,9 @@ function buildAftermath(
   const causeLine = summary.causeLine;
   const opensWithCause = Boolean(causeLine) && (rawOverview === causeLine || rawOverview.startsWith(`${causeLine} `));
   const storyAfterCause = causeLine && opensWithCause ? rawOverview.slice(causeLine.length).trim() : '';
-  const verdict = outcomeVerdict(summary.outcome);
+  const verdict = endingRow
+    ? { word: STORY_ENDING_VERDICTS[endingRow.storyEnding ?? 'death'] ?? STORY_ENDING_VERDICTS.death, tone: 'loss' as const }
+    : outcomeVerdict(summary.outcome);
   // An ending with no written story tells its last step instead: what the mortal
   // did there is the only account of how it ended, and it used to sit behind
   // "re-read the steps" (agent play round 1: "the ending read like a spreadsheet").
@@ -1001,6 +1013,7 @@ function buildAftermath(
     overview: displayOverview,
     ...(resultSplit ?? {}),
     ...(verdict ? { verdict } : {}),
+    ...(endingRow ? { storyEnding: { line: endingRow.detail, kept: STORY_ENDING_KEPT_LINE } } : {}),
     ...(aloneLine ? { aloneLine } : {}),
     // Use actorMoments + highlights instead of raw changes — suppresses mechanical deltas
     actorMoments: actorMomentArray.length > 0 ? actorMomentArray : undefined,

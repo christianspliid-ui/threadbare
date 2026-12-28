@@ -1221,6 +1221,21 @@ export function EncounterVeil({
           {aftermath.resultLine && (
             <div style={aftermathEntrance(0.9, 0.9)}>{aftermathStory(aftermath.overviewStory)}</div>
           )}
+          {aftermath.storyEnding && (
+            <div
+              data-testid="aftermath-story-ending"
+              style={{
+                borderLeft: `3px solid ${AFTERMATH_VERDICT_COLORS.loss}`,
+                paddingLeft: 16,
+                margin: `0 0 ${AFTERMATH_RESULT_GAP_PX}px`,
+                maxWidth: PROSE_MEASURE,
+                ...aftermathEntrance(1.0, 1.0),
+              }}
+            >
+              <p style={{ font: 'var(--type-body-prose)', color: TEXT_BRIGHT, margin: 0 }}>{aftermath.storyEnding.line}</p>
+              <p style={{ font: 'var(--type-body)', color: 'var(--text-secondary)', margin: '8px 0 0' }}>{aftermath.storyEnding.kept}</p>
+            </div>
+          )}
           {aftermath.resultLine ? (
             <p
               data-testid="aftermath-result"
