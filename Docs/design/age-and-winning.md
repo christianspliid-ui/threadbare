@@ -51,9 +51,10 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 - 2026-12-11, decision card: "One year is one age".
 - 2026-12-11: the god's cycle is spring to winter, "getting ready for the next cycle, the next incarnation"; a game fits four casual hours.
 - 2026-12-18, decision card: the circle grows by "Both" rung and places held.
-- 2026-12-22: the one-year age (a shorter Doom clock, rungs on about days 3, 6, 11 and 16, a short winter after a won Return) was merged on his go-ahead. He has not played it yet.
-- Not confirmed by Christian: the four ways and their targets shipped as the builder's reading of his words.
-- Not confirmed by Christian (2026-12-27): omens judged on the leading way, not sphere growth alone (a god ahead on stories was told each omen was missed and paid with a harder Doom).
+- 2026-12-22: the one-year age (a shorter Doom clock, rungs on about days 3, 6, 11 and 16, a short winter after a won Return) was merged on his go-ahead.
+- 2026-12-28, decision card: Remembrance rewards "Tending a few holy places deeply".
+- Not confirmed by Christian: the four ways and their targets are the builder's reading.
+- Not confirmed by Christian (2026-12-27): omens judged on the leading way, not sphere growth alone (a god ahead on stories was told each omen was missed).
 
 ## Levers
 
