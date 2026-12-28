@@ -15,12 +15,14 @@ import type { GameState } from '../types/gameState';
 import type { CreationSphereName } from '../types';
 import type { DominionBand } from '../data/dominion-content';
 import { emitTrace } from './traceBuffer';
+import { computeMaxEssence } from './influence';
 import { canReadIntention } from './intentionReading';
 import { castTargetBand, dominionScaledCost } from './dominion';
 import { REACH_TO_SPHERE, CROSSROADS_ENABLED } from '../data/premonition-constants';
 import {
   forecastLean,
   leanBaseCost,
+  leanRefund,
   readCrossroadsLean,
   readCrossroadsSnapshot,
   sameRoad,
@@ -29,7 +31,7 @@ import {
   type LeanDirection,
   type LeanForecast,
 } from './crossroads';
-import { LEAN_PLACED_MESSAGE, LEAN_REFUSAL, LIFT_TOAST, fillCrossroadsLine } from '../data/crossroads-content';
+import { LEAN_PLACED_MESSAGE, LEAN_REFUSAL, LIFT_TOAST, LIFT_TOAST_REFUNDED, fillCrossroadsLine } from '../data/crossroads-content';
 import { crossroadsRoadName } from './crossroadsNames';
 
 export type LeanRefusal =
@@ -148,19 +150,30 @@ export function placeCrossroadsLean(
   };
 }
 
+/** What lifting this lean really returns: `leanRefund`, cut to the room left in its pool. */
+export function liftRefund(state: GameState, lean: CrossroadsLean): number {
+  const room = computeMaxEssence(state.graph, state.ascendantId) - (state.essencePool[lean.sphere] ?? 0);
+  return Math.max(0, Math.min(leanRefund(lean, state.tick), room));
+}
+
 export interface LiftLeanResult {
   success: boolean;
+  /** Essence the caller gives back (`liftRefund`); 0 past the grace. */
+  refund: number;
+  /** The pool it goes back to: the one the lean was paid from. */
+  sphere: CreationSphereName | null;
   message: string;
 }
 
-/** Lift a held lean. No refund; the trace says `lifted`. */
+/** Lift a held lean. The caller returns `refund` to `sphere`; the trace says `lifted`. */
 export function liftCrossroadsLean(state: GameState, agentId: string): LiftLeanResult {
   const node = state.graph.getNode(agentId);
   const name = node?.name ?? 'them';
   const lean = readCrossroadsLean(node?.properties.crossroadsLean);
   if (!node || !lean) {
-    return { success: false, message: fillCrossroadsLine(LEAN_REFUSAL.nothing_held, { name }) };
+    return { success: false, refund: 0, sphere: null, message: fillCrossroadsLine(LEAN_REFUSAL.nothing_held, { name }) };
   }
+  const refund = liftRefund(state, lean);
   node.properties.crossroadsLean = undefined;
   emitTrace({
     category: 'crossroads_lean_lifted',
@@ -168,7 +181,11 @@ export function liftCrossroadsLean(state: GameState, agentId: string): LiftLeanR
     agentId,
     templateId: lean.templateId,
     heldTicks: state.tick - lean.tick,
-    summary: `Crossroads: lifted the lean on ${node.name} (${lean.templateId}), no refund`,
+    refund,
+    summary: `Crossroads: lifted the lean on ${node.name} (${lean.templateId}), ${refund} ${lean.sphere} returned`,
   });
-  return { success: true, message: fillCrossroadsLine(LIFT_TOAST, { name: node.name }) };
+  return {
+    success: true, refund, sphere: lean.sphere,
+    message: fillCrossroadsLine(refund > 0 ? LIFT_TOAST_REFUNDED : LIFT_TOAST, { name: node.name }),
+  };
 }

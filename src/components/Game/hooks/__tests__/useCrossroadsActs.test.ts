@@ -2,7 +2,7 @@
  * THR-1928 — the row's spend seam. A lean writes once against the live state and spends
  * in the updater (THR-1783, `withEssenceSpend(…, 'crossroads')`), without a toast — the
  * row's held line is the acknowledgement. A refusal spends nothing and returns its words.
- * A lift clears the lean, refunds nothing and toasts.
+ * A lift clears the lean and toasts; inside the grace it returns the price, later nothing.
  */
 import { describe, it, expect, vi } from 'vitest';
 
@@ -15,6 +15,7 @@ import { WorldGraph } from '../../../../engine/graph';
 import type { GameState } from '../../../../types/gameState';
 import { leanOnRoad, liftLean, type CrossroadsActsDeps } from '../useCrossroadsActs';
 import { readCrossroadsLean } from '../../../../engine/crossroads';
+import { CROSSROADS_LIFT_GRACE_TICKS } from '../../../../data/premonition-constants';
 
 const FEAST = { family: 'encounter' as const, templateId: 'feast', targetId: null };
 const GOD = 'god';
@@ -76,9 +77,27 @@ describe('the Crossroads spend seam (THR-1928)', () => {
     expect(get().essencePool.life).toBe(10);
   });
 
-  it('a lift clears the lean, refunds nothing and toasts', () => {
+  it('a lift inside the grace returns exactly what was paid, to the pool that paid it', () => {
     const { deps, get, toasts } = makeDeps();
     leanOnRoad(deps, KAEL, FEAST, 'toward');
+    expect(get().essencePool.life).toBeLessThan(10);
+    expect(liftLean(deps, KAEL).ok).toBe(true);
+    expect(get().essencePool).toEqual(makeDeps().get().essencePool);
+    expect((toasts[0] as { message: string }).message).toBe('You lift your hand from Kael. The essence returns.');
+  });
+
+  it('a lift never fills a pool past its limit, and never drains one already over it', () => {
+    const { deps, get } = makeDeps(1000);
+    leanOnRoad(deps, KAEL, FEAST, 'toward');
+    const after = get().essencePool.life;
+    liftLean(deps, KAEL);
+    expect(get().essencePool.life).toBe(after);
+  });
+
+  it('a lift past the grace returns nothing', () => {
+    const { deps, get, toasts } = makeDeps();
+    leanOnRoad(deps, KAEL, FEAST, 'toward');
+    deps.setGameState(prev => ({ ...prev, tick: prev.tick + CROSSROADS_LIFT_GRACE_TICKS }));
     const after = get().essencePool.life;
     expect(liftLean(deps, KAEL).ok).toBe(true);
     expect(get().graph.getNode(KAEL)?.properties.crossroadsLean).toBeUndefined();

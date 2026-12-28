@@ -121,8 +121,10 @@ import { HeldByLine } from '../shared/HeldByLine';
 import { HoverCard } from '../shared/HoverCard';
 import { Section } from '../shared/Section';
 import { CardActContext, type CardActHandlers } from '../shared/CardActStrip';
+import { LeanBalance } from '../shared/LeanBalance';
 import {
   type DetailPage,
+  type CardActOffer,
   type Section as DetailPageSection,
 } from '../../types/detailPage';
 import { CulturePhoneticsInspector } from '../Game/debug/CulturePhoneticsInspector';
@@ -229,20 +231,34 @@ const SECTIONS = [
 
 const SAMPLE_DETAIL_TRAIL = ['Encounter', 'Captain Veiren'];
 
+function sampleLean(optionIndex: number, direction: CardActOffer['direction'], reach: CardActOffer['reach'], sphere: string, cost: number, tip: CardActOffer['tip']): CardActOffer {
+  return {
+    optionIndex, direction, reach, sphere, cost, tip, blockedReason: null,
+    road: { family: 'encounter', templateId: `sample.${optionIndex}`, targetId: null },
+    label: `Lean ${direction} · ${reach[0].toUpperCase()}${reach.slice(1)}`,
+    desc: `It may tip Kael. Costs ${cost} essence; Kael still chooses.`,
+  };
+}
+
 /** THR-1928 — a sample Crossroads row: the act strip's styleguide entry (Law 29). */
 const SAMPLE_CROSSROADS_SECTION: DetailPageSection = {
   kind: 'cards', typeId: 'crossroads', label: 'Next, Kael weighs', labelTooltipId: 'ui.crossroads', gold: false, tier: 'routine', source: 'styleguide',
   tiles: [
     { title: "The Oath-Breaker's Rite", kindWord: 'A chance', lines: ['Kael has heard the oath-breaker will be named at dusk.'], offers: [
-      { optionIndex: 0, road: { family: 'encounter', templateId: 'sample.rite', targetId: null }, direction: 'toward', label: 'Lean toward', forecast: 'Kael will likely turn to it.', confirm: "Lean Kael toward The Oath-Breaker's Rite, paid now in Force essence, whatever Kael chooses.", cost: 2, sphere: 'force', blockedReason: null },
-      { optionIndex: 0, road: { family: 'encounter', templateId: 'sample.rite', targetId: null }, direction: 'away', label: 'Lean away', forecast: 'Kael may set it aside.', confirm: "Lean Kael away from The Oath-Breaker's Rite, paid now in Force essence, whatever Kael chooses.", cost: 2, sphere: 'force', blockedReason: null },
+      sampleLean(0, 'toward', 'iron', 'force', 2, 'full'), sampleLean(0, 'away', 'iron', 'force', 2, 'half'),
     ] },
     { title: 'Survey the ruin', kindWord: 'A work', lines: ['Choosing the stone.'], offers: [
-      { optionIndex: 1, road: { family: 'strategic_action', templateId: 'sample.survey', targetId: null }, direction: 'toward', label: 'Lean toward', forecast: 'It may tip Kael.', confirm: 'Lean Kael toward Survey the ruin, paid now in Energy essence, whatever Kael chooses.', cost: 3, sphere: 'energy', blockedReason: 'Not enough Energy essence.' },
+      { ...sampleLean(1, 'toward', 'eye', 'energy', 3, 'slight'), blockedReason: 'Not enough Energy essence.' },
     ] },
+    { title: 'The Healing Vigil', kindWord: 'A chance', lines: ['Kael was asked to sit with the sick.'], marked: true,
+      heldWeight: { direction: 'toward', reach: 'heart', sphere: 'spirit', refund: 3, label: 'Your weight · Heart', desc: 'Your hand rests on Kael, toward The Healing Vigil.' } },
   ],
-  act: { kind: 'crossroads', subjectId: 'sample', intro: [{ text: 'Kael is torn.', tooltipId: 'ui.crossroads.settledness' }], fireLabel: 'Lean', cancelLabel: 'Not now' },
+  act: { kind: 'crossroads', subjectId: 'sample', intro: [{ text: 'Kael is torn.', tooltipId: 'ui.crossroads.settledness' }] },
 };
+/** Every kind of weight: the eight Reaches with the sphere each is paid in. */
+const SAMPLE_LEAN_REACHES: readonly [CardActOffer['reach'], string][] = [
+  ['iron', 'force'], ['stone', 'matter'], ['eye', 'energy'], ['gold', 'life'], ['veil', 'mind'], ['heart', 'spirit'], ['star', 'time'], ['shadow', 'entropy'],
+];
 const SAMPLE_CARD_ACT_HANDLERS: CardActHandlers = { fire: () => ({ ok: true }), lift: () => ({ ok: true }) };
 
 const SAMPLE_DETAIL_SECTIONS: DetailPageSection[] = [
@@ -2321,7 +2337,12 @@ export default function StyleGuide() {
                 </div>
 
                 <div>
-                  <Label>CardActStrip — a cards section&apos;s arm-then-fire strip (THR-1928, the Crossroads row). Press a lean to arm it.</Label>
+                  <Label>LeanBalance in a CardActStrip (the Crossroads row): put weight toward or away in one press. Free, blocked and held.</Label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
+                    {SAMPLE_LEAN_REACHES.map(([reach, sphere], i) => (
+                      <LeanBalance key={reach} offers={[sampleLean(i, 'toward', reach, sphere, 2, 'full'), sampleLean(i, 'away', reach, sphere, 2, 'half')]} onPlace={() => {}} onLift={() => {}} />
+                    ))}
+                  </div>
                   <div style={{ maxWidth: '520px', padding: '1rem', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '4px' }}>
                     <CardActContext.Provider value={SAMPLE_CARD_ACT_HANDLERS}>
                       <Section section={SAMPLE_CROSSROADS_SECTION} />

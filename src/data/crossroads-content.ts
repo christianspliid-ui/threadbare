@@ -9,6 +9,7 @@
  */
 
 import type { BondReception } from './meeting-nudge-constants';
+import type { ReachDomain } from '../types/traits';
 
 export type CrossroadsSettlednessKey = 'set' | 'leaning' | 'torn';
 export type CrossroadsForecastKey = 'likely' | 'may' | 'not_enough';
@@ -40,10 +41,32 @@ export const LEAN_FORECAST: Record<CrossroadsDirectionKey, Record<CrossroadsFore
   },
 };
 
-/** The confirm sentence: names the pool, says there is no refund. No price numeral (pips carry it). */
-export const LEAN_CONFIRM: Record<CrossroadsDirectionKey, string> = {
-  toward: 'Lean {name} toward {road}, paid now in {sphere} essence, whatever {name} chooses.',
-  away: 'Lean {name} away from {road}, paid now in {sphere} essence, whatever {name} chooses.',
+/**
+ * The weight's hover. A lean is one press on a balance: the weight wears the Reach the
+ * road mostly tests and its price; everything said in words is here.
+ */
+export const LEAN_WEIGHT = {
+  toward: 'Lean toward · {reach}',
+  away: 'Lean away · {reach}',
+  /** Forecast, then price, then what the mark on the weight means. */
+  desc: '{forecast} Costs {cost} {sphere} essence, paid now whatever {name} chooses. Mostly tests {reach}: {kind}.',
+  /** Added while a wrong press can be taken back. */
+  undo: ' Lift it within a day to get the essence back.',
+  held: 'Your weight · {reach}',
+  heldRefund: '{line} Press to lift it and get the {cost} {sphere} essence back. After a day it is spent.',
+  heldSpent: '{line} Press to lift it. The essence is spent.',
+} as const;
+
+/** What a road that mostly tests each Reach is about, in a few plain words. */
+export const LEAN_REACH_KIND: Readonly<Record<ReachDomain, string>> = {
+  iron: 'fights and force',
+  gold: 'trade and wealth',
+  shadow: 'stealth and secrets',
+  veil: 'magic and the unseen',
+  heart: 'people and bonds',
+  eye: 'watching and finding out',
+  stone: 'craft and endurance',
+  star: 'faith and rites',
 };
 
 /** While a lean is held — it waits for its road, up to `CROSSROADS_HOLD_MAX_TICKS` (THR-2188). */
@@ -77,8 +100,9 @@ export const OUTCOME_TOAST = {
   lapsed_unavailable: "Your lean finds nothing to hold: {road} is gone from {name}'s road.",
 } as const;
 
-/** Lifting a held lean (no refund). */
+/** Lifting a held lean past the grace, and inside it (`CROSSROADS_LIFT_GRACE_TICKS`). */
 export const LIFT_TOAST = 'You lift your hand from {name}.';
+export const LIFT_TOAST_REFUNDED = 'You lift your hand from {name}. The essence returns.';
 
 /** Refusal reasons `placeCrossroadsLean` returns, in plain words. */
 export const LEAN_REFUSAL: Record<string, string> = {
@@ -130,12 +154,8 @@ export const CROSSROADS_ANSWER_DEFAULT = {
   resisted: '{name} keeps to their own road.',
 } as const;
 
-/** The row's controls (THR-1928). Arm-then-fire: a lean button arms, "Lean" fires (Law 48). */
+/** The one control left in words: lifting a lean whose road is no longer on the row. */
 export const CROSSROADS_CONTROLS = {
-  toward: 'Lean toward',
-  away: 'Lean away',
-  fire: 'Lean',
-  cancel: 'Not now',
   lift: 'Lift your hand',
 } as const;
 
@@ -157,12 +177,12 @@ export const CROSSROADS_TORN_BADGE = {
 /** The road noun when an undertaking's template cannot be named. */
 export const CROSSROADS_UNNAMED_WORK_NOUN = 'a work nearby';
 
-/** Fill `{name}` / `{road}` / `{chosen}` / `{sphere}` slots. A missing value leaves no brace behind. */
+/** Fill the named slots. A missing value leaves no brace behind. */
 export function fillCrossroadsLine(
   line: string,
-  slots: { name?: string; road?: string; chosen?: string; sphere?: string },
+  slots: Partial<Record<'name' | 'road' | 'chosen' | 'sphere' | 'reach' | 'kind' | 'cost' | 'forecast' | 'line', string>>,
 ): string {
-  return line.replace(/\{(name|road|chosen|sphere)\}/g, (_m, key: keyof typeof slots) => slots[key] ?? '');
+  return line.replace(/\{(name|road|chosen|sphere|reach|kind|cost|forecast|line)\}/g, (_m, key: keyof typeof slots) => slots[key] ?? '');
 }
 
 /**
@@ -170,14 +190,10 @@ export function fillCrossroadsLine(
  * and beside the map, so the roads can be seen where they lead and leaned on from there.
  */
 export const CROSSROADS_MAP_PANEL = {
-  /** Under the heading, once: what the panel is for. */
-  hint: 'You cannot walk a mortal anywhere. Pick a road to lean them toward it.',
   fold: 'Fold',
   unfold: 'Show the roads',
   /** A road with no place on the map. */
   unplaced: 'no place on the map',
   /** Before a place name. */
   at: 'at',
-  /** The tile the held lean rests on. */
-  marked: 'your hand rests here',
 } as const;

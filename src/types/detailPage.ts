@@ -2,6 +2,7 @@
  * Detail page type system — settles the contract for THR-301 Phase E implementation.
  * Design: Docs/plans/2026-05-06-detail-page-data-model.md
  */
+import type { ReachDomain } from './traits';
 import type { ProseLayer } from './prose';
 import type { AnyRef } from './contentRef';
 import type { WorldRef } from './worldRef';
@@ -408,37 +409,50 @@ export interface CardTile {
   offers?: CardActOffer[];
   /** THR-1928 (additive): the tile the held act rests on (the leaned road). */
   marked?: boolean;
+  /** The weight resting here, on the marked tile. */
+  heldWeight?: CardHeldWeight;
 }
 
 /**
- * THR-1928 — one arm-then-fire offer on a tile: the button that arms it, then what the
- * armed strip says before paying (Law 17) — the forecast word, the price as pips (Law 15)
- * and the confirm sentence.
+ * One lean a tile offers, drawn as a weight on the tile's balance (`LeanBalance`): one
+ * press pays and places it. What it costs, does and is about is in the hover.
  */
 export interface CardActOffer {
   /** The tile's position in the strip's source list (the Crossroads option index) — display only. */
   optionIndex: number;
   /**
-   * The road this offer acts on, by identity (review-gate round 1): arming and firing key on
-   * it, never on the position, so a reading rewritten while a tile is armed can never re-point
-   * the strip — or the spend — at a different road.
+   * The road this offer acts on, by identity (review-gate round 1): firing keys on it, never
+   * on the position, so a reading rewritten under the pointer can never re-point the spend.
    */
   road: { family: 'encounter' | 'strategic_action'; templateId: string; targetId: string | null };
   direction: 'toward' | 'away';
-  /** The arming button's word: "Lean toward". */
+  /** The Reach the road mostly tests: the mark the weight wears. */
+  reach: ReachDomain;
+  /** How far the beam tips under the pointer: the forecast, as an angle. */
+  tip: LeanTip;
+  /** The hover's heading and body; the heading is also the control's spoken name. */
   label: string;
-  labelTooltipId?: string;
-  /** The forecast line read before paying: "It may tip Kael." */
-  forecast: string;
-  forecastTooltipId?: string;
-  /** The confirm sentence; names the pool, never the price numeral. */
-  confirm: string;
-  /** The price after Dominion, drawn as pips. */
+  desc: string;
+  /** The price after Dominion. */
   cost: number;
-  /** The sphere it is paid in (tints the armed strip). */
+  /** The pool it is paid from. */
   sphere: string;
-  /** Null when it can be paid; else the reason the fire button is dimmed with (Law 25). */
+  /** Null when it can be placed; else why not — the hover says it and the weight dims (Law 25). */
   blockedReason: string | null;
+}
+
+/** `full` likely turns them, `half` may, `slight` will not be enough. */
+export type LeanTip = 'full' | 'half' | 'slight';
+
+/** The weight resting on a tile's balance. Pressing it lifts it. */
+export interface CardHeldWeight {
+  direction: 'toward' | 'away';
+  reach: ReachDomain;
+  sphere: string;
+  /** Essence that comes back if it is lifted now; 0 once it is spent for good. */
+  refund: number;
+  label: string;
+  desc: string;
 }
 
 /** THR-1928 — the act strip a cards section may carry (the Crossroads row). */
@@ -449,10 +463,10 @@ export interface CardsActStrip {
   subjectId: string;
   /** A sentence under the label (the settledness line), its key word explaining itself. */
   intro?: SentencePart[];
-  /** The fire / disarm words: "Lean" / "Not now". */
-  fireLabel: string;
-  cancelLabel: string;
-  /** While an act is held: the held line and the one control that lifts it. */
+  /**
+   * An act is held on a road no tile shows any more: its line and the control that lifts
+   * it. While a tile shows the road, the weight on that tile is both.
+   */
   held?: { line: string; liftLabel: string; liftTooltipId?: string };
 }
 
