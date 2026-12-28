@@ -245,6 +245,8 @@ export function needsYouNewsTooltipDesc(keepWords: string): string {
 
 /** The named pause on the time status line (§ F4): "paused · {line}". */
 export const NAMED_PAUSE_STATUS = 'paused · {line}';
+/** The status line while a quiet stretch runs faster by itself. */
+export const QUIET_SKIP_STATUS = 'running fast · nothing needs you';
 
 /** Top-bar words (§ F3). Every control keeps its word; only reveal gates hide an item. */
 export const TOP_BAR_WORDS = {

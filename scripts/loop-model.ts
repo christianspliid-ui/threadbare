@@ -65,6 +65,8 @@ export const MEASURED = {
   doomFedPerTick: ECONOMY.doomFedPerTick,
   /** Chapters (stories that asked the player) in an age: 29, 26, 29; and 31, 25, 28. */
   chaptersPerAge: 28,
+  /** Times the clock would stop for an idle held mortal in an age (threshold 4, six apart): 7, 6, 7. */
+  idleStopsPerAge: 6.7,
   /** Steps that asked the player in one chapter: 59/29, 51/26, 55/29. */
   stepsPerChapter: 1.95,
   /** Chapters by season, spring to winter: [7,11,9,2], [3,10,10,3], [5,12,8,4]. */
@@ -206,6 +208,8 @@ export function buildLoops(): Loop[] {
       note: `a player who does nothing still holds the claim card on day ${((LESSON_MOVE_IDLE_TICKS + LESSON_CLAIM_IDLE_TICKS) / TICKS_PER_DAY).toFixed(0)} (the band is that against day ${POLICIES.standard.firstClaimDay}, where the standard game makes its first claim: an idle player may be a day behind it); one who plays gets each lesson as the last is done. Tending to flower is summer's payoff, not a lesson.` },
     { id: 'map-move', name: 'The map move', parent: 'season', turn: 'A closed chapter holds the clock for a move on the map when the move is new or matters: the first of its kind, a rival at a held place, a story headed outside the circle.', perAge: GOD_MOVE_ASKS_PER_SEASON * 4, perParent: GOD_MOVE_ASKS_PER_SEASON, want: [1, 3], levers: 'GOD_MOVE_ASKS_PER_SEASON, GOD_MOVE_ASKS_ENABLED, GOD_MOVES_SHOWN', from: 'code',
       note: `at most ${GOD_MOVE_ASKS_PER_SEASON} holds a season, ${GOD_MOVE_ASKS_PER_SEASON * 4} an age, of the ${chapters} chapters; the marks stand on the map after every chapter without stopping it. The hours above already count a minute of map time for every chapter.` },
+    { id: 'idle-stop', name: 'A mortal stands idle', parent: 'season', turn: 'A held mortal with nothing to do for a third of a day stops the clock, once per spell.', perAge: MEASURED.idleStopsPerAge, perParent: MEASURED.idleStopsPerAge / 4, want: [1, 3], levers: 'IDLE_STOP_TICKS, IDLE_STOPS_APART_TICKS', from: 'play',
+      note: 'more than three a season and time no longer runs by itself between stories; under one and an idle mortal goes unseen. Rises with mortals held.' },
     { id: 'wear', name: 'A loss wears off', parent: 'season', turn: 'A lost story wears a mortal; a quiet season mends one loss.', perAge: 0, perParent: (LOSS_WEAR_PER_LOSS / LOSS_WEAR_EASE_PER_TICK) / seasonAvg, want: [0.7, 1.3], levers: 'LOSS_WEAR_PER_LOSS, LOSS_WEAR_EASE_PER_TICK', from: 'code' },
     { id: 'lost', name: 'Mortals lost', parent: 'age', turn: 'A run of losses ends a mortal\'s story in grief, madness or death.', perAge: 3 * MEASURED.mortalsLostShare, perParent: MEASURED.mortalsLostShare, want: [0.25, 0.34], levers: 'LOSS_WEAR_PER_LOSS, LOSS_WEAR_HEAL_PER_WIN, STORY_ENDING_*', from: 'play',
       note: 'five of eighteen in six games (0, 0, 1, 1, 1, 2), none of them the First. A loss wears a fifth of the bar, a win mends a quarter of that, and the second loss carried is the first that can end the story.' },

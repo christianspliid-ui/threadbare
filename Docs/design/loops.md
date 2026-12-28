@@ -3,6 +3,9 @@ system: Loops and pacing
 read_when: you change how often something happens, how long it lasts, or what stops the clock
 code:
   - src/data/loop-shape.ts
+  - src/data/world-clock-content.ts
+  - src/engine/views/worldClock.ts
+  - src/components/Game/hooks/useWorldStops.ts
   - scripts/loop-model.ts
   - src/data/game-config.ts
   - src/data/attention-constants.ts
@@ -20,11 +23,11 @@ code:
 
 Every repeating thing in the game should turn a known number of times inside the thing that contains it. Christian, 2026-12-22: "align all the loops in the game within the full game loop of one playthrough ... the big loop, then another loop that maybe can run 3 times within the larger loop, and other loops that can run within those."
 
-The frame is four nested loops: **step** inside **chapter** inside **season** inside **age** (the table is in the index). A new system must say which of the four it hangs on and how many times it turns there. A loop that turns once an age is an event, not a loop; a loop that would need two ages to complete does not exist for the player.
+The frame is four nested loops: **step** inside **chapter** inside **season** inside **age** (the table is in the index). A new system must say which of the four it hangs on and how many times it turns there. A loop that turns once an age is an event; one that needs two ages does not exist for the player.
 
 ## How it connects
 
-- **The clock.** Time runs by itself and stops for every moment that asks for you (the Stellaris model). A tick is two world hours, twelve make a day, an age is about thirty days.
+- **The clock.** Time runs only while nothing needs the player. It stops for a scene, an offer or gift that comes to wait, a held mortal idle for a third of a day, a rival's harm to a held place, a new map move and the god's arrival, and says why. A quiet stretch runs faster; fresh news slows it (builder's reading). A tick is two world hours, twelve make a day, an age is about thirty days.
 - **The Doom is the age's length.** Failures feed it, so its clock is set longer than the year. Anything that makes mortals fail more often shortens the game. See age-and-winning.
 - **Seasons are read off the Doom**, and the First's journey stages share the same marks (Call, Trials, Crisis, Ordeal, Return). Rungs, binding offers and the First's own chapters are timed to land inside those stages.
 - **Chapters are the god's attention.** One story is open at a time, and chapters start at one pace shared by every mortal held (the chapter clock), so more mortals means each one's story comes round less often, not a faster game.
@@ -38,13 +41,15 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 - 2026-12-11, decision card: "One year is one age". The god's seasons and the world's calendar are one calendar, following the First's journey.
 - 2026-12-11: game size is the First's full arc and the god's four seasons, within four casual human hours.
 - 2026-12-17, decision card: "One real decision per chapter" for the map time between two stories. Rejected: "Only a breath" and "A full strategy layer".
-- 2026-12-17: the larger map game comes later by scale: "at some point we should be able to scale the game map size up with maybe the amount of AI opponents and civilizations in play". Design loops so they hold at any map size.
+- 2026-12-17: the larger map game comes later by scale: "at some point we should be able to scale the game map size up with maybe the amount of AI opponents and civilizations in play". Loops must hold at any map size.
+- 2026-12-28: "we only want the time to go when nothing is happening ... skip through those idle turns, but we don't want the game to skip through important things"; pause "anytime a primary character is idling"; and it must be "very easy to see that time is going".
 - 2026-12-22: loops are aligned by a model, then tweaked: "You are allowed to add more content, tweak variables, change game systems."
 
 ## Levers
 
 - Age length: `DEFAULT_DOOM_TICKS`, `TICKS_PER_DAY` (`src/data/game-config.ts`, `src/data/attention-constants.ts`).
 - Seasons and journey stages: `JOURNEY_CALL_PHASE_END`, `JOURNEY_TRIALS_PHASE_END`, `JOURNEY_CRISIS_PHASE_END`, `JOURNEY_ORDEAL_PHASE_END`.
+- Stops and the quiet skip: `IDLE_STOP_TICKS`, `IDLE_STOPS_APART_TICKS`, `QUIET_SKIP_AFTER_TICKS`, `QUIET_SKIP_FACTOR`, and an `_ENABLED` switch each.
 - The chapter clock: `ONE_CHAPTER_CLOCK`, `CHAPTER_SPACING_TICKS`, `STORY_BREATH_MIN_TICKS`, `STORY_BREATH_MAX_TICKS` (`src/data/loop-shape.ts`).
 - The First's own chapters: `THREAD_ANSWER_DELAY_TICKS`, `THREAD_CLOSE_DELAY_TICKS`, `THREAD_AFTER_DELAY_TICKS`.
 - Binding offers: `COMPANION_FIRST_OFFER_MIN_BOND_TICKS`, `COMPANION_OFFER_GAP_TICKS`, `BINDING_OFFERS_END_AT_DOOM`.
@@ -60,7 +65,7 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 
 ## Open
 
-- Two loops are off in the model: mortals lost (about 1 in 18 against the target of a quarter to a third) and the interface's arrival (the last panels come in winter or not at all).
+- The interface's last panels arrive in winter or not at all.
 - Spring is thin where the First must walk far (3 to 7 chapters in three worlds).
 - A return planted after about day 16 still lands after the First's Return.
 - Human minutes per stop are a guess until Christian is timed.

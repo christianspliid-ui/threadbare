@@ -191,6 +191,7 @@ export type TraceCategory =
   | 'offering.taken' // THR-1811: the god took one up and paid in earned essence
   | 'offering.passed' // THR-1811: let pass, expired, or a failed choice
   | 'clock.first_run' // THR-1716: the clock ran for the first time this session
+  | 'clock.stopped' // the clock stopped by itself for something that needs the player
   | 'rarity_graduation'
   | 'rarity_importance'
   | 'divine_proximity_phase'
@@ -1290,6 +1291,7 @@ export const TRACE_CATEGORIES: TraceCategory[] = [
   'offering.taken',
   'offering.passed',
   'clock.first_run',
+  'clock.stopped',
   // Reach signature: Iron / Warhost (THR-550)
   'ascendant.signature.warhost',
   // Reach signature: Veil / Rend the Gate (THR-551)
@@ -6432,6 +6434,7 @@ export type TraceEntry =
   | OfferingTakenTrace
   | OfferingPassedTrace
   | ClockFirstRunTrace
+  | ClockStoppedTrace
   // World-minted ambitions (THR-726)
   | AmbitionMintedTrace
   // Agent residence (THR-822)
@@ -6932,6 +6935,12 @@ export interface BeatSettledAsPlayedTrace extends TraceBase {
 export interface ClockFirstRunTrace extends TraceBase {
   category: 'clock.first_run';
   source: 'bond_release' | 'play_control' | 'hotkey' | 'debug';
+}
+
+/** Trace: the clock stopped by itself (`useWorldStops`): a held mortal idle, an offer waiting, or harm to a held place. */
+export interface ClockStoppedTrace extends TraceBase {
+  category: 'clock.stopped';
+  cause: 'idle' | 'offer' | 'harm';
 }
 
 /** Trace: a location's resource crossed a stock tier boundary. THR-615 */

@@ -398,6 +398,21 @@
       ],
       "said": "Asked which of three things the agent players hit to fix (one was \"I never did anything on the map except wait\"): \"Y\" to all three.",
       "verdict": null
+    },
+    {
+      "build": "time stops when it matters",
+      "date": "2026-12-28",
+      "commit": null,
+      "changed": [
+        "You can see whether time runs: a gold line along the top of the map fills once a day while it does, and when it stops the line goes pale, the map dims and a card says why, with \"Go on\".",
+        "Time stops by itself when a mortal you hold has had nothing to do for a third of a day, when an offer or gift comes to wait, and when a rival harms a place you hold, on top of the scenes, map moves and arrivals that already stopped it.",
+        "Quiet stretches run four times faster and drop back to your own speed when there is something to read."
+      ],
+      "aimed": [
+        "agent-verdict"
+      ],
+      "said": "Asked for it: \"we only want the time to go when nothing is happening\"; \"very easy to see that time is going\"; pause \"anytime a primary character is idling\".",
+      "verdict": null
     }
   ]
 }

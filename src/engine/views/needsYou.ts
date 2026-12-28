@@ -183,6 +183,10 @@ export interface NeedsYouNamedPause {
   line: string;
   hex: { col: number; row: number } | null;
   tick: number;
+  /** The held mortal the clock stopped for: the row opens them. */
+  agent?: { id: string; name: string };
+  /** Another row already says this: the pause adds none of its own. */
+  covers?: NeedsYouProducerId;
 }
 
 /**
@@ -371,7 +375,14 @@ export const NEEDS_YOU_PRODUCERS: readonly NeedsYouProducer[] = [
     order: 3,
     rows: (src) => {
       const p = src.namedPause;
-      if (!p) return [];
+      if (!p || p.covers) return [];
+      if (p.agent) {
+        return [{
+          id: 'named_pause', producer: 'named_pause', group: 'waiting', icon: 'pause',
+          line: p.line, tooltip: p.line, opens: 'subject', action: NEEDS_YOU_WORDS.open, after: false, tick: p.tick,
+          navigationTarget: { kind: 'agent', agentId: p.agent.id },
+        }];
+      }
       return [{
         id: 'named_pause', producer: 'named_pause', group: 'waiting', icon: 'pause',
         line: p.line, tooltip: p.line,
