@@ -26,6 +26,11 @@ export const STORY_MARKER_CONSTANTS = {
   MAX_SCENES: 6,
   /** What an open scene's mark says under its name (the Stage's own wait word). */
   OPEN_CAPTION: 'waits for you',
+  /**
+   * An open scene on a fuse does not wait: it plays out alone at its deadline. Said so the
+   * mark is true (agent rounds 14 and 15: a story that "waits for you" broke untold).
+   */
+  FUSED_CAPTION: 'plays out alone within the day',
 } as const;
 
 export type StorySceneState = 'open' | 'resolved';
@@ -86,7 +91,9 @@ export function buildStoryScenes(
       hexCol: source.hexCol as number,
       hexRow: source.hexRow as number,
       title: source.encounterName,
-      caption: scene.open ? STORY_MARKER_CONSTANTS.OPEN_CAPTION : outcomeBandWord(source.outcomeBand),
+      caption: scene.open
+        ? (scene.open.autoResolveTick != null ? STORY_MARKER_CONSTANTS.FUSED_CAPTION : STORY_MARKER_CONSTANTS.OPEN_CAPTION)
+        : outcomeBandWord(source.outcomeBand),
       notificationId: scene.open ? source.id : null,
       agentId: source.agentId,
       agentName: source.agentName,
