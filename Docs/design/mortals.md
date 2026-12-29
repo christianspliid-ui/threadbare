@@ -55,7 +55,7 @@ A game holds three to six mortals. The First is the main character: a game is he
 ## Levers
 
 - Wear and endings: `LOSS_WEAR_PER_LOSS`, `LOSS_WEAR_HEAL_PER_WIN`, `LOSS_WIN_RESTORES_QUINTESSENCE`, `STORY_ENDING_BELOW_RATIO`, `STORY_ENDING_MAX_CHANCE`, `STORY_ENDING_FIRST_CHANCE_MULT`, `CHORES_WEAR_MORTALS` (`src/engine/lossWear.ts`). `QUIET_DEATH_SPARES_HELD` keeps a held mortal from dying off screen.
-- Leaning: the `CROSSROADS_LEAN_*` prices and pulls; `CROSSROADS_LIFT_GRACE_TICKS`, how long a lifted lean is refunded.
+- Leaning: `CROSSROADS_LEAN_*` prices, pulls; `CROSSROADS_LIFT_GRACE_TICKS`; `LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT`.
 - Binding: `COMPANION_COURT_MAX`, `COMPANION_COST_PER_BOUND`, `COMPANION_OFFER_SIZE`, and the offer timing named in loops.
 - Thread tiers: `TIER_PROMOTION_THRESHOLDS`, `ESSENCE_PER_THREAD_BY_TIER`. Apotheosis: `ASPECT_ELIGIBILITY_TICKS`, `ASPECT_REOFFER_COOLDOWN_TICKS`.
 - The First's chapters: `src/data/encounters/first-thread-shared.ts`.

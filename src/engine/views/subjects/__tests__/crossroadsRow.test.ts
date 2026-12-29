@@ -158,7 +158,7 @@ describe('the row words the reading (plan § UI pillar)', () => {
 
   it('an unpayable price dims the weight with its reason (Law 25)', () => {
     const s = buildCrossroadsSection(makeState({ pool: 0 }), KAEL)!;
-    expect(s.tiles[1].offers?.[0].blockedReason).toBe('Not enough Life essence.');
+    expect(s.tiles[1].offers?.[0].blockedReason).toBe('No pool holds enough essence.');
   });
 
   it('a held lean: the weight rests on its road, the others stay on show and say why not', () => {
