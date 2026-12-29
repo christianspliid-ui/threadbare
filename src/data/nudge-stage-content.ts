@@ -826,6 +826,8 @@ export const NUDGE_ODDS_DIFFICULTY_LINE = (difficultyWord: string, actorName?: s
   `The test itself is ${difficultyWord.toLowerCase()}${actorName ? `; the odds weigh it against ${actorName}'s skill` : ''}.`;
 /** Beside the bar's odds when the staged cards leave the odds where they were. */
 export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
+/** The same line when the chance already stands at its ceiling: it gives the reason (agent round 15: +12 cards paid for, "does not move the odds", no why). */
+export const NUDGE_BAR_ODDS_AT_CEILING = 'the odds are already as high as they go, so your cards add nothing to them';
 /** Heads the reach mark in the scene's title row: what this step tests. */
 export const NUDGE_HEADER_TEST_LABEL = 'Tests';
 /** Heads the first half of the stakes sentence: what the mortal is trying to do. */

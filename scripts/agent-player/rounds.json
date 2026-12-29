@@ -613,6 +613,63 @@
           ]
         }
       ]
+    },
+    {
+      "round": 15,
+      "date": "2026-12-29",
+      "build": "The gift opens by itself, a move's stop has its button, upkeep as a sum, a stop says what waits, a lean pays from another pool",
+      "commit": "552ab36",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-no",
+          "reached": "Summer of year 1 with Ondra and Gerrit, two scenes won and three lost, Legend 2/18, Dominion 1/12",
+          "best": "The Star Pilgrim: \"You could have tried it yourself and been wrong. Thank you.\"",
+          "worst": "Keep the Night Watch: a new mortal lost his first scene after \"your hand lifts the odds\" and stood at 27% to die.",
+          "wouldQuit": "At Keep the Night Watch, with Mind at 10 of 50 and the Mandate hover saying Doom wins at this pace.",
+          "findings": [
+            "Three losses after \"your hand lifts the odds\"; she cannot tell why she loses",
+            "A +12 card that cost essence \"does not move the odds\"",
+            "The play bar covers the bottom row of the cards",
+            "The Grain Does Not Come waited on the map, then broke with nothing told",
+            "Binding asked 10 Energy essence, a pool she has never seen",
+            "Gerrit is a headman in the story, a barbarian in the art and Elder on the bind card",
+            "Time held 11 times; three with one button"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Thorne and Bael, five scenes won and none lost, Legend 5/18, Dominion 1/12",
+          "best": "The Infiltrator's Approach into Road of Trials: the systems and the writing were visibly the same thing.",
+          "worst": "One click on Needs you set off six full-screen moments in a row, ending in a gift card with missing art.",
+          "wouldQuit": "Mild, at the end of that chain: about 30 seconds of free map time in 100 actions.",
+          "findings": [
+            "Play your hand swallowed his first click four times because the button moves when a card is selected",
+            "The exact odds showed once (74 in 100) and not on a Fated step",
+            "Legend counts only stories with a card played, so a sure thing asks for a pointless card",
+            "The pause button's click only showed its tooltip; Space paused",
+            "The second binding hand is eight cards with one picture and no stakes",
+            "Binding asked 10 Chaos essence, a pool never shown"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Summer of year 1 with Mirael and Oda, three scenes won and three lost, Legend 3/18, Dominion 2/12",
+          "best": "Warlord's Tribute: \"'I'd have three conditions.' 'You can have one,' said Mirael.\"",
+          "worst": "The Carved Peg: every card played on both steps, told \"your cards turned this\", then lost on a half pie.",
+          "wouldQuit": "At the second eight-card binding hand, all with the same picture, right after two losses.",
+          "findings": [
+            "Lost three of three second steps on a half pie; stopped trusting the odds mark",
+            "Three cards showing +12, +12, +14 would cost 11 Force and not move the odds",
+            "A move is open with Aim it was the best-explained moment in the game",
+            "Time held 11 times in 60 map actions; it felt paused by default",
+            "The land panel opened by itself and its close button took two clicks",
+            "Aftermath rows overlap and the play bar cuts the cards' numbers"
+          ]
+        }
+      ]
     }
   ]
 }
