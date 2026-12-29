@@ -413,6 +413,21 @@
       ],
       "said": "Asked for it: \"we only want the time to go when nothing is happening\"; \"very easy to see that time is going\"; pause \"anytime a primary character is idling\".",
       "verdict": null
+    },
+    {
+      "build": "the night of sixteen builds",
+      "date": "2026-12-29",
+      "commit": null,
+      "changed": [
+        "Legend counts every scene a held mortal wins with your hand in it (a third of scenes never counted before), so the target is 18; a mortal's death is the headline of its scene.",
+        "Cards say how much they add, the god's cast shows its odds, binding no longer drains the pool story cards need, and a held mortal is not cast in another mortal's scene.",
+        "The clock stops less: no stop for a one-button gift, no fast running while something waits, and an open move's stop has a button that does the move. Sums replace adjectives for a Scar and for a place's upkeep."
+      ],
+      "aimed": [
+        "agent-verdict"
+      ],
+      "said": "Asked for it: \"merge all and keep improving the game until you run out of tokens. keep iterating, merging etc. dont stop. take it forward towards the vision\". No word on how it plays yet.",
+      "verdict": null
     }
   ]
 }
