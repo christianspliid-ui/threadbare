@@ -279,6 +279,30 @@ describe('one person, one slot (THR-2170)', () => {
   });
 });
 
+describe('a held mortal fills no role in another scene', () => {
+  it('passes over the scholar the god holds and binds someone else', () => {
+    const base = getUnifiedTemplateById('cg.quest.gate_duty')!;
+    const template = {
+      ...base,
+      id: 'test.one_scholar',
+      supportBundle: [{
+        kind: 'actor' as const, key: 'scholar_one', delivery: 'lazy-materialize-on-trigger' as const,
+        persistence: 'scene-only' as const, reuseNpcRoles: ['scholar'], supportRole: 'first_scholar',
+        spawnNpcRole: 'civilian', spawnName: 'scholar_one',
+      }],
+    } as UnifiedActionTemplate;
+    const graph = new WorldGraph();
+    graph.addNode({ id: 'loc_town', type: 'location', name: 'Mock Town', properties: { locationSubtype: 'town' } });
+    addIndividual(graph, 'scholar_0', 'Shiaru', 'scholar', 'loc_town');
+    graph.addNode({ id: 'god', type: 'actor', name: 'Vara', properties: { actorType: 'ascendant' } });
+    graph.addEdge({ id: 'thread_0', type: 'thread', source: 'god', target: 'scholar_0', properties: {} });
+    const state = { ...makeState(graph), ascendantId: 'god' } as GameState;
+    const bound = prepareEncounterSupportBundle(state, template, 'loc_town').find(b => b.key === 'scholar_one');
+    expect(bound?.nodeId).toBeDefined();
+    expect(bound?.nodeId).not.toBe('scholar_0');
+  });
+});
+
 describe('default family support bundles (THR-698)', () => {
   function makeSettlementGraph(): WorldGraph {
     const graph = new WorldGraph();
