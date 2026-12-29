@@ -33,6 +33,12 @@ describe('buildStoryScenes', () => {
     });
   });
 
+  it('says a scene on a fuse plays out alone instead of waiting', () => {
+    const [mark] = buildStoryScenes([notif({ hexCol: 1, hexRow: 2, autoResolveTick: 18 })], 12);
+    expect(mark.state).toBe('open');
+    expect(mark.caption).toBe('plays out alone within the day');
+  });
+
   it('folds the steps of one scene into one mark', () => {
     const scenes = buildStoryScenes([
       notif({ id: 's0', stepIndex: 0, resolved: true, createdTick: 10 }),
