@@ -60,6 +60,8 @@ describe('evaluateCardOnTarget', () => {
   it('a person card lands on a person, never on a place', () => {
     const state = world();
     expect(evaluateCardOnTarget(state, WHISPER, { kind: 'agent', id: 'shutash' }).state).toBe('castable');
+    // The god's own cast rolls too: a castable verdict carries the odds the Cast button shows.
+    expect(evaluateCardOnTarget(state, WHISPER, { kind: 'agent', id: 'shutash' }).forecastTier).toMatch(/^(doomed|perilous|uncertain|favorable|fated)$/);
     expect(evaluateCardOnTarget(state, WHISPER, { kind: 'location', id: 'quarter' }).state).toBe('not_a_target');
     expect(evaluateCardOnTarget(state, WHISPER, { kind: 'hex', id: '3,4' }).state).toBe('not_a_target');
   });
