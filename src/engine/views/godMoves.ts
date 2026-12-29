@@ -31,6 +31,7 @@ import {
   GOD_MOVE_ASKS_PER_SEASON,
   GOD_MOVE_ASK_LINE,
   GOD_MOVE_ASK_LINE_WALK,
+  GOD_MOVE_ASK_WALK_WHY,
   GOD_MOVE_CARD,
   GOD_MOVE_CLAIMS_SHOWN,
   GOD_MOVE_HOVER,
@@ -88,6 +89,8 @@ export interface GodMoveVM {
   hover: string;
   /** The mark's accessible name. */
   what: string;
+  /** For a walk: who goes and why, said after the clock's line. */
+  askWhy?: string;
   /** A walk to where a held mortal's story is: the one walk worth holding the clock for again. */
   towardStory?: boolean;
   score: number;
@@ -226,6 +229,7 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
         price: null, paySphere: null,
         hover: fill(toRoadEnd ? GOD_MOVE_HOVER.walk : GOD_MOVE_HOVER.walkStands, { place, mortal: m.name, hexes: hexWords(beyond), scale: CIRCLE_HAND_SCALE }) + GOD_MOVE_HOVER.pressWalk,
         what: `walk to ${place}`,
+        askWhy: fill(toRoadEnd ? GOD_MOVE_ASK_WALK_WHY.walk : GOD_MOVE_ASK_WALK_WHY.walkStands, { mortal: m.name }),
         towardStory: !!m.journey?.purpose,
         score: toRoadEnd ? GOD_MOVE_SCORE.walk + (m.journey?.purpose ? 1 : 0) : GOD_MOVE_SCORE.walkStands,
         reasons: [toRoadEnd ? GOD_MOVE_REASON.walk : GOD_MOVE_REASON.walkStands],
@@ -285,6 +289,7 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
       price: null, paySphere: null,
       hover: fill(GOD_MOVE_HOVER.walkToClaim, { ...slots(place, near.node.id), hexes: hexWords(near.away) }) + GOD_MOVE_HOVER.pressWalk,
       what: `walk to ${place}`,
+      askWhy: fill(GOD_MOVE_ASK_WALK_WHY.walkToClaim, { card: card.name }),
       score: (pays ? GOD_MOVE_SCORE.walkToClaim : GOD_MOVE_SCORE.walkToClaimReach) - near.away * 0.01,
       reasons: [GOD_MOVE_REASON.walkToClaim],
     });
@@ -405,7 +410,7 @@ export function stepGodMoveAsk(state: GameState, moves: GodMovesVM): GodMoveAskS
     ask: best,
     why,
     line: best.kind === 'walk' || best.price == null
-      ? fill(GOD_MOVE_ASK_LINE_WALK, { place: best.name })
+      ? fill(GOD_MOVE_ASK_LINE_WALK, { place: best.name }) + (best.askWhy ?? '')
       : fill(GOD_MOVE_ASK_LINE, { what: best.what, price: best.price }),
   };
 }

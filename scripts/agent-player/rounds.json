@@ -445,6 +445,62 @@
           ]
         }
       ]
+    },
+    {
+      "round": 12,
+      "date": "2026-12-29",
+      "build": "Fewer empty stops, a death as headline, cards that say how much they add",
+      "commit": "87471ec",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Ondra, Ivo Renn and Callista, four scenes won and three lost, Legend 4/18",
+          "best": "The Star Pilgrim: \"You could have tried it yourself and been wrong. Thank you.\"",
+          "worst": "Tend the Shrine with Mind at 4 of 55: three of four cards greyed out, and a loss.",
+          "wouldQuit": "At Tend the Shrine: binding Callista for 20 Mind decided the next two stories and nothing warned her.",
+          "findings": [
+            "Binding a third mortal for 20 Mind left 4 for story cards; Spirit and Time sat full and unused",
+            "Favorable lost twice and she stopped trusting the word",
+            "Time stopped 4 times on the map: two one-button gifts, two open moves she did not understand",
+            "Ivo Renn has a letter for a portrait and she cared about him less",
+            "Named men and women are called they, and two mortals took the thread with the same sentence",
+            "One loss gave Ivo four red rows and a 25% warning in one screen"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Thorne and Maren Quill, three scenes won and one lost, Legend 3/18",
+          "best": "The Third Bolt: the gate from his first scene came back as the hanged gatekeeper's daughter.",
+          "worst": "Binding Maren: five screens in a row, then a second memory choice after Return to the world.",
+          "wouldQuit": "Soft, at the second memory choice with no stated effect; he would have started clicking through unread.",
+          "findings": [
+            "Place Thread cost 15, showed Odds: Perilous with no hover, and nothing visible changed",
+            "Path, memories and lean are permanent choices with no stated effect",
+            "Borrowed Time does not say how much sooner the Doom comes",
+            "Cards won from stories never show in Your cards",
+            "Show on a walk move panned the camera into empty black",
+            "Time stopped 4 times in four days and the world never ran more than about a day"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Mirael and Hesk Morrow, five scenes won and two lost, Legend 4/18",
+          "best": "The Hired Knives: a rival sent them because a god's help was seen around Mirael.",
+          "worst": "Back on the map: a walk move, Mirael weighs, a gift, Doom news and an arrival, five things in a row unchosen.",
+          "wouldQuit": "Soft, at three one-button stops back to back (Leave Your Mark, Acknowledge, your ascendant has arrived).",
+          "findings": [
+            "Time stopped 9 times on the map; two were real decisions and six were one button",
+            "Hesk Morrow is a host whose house burns, then a laborer, a militia leader, a star-reader and the peg's carver",
+            "Hesk's first story opened with 2 Force, every card unaffordable, and was lost badly with a 46% warning",
+            "Two Leans Merciful cards, Favorable, and he leans Ruthless now",
+            "The four ways to win were learned from a hover after 110 actions",
+            "A gift in Needs you could not be opened yet"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -26,7 +26,8 @@ import { resolveAgentHex } from './relocationIntent';
 import { hexDistance } from './delivery';
 import { executeGraphOps } from './graphOpExecutor';
 import { isRoutineChapter } from './chapterArchive';
-import type { SphereName } from '../types/index';
+import { SPHERE_NAMES, type SphereName } from '../types/index';
+import { upkeepSphere } from './upkeepSphere';
 import type { BeatDefinition } from '../types/ascendantBeat';
 import {
   COMPANION_OFFER_SIZE,
@@ -41,6 +42,7 @@ import {
   COMPANION_BEAT_ID,
   COMPANION_COURT_MAX,
   COMPANION_COST_PER_BOUND,
+  BIND_PAYS_FROM_FULLEST_POOL,
   COMPANION_FIRST_OFFER_MIN_SCENES,
   COMPANION_FIRST_OFFER_MIN_BOND_TICKS,
   COMPANION_OFFER_GAP_TICKS,
@@ -395,6 +397,28 @@ export interface CompanionPrice {
   readonly affordable: boolean;
 }
 
+/**
+ * The pool a binding is paid from: the fullest pool outside the god's own spheres when it
+ * holds the price, so story cards keep their essence; else the fullest of all. Pure.
+ */
+export function bindPayingSphere(
+  pool: Partial<Record<SphereName, number>> | undefined,
+  primary: SphereName,
+  secondary: SphereName | undefined,
+  amount: number,
+): SphereName {
+  if (!BIND_PAYS_FROM_FULLEST_POOL || !pool) return primary;
+  let outside: SphereName | null = null;
+  let outsideValue = -Infinity;
+  for (const s of SPHERE_NAMES) {
+    if (s === primary || s === secondary) continue;
+    const v = Number(pool[s]);
+    if (Number.isFinite(v) && v > outsideValue) { outside = s; outsideValue = v; }
+  }
+  if (outside && outsideValue >= amount) return outside;
+  return upkeepSphere(pool, primary);
+}
+
 /** What binding one more mortal costs the god now, and whether the pool holds it. */
 export function companionPrice(
   state: Pick<GameState, 'graph' | 'ascendantId' | 'essencePool'>,
@@ -403,10 +427,11 @@ export function companionPrice(
 ): CompanionPrice | null {
   try {
     const props = state.graph.getNode(state.ascendantId)?.properties as
-      { sphereAlignment?: { primary?: SphereName } } | undefined;
-    const sphere = props?.sphereAlignment?.primary;
-    if (!sphere) return null;
+      { sphereAlignment?: { primary?: SphereName; secondary?: SphereName } } | undefined;
+    const primary = props?.sphereAlignment?.primary;
+    if (!primary) return null;
     const amount = Math.max(1, boundMortalCount(state.graph, state.ascendantId) - discount) * COMPANION_COST_PER_BOUND;
+    const sphere = bindPayingSphere(state.essencePool, primary, props?.sphereAlignment?.secondary, amount);
     return { sphere, amount, affordable: (Number(state.essencePool?.[sphere]) || 0) >= amount };
   } catch {
     return null;

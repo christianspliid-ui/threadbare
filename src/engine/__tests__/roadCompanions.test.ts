@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { WorldGraph } from '../graph';
 import { resetOpCounter } from '../graphOpExecutor';
 import {
+  bindPayingSphere,
   bindRoadCompanion,
   boundMortalCount,
   companionOfferDue,
@@ -246,5 +247,19 @@ describe('when the First is gone before the offer is answered', () => {
     expect(after.pending).toBeNull();
     expect(after.history.at(-1)).toMatchObject({ beatId: COMPANION_BEAT_ID, outcome: 'withdrawn' });
     expect(g.getOutgoingEdges(ASC, 'thread')).toHaveLength(0);
+  });
+});
+
+describe('bindPayingSphere', () => {
+  it('pays from the fullest pool outside the god\'s own spheres when it holds the price', () => {
+    expect(bindPayingSphere({ mind: 24, spirit: 43, time: 39, force: 12 }, 'mind', 'spirit', 20)).toBe('time');
+  });
+
+  it('falls back to the fullest pool of all when no outside pool holds the price', () => {
+    expect(bindPayingSphere({ mind: 24, spirit: 43, time: 9 }, 'mind', 'spirit', 20)).toBe('spirit');
+  });
+
+  it('stays on the primary with no pool to read', () => {
+    expect(bindPayingSphere(undefined, 'mind', 'spirit', 20)).toBe('mind');
   });
 });
