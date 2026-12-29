@@ -18,10 +18,11 @@ import { emitTrace } from './traceBuffer';
 import { computeMaxEssence } from './influence';
 import { canReadIntention } from './intentionReading';
 import { castTargetBand, dominionScaledCost } from './dominion';
-import { REACH_TO_SPHERE, CROSSROADS_ENABLED } from '../data/premonition-constants';
+import { REACH_TO_SPHERE, CROSSROADS_ENABLED, LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT } from '../data/premonition-constants';
 import {
   forecastLean,
   leanBaseCost,
+  leanPayment,
   leanRefund,
   readCrossroadsLean,
   readCrossroadsSnapshot,
@@ -86,7 +87,7 @@ export function placeCrossroadsLean(
   const name = node?.name ?? 'them';
   const refuse = (reason: LeanRefusal, extra: Partial<PlaceLeanResult> = {}): PlaceLeanResult => ({
     success: false, reason, lean: null, essenceCost: 0, baseCost: 0, sphere: null, dominionBand: null, forecast: null,
-    message: fillCrossroadsLine(LEAN_REFUSAL[reason] ?? '', { name, sphere: extra.sphere ? capitalize(extra.sphere) : '' }),
+    message: fillCrossroadsLine(LEAN_REFUSAL[reason === 'unaffordable' && LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT ? 'unaffordableAnywhere' : reason] ?? '', { name, sphere: extra.sphere ? capitalize(extra.sphere) : '' }),
     ...extra,
   });
 
@@ -103,12 +104,14 @@ export function placeCrossroadsLean(
   if (direction === 'away' && snapshot.options[rank].family === 'strategic_action') return refuse('away_on_a_work');
 
   const option = snapshot.options[rank];
-  const sphere = REACH_TO_SPHERE[option.reach];
   const baseCost = leanBaseCost(rank, direction);
   const dominionBand = castTargetBand(state.graph, state.ascendantId, agentId);
-  const essenceCost = dominionScaledCost(baseCost, dominionBand);
+  // The pool that pays is stored on the lean, so a lift refunds the pool that paid.
+  const payment = leanPayment(state, REACH_TO_SPHERE[option.reach], dominionScaledCost(baseCost, dominionBand));
+  const sphere = payment.sphere;
+  const essenceCost = payment.cost;
   const forecast = forecastLean(snapshot, { ...road, direction });
-  if ((state.essencePool[sphere] ?? 0) < essenceCost) {
+  if (!payment.affordable) {
     return refuse('unaffordable', { essenceCost, baseCost, sphere, dominionBand, forecast });
   }
 

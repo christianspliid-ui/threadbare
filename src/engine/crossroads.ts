@@ -40,7 +40,11 @@ import {
   CROSSROADS_HOLD_MAX_TICKS,
   CROSSROADS_LIFT_GRACE_TICKS,
   CROSSROADS_AWAY_WAITS_FOR_REACH,
+  LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT,
+  LEAN_OFF_POOL_SURCHARGE,
 } from '../data/premonition-constants';
+import type { GameState } from '../types/gameState';
+import { CREATION_SPHERE_NAMES } from '../types/index';
 import { BOARD_SCORE_FLOOR } from '../data/strategic-action-constants';
 
 // ─── Shapes ─────────────────────────────────────────────────────
@@ -268,6 +272,41 @@ export function forecastLean(
   const marginWord: LeanForecast = lead >= CROSSROADS_LIKELY_MARGIN ? 'likely' : 'may';
   if (lean.direction === 'toward') return leader.i === targetIdx && leader.s >= floor ? marginWord : 'not_enough';
   return leader.i === targetIdx ? 'not_enough' : marginWord;
+}
+
+/**
+ * The pool a lean is paid from and what it costs there: the reach's own sphere when it holds
+ * the price; else, with {@link LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT}, the binding's order
+ * among creation pools (fullest outside the god's own spheres, else the fullest of its own). One function for the
+ * offer shown and the spend, so they never disagree. Pure.
+ */
+export function leanPayment(
+  state: Pick<GameState, 'graph' | 'ascendantId' | 'essencePool'>,
+  reachSphere: CreationSphereName,
+  cost: number,
+): { sphere: CreationSphereName; cost: number; affordable: boolean } {
+  const pool = state.essencePool as Partial<Record<CreationSphereName, number>> | undefined;
+  const has = (s: CreationSphereName, n: number) => (Number(pool?.[s]) || 0) >= n;
+  if (has(reachSphere, cost) || !LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT) {
+    return { sphere: reachSphere, cost, affordable: has(reachSphere, cost) };
+  }
+  const props = state.graph.getNode(state.ascendantId)?.properties as
+    { sphereAlignment?: { primary?: string; secondary?: string } } | undefined;
+  const primary = props?.sphereAlignment?.primary;
+  if (!primary) return { sphere: reachSphere, cost, affordable: false };
+  const offCost = cost + LEAN_OFF_POOL_SURCHARGE;
+  // Creation pools only: a lean stores its paying pool as a creation sphere.
+  const secondary = props?.sphereAlignment?.secondary;
+  const fullest = (own: boolean): CreationSphereName | null => {
+    let best: CreationSphereName | null = null;
+    for (const s of CREATION_SPHERE_NAMES) {
+      if (s === reachSphere || (s === primary || s === secondary) !== own || !has(s, offCost)) continue;
+      if (best === null || (Number(pool?.[s]) || 0) > (Number(pool?.[best]) || 0)) best = s;
+    }
+    return best;
+  };
+  const other = fullest(false) ?? fullest(true);
+  return other ? { sphere: other, cost: offCost, affordable: true } : { sphere: reachSphere, cost, affordable: false };
 }
 
 /** The lean's price before Dominion: toward climbs a step per rank; away is flat (leader only). */

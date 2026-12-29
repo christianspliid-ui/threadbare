@@ -65,7 +65,7 @@ describe('the Crossroads spend seam (THR-1928)', () => {
   it('a refusal spends nothing and returns its words', () => {
     const { deps, get } = makeDeps(0);
     const r = leanOnRoad(deps, KAEL, FEAST, 'toward');
-    expect(r).toEqual({ ok: false, message: 'Not enough Life essence.' });
+    expect(r).toEqual({ ok: false, message: 'No pool holds enough essence.' });
     expect(get().essencePool.life).toBe(0);
     expect(get().graph.getNode(KAEL)?.properties.crossroadsLean).toBeUndefined();
   });

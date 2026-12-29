@@ -21,7 +21,7 @@ import type { GameState } from '../../../types/gameState';
 import type { WorldRef } from '../../../types/worldRef';
 import type { SimulationRuntime } from '../../simulationRuntime';
 import type { SectionResolver } from '../../detailPageResolvers';
-import { CROSSROADS_ENABLED, CROSSROADS_LIFT_GRACE_TICKS, REACH_TO_SPHERE } from '../../../data/premonition-constants';
+import { CROSSROADS_ENABLED, CROSSROADS_LIFT_GRACE_TICKS, LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT, REACH_TO_SPHERE } from '../../../data/premonition-constants';
 import {
   CROSSROADS_CONTROLS,
   CROSSROADS_HEADING,
@@ -38,6 +38,7 @@ import {
 import {
   forecastLean,
   leanBaseCost,
+  leanPayment,
   readCrossroadsLean,
   readCrossroadsSnapshot,
   sameRoad,
@@ -115,13 +116,15 @@ function offerFor(
   heldLean: CrossroadsLean | null,
 ): CardActOffer {
   const option = snapshot.options[rank];
-  const sphere = REACH_TO_SPHERE[option.reach];
   const band = castTargetBand(state.graph, state.ascendantId, agentId);
-  const cost = dominionScaledCost(leanBaseCost(rank, direction), band);
+  // The pool that will pay, through the spend's own function (the reach's, or another when it is short).
+  const payment = leanPayment(state, REACH_TO_SPHERE[option.reach], dominionScaledCost(leanBaseCost(rank, direction), band));
+  const sphere = payment.sphere;
+  const cost = payment.cost;
   const forecast = forecastLean(snapshot, { ...option, direction });
   const reach = capitalize(option.reach);
   const sphereWord = capitalize(sphere);
-  const affordable = (state.essencePool[sphere] ?? 0) >= cost;
+  const affordable = payment.affordable;
   return {
     optionIndex: rank,
     road: { family: option.family, templateId: option.templateId, targetId: option.targetId },
@@ -139,7 +142,7 @@ function offerFor(
     sphere,
     blockedReason: heldLean
       ? fillCrossroadsLine(LEAN_REFUSAL.held, { name })
-      : affordable ? null : fillCrossroadsLine(LEAN_REFUSAL.unaffordable, { sphere: sphereWord }),
+      : affordable ? null : LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT ? LEAN_REFUSAL.unaffordableAnywhere : fillCrossroadsLine(LEAN_REFUSAL.unaffordable, { sphere: sphereWord }),
   };
 }
 

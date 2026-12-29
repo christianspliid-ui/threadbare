@@ -117,6 +117,8 @@ export const LEAN_REFUSAL: Record<string, string> = {
   /** THR-2189: a work runs on its own; the mortal does not reach for it at a choice. */
   away_on_a_work: '{name} is not choosing that work; it runs on its own.',
   unaffordable: 'Not enough {sphere} essence.',
+  /** No pool holds the price (a lean falls back to another pool when its own is short). */
+  unaffordableAnywhere: 'No pool holds enough essence.',
   nothing_held: 'Your hand does not rest on {name}.',
 };
 

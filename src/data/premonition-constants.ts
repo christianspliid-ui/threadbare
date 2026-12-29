@@ -160,6 +160,15 @@ export const CROSSROADS_LEANING_RATIO = 0.5;
  * @range 1.1–1.5 */
 export const CROSSROADS_LIKELY_MARGIN = 1.5;
 
+/**
+ * A lean is priced in its reach's sphere. When that pool cannot pay, the lean is paid from
+ * another pool in the binding's order (fullest outside the god's own spheres, else the
+ * fullest), so the one decision between stories is never a dead button for want of a pool
+ * the god has not met (agent round 14). `false` restores reach-sphere only.
+ */
+export const LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT = true;
+/** Essence added to a lean paid from another pool. 0 until a played age says leans are too free. */
+export const LEAN_OFF_POOL_SURCHARGE = 0;
 /** Essence for leaning toward the first road, before Dominion. @range 1–3 */
 export const CROSSROADS_LEAN_COST_BASE = 2;
 

@@ -39,7 +39,7 @@ What follows from that:
 - **The squeeze.** A standard game's whole income buys about half of the cards its hands offer. Two priced cards a step is the most the economy carries. Change income or prices and you change how often cards are played, so how many stories are lost, so how many mortals die and how fast the Doom fills.
 - **Pool cap** rises with threads held. Pools that sit full mean essence has no second place to go; pools near empty all game mean the map decision cannot be afforded.
 - **More mortals** raise income and pool cap, while the shared chapter clock keeps what hands ask about flat. Breadth against depth must stay a real trade; today only the binding price and thinner arcs push back.
-- **Card price** is lower in the god's own spheres; an unsphered card pays from the fullest pool. A binding pays from the fullest pool outside the god's own spheres (`BIND_PAYS_FROM_FULLEST_POOL`), so it does not starve story cards.
+- **Card price** is lower in the god's own spheres; an unsphered card pays from the fullest pool. A binding pays from the fullest pool outside the god's own spheres (`BIND_PAYS_FROM_FULLEST_POOL`), so it does not starve story cards. A lean pays in its reach's sphere, and from another pool in the binding's order when that one is short (`LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT`, surcharge `LEAN_OFF_POOL_SURCHARGE` 0).
 
 ## Decided
 
