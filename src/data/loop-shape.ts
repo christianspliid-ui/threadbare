@@ -35,6 +35,14 @@ export const CHAPTER_SPACING_TICKS = 8;
 /** Ticks a story takes from its first step to its end (measured: median 3). @range 2–6 */
 export const CHAPTER_STORY_TICKS = 3;
 
+/**
+ * After a held mortal's story ends, no other held mortal starts one for this many ticks, so
+ * the ending is on screen before the next story opens (agent round 16: a second story opened
+ * over the first one's unanswered step). The ending's scene is posted up to two ticks after
+ * the step resolves (`CHAPTER_ANSWER_OPEN_GRACE_TICKS`), plus one to read it. 0 switches it off.
+ */
+export const WATCHED_STORY_RESULT_HOLD_TICKS = 3;
+
 /** The shortest breath: a mortal held alone still lives a day between two stories. @range 8–22 */
 export const STORY_BREATH_MIN_TICKS = 12;
 
