@@ -52,6 +52,8 @@ export const GIFT_OPENS_ITSELF: boolean = true;
 export const GIFT_NOTICE_MS = 9000;
 export const QUIET_NEWS_TICKS = 3;
 export const QUIET_SKIP_ENABLED: boolean = true;
+/** A stopped map with no named reason shows the first thing waiting under Needs you, with a button that opens it. */
+export const STILL_CARD_NAMES_WHAT_WAITS = true;
 export const QUIET_SKIP_AFTER_TICKS = 3;
 export const QUIET_SKIP_FACTOR = 4;
 export const CLOCK_MIN_TICK_MS = 50;

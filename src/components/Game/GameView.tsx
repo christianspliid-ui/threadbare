@@ -186,7 +186,7 @@ import { useNotifications } from './hooks/useNotifications';
 import { useActionToasts } from './hooks/useActionToasts';
 import { useWorldStops } from './hooks/useWorldStops';
 import { WorldClock } from './frame/WorldClock';
-import { GIFT_NOTICE_MS, GIFT_OPENS_ITSELF, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
+import { GIFT_NOTICE_MS, GIFT_OPENS_ITSELF, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, STILL_CARD_NAMES_WHAT_WAITS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
 import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type InterruptAutoPauseHandle } from './hooks/useInterruptAutoPause';
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
@@ -4853,6 +4853,15 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     }
     return hex ? { label: WORLD_CLOCK_WORDS.show, onPress: () => focusMapOn(hex) } : null;
   }, [namedPause, godMoves, openOfferId, handleOpenCrossroadsBadge, focusMapOn, setBeatEntered]);
+  // A stop nothing named still says why, when something waits (agent round 14: a bare
+  // "Time stands still" with Needs you lit): the first row a press can open, and its button.
+  const stillWaiting = useMemo(() => {
+    if (!STILL_CARD_NAMES_WHAT_WAITS) return null;
+    return [...needsYouVM.groups.waiting, ...needsYouVM.groups.held].find(r => r.opens !== 'none' && !r.after) ?? null;
+  }, [needsYouVM]);
+  const stillWaitingAction = useMemo(() => stillWaiting
+    ? { label: WORLD_CLOCK_WORDS.open, onPress: () => handlePressNeedsYouRow(stillWaiting) }
+    : null, [stillWaiting, handlePressNeedsYouRow]);
   // The map's "waits for you" mark: while a card is armed the click aims at that scene's
   // mortal, as a click on the mortal would, instead of opening the scene over the aim
   // (agent players, round 4; reproduced in the browser 2026-12-16).
@@ -5107,7 +5116,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
               quiet={quiet}
               still={running || mapCovered || Boolean(harvestResult) || gameState.phase !== 'playing'
                 ? null
-                : { reason: namedPause?.line ?? chapterAnswer.answerStatus ?? null, action: stillAction }}
+                : { reason: namedPause?.line ?? chapterAnswer.answerStatus ?? stillWaiting?.line ?? null, action: stillAction ?? stillWaitingAction }}
               onGoOn={handlePlayControlToggle}
             />
             {/* Toast notifications */}
