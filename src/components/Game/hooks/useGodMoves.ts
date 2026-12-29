@@ -58,6 +58,9 @@ export interface GodMovesHandle {
   press: (move: GodMoveVM) => void;
 }
 
+/** The "A move is open" stop ends when the player acts, not only when the move leaves the list. */
+export const ASK_ENDS_ON_THE_ACT = true;
+
 export function useGodMoves({
   gameState, setGameState, runtime, tiles, cols, rows, covered, running, setRunning, interruptHoldRef, setNamedPause, armOn, focusOn,
 }: UseGodMovesParams): GodMovesHandle {
@@ -65,6 +68,8 @@ export function useGodMoves({
   const [askedId, setAskedId] = useState<string | null>(null);
   /** Whether the clock was running when the game held it for a move: taking the move lets it run on. */
   const ranBeforeAsk = useRef(false);
+  /** The player's act count when the game asked: a cast since then means the asked move was made. */
+  const actsAtAsk = useRef(0);
 
   let vm: GodMovesVM | null = null;
   if (!covered) {
@@ -104,6 +109,7 @@ export function useGodMoves({
         ranBeforeAsk.current = interruptHoldRef.current?.getWasRunningBeforeInterrupt() ?? live.current.running;
         if (!interruptHoldRef.current?.pauseIfHeld()) setRunning(false);
         setNamedPause({ line: step.line, hex: step.ask.hex, tick: state.tick });
+        actsAtAsk.current = state.playerActCount ?? 0;
         setAskedId(step.ask.id);
         focusOn?.(step.ask.hex);
       }
@@ -114,16 +120,20 @@ export function useGodMoves({
 
   // The ask ends when the clock runs again or the move is gone.
   const askedStillOpen = askedId !== null && shown.current.moves.some(m => m.id === askedId);
+  // A cast takes days to land, so its move stays listed while the clock is held; the act itself
+  // answers the ask (agent round 16: the banner stayed up after the cast it asked for).
+  const actedSinceAsk = ASK_ENDS_ON_THE_ACT && askedId !== null && (gameState.playerActCount ?? 0) > actsAtAsk.current;
   useEffect(() => {
     if (askedId === null) return;
     if (running) {
       setAskedId(null);
-    } else if (!covered && !askedStillOpen) {
+    } else if (!covered && (!askedStillOpen || actedSinceAsk)) {
       // The move was taken: the world goes on as the player had it.
       setAskedId(null);
-      if (ranBeforeAsk.current) setRunning(true);
+      if (actedSinceAsk) setNamedPause(null);
+      if (ranBeforeAsk.current || actedSinceAsk) setRunning(true);
     }
-  }, [askedId, running, covered, askedStillOpen, setRunning]);
+  }, [askedId, running, covered, askedStillOpen, actedSinceAsk, setRunning, setNamedPause]);
 
   const press = useCallback((move: GodMoveVM) => {
     try {

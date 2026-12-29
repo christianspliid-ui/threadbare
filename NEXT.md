@@ -95,7 +95,7 @@ Fix when the screen is open anyway.
 - Round 9: a chapter opening on step 2 (again 12-28); the same three reward cards twice.
 - Round 10: a scene's header and corner name different towns; First Devotion refused one hex away; the culture line about a reeve's warrant fits no fight or fire; a real Earth map in the trading-house memory.
 - Round 11: a second mortal's result arrives after the First's next story; a held mortal's portrait is a letter in stories; skill is a word, not a number; The Call has no hover and no stated effect.
-- Round 15 (maybe-no, maybe-yes, maybe-no; holds 11, 2, 11): losing on a half or better pie after spending reads as "cards do not matter"; paid +12 cards "do not move the odds"; the play bar covers the cards' numbers and moves under the click; the second binding hand is eight same-picture cards; a waiting story broke untold; binding names a pool never shown.
+- Round 16 (maybe-yes, maybe-yes, maybe; holds 2, 5, 8; cut at 80 of 120): a second story opens before the first shows its ending; "chose by nature" and "made it Fated" read as wasted or blamed cards; the move banner stays after the move; nobody can say what the four Mandate counts need; nothing says cards stack.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
 

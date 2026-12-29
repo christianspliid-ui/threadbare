@@ -295,7 +295,7 @@ describe('THR-1714 — fate line table', () => {
         formativeFixture({ band: 'failure', writtenPole: 'b', handForecastTier: 'favorable' }),
         'Kael',
       ).text,
-    ).toBe('Your hand made it Favorable. Fate turned against you: Kael leans Ruthless now.');
+    ).toBe('Your hand set the odds at Favorable. Fate turned against you: Kael leans Ruthless now.');
     expect(
       selectBondFateLine(
         bondFixture({ playedNudgeIds: [], band: 'success', baseForecastTier: 'uncertain', handForecastTier: 'uncertain' }),
