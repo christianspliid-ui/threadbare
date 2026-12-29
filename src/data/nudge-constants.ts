@@ -776,9 +776,22 @@ export const CARD_SWING_LINES: Record<'turned' | 'cost', string> = {
  * the mortal made themselves (`EncounterChoiceMemory.cardSway`).
  */
 export const CARD_SWAY_LINES: Record<'swayed' | 'tipped' | 'unmoved', string> = {
-  swayed: 'Your cards swayed them. Left alone, they would have gone another way.',
-  tipped: 'They were undecided, and your cards tipped them.',
-  unmoved: 'They chose as they are. Your cards did not move them.',
+  swayed: 'Your cards swayed {name}, who would have gone another way alone.',
+  tipped: '{name} was undecided, and your cards tipped the choice.',
+  unmoved: '{name} chose by nature. Your cards did not change the choice.',
+};
+
+/** The sway line with the mortal's name: a named man or woman is never "they" (agent rounds 12, 13). */
+export function cardSwayLineFor(sway: 'swayed' | 'tipped' | 'unmoved', name: string): string {
+  return CARD_SWAY_LINES[sway].replace('{name}', name || BRANCH_CHOICE_NAMELESS);
+}
+
+/** Stands for a mortal whose name is missing. */
+export const BRANCH_CHOICE_NAMELESS = 'The mortal';
+/** What the mortal's own choice reads as when the god chose nothing for them. `{name}` is the mortal. */
+export const BRANCH_CHOICE_LINES: Record<'coin' | 'nature', string> = {
+  coin: 'The moment found {name} undecided.',
+  nature: '{name} chose by nature.',
 };
 
 /** The stand-in for every draw after the d100 when the roll is asked again without the cards. */

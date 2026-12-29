@@ -1297,7 +1297,7 @@ export function buildAftermathCauseLine(args: {
 export const CAUSE_CARD_SWAY: Record<'swayed' | 'tipped' | 'unmoved', (actorName: string) => string> = {
   swayed: actorName => `Your cards swayed ${actorName}'s choice: left alone, they would have gone another way.`,
   tipped: actorName => `${actorName} was undecided at the choice, and your cards tipped it.`,
-  unmoved: actorName => `${actorName} chose as they are: your cards did not move the choice.`,
+  unmoved: actorName => `${actorName} chose by nature: your cards did not move the choice.`,
 };
 
 function buildCauseLineCore(args: {

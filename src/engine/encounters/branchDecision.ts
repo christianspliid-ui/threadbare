@@ -80,6 +80,7 @@ import { applyDriftMagnitude, driftDeltaFor, liveAxisPosition } from './driftAcc
 import { sumHandLean, sumRouteLean } from './poleLean';
 import { computeCapability } from '../domainCapability';
 import { emitTrace } from '../traceBuffer';
+import { BRANCH_CHOICE_LINES, BRANCH_CHOICE_NAMELESS } from '../../data/nudge-constants';
 
 /** Prefix marking a choice-history entry as engine-decided rather than player-picked. */
 export const BRANCH_DECISION_CHOICE_PREFIX = 'decided:';
@@ -420,9 +421,8 @@ function applyPoleDecision(
       + `= ${decision.netLean.toFixed(2)}, by ${decision.decidedBy})`,
   } as unknown as Parameters<typeof emitTrace>[0]);
 
-  const choiceText = decision.decidedBy === 'coin'
-    ? 'The moment found them undecided.'
-    : 'They chose as they are.';
+  const actorName = (state.graph.getNode(action.actorId) as { name?: string } | undefined)?.name || BRANCH_CHOICE_NAMELESS;
+  const choiceText = BRANCH_CHOICE_LINES[decision.decidedBy === 'coin' ? 'coin' : 'nature'].replace('{name}', actorName);
 
   // What the cards did to the decision: the same question, asked without them.
   let cardSway: EncounterChoiceMemory['cardSway'];
