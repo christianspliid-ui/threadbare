@@ -196,6 +196,25 @@ function boundActorIds(bindings: ReadonlyMap<string, EncounterSupportBinding>): 
   return ids;
 }
 
+/**
+ * A held mortal is a protagonist: she is never picked to fill a scene's role by her job
+ * or standing. Agent players, round twelve: a bound mortal was the host whose house
+ * burned, then a militia leader, a star-reader and the culprit of his own fire. A spec
+ * that names one creature by property still finds them. `false` restores the old casting.
+ */
+export const HELD_MORTALS_FILL_NO_ROLES: boolean = true;
+
+function heldMortalIds(state: GameState): ReadonlySet<string> {
+  const ids = new Set<string>();
+  if (!HELD_MORTALS_FILL_NO_ROLES || !state.ascendantId) return ids;
+  try {
+    for (const e of state.graph.getOutgoingEdges(state.ascendantId, 'thread')) ids.add(e.target);
+  } catch {
+    // Fail-soft: nobody is held back.
+  }
+  return ids;
+}
+
 function findExistingActorSupport(
   state: GameState,
   placementId: string,
@@ -220,8 +239,9 @@ function findExistingActorSupport(
     return candidates.find(node => node.properties[key] === value)?.id ?? null;
   }
 
+  const held = heldMortalIds(state);
   const supportMatch = candidates.find(
-    node => !isMonster(node) && node.properties.encounterSupportRole === spec.supportRole,
+    node => !isMonster(node) && !held.has(node.id) && node.properties.encounterSupportRole === spec.supportRole,
   );
   if (supportMatch) return supportMatch.id;
 
@@ -230,7 +250,7 @@ function findExistingActorSupport(
 
   const roleMatch = candidates.find(node => {
     // THR-1545: the role branches cast people, never a lair's monster.
-    if (isMonster(node)) return false;
+    if (isMonster(node) || held.has(node.id)) return false;
     if (node.properties.encounterSupportRole !== undefined) return false;
     const npcRole = node.properties.npcRole as string | undefined;
     return npcRole !== undefined && reusableRoles.has(npcRole);
@@ -560,7 +580,7 @@ function resolveActorSupportViaBinder(
       acceptedRoles: spec.reuseNpcRoles,
       mintRole: spec.spawnNpcRole,
       stageNodeId: placementId,
-      excludeNodeIds: boundActorIds(bindings),
+      excludeNodeIds: new Set([...boundActorIds(bindings), ...heldMortalIds(state)]),
     },
     {
       graph: state.graph,
