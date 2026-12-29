@@ -51,6 +51,7 @@ import {
   subscribePricedSpheres,
   getPricedSpheresVersion,
   hasPricedSphere,
+  hasNamedSphere,
   announceSpentSphere,
   hasSpentSphere,
   hasSpentAnySphere,
@@ -404,18 +405,18 @@ export function EssenceBlock({ rows, wakeOnUse = false }: EssenceBlockProps) {
   // is hovered — the preview must land on a row the player can see.
   const elderHovered = elderRows.some((r) => r.sphere === preview);
   // On the quiet first map the fold opens by the player's hand alone.
-  const elderShown = wakeOnUse ? elderOpen : elderOpen || elderHovered;
+  const elderShown = wakeOnUse ? elderOpen || elderRows.some((r) => hasNamedSphere(r.sphere)) : elderOpen || elderHovered;
   // THR-1986 — the header itself waits for the first elder charge or elder-card
   // hover, then stays (latched, Law 51).
   // On the quiet first map it waits for a spend from an elder pool, and nothing else.
   const elderHeaderShown = wakeOnUse
-    ? elderCharged || elderRows.some((r) => hasSpentSphere(r.sphere))
+    ? elderCharged || elderRows.some((r) => hasSpentSphere(r.sphere) || hasNamedSphere(r.sphere))
     : elderHeaderLatched || elderCharged || elderHovered || elderPricedNow;
 
   const awake = (r: EssenceRowView) =>
     // A price on a card does not wake a pool (agent players, 2026-12-17: a card with no
     // sphere of its own prices in whichever pool is fullest, so every pool woke in turn).
-    !wakeOnUse || r.isPrimary || hasSpentSphere(r.sphere) || essenceRunsLow(r.level, r.cap);
+    !wakeOnUse || r.isPrimary || hasSpentSphere(r.sphere) || hasNamedSphere(r.sphere) || essenceRunsLow(r.level, r.cap);
   const awakeRows = ownRows.filter(awake);
   const asleepRows = ownRows.filter((r) => !awake(r));
   // The refill dots are named once the player has a spend to watch come back.

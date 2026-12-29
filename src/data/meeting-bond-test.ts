@@ -33,6 +33,7 @@ import type { BondTest } from '../types/meetingEncounter';
 const BOND_NUDGES: BondTest['nudges'] = [
   {
     id: 'bond.steady_the_room',
+    imageTag: 'generic.ward',
     name: 'Still the room',
     essenceCost: 0,
     forecastDelta: 0.06,
@@ -44,6 +45,7 @@ const BOND_NUDGES: BondTest['nudges'] = [
   },
   {
     id: 'bond.name_them',
+    imageTag: 'generic.focus',
     name: 'Say {their} name',
     sphere: 'mind',
     essenceCost: 3,
@@ -57,6 +59,7 @@ const BOND_NUDGES: BondTest['nudges'] = [
   },
   {
     id: 'bond.show_the_debt',
+    imageTag: 'generic.memory',
     name: 'Show the old debt',
     sphere: 'time',
     essenceCost: 4,
@@ -70,6 +73,7 @@ const BOND_NUDGES: BondTest['nudges'] = [
   },
   {
     id: 'bond.warmth',
+    imageTag: 'generic.warmth',
     name: 'Warm {their} hands',
     sphere: 'life',
     essenceCost: 2,
@@ -82,6 +86,7 @@ const BOND_NUDGES: BondTest['nudges'] = [
   },
   {
     id: 'bond.lamp',
+    imageTag: 'generic.light',
     name: 'Light the lamp',
     sphere: 'light',
     essenceCost: 2,
@@ -94,6 +99,7 @@ const BOND_NUDGES: BondTest['nudges'] = [
   },
   {
     id: 'bond.long_shadow',
+    imageTag: 'generic.dark',
     name: 'Stand in the doorway',
     sphere: 'darkness',
     essenceCost: 2,
@@ -106,6 +112,7 @@ const BOND_NUDGES: BondTest['nudges'] = [
   },
   {
     id: 'bond.old_prayer',
+    imageTag: 'generic.blessing',
     name: 'Answer an old prayer',
     sphere: 'spirit',
     essenceCost: 3,
@@ -119,6 +126,7 @@ const BOND_NUDGES: BondTest['nudges'] = [
   },
   {
     id: 'bond.say_nothing',
+    imageTag: 'generic.mercy',
     name: 'Say nothing',
     essenceCost: 0,
     forecastDelta: 0.04,

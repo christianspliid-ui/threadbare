@@ -171,6 +171,24 @@ export function hasSpentSphere(sphere: SphereName): boolean {
   return spentSpheres.has(sphere);
 }
 
+// A pool a price names in words (a binding's "10 Energy essence") wakes its row at
+// once: the words must have a row to point at (agent round 15). A card face's
+// price does not (see `awake` in EssenceBlock), so this is a set of its own.
+const namedSpheres = new Set<SphereName>();
+
+/** Record that a price on screen names `sphere` in words. Idempotent. */
+export function announceNamedSphere(sphere: SphereName): void {
+  if (namedSpheres.has(sphere)) return;
+  namedSpheres.add(sphere);
+  pricedVersion += 1;
+  for (const listener of pricedListeners) listener();
+}
+
+/** Whether a price on screen has named `sphere` in words this session. */
+export function hasNamedSphere(sphere: SphereName): boolean {
+  return namedSpheres.has(sphere);
+}
+
 /** Whether the player has spent from any pool this session. */
 export function hasSpentAnySphere(): boolean {
   return spentSpheres.size > 0;
@@ -191,6 +209,7 @@ export function resetEssencePreview(): void {
   listeners.clear();
   pricedSpheres.clear();
   spentSpheres.clear();
+  namedSpheres.clear();
   pricedVersion = 0;
   pricedListeners.clear();
 }

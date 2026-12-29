@@ -246,6 +246,13 @@ export const MEETING_TEST_REACH = 'heart';
 // pronoun, because a candidate can be any gender; `{opposite}` is the other
 // pole's sheet word (`poleWordsFor`), the same word the fate line names.
 
+/**
+ * The bond hand's stakes, shown above its play button (agent round 15: "eight
+ * cards with no stated stakes"). True to `BOND_RECEPTION_BY_BAND`: the bond
+ * always forms, the roll only decides how the mortal takes it.
+ */
+export const BOND_TEST_STAKES_LINE = 'The bond forms either way. A win binds {name} in devotion, a miss in doubt.';
+
 /** The hand leans to a pole: a miss can write the other one. */
 export const MEETING_MISS_FLIPS_LINE = 'On a miss, {name} may become {opposite} instead.';
 /** The hand leans nowhere: the seeded coin picks the pole. */
