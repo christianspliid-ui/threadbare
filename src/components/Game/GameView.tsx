@@ -186,7 +186,7 @@ import { useNotifications } from './hooks/useNotifications';
 import { useActionToasts } from './hooks/useActionToasts';
 import { useWorldStops } from './hooks/useWorldStops';
 import { WorldClock } from './frame/WorldClock';
-import { GIFT_NOTICE_MS, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
+import { GIFT_NOTICE_MS, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
 import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type InterruptAutoPauseHandle } from './hooks/useInterruptAutoPause';
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
@@ -4828,6 +4828,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     // A chapter held for the quiet day may be skipped to; one held for a click may not run away.
     answering: Boolean(chapterAnswer.answerStatus),
     somethingToRead: shownToasts.length > 0 || Boolean(chapterAnswer.answerStatus)
+      || (QUIET_SKIP_YIELDS_TO_NEEDS_YOU && needsYouVM.total > 0)
       || needsYouSources.alerts.some(a => gameState.tick - a.tick < QUIET_NEWS_TICKS)
       || Boolean(heldEncounterRef.current && !heldEncounterRef.current.heldBy.includes('breather')),
     setRunning: setRunningPlain,

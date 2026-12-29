@@ -38,6 +38,9 @@ export const OFFER_STOPS_APART_TICKS = 6;
  */
 export const GIFT_STOPS_ENABLED: boolean = false;
 export const HARM_STOPS_ENABLED: boolean = true;
+/** While Needs you lists anything, the clock keeps the player's own speed: "running fast, nothing
+ * needs you" stood beside "Needs you 2" (agent players, round 13). */
+export const QUIET_SKIP_YIELDS_TO_NEEDS_YOU: boolean = true;
 /** How long a waiting gift's notice stays up (ms). */
 export const GIFT_NOTICE_MS = 9000;
 export const QUIET_NEWS_TICKS = 3;
