@@ -95,7 +95,7 @@ Fix when the screen is open anyway.
 - Round 9: a chapter opening on step 2 (again 12-28); the same three reward cards twice.
 - Round 10: a scene's header and corner name different towns; First Devotion refused one hex away; the culture line about a reeve's warrant fits no fight or fire; a real Earth map in the trading-house memory.
 - Round 11: a second mortal's result arrives after the First's next story; a held mortal's portrait is a letter in stories; skill is a word, not a number; The Call has no hover and no stated effect.
-- Round 12 (maybe, maybe, maybe): "A move is open: walk to X" says not who or why, and Show pans into black; Place Thread shows "Odds: Perilous" with no hover and no visible result; two Merciful cards, then "leans Ruthless"; won cards never show in Your cards.
+- Round 13 (maybe-yes, maybe, maybe; stops 7, 5, 4): a card on a top-tier step costs essence and "does not move the odds"; the only choice is the biggest plus; nobody knows what the four Mandate marks or Doom want; Place Thread and won cards still as round 12.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
 

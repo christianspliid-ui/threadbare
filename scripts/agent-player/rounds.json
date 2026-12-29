@@ -501,6 +501,62 @@
           ]
         }
       ]
+    },
+    {
+      "round": 13,
+      "date": "2026-12-29",
+      "build": "Binding pays from the fullest pool, held mortals keep out of other scenes, gifts wait with a notice (cut short at 60 to 75 of 120 actions)",
+      "commit": "e1d9cf4",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Ondra and Gerrit mid-binding, two scenes won and two lost, Legend 2/18",
+          "best": "The Star Pilgrim's letter: \"You could have tried it yourself and been wrong. Thank you.\"",
+          "worst": "Lost Tell Me First on a Fated step after paying 3 for a card that \"does not move the odds\".",
+          "wouldQuit": "None. Closest: the first sight of the map, with no sentence on what to do there.",
+          "findings": [
+            "A +12 card on a step already at the top tier costs 3 and says \"Your hand does not move the odds\"",
+            "Time stopped 7 times, two with one button (Take the Seat, the binding rite)",
+            "Mandate row: 2/4 and 1% never understood",
+            "First Devotion opened a full-screen memory unrelated to the click",
+            "Ondra is both \"they\" and \"her\"",
+            "She never made a map decision she understood"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Ondra, three scenes won and none lost, Legend 3/18",
+          "best": "Tell Me First: Nine Years of Suppers, prose and card pointing the same way.",
+          "worst": "The first clock stop: a dark screen, a cut-off status line and nothing opened; he thought it had hung.",
+          "wouldQuit": "None. Closest: that first stop.",
+          "findings": [
+            "One kind of decision only: the biggest plus and the free card",
+            "+30 and +8 took 62 to 95 and no cap is stated",
+            "\"Your cards did not move them\" while Legend credited the story",
+            "Status line said nothing needs you beside a Needs you 2 badge",
+            "Scar and \"at a price\" give no numbers; a memory choice shows no effect",
+            "Time stopped 5 times, one with one button (Take the Seat)"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Mirael and Hesk Morrow, three scenes won, Legend 3/18",
+          "best": "Smoke Under the Door: \"The peg is in Mirael's pocket.\"",
+          "worst": "Four pages of empire history first, then First Devotion as a four-click chore with no visible effect.",
+          "wouldQuit": "None. Would drift off once Force ran dry with nothing saying how it comes back.",
+          "findings": [
+            "After 30 days she does not know what winning is: four icons with no words, Doom unexplained",
+            "New essence pools appear without a word; a binding cost a pool her panel never showed",
+            "Greyed cards with no reason, and a reason line cut off",
+            "Cards collapse behind See your N cards on step 2",
+            "Time ran with Needs you 2 lit and a scene waiting",
+            "Time stopped 4 times, one with one button (Take the Seat)"
+          ]
+        }
+      ]
     }
   ]
 }
