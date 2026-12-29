@@ -670,6 +670,64 @@
           ]
         }
       ]
+    },
+    {
+      "round": 16,
+      "date": "2026-12-29",
+      "build": "The chance as a number on the play bar, a lean tag on cards, the bond hand's pictures and stakes, a fused story no longer says it waits (cut short at 78 to 90 of 120 actions)",
+      "commit": "5de6b83",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra and Gerrit, four scenes won and none shown lost, Legend 4/18, Dominion 1/12",
+          "best": "The Star Pilgrim: \"You could have tried it yourself and been wrong. Thank you.\"",
+          "worst": "The map with a move banner, a Crossroads panel and Needs you all asking at once.",
+          "wouldQuit": "None; nearest was that map, if what follows is scales and numbers and fewer scenes.",
+          "findings": [
+            "A second story opened before the first showed its ending; Flawed Steel's ending was never shown",
+            "\"Your hand made it Fated. Fate turned against you\" reads as if the cards caused the loss",
+            "Paid 3 Mind for a card with the odds already at their highest",
+            "After five stories she cannot say which of the four Mandate counts to fill",
+            "Chaos essence was still new at the binding",
+            "Time held twice on the map"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Thorne, three scenes won and one lost, Legend 3/18, Dominion 2/12",
+          "best": "The Men Who Paid: an earlier win came due, and 49 to 95 let him buy the outcome knowingly.",
+          "worst": "The move banner stayed up after he cast the move, then four cards and two new rows arrived unexplained.",
+          "wouldQuit": "None; nearest was a lost story, a memory screen and that banner in a row.",
+          "findings": [
+            "95 gave Won, at a price: the bands are never shown and the price has no number",
+            "56 to 88 on the bar was exactly his own arithmetic",
+            "The A move is open banner did not clear after the cast",
+            "Covenants: 1 held, upkeep and Places: +5 appeared with no word on what they are",
+            "The fourth Mandate count reads 12 and a glyph like a question mark",
+            "Stop interruptions has a hover titled Follow",
+            "The map never ran more than a few seconds"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Mirael and Oda Brisk, four scenes won and two lost, Legend 4/18, Dominion 1/12",
+          "best": "Oda Brisk's pendant scene at her binding: five lines, clear stakes, 52 to 78.",
+          "worst": "\"A move is open: walk to open country. You would go yourself: Mirael's road ends there, beyond your reach.\"",
+          "wouldQuit": "Nearest after the third memory screen and that banner, with Force at 7 of 45.",
+          "findings": [
+            "Nothing says cards stack; the main button reads Stay silent until a card is picked",
+            "A second scene opened before the first answered, and the first result popped back over it",
+            "Chose by nature, your cards did not change the choice: reads as a wasted card",
+            "Needs you opened a story, not the gift its toast promised",
+            "Continue sat 50px higher on one result screen and the click missed",
+            "17 actions to reach the map",
+            "Time held 8 times; three with a real choice"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -143,8 +143,8 @@ export const FATE_ANSWER_BY_BAND: Readonly<Record<StepOutcome, FateAnswer>> = {
 
 /** The forecast clause, by what the hand argued for. */
 export const MEETING_FATE_LINE_FORECAST_CLAUSES: Readonly<Record<FateLeanState, string>> = {
-  leaned: 'Your hand made it {hand}.',
-  odds_only: 'Your hand made it {hand}, but leaned nowhere.',
+  leaned: 'Your hand set the odds at {hand}.',
+  odds_only: 'Your hand set the odds at {hand}, but leaned nowhere.',
   silent: 'You stayed silent. It stood {base}.',
 };
 
