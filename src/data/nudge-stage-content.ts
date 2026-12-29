@@ -59,6 +59,20 @@ export const FORECAST_TIER_CHANCE_WORDS: Readonly<Record<ForecastTier, string>> 
  */
 export const FORECAST_EXACT_LINE = 'This step: {now} in 100.';
 export const FORECAST_EXACT_LINE_MOVED = 'This step: {now} in 100, {base} without your cards.';
+/**
+ * The step's chance as a number beside the bar's wedge: "74", or "62 → 74" once the hand
+ * moves it (agent round 15, all three: "a plain number before and after I pick cards").
+ * `false` leaves the wedge alone, with the number in its hover.
+ */
+export const BAR_SHOWS_EXACT_CHANCE = true;
+/** Wins in 100 for the bar: `now`, and `base` when the hand moved it. Empty when off or not finite. */
+export function forecastExactMark(now: number, base?: number): string {
+  if (!BAR_SHOWS_EXACT_CHANCE || !Number.isFinite(now)) return '';
+  const pct = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100);
+  const n = pct(now);
+  const b = base !== undefined && Number.isFinite(base) ? pct(base) : n;
+  return b === n ? String(n) : `${b} → ${n}`;
+}
 export function forecastExactLine(now: number, base?: number): string {
   if (!Number.isFinite(now)) return '';
   const n = Math.round(Math.max(0, Math.min(1, now)) * 100);
@@ -827,7 +841,9 @@ export const NUDGE_ODDS_DIFFICULTY_LINE = (difficultyWord: string, actorName?: s
 /** Beside the bar's odds when the staged cards leave the odds where they were. */
 export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
 /** The same line when the chance already stands at its ceiling: it gives the reason (agent round 15: +12 cards paid for, "does not move the odds", no why). */
-export const NUDGE_BAR_ODDS_AT_CEILING = 'the odds are already as high as they go, so your cards add nothing to them';
+export const NUDGE_BAR_ODDS_AT_CEILING = 'the odds are already at their highest';
+/** At the ceiling with a staged card that also leans a choice, drifts a value, reveals or grants: its other work still lands. */
+export const NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK = 'the odds are already at their highest; these cards still do their other work';
 /** Heads the reach mark in the scene's title row: what this step tests. */
 export const NUDGE_HEADER_TEST_LABEL = 'Tests';
 /** Heads the first half of the stakes sentence: what the mortal is trying to do. */

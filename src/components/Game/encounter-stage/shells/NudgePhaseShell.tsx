@@ -39,7 +39,10 @@ import {
   nudgeHandMoreLine,
   NUDGE_READING_LEGEND_STORE_KEY,
   NUDGE_BAR_ODDS_UNMOVED,
+  forecastExactLine,
+  forecastExactMark,
   NUDGE_BAR_ODDS_AT_CEILING,
+  NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK,
   FORECAST_TIER_WEDGE_SHARE,
   nudgeHandSharedHintLine,
   nudgeHandStepLine,
@@ -609,6 +612,11 @@ export function NudgePhaseShell({
   // silently diverge from the one the header is reading.
   const ownHand = useNudgeHand(externalHand ? undefined : phase);
   const hand = externalHand ?? ownHand;
+  const barOddsLine = hand.forecastMoved
+                    ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
+                    : chanceAtCeiling(hand.forecast.probability)
+                      ? (hand.cards.some((c) => hand.selectedIds.includes(c.id) && (c.otherWork || c.leanLabel)) ? NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK : NUDGE_BAR_ODDS_AT_CEILING)
+                      : NUDGE_BAR_ODDS_UNMOVED;
   const glyphLegend = nudgeGlyphLegendForHand(hand.cards.map((c) => c.forecastDelta));
   const { testPanel } = phase;
   const shellRef = useRef<HTMLDivElement>(null);
@@ -931,15 +939,17 @@ export function NudgePhaseShell({
             <div
               data-testid="nudge-bar-odds"
               data-forecast-tier={hand.forecast.tier}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
+              // One line that shrinks, never a second row: a wrapped line grew the bar over the
+              // cards' numbers and moved the button under the click (agent round 15, all three).
+              style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 0', minWidth: 0 }}
             >
               {/* THR-2218 — which step the hand lands on. 2026-12-17 (Christian: explanations
                   go in hovers) — said in the wedge's hover, after the odds word. */}
               <Tooltip
                 id={`ui.forecast.${hand.forecast.tier}`}
                 {...(stepLine && hand.cards.length > 0
-                  ? { desc: `${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
-                  : {})}
+                  ? { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
+                  : { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() })}
               >
                 <span
                   {...(stepLine && hand.cards.length > 0 ? { 'data-testid': 'nudge-hand-step', 'data-step-line': stepLine } : {})}
@@ -948,6 +958,16 @@ export function NudgePhaseShell({
                   <ForecastWedge tier={hand.forecast.tier} word={hand.forecast.word} compact />
                 </span>
               </Tooltip>
+              {/* The chance as a number, before and after the hand: the mark's own count, on screen. */}
+              {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability) && (
+                <span
+                  data-testid="nudge-bar-exact-chance"
+                  aria-label={forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)}
+                  style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: TEXT_WARM, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                >
+                  {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability)}
+                </span>
+              )}
               {/* The god's circle of influence: a ringed dot beside the odds it moves, lit when this
                   mortal stands inside it. The word and what it does are in the hover (symbols over words). */}
               {phase.godsCircle && (
@@ -991,10 +1011,12 @@ export function NudgePhaseShell({
                   move them. A card with another job (Soft Landing: the step cannot end worse
                   than a win at a price) did its job, and the line told the player it had not. */}
               {(hand.forecastMoved || stagedOddsCardsUnmoved(hand)) && (
-                <span data-testid="nudge-bar-odds-line" style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
-                  {hand.forecastMoved
-                    ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
-                    : chanceAtCeiling(hand.forecast.probability) ? NUDGE_BAR_ODDS_AT_CEILING : NUDGE_BAR_ODDS_UNMOVED}
+                <span
+                  data-testid="nudge-bar-odds-line"
+                  title={barOddsLine}
+                  style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                >
+                  {barOddsLine}
                 </span>
               )}
             </div>
