@@ -557,6 +557,62 @@
           ]
         }
       ]
+    },
+    {
+      "round": 14,
+      "date": "2026-12-29",
+      "build": "Gifts wait under Needs you, goal sentence on the first gain, names instead of they, a Scar with its size",
+      "commit": "88ddeff",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra, three scenes won and four lost, Legend 3/18, Dominion 0/12",
+          "best": "The Oracle Consulted: \"the third asked for a copy to hang on the wall\".",
+          "worst": "Heal the Sick: abstract prose with no people in it, and a loss.",
+          "wouldQuit": "None. Closest: Heal the Sick straight after the \"Ondra is torn\" panel.",
+          "findings": [
+            "The gift A Place to Stand waited from spring to the end; its Open opened a different story three times",
+            "Time stopped 5 times, two with one button (a Doom notice, a bare Time stands still)",
+            "The Grain Does Not Come waited on the map, then broke unseen",
+            "A +12 card on a top-tier step wasted 3 Mind",
+            "Lean away costs Energy essence she does not have",
+            "Only the first goal count was ever understood"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Thorne, five scenes won and one lost, Legend 4/18, Dominion 3/12",
+          "best": "The Infiltrator's Approach: a run of Shadow wins became the name Thorne the Enigmatic.",
+          "worst": "Covenants: \"costs a little of your essence to keep, and gives back more\", after his own cast rolled unseen.",
+          "wouldQuit": "At the Covenants page: every sum he looked for was an adjective.",
+          "findings": [
+            "The gift sat marked after this, unclickable, through three stories",
+            "A second story in a queue resolved without him and left Thorne worn down",
+            "Essence never ran short: ended 39 of 40",
+            "Three cards showing +12, +12, +14 did not move the odds",
+            "Card bonus shrank +33, +28, +14 with no reason given",
+            "Time stopped 3 times, one with one button (a bare Time stands still)"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Mirael, about four scenes won and three lost, Legend 4/18, Dominion 2/12",
+          "best": "The Drain Sealed: Pell Ostry comes back with a claw as long as a hand, paying off an earlier choice.",
+          "worst": "Arriving at Sacred Grove as told and being unable to use the card there.",
+          "wouldQuit": "At Sacred Grove: First Devotion aimed at another place and said it lands only on a town or a shrine.",
+          "findings": [
+            "A move is open has Show and Go on but no button that does the move",
+            "Time stopped 8 times, two with one button",
+            "What your act bought receipts sit under Needs you and open to one Acknowledge",
+            "Toasts cover the stop banner's buttons; card hovers cover the main button",
+            "The gift vanished from Needs you unopened",
+            "Four pages of history at the start bored her"
+          ]
+        }
+      ]
     }
   ]
 }

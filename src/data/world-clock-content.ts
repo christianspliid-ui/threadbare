@@ -41,6 +41,13 @@ export const HARM_STOPS_ENABLED: boolean = true;
 /** While Needs you lists anything, the clock keeps the player's own speed: "running fast, nothing
  * needs you" stood beside "Needs you 2" (agent players, round 13). */
 export const QUIET_SKIP_YIELDS_TO_NEEDS_YOU: boolean = true;
+/**
+ * A waiting gift still opens by itself at a quiet moment. Off for one build (2026-12-29): in
+ * agent round 14 the Seat then never opened, because its Needs you row is read-only while a
+ * scene waits and scenes kept coming; one player ended summer with no Seat and Dominion 0.
+ * Keep on until a gift can be given without its window.
+ */
+export const GIFT_OPENS_ITSELF: boolean = true;
 /** How long a waiting gift's notice stays up (ms). */
 export const GIFT_NOTICE_MS = 9000;
 export const QUIET_NEWS_TICKS = 3;
