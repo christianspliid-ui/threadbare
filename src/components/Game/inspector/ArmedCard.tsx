@@ -24,6 +24,9 @@ import { LinkRowAccessoryContext, type LinkRowAccessory, type LinkRowArmedState 
 import { CARD_DRAG_MIME } from '../frame/HandPressContext';
 import { useGameScreenState } from '../frame/GameScreenState';
 import type { CardArming } from './useCardArming';
+import { Tooltip } from '../../shared/Tooltip';
+import { ForecastWedge } from '../encounter-stage/shells/NudgeStageHeader';
+import { FORECAST_TIER_WORDS } from '../../../data/nudge-stage-content';
 
 const ArmedCardContext = createContext<CardArming | null>(null);
 
@@ -76,6 +79,8 @@ export function ArmedBanner({ floating = false, subject = null }: { floating?: b
   const cleared = screen.armedCleared;
   const armed = arming?.armed ?? null;
 
+  // gameState rides inside `evaluate`, so the tier follows the live world.
+  const stagedTier = useMemo(() => (arming && armed?.target ? arming.evaluate(armed.target).forecastTier ?? null : null), [arming, armed]);
   const subjectVerdict = useMemo(() => (arming && armed && subject && !armed.target ? arming.evaluate(subject) : null), [arming, armed, subject]);
 
   if (!arming || (!armed && !cleared)) return null;
@@ -109,7 +114,16 @@ export function ArmedBanner({ floating = false, subject = null }: { floating?: b
         </Button>
       </div>
       {staged && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
+          {/* The god's own cast rolls too: its odds stand beside the button, the word in the hover
+              (agent players, round eleven: "landed at a cost" with no odds shown before Cast). */}
+          {stagedTier && (
+            <Tooltip id={`ui.forecast.${stagedTier}`}>
+              <span data-armed-odds={stagedTier} style={{ display: 'inline-flex' }}>
+                <ForecastWedge tier={stagedTier} word={FORECAST_TIER_WORDS[stagedTier]} compact />
+              </span>
+            </Tooltip>
+          )}
           <Button variant="primary" size="sm" data-armed-cast="" onClick={() => arming.castOn()}>
             {INSPECTOR_WORDS.castOn.replace('{name}', arming.targetName(staged))}
           </Button>

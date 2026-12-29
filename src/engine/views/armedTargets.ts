@@ -23,6 +23,7 @@
  * Pure: reads the world, never writes it. A card the registry does not know, or a target
  * category with no builder, is "not a target" with the fail-soft words, never a throw.
  */
+import type { ForecastTier } from '../../types/resolution';
 import type { GameState } from '../../types/gameState';
 import type { HexTile } from '../../types';
 import type { TargetCategory } from '../../types/targetContext';
@@ -61,6 +62,8 @@ export interface CardOnTarget {
   slotId: string | null;
   /** The card face's own effect line for this target (the commit line's last sentence), or null. */
   effectsLine?: string | null;
+  /** The odds the cast's roll will use, as the tier the wedge draws; absent when nobody computed one. */
+  forecastTier?: ForecastTier;
 }
 
 /** The map's lighting (plan § D9): the lit and dim-lit hexes and their hover lines. */
@@ -166,7 +169,8 @@ export function evaluateCardOnTarget(state: GameState, actionId: string, ref: Wo
   const slot = read ? slotFor(read.slots, template.id) : undefined;
   if (!slot || (slot.type !== 'target_action' && slot.type !== 'intervention')) return notATargetFor(template);
   const effectsLine = slot.effectsLine ?? null;
-  if (slot.available) return { state: 'castable', reason: null, slotId: slot.id, effectsLine };
+  const forecastTier = (slot as { forecastTier?: ForecastTier }).forecastTier;
+  if (slot.available) return { state: 'castable', reason: null, slotId: slot.id, effectsLine, ...(forecastTier ? { forecastTier } : {}) };
   return { state: 'locked', reason: actionBlockedReason(slot.lockedReason, slot.rangeStatus, slot.rangeLimitHexes) ?? null, slotId: slot.id, effectsLine };
 }
 
