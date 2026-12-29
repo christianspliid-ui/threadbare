@@ -30,7 +30,7 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 - **The clock.** Time runs only while nothing needs the player. It stops for a scene, an offer or gift that comes to wait, a held mortal idle for a third of a day, a rival's harm to a held place, a new map move and the god's arrival, and says why. A quiet stretch runs faster; fresh news slows it (builder's reading). A tick is two world hours, twelve make a day, an age is about thirty days.
 - **The Doom is the age's length.** Failures feed it, so its clock is set longer than the year. Anything that makes mortals fail more often shortens the game. See age-and-winning.
 - **Seasons are read off the Doom**, and the First's journey stages share the same marks (Call, Trials, Crisis, Ordeal, Return). Rungs, binding offers and the First's own chapters are timed to land inside those stages.
-- **Chapters are the god's attention.** One story is open at a time, and chapters start at one pace shared by every mortal held (the chapter clock), so more mortals means each one's story comes round less often, not a faster game.
+- **Chapters are the god's attention.** One story is open at a time (`watchedStory.ts`; the next waits for the last ending), at one pace shared by the mortals held: more mortals, each story less often.
 - **Returns must come back inside the age.** A sequel, an enemy coming back or a planted threat may wait one season at most (`RETURN_DELAY_MAX_TICKS`). A named sequel written to come soon (`HELD_SEQUEL_MAX_AUTHORED_TICKS`) and promised to a held mortal waits no longer than her story breath, so it is her next chapter (`HELD_SEQUEL_NEXT_CHAPTER`, `heldSequelDelayTicks`); the First's own thread, appointments, family threats and long returns keep their written days.
 - **Each chapter ends with one decision on the map** (bind, lean a road, take a card, move, claim). The map marks the moves open after every chapter; the clock is held for one only when it is new or matters, at most `GOD_MOVE_ASKS_PER_SEASON` a season, because players say Play pauses too often. See map-and-places and economy.
 - **The first map is quiet**: panels arrive one per story, and the god's own controls arrive as lessons (move, claim, tend, defend, seek), each when the one before is done, and the free pick of a second mortal after two of her stories (screens-and-text).
@@ -50,7 +50,7 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 - Age length: `DEFAULT_DOOM_TICKS`, `TICKS_PER_DAY` (`src/data/game-config.ts`, `src/data/attention-constants.ts`).
 - Seasons and journey stages: `JOURNEY_CALL_PHASE_END`, `JOURNEY_TRIALS_PHASE_END`, `JOURNEY_CRISIS_PHASE_END`, `JOURNEY_ORDEAL_PHASE_END`.
 - Stops, quiet skip: `IDLE_STOP_TICKS`, `IDLE_STOPS_APART_TICKS`, `OFFER_STOPS_APART_TICKS`, `QUIET_SKIP_AFTER_TICKS`, `QUIET_SKIP_FACTOR`, a switch each, `GIFT_STOPS_ENABLED`.
-- The chapter clock: `ONE_CHAPTER_CLOCK`, `CHAPTER_SPACING_TICKS`, `STORY_BREATH_MIN_TICKS`, `STORY_BREATH_MAX_TICKS` (`src/data/loop-shape.ts`).
+- The chapter clock: `ONE_CHAPTER_CLOCK`, `CHAPTER_SPACING_TICKS`, `STORY_BREATH_MIN_TICKS`, `STORY_BREATH_MAX_TICKS`, `WATCHED_STORY_RESULT_HOLD_TICKS` (`src/data/loop-shape.ts`).
 - The First's own chapters: `THREAD_ANSWER_DELAY_TICKS`, `THREAD_CLOSE_DELAY_TICKS`, `THREAD_AFTER_DELAY_TICKS`.
 - Binding offers: `COMPANION_FIRST_OFFER_MIN_BOND_TICKS`, `COMPANION_OFFER_GAP_TICKS`, `BINDING_OFFERS_END_AT_DOOM`.
 - Card offers after a won story: `CARD_OFFER_MIN_TICKS_APART`.

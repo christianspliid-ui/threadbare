@@ -32,6 +32,7 @@ import type { UnifiedAction } from '../types/unifiedAction';
 import { isPausedThreadActor, isRoutineTemplate, storyDroughtTicks } from './attentionCadence';
 import { isEncounterAction } from './chapterArchive';
 import { emitTrace } from './traceBuffer';
+import { WATCHED_STORY_RESULT_HOLD_TICKS } from '../data/loop-shape';
 
 /** Kill switch. `false` lets every paused mortal start a story while another is open. */
 export const ONE_WATCHED_STORY_AT_A_TIME = true;
@@ -81,10 +82,30 @@ export function watchedStoryOwner(graph: WorldGraph, actions: readonly UnifiedAc
       if (tick !== undefined && tick - a.startTick > WATCHED_STORY_MAX_HOLD_TICKS) continue;
       if (!best || a.startTick < best.startTick) best = a;
     }
-    return best ? best.actorId : null;
+    if (best) return best.actorId;
+    return tick === undefined ? null : justEndedStoryOwner(graph, tick);
   } catch {
     return null;
   }
+}
+
+/**
+ * The held mortal whose story ended inside the result hold (`WATCHED_STORY_RESULT_HOLD_TICKS`),
+ * the latest when several did, or null. Read off the thread's `lastStoryChapterEndTick`, which
+ * the orchestrator writes before agent decision on the tick the story resolves.
+ */
+function justEndedStoryOwner(graph: WorldGraph, tick: number): string | null {
+  if (WATCHED_STORY_RESULT_HOLD_TICKS <= 0) return null;
+  let owner: string | null = null;
+  let latest = -Infinity;
+  for (const edge of graph.getEdgesByType('thread')) {
+    const ended = (edge.properties as { lastStoryChapterEndTick?: unknown }).lastStoryChapterEndTick;
+    if (typeof ended !== 'number' || ended > tick || tick - ended >= WATCHED_STORY_RESULT_HOLD_TICKS) continue;
+    if (ended <= latest || !isPausedThreadActor(graph, edge.target)) continue;
+    owner = edge.target;
+    latest = ended;
+  }
+  return owner;
 }
 
 /**
