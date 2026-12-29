@@ -5131,6 +5131,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
               // THR-1877 (D7): a receipt waits while a ceremony or Stage moment holds the screen.
               receiptOpenLocked={interruptResolution.foreground !== null}
               stageOpen={stageOpen}
+              belowStillCard={!(running || mapCovered || Boolean(harvestResult) || gameState.phase !== 'playing')}
             />
             {/* The world map: HexMapV2, lens switch, summary bar, map-anchored dialogs (THR-1881 step d) */}
             <GameMap
