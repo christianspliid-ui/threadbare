@@ -186,7 +186,7 @@ import { useNotifications } from './hooks/useNotifications';
 import { useActionToasts } from './hooks/useActionToasts';
 import { useWorldStops } from './hooks/useWorldStops';
 import { WorldClock } from './frame/WorldClock';
-import { QUIET_NEWS_TICKS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
+import { GIFT_NOTICE_MS, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
 import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type InterruptAutoPauseHandle } from './hooks/useInterruptAutoPause';
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
@@ -4799,8 +4799,24 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   const mapCovered = clockHeldBySurface || stageOpen || moveMode || Boolean(tieredEncounterState && encounterVeilModel);
   const waitingOffer = needsYouSources.beatOffer;
   const openOfferId = waitingOffer && !waitingOffer.blocked ? waitingOffer.beatId : null;
+  // A one-button gift waits in Needs you; only an offer with a choice stops the clock.
+  const stoppingOfferId = waitingOffer?.kind === 'gift' && !GIFT_STOPS_ENABLED ? null : openOfferId;
   const openOfferLine = waitingOffer ? beatOfferLine(waitingOffer) : '';
-  const worldOffer = useMemo(() => (openOfferId ? { id: openOfferId, line: openOfferLine } : null), [openOfferId, openOfferLine]);
+  // The gift still announces itself once: a notice, not a stop.
+  const giftNoticeId = waitingOffer?.kind === 'gift' && !GIFT_STOPS_ENABLED ? openOfferId : null;
+  const giftNoticeTold = useRef<string | null>(null);
+  useEffect(() => {
+    if (!giftNoticeId || giftNoticeTold.current === giftNoticeId) return;
+    giftNoticeTold.current = giftNoticeId;
+    handlePushToast({
+      id: `toast_gift_waits_${giftNoticeId}`,
+      message: WORLD_CLOCK_WORDS.giftNotice.replace('{line}', openOfferLine),
+      count: 1,
+      createdTick: _gameStateRef.current.tick,
+      expiresAt: Date.now() + GIFT_NOTICE_MS,
+    });
+  }, [giftNoticeId, openOfferLine, handlePushToast, _gameStateRef]);
+  const worldOffer = useMemo(() => (stoppingOfferId ? { id: stoppingOfferId, line: openOfferLine } : null), [stoppingOfferId, openOfferLine]);
   useWorldStops({
     gameState,
     running,
