@@ -52,6 +52,7 @@ import type {
   UnifiedActionOutcome,
 } from '../types/unifiedAction';
 import { LOSS_OUTCOMES, STEP_OUTCOMES } from '../types/unifiedAction';
+import { NEAR_MISS_GROWTH_MULTIPLIER } from './outcomeConsequences';
 
 // ─── Reach vocabulary ────────────────────────────────────────────────
 
@@ -1371,6 +1372,13 @@ function buildCauseLineCore(args: {
   return `${lead}${scope} ${noun} ${CAUSE_STEP_VERBS[step.band]}, and ${clause}.${finalOdds(true)}`;
 }
 
+/** A share of growth in plain words: the veteran of agent round 13 asked what a Scar costs in numbers. */
+export function growthShareWords(share: number): string {
+  if (Math.abs(share - 0.25) < 1e-9) return 'a quarter';
+  if (Math.abs(share - 0.5) < 1e-9) return 'half';
+  return `${Math.round(share * 100)} parts in 100`;
+}
+
 /**
  * THR-2139 — what a failed or near-missed step cost an ending that was still won,
  * from its consequence band (`outcomeConsequences.ts`): a near miss teaches a
@@ -1392,7 +1400,7 @@ function costStepDetail(actorName: string, steps: readonly CauseLineStep[]): str
   if (!worst) return null;
   const noun = causeStepNoun(worst) ?? 'One part of it';
   if (worst.band === 'near_miss') {
-    return `${noun} nearly broke, so ${actorName} grew less than a clean win would have taught.`;
+    return `${noun} nearly broke, so ${actorName} learned ${growthShareWords(NEAR_MISS_GROWTH_MULTIPLIER)} of what a clean win would have taught.`;
   }
   if (worst.band === 'failure') {
     return `${noun} failed, and ${actorName} won without what it would have brought.`;
