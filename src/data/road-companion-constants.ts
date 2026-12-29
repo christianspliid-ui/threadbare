@@ -45,11 +45,21 @@ export const COMPANION_BEAT_ID = 'beat.companions';
 export const COMPANION_COURT_MAX = 6;
 
 /**
- * Essence the next binding costs, per mortal already bound, paid in the god's primary
- * sphere: the second mortal costs this, the third twice this, and so on. A pool holds
- * about 45, so the price itself makes the fifth and sixth binding a real decision.
+ * Essence the next binding costs, per mortal already bound: the second mortal costs this,
+ * the third twice this, and so on. A pool holds about 45, so the price itself makes the
+ * fifth and sixth binding a real decision. Which pool pays: {@link BIND_PAYS_FROM_FULLEST_POOL}.
  */
 export const COMPANION_COST_PER_BOUND = 10;
+
+/**
+ * The binding is paid from the fullest pool that is not one of the god's own two spheres,
+ * when one holds the price; otherwise from the fullest pool of all. Before, it came from
+ * the primary sphere, the pool story cards are paid from: agent players (round twelve)
+ * bound a mortal, found every card of the next story unaffordable and lost three stories
+ * running while other pools sat full. The free-pick bind card already paid from the
+ * fullest pool. `false` restores the primary sphere.
+ */
+export const BIND_PAYS_FROM_FULLEST_POOL: boolean = true;
 
 /** Story scenes the First must have finished before the first offer. */
 export const COMPANION_FIRST_OFFER_MIN_SCENES = 3;

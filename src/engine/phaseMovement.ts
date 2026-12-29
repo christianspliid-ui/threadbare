@@ -318,7 +318,8 @@ export function phaseMovement(state: GameState): Partial<GameState> {
           id: nextEventId(state.tick),
           tick: state.tick,
           type: 'avatar_arrival',
-          message: `Your ascendant has arrived at ${destNode?.name ?? 'their destination'}.`,
+          // Round twelve: "ascendant" was a word no player knew, and the stop gave nothing to do.
+          message: `You have arrived at ${destNode?.name ?? 'your destination'}. Your cards reach from here now.`,
           significance: 0.6,
           actorId: actorId,
           hexCoords: destNode?.properties?.hexCol != null

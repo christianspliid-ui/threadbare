@@ -29,6 +29,7 @@ export function companionOfferView(state: GameState, agentIds: readonly string[]
     })),
     priceWords: price
       ? COMPANION_COPY.price.replace('{amount}', String(price.amount)).replace('{sphere}', sphere)
+        .replace('{left}', String(Math.max(0, Math.floor((Number(state.essencePool?.[price.sphere]) || 0) - price.amount))))
       : null,
     affordable: price?.affordable ?? false,
     cannotPayWords: COMPANION_COPY.cannotPay.replace('{sphere}', sphere),

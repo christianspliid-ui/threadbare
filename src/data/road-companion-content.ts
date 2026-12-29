@@ -14,8 +14,8 @@ export const COMPANION_COPY = {
     '{first}\'s do. Each mortal you hold makes the next cost more.',
   /** `{name}` → the mortal's name. */
   bind: 'Bind {name}',
-  /** `{amount}`, `{sphere}` → the price. */
-  price: '{amount} {sphere} essence',
+  /** `{amount}`, `{sphere}` → the price; `{left}` what that pool holds afterwards. */
+  price: '{amount} {sphere} essence, {left} left',
   cannotPay: 'You hold too little {sphere} essence',
   letGo: 'Let them go their own way',
   footer: 'The Mortal Thread card still binds anyone you can see, to watch from afar.',
