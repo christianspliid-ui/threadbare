@@ -77,7 +77,7 @@ import {
 import type { ThreadTier } from './types';
 import type { DoomIdentityMatrix } from '../../../types/doomIdentity';
 import { formatEssenceLabel } from '../../../data/essence-format';
-import { CARD_SWAY_LINES } from '../../../data/nudge-constants';
+import { cardSwayLineFor } from '../../../data/nudge-constants';
 import type {
   EncounterCastRole,
   EncounterStageAftermathActorModel,
@@ -654,7 +654,7 @@ function buildHistory(
       choiceDecided = !record?.choiceText
         && memory?.interventionType === BRANCH_DECISION_INTERVENTION_TYPE;
       // What the god's cards did to a choice the mortal made themselves.
-      if (memory?.cardSway) cardSwayLine = CARD_SWAY_LINES[memory.cardSway];
+      if (memory?.cardSway) cardSwayLine = cardSwayLineFor(memory.cardSway, graph.getNode(activeAction.actorId)?.name || args.agentName);
       // THR-2180 — the odds word frozen at the roll; old saves carry none.
       oddsMissed = oddsMissedLine(record?.forecastTier, outcome);
       // THR-2187 — the played cards' lines, frozen at the roll.
