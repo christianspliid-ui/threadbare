@@ -8,7 +8,7 @@ import {
   measureWinPathDetail, measureWinPaths, nearestApotheosisTier, storyCountsForLegend,
   winPathGains, winPathSeenOf, WIN_DOMINION_TARGET, WIN_LEGEND_TARGET,
 } from '../winPaths';
-import { winPathGainLine } from '../../data/win-path-content';
+import { WIN_PATH_GOAL_LINE, winPathGainLine } from '../../data/win-path-content';
 import { projectRace, sampleRace, emptyRaceWatch } from '../raceForecast';
 import { ENCOUNTER_TEMPLATES } from '../../data/encounter-content';
 import type { ChapterRecord } from '../../types/chapterRecord';
@@ -41,7 +41,7 @@ describe('winPathGains', () => {
     const s = state(g, [story('s1')]);
     const [gain] = winPathGains(before, measureWinPathDetail(s), s);
     expect(gain).toMatchObject({ path: 'legend', current: 1, target: WIN_LEGEND_TARGET, delta: 1 });
-    expect(winPathGainLine(gain)).toBe(`Legend 1/${WIN_LEGEND_TARGET}. Kael won The Errand.`);
+    expect(winPathGainLine(gain)).toBe(`Legend 1/${WIN_LEGEND_TARGET}. Kael won The Errand. ${WIN_PATH_GOAL_LINE}`);
   });
 
   it('a story won without the god moves nothing', () => {
@@ -64,7 +64,7 @@ describe('winPathGains', () => {
     const detail = measureWinPathDetail(s);
     const [gain] = winPathGains(before, detail, s);
     expect(gain).toMatchObject({ path: 'dominion', current: 2, target: WIN_DOMINION_TARGET, delta: 2 });
-    expect(winPathGainLine(gain)).toBe(`Dominion 2/${WIN_DOMINION_TARGET}. You claimed Blackwood and Kael holds Pinedale.`);
+    expect(winPathGainLine(gain)).toBe(`Dominion 2/${WIN_DOMINION_TARGET}. You claimed Blackwood and Kael holds Pinedale. ${WIN_PATH_GOAL_LINE}`);
 
     g.removeEdge('o1');
     const [fall] = winPathGains(winPathSeenOf(detail), measureWinPathDetail(s), s);
