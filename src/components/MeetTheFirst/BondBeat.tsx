@@ -12,7 +12,7 @@ import { selectBondFateLine } from '../../engine/meetingFateLine';
 import { formatFirstPathBondLine } from '../../engine/firstPath';
 import { toHungerId } from '../../types/hunger';
 import type { StoredHungerId } from '../../types/hunger';
-import { MEETING_FORMATIVE_TEST_COUNT } from '../../data/meeting-nudge-constants';
+import { BOND_TEST_STAKES_LINE, MEETING_FORMATIVE_TEST_COUNT } from '../../data/meeting-nudge-constants';
 import { personalizeBondTest } from '../../engine/bondTestVoice';
 import { useFitToParentHeight } from './fitToViewport';
 
@@ -238,6 +238,7 @@ export function BondBeat({
             phase={testPhase}
             portraitUrl={candidate.imageAssetPath}
             agentName={candidate.name}
+            missLine={BOND_TEST_STAKES_LINE.replace('{name}', candidate.name)}
             onCommit={handleCommit}
           />
         </div>
