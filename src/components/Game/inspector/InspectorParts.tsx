@@ -104,9 +104,11 @@ export function ActOnRow({ actOn, targetName, onCast, compact = false }: {
                   </span>
                 )}
                 {isArmed && card.odds && (
-                  <span data-act-odds={card.odds} style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                    {INSPECTOR_WORDS.castOdds.replace('{word}', card.odds)}
-                  </span>
+                  <Tooltip id={card.oddsTier ? `ui.forecast.${card.oddsTier}` : undefined}>
+                    <span data-act-odds={card.odds} style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                      {INSPECTOR_WORDS.castOdds.replace('{word}', card.odds)}
+                    </span>
+                  </Tooltip>
                 )}
                 {isArmed && (
                   <Button variant="primary" size="sm" onClick={() => press(card.actionId, true, null)} data-act-cast={card.actionId}>

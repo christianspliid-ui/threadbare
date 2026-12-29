@@ -49,7 +49,7 @@ The frame is four nested loops: **step** inside **chapter** inside **season** in
 
 - Age length: `DEFAULT_DOOM_TICKS`, `TICKS_PER_DAY` (`src/data/game-config.ts`, `src/data/attention-constants.ts`).
 - Seasons and journey stages: `JOURNEY_CALL_PHASE_END`, `JOURNEY_TRIALS_PHASE_END`, `JOURNEY_CRISIS_PHASE_END`, `JOURNEY_ORDEAL_PHASE_END`.
-- Stops and the quiet skip: `IDLE_STOP_TICKS`, `IDLE_STOPS_APART_TICKS`, `OFFER_STOPS_APART_TICKS`, `QUIET_SKIP_AFTER_TICKS`, `QUIET_SKIP_FACTOR`, and an `_ENABLED` switch each.
+- Stops, quiet skip: `IDLE_STOP_TICKS`, `IDLE_STOPS_APART_TICKS`, `OFFER_STOPS_APART_TICKS`, `QUIET_SKIP_AFTER_TICKS`, `QUIET_SKIP_FACTOR`, a switch each, `GIFT_STOPS_ENABLED`.
 - The chapter clock: `ONE_CHAPTER_CLOCK`, `CHAPTER_SPACING_TICKS`, `STORY_BREATH_MIN_TICKS`, `STORY_BREATH_MAX_TICKS` (`src/data/loop-shape.ts`).
 - The First's own chapters: `THREAD_ANSWER_DELAY_TICKS`, `THREAD_CLOSE_DELAY_TICKS`, `THREAD_AFTER_DELAY_TICKS`.
 - Binding offers: `COMPANION_FIRST_OFFER_MIN_BOND_TICKS`, `COMPANION_OFFER_GAP_TICKS`, `BINDING_OFFERS_END_AT_DOOM`.

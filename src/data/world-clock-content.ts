@@ -10,6 +10,7 @@
  * | IDLE_STOP_TICKS | 4 | Ticks a held mortal stands idle before the stop (a third of a day) |
  * | IDLE_STOPS_APART_TICKS | 6 | Least ticks between any stop of the clock and an idle stop |
  * | OFFER_STOPS_ENABLED | true | The clock stops once when an offer or gift comes to wait |
+ * | GIFT_STOPS_ENABLED | false | A one-button gift (Take the Seat, Speak) stops the clock; off, it waits in Needs you |
  * | OFFER_STOPS_APART_TICKS | 6 | Least ticks between any stop of the clock and an offer's stop (half a day) |
  * | HARM_STOPS_ENABLED | true | The clock stops when a rival presses on or breaks a held place |
  * | QUIET_NEWS_TICKS | 3 | Ticks a fresh alert keeps the clock at the player's own speed |
@@ -28,7 +29,17 @@ export const OFFER_STOPS_ENABLED: boolean = true;
  * day passed, three times". An offer waits in Needs you until time has run this long.
  */
 export const OFFER_STOPS_APART_TICKS = 6;
+/**
+ * Agent players, rounds eleven and twelve: up to two thirds of the clock's stops were one
+ * button ("Take the Seat", "Leave Your Mark", "Speak"), and three back to back was a quit
+ * point. A gift has nothing to decide, so it waits in Needs you without stopping time.
+ * Offers with a choice (who to bind, three powers) still stop. The coordinator's call on
+ * 2026-12-29, open to Christian's veto: `true` restores the stop.
+ */
+export const GIFT_STOPS_ENABLED: boolean = false;
 export const HARM_STOPS_ENABLED: boolean = true;
+/** How long a waiting gift's notice stays up (ms). */
+export const GIFT_NOTICE_MS = 9000;
 export const QUIET_NEWS_TICKS = 3;
 export const QUIET_SKIP_ENABLED: boolean = true;
 export const QUIET_SKIP_AFTER_TICKS = 3;
@@ -41,6 +52,8 @@ export const WORLD_CLOCK_WORDS = {
   /** The card over a stopped map, when the player stopped it. */
   stopped: 'Time stands still',
   goOn: 'Go on',
+  /** The notice for a gift that waits without stopping time. `{line}` is its Needs you line. */
+  giftNotice: '{line}. It is under Needs you.',
   goOnTooltip: 'Time runs until something needs you',
   see: 'See {name}',
   show: 'Show',
