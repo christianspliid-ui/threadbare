@@ -13,6 +13,7 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
+import { chanceAtCeiling } from '../../../../engine/encounters/oddsCardAtCeiling';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { EntityVisual } from '../../../shared/EntityVisual';
 import { Tooltip } from '../../../shared/Tooltip';
@@ -38,6 +39,7 @@ import {
   nudgeHandMoreLine,
   NUDGE_READING_LEGEND_STORE_KEY,
   NUDGE_BAR_ODDS_UNMOVED,
+  NUDGE_BAR_ODDS_AT_CEILING,
   FORECAST_TIER_WEDGE_SHARE,
   nudgeHandSharedHintLine,
   nudgeHandStepLine,
@@ -992,7 +994,7 @@ export function NudgePhaseShell({
                 <span data-testid="nudge-bar-odds-line" style={{ fontFamily: FONT_PROSE, fontSize: 'var(--text-xs)', color: TEXT_WHISPER, fontStyle: 'italic' }}>
                   {hand.forecastMoved
                     ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
-                    : NUDGE_BAR_ODDS_UNMOVED}
+                    : chanceAtCeiling(hand.forecast.probability) ? NUDGE_BAR_ODDS_AT_CEILING : NUDGE_BAR_ODDS_UNMOVED}
                 </span>
               )}
             </div>
