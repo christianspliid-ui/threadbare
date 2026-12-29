@@ -22,7 +22,9 @@
  * and inspectable end-to-end.
  */
 
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
+import type { SphereName } from '../../types/index';
+import { announceNamedSphere } from './ascendant-bar/essenceDisplay';
 import { Modal } from '../shared/Modal';
 import { BEAT_MODAL_M_MIN_CARDS, type DialogSize } from '../shared/dialogSize';
 import { useRefRouterContext } from '../../contexts/RefRouterContext';
@@ -66,6 +68,8 @@ export interface CompanionOffer {
   readonly people: readonly CompanionOfferView[];
   /** "20 Mind essence", or null when no price could be read. */
   readonly priceWords: string | null;
+  /** The pool that pays, so the rail can show its row while the price names it. */
+  readonly priceSphere?: SphereName | null;
   readonly affordable: boolean;
   /** Shown on the disabled button when the god cannot pay. */
   readonly cannotPayWords: string;
@@ -523,6 +527,9 @@ function CompanionFact({ label, text, tone, testId }: { label: string; text: str
  * questions in the same order so the three can be compared at a glance.
  */
 function CompanionRow({ offer, onBind }: { offer: CompanionOffer; onBind: (agentId: string) => void }) {
+  // Agent round 15: the price named a pool the quiet first map had not shown yet.
+  const priceSphere = offer.priceSphere ?? null;
+  useEffect(() => { if (priceSphere) announceNamedSphere(priceSphere); }, [priceSphere]);
   const L = COMPANION_COPY.labels;
   return (
     <div
