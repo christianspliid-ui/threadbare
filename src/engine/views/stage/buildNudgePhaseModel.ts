@@ -47,7 +47,10 @@ import type {
   UnifiedAction,
   UnifiedActionTemplate,
 } from '../../../types/unifiedAction';
-import { isActionStepBranch } from '../../../types/unifiedAction';
+import { isActionStepBranch, isRouteDecision } from '../../../types/unifiedAction';
+import type { StepNudgePoleLean, BranchPoleKey, BranchRoute } from '../../../types/unifiedAction';
+import { poleWordsFor } from '../../meetingFateLine';
+import { NUDGE_LEAN_TAG, SCENE_CARDS_SHOW_THEIR_LEAN } from '../../../data/nudge-stage-content';
 import { getCapabilityTier } from '../../../data/domain-words';
 import { DEFAULT_FORECAST_FACTORS } from '../../../data/encounter-contract-builder';
 import {
@@ -815,7 +818,8 @@ export function buildNudgePhaseModel(
     const resultLine = nudgeResultLine(nudge, graph, actorName);
     const more = nudge as { poleLean?: unknown; valueDrift?: unknown; reveals?: unknown; grants?: readonly unknown[]; rider?: unknown; costs?: unknown };
     const otherWork = Boolean(more.poleLean || more.valueDrift || more.reveals || (more.grants?.length ?? 0) > 0 || more.rider || more.costs);
-    const marked: EncounterStageNudgeCardModel = otherWork ? { ...card, otherWork: true } : card;
+    const leanLabel = SCENE_CARDS_SHOW_THEIR_LEAN ? sceneLeanTag(args.template, more.poleLean as StepNudgePoleLean | undefined) : undefined;
+    const marked: EncounterStageNudgeCardModel = { ...card, ...(otherWork ? { otherWork: true as const } : {}), ...(leanLabel ? { leanLabel } : {}) };
     return resultLine ? { ...marked, resultLine } : marked;
   };
 
@@ -1131,4 +1135,29 @@ export function buildNudgePhaseModel(
     // THR-2201 — the pools a sphere-less card may be charged from at commit.
     ...(homeSpheres.length > 0 ? { payableSpheres: homeSpheres } : {}),
   };
+}
+
+
+/**
+ * "Leans Honest" for a scene card that argues for one course of the mortal's choice: the
+ * pole word of the axis it names, or of the route it names on the template's decided branch.
+ * A route with no axis, and the bare 'a' / 'b' form, get no tag. Pure.
+ */
+export function sceneLeanTag(template: Pick<UnifiedActionTemplate, 'steps'>, lean: StepNudgePoleLean | undefined): string | undefined {
+  if (!lean || typeof lean === 'string') return undefined;
+  let axis: BranchRoute['axis'];
+  let toward: BranchPoleKey | undefined;
+  if ('route' in lean) {
+    for (const s of template.steps ?? []) {
+      const decision = isActionStepBranch(s) ? s.decidedBy : undefined;
+      const route = decision && isRouteDecision(decision) ? decision.routes.find((r) => r.key === lean.route) : undefined;
+      if (route) { axis = route.axis; toward = route.toward; break; }
+    }
+  } else {
+    axis = lean.axis;
+    toward = lean.toward;
+  }
+  if (!axis || !toward) return undefined;
+  const word = poleWordsFor(axis)[toward === 'positive' ? 'a' : 'b'];
+  return word ? NUDGE_LEAN_TAG.replace('{word}', word) : undefined;
 }

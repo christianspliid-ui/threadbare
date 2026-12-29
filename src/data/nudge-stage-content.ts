@@ -656,6 +656,8 @@ export const NUDGE_LEGEND_FORECAST_SAMPLE_WORD = 'odds';
  * its cost, so the reveal's "Fate went with you" can be traced to it.
  */
 export const NUDGE_LEAN_TAG = 'Leans {word}';
+/** A scene card that argues for one course of the mortal's choice says so on its face, as a binding card does (agent round 15: +12 cards that "do not move the odds" were leaning the choice, and nothing on the card said it). */
+export const SCENE_CARDS_SHOW_THEIR_LEAN = true;
 
 /** Shown in place of the hand when every authored card is withheld. */
 export const NUDGE_EMPTY_HAND_LINE = 'Nothing here answers to you. Let it play out.';
