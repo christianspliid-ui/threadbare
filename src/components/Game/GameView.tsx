@@ -4843,8 +4843,16 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     // players, round eleven: "See Gerrit opened a character sheet, nothing to give him to do").
     if (agent) return { label: WORLD_CLOCK_WORDS.see.replace('{name}', agent.name), onPress: () => handleOpenCrossroadsBadge({ agentId: agent.id } as CrossroadsBadgeModel) };
     if (covers === 'beat_offer' && openOfferId) return { label: WORLD_CLOCK_WORDS.open, onPress: () => setBeatEntered(true) };
+    // An open move's stop does the move: the card comes up aimed at its place, or the god walks.
+    const askedMove = godMoves.askedId ? godMoves.moves.find(m => m.id === godMoves.askedId) : undefined;
+    if (askedMove) {
+      return {
+        label: askedMove.cardId ? WORLD_CLOCK_WORDS.aimMove : WORLD_CLOCK_WORDS.walkMove,
+        onPress: () => godMoves.press(askedMove),
+      };
+    }
     return hex ? { label: WORLD_CLOCK_WORDS.show, onPress: () => focusMapOn(hex) } : null;
-  }, [namedPause, openOfferId, handleOpenCrossroadsBadge, focusMapOn, setBeatEntered]);
+  }, [namedPause, godMoves, openOfferId, handleOpenCrossroadsBadge, focusMapOn, setBeatEntered]);
   // The map's "waits for you" mark: while a card is armed the click aims at that scene's
   // mortal, as a click on the mortal would, instead of opening the scene over the aim
   // (agent players, round 4; reproduced in the browser 2026-12-16).

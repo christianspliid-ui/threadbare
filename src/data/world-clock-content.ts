@@ -62,6 +62,9 @@ export const WORLD_CLOCK_WORDS = {
   /** The card over a stopped map, when the player stopped it. */
   stopped: 'Time stands still',
   goOn: 'Go on',
+  /** On an open move's stop: the button that does the move (agent round 14: "no button that does it"). */
+  aimMove: 'Aim it',
+  walkMove: 'Walk there',
   /** The notice for a gift that waits without stopping time. `{line}` is its Needs you line. */
   giftNotice: '{line}. It is under Needs you.',
   goOnTooltip: 'Time runs until something needs you',
