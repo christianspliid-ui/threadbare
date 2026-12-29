@@ -71,6 +71,8 @@ interface ToastStackProps {
   toastVisuals?: Readonly<Record<string, EntityVisualDescriptor | null>>;
   /** THR-2132 — a Stage moment is open: the stack keeps inside the Stage's window strip. */
   stageOpen?: boolean;
+  /** The map stands still under its card: the stack starts below the card, so no toast covers its buttons (agent round 14). */
+  belowStillCard?: boolean;
 }
 
 /** THR-2132 — the toast width while the Stage is open: the window strip less its gutters. */
@@ -99,7 +101,10 @@ function isGroupedToast(toast: ToastItem): boolean {
 
 export const toastStackTestHelpers = { formatCount, filterActive, isGroupedToast };
 
-export function ToastStack({ toasts, onDismiss, onHold, onRelease, onSelectAgent, onNavigate, receiptOpenLocked = false, toastVisuals, stageOpen = false }: ToastStackProps) {
+/** Where the stack starts while the still card is up: the card's top edge (72) plus its height and a gap. */
+export const STILL_CARD_BOTTOM_PX = 124;
+
+export function ToastStack({ toasts, onDismiss, onHold, onRelease, onSelectAgent, onNavigate, receiptOpenLocked = false, toastVisuals, stageOpen = false, belowStillCard = false }: ToastStackProps) {
   // Track which toasts are in exit animation (right-click dismissed)
   const [dismissingIds, setDismissingIds] = useState<Set<string>>(new Set());
   // THR-1877 — the receipt toast whose click was refused, and a counter that restarts its shake.
@@ -147,7 +152,7 @@ export function ToastStack({ toasts, onDismiss, onHold, onRelease, onSelectAgent
       // readable over a Stage moment, whose place tag now keeps to the window's bottom edge.
       // While the Stage is open the stack narrows to its window strip, so the panel never
       // clips a toast's first words (the strip is 280px at 1920, narrower than a toast).
-      style={{ maxWidth: stageOpen ? TOAST_W_ON_STAGE : 'var(--toast-w)', zIndex: Z_BAND.stage }}
+      style={{ maxWidth: stageOpen ? TOAST_W_ON_STAGE : 'var(--toast-w)', zIndex: Z_BAND.stage, ...(belowStillCard ? { top: STILL_CARD_BOTTOM_PX } : {}) }}
       aria-live="polite"
       aria-label="Notifications"
     >
