@@ -3488,7 +3488,10 @@ export function executeStepResult(
   if (finalAction.resolved) {
     // Phase 3: outcome-differentiated event messages
     // THR-1964 — the same ending words the aftermath uses ("won …, at a price").
-    const endingClause = outcomeClause(currentActorName, playerFacingEncounterTitle(state.graph, template, action.actorId), finalAction.outcome);
+    // Agent round 15: "The Unnamed won First Devotion, at a price" named no price. A god's
+    // own cast pays its essence up front and lands whole on this band, so its line says "won".
+    const endingBand = reportedBand(state, action.actorId, finalAction.outcome);
+    const endingClause = outcomeClause(currentActorName, playerFacingEncounterTitle(state.graph, template, action.actorId), endingBand);
     const baseSignificance = isActionSuccess(finalAction.outcome) ? 0.6 : 0.4;
     // Phase 3: critical_success gets hardcoded 0.8; other tiers get base + consequence boost
     const significance = finalAction.outcome === 'critical_success'
@@ -3814,7 +3817,7 @@ function executeFightNoRollEnd(
     id: `ua_${action.actionId}_resolved`,
     tick,
     type: 'agent_action_resolved',
-    message: outcomeSentence(actorName, playerFacingEncounterTitle(state.graph, template, action.actorId), finalAction.outcome),
+    message: outcomeSentence(actorName, playerFacingEncounterTitle(state.graph, template, action.actorId), reportedBand(state, action.actorId, finalAction.outcome)),
     significance: isActionSuccess(finalAction.outcome) ? 0.6 : 0.4,
     actorId: action.actorId,
   });
@@ -4389,6 +4392,21 @@ function isResistEligible(templateId: string): boolean {
 }
 
 // ─── Phase 3: Outcome Helpers ──────────────────────────────────
+
+/**
+ * A god's own cast that lands "won, at a price" is reported as "won": the cast's
+ * effect is whole on that band and nothing on screen could name a price.
+ */
+export const GOD_CAST_AT_COST_READS_WON = true;
+
+/** The band an ending line is written in: a god's own cast at a price reads as won. */
+export function reportedBand(
+  state: Pick<GameState, 'ascendantId'>,
+  actorId: string,
+  outcome: UnifiedAction['outcome'],
+): UnifiedAction['outcome'] {
+  return GOD_CAST_AT_COST_READS_WON && actorId === state.ascendantId && outcome === 'success_at_cost' ? 'success' : outcome;
+}
 
 /** Check if an action outcome is any form of success (including success_at_cost). */
 function isActionSuccess(outcome?: UnifiedActionOutcome): boolean {
