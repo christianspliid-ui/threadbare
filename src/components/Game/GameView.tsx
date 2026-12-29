@@ -186,7 +186,7 @@ import { useNotifications } from './hooks/useNotifications';
 import { useActionToasts } from './hooks/useActionToasts';
 import { useWorldStops } from './hooks/useWorldStops';
 import { WorldClock } from './frame/WorldClock';
-import { GIFT_NOTICE_MS, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
+import { GIFT_NOTICE_MS, GIFT_OPENS_ITSELF, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
 import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type InterruptAutoPauseHandle } from './hooks/useInterruptAutoPause';
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
@@ -4247,7 +4247,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       // A one-button gift waits behind its notice (`GIFT_STOPS_ENABLED`): opening itself was
       // the stop three agent players still met as "Take the Seat" (round 13).
       isSpine: beatDeliversItself(pendingBeat)
-        && (GIFT_STOPS_ENABLED || pendingBeat?.kind === 'companions' || (!!pendingBeat && isGiftHoldExempt(pendingBeat.beatId))),
+        && (GIFT_STOPS_ENABLED || GIFT_OPENS_ITSELF || pendingBeat?.kind === 'companions' || (!!pendingBeat && isGiftHoldExempt(pendingBeat.beatId))),
       isArrivalBeat: !!pendingBeat && isGiftHoldExempt(pendingBeat.beatId),
       suppressed: interruptsSuppressed,
       journeyVignettePending,
