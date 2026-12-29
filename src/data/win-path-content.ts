@@ -79,5 +79,14 @@ export function winPathGainCauseLine(gain: Pick<WinPathGain, 'causes'>): string 
 /** The notice and the Mandate window's line: "Legend 3/15. Kael won The Page's Errand." */
 export function winPathGainLine(gain: WinPathGain): string {
   const cause = winPathGainCauseLine(gain);
-  return `${WIN_PATH_WORDS.name[gain.path]} ${gain.current}/${gain.target}.${cause ? ` ${cause}.` : ''}`;
+  const line = `${WIN_PATH_WORDS.name[gain.path]} ${gain.current}/${gain.target}.${cause ? ` ${cause}.` : ''}`;
+  // The first move on a way says what the counts are for: after 30 days no player of agent
+  // round 13 knew what winning was, and the marks' hovers went unread.
+  const first = WIN_PATH_FIRST_GAIN_SAYS_THE_GOAL && gain.current - gain.delta <= 0;
+  return first ? `${line} ${WIN_PATH_GOAL_LINE}` : line;
 }
+
+/** Whether a way's first move also says what the four counts are for. */
+export const WIN_PATH_FIRST_GAIN_SAYS_THE_GOAL: boolean = true;
+/** The goal in one sentence, on the first move of each way to win. */
+export const WIN_PATH_GOAL_LINE = 'Fill any one of your four ways to win before the Doom lands and the age is yours.';
