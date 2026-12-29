@@ -158,8 +158,9 @@ describe('selectCovenantRows — essence sources (THR-1747)', () => {
     expect(src.effectId).toBe('source-loc.spring');
     expect(src.title).toBe(COVENANT_SOURCE_COPY.titleDormant);
     expect(src.target).toBe('Thornwick Spring');
-    expect(src.upkeepLine).toBe(COVENANT_SOURCE_COPY.upkeepPaid);
-    expect(src.upkeepLine).not.toMatch(/[0-9]/);
+    expect(src.upkeepLine).toBe(COVENANT_SOURCE_COPY.upkeepPaidSum.replace('{cost}', '1.8'));
+    // The row gives the sum the charge takes (CLAUDE.md, Symbols over words, replaced the old no-numerals law).
+    expect(src.upkeepLine).toContain('1.8 essence a day');
   });
 
   it('a flowering source reads as in flower; an unpaid one says so', () => {

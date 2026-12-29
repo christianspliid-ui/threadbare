@@ -426,7 +426,7 @@ export const HOOK_DEF_FALLBACK = 'Nothing is recorded of this yet.';
 /**
  * Covenants copy for a controlled essence source (THR-1747). Sources join the list
  * as rows without a Release control; their upkeep (`SOURCE_CONTROL_SUSTAIN`, from the
- * primary sphere) reads in words, never a number.
+ * primary sphere) reads as essence a day (`upkeepPaidSum`).
  */
 export const COVENANT_SOURCE_COPY = {
   /** Title for a source not yet flowering. */
@@ -435,6 +435,8 @@ export const COVENANT_SOURCE_COPY = {
   titleFlowering: 'A wellspring in flower',
   /** Upkeep line when the god paid this tick. */
   upkeepPaid: 'Costs a little of your essence to keep, and gives back more.',
+  /** The paid line with its sum: `{cost}` essence a day (the veteran of agent round 14 looked for the sum and found an adjective). */
+  upkeepPaidSum: 'Costs {cost} essence a day to keep. Each further place costs more.',
   /** Upkeep line when the primary sphere could not cover it. */
   upkeepUnpaid: 'Unpaid. It will not grow until you can keep it.',
   /** A desecrated source: it pays nothing, so it is charged nothing. */
