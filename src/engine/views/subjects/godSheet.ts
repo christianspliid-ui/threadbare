@@ -73,6 +73,8 @@ import {
 import { classifyTrayTier, type AscendantTrayTier } from '../../../engine/ascendantTray';
 import { isActionRevealed } from '../../../engine/actionUnlock';
 import type { UnifiedActionTemplate } from '../../../types/unifiedAction';
+import { sourceUpkeepAtRank } from '../../../data/essence-sources';
+import { TICKS_PER_DAY } from '../../../data/attention-constants';
 
 // ─── Identity view ───────────────────────────────────────────────────────────
 
@@ -905,7 +907,10 @@ export function selectCovenantRows(gameState: GameState): CovenantRowView[] {
   // walk as the charge (`heldSources`, home seat excluded; a desecrated source is listed
   // but owes nothing, and says so). No Release.
   const sourceRows: CovenantRowView[] = [];
+  // The same count the charge makes (`chargeSourceUpkeep`): desecrated places owe nothing and take no rank.
+  let upkeepRank = 0;
   for (const { host, src } of heldSources(gameState.graph, ownerId)) {
+    const costADay = src.desecrated ? 0 : sourceUpkeepAtRank(upkeepRank++) * TICKS_PER_DAY;
     sourceRows.push({
       effectId: `source-${host.id}`,
       // THR-1935: a faithful town's row is its faith line, not the source-tier word, so
@@ -920,7 +925,7 @@ export function selectCovenantRows(gameState: GameState): CovenantRowView[] {
         ? COVENANT_SOURCE_COPY.upkeepDesecrated
         : src.upkeepCurrent === false
           ? COVENANT_SOURCE_COPY.upkeepUnpaid
-          : COVENANT_SOURCE_COPY.upkeepPaid,
+          : COVENANT_SOURCE_COPY.upkeepPaidSum.replace('{cost}', String(Math.round(costADay * 10) / 10)),
       contested: !!src.contestedBy,
       kind: 'source',
       releasable: false,
