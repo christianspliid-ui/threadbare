@@ -347,6 +347,8 @@ export interface CardFaceModel {
    * as polarity (Law 31). Absent ⇒ nothing renders, and the face is unchanged.
    */
   readonly leanLabel?: string;
+  /** What the card puts at stake, two or three words (`CARD_JOB_STAKE_TAGS`). */
+  readonly stakeTag?: string;
   readonly odds: CardFaceOdds | null;
   /**
    * THR-2147 — what a card that does not move the odds does to the world
@@ -798,6 +800,14 @@ export function CardFace({
               }}
             >
               {model.leanLabel}
+            </span>
+          )}
+          {model.stakeTag && !model.leanLabel && (
+            <span
+              data-testid={`${p}-stake-${id}`}
+              style={{ fontSize: 'var(--text-xs)', lineHeight: 1.4, color: TEXT_WARM, fontStyle: 'italic' }}
+            >
+              {model.stakeTag}
             </span>
           )}
           {model.odds?.kind === 'delta' && !model.oddsAtFoot && (

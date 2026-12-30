@@ -1,0 +1,50 @@
+import { describe, it, expect } from 'vitest';
+import { cardTakesSlot, idsWithinPlayLimit, stepPlayLimitFor } from '../godsHandWeight';
+import { APOTHEOSIS_ASCENSION_TEMPLATE as apotheosisAscension } from '../../data/encounters/apotheosis-ascension';
+import { isActionStepBranch } from '../../types/unifiedAction';
+import { STEP_PLAY_LIMIT } from '../../data/loop-shape';
+import { CARD_JOB_STAKE_TAGS } from '../../data/nudge-card-display';
+
+describe('the step play limit', () => {
+  it('is two priced cards a step', () => {
+    expect(STEP_PLAY_LIMIT).toBe(2);
+  });
+
+  it('keeps every free card and the first two that take a slot', () => {
+    const priced = new Set(['a', 'b', 'c']);
+    const kept = idsWithinPlayLimit(['free1', 'a', 'b', 'free2', 'c'], (id) => priced.has(id), 2);
+    expect(kept).toEqual(['free1', 'a', 'b', 'free2']);
+  });
+
+  it('keeps everything when the step has no limit', () => {
+    expect(idsWithinPlayLimit(['a', 'b', 'c'], () => true, undefined)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('a free card takes no slot, a card paid in essence, Doom or notice does', () => {
+    expect(cardTakesSlot({ essenceCost: 0 })).toBe(false);
+    expect(cardTakesSlot({ essenceCost: 3 })).toBe(true);
+    expect(cardTakesSlot({ essenceCost: 0, costs: { doomDelta: 1 } })).toBe(true);
+    expect(cardTakesSlot({ essenceCost: 0, costs: { detectionDelta: 1 } })).toBe(true);
+    expect(cardTakesSlot(undefined)).toBe(false);
+  });
+
+  it('every card that shows no plus says its stake in a few words', () => {
+    for (const job of ['floor', 'spare', 'swing', 'drive'] as const) {
+      const tag = CARD_JOB_STAKE_TAGS[job];
+      expect(tag).toBeTruthy();
+      expect(tag!.split(' ').length).toBeLessThanOrEqual(5);
+    }
+    expect(CARD_JOB_STAKE_TAGS.odds).toBeUndefined();
+  });
+
+  it('no step of The Apotheosis is limited, whoever holds the mortal', () => {
+    const graph = { getEdgesByType: () => [], getEdgesFrom: () => [], getEdgesTo: () => [], getNode: () => undefined } as never;
+    for (const step of apotheosisAscension.steps) {
+      if (isActionStepBranch(step)) continue;
+      const exempt = step.fitBareForecast !== undefined || step.dealEarned !== undefined
+        || (typeof step.handMaxTotalDelta === 'number' && step.handMaxTotalDelta > 0) || !(step.nudges?.length || step.deal);
+      expect(exempt).toBe(true);
+      expect(stepPlayLimitFor(graph, 'nobody', apotheosisAscension, step)).toBeUndefined();
+    }
+  });
+});

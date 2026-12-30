@@ -867,6 +867,10 @@ export interface EncounterStageNudgeCardModel {
    * `oddsCardAtCeiling` never withholds such a card.
    */
   otherWork?: true;
+  /** Takes one of the step's slots (`STEP_PLAY_LIMIT`): any card that is not free. */
+  takesSlot?: true;
+  /** What the card puts at stake, in two or three words on its face (`CARD_JOB_STAKE_TAGS`). */
+  stakeTag?: string;
 }
 
 /** A card the player stage withholds — designer view only. */
@@ -1023,6 +1027,8 @@ export interface EncounterStageNudgePhaseModel {
   cards: EncounterStageNudgeCardModel[];
   /** Withheld by ruling 4 or trait gate — designer view only. */
   withheld: EncounterStageWithheldNudgeModel[];
+  /** Priced cards this step takes at most (`stepPlayLimitFor`); absent → no limit. */
+  playLimit?: number;
   /** Ids already committed on this step (a re-opened stage restores them). */
   committedIds: string[];
   /** Essence the ascendant can spend right now. */

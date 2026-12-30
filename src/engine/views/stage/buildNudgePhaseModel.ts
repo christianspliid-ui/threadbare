@@ -30,7 +30,7 @@
 
 import { repertoireContextOf } from '../../cardDeck';
 import { cardDisplayTitle } from '../../../data/nudge-card-library';
-import { cardOddsScaleFor, heldStoryDifficultyRise } from '../../godsHandWeight';
+import { cardOddsScaleFor, cardTakesSlot, heldStoryDifficultyRise, stepPlayLimitFor } from '../../godsHandWeight';
 import { circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
 import { openingColorationReach } from '../../openingColoration';
@@ -122,7 +122,8 @@ import { SPHERE_NAMES } from '../../../types/index';
 import { getSpherePoints, rankSpherePoints } from '../../spherePoints';
 import { DEAL_HAND_MAX, NUDGE_ESSENCE_COST_SCALE } from '../../../data/nudge-constants';
 import { cardJob } from '../../encounters/cardJob';
-import { CARD_JOB_DISPLAY } from '../../../data/nudge-card-display';
+import type { CardJob } from '../../encounters/cardJob';
+import { CARD_JOB_DISPLAY, CARD_JOB_STAKE_TAGS, CARDS_SHOW_THEIR_STAKE } from '../../../data/nudge-card-display';
 import { APOTHEOSIS_ARRIVAL_LINE, APOTHEOSIS_EMPTY_PURSE_LINE } from '../../../data/aspect-content';
 import { fillApotheosisLine } from '../../apotheosisLines';
 import type {
@@ -819,7 +820,14 @@ export function buildNudgePhaseModel(
     const more = nudge as { poleLean?: unknown; valueDrift?: unknown; reveals?: unknown; grants?: readonly unknown[]; rider?: unknown; costs?: unknown };
     const otherWork = Boolean(more.poleLean || more.valueDrift || more.reveals || (more.grants?.length ?? 0) > 0 || more.rider || more.costs);
     const leanLabel = SCENE_CARDS_SHOW_THEIR_LEAN ? sceneLeanTag(args.template, more.poleLean as StepNudgePoleLean | undefined) : undefined;
-    const marked: EncounterStageNudgeCardModel = { ...card, ...(otherWork ? { otherWork: true as const } : {}), ...(leanLabel ? { leanLabel } : {}) };
+    const stakeTag = CARDS_SHOW_THEIR_STAKE && !leanLabel && card.job && card.job !== 'other' ? CARD_JOB_STAKE_TAGS[card.job as CardJob] : undefined;
+    const marked: EncounterStageNudgeCardModel = {
+      ...card,
+      ...(otherWork ? { otherWork: true as const } : {}),
+      ...(leanLabel ? { leanLabel } : {}),
+      ...(stakeTag ? { stakeTag } : {}),
+      ...(cardTakesSlot(nudge) ? { takesSlot: true as const } : {}),
+    };
     return resultLine ? { ...marked, resultLine } : marked;
   };
 
@@ -1005,6 +1013,7 @@ export function buildNudgePhaseModel(
   }
 
   const committedIds = [...(activeAction.activeNudges ?? [])];
+  const playLimit = stepPlayLimitFor(graph, actorId, template, step);
 
   // THR-1706 — who pays. A sphere-less card bills the god's primary first
   // (`spendNudgeEssence`), and the commit path reads `budgetSphere` off this
@@ -1108,6 +1117,7 @@ export function buildNudgePhaseModel(
     cards: pricedCards,
     withheld,
     committedIds,
+    ...(playLimit !== undefined ? { playLimit } : {}),
     // The pooled total across every sphere, deliberately NOT the home-sphere sum
     // (THR-2201 review): `useNudgeHand` subtracts *every* selected card from this
     // as its overall guard, gated cards of unbought spheres included, so narrowing

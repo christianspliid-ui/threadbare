@@ -14,6 +14,7 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
+import { STEP_PLAY_LIMIT } from './loop-shape';
 import type { ForecastTier } from '../types/traces/encounter-traces';
 import type { MotiveSource } from '../engine/encounters/motiveClassifier';
 import type { NudgeBlockedCode } from '../engine/encounters/nudges';
@@ -318,6 +319,8 @@ export const NUDGE_BLOCKED_REASONS: Readonly<Record<NudgeBlockedCode, string>> =
   no_target: 'Nothing here for it to end',
   // 2026-12-27 — a paid card whose only job is the odds, with the odds at their ceiling.
   odds_at_ceiling: 'The odds are as high as they go. This card would add nothing here.',
+  // 2026-12-29 — the step's slots are full (`STEP_PLAY_LIMIT`); said on one card more.
+  play_limit: `${STEP_PLAY_LIMIT} cards a step. Take one back to play this one.`,
 };
 
 /**

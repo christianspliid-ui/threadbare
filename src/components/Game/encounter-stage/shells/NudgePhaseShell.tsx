@@ -530,6 +530,7 @@ export function NudgeCard({
         name: card.name,
         effectLine: card.effectLine,
         ...(card.leanLabel ? { leanLabel: card.leanLabel } : {}),
+        ...(card.stakeTag ? { stakeTag: card.stakeTag } : {}),
         // A nudge *moves* the odds, so it reads them as pips (Law 10). THR-2147 —
         // one that does not says what it does instead, in the same slot.
         ...(card.resultLine
@@ -1020,6 +1021,29 @@ export function NudgePhaseShell({
                 </span>
               )}
             </div>
+          {hand.slots && (
+            <Tooltip id="ui.card.slots">
+              <span
+                data-testid="nudge-step-slots"
+                aria-label={`${hand.slots.used} of ${hand.slots.limit} cards played`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}
+              >
+                {Array.from({ length: hand.slots.limit }, (_, i) => (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    style={{
+                      width: 9,
+                      height: 12,
+                      borderRadius: 2,
+                      border: '1px solid rgb(var(--veil-gold-rgb) / 0.7)',
+                      background: i < (hand.slots?.used ?? 0) ? 'rgb(var(--veil-gold-rgb) / 0.85)' : 'transparent',
+                    }}
+                  />
+                ))}
+              </span>
+            </Tooltip>
+          )}
           {phase.deck && (
             <Tooltip id="ui.card.deck" desc={`${DECK_COUNT_TOOLTIP.desc} Now: ${phase.deck.names.join(', ')}.`}>
               <span

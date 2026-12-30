@@ -30,6 +30,7 @@ import { resolveAttentionMode } from './attentionCadence';
 import { getThreadTo } from './graphQueries';
 import { heldGroundEaseFor } from './heldGround';
 import { ageSeasonIndex } from './ageSeason';
+import { STEP_PLAY_LIMIT } from '../data/loop-shape';
 
 /**
  * Difficulty added to a story step that waits for the god's hand. At `ODDS_GAIN`
@@ -102,6 +103,43 @@ export function cardOddsScaleFor(step: WeightStep | undefined, card?: CardPrice,
 /** A card's odds shift on this step, as the roll adds it and the hand shows it. */
 export function cardOddsShift(forecastDelta: number, step: WeightStep | undefined, card?: CardPrice, circleScale: number = 1): number {
   return Number.isFinite(forecastDelta) ? forecastDelta * cardOddsScaleFor(step, card, circleScale) : 0;
+}
+
+/**
+ * How many priced cards this step takes (`STEP_PLAY_LIMIT`), or `undefined` for no limit.
+ * Scoped like `heldStoryDifficultyRise`: a story step of a mortal held on "Asks you".
+ */
+export function stepPlayLimitFor(
+  graph: WorldGraph,
+  actorId: string,
+  template: Pick<UnifiedActionTemplate, 'routine'> | undefined,
+  step: (WeightStep & Pick<ActionStep, 'fitBareForecast' | 'dealEarned'>) | undefined,
+): number | undefined {
+  if (!(STEP_PLAY_LIMIT > 0) || !step || !template) return undefined;
+  if (template.routine === true || step.fightRole || stepKeepsOwnNumbers(step)) return undefined;
+  // The Apotheosis, every step of it: a climax hand fitted to the mortal keeps its own size.
+  if (step.fitBareForecast !== undefined || step.dealEarned !== undefined) return undefined;
+  if (!heldOnAsksYou(graph, actorId)) return undefined;
+  return STEP_PLAY_LIMIT;
+}
+
+/** Does this card take one of the step's slots? A free card does not. */
+export function cardTakesSlot(card: CardPrice | undefined): boolean {
+  return !!card && !isFreeCard(card);
+}
+
+/**
+ * The ids a step accepts under its limit: every free card, and the first `limit`
+ * cards that take a slot, in the order given. No limit → all of them.
+ */
+export function idsWithinPlayLimit(
+  ids: readonly string[],
+  takesSlot: (id: string) => boolean,
+  limit: number | undefined,
+): string[] {
+  if (limit === undefined || !(limit > 0)) return [...ids];
+  let used = 0;
+  return ids.filter((id) => !takesSlot(id) || ++used <= limit);
 }
 
 /** Is the actor held on a live "Asks you" thread? Missing thread or unreadable → false. */

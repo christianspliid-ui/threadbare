@@ -530,6 +530,18 @@ The one thing a scene card does for the player: better odds, a floor, no disaste
 
 **The job is what the card face shows.** A scene card is a picture card: picture, price and paying sphere, name, and at the foot the job's icon beside the odds wedge. The job's name, one plain sentence and the card's own line are in the icon's hover (`CARD_JOB_DISPLAY`, `ui.card.job.<job>`, `cardHoverLine`). A card with no picture of its own takes its job's picture (`CARD_JOB_PICTURE_TAGS`). A scene hand holds at most five cards (`SCENE_HAND_MAX`); Christian, 2026-12-18: "a tighter 4-5 choices", "less text driven". The card type's word (Boost, Insurance) stays in the codex.
 
+**A card that shows no plus says its stake** in a few words on its face (`CARD_JOB_STAKE_TAGS`: "No loss this step", "No disaster", "Changes what they do next"). Words until each has a number; `CARDS_SHOW_THEIR_STAKE` turns them off.
+
+---
+
+### Card slot
+
+**Aliases:** slot, play limit, `STEP_PLAY_LIMIT`, `stepPlayLimitFor`
+**Also see:** `[[Card job]]`, `[[Dealt Hand]]`
+**Status:** canonical
+
+One of the two places a step of a held mortal's story has for a card that costs something (essence, Doom or notice). A free card takes no slot. The hand bar shows the slots as two small card shapes; with both filled the other priced cards dim until one is taken back. Fights, chores, the meeting hands and every step of The Apotheosis have no slots. Written 2026-12-29, because a hand with no limit was "play every plus" and not a choice.
+
 ---
 
 ### Deal Declaration

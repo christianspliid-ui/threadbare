@@ -171,6 +171,7 @@ Do not load this file whole: it is 46 KB. Search it for the term you need (`grep
 - **[Play Profile](./Encounters.md#play-profile)** — the mechanical half of a library card (`PLAY_PROFILES`), joined to the face at mint time; data that *becomes* a Nudge, and is not one
 - **[Card Offer](./Encounters.md#card-offer)** — the three cards a won story offers, of which the player keeps one; the deck starts small (seven cards by god type) and grows by these picks
 - **[Card job](./Encounters.md#card-job)** — the one thing a scene card does for the player (better odds, a floor, an urge), read off its rules by `cardJob`; a dealt hand holds one card per job, and the card shows it as an icon
+- **[Card slot](./Encounters.md#card-slot)** — one of the two places a story step has for a card that costs something; a free card takes none (`STEP_PLAY_LIMIT`)
 - **[Dealt Hand](./Encounters.md#dealt-hand)** — the part of a step's hand supplied by the god's Repertoire rather than authored as the encounter's specials; zero-PRNG, so "dealt" never means random
 - **[Deal Declaration](./Encounters.md#deal-declaration)** — the authored `ActionStep.deal` opt-in (`count`, `tags`, `exclude`); its tag vocabulary is a **closed** union, and absence means byte-identical behavior
 - **[Rebuild Road](./Encounters.md#rebuild-road)** — quintessence-rebuilding encounter; the only content a Broken mortal may draw

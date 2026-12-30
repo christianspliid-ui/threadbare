@@ -258,7 +258,7 @@ for (const seed of seeds) {
           bare: Number((phase?.baseForecast?.probability ?? NaN).toFixed?.(2)),
           hand: ((phase?.cards ?? []) as any[]).map((c) => `${c.id}|${c.state}|${c.essenceCost ?? 0}|${Number(c.forecastDelta ?? 0).toFixed(2)}`),
         });
-        let pricedPlayed = 0;
+        let pricedPlayed = 0, slotsTaken = 0;
         const isChore = isRoutineTemplate(live.templateId);
         if (isChore) choreSteps++; else { askedAt.push([state.tick, ageSeasonIndex(state.doomClock?.progress ?? 0), held.size - ends.size]); storySteps++; if (returnTick !== null) stepsAfterReturn++; stepsBySeason[ageSeasonIndex(state.doomClock?.progress ?? 0)]++; }
         handAsked += ((phase?.cards ?? []) as any[]).reduce((x, c) => x + Math.max(0, c.essenceCost ?? 0), 0);
@@ -266,6 +266,9 @@ for (const seed of seeds) {
         for (const c of (phase?.cards ?? []) as any[]) {
           // `--cards K`: a player who plays at most K priced cards a step, like a person does.
           if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= (ageSeasonIndex(state.doomClock?.progress ?? 0) >= 2 ? cardsLateMax : cardsMax)) continue;
+          // The step's own limit (`STEP_PLAY_LIMIT`), as the game's commit applies it.
+          if (!process.argv.includes('--noLimit') && c.takesSlot && phase?.playLimit !== undefined && slotsTaken >= phase.playLimit) continue;
+          if (c.takesSlot) slotsTaken++;
           if (c.job === 'doom') { if (!bargain) continue; doomCardsPlayed++; }
           if ((c.essenceCost ?? 0) > 0) pricedPlayed++;
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any, phase?.payableSpheres);
