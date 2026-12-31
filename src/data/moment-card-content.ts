@@ -47,19 +47,19 @@ export const MOMENT_CARD_CONTENT: Readonly<Record<UndertakingMomentClass, Moment
   started: {
     title: 'A Work Begun',
     opening: '{actor} has begun {undertaking}.',
-    consequence: 'Nothing stands yet. The first checkpoint comes within the day, and the work advances only when it goes well.',
+    consequence: 'Nothing stands yet. It is tested within the day, and moves forward only when a test goes well.',
   },
   // `{band}` is a verb in the past tense ("held", "held at a cost", "collapsed" —
   // `OUTCOME_BAND_WORDS`), so the checkpoint is the subject that does it.
   at_cost: {
     title: 'Pressing On at a Cost',
-    opening: 'The checkpoint on {undertaking} {band}. {actor} pressed on, and it cost them.',
+    opening: 'The day\'s work on {undertaking} {band}. {actor} pressed on, and it cost them.',
     consequence: 'The work advanced anyway. A second setback like this one will not be announced — only the first is news.',
   },
   complication: {
     title: 'Trouble',
-    opening: 'The checkpoint on {undertaking} {band}. {actor} is in serious trouble with it.',
-    consequence: 'The work halts. Enough halts force a choice the mortal makes alone: abandon it, or double down at higher stakes.',
+    opening: 'The day\'s work on {undertaking} {band}. {actor} is in serious trouble with it.',
+    consequence: 'The work has stopped. After enough stops {actor} decides alone: give it up, or go on at higher stakes.',
   },
   fork: {
     title: 'Doubling Down',

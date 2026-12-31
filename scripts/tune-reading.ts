@@ -186,7 +186,7 @@ for (const seed of seeds) {
    * model (`npm run model:loops`). A story is one non-routine action of a held mortal, from its start
    * to its resolution; `asked` is how many of its steps stopped for the player.
    */
-  const storyLog = new Map<string, { actor: string; t0: number; t1: number | null; steps: number; asked: number; won: boolean | null }>();
+  const storyLog = new Map<string, { actor: string; t0: number; t1: number | null; steps: number; asked: number; won: boolean | null; template?: string; tier?: string }>();
   const cardTakenAtTick: number[] = [];
   /** `--offers`: the tick each mortal was bound from an offer, and every offer as `tick:bound|passed`. */
   const boundByOffer: number[] = [];
@@ -347,9 +347,12 @@ for (const seed of seeds) {
     ranTo = state.tick;
     for (const a of (state.unifiedActions ?? []) as any[]) {
       if (!held.has(a.actorId) || isRoutineTemplate(a.templateId)) continue;
+      // A mortal whose story with the god has ended lives on unheld: what she starts after that is not a held story
+      // (2026-12-31: these were two thirds of `storiesAlone` and read as held stories the player never saw).
+      if (ends.has(a.actorId) && !storyLog.has(a.actionId)) continue;
       let sl = storyLog.get(a.actionId);
       if (!sl) { sl = { actor: a.actorId, t0: Number(a.startTick ?? state.tick), t1: null, steps: 0, asked: 0, won: null }; storyLog.set(a.actionId, sl); }
-      if (a.resolved && sl.t1 === null) { sl.t1 = state.tick; sl.steps = (a.stepOutcomes ?? []).length; sl.won = !(LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome); }
+      if (a.resolved && sl.t1 === null) { sl.t1 = state.tick; sl.steps = (a.stepOutcomes ?? []).length; sl.won = !(LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome); sl.template = a.templateId; sl.tier = `${String(a.effectiveTier ?? 'none')}/${String(a.source ?? '?')}${a.fightRole ? '/fight' : ''}${a.targetId && held.has(a.targetId) ? '/onHeld' : ''}`; }
     }
     for (const e of state.graph.getOutgoingEdges(state.ascendantId, 'thread') as any[]) {
       if (!held.has(e.target)) continue;
@@ -499,6 +502,16 @@ for (const seed of seeds) {
         const perMortal = [...held.keys()].map(id => askedStories.filter(x => x.actor === id).length);
         return {
           stories: done.length, storiesAsked: askedStories.length, storiesAlone: done.length - askedStories.length,
+          // Why a held mortal's story ended with no step asked of the god: its tier, how many were lost, and the commonest.
+          alone: (() => {
+            const alone = (done as { asked: number; won: boolean; template?: string; tier?: string }[]).filter(x => x.asked === 0);
+            const count = (key: (x: { template?: string; tier?: string }) => string) => {
+              const m = new Map<string, number>();
+              for (const x of alone) m.set(key(x), (m.get(key(x)) ?? 0) + 1);
+              return Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8));
+            };
+            return { lost: alone.filter(x => !x.won).length, byTier: count(x => x.tier ?? 'none'), top: count(x => x.template ?? '?') };
+          })(),
           askedPerMortal: perMortal, askedWon: askedStories.filter(x => x.won).length,
           stepsPerAskedStory: med(askedStories.map(x => x.steps)), askedStepsPerStory: Number((askedStories.reduce((x, y) => x + y.asked, 0) / Math.max(1, askedStories.length)).toFixed(2)),
           storyTicks: med(askedStories.map(x => x.t1 - x.t0)), gapTicks: med(gaps),
