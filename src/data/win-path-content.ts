@@ -4,6 +4,32 @@
 import type { WinPathGain, WinPathGainCause, WinPathId } from '../engine/winPaths';
 import { WIN_PATH_GAIN_NAMES_SHOWN } from '../engine/winPaths';
 
+/**
+ * The goal beside the Doom: the way furthest along, drawn as a second bar on the Doom's own
+ * scale, so "am I ahead of the Doom" is one look (agent rounds 13, 16 and 18: nobody could
+ * say what winning needs). It is the comparison each omen makes (`phaseMandate.ts`).
+ *
+ * | Constant | Default | Purpose |
+ * |---|---|---|
+ * | `GOAL_PACE_STRIP_ENABLED` | true | Off: the Doom bar stands alone, as before |
+ * | `GOAL_PACE_DEFAULT_WAY` | legend | The way shown until another is clearly further along |
+ * | `GOAL_PACE_SWITCH_MARGIN` | 0.1 | How much fuller another way must be to take the strip |
+ * | `WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN` | true | A way nothing has moved shows its mark alone; the Apotheosis never shows a thread tier as a fraction |
+ */
+export const GOAL_PACE_STRIP_ENABLED = true;
+export const GOAL_PACE_DEFAULT_WAY: WinPathId = 'legend';
+/** How much fuller another way must be than the default before the strip shows it instead. */
+export const GOAL_PACE_SWITCH_MARGIN = 0.1;
+export const WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN = true;
+export const GOAL_PACE_WORDS = {
+  oneOfFour: 'One of four ways to win; the rest are under Mandate.',
+  goal: 'Fill its bar before the Doom fills its own.',
+  ahead: 'You are ahead of the Doom.',
+  behind: 'The Doom is ahead of you.',
+  won: 'The Mandate is won.',
+  omens: 'At each mark it checks your pace: well ahead, its next blow is softer; behind, harder.',
+} as const;
+
 export const WIN_PATH_WORDS = {
   heading: 'Ways to win',
   footer: 'Your Mandate is won by whichever fills first.',

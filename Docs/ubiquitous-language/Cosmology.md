@@ -318,6 +318,8 @@ One of four ways to fulfil the `[[Mandate]]`, all open for the whole age: **Reme
 
 **Gain.** A move of a way's count with what caused it (`WinPathGain`, `winPathGains`): a story won with the god's hand in it, a place claimed or lost, a mortal made an aspect. Each raises one notice and is listed under its way in the Mandate window.
 
+**Goal bar.** The one way shown beside the `[[Doom]]` in the top bar (`selectGoalPace`, `GoalPaceView`): Legend, until another way is further along by `GOAL_PACE_SWITCH_MARGIN` or is ahead of the Doom when Legend is not. Its mark and count sit on the Doom's line and its fill is a second bar on the Doom's own scale, so *ahead of the Doom* and *behind the Doom* are read by eye; three marks across the goal's bar are where the omens are judged. Player text names the way; the hover says it is one of four.
+
 ---
 
 ### Doom

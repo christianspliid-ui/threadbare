@@ -35,14 +35,15 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
   - Legend: stories won by held mortals with the god's hand in them (scenes-and-cards, mortals);
   - Dominion: places held (map-and-places);
   - Apotheosis: a mortal becomes the god's aspect (mortals, thread tier).
-  Each way is fed by a different system, so a retune anywhere moves which ways are reachable. A way nobody can reach in a standard game, or one always won by midsummer, is a fault.
-- **Every move of a way is named** (`winPathGains`): one notice with the count and the cause ("Legend 3/18. Kael won The Page's Errand."), and a held mortal's won story says in its aftermath whether it counted. The rail shows a count per way.
-- **Omens are a pace check on the way the god leads.** At Doom 40, 60, 80 and 100% an omen is held when the fullest way is at least that full, or the Remembrance pool is. Held with room softens the Doom's next blow; missed, it lands harder (an omen's weight is unproven in the models).
-- **The forecast** reads each way that fills by degrees at its own pace and speaks of the one that lands first; its advice names the act for that way.
-- **A won age does not stop**: it runs on to the First's Return and through a short winter, because a game is her whole arc.
-- **Rungs** open by attunement marks. A rung raises the ceiling of the circle of influence and opens stronger cards (the card ladder).
-- **Days left** is the number beside the Doom bar (`doomDaysLeft`): the clock that is left at the present pace, counted to where a won age closes. It starts on the long side and falls as lost stories feed the clock.
-- **The ending** names the doom, how the First ended, what the world will remember, and any honour earned. Honours and echoes carry to the next world; nothing else does.
+  A retune anywhere moves which ways are reachable. A way nobody can reach in a standard game, or one always won by midsummer, is a fault.
+- **Every move of a way is named** (`winPathGains`): one notice with count and cause ("Legend 3/18. Kael won The Page's Errand."); a held mortal's won story says whether it counted. The rail shows a mark per way, with a count once it has moved.
+- **The goal is one bar beside the Doom** (`selectGoalPace`): Legend, or a way clearly further along, drawn on the Doom's scale so ahead or behind is one look.
+- **Omens are that race's checkpoints.** At Doom 40, 60, 80 and 100% an omen is held when the fullest way is at least that full. Held with room softens the Doom's next blow; missed, it lands harder (weight unproven in the models).
+- **The forecast** reads each way's pace and speaks of the one that lands first.
+- **A won age runs on** to the First's Return and a short winter: a game is her whole arc.
+- **Rungs** open by attunement marks; a rung widens the circle and opens stronger cards.
+- **Days left** beside the Doom bar (`doomDaysLeft`): the clock left at the present pace; it falls as lost stories feed it.
+- **The ending** names the doom, how the First ended and any honour earned. Only honours and echoes carry to the next world.
 
 ## Decided
 
@@ -60,7 +61,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 
 - Age length and stages: `DEFAULT_DOOM_TICKS`, `DOOM_MIN_RUN_TICKS_AFTER_BOND`, the `JOURNEY_` phase ends (`src/data/game-config.ts`); a Doom card `DOOM_CARD_FLAT_TICKS`.
 - Winning: `MANDATE_ONE_POOL_ENABLED`, `MANDATE_POOL_TARGET_POINTS`, `MANDATE_POOL_SECONDARY_FLOOR_SHARE`, `MANDATE_CAST_POINTS_PER_ESSENCE`, `MANDATE_DEED_POINTS_PER_ESSENCE`, `MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE`, `MANDATE_CAST_POINTS_CAP_PER_PLACE` (`game-config.ts`), `WIN_LEGEND_TARGET`, `WIN_DOMINION_TARGET`, `WIN_APOTHEOSIS_TARGET`, `LEGEND_NEEDS_THE_GODS_HAND`, `LEGEND_KEEPS_ENDED_STORIES` (`src/engine/winPaths.ts`), `REGISTRY_SCENES_ARE_CHAPTERS`.
-- Reading: `OMENS_JUDGE_THE_LEADING_WAY`, `OMEN_LEADING_WAY_MARGIN` (`phaseMandate.ts`), `RACE_READS_EVERY_WAY` (`raceForecast.ts`), `WIN_PATH_GAINS_ENABLED`, `WIN_PATH_GAINS_KEPT`, `APOTHEOSIS_THREAD_TIER` (`winPaths.ts`), `WIN_PATH_GAINS_SHOWN_PER_WAY` (`godSheet.ts`), `LEGEND_AFTERMATH_ROW` (`unifiedActionResolution.ts`).
+- Reading: `OMENS_JUDGE_THE_LEADING_WAY`, `OMEN_LEADING_WAY_MARGIN` (`phaseMandate.ts`), `RACE_READS_EVERY_WAY` (`raceForecast.ts`), `WIN_PATH_GAINS_ENABLED`, `WIN_PATH_GAINS_KEPT`, `APOTHEOSIS_THREAD_TIER` (`winPaths.ts`), `WIN_PATH_GAINS_SHOWN_PER_WAY` (`godSheet.ts`), `GOAL_PACE_STRIP_ENABLED`, `GOAL_PACE_SWITCH_MARGIN` (`win-path-content.ts`), `LEGEND_AFTERMATH_ROW` (`unifiedActionResolution.ts`).
 - Closing: `MANDATE_WAITS_FOR_THE_FIRSTS_RETURN`, `WON_AGE_WINTER_ENDS_AT_DOOM` (`src/engine/ageCloses.ts`).
 - Rungs: `PROGRESSION_RUNG_MARKS` (`src/data/god-progression-content.ts`); a card's place on the ladder is data on the card.
 
@@ -76,5 +77,6 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 - Whether all four ways are seen in played games is not yet read (`win-paths`).
 - Remembrance is not in the loop model. Three seeds: tending five places fills it tick 288 to 330; cards alone end at 27 to 36%, the standard god at 82 to 91%. Christian has not confirmed it.
 - The way called Dominion shares its name with the map lens.
-- Rungs arrive by the clock in every world; they should be earned by what the god holds.
+- Rungs arrive by the clock; they should be earned by what the god holds.
+- Played ages (12-31): Legend fills in nearly every card-played age, Dominion is never reached (0 to 7 of 12), a tending god fills Remembrance by day 8.
 - The ending does not yet retell the player's own choices (NEXT.md goal 10).
