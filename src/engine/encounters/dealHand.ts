@@ -522,9 +522,10 @@ export function dealHand(
   // ── One trade in every hand (2026-12-31) ─────────────────────────
   // The god's own deck first; then one of the plain trades from the library
   // (`TRADE_LIBRARY_FILL`). It widens the hand when there is room. In a full hand it
-  // takes the place of the last plain odds card the fill took, else the last other
-  // card it took: never a card the scene wrote, a moment card, the own-nature card,
-  // a protection (floor, spare) or the hand's only card payable from any pool. If
+  // takes the place of the last plain odds card the fill took, else the lowest-scored
+  // other card: never a card the scene wrote, a moment card, the own-nature card, the
+  // god's primary signature, a protection (floor, spare) or the hand's only card
+  // payable from any pool. If
   // nothing may make way the hand gets no trade. A step that names its own ceiling
   // (the Apotheosis) and a chore (`noTrade`) are left alone.
   if (HAND_ALWAYS_HOLDS_A_TRADE && step.handMax === undefined && !declaration.noTrade && taken.length > 0) {
@@ -555,11 +556,17 @@ export function dealHand(
       const evictable = (c: Scored): boolean =>
         c.member.reach === undefined
         && !['character', 'floor', 'spare'].includes(jobOf(c))
+        // The god's own signature stays: it is in every hand the god deals.
+        && (c.member.sphere === undefined || c.member.sphere !== context.primarySphere)
         && (c.member.sphere !== undefined || anyPool > 1);
       const evictAt = canWiden ? -1 : (() => {
         for (let i = taken.length - 1; i >= 0; i--) if (evictable(taken[i]) && jobOf(taken[i]) === 'odds') return i;
-        for (let i = taken.length - 1; i >= 0; i--) if (evictable(taken[i])) return i;
-        return -1;
+        // Else the lowest-scored card that may go (the later one on a tie).
+        let worst = -1;
+        for (let i = 0; i < taken.length; i++) {
+          if (evictable(taken[i]) && (worst < 0 || taken[i].score <= taken[worst].score)) worst = i;
+        }
+        return worst;
       })();
       if (canWiden || (evictAt >= 0 && taken.length > 1)) {
         const freed = evictAt >= 0 ? taken[evictAt].profile.forecastDelta : 0;
