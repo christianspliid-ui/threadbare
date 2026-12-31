@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { UnifiedAction } from '../../../types/unifiedAction';
 import type { EncounterNotification } from '../../../types/encounterVisibility';
 import type { InterruptAutoPauseHandle } from './useInterruptAutoPause';
+import { ANSWER_RUN_HANDS_THE_CLOCK_BACK } from '../../../data/world-clock-content';
 import { shouldAutoOpenEncounterNotification } from '../encounterNotificationRuntime';
 import {
   CHAPTER_ANSWER_DROPPED_TOAST,
@@ -370,6 +371,11 @@ export function useChapterAnswerRun(params: UseChapterAnswerRunParams): ChapterA
   } = params;
   const [record, setRecord] = useState<ChapterAnswerRecord | null>(null);
   const answeredAtRef = useRef<number | null>(null);
+  /**
+   * The clock this run started is owed back once its answer is read: `armed` when the run
+   * stopped the clock for an answer beat that has yet to open, `held` once a surface holds it.
+   */
+  const handBackRef = useRef<'armed' | 'held' | null>(null);
   const tickRef = useRef(tick);
   tickRef.current = tick;
 
@@ -387,6 +393,7 @@ export function useChapterAnswerRun(params: UseChapterAnswerRunParams): ChapterA
     // While the veil holds the clock, set the state it returns to; closing the
     // veil then runs it. With no hold (never expected here), just run.
     if (!hold.runIfHeld()) setRunning(true);
+    handBackRef.current = null;
     answeredAtRef.current = null;
     setRecord(prev => prev && { ...prev, phase: 'running', startedAtTick: tickRef.current, sawRunning: false });
   }, [hold, setRunning]);
@@ -403,6 +410,18 @@ export function useChapterAnswerRun(params: UseChapterAnswerRunParams): ChapterA
       answeredAtRef.current,
     );
     answeredAtRef.current = step.answeredAtTick;
+    if (ANSWER_RUN_HANDS_THE_CLOCK_BACK && record.phase === 'running' && step.record === null) {
+      // Only an answer that will be read on a surface hands the clock back; a run that
+      // timed out, or an answer nothing will show, leaves it standing as before.
+      const paused = step.effects.some(e => e.kind === 'pause_if_held');
+      const stoppedForBeat = step.effects.length === 1 && step.effects[0].kind === 'stop_clock'
+        && hasPendingAnswerBeat(encounterNotifications, record, unifiedActions);
+      // A next step is a new decision with its own *Let the world turn*; only the story's
+      // end (its aftermath) is something read and done with.
+      const live = unifiedActions.find(a => a.actionId === record.actionId);
+      const ended = !live || live.resolved === true;
+      handBackRef.current = !ended ? null : paused ? 'held' : stoppedForBeat ? 'armed' : null;
+    }
     for (const effect of step.effects) {
       if (effect.kind === 'pause_if_held') {
         if (!hold.pauseIfHeld()) setRunning(false);
@@ -419,6 +438,23 @@ export function useChapterAnswerRun(params: UseChapterAnswerRunParams): ChapterA
     }
     if (step.record !== record) setRecord(step.record);
   }, [record, unifiedActions, encounterNotifications, tick, running, veilOpen, heldRunning, heldElsewhere, hold, setRunning, pushToast, openAnswer, closeVeil]);
+
+  // The player pressed *Let the world turn*, the run stopped the clock to show the answer,
+  // and the answer has been read: time goes on. Before, the map stood still with no reason
+  // after every story played this way (agent round 19). A clock the player set going or
+  // stopped meanwhile is theirs: running ends the debt, and so does a new run.
+  useEffect(() => {
+    if (handBackRef.current === null) return;
+    if (running) { handBackRef.current = null; return; }
+    if (heldRunning !== null) {
+      // The player pressed play inside the hold: the clock is theirs again.
+      handBackRef.current = heldRunning ? null : 'held';
+      return;
+    }
+    if (handBackRef.current !== 'held' || record !== null) return;
+    handBackRef.current = null;
+    setRunning(true);
+  }, [running, heldRunning, record, setRunning]);
 
   const phase: ChapterAnswerPhase = record?.phase ?? 'none';
   const loggedPhaseRef = useRef<ChapterAnswerPhase>('none');

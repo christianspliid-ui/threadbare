@@ -54,6 +54,8 @@ export const QUIET_NEWS_TICKS = 3;
 export const QUIET_SKIP_ENABLED: boolean = true;
 /** A stopped map with no named reason shows the first thing waiting under Needs you, with a button that opens it. */
 export const STILL_CARD_NAMES_WHAT_WAITS = true;
+/** A clock that *Let the world turn* set going runs on once the answer it stopped for has been read. */
+export const ANSWER_RUN_HANDS_THE_CLOCK_BACK: boolean = true;
 /** A rival-harm stop's button plays the answering card on the place, or walks the god there when it is out of reach. */
 export const HARM_STOP_DOES_THE_ANSWER = true;
 export const QUIET_SKIP_AFTER_TICKS = 3;
