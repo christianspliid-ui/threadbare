@@ -119,14 +119,45 @@ describe('THR-1812 — useChapterAnswerRun', () => {
     expect(view.pushToast).not.toHaveBeenCalled();
   });
 
-  it('ends on `resolved` — the aftermath opens and the clock returns to paused', () => {
+  it('ends on `resolved` — the aftermath opens on a held clock, and once it is read time goes on', () => {
     const view = setup();
     commitAndRun(view, START);
     const aftermath = notif('n_after', { kind: 'aftermath' });
     view.rerender({ actions: [action(0, true)], notifications: [aftermath], tick: 104, veilOpen: true });
 
     expect(view.result.current.answer.getDebugState().state).toBe('none');
+    expect(view.result.current.running).toBe(false);
     expect(view.result.current.hold.getWasRunningBeforeInterrupt()).toBe(false);
+
+    // The aftermath is read and closed: the run set the clock going, so it runs on (round 19).
+    view.rerender({ actions: [], notifications: [{ ...aftermath, resolved: true } as EncounterNotification], tick: 104, veilOpen: false });
+    expect(view.result.current.running).toBe(true);
+  });
+
+  it('the aftermath that opens a tick after the stop still hands the clock back when closed', () => {
+    const view = setup();
+    commitAndRun(view, START);
+    const aftermath = notif('n_after', { kind: 'aftermath' });
+    // Resolved with its aftermath posted but not yet open: the grace window, then the stop.
+    view.rerender({ actions: [action(0, true)], notifications: [aftermath], tick: 104, veilOpen: false });
+    view.rerender({ actions: [action(0, true)], notifications: [aftermath], tick: 104 + 3, veilOpen: false });
+    expect(view.result.current.running).toBe(false);
+    view.rerender({ actions: [action(0, true)], notifications: [aftermath], tick: 107, veilOpen: true });
+    expect(view.result.current.running).toBe(false);
+    view.rerender({ actions: [], notifications: [], tick: 107, veilOpen: false });
+    expect(view.result.current.running).toBe(true);
+  });
+
+  it('a pause pressed on the map after the aftermath is the player\'s and stays', () => {
+    const view = setup();
+    commitAndRun(view, START);
+    const aftermath = notif('n_after', { kind: 'aftermath' });
+    view.rerender({ actions: [action(0, true)], notifications: [aftermath], tick: 104, veilOpen: true });
+    view.rerender({ actions: [], notifications: [], tick: 104, veilOpen: false });
+    expect(view.result.current.running).toBe(true);
+    act(() => view.result.current.setRunning(false));
+    view.rerender({ actions: [], notifications: [], tick: 105, veilOpen: false });
+    expect(view.result.current.running).toBe(false);
   });
 
   it('action removed mid-run with no beat to open: the clock stops and the dropped toast names the chapter', () => {
