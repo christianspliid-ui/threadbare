@@ -35,6 +35,7 @@ import { cardOddsScaleFor, cardTakesSlot, heldStoryDifficultyRise, stepPlayLimit
 import { circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
 import { openingColorationReach } from '../../openingColoration';
+import { getCompanions } from '../../companions';
 import type { WorldGraph } from '../../graph';
 import { formatEssenceLabel } from '../../../data/essence-format';
 import type { GameState } from '../../../types/gameState';
@@ -51,7 +52,7 @@ import type {
 import { isActionStepBranch, isRouteDecision } from '../../../types/unifiedAction';
 import type { StepNudgePoleLean, BranchPoleKey, BranchRoute } from '../../../types/unifiedAction';
 import { poleWordsFor } from '../../meetingFateLine';
-import { NUDGE_LEAN_TAG, SCENE_CARDS_SHOW_THEIR_LEAN } from '../../../data/nudge-stage-content';
+import { NUDGE_LEAN_TAG, SCENE_CARDS_SHOW_THEIR_LEAN, COMPANION_FACTOR_LINE } from '../../../data/nudge-stage-content';
 import { getCapabilityTier } from '../../../data/domain-words';
 import { DEFAULT_FORECAST_FACTORS } from '../../../data/encounter-contract-builder';
 import {
@@ -946,6 +947,21 @@ export function buildNudgePhaseModel(
       delta: line.delta === 0 ? undefined : line.delta,
       // THR-1670 — the cast line names its spell, and the name opens its Power page.
       ...(line.kind === 'spell' ? spellLinkFor(line.source, standing.contributions) : {}),
+    });
+  }
+
+  // 2026-12-31 — whoever walks with her and is good at what this step asks is named:
+  // the lift was in the roll and on no screen.
+  for (const companion of getCompanions(graph, actorId)) {
+    if (!((companion.domainContributions[stepReach] ?? 0) > 0)) continue;
+    factors.push({
+      id: `companion:${companion.id}`,
+      text: COMPANION_FACTOR_LINE
+        .replace('{source}', companion.name)
+        .replace('{profession}', companion.profession.toLowerCase())
+        .replace('{actor}', graph.getNode(actorId)?.name ?? 'them'),
+      polarity: 'for',
+      source: `companion:${companion.id}`,
     });
   }
 

@@ -239,3 +239,28 @@ describe('THR-1535 — with a card selected, forecast and roll still agree', () 
     expect(shownPct(state, tmpl, step, [CARD.id])).toBe(rolledPct(rolled));
   });
 });
+
+describe('a companion is named among the helps (2026-12-31)', () => {
+  it('when her trade bears on the step she is named, and not otherwise', () => {
+    const { tmpl, step: stepIndex } = sampleSteps()[0];
+    const step = resolveStepDefinition(tmpl, stepIndex, []) as ActionStep;
+    const lineFor = (reach: ReachDomain | null) => {
+      const graph = world({ raw: 40 });
+      graph.addNode({ id: 'companion_x', type: 'companion', name: 'Maren Voss', properties: {
+        templateId: 'companion.hedge-healer', profession: 'Hedge-Healer', goodFor: '', tier: 1,
+        domainContributions: reach ? { [reach]: 2 } : {},
+      } });
+      graph.addEdge({ id: 'e.acc', source: 'mortal', target: 'companion_x', type: 'accompanies', properties: { sinceTick: 0, source: 'test' } });
+      const phase = buildNudgePhaseModel({
+        template: tmpl, activeAction: actionAt(tmpl.id, stepIndex), step, graph, gameState: stateOf(graph), allowEmptyHand: true,
+      })!;
+      return phase.testPanel.factors.find((f) => f.source === 'companion:companion_x');
+    };
+    const named = lineFor(step.reach);
+    expect(named?.text).toBe("Maren Voss, hedge-healer, is at Mortal's side.");
+    expect(named?.polarity).toBe('for');
+    expect(named?.delta).toBeUndefined();
+    const other = REACH_DOMAINS.find((r) => r !== step.reach)!;
+    expect(lineFor(other)).toBeUndefined();
+  });
+});

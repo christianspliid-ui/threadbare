@@ -451,19 +451,20 @@ function buildCast(
   const { template, activeAction, graph, gameState } = args;
   // 2026-12-31: whoever walks with her is in every scene of hers, after the scene's own people.
   const actorName = getNodeName(graph, activeAction.actorId, 'them');
-  const walking: EncounterStageCastModel[] = walkingWith({ graph }, activeAction.actorId).map((c) => {
-    const entry = getCompanions(graph, activeAction.actorId).find(x => x.id === c.id);
+  const fromScenes = new Map(walkingWith({ graph }, activeAction.actorId).map(c => [c.id, c.personId]));
+  const walking: EncounterStageCastModel[] = getCompanions(graph, activeAction.actorId).map((entry) => {
+    // One who came out of her scenes is a person of a place, and the chip opens that person.
+    const personId = fromScenes.get(entry.id);
+    const person = personId ? graph.getNode(personId) : undefined;
     return {
-      id: `walks_${c.id}`,
-      name: c.name,
+      id: `walks_${entry.id}`,
+      name: entry.name,
       role: 'support' as EncounterCastRole,
-      roleLabel: entry?.profession,
+      roleLabel: entry.profession,
       reused: true,
-      nodeId: graph.getNode(c.personId) ? c.personId : undefined,
-      portraitUrl: graph.getNode(c.personId)
-        ? resolveEntityVisual({ id: c.personId, kind: 'agent', name: c.name }, graph, undefined).src
-        : undefined,
-      walksWith: `Walks with ${actorName}. ${entry?.goodFor ?? ''}`.trim(),
+      nodeId: person ? person.id : undefined,
+      portraitUrl: person ? resolveEntityVisual({ id: person.id, kind: 'agent', name: entry.name }, graph, undefined).src : undefined,
+      walksWith: `Walks with ${actorName}. ${entry.goodFor}`.trim(),
     };
   });
   if (!template.supportBundle) return walking;
