@@ -35,7 +35,7 @@ A game holds three to six mortals. The First is the main character: a game is he
 - **The First** is chosen in the cold open; her choice sets the god's hunger and spheres. Her own story returns in chapters timed to the seasons, and her journey (Call, Trials, Crisis, Ordeal, Return) is scheduled by the Doom. A won age waits for her Return. See loops and age-and-winning.
 - **Binding** more mortals: the free-pick card (Mortal Thread) comes to the hand once the First has closed two stories (the bind lesson, screens-and-text); the game offers three people from the First's road on about days 4, 8, 12 and 16, none after autumn begins; each costs essence, more for each already held (economy). A bound mortal's stories then stop for the player like the First's. Bound late, she gets no full arc.
 - **A thread deepens** by tier with time held. Tier raises the essence the thread pays, and the top tier opens the Apotheosis, one of the four ways to win.
-- **Loss wears a mortal down.** Lost stories lower quintessence; low quintessence raises the chance her story ends in death, madness, grief or another ending. Chores do not wear. The player reads it in three places, all from one sum (`storyRiskOf`): a meter on the mortal's row, a "Story ends N%" chip on the scene's At stake line, and the Worn down row after a loss, which gives the chance for the next loss. So difficulty, cards and the economy together decide how many a game loses.
+- **Loss wears a mortal down.** Lost stories lower quintessence; low quintessence raises the chance her story ends in death, madness, grief or another ending. Chores do not wear, a win mends half a loss, and a whole mortal survives one lost story (a wear card gives that up). The player reads it in three places, all from one sum (`storyRiskOf`): a meter on the mortal's row, a "Story ends N%" chip on the scene's At stake line, and the Worn down row after a loss, which gives the chance for the next loss. So difficulty, cards and the economy together decide how many a game loses.
 - **A lost story feeds the Doom**, and a lost mortal no longer pays essence or wins stories toward Legend.
 - **Wants** (a vow, an enemy, a chase) pull on the mortal's board and have endings; a hunt should surface as scenes.
 - **Where she stands matters**: inside the god's circle the cards count more, on held ground her step is easier (map-and-places).
@@ -54,7 +54,7 @@ A game holds three to six mortals. The First is the main character: a game is he
 
 ## Levers
 
-- Wear and endings: `LOSS_WEAR_PER_LOSS`, `LOSS_WEAR_HEAL_PER_WIN`, `LOSS_WIN_RESTORES_QUINTESSENCE`, `STORY_ENDING_BELOW_RATIO`, `STORY_ENDING_MAX_CHANCE`, `STORY_ENDING_FIRST_CHANCE_MULT`, `CHORES_WEAR_MORTALS`, a card's `WEAR_CARD_WEAR` (if lost). `QUIET_DEATH_SPARES_HELD`: no held mortal dies off screen.
+- Wear and endings: `LOSS_WEAR_PER_LOSS`, `LOSS_WEAR_HEAL_PER_WIN`, `LOSS_WIN_RESTORES_QUINTESSENCE`, `STORY_ENDING_BELOW_RATIO`, `STORY_ENDING_MAX_CHANCE`, `STORY_ENDING_FIRST_CHANCE_MULT`, `WHOLE_MORTALS_SURVIVE_A_LOSS`, `CHORES_WEAR_MORTALS`, a card's `WEAR_CARD_WEAR` (if lost). `QUIET_DEATH_SPARES_HELD`: no held mortal dies off screen.
 - Leaning: `CROSSROADS_LEAN_*` prices, pulls; `CROSSROADS_LIFT_GRACE_TICKS`; `LEAN_PAYS_FROM_ANY_POOL_WHEN_SHORT`.
 - Binding: `COMPANION_COURT_MAX`, `COMPANION_COST_PER_BOUND`, `COMPANION_OFFER_SIZE`, and the offer timing named in loops.
 - Thread tiers: `TIER_PROMOTION_THRESHOLDS`, `ESSENCE_PER_THREAD_BY_TIER`. Apotheosis: `ASPECT_ELIGIBILITY_TICKS`, `ASPECT_REOFFER_COOLDOWN_TICKS`.
@@ -62,13 +62,13 @@ A game holds three to six mortals. The First is the main character: a game is he
 
 ## How it is measured
 
-- `npm run tune:reading -- --seeds 42,99,7,1,2,3 --bound 2 --play` gives held, lost, how and when. The wear constants barely move mortals lost; losses in a row do. Eighteen mortals cannot tell one in eight from one in four: use six worlds or more.
+- `npm run tune:reading -- --seeds 42,99,7,1,2,3 --bound 2 --play` gives held, lost, how and when. Use twelve worlds or more.
 - **Scorecard:** `first-own-chapters`, `scenes-named-cast`, `people-return`, `held-keep-story`, `first-alive`.
 - `npm run census:hunts` for vows and chases.
 
 ## Open
 
-- Mortals lost is at the target: 6 of 18 in six modelled ages on 2026-12-28, First in 1. 13 before `HELD_STORY_WORST_STEP_FLOOR`; 0.35 did no better than 0.3, so look next at runs of losses, not the floor.
+- Mortals lost is above the target: 15 of 36 in twelve played ages on 2026-12-31. Wear numbers do not close it. Lead: work scenes skip the held-story floor and spacing.
 - `held-keep-story` tests a game nobody plays: the wrong yardstick.
 - The First has nothing of her own after year one's three chapters. Her scenes share one named person per role per place (`HELD_SCENES_SHARE_THEIR_PEOPLE`); nobody follows her to the next.
 - A hunter always knows where the enemy is; no vow reached the player in a full run (NEXT.md goal 9).
