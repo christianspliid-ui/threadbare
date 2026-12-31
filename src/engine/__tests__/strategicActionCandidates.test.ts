@@ -4,10 +4,11 @@ import {
   generateStrategicCandidates,
   getStrategicTemplate,
   getAllStrategicTemplates,
+  controlStancesHeld,
   computeRouteFormationBias,
 } from '../strategicActionCandidates';
 import { scoreRoutePairBalance, ROUTE_FORMATION_BALANCE_BIAS } from '../tradeRoute';
-import { UNDERTAKING_MAX_ACTIVE_PER_ACTOR } from '../../data/strategic-action-constants';
+import { UNDERTAKING_MAX_ACTIVE_PER_ACTOR, CONTROL_STANCES_MAX_PER_ACTOR } from '../../data/strategic-action-constants';
 import { mulberry32 } from '../../lib/prng';
 import type { GraphNode } from '../../types/graph';
 import type { ResourceInstance } from '../../types/resource';
@@ -193,6 +194,25 @@ describe('strategicActionCandidates', () => {
         graph, 'actor_merchant', ['ambition_dominate_trade'], finished, 10, mulberry32(42), undefined, 'templates',
       );
       expect(afterFinishing.candidates.length).toBeGreaterThan(0);
+    });
+
+    /**
+     * 2026-12-31: a stance starts at once and from anywhere, and a bound mortal took twelve ruins
+     * by day 2, which won the age by Dominion. One actor holds `CONTROL_STANCES_MAX_PER_ACTOR`.
+     */
+    it('counts the live control stances one actor holds', () => {
+      const state = {
+        projects: [], history: [],
+        controls: [
+          { actorId: 'actor_merchant', targetNodeId: 'a', active: true },
+          { actorId: 'actor_merchant', targetNodeId: 'b', active: false },
+          { actorId: 'actor_merchant', targetNodeId: 'c', active: true },
+          { actorId: 'someone_else', targetNodeId: 'd', active: true },
+        ],
+      } as unknown as Parameters<typeof generateStrategicCandidates>[3];
+      expect(controlStancesHeld(state, 'actor_merchant')).toBe(2);
+      expect(controlStancesHeld(undefined, 'actor_merchant')).toBe(0);
+      expect(CONTROL_STANCES_MAX_PER_ACTOR).toBeLessThanOrEqual(3);
     });
 
     it('returns empty for ambitions without strategic profiles', () => {

@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { WorldGraph } from '../graph';
-import { completedWinPath, measureWinPaths, WIN_DOMINION_TARGET, WIN_LEGEND_TARGET } from '../winPaths';
+import { completedWinPath, measureWinPathDetail, measureWinPaths, WIN_DOMINION_TARGET, WIN_LEGEND_TARGET } from '../winPaths';
 import { UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import { ENCOUNTER_TEMPLATES } from '../../data/encounter-content';
 import type { ChapterRecord } from '../../types/chapterRecord';
@@ -43,6 +43,17 @@ describe('measureWinPaths (build twenty-four)', () => {
     const dom = measureWinPaths({ graph: g, ascendantId: 'asc', chapterArchive: [] }).find(p => p.id === 'dominion')!;
     expect(dom.current).toBe(2);
     expect(dom.target).toBe(WIN_DOMINION_TARGET);
+  });
+
+  it('dominion counts the rooms of one location as that location, once (2026-12-31)', () => {
+    const g = world();
+    g.addNode({ id: 'town', type: 'location', name: 'Stoneheim', properties: {} });
+    for (const id of ['vault', 'temple']) g.addNode({ id, type: 'location', name: id, properties: { parentLocationId: 'town' } });
+    g.addEdge({ id: 'e1', source: 'a', target: 'vault', type: 'controls', properties: {} });
+    g.addEdge({ id: 'e2', source: 'a', target: 'temple', type: 'owns', properties: {} });
+    g.addEdge({ id: 'e3', source: 'b', target: 'town', type: 'owns', properties: {} });
+    const detail = measureWinPathDetail({ graph: g, ascendantId: 'asc', chapterArchive: [] });
+    expect(detail.holdings.map(h => h.name)).toEqual(['Stoneheim']);
   });
 
   it('apotheosis completes when a bound mortal becomes an aspect', () => {
