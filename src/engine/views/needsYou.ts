@@ -187,6 +187,8 @@ export interface NeedsYouNamedPause {
   agent?: { id: string; name: string };
   /** Another row already says this: the pause adds none of its own. */
   covers?: NeedsYouProducerId;
+  /** A rival's harm to a held place: the stop's button plays the answering card there, or walks the god to it. */
+  harm?: boolean;
 }
 
 /**

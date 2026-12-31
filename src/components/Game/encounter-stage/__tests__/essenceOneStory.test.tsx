@@ -180,7 +180,7 @@ describe('THR-1706 (2) — the budget line is the paying sphere, not the grand t
     const line = screen.getByTestId('nudge-remaining-essence');
     // THR-1858 — the line names every paying sphere, budget sphere first: the
     // hand's Force card pays from Force, so Force's own pool is on the line too.
-    expect(line.textContent).toBe('50 Life · 50 Force essence left');
+    expect(line.textContent).toBe('50 Life · 50 Force');
     expect(line.getAttribute('data-budget-sphere')).toBe('life');
   });
 
@@ -194,7 +194,7 @@ describe('THR-1706 (2) — the budget line is the paying sphere, not the grand t
   it('moves as a Life-billed card is selected', () => {
     render(<NudgePhaseShell phase={buildPhase()} onCommit={() => {}} />);
     fireEvent.click(screen.getByTestId('nudge-card-count_the_coin'));
-    expect(screen.getByTestId('nudge-remaining-essence').textContent).toBe(`${50 - 2 * NUDGE_ESSENCE_COST_SCALE} Life · 50 Force essence left`);
+    expect(screen.getByTestId('nudge-remaining-essence').textContent).toBe(`${50 - 2 * NUDGE_ESSENCE_COST_SCALE} Life · 50 Force`);
   });
 
   it('falls back to the pooled total with no identity', () => {

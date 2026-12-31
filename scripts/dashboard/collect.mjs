@@ -293,7 +293,7 @@ const played = await tryPart('played', async () => {
       visionsAnswered: r.visionsAnswered, beatsReceived: (r.beatsReceived ?? []).length,
       heldCardIds: r.heldCardIds ?? [], wideCasts: r.wideCasts ?? 0, wideOfferedById: r.wideOfferedById ?? {}, wideLockedById: r.wideLockedById ?? {},
       cardsOfferedById: r.cardsOfferedById ?? {}, cardsPlayedById: r.cardsPlayedById ?? {}, castsById: r.castsById ?? {},
-      cardSwingCounts: r.cardSwingCounts ?? null, reactionsTaken: r.reactionsTaken ?? null, sequels: r.sequels ?? null, castScenes: r.castScenes ?? null,
+      cardSwingCounts: r.cardSwingCounts ?? null, reactionsTaken: r.reactionsTaken ?? null, sequels: r.sequels ?? null, castScenes: r.castScenes ?? null, heldCast: r.heldCast ?? null,
       decisionTicks: r.decisionTicks ?? [],
       end, firstChapters: firstChapterIds,
       snaps: (r.snaps ?? []).map(s => ({ tick: s.tick, mandate: s.mandateProgress, doom: s.doomProgress, doomStage: s.doomStage, chapters: s.firstChapters, threadTier: s.threadTier })),

@@ -567,6 +567,7 @@ function bindSequelCast(
     const bound = prepareEncounterSupportBundle(
       state, { ...template, supportBundle: missing }, inherit.inheritedTargetId ?? locationId ?? actorId, locationId,
       buildEncounterBinderContext(runtime, state, actorId),
+      actorId,
     );
     const merged = [...inherited, ...bound.filter(b => !inheritedKeys.has(b.key))];
     if (runtime && bound.length > 0) touchWorld(runtime);

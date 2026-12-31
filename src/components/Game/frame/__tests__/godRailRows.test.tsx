@@ -88,8 +88,10 @@ describe('the god rail from GOD_RAIL_SECTIONS', () => {
   it('an opened Mandate row starts with its definition line, and the summary is a count per way to win', () => {
     renderBar();
     expect(screen.queryByTestId('god-rail-row-definition-mandate')).toBeNull();
-    // Legend, Dominion, the nearest thread tier, Remembrance: "0/15", "1/12", "2/4", "0%".
-    expect(screen.getByTestId('god-rail-row-summary-mandate').textContent).toMatch(/^\d+\/\d+\d+\/\d+\d+\/\d+\d{1,3}%$/);
+    // Legend always shows its count; a way nothing has moved shows its mark alone, and the
+    // Apotheosis never shows a thread tier as a fraction (`WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN`).
+    expect(screen.getByTestId('god-rail-row-summary-mandate').textContent).toMatch(/^\d+\/\d+(\d+\/\d+)?(\d{1,3}%)?$/);
+    expect(screen.getByTestId('win-path-mark-apotheosis').textContent).toBe('');
     expect(screen.getByTestId('win-path-mark-legend')).toBeTruthy();
     fireEvent.click(screen.getByTestId('god-rail-row-mandate'));
     const body = screen.queryByTestId('god-rail-row-body-mandate');

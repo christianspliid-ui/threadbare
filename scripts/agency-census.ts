@@ -271,6 +271,8 @@ const cardSwings = new Map<string, string>();
 // sequel when one does, else the first), and each planted sequel is followed to its end.
 const sequelCasts = new Map<string, { wants: number; has: number; templateId: string }>();
 const drawnCasts = new Map<string, { wants: number; has: number; templateId: string }>();
+const heldCasts = new Map<string, { place: string; wants: number; has: number; templateId: string; actorId: string; people: { id: string; name: string; reused: boolean }[]; unbound: string[] }>();
+const heldNoRoles = new Set<string>();
 const reactedActions = new Set<string>();
 let reactionsTaken = 0;
 const promises = new Map<string, { label: string; planted: number; byPlayer: boolean; end?: string; endTick?: number }>();
@@ -720,6 +722,21 @@ for (let i = 0; i < TICKS; i++) {
     const wants = (getUnifiedTemplateById(x.templateId)?.supportBundle ?? []).filter((spec: any) => spec.delivery !== 'blocked-primitive').length;
     casts.set(x.actionId, { wants, has: (x.supportBindings ?? []).length, templateId: x.templateId });
   }
+  // The people in a held mortal's scenes: how many roles are filled, by whom, and do they come back?
+  for (const x of (state.unifiedActions ?? []) as any[]) {
+    if (state.graph.getIncomingEdges(x.actorId, 'thread').length === 0) continue;
+    const specs = (getUnifiedTemplateById(x.templateId)?.supportBundle ?? []).filter((spec: any) => spec.kind === 'actor' && spec.delivery !== 'blocked-primitive');
+    if (specs.length === 0) { heldNoRoles.add(x.actionId); continue; }
+    const bound = ((x.supportBindings ?? []) as any[]).filter((b) => b.kind === 'actor');
+    const prev = heldCasts.get(x.actionId);
+    if (prev && prev.has >= bound.length) continue;
+    const at = state.graph.getOutgoingEdges(x.actorId, 'located_at')[0]?.target;
+    const atNode = at ? state.graph.getNode(at) : undefined;
+    const place = String((atNode?.properties as any)?.parentLocationId ?? at ?? '?');
+    heldCasts.set(x.actionId, { place: prev?.place ?? place, wants: specs.length, has: bound.length, templateId: x.templateId, actorId: x.actorId,
+      people: bound.map((b) => ({ id: b.nodeId, name: String(state.graph.getNode(b.nodeId)?.name ?? '?'), reused: b.reused })),
+      unbound: specs.filter((sp: any) => !bound.some((b) => b.key === sp.key)).map((sp: any) => `${sp.supportRole}/${sp.delivery}`) });
+  }
   for (const seed of (state.pendingEncounterSeeds ?? []) as any[]) {
     if (!promises.has(seed.seedId)) promises.set(seed.seedId, { label: seed.seedLabel, planted: seed.plantedTick ?? state.tick, byPlayer: false });
   }
@@ -787,6 +804,12 @@ const result = { ...race, heldCardIds: [...(state.unlockedActionIds ?? [])], wid
   cardSwingCounts: { turned: [...cardSwings.values()].filter((v) => v === 'turned').length, cost: [...cardSwings.values()].filter((v) => v === 'cost').length, same: [...cardSwings.values()].filter((v) => v === 'same').length },
   reactionsTaken,
   sequels: { planted: promises.size, returned: [...promises.values()].filter((p) => p.end?.startsWith('scene ')).length, waiting: [...promises.values()].filter((p) => !p.end).length },
+  heldCast: (() => {
+    const all = [...heldCasts.values()];
+    const seen = new Map<string, number>();
+    for (const c of all) for (const q of c.people) seen.set(`${c.actorId}|${q.id}`, (seen.get(`${c.actorId}|${q.id}`) ?? 0) + 1);
+    return { scenes: all.length + heldNoRoles.size, withRoles: all.length, nobody: all.filter((c) => c.has === 0).length, rolesEmpty: all.reduce((n, c) => n + c.unbound.length, 0), people: seen.size, returning: [...seen.values()].filter((n) => n > 1).length };
+  })(),
   castScenes: { drawn: [...drawnCasts.values()].filter((c) => c.wants > 0).length, drawnNobodyBound: [...drawnCasts.values()].filter((c) => c.wants > 0 && c.has === 0).length },
   decisionTicks,
 };
@@ -812,7 +835,23 @@ console.log(JSON.stringify({ ...result, end: endShort, snaps: undefined }));
   const drawn = [...drawnCasts.values()].filter((c) => c.wants > 0);
   console.log(`  for comparison, drawn scenes that cast people: ${drawn.length} · nobody bound ${drawn.filter((c) => c.has === 0).length} · partly bound ${drawn.filter((c) => c.has > 0 && c.has < c.wants).length}`);
   console.log(`    nobody bound, e.g.: ${[...new Set(empty.map((c) => c.templateId))].slice(0, 8).join(' · ')}`);
+  const drawnEmpty = new Map<string, number>();
+  for (const c of drawn.filter((d) => d.has === 0)) drawnEmpty.set(c.templateId, (drawnEmpty.get(c.templateId) ?? 0) + 1);
+  console.log(`    drawn with nobody bound: ${[...drawnEmpty.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([id, n]) => `${id} x${n}`).join(' · ')}`);
   for (const p of mine) console.log(`    t${p.planted} "${p.label}" -> ${p.end ? `${p.end} (t${p.endTick}, ${p.endTick! - p.planted} ticks)` : 'still waiting'}`);
+}
+{
+  const all = [...heldCasts.values()];
+  const tallyOf = (xs: string[]) => { const m = new Map<string, number>(); for (const k of xs) m.set(k, (m.get(k) ?? 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  const seen = tallyOf(all.flatMap((c) => c.people.map((p) => `${c.actorId}|${p.id}|${p.name}`)));
+  console.log(`  held mortals' scenes: ${all.length + heldNoRoles.size} · with no role for a person ${heldNoRoles.size} · with roles ${all.length}: nobody in them ${all.filter((c) => c.has === 0).length}, some ${all.filter((c) => c.has > 0 && c.has < c.wants).length}, all ${all.filter((c) => c.has >= c.wants).length}`);
+  console.log(`    people cast ${seen.length} · seen once ${seen.filter(([, n]) => n === 1).length} · twice or more ${seen.filter(([, n]) => n > 1).length} · most seen: ${seen.slice(0, 8).map(([k, n]) => `${k.split('|')[2]} x${n}`).join(' · ')}`);
+  const perPlace = tallyOf(all.map((c) => `${c.actorId}|${c.place}`));
+  console.log(`    a mortal's scenes with roles, by place: ${perPlace.length} mortal-places · scenes at a place she already had one ${all.length - perPlace.length} of ${all.length} · ${perPlace.slice(0, 6).map(([k, n]) => `${state.graph.getNode(k.split('|')[1])?.name ?? k.split('|')[1]} x${n}`).join(' · ')}`);
+  console.log(`    role families asked for: ${tallyOf(all.flatMap((c) => (getUnifiedTemplateById(c.templateId)?.supportBundle ?? []).filter((sp: any) => sp.kind === 'actor').map((sp: any) => `${c.actorId.slice(-4)}:${sp.supportRole}`))).filter(([, n]) => n > 1).map(([k, n]) => `${k} x${n}`).join(' · ') || 'none twice'}`);
+  console.log(`    roles left empty: ${tallyOf(all.flatMap((c) => c.unbound)).slice(0, 12).map(([k, n]) => `${k} x${n}`).join(' · ')}`);
+  console.log(`    scenes with nobody: ${tallyOf(all.filter((c) => c.has === 0).map((c) => c.templateId)).slice(0, 12).map(([k, n]) => `${k} x${n}`).join(' · ')}`);
+  console.log(`    names: ${[...new Set(all.flatMap((c) => c.people.map((p) => p.name)))].slice(0, 30).join(' · ')}`);
 }
 console.log(`  first chapters: ${firstChapterIds.join(' · ')}`);
 console.log(`  doom feeds: pushed ${doomFeeds.doomPushTicks} clock ticks in ${doomPushEvents} feedings · absorbed ${doomFeeds.doomPushAbsorbed} in ${doomAbsorbEvents} · doom Rebukes cast ${doomRebukesCast}`);

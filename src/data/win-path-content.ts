@@ -4,6 +4,46 @@
 import type { WinPathGain, WinPathGainCause, WinPathId } from '../engine/winPaths';
 import { WIN_PATH_GAIN_NAMES_SHOWN } from '../engine/winPaths';
 
+/**
+ * The goal beside the Doom: the way furthest along, drawn as a second bar on the Doom's own
+ * scale, so "am I ahead of the Doom" is one look (agent rounds 13, 16 and 18: nobody could
+ * say what winning needs). It is the comparison each omen makes (`phaseMandate.ts`).
+ *
+ * | Constant | Default | Purpose |
+ * |---|---|---|
+ * | `GOAL_PACE_STRIP_ENABLED` | true | Off: the Doom bar stands alone, as before |
+ * | `GOAL_PACE_DEFAULT_WAY` | legend | The way shown until another is clearly further along |
+ * | `GOAL_PACE_SWITCH_MARGIN` | 0.1 | How much fuller another way must be to take the strip |
+ * | `WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN` | true | A way nothing has moved shows its mark alone; the Apotheosis never shows a thread tier as a fraction |
+ */
+export const GOAL_PACE_STRIP_ENABLED = true;
+export const GOAL_PACE_DEFAULT_WAY: WinPathId = 'legend';
+/** How much fuller another way must be than the default before the strip shows it instead. */
+export const GOAL_PACE_SWITCH_MARGIN = 0.1;
+export const WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN = true;
+export const GOAL_PACE_WORDS = {
+  oneOfFour: 'Any one of four ways wins the age; the rest are under Mandate.',
+  goal: 'If the Doom fills first, the age is lost.',
+  needsEvery: (days: string): string => `That is one every ${days} days until the Doom lands.`,
+  needsADay: (n: string): string => `That is ${n} a day until the Doom lands.`,
+  ahead: 'You are ahead of the Doom.',
+  behind: 'The Doom is ahead of you.',
+  won: 'The Mandate is won.',
+  omens: 'At each mark it checks your pace: well ahead, its next blow is softer; behind, harder.',
+} as const;
+
+/** The rail, the strip and the Mandate window count the ways as they stand now, not as the Mandate phase last stored them. */
+export const WIN_COUNTS_ARE_LIVE = true;
+
+/** "That is one every 1.4 days until the Doom lands." Empty when nothing is left or the days are unknown. */
+export function goalPaceNeededLine(left: number | null, daysLeft: number | null): string {
+  if (!left || left <= 0 || daysLeft === null || !Number.isFinite(daysLeft) || daysLeft <= 0) return '';
+  const every = daysLeft / left;
+  return every >= 1
+    ? GOAL_PACE_WORDS.needsEvery((Math.round(every * 10) / 10).toString())
+    : GOAL_PACE_WORDS.needsADay((Math.round((left / daysLeft) * 10) / 10).toString());
+}
+
 export const WIN_PATH_WORDS = {
   heading: 'Ways to win',
   footer: 'Your Mandate is won by whichever fills first.',

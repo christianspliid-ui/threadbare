@@ -59,6 +59,8 @@ function thingOf(
       const lean = write.refId ? COMPULSION_URGE_NOUNS[write.refId as EncounterType] : undefined;
       return lean ? onMortal(lean) : undefined;
     }
+    case 'intelligence':
+      return write.refId ? onMortal(write.refId) : undefined;
     case 'emit_omen':
     case 'favor_creation':
       return onMortal('');

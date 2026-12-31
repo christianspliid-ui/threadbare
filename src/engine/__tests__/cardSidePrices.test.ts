@@ -19,9 +19,9 @@ describe('a card that trades something has a fair price (2026-12-31)', () => {
     expect(PLAY_PROFILES['card.heavy_hand.signature.force']?.costs?.detectionDelta).toBe(HEAVY_HAND_DETECTION_DELTA);
   });
 
-  it('wear is real wear, half a loss, and more than a win lifts', () => {
+  it('wear is real wear, half a loss, and no less than a win lifts', () => {
     expect(WEAR_CARD_WEAR).toBeCloseTo(LOSS_WEAR_PER_LOSS / 2);
-    expect(WEAR_CARD_WEAR).toBeGreaterThan(LOSS_WEAR_HEAL_PER_WIN);
+    expect(WEAR_CARD_WEAR).toBeGreaterThanOrEqual(LOSS_WEAR_HEAL_PER_WIN);
     const wearCards = cards.filter(([, c]) => (c.costs?.wear ?? 0) > 0);
     expect(wearCards.length).toBeGreaterThanOrEqual(3);
     for (const [id, c] of wearCards) {

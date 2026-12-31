@@ -22,6 +22,8 @@ import {
   storyEndingChance,
   storyRiskOf,
   chancePercent,
+  endingChanceOnLoss,
+  WHOLE_MORTALS_SURVIVE_A_LOSS,
   WORN_ROW_LINES,
 } from '../lossWear';
 import { UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
@@ -184,5 +186,39 @@ describe('the screens show the roll\'s own chance (2026-12-26)', () => {
     expect(chancePercent(0)).toBe(0);
     expect(chancePercent(0.004)).toBe(1);
     expect(chancePercent(0.25)).toBe(25);
+  });
+});
+
+describe('a whole mortal survives a lost story (2026-12-31)', () => {
+  it('the switch is on', () => {
+    expect(WHOLE_MORTALS_SURVIVE_A_LOSS).toBe(true);
+  });
+
+  it('no wear and a bar at the line or above: no chance, though the loss lands her under it', () => {
+    // A win at a cost left her at 0.9; the loss lands her at 0.7.
+    expect(storyRiskOf(baseState(0.9), 'seren')!.nextLossChance).toBe(0);
+    expect(endingChanceOnLoss({ wear: 0, ratio: STORY_ENDING_BELOW_RATIO }, 0.5, false)).toBe(0);
+    // The last sliver of an old loss counts as none.
+    expect(endingChanceOnLoss({ wear: 0.04, ratio: 1 }, 0.7, false)).toBe(0);
+  });
+
+  it('wear carried, or a bar already under the line: the line\'s own chance, and the First\'s share of it', () => {
+    expect(endingChanceOnLoss({ wear: 0.2, ratio: 1 }, 0.5, false)).toBeCloseTo(storyEndingChance(0.5), 10);
+    expect(endingChanceOnLoss({ wear: 0, ratio: 0.5 }, 0.3, false)).toBeCloseTo(storyEndingChance(0.3), 10);
+    expect(endingChanceOnLoss({ wear: 0.2, ratio: 1 }, 0.5, true)).toBeCloseTo(storyEndingChance(0.5) * STORY_ENDING_FIRST_CHANCE_MULT, 10);
+  });
+
+  it('a first loss on a bar a little short never ends the story, whatever the roll', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const state = { ...baseState(0.85), seed } as GameState;
+      applyLossWear(state, scene('failure', 'seren', `a${seed}`), 'heart', { actorName: 'Seren', sceneName: 'A Scene', tick: 10 });
+      expect(lossWearOf(state.graph.getNode('seren'))).toBeCloseTo(LOSS_WEAR_PER_LOSS, 10);
+      expect(state.graph.getNode('seren')!.properties[STORY_ENDED_PROPERTY]).toBeUndefined();
+    }
+  });
+
+  it('a win mends half of what a loss wears, and never all of it', () => {
+    expect(LOSS_WEAR_HEAL_PER_WIN).toBeGreaterThanOrEqual(LOSS_WEAR_PER_LOSS / 2);
+    expect(LOSS_WEAR_HEAL_PER_WIN).toBeLessThan(LOSS_WEAR_PER_LOSS);
   });
 });

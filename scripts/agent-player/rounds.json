@@ -842,6 +842,65 @@
           ]
         }
       ]
+    },
+    {
+      "round": 19,
+      "date": "2026-12-31",
+      "build": "The goal beside the Doom: one way's count and bar on the Doom's scale; a loss on good odds counts its chance out; a rival-harm stop that acts",
+      "commit": "2d4015b",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra and Gerrit, four stories won and one lost, Legend 4/18, Dominion 1/12, Remembrance 4%, 23 days left",
+          "best": "The Oracle Consulted: a choice made an hour earlier had become her name.",
+          "worst": "After that win: Time stands still, the Crossroads scales with bare numbers, then a collapsed checkpoint with Gerrit as a grey letter.",
+          "wouldQuit": "Mild, at the Crossroads panel after her best scene.",
+          "findings": [
+            "Could say the goal at action 60: fill any one of four bars, most plainly Legend, 18 stories with my card played, before the Doom",
+            "Could not tell whether 4 of 18 with 23 days left is on pace, or what the Doom does when it lands",
+            "It stood at 73 in 100, and this was one of the other 27: fair and clearly told",
+            "The scene said Legend 4/18 while both counters read 3/18 for a day",
+            "A scene opened under her click and ate it; a near-blank brown screen for a moment",
+            "Lean hint read backwards in the binding rite",
+            "Time held 13 times on the map; 5 were one button"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Thorne and Corvin Asch, three stories won and one lost, Legend 3/18, Dominion 2/12, Remembrance 6%, 22 days left",
+          "best": "The Men Who Paid: cause, numbers and consequence all visible, 44 pushed to 95.",
+          "worst": "Vision, journey choice, bind, rite and two card scenes in a row with a blank screen between: walked through, not playing.",
+          "wouldQuit": "None hard; nearest the blank held-by-a-vision screen.",
+          "findings": [
+            "Named the four goals and Legend as the best one, but not whether one is enough or whether three wins in 22 days is on pace",
+            "Wants winning shown in numbers: what it requires and whether he is on pace",
+            "Chose by nature, your cards did not change the choice, straight after paying 12 essence",
+            "A third free card went in after two priced ones; bond scenes took three with no limit shown",
+            "Clicks eaten twice by a scene opening under the cursor",
+            "Won everything at 75 to 95 without ever being short of essence; one map decision in 120 actions",
+            "The rival-harm stop offered Walk there"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Mirael and Osric, six stories counted and one lost, Legend 6/18, Dominion 3/12, Remembrance 8%, 23 days left",
+          "best": "Merchant's Gambit: Soft Landing over the big plus, and the game said the cards turned it.",
+          "worst": "The Courtyard Duel's screens of prose before the cards.",
+          "wouldQuit": "At the Courtyard Duel text wall, about 85 actions in.",
+          "findings": [
+            "Could say the goal: win stories to push Legend to 18 before the Doom ends, 6/18 with 23 days left",
+            "The count beside the Doom changed from 3/18 to 3/12 and back, so she distrusted it",
+            "Could not tell whether one full bar wins or what the Doom does at zero",
+            "Turned down Thunderclap twice for its Notice price",
+            "A paid lean at the Crossroads was ignored: chooses Garrison Gossip anyway",
+            "A won scene led with reputation fell",
+            "Time held 13 times; 7 were one button or nothing"
+          ]
+        }
+      ]
     }
   ]
 }
