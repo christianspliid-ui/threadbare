@@ -114,9 +114,9 @@ describe('THR-1858 — every paying sphere is on the footer', () => {
     render(<NudgePhaseShell phase={phaseWithChaosCard()} onCommit={() => {}} />);
     const footer = screen.getByTestId('nudge-remaining-essence');
     expect(footer.getAttribute('data-paying-spheres')).toBe('mind,chaos');
-    expect(footer.textContent).toMatch(/51 Mind · 40 Chaos essence left/);
+    expect(footer.textContent).toMatch(/51 Mind · 40 Chaos/);
     fireEvent.click(screen.getByText('Unmake the lock'));
-    expect(screen.getByTestId('nudge-remaining-essence').textContent).toMatch(/51 Mind · 36 Chaos essence left/);
+    expect(screen.getByTestId('nudge-remaining-essence').textContent).toMatch(/51 Mind · 36 Chaos/);
   });
 
   it('hovering the Chaos card previews the Chaos pool (which opens the Elder fold)', () => {

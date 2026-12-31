@@ -1341,7 +1341,7 @@ export function causeLineSteps(
     // THR-2180 — the odds word frozen at the roll; absent on old saves and no-roll steps.
     const record = records.find(r => r.index === index);
     const tier = record?.forecastTier;
-    const odds = oddsMissedLine(tier, band);
+    const odds = oddsMissedLine(tier, band, record?.fate?.probability);
     return {
       band,
       reach,

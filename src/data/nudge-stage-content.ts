@@ -514,13 +514,22 @@ export const CHAPTER_LAST_STEP_CHOICE_SUFFIX = ' You: {choice}';
 export const ODDS_MISSED_TIERS: ReadonlySet<ForecastTier> = new Set<ForecastTier>(['favorable', 'fated']);
 export const ODDS_MISSED_BANDS: ReadonlySet<StepOutcome> = new Set<StepOutcome>(['failure', 'critical_failure']);
 export const ODDS_MISSED_LINE = 'It looked {tier}, but fate rolled against it.';
+/** The same sentence as a count, when the step's chance was recorded with its roll. */
+export const ODDS_MISSED_COUNTS_IT_OUT = true;
+export const ODDS_MISSED_COUNTED_LINE = 'It stood at {wins} in 100, and this was one of the other {rest}.';
 
 /** The odds-missed sentence for a step, or null when its odds were not good or it did not miss. */
-export function oddsMissedLine(tier?: ForecastTier, band?: StepOutcome): string | null {
+export function oddsMissedLine(tier?: ForecastTier, band?: StepOutcome, probability?: number): string | null {
   if (!tier || !band) return null;
   if (!ODDS_MISSED_TIERS.has(tier) || !ODDS_MISSED_BANDS.has(band)) return null;
   const word = FORECAST_TIER_WORDS[tier];
   if (!word) return null;
+  // With the roll's own chance on record the line counts it out (round 18: "don't let it
+  // lose without showing me the roll").
+  if (ODDS_MISSED_COUNTS_IT_OUT && typeof probability === 'number' && Number.isFinite(probability)) {
+    const wins = Math.max(1, Math.min(99, Math.round(probability * 100)));
+    return ODDS_MISSED_COUNTED_LINE.replace('{wins}', String(wins)).replace('{rest}', String(100 - wins));
+  }
   return ODDS_MISSED_LINE.replace('{tier}', word);
 }
 

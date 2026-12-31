@@ -3684,7 +3684,9 @@ export interface NudgeWriteRecord {
     | 'plant_compulsion'
     | 'emit_omen'
     | 'favor_creation'
-    | 'spell_grant';
+    | 'spell_grant'
+    /** 2026-12-31 — a secret learned; `refId` is its name. */
+    | 'intelligence';
   /** Whose state changed — the mortal the grant named. */
   readonly targetId: string;
   /**
