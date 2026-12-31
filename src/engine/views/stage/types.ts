@@ -149,6 +149,8 @@ export interface EncounterStageCastModel {
    * blank. Absent ⇒ no art tier resolved, which `EntityVisual` already handles.
    */
   portraitUrl?: string;
+  /** She came out of an earlier scene and walks with the mortal (`walksWithHer.ts`): the hover's line. */
+  walksWith?: string;
 }
 
 export interface EncounterStageFactionModel {

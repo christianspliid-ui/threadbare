@@ -11,6 +11,9 @@ code:
   - src/data/rival-schemes/**
   - src/data/faction-definitions.ts
   - src/data/culture-content.ts
+  - src/engine/walksWithHer.ts
+  - src/engine/companions.ts
+  - src/engine/encounterSupportBundle.ts
 ---
 
 # The world and rival gods
@@ -29,6 +32,7 @@ Its job is to give scenes their cast, stakes and consequences, and to be worth b
 - **Rival gods** are procedural, never a fixed pantheon. Today they press on the god's places (contest, desecrate) and can be rebuked, and they answer loud cards: each one, on any step, raises the region's notice by a quarter and it fades between plays, so about the fifth in a row brings a rival's strike on the mortal and the notice falls back to half. They are the game's "gods as forces" and the natural source of pressure that scales with map size.
 - **The Chronicle** records what happened; the world introduction, the ending and the seasons' lines are built from it.
 - **Ties between people** (`relates_to`): when a mortal finishes something they may help, cheat or quarrel with somebody they know (`src/engine/dilemmaPhase.ts`). It warms or cools the tie, which grief, secrets, enemies and groups read. A person with no ties has no dealings; enemies never trust each other.
+- **A place person can walk with her.** One a held mortal has stood with in two scenes joins her after a won story, under her own name, as a companion, and is then in the cast of every scene of hers; a grave loss sends her home. Feeds mortals: a small standing lift on one or two reaches (`src/engine/walksWithHer.ts`).
 - **Names and history** are generated from short plain tables. A name that leaks a key or a concept word breaks the atlas faster than anything.
 - **Noise.** Everything the world does can become a notice. The first year once had dozens of notices about places never seen. A world event reaches the player only when it touches something they hold or stand near.
 
@@ -44,6 +48,7 @@ Its job is to give scenes their cast, stakes and consequences, and to be worth b
 ## Levers
 
 - Rivals: `src/data/rival-content.ts`, `src/data/rival-scheme-config.ts`; pressure on places `SANCTITY_DRAIN_PER_TICK_CONTESTED`, `RIVAL_SOURCE_DRAIN_CAPTURE`; the answer `RIVAL_REBUKE_WINDOW_DAYS`, `RIVAL_REBUKE_HOLD_DAYS`; notice from loud cards `HEAVY_HAND_DETECTION_DELTA`, `DETECTION_THRESHOLD_ENCOUNTER`, `STRIKE_SPENDS_NOTICE`.
+- Who walks with her: `PLACE_PEOPLE_WALK_WITH_HER`, `WALKS_WITH_SCENES_NEEDED`, `WALKS_WITH_MAX`, `WALKS_WITH_REST_TICKS`, `WALKS_WITH_TEMPLATE_BY_ROLE`.
 - Factions: `src/data/faction-constants.ts`, `src/data/faction-action-constants.ts`.
 - Dealings: `DILEMMA_PAIR_REST_TICKS`, `DILEMMA_MUTUAL_TRUST_SENTIMENT`, `DILEMMA_BETRAYAL_SENTIMENT`; the lines are `DILEMMA_STAKES_PROSE`.
 - Names: the tables under `src/data/` named `culture-name-pools.ts` and `culture-phonetic-pools.ts`.
