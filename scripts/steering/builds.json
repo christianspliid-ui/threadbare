@@ -477,6 +477,23 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "people who come back",
+      "date": "2026-12-31",
+      "commit": "b1f8138",
+      "changed": [
+        "A town's elder, clerk, smith, watch and merchant are one named person each across your mortal's scenes there, and the crowd is made of faces she has already met.",
+        "People once called \"the Elder\" or \"Village Elder\" have a name from their place's culture.",
+        "After a story's ending is read, time goes on by itself; the map no longer stands still with no reason."
+      ],
+      "aimed": [
+        "people-return",
+        "scenes-named-cast",
+        "agent-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
