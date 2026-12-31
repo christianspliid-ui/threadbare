@@ -3580,7 +3580,7 @@ function CastStrip({
           const presence = member.reused
             ? 'Already part of this world before the scene.'
             : 'Drawn into the scene for this encounter.';
-          const description = roleLine ? `${roleLine}. ${presence}` : presence;
+          const description = member.walksWith ?? (roleLine ? `${roleLine}. ${presence}` : presence);
           const label = canSelect
             ? `View ${member.name}`
             : roleLine

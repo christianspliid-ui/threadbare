@@ -174,6 +174,8 @@ export interface MintCompanionOptions {
    * it false so an encounter can always deliver the person it promised.
    */
   respectCap?: boolean;
+  /** The person is already known (a place person who joins her): keep their name. */
+  name?: string;
 }
 
 export interface MintCompanionResult {
@@ -222,7 +224,7 @@ export function mintCompanion(
   // existing instance as the grant rather than minting a duplicate.
   if (graph.getNode(companionId)) return null;
 
-  const name = mintCompanionName(graph, template, bearer, prng);
+  const name = options.name ?? mintCompanionName(graph, template, bearer, prng);
   const totalTicks = template.durationTicks ?? null;
 
   graph.addNode({

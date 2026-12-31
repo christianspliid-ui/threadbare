@@ -588,6 +588,8 @@ Design: `Docs/plans/2026-08-12-thr-1096-companion-attachments.md`. Code anchors 
 
 ---
 
+Since 2026-12-31 a companion can also come out of a held mortal's own scenes: a place person she has stood with in two scenes (`met_in_scene` edge) joins her after a won story under the same name, and the `walks_as` edge says which place person the companion is (`src/engine/walksWithHer.ts`).
+
 ### Group Cohesion
 
 **Aliases:** Cohesion (group-scoped)

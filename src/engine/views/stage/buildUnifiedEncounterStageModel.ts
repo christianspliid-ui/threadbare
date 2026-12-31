@@ -28,6 +28,8 @@ import { buildAftermathConsequences } from './buildAftermathConsequences';
 import { buildChipAnchorNameResolver, buildChipAnchorResolver, buildChipIconResolver, buildFightChipWorld } from './chipCollaborators';
 import { buildFightChanges, mergeFightChanges } from './buildFightChanges';
 import { buildCastChanges, stepCastModelFor } from './buildStepCastModel';
+import { walkingWith } from '../../walksWithHer';
+import { getCompanions } from '../../companions';
 import { buildNudgeWriteChanges } from './buildNudgeWriteChanges';
 import type { RealmProjectionThunk } from '../../sceneRealm';
 import { resolveEntityVisual } from '../entityVisualResolver';
@@ -447,11 +449,28 @@ function buildCast(
   args: BuildUnifiedEncounterStageModelArgs,
 ): EncounterStageCastModel[] {
   const { template, activeAction, graph, gameState } = args;
-  if (!template.supportBundle) return [];
+  // 2026-12-31: whoever walks with her is in every scene of hers, after the scene's own people.
+  const actorName = getNodeName(graph, activeAction.actorId, 'them');
+  const walking: EncounterStageCastModel[] = walkingWith({ graph }, activeAction.actorId).map((c) => {
+    const entry = getCompanions(graph, activeAction.actorId).find(x => x.id === c.id);
+    return {
+      id: `walks_${c.id}`,
+      name: c.name,
+      role: 'support' as EncounterCastRole,
+      roleLabel: entry?.profession,
+      reused: true,
+      nodeId: graph.getNode(c.personId) ? c.personId : undefined,
+      portraitUrl: graph.getNode(c.personId)
+        ? resolveEntityVisual({ id: c.personId, kind: 'agent', name: c.name }, graph, undefined).src
+        : undefined,
+      walksWith: `Walks with ${actorName}. ${entry?.goodFor ?? ''}`.trim(),
+    };
+  });
+  if (!template.supportBundle) return walking;
 
   const bindings = activeAction.supportBindings ?? [];
 
-  return template.supportBundle
+  const scene: EncounterStageCastModel[] = template.supportBundle
     .filter((spec): spec is EncounterSupportActorSpec => spec.kind === 'actor')
     // THR-1465: a **default** spec that found nobody is not in the scene, so it
     // does not get a chip. THR-1041 kept unbound specs on the strip for a stated
@@ -512,6 +531,7 @@ function buildCast(
         portraitUrl,
       };
     });
+  return [...scene, ...walking];
 }
 
 function mapSupportRoleToCastRole(supportRole: string): EncounterCastRole {

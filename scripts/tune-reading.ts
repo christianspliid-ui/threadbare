@@ -48,6 +48,8 @@ import { NAME_SCENE_SEED_PREFIX } from '../src/data/name-scene-content';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
 import { heldPlaces } from '../src/engine/heldGround';
 import { readCircleGrowth, standsInGodsCircle } from '../src/engine/godsCircle';
+import { getCompanions } from '../src/engine/companions';
+import { WALKS_WITH_ROW_ID, WALKS_WITH_LEFT_ROW_ID } from '../src/engine/walksWithHer';
 import { computeEssenceIncomeBreakdown } from '../src/engine/essenceIncome';
 import { computeMaxEssence } from '../src/engine/influence';
 import { computeSourceIncome } from '../src/engine/essenceSources';
@@ -188,6 +190,7 @@ for (const seed of seeds) {
    * model (`npm run model:loops`). A story is one non-routine action of a held mortal, from its start
    * to its resolution; `asked` is how many of its steps stopped for the player.
    */
+  let walksJoined = 0, walksLeft = 0;
   const standBefore = new Map<string, { wear: number; ratio: number }>();
   const storyLog = new Map<string, { actor: string; t0: number; t1: number | null; steps: number; asked: number; won: boolean | null; template?: string; tier?: string }>();
   const cardTakenAtTick: number[] = [];
@@ -362,6 +365,7 @@ for (const seed of seeds) {
       let sl = storyLog.get(a.actionId);
       if (!sl) { sl = { actor: a.actorId, t0: Number(a.startTick ?? state.tick), t1: null, steps: 0, asked: 0, won: null }; storyLog.set(a.actionId, sl); }
       if (a.resolved && sl.t1 === null) {
+        for (const ch of (a.aftermathSummary?.changes ?? []) as any[]) { if (ch.id === WALKS_WITH_ROW_ID) walksJoined++; if (ch.id === WALKS_WITH_LEFT_ROW_ID) walksLeft++; }
         // `--stories`: where the mortal stood before and after, for `model:loss-runs`.
         const n: any = state.graph.getNode(a.actorId);
         const now = { wear: Number(n?.properties?.lossWear ?? 0), ratio: Number(n?.properties?.quintessence ?? 1) / Number(n?.properties?.quintessenceMax ?? 1) };
@@ -552,6 +556,7 @@ for (const seed of seeds) {
     },
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
+    walksWith: [...held.keys()].map(id => getCompanions(state.graph, id).map(c => `${c.name} (${c.profession}) t${c.sinceTick}`)), walksJoined, walksLeft,
     ...(argv.includes('--stories') ? { storyRuns: [...held.keys()].map(id => ({
       first: id === firstId, endedAt: ends.get(id)?.tick ?? null,
       runs: [...storyLog.values()].filter(x => x.actor === id && x.t1 !== null && x.asked > 0).sort((x, y) => x.t1! - y.t1!)

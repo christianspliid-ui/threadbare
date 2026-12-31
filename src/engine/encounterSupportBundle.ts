@@ -243,7 +243,7 @@ function findExistingActorSupport(
 
   const held = heldMortalIds(state);
   const supportMatch = candidates.find(
-    node => !isMonster(node) && !held.has(node.id) && node.properties.encounterSupportRole === spec.supportRole,
+    node => !isMonster(node) && !held.has(node.id) && node.properties.encounterSupportRole === spec.supportRole && !walkedAway(state, node.id),
   );
   if (supportMatch) return supportMatch.id;
 
@@ -415,6 +415,15 @@ export const PLACE_STANDINGS: ReadonlySet<string> = new Set([
 ]);
 
 /** A role a held mortal's scene shares by place: a standing (by family) or a crowd role. */
+/** She walks with a held mortal (`walksWithHer.ts`, the `walks_as` edge) and is not at her place to be cast. */
+function walkedAway(state: Pick<GameState, 'graph'>, nodeId: string): boolean {
+  try {
+    return state.graph.getIncomingEdges(nodeId, 'walks_as').length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export function isPlaceSharedRole(supportRole: string): boolean {
   return ANYONE_ROLES.has(supportRole) || PLACE_STANDINGS.has(placeRoleFamily(supportRole) ?? '');
 }
@@ -494,7 +503,7 @@ function resolvePlaceRoleHolder(
   const held = heldMortalIds(state);
   const usable = (node: { id: string; properties: Record<string, unknown> } | undefined): boolean =>
     !!node && node.properties.actorType === 'individual' && !isAgentGone(node as never) && !isMonster(node as never)
-    && !held.has(node.id) && !alreadyCast.has(node.id);
+    && !held.has(node.id) && !alreadyCast.has(node.id) && !walkedAway(state, node.id);
 
   const family = placeRoleFamily(spec.supportRole)!;
   // The caller searched the placement for the exact role; the family may still be there.
