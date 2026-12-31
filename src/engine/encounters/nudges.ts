@@ -347,6 +347,9 @@ export function buildNudgeHand(
     if (
       context.repertoireCardIds
       && nudge.libraryCardId
+      // A dealt card was put in the hand by the deal, which is the authority on what a
+      // god is offered (2026-12-31: the one trade may come from outside the deck).
+      && !isDealtNudgeId(nudge.id)
       && !context.repertoireCardIds.has(nudge.libraryCardId)
     ) {
       dimmed.push({ nudge, blocked: 'sphere_locked' });

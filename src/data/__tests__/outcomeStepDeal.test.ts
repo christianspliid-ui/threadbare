@@ -47,7 +47,9 @@ describe('withOutcomeStepDeal', () => {
     const noDeal = template(calm, { branchOnStep: 0, variants: { positive: calm }, fallback: calm });
     expect(withOutcomeStepDeal(noDeal)).toBe(noDeal);
     const routine = { ...template(step({ deal: DEAL }), { branchOnStep: 0, variants: {}, fallback: step() }), routine: true } as UnifiedActionTemplate;
-    expect(withOutcomeStepDeal(routine)).toBe(routine);
+    // 2026-12-31 — a chore keeps its steps; its dealt hands are only marked to hold no trade card.
+    expect((withOutcomeStepDeal(routine).steps[0] as ActionStep).deal).toEqual({ ...DEAL, noTrade: true });
+    expect(withOutcomeStepDeal(routine).steps).toHaveLength(routine.steps.length);
   });
 
   it("Pilgrim's Offering stops for the player on the step that wins or loses it", () => {

@@ -16,6 +16,8 @@
 
 import { CARD_ODDS_SCALE } from '../godsHandWeight';
 import { describe, expect, it, beforeEach } from 'vitest';
+import { cardJob } from '../encounters/cardJob';
+import { TRADE_JOBS, SCENE_HAND_MAX } from '../../data/nudge-constants';
 import {
   DEALT_NUDGE_ID_PREFIX,
   composeDealtStep,
@@ -347,8 +349,49 @@ describe('dealHand', () => {
       { member: nudgeCardMember('card.boost.core')!, access: 'full', source: 'core' },
     ];
     const result = dealHand(stepWithDeal(), thin, DARKNESS);
-    expect(result.nudges).toHaveLength(1);
+    // 2026-12-31 — plus the one trade every hand holds, from the library.
+    expect(result.nudges.map((n) => n.libraryCardId)).toContain('card.boost.core');
+    expect(result.nudges).toHaveLength(2);
     expect(result.report.requested).toBe(4);
+  });
+
+  // 2026-12-31 — "pick the biggest plus" was the whole decision: the trade cards were
+  // dealt once in about 710 slots. Now every dealt story hand holds exactly one.
+  describe('one trade in every hand', () => {
+    const tradeCount = (nudges: readonly { costs?: unknown }[]): number =>
+      nudges.filter((n) => TRADE_JOBS.includes(cardJob(n as never))).length;
+
+    it('holds one trade, inside the hand ceiling, for every sphere pair', () => {
+      const spheres = ['light', 'darkness', 'order', 'chaos', 'life', 'entropy', 'mind', 'matter', 'force', 'spirit', 'time'] as const;
+      for (const primary of spheres) {
+        for (const reach of ['influence', 'create', 'destroy', 'perceive'] as const) {
+          const repertoire = buildRepertoire({ primary, secondary: primary === 'light' ? 'order' : 'light', hunger: 'witness', unlockedActionIds: new Set() });
+          const result = dealHand({ ...stepWithDeal(), reach, difficulty: 3 } as never, repertoire, { primarySphere: primary, secondarySphere: primary === 'light' ? 'order' : 'light' });
+          expect(tradeCount(result.nudges), `${primary} ${reach}`).toBe(1);
+          expect(result.nudges.length, `${primary} ${reach}`).toBeLessThanOrEqual(SCENE_HAND_MAX);
+          for (const n of result.nudges) {
+            expect(n.libraryCardId, `${primary} ${reach}`).not.toMatch(/\.hunger\.(?!witness)|\.attunement\./);
+          }
+        }
+      }
+    });
+
+    it('adds none to a hand whose scene already wrote one, or to a step with its own ceiling', () => {
+      const authored = [{ id: 'scene.loud', label: 'x', sphere: 'force', essenceCost: 2, forecastDelta: 0.1, costs: { detectionDelta: 0.15 } }];
+      const thin: RepertoireEntry[] = [{ member: nudgeCardMember('card.boost.core')!, access: 'full', source: 'core' }];
+      const withAuthored = dealHand({ ...stepWithDeal(), nudges: authored } as never, thin, DARKNESS);
+      expect(tradeCount(withAuthored.nudges)).toBe(0);
+      const ownCeiling = dealHand({ ...stepWithDeal(), handMax: 8 } as never, thin, DARKNESS);
+      expect(tradeCount(ownCeiling.nudges)).toBe(0);
+    });
+
+    it('is the same trade for the same step, every time', () => {
+      const repertoire = buildRepertoire({ primary: 'mind', secondary: 'spirit', hunger: 'witness', unlockedActionIds: new Set() });
+      const ctx = { primarySphere: 'mind', secondarySphere: 'spirit' } as const;
+      const a = dealHand({ ...stepWithDeal(), reach: 'create', difficulty: 3 } as never, repertoire, ctx).nudges.map((n) => n.id);
+      const b = dealHand({ ...stepWithDeal(), reach: 'create', difficulty: 3 } as never, repertoire, ctx).nudges.map((n) => n.id);
+      expect(a).toEqual(b);
+    });
   });
 
   it('reports every candidate it weighed, dealt or not', () => {

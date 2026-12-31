@@ -35,8 +35,9 @@ describe('THR-1634 E1 — a raw entry\'s deal reaches the shipped template', () 
   it('carries barter_supplies\' declarations onto every shipped step', () => {
     const steps = runnableStepSites(shipped('encounter.barter_supplies').steps);
     expect(steps).toHaveLength(2);
-    expect(steps[0].step.deal).toEqual({ count: 4, tags: ['social', 'labor'] });
-    expect(steps[1].step.deal).toEqual({ count: 4, tags: ['social', 'presence'] });
+    // 2026-12-31 — a chore's dealt hand is marked to hold no trade card (`noTrade`).
+    expect(steps[0].step.deal).toEqual({ count: 4, tags: ['social', 'labor'], noTrade: true });
+    expect(steps[1].step.deal).toEqual({ count: 4, tags: ['social', 'presence'], noTrade: true });
   });
 
   it('leaves an entry that declares no deal without one', () => {

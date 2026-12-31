@@ -52,6 +52,9 @@ import type { EssenceEarnedBySphere } from '../../types/influence';
 import type { EchoDefinition } from '../../types/echo';
 import {
   DEAL_COMMON_OPTIONS_MIN,
+  HAND_ALWAYS_HOLDS_A_TRADE,
+  TRADE_JOBS,
+  TRADE_LIBRARY_FILL,
   DEAL_DEFAULT_COUNT,
   SCENE_HAND_MAX,
   AUTHORED_ONE_ODDS_CARD,
@@ -514,6 +517,66 @@ export function dealHand(
       continue;
     }
     take(c);
+  }
+
+  // ── One trade in every hand (2026-12-31) ─────────────────────────
+  // The god's own deck first; then one of the plain trades from the library
+  // (`TRADE_LIBRARY_FILL`). It widens the hand when there is room. In a full hand it
+  // takes the place of the last plain odds card the fill took, else the last other
+  // card it took: never a card the scene wrote, a moment card, the own-nature card,
+  // a protection (floor, spare) or the hand's only card payable from any pool. If
+  // nothing may make way the hand gets no trade. A step that names its own ceiling
+  // (the Apotheosis) and a chore (`noTrade`) are left alone.
+  if (HAND_ALWAYS_HOLDS_A_TRADE && step.handMax === undefined && !declaration.noTrade && taken.length > 0) {
+    const isTrade = (job: CardJob): boolean => TRADE_JOBS.includes(job);
+    const holdsOne = authored.some((n) => isTrade(cardJob(n))) || taken.some((c) => isTrade(jobOf(c)));
+    if (!holdsOne) {
+      const own = scored.filter((c) => !takenIds.has(c.cardId) && isTrade(jobOf(c)));
+      const key = `${step.reach ?? ''}|${step.difficulty ?? ''}|${authored.map((n) => n.id).join(',')}`;
+      let h = 0;
+      for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+      const fill: Scored[] = [];
+      for (let i = 0; i < TRADE_LIBRARY_FILL.length; i++) {
+        const id = TRADE_LIBRARY_FILL[(h + i) % TRADE_LIBRARY_FILL.length];
+        const member = NUDGE_CARD_LIBRARY.find((m) => m.id === id);
+        const profile = PLAY_PROFILES[id];
+        if (!member || !profile || excluded.has(member.typeId) || authoredTypes.has(member.typeId)) continue;
+        if (Object.keys(BAND_FRAGMENTS[id] ?? {}).length === 0) continue;
+        // Offered to any god: outside the god's own spheres it is paid from any pool,
+        // at full price, so it is minted without a sphere.
+        const offered: NudgeCardMember = context.primarySphere === member.sphere || context.secondarySphere === member.sphere
+          ? member
+          : { ...member, sphere: undefined };
+        fill.push({ cardId: id, title: cardDisplayTitle(member), score: 0, sphereTerm: 0, tagTerm: 0, stakesTerm: 0, provenanceTerm: 0, member: offered, profile });
+      }
+      const budget = dealHandMaxTotalDeltaFor(step) + 1e-9;
+      const canWiden = authored.length + taken.length < handMax;
+      const anyPool = authored.filter((n) => n.sphere === undefined).length + taken.filter((c) => !c.member.sphere).length;
+      const evictable = (c: Scored): boolean =>
+        c.member.reach === undefined
+        && !['character', 'floor', 'spare'].includes(jobOf(c))
+        && (c.member.sphere !== undefined || anyPool > 1);
+      const evictAt = canWiden ? -1 : (() => {
+        for (let i = taken.length - 1; i >= 0; i--) if (evictable(taken[i]) && jobOf(taken[i]) === 'odds') return i;
+        for (let i = taken.length - 1; i >= 0; i--) if (evictable(taken[i])) return i;
+        return -1;
+      })();
+      if (canWiden || (evictAt >= 0 && taken.length > 1)) {
+        const freed = evictAt >= 0 ? taken[evictAt].profile.forecastDelta : 0;
+        const pick = [...own, ...fill].find((c) => !takenIds.has(c.cardId) && delta - freed + c.profile.forecastDelta <= budget);
+        if (pick) {
+          if (evictAt >= 0) {
+            const out = taken.splice(evictAt, 1)[0];
+            takenIds.delete(out.cardId);
+            jobsSoFar.delete(jobOf(out));
+            delta -= out.profile.forecastDelta;
+            skipped.set(out.cardId, 'hand_full');
+          }
+          take(pick);
+          if (!scored.includes(pick)) scored.push(pick);
+        }
+      }
+    }
   }
 
   const candidates: DealCandidateReport[] = [

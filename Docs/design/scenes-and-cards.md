@@ -31,11 +31,11 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 - **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (in the circle a priced card counts more) and the cards. A held mortal's story is made harder before cards, so a card saves it, but she passes by a story with a step she would win less than `HELD_STORY_WORST_STEP_FLOOR` of the time before cards. Any of these changes how many mortals a game loses.
 - **Checkable:** a roll's needle has its numbers in the hover; at the ceiling a paid odds-only card is greyed (`oddsCardAtCeiling`; not one that leans, reveals or grants).
 - **Cards cost essence.** Price follows strength, lower in the god's own spheres. A step takes two priced cards (`stepPlayLimitFor`): which two is the choice. Side prices and gifts land that step (`CARDS_PAY_ON_THEIR_STEP`).
-- **The hand** is at most five picture cards, one per job, its stake on its face (`CARD_JOB_STAKE_TAGS`), dealt from the god's deck plus cards the scene wrote itself plus two for the kind of moment.
-- **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three and you keep one; a claimed place gives one. So winning stories and holding places change later hands.
+- **The hand** is at most five picture cards, one per job, its stake on its face, dealt from the god's deck plus the scene's own cards plus two for the kind of moment. One is always a trade (`HAND_ALWAYS_HOLDS_A_TRADE`): wear, notice, Doom or all or nothing, deck or not.
+- **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three, keep one; a claimed place gives one.
 - **Outcomes feed everything else**: a loss wears the mortal (mortals), feeds the Doom (age-and-winning), and should leave a mark or plant a sequel; a win with the god's hand in it counts toward Legend; an ending can plant a return that must come back inside the age (loops).
 - **A scene fits its mortal.** A scene written for a reputation or a trade is only drawn for a mortal who has it (`src/engine/reputationFit.ts`), so earning a name opens scenes. Won stories earn a name (one or two are enough); "the Renowned" comes from strength and needs a well-known deed beside it. The name then brings its scene (`src/engine/nameScenes.ts`), one at a time and never the same scene for two mortals. Eight of them come back as a scene of their own that opens on what the player chose (`src/data/encounters/name-sequels.ts`). A family sequel only claims the earlier choice when its seed allows it (`labelFitsFamily`).
-- **The clock stops** for a step and the answer arrives after the world has turned a little.
+- **The clock stops** for a step; the answer comes after the world has turned a little.
 
 ## Decided
 
