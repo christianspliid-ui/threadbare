@@ -100,7 +100,7 @@ export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { read
   loud: { label: 'In the open', desc: 'Raises the chance a lot. Rivals notice you more.', iconName: 'heavy-hand' },
   quiet: { label: 'Unseen', desc: 'Raises the chance a little. Rivals notice you less.', iconName: 'veil' },
   doom: { label: 'Paid in Doom', desc: 'Raises the chance for no essence. The Doom comes sooner.', iconName: 'bargain' },
-  wear: { label: 'Wears on them', desc: 'Raises the chance a lot. The mortal loses some quintessence.', iconName: 'undertow' },
+  wear: { label: 'Wears on them', desc: 'Raises the chance a lot. It wears the mortal as half a lost story does, and the wear is still there at their next story.', iconName: 'undertow' },
   debt: { label: 'A debt', desc: 'Raises the chance a little. The mortal then owes someone a favor.', iconName: 'favour' },
   knowledge: { label: 'A secret learned', desc: 'Raises the chance a little. The mortal learns a secret and keeps it.', iconName: 'reveal' },
   gift: { label: 'A keepsake', desc: 'Leaves the mortal an item or a spell to keep.', iconName: 'cache' },
@@ -119,6 +119,8 @@ export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { read
  * turns the tags off.
  */
 export const CARDS_SHOW_THEIR_STAKE = true;
+/** A card whose price has a number shows the number in place of the words (`cardStakeTag`). */
+export const CARD_STAKE_NUMBERS = true;
 export const CARD_JOB_STAKE_TAGS: Readonly<Partial<Record<CardJob, string>>> = {
   floor: 'No loss this step',
   spare: 'No disaster',
@@ -126,7 +128,7 @@ export const CARD_JOB_STAKE_TAGS: Readonly<Partial<Record<CardJob, string>>> = {
   loud: 'Rivals notice',
   quiet: 'Rivals notice less',
   doom: 'Doom comes sooner',
-  wear: 'Wears on them',
+  wear: 'Wears on them',  // a number when the mortal is held: "Story ends +12 if lost"
   debt: 'Owes a favor',
   knowledge: 'Learns a secret',
   gift: 'Leaves a keepsake',

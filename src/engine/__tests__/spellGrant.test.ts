@@ -172,7 +172,8 @@ describe('Teach a Spell (applyTeachSpell)', () => {
     const darkId = darkSpellId(graph)!;
     state.regionalDetectionPressure = [{ regionId: 'region_a', pressure: 0.9, lastUpdatedTick: 0 }] as never;
     applyTeachSpell(state, 'asc', 'priest', 20, { spellId: darkId, recordCrossings: recordDetectionCrossings });
-    expect(pressureIn(state, 'region_a')).toBe(1);
+    // 2026-12-31 — the strike this plants spends the notice (`noticeAfterStrike`).
+    expect(pressureIn(state, 'region_a')).toBe(0.5);
     expect(getTraces().some(t => t.category === 'detection_threshold_crossed' && (t as { regionId?: string }).regionId === 'region_a')).toBe(true);
   });
 

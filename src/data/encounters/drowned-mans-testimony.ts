@@ -86,6 +86,7 @@
 
 import type { UnifiedActionTemplate } from '../../types/unifiedAction';
 import { compileOpeningEnvelope, expandSettings } from '../settingClasses';
+import { DOOM_CARD_RATE_STEP } from '../game-config';
 
 /**
  * The annotated literal: excess-property checking on the real type is this
@@ -217,7 +218,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
           essenceCost: 0,
           forecastDelta: 0.14,
           costs: {
-            doomDelta: 1,
+            doomDelta: DOOM_CARD_RATE_STEP,
           },
           imageTag: 'generic.decay',
           effectLine: 'Pull a departed soul back to answer plainly for one night. Doom draws a little nearer.',

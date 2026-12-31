@@ -73,6 +73,7 @@ export function cardJob(card: JobCard | undefined): CardJob {
   if (detection > 0) return 'loud';
   if (detection < 0) return 'quiet';
   if ((card.costs?.doomDelta ?? 0) > 0) return 'doom';
+  if ((card.costs?.wear ?? 0) > 0) return 'wear';
   for (const grant of card.grants ?? []) {
     const g = grant as { kind?: string; delta?: number };
     if (g.kind === 'quintessence_shift' && (g.delta ?? 0) < 0) return 'wear';

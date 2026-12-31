@@ -764,7 +764,8 @@ export function CardFace({
                   {model.pictureCard ? null : channel.label}
                   {/* Only a worsening delta earns penalty pips; relief is stated
                       in the label alone rather than drawn as a price. */}
-                  {channel.delta > 0 && <OddsPips value={-channel.delta} size={CARD_ODDS_PIP_PX} muted={dimmed} />}
+                  {/* A price in notice or Doom is not odds: with its stake on the face no wedge is drawn for it. */}
+                  {channel.delta > 0 && !model.stakeTag && <OddsPips value={-channel.delta} size={CARD_ODDS_PIP_PX} muted={dimmed} />}
                 </span>
               </MaybeTooltip>
             ))}

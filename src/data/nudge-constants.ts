@@ -464,6 +464,21 @@ export const APOTHEOSIS_WITHDRAWAL_DIFFICULTY = 0.25;
  * attention can buy its way back to neutral for two cards instead of one.
  */
 export const HEAVY_HAND_DETECTION_DELTA = 0.25;
+/** The one loud card that is louder (the Witness hunger's Illuminate), and the quieter attunement Veil. */
+export const LOUDEST_CARD_DETECTION_DELTA = 0.35;
+/** What a Veil play takes off the region's notice: a Heavy Hand's worth, so the pair nets off. */
+export const VEIL_DETECTION_DELTA = -HEAVY_HAND_DETECTION_DELTA;
+export const DEEPEST_VEIL_DETECTION_DELTA = -LOUDEST_CARD_DETECTION_DELTA;
+/**
+ * What a "wears on them" card takes: half of what a lost story wears away
+ * (`LOSS_WEAR_PER_LOSS` 0.2, `lossWear.ts`; a test holds the two together). It lasts 45
+ * ticks, so it reaches her next story. A quintessence shift of 0.04 was back in 20 ticks
+ * and a win restored more than it took, so the card was free.
+ * @range 0.05–0.2
+ */
+export const WEAR_CARD_WEAR = 0.1;
+/** A planted rival strike drops the region's notice back to "noticed" (`DETECTION_THRESHOLD_NOTICE`). */
+export const STRIKE_SPENDS_NOTICE = true;
 
 /**
  * Forecast shift a Heavy Hand contributes — the "large boost" half of the trade.

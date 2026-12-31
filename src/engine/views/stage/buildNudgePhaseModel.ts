@@ -124,7 +124,8 @@ import { getSpherePoints, rankSpherePoints } from '../../spherePoints';
 import { DEAL_HAND_MAX, NUDGE_ESSENCE_COST_SCALE } from '../../../data/nudge-constants';
 import { cardJob } from '../../encounters/cardJob';
 import type { CardJob } from '../../encounters/cardJob';
-import { CARD_JOB_DISPLAY, CARD_JOB_STAKE_TAGS, CARDS_SHOW_THEIR_STAKE } from '../../../data/nudge-card-display';
+import { cardStakeTag } from './cardStakeTag';
+import { CARD_JOB_DISPLAY } from '../../../data/nudge-card-display';
 import { APOTHEOSIS_ARRIVAL_LINE, APOTHEOSIS_EMPTY_PURSE_LINE } from '../../../data/aspect-content';
 import { fillApotheosisLine } from '../../apotheosisLines';
 import type {
@@ -821,7 +822,7 @@ export function buildNudgePhaseModel(
     const more = nudge as { poleLean?: unknown; valueDrift?: unknown; reveals?: unknown; grants?: readonly unknown[]; rider?: unknown; costs?: unknown };
     const otherWork = Boolean(more.poleLean || more.valueDrift || more.reveals || (more.grants?.length ?? 0) > 0 || more.rider || more.costs);
     const leanLabel = SCENE_CARDS_SHOW_THEIR_LEAN ? sceneLeanTag(args.template, more.poleLean as StepNudgePoleLean | undefined) : undefined;
-    const stakeTag = CARDS_SHOW_THEIR_STAKE && !leanLabel && card.job && card.job !== 'other' ? CARD_JOB_STAKE_TAGS[card.job as CardJob] : undefined;
+    const stakeTag = leanLabel ? undefined : cardStakeTag(nudge, card.job as CardJob | undefined, gameState, actorId, activeAction.currentStep >= (template.steps?.length ?? 1) - 1);
     const marked: EncounterStageNudgeCardModel = {
       ...card,
       ...(otherWork ? { otherWork: true as const } : {}),

@@ -2043,10 +2043,17 @@ export interface NudgeCostChannels {
    */
   readonly detectionDelta?: number;
   /**
-   * Doom-clock delta, applied through `accelerateDoomClock` / `decelerateDoomClock`.
-   * Positive = the clock runs faster.
+   * Doom price, in units where `DOOM_CARD_RATE_STEP` is one card's worth. Positive adds a
+   * flat push to the clock (`doomCardFlatTicks`, `DOOM_CARDS_PAY_FLAT`); negative slows
+   * its rate through `decelerateDoomClock`.
    */
   readonly doomDelta?: number;
+  /**
+   * Lasting wear on the acting mortal, 0–1, applied through `applyCardWear`
+   * (`lossWear.ts`): the same wear a lost story leaves, so it is still there at her
+   * next story. Positive only.
+   */
+  readonly wear?: number;
 }
 
 /**

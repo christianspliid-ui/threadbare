@@ -530,7 +530,7 @@ The one thing a scene card does for the player: better odds, a floor, no disaste
 
 **The job is what the card face shows.** A scene card is a picture card: picture, price and paying sphere, name, and at the foot the job's icon beside the odds wedge. The job's name, one plain sentence and the card's own line are in the icon's hover (`CARD_JOB_DISPLAY`, `ui.card.job.<job>`, `cardHoverLine`). A card with no picture of its own takes its job's picture (`CARD_JOB_PICTURE_TAGS`). A scene hand holds at most five cards (`SCENE_HAND_MAX`); Christian, 2026-12-18: "a tighter 4-5 choices", "less text driven". The card type's word (Boost, Insurance) stays in the codex.
 
-**A card that shows no plus says its stake** in a few words on its face (`CARD_JOB_STAKE_TAGS`: "No loss this step", "No disaster", "Changes what they do next"). Words until each has a number; `CARDS_SHOW_THEIR_STAKE` turns them off.
+**A card that shows no plus says its stake** in a few words on its face (`CARD_JOB_STAKE_TAGS`: "No loss this step", "No disaster", "Changes what they do next"). A price with a number shows the number (`cardStakeTag`): "Story ends +12 if lost" for wear, "Doom ½d sooner", "Notice 25 → 50" for a loud card, where 100 is a rival's strike. `CARDS_SHOW_THEIR_STAKE` turns them off.
 
 ---
 
