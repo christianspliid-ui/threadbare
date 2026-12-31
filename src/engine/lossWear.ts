@@ -267,6 +267,60 @@ export function lossLanding(
   return { wearAfter, qAfter: Math.min(q, landed - pending), ratioAfter: clamp01(landed / (max > 0 ? max : 1)) };
 }
 
+/** Where a card's wear leaves this mortal. Pure; the same floors a loss keeps. */
+export function cardWearLanding(
+  node: { id: string; properties: Record<string, unknown> },
+  isFirst: boolean,
+  wear: number,
+): { wearAfter: number; qAfter: number } {
+  const wearBefore = lossWearOf(node);
+  const max = (node.properties.quintessenceMax ?? QUINTESSENCE_MAX_DEFAULT) as number;
+  const q = (node.properties.quintessence ?? QUINTESSENCE_DEFAULT) as number;
+  const step = Number.isFinite(wear) && wear > 0 ? wear : 0;
+  const wearAfter = Math.min(LOSS_WEAR_MAX, wearBefore + step);
+  const floor = max * (isFirst ? MEETING_QUINTESSENCE_FLOOR : QUINTESSENCE_RATIO_FLOOR);
+  const qAfter = Math.min(q, Math.max(floor, Math.min(q - max * step, max * (1 - wearAfter))));
+  return { wearAfter, qAfter };
+}
+
+/** A card wears the acting mortal (`costs.wear`). Held mortals only; false when nothing changed. */
+export function applyCardWear(state: GameState, actorId: string, wear: number): boolean {
+  try {
+    if (!LOSS_WEARS_MORTALS || !(wear > 0) || !isHeldMortal(state, actorId)) return false;
+    const node = state.graph.getNode(actorId)!;
+    const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
+    const { wearAfter, qAfter } = cardWearLanding(node, isFirst, wear);
+    state.graph.updateNode(node.id, {
+      properties: node.properties.quintessence != null
+        ? { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: qAfter }
+        : { [LOSS_WEAR_PROPERTY]: wearAfter },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Points in 100 a card's wear adds to "Story ends" if this story is then lost: the
+ * roll's own sum with and without the wear. Null for anyone the god does not hold.
+ */
+export function cardWearEndingPoints(state: GameState, actorId: string, wear: number): number | null {
+  try {
+    if (!LOSS_WEARS_MORTALS || !isHeldMortal(state, actorId)) return null;
+    const node = state.graph.getNode(actorId)!;
+    const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
+    const mult = isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1;
+    const plain = storyEndingChance(lossLanding(state, node, isFirst).ratioAfter) * mult;
+    const worn = cardWearLanding(node, isFirst, wear);
+    const wornNode = { id: node.id, properties: { ...node.properties, [LOSS_WEAR_PROPERTY]: worn.wearAfter, quintessence: worn.qAfter } };
+    const after = storyEndingChance(lossLanding(state, wornNode, isFirst).ratioAfter) * mult;
+    return Math.max(0, Math.round((after - plain) * 100));
+  } catch {
+    return null;
+  }
+}
+
 /** How near a held mortal's story is to ending, for the screens. */
 export interface StoryRisk {
   /** The share of quintessence the mortal has now, 0–1. */

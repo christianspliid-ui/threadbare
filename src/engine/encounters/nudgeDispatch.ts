@@ -59,6 +59,10 @@ import { driftTowardPole } from './branchDecision';
 import { resolveAgentRegionId } from '../agentDetection';
 import { UNDERTOW_DRIFT_MAGNITUDE } from '../../data/nudge-constants';
 import { accelerateDoomClock, decelerateDoomClock } from '../doomClock';
+import { applyCardWear } from '../lossWear';
+import { DOOM_CARDS_PAY_FLAT, doomCardFlatTicks } from '../../data/game-config';
+import { DETECTION_THRESHOLD_NOTICE } from '../../data/encounter-experience-constants';
+import { STRIKE_SPENDS_NOTICE } from '../../data/nudge-constants';
 import { emitTrace } from '../traceBuffer';
 import type { NudgeCostChargedTrace, NudgeDispatchFailedTrace } from '../../types/trace';
 
@@ -139,17 +143,20 @@ export function collectNudgeCostChannels(
   const byId = new Map(step.nudges.map((n) => [n.id, n]));
   let detectionDelta = 0;
   let doomDelta = 0;
+  let wear = 0;
   for (const id of activeNudgeIds) {
     const costs = byId.get(id)?.costs;
     if (!costs) continue;
     detectionDelta += costs.detectionDelta ?? 0;
     doomDelta += costs.doomDelta ?? 0;
+    wear += Math.max(0, costs.wear ?? 0);
   }
   const result: NudgeCostChannels = {};
   return {
     ...result,
     ...(detectionDelta !== 0 ? { detectionDelta } : {}),
     ...(doomDelta !== 0 ? { doomDelta } : {}),
+    ...(wear > 0 ? { wear } : {}),
   };
 }
 
@@ -233,6 +240,7 @@ export function dispatchNudgeCommitments(
     && valueDrifts.length === 0
     && costs.detectionDelta === undefined
     && costs.doomDelta === undefined
+    && costs.wear === undefined
   ) {
     return {
       state,
@@ -314,9 +322,15 @@ export function dispatchNudgeCommitments(
           nextState.graph,
         )
         : seedsBefore;
+      // 2026-12-31 — a strike answers the notice and spends it: the region falls back to
+      // "noticed". It used to stay at the top, so every later loud card there struck again.
+      const planted = seedsAfter !== seedsBefore && STRIKE_SPENDS_NOTICE;
+      const settled = planted
+        ? applyRawDetectionDelta(result.regionalDetectionPressure, regionId, DETECTION_THRESHOLD_NOTICE - result.toPressure, tick).regionalDetectionPressure
+        : result.regionalDetectionPressure;
       nextState = {
         ...nextState,
-        regionalDetectionPressure: result.regionalDetectionPressure,
+        regionalDetectionPressure: settled,
         ...(seedsAfter !== seedsBefore ? { pendingEncounterSeeds: [...seedsAfter] } : {}),
       };
       emitNudgeTrace({
@@ -344,12 +358,23 @@ export function dispatchNudgeCommitments(
     }
   }
 
+  // ── Wear on the acting mortal, through the loss-wear writer ──
+  if (costs.wear !== undefined && action?.actorId) {
+    if (applyCardWear(nextState, action.actorId, costs.wear)) {
+      mutationSummary = mergeSummaries(mutationSummary, { ...EMPTY_SUMMARY, touchedWorld: true });
+    }
+  }
+
   // ── Doom clock, through the doom API ──
   if (costs.doomDelta !== undefined && nextState.doomClock) {
     try {
       const delta = costs.doomDelta;
+      // A card's Doom price is a flat push on the clock (`DOOM_CARDS_PAY_FLAT`); a card
+      // that slows the Doom still slows its rate.
       const nextDoom = delta > 0
-        ? accelerateDoomClock(nextState.doomClock, delta)
+        ? (DOOM_CARDS_PAY_FLAT
+          ? { ...nextState.doomClock, currentTick: nextState.doomClock.currentTick + doomCardFlatTicks(delta) }
+          : accelerateDoomClock(nextState.doomClock, delta))
         : decelerateDoomClock(nextState.doomClock, -delta);
       nextState = { ...nextState, doomClock: nextDoom };
       emitNudgeTrace({

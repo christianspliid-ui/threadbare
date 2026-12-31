@@ -26,7 +26,7 @@ Its job is to give scenes their cast, stakes and consequences, and to be worth b
 - **Everything is a graph node or edge**; relationships are edges. A new kind of thing in the world starts in `src/types/graph.ts`.
 - **Factions, realms and towns act by themselves** every tick: they scheme, trade, build, fight. Their events are where scenes come from (a situation a held mortal walks into) and where a lost scene should leave its mark.
 - **Towns** have their own slow economy. The god manipulates it with cards or makes holy sites; a claimed town pays essence (economy, map-and-places).
-- **Rival gods** are procedural, never a fixed pantheon. Today they press on the god's places (contest, desecrate) and can be rebuked. They are the game's "gods as forces" and the natural source of pressure that scales with map size.
+- **Rival gods** are procedural, never a fixed pantheon. Today they press on the god's places (contest, desecrate) and can be rebuked, and they answer loud cards: each one raises the region's notice by a quarter, and at the top a rival strikes the mortal and the notice falls back to half. They are the game's "gods as forces" and the natural source of pressure that scales with map size.
 - **The Chronicle** records what happened; the world introduction, the ending and the seasons' lines are built from it.
 - **Ties between people** (`relates_to`): when a mortal finishes something they may help, cheat or quarrel with somebody they know (`src/engine/dilemmaPhase.ts`). It warms or cools the tie, which grief, secrets, enemies and groups read. A person with no ties has no dealings; enemies never trust each other.
 - **Names and history** are generated from short plain tables. A name that leaks a key or a concept word breaks the atlas faster than anything.
@@ -43,7 +43,7 @@ Its job is to give scenes their cast, stakes and consequences, and to be worth b
 
 ## Levers
 
-- Rivals: `src/data/rival-content.ts`, `src/data/rival-scheme-config.ts`; pressure on places `SANCTITY_DRAIN_PER_TICK_CONTESTED`, `RIVAL_SOURCE_DRAIN_CAPTURE`; the answer `RIVAL_REBUKE_WINDOW_DAYS`, `RIVAL_REBUKE_HOLD_DAYS`.
+- Rivals: `src/data/rival-content.ts`, `src/data/rival-scheme-config.ts`; pressure on places `SANCTITY_DRAIN_PER_TICK_CONTESTED`, `RIVAL_SOURCE_DRAIN_CAPTURE`; the answer `RIVAL_REBUKE_WINDOW_DAYS`, `RIVAL_REBUKE_HOLD_DAYS`; notice from loud cards `HEAVY_HAND_DETECTION_DELTA`, `DETECTION_THRESHOLD_ENCOUNTER`, `STRIKE_SPENDS_NOTICE`.
 - Factions: `src/data/faction-constants.ts`, `src/data/faction-action-constants.ts`.
 - Dealings: `DILEMMA_PAIR_REST_TICKS`, `DILEMMA_MUTUAL_TRUST_SENTIMENT`, `DILEMMA_BETRAYAL_SENTIMENT`; the lines are `DILEMMA_STAKES_PROSE`.
 - Names: the tables under `src/data/` named `culture-name-pools.ts` and `culture-phonetic-pools.ts`.

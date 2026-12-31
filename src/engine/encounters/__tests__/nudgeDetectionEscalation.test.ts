@@ -11,6 +11,7 @@
  * returned state from one hand to the next exactly as the aftermath phase does.
  */
 
+import { DETECTION_THRESHOLD_NOTICE } from '../../../data/encounter-experience-constants';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { WorldGraph } from '../../graph';
 import { dispatchNudgeCommitments } from '../nudgeDispatch';
@@ -107,9 +108,12 @@ describe('nudge detection pressure escalates (THR-1690)', () => {
     expect(seeds[0].targetAgentId).toBe(ACTOR);
     expect(seeds[0].sourceEncounterId).toBe(`detection.escalation.${REGION}`);
 
-    // Pinned at the ceiling: nothing left to cross, and no second strike.
+    // 2026-12-31 — the strike spends the notice: the region falls back to "noticed"
+    // (`STRIKE_SPENDS_NOTICE`), so the next loud play climbs again and plants no second strike.
+    const after = (state.regionalDetectionPressure ?? []).find((r) => r.regionId === REGION)?.pressure;
+    expect(after).toBeCloseTo(DETECTION_THRESHOLD_NOTICE);
     state = play(state, STEP_DELTA, 54, runtime);
-    expect(crossings()).toHaveLength(3);
+    expect(crossings().filter((c) => c === 'encounter')).toHaveLength(1);
     expect(state.pendingEncounterSeeds ?? []).toHaveLength(1);
   });
 

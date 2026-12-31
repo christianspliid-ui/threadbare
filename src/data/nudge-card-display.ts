@@ -119,6 +119,8 @@ export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { read
  * turns the tags off.
  */
 export const CARDS_SHOW_THEIR_STAKE = true;
+/** A card whose price has a number shows the number in place of the words (`cardStakeTag`). */
+export const CARD_STAKE_NUMBERS = true;
 export const CARD_JOB_STAKE_TAGS: Readonly<Partial<Record<CardJob, string>>> = {
   floor: 'No loss this step',
   spare: 'No disaster',
@@ -126,7 +128,7 @@ export const CARD_JOB_STAKE_TAGS: Readonly<Partial<Record<CardJob, string>>> = {
   loud: 'Rivals notice',
   quiet: 'Rivals notice less',
   doom: 'Doom comes sooner',
-  wear: 'Wears on them',
+  wear: 'Wears on them',  // a number when the mortal is held: "Story ends +12 if lost"
   debt: 'Owes a favor',
   knowledge: 'Learns a secret',
   gift: 'Leaves a keepsake',

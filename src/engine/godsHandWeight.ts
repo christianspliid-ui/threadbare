@@ -79,7 +79,7 @@ function stepKeepsOwnNumbers(step: WeightStep | undefined): boolean {
 export const FREE_CARDS_COUNT_DOUBLE: boolean = false;
 
 /** The price fields that make a card not free. */
-export type CardPrice = { readonly essenceCost?: number; readonly costs?: { readonly detectionDelta?: number; readonly doomDelta?: number } };
+export type CardPrice = { readonly essenceCost?: number; readonly costs?: { readonly detectionDelta?: number; readonly doomDelta?: number; readonly wear?: number } };
 
 /** A card that costs nothing: no essence and no price paid on another clock. Unreadable → not free. */
 export function isFreeCard(card: CardPrice | undefined): boolean {
@@ -88,7 +88,7 @@ export function isFreeCard(card: CardPrice | undefined): boolean {
   if (typeof essence !== 'number' || !Number.isFinite(essence) || essence > 0) return false;
   const doom = card.costs?.doomDelta ?? 0;
   const detection = card.costs?.detectionDelta ?? 0;
-  return !(doom > 0) && !(detection > 0);
+  return !(doom > 0) && !(detection > 0) && !((card.costs?.wear ?? 0) > 0);
 }
 
 /** The scale a card's `forecastDelta` is multiplied by on this step (a free card's: see {@link FREE_CARDS_COUNT_DOUBLE}). */

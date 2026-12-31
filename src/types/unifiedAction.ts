@@ -2047,6 +2047,12 @@ export interface NudgeCostChannels {
    * Positive = the clock runs faster.
    */
   readonly doomDelta?: number;
+  /**
+   * Lasting wear on the acting mortal, 0–1, applied through `applyCardWear`
+   * (`lossWear.ts`): the same wear a lost story leaves, so it is still there at her
+   * next story. Positive only.
+   */
+  readonly wear?: number;
 }
 
 /**
