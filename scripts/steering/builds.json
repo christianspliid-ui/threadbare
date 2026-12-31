@@ -341,7 +341,7 @@
         "Hovering anywhere on a scene card says what it does and what it costs. Picking a card no longer moves the hand or the Play button.",
         "Small untruths fixed: the name you type is the name you go by, no fixed text calls every mortal \"she\", and a loss summary no longer says none of your cards were on it after you played some.",
         "The map no longer blinks: it redrew every town and road about once a game day, and now redraws only the place marks. The Mandate bar draws its fill, and the scene deck is named apart from the cards you play on the map. After the agent players: the Walk button starts a walk, a cast's result carries the card's name, a place's pay reads +5, and a card's hover opens below it, off the story.",
-  "A story a scene promises comes back as that mortal's next scene instead of after unrelated ones, and the fire's clue has its scene, The Carved Peg. A deed says how many points it gave the Mandate, and a card that makes a step safe shows a mark beside the odds."
+        "A story a scene promises comes back as that mortal's next scene instead of after unrelated ones, and the fire's clue has its scene, The Carved Peg. A deed says how many points it gave the Mandate, and a card that makes a step safe shows a mark beside the odds."
       ],
       "aimed": [
         "agent-verdict",
@@ -502,7 +502,7 @@
       "changed": [
         "A won story mends half of what a lost one wears (it was a quarter), so a mortal who wins more than she loses holds steady.",
         "A mortal who is whole cannot be ended by a single lost story; the First once died on day 4 to a 1 in 100 roll on her first loss.",
-        "Twelve played ages: 15 of 36 held mortals lost and the First in 1 age, against 20 of 36 and 5 before."
+        "Twelve played ages: 15 of 36 held mortals lost against 20 before; once work scenes got fair odds (a mortal with no hand for a work met steps at 5 in 100), 12 of 36."
       ],
       "aimed": [
         "first-alive",
