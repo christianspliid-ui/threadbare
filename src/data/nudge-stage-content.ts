@@ -67,12 +67,23 @@ export const FORECAST_EXACT_LINE_MOVED = 'This step: {now} in 100, {base} withou
  */
 export const BAR_SHOWS_EXACT_CHANCE = true;
 /** Wins in 100 for the bar: `now`, and `base` when the hand moved it. Empty when off or not finite. */
-export function forecastExactMark(now: number, base?: number): string {
+export function forecastExactMark(now: number, base?: number, shortfall: number = 0): string {
   if (!BAR_SHOWS_EXACT_CHANCE || !Number.isFinite(now)) return '';
   const pct = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100);
   const n = pct(now);
   const b = base !== undefined && Number.isFinite(base) ? pct(base) : n;
+  // A step that starts under the lowest chance shows where it really starts, so the
+  // cards' pluses add up: "−28 → 36" for +64 (agent round 17: "+20, +8 and +36 took 5 to 36").
+  if (BAR_SHOWS_SHORTFALL && shortfall > 0) return `${b - shortfall} → ${n}`;
   return b === n ? String(n) : `${b} → ${n}`;
+}
+/** `false` hides where a step under the lowest chance really starts. */
+export const BAR_SHOWS_SHORTFALL = true;
+/** Added to the wedge's hover on such a step. */
+export const FORECAST_SHORTFALL_LINE = 'Without cards this step stands {gap} below the lowest chance, so it rolls at {floor} in 100. Cards make up the gap first.';
+export function forecastShortfallLine(base: number, shortfall: number = 0): string {
+  if (!BAR_SHOWS_SHORTFALL || !(shortfall > 0) || !Number.isFinite(base)) return '';
+  return FORECAST_SHORTFALL_LINE.replace('{gap}', String(shortfall)).replace('{floor}', String(Math.round(base * 100)));
 }
 export function forecastExactLine(now: number, base?: number): string {
   if (!Number.isFinite(now)) return '';

@@ -428,6 +428,22 @@
       ],
       "said": "Asked for it: \"merge all and keep improving the game until you run out of tokens. keep iterating, merging etc. dont stop. take it forward towards the vision\". No word on how it plays yet.",
       "verdict": null
+    },
+    {
+      "build": "two cards a step",
+      "date": "2026-12-31",
+      "commit": null,
+      "changed": [
+        "A step of a held mortal's story takes two cards that cost something, shown as two slot marks on the hand bar; a free card takes no slot.",
+        "A card with no plus says its stake in a few words on its face (\"No loss this step\", \"No disaster\").",
+        "A step that starts below the lowest chance shows where it really starts (\"-28 → 36\"), so the cards' pluses add up; a binding rite under way holds a gift back."
+      ],
+      "aimed": [
+        "cards-turn",
+        "agent-verdict"
+      ],
+      "said": "Agreed the bet it belongs to (fewer, larger bets; cards as a real decision first): \"That sounds good. Proceed.\" Asked whether stakes on card faces may be words; no answer yet.",
+      "verdict": null
     }
   ]
 }

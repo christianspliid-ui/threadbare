@@ -48,3 +48,21 @@ describe('the step play limit', () => {
     }
   });
 });
+
+import { pointsBelowFloor, computeResolutionThreshold } from '../resolutionService';
+import { forecastExactMark } from '../../data/nudge-stage-content';
+
+describe('a step that starts under the lowest chance', () => {
+  const hard = { capability: 0, difficulty: 1, sphereFactor: 0, actionModifiers: 0, influenceNudge: 0 } as never;
+  it('counts the points it stands below the floor, and none when above it', () => {
+    const gap = pointsBelowFloor(hard);
+    expect(gap).toBeGreaterThan(0);
+    expect(computeResolutionThreshold(hard)).toBe(0.05);
+    expect(pointsBelowFloor({ capability: 1, difficulty: 0, sphereFactor: 0, actionModifiers: 0, influenceNudge: 0 } as never)).toBe(0);
+  });
+  it('shows on the bar where the step really starts, so the pluses add up', () => {
+    expect(forecastExactMark(0.36, 0.05, 33)).toBe('-28 → 36');
+    expect(forecastExactMark(0.05, 0.05, 33)).toBe('-28 → 5');
+    expect(forecastExactMark(0.36, 0.05, 0)).toBe('5 → 36');
+  });
+});

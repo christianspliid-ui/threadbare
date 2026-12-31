@@ -115,6 +115,19 @@ export const ODDS_GAIN = 1.25;
  *
  * @returns Probability in [0.05, 0.95]
  */
+/**
+ * How many points in 100 the bare sum stands below the lowest chance, 0 when it does not.
+ * A step can start under the floor; the roll still uses the floor, and cards make up the
+ * gap before they move the chance. The hand bar shows it so the cards' pluses add up.
+ */
+export function pointsBelowFloor(inputs: ResolutionInput): number {
+  const cap = Math.max(0, inputs.capability ?? 0);
+  const diff = Math.max(0, Math.min(1, inputs.difficulty));
+  const raw = ODDS_AT_PAR + ODDS_GAIN * (cap - diff) + (inputs.sphereFactor ?? 0) + (inputs.actionModifiers ?? 0) + (inputs.influenceNudge ?? 0);
+  if (!Number.isFinite(raw) || raw >= PROBABILITY_FLOOR) return 0;
+  return Math.round((PROBABILITY_FLOOR - raw) * 100);
+}
+
 export function computeResolutionThreshold(inputs: ResolutionInput): number {
   const cap = Math.max(0, inputs.capability ?? 0);
   const diff = Math.max(0, Math.min(1, inputs.difficulty));

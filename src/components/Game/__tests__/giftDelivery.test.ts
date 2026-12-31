@@ -161,3 +161,21 @@ describe('which beats deliver themselves', () => {
     expect(beatDeliversItself(null)).toBe(false);
   });
 });
+
+import { withRiteHold as riteHold, RITE_HOLD_ID as RITE_ID, resolveGiftDelivery as deliver } from '../giftDelivery';
+
+describe('a rite under way holds a gift (agent round 17)', () => {
+  it('adds the rite to the holds, once', () => {
+    expect(riteHold([], true)).toEqual([RITE_ID]);
+    expect(riteHold([RITE_ID], true)).toEqual([RITE_ID]);
+    expect(riteHold(['EncounterVeil'], false)).toEqual(['EncounterVeil']);
+  });
+  it('even a gift that skips every other hold waits for it', () => {
+    const d = deliver({
+      pendingBeatId: 'any', isSpine: true, isArrivalBeat: true, suppressed: false, journeyVignettePending: false,
+      otherInterruptsOpen: riteHold([], true), playerSurfacesOpen: [], msSinceLastInput: 60_000, atResumeBoundary: true,
+    });
+    expect(d.enter).toBe(false);
+    expect(d.heldBy).toContain('interrupt');
+  });
+});
