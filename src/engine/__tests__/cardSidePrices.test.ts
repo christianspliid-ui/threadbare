@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { PLAY_PROFILES } from '../../data/nudge-card-library';
 import { HEAVY_HAND_DETECTION_DELTA, WEAR_CARD_WEAR } from '../../data/nudge-constants';
 import { DEFAULT_DOOM_TICKS, DOOM_CARD_RATE_STEP, doomCardFlatTicks } from '../../data/game-config';
-import { LOSS_WEAR_PER_LOSS, LOSS_WEAR_HEAL_PER_WIN, LOSS_WEAR_EASE_PER_TICK, cardWearLanding } from '../lossWear';
+import { LOSS_WEAR_PER_LOSS, LOSS_WEAR_HEAL_PER_WIN, cardWearLanding } from '../lossWear';
 import { cardJob } from '../encounters/cardJob';
 import { isFreeCard } from '../godsHandWeight';
 import { daysMark } from '../views/stage/cardStakeTag';
@@ -19,11 +19,9 @@ describe('a card that trades something has a fair price (2026-12-31)', () => {
     expect(PLAY_PROFILES['card.heavy_hand.signature.force']?.costs?.detectionDelta).toBe(HEAVY_HAND_DETECTION_DELTA);
   });
 
-  it('wear is lasting wear, half a loss, and outlasts what a win lifts', () => {
+  it('wear is real wear, half a loss, and more than a win lifts', () => {
     expect(WEAR_CARD_WEAR).toBeCloseTo(LOSS_WEAR_PER_LOSS / 2);
     expect(WEAR_CARD_WEAR).toBeGreaterThan(LOSS_WEAR_HEAL_PER_WIN);
-    // Still there after a mortal's shortest wait between stories (25 ticks).
-    expect(WEAR_CARD_WEAR - 25 * LOSS_WEAR_EASE_PER_TICK).toBeGreaterThan(0);
     const wearCards = cards.filter(([, c]) => (c.costs?.wear ?? 0) > 0);
     expect(wearCards.length).toBeGreaterThanOrEqual(3);
     for (const [id, c] of wearCards) {

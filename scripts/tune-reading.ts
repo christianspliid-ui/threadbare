@@ -19,6 +19,7 @@
  * A mortal is lost when they are dead, pruned, or have let go of the thread.
  * Christian's target (2026-12-13): a game loses between one in four and one in three.
  */
+import { DOOM_CARD_FLAT_TICKS } from '../src/data/game-config';
 import { LESSONS_ENABLED } from '../src/data/lessons-content';
 import { MANDATE_CAST_POINTS_PER_ESSENCE } from '../src/data/game-config';
 import { takeOfferedCard } from '../src/engine/cardDeck';
@@ -475,7 +476,7 @@ for (const seed of seeds) {
     sight: (() => { const all = [...(state.visibilityMap?.values() ?? [])]; const n = Math.max(1, all.length); return { hexes: all.length, visible: Number((all.filter(v => v.state === 'visible').length / n).toFixed(2)), seen: Number((all.filter(v => v.state !== 'unexplored').length / n).toFixed(2)) }; })(),
     pace: {
       stepsBySeason, seasonEndedAtTick, rungOpenedAtTick: state.godProgression?.rungOpenedTick ?? {},
-      doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(doomFed.toFixed(1)), doomCardsPlayed, marksAtTick,
+      doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(Math.max(0, doomFed - doomCardsPlayed * DOOM_CARD_FLAT_TICKS).toFixed(1)), doomFedByCards: Number((doomCardsPlayed * DOOM_CARD_FLAT_TICKS).toFixed(1)), doomCardsPlayed, marksAtTick,
       phase: state.phase,
       visions, returnEnding,
       loops: (() => {

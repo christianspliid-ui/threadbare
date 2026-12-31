@@ -285,7 +285,18 @@ function dispatchStepHands(state: GameState, action: UnifiedAction, runtime: Sim
   const writes: NudgeWriteRecord[] = [];
   for (const hand of action.stepHandsPending ?? []) {
     const step = templateStep(action, s, hand.step);
-    if (!step) continue;
+    if (!step) {
+      emitTrace({
+        tick: s.tick,
+        category: 'nudge_dispatch_failed',
+        agentId: action.actorId,
+        encounterId: action.templateId,
+        channel: 'grants',
+        failReason: 'step_not_found',
+        summary: `hand played on step ${hand.step} of ${action.templateId} could not be paid: the step is gone`,
+      } as Parameters<typeof emitTrace>[0]);
+      continue;
+    }
     const dispatched = dispatchNudgeCommitments(s, action, step, hand.ids, s.tick, runtime, { stepIndex: hand.step });
     s = dispatched.state;
     writes.push(...dispatched.nudgeWrites);

@@ -471,8 +471,9 @@ export const VEIL_DETECTION_DELTA = -HEAVY_HAND_DETECTION_DELTA;
 export const DEEPEST_VEIL_DETECTION_DELTA = -LOUDEST_CARD_DETECTION_DELTA;
 /**
  * What a "wears on them" card takes: half of what a lost story wears away
- * (`LOSS_WEAR_PER_LOSS` 0.2, `lossWear.ts`; a test holds the two together). It lasts 45
- * ticks, so it reaches her next story. A quintessence shift of 0.04 was back in 20 ticks
+ * (`LOSS_WEAR_PER_LOSS` 0.2, `lossWear.ts`; a test holds the two together). It lands before
+ * the story's ending roll, so it is a bet on this story: lost, the ending is likelier; won,
+ * the win lifts half and the rest eases before her next story. A quintessence shift of 0.04 was back in 20 ticks
  * and a win restored more than it took, so the card was free.
  * @range 0.05–0.2
  */
