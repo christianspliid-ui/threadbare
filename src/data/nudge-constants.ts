@@ -471,14 +471,22 @@ export const VEIL_DETECTION_DELTA = -HEAVY_HAND_DETECTION_DELTA;
 export const DEEPEST_VEIL_DETECTION_DELTA = -LOUDEST_CARD_DETECTION_DELTA;
 /**
  * What a "wears on them" card takes: half of what a lost story wears away
- * (`LOSS_WEAR_PER_LOSS` 0.2, `lossWear.ts`; a test holds the two together). It lasts 45
- * ticks, so it reaches her next story. A quintessence shift of 0.04 was back in 20 ticks
+ * (`LOSS_WEAR_PER_LOSS` 0.2, `lossWear.ts`; a test holds the two together). It lands before
+ * the story's ending roll, so it is a bet on this story: lost, the ending is likelier; won,
+ * the win lifts half and the rest eases before her next story. A quintessence shift of 0.04 was back in 20 ticks
  * and a win restored more than it took, so the card was free.
  * @range 0.05–0.2
  */
 export const WEAR_CARD_WEAR = 0.1;
 /** A planted rival strike drops the region's notice back to "noticed" (`DETECTION_THRESHOLD_NOTICE`). */
 export const STRIKE_SPENDS_NOTICE = true;
+
+/**
+ * 2026-12-31 — a card pays its side price and gives its grant on the step it is played
+ * on. Before, only a hand played on a story's last step paid out: a Doom, loud, wear,
+ * debt, keepsake or healing card on an earlier step moved the odds and nothing else.
+ */
+export const CARDS_PAY_ON_THEIR_STEP = true;
 
 /**
  * Forecast shift a Heavy Hand contributes — the "large boost" half of the trade.

@@ -226,9 +226,28 @@ export function dispatchNudgeCommitments(
   activeNudgeIds: readonly string[] | undefined,
   tick: number,
   runtime: SimulationRuntime,
+  /** `stepIndex`: the hand was played on an earlier step; it keys the minted ids. */
+  opts: { readonly stepIndex?: number } = {},
 ): NudgeDispatchResult {
   const grants = collectNudgeGrants(step, activeNudgeIds);
-  const costs = collectNudgeCostChannels(step, activeNudgeIds);
+  const allCosts = collectNudgeCostChannels(step, activeNudgeIds);
+  // The last hand's wear lands before the story's ending roll (`cardWearApplied`).
+  const wearAlreadyLanded = action?.cardWearApplied === true && opts.stepIndex === undefined;
+  const costs: NudgeCostChannels = wearAlreadyLanded ? { ...allCosts, wear: undefined } : allCosts;
+  // A played id the step no longer deals pays nothing: say so instead of dropping it.
+  const dealt = new Set((step.nudges ?? []).map((n) => n.id));
+  for (const id of activeNudgeIds ?? []) {
+    if (dealt.has(id)) continue;
+    emitNudgeTrace({
+      tick,
+      category: 'nudge_dispatch_failed',
+      ...agentIdField(action?.actorId),
+      encounterId: action?.templateId ?? 'unknown',
+      channel: 'grants',
+      failReason: 'card_not_in_step',
+      summary: `played card ${id} is not in step ${opts.stepIndex ?? action?.currentStep ?? '?'} of ${action?.templateId ?? 'unknown'}; nothing dispatched for it`,
+    });
+  }
 
   const valueDrifts = collectNudgeValueDrifts(step, activeNudgeIds);
 
@@ -266,7 +285,8 @@ export function dispatchNudgeCommitments(
   // hand must not mint the same artifact id. A one-card hand keeps the old id.
   for (const [cardIndex, card] of collectNudgeGrantCards(step, activeNudgeIds).entries()) {
     const reaction: EncounterAftermathReaction = {
-      id: cardIndex === 0 ? NUDGE_GRANT_REACTION_ID : `${NUDGE_GRANT_REACTION_ID}_${cardIndex}`,
+      id: (opts.stepIndex === undefined ? '' : `s${opts.stepIndex}_`)
+        + (cardIndex === 0 ? NUDGE_GRANT_REACTION_ID : `${NUDGE_GRANT_REACTION_ID}_${cardIndex}`),
       label: 'the god’s hand',
       effects: card.grants,
     };

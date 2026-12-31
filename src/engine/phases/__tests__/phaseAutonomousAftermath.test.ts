@@ -187,6 +187,36 @@ describe('phaseAutonomousAftermath', () => {
     expect(Object.keys(again).length).toBe(0); // never pays out twice
   });
 
+  // 2026-12-31 — a card pays on the step it was played on, not only on the last step.
+  it('pays a hand played on an earlier step while the story is still running, once', () => {
+    const KINDLE = 'dealt.card.kindled_ambition.signature.spirit';
+    const base = makeState({ threaded: true });
+    const state = {
+      ...base,
+      ascendantIdentity: { sphereAlignment: { primary: 'spirit', secondary: 'mind' }, hungerId: 'hunger.witness' },
+      unifiedActions: [{
+        ...makeAction([]),
+        templateId: 'encounter.town.assize_letter',
+        resolved: false,
+        outcome: undefined,
+        aftermathSummary: undefined,
+        currentStep: 1,
+        stepHandsPending: [{ step: 0, ids: [KINDLE, 'dealt.card.no_longer_there'] }],
+      }],
+    } as unknown as GameState;
+
+    const next = processAutonomousAftermath(state, { runtime }) as GameState;
+    const action = next.unifiedActions[0];
+    expect(action.stepHandsPending).toBeUndefined();
+    expect(action.nudgeGrantsDispatched).toBeUndefined(); // that flag is the last hand's
+    expect(action.nudgeWrites).toEqual([expect.objectContaining({ cardId: KINDLE, kind: 'assign_ambition' })]);
+    // The id the step no longer deals is named in the trace instead of dropped.
+    expect(getTraces().some((t) => t.category === 'nudge_dispatch_failed' && String(t.summary).includes('no_longer_there'))).toBe(true);
+
+    const again = processAutonomousAftermath(next, { runtime });
+    expect(Object.keys(again).length).toBe(0);
+  });
+
   it('never pays a hero’s cards out twice when the thread later lapses', () => {
     const KINDLE = 'dealt.card.kindled_ambition.signature.spirit';
     const base = makeState({ threaded: true });
