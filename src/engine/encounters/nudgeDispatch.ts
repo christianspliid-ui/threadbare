@@ -56,13 +56,11 @@ import { applyEncounterAftermathReaction } from '../encounterAftermath';
 import { applyRawDetectionDelta } from './detectionPressure';
 import { recordDetectionCrossings } from '../orchestrator/phaseDetectionPressure';
 import { driftTowardPole } from './branchDecision';
-import { resolveAgentRegionId } from '../agentDetection';
+import { resolveAgentRegionId, noticeAfterStrike } from '../agentDetection';
 import { UNDERTOW_DRIFT_MAGNITUDE } from '../../data/nudge-constants';
 import { accelerateDoomClock, decelerateDoomClock } from '../doomClock';
 import { applyCardWear } from '../lossWear';
 import { DOOM_CARDS_PAY_FLAT, doomCardFlatTicks } from '../../data/game-config';
-import { DETECTION_THRESHOLD_NOTICE } from '../../data/encounter-experience-constants';
-import { STRIKE_SPENDS_NOTICE } from '../../data/nudge-constants';
 import { emitTrace } from '../traceBuffer';
 import type { NudgeCostChargedTrace, NudgeDispatchFailedTrace } from '../../types/trace';
 
@@ -324,9 +322,8 @@ export function dispatchNudgeCommitments(
         : seedsBefore;
       // 2026-12-31 — a strike answers the notice and spends it: the region falls back to
       // "noticed". It used to stay at the top, so every later loud card there struck again.
-      const planted = seedsAfter !== seedsBefore && STRIKE_SPENDS_NOTICE;
-      const settled = planted
-        ? applyRawDetectionDelta(result.regionalDetectionPressure, regionId, DETECTION_THRESHOLD_NOTICE - result.toPressure, tick).regionalDetectionPressure
+      const settled = seedsAfter !== seedsBefore
+        ? noticeAfterStrike(result.regionalDetectionPressure, regionId, result.toPressure, tick)
         : result.regionalDetectionPressure;
       nextState = {
         ...nextState,
@@ -362,6 +359,14 @@ export function dispatchNudgeCommitments(
   if (costs.wear !== undefined && action?.actorId) {
     if (applyCardWear(nextState, action.actorId, costs.wear)) {
       mutationSummary = mergeSummaries(mutationSummary, { ...EMPTY_SUMMARY, touchedWorld: true });
+      emitTrace({
+        tick,
+        category: 'loss_mark',
+        actorId: action.actorId,
+        actionId: action.actionId,
+        markKind: 'wear',
+        summary: `Card wear: ${action.actorId} +${costs.wear.toFixed(2)} from a card played on ${action.templateId}`,
+      });
     }
   }
 
@@ -385,7 +390,9 @@ export function dispatchNudgeCommitments(
         channel: 'doom',
         appliedDelta: delta,
         tickModifier: nextDoom.tickModifier,
-        summary: `nudge doom cost: tickModifier → ${nextDoom.tickModifier.toFixed(2)}`,
+        summary: delta > 0 && DOOM_CARDS_PAY_FLAT
+          ? `nudge doom cost: +${doomCardFlatTicks(delta).toFixed(1)} Doom ticks, flat`
+          : `nudge doom cost: tickModifier → ${nextDoom.tickModifier.toFixed(2)}`,
       });
     } catch (error) {
       emitNudgeTrace({

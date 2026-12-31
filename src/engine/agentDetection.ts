@@ -16,7 +16,9 @@
  * `encounterAftermath`).
  */
 
-import type { GameState } from '../types/gameState';
+import type { GameState, RegionDetectionState } from '../types/gameState';
+import { DETECTION_THRESHOLD_NOTICE } from '../data/encounter-experience-constants';
+import { STRIKE_SPENDS_NOTICE } from '../data/nudge-constants';
 import type { WorldGraph } from './graph';
 import { resolveRegionId } from './graphConditions';
 import { applyRawDetectionDelta } from './encounters/detectionPressure';
@@ -38,6 +40,21 @@ export type DetectionSink = Pick<GameState, 'graph' | 'regionalDetectionPressure
 
 /** The crossing recorder, handed in by a caller outside the module cycle (see the header). */
 export type DetectionCrossingRecorder = typeof recordDetectionCrossings;
+
+/**
+ * 2026-12-31 — a planted rival strike answers the notice and spends it: the region falls
+ * back to "noticed" (`DETECTION_THRESHOLD_NOTICE`). It used to stay at the top, so every
+ * later loud play there struck again. One helper for both strike planters.
+ */
+export function noticeAfterStrike(
+  pressure: readonly RegionDetectionState[],
+  regionId: string,
+  toPressure: number,
+  tick: number,
+): RegionDetectionState[] {
+  if (!STRIKE_SPENDS_NOTICE) return [...pressure];
+  return [...applyRawDetectionDelta(pressure, regionId, DETECTION_THRESHOLD_NOTICE - toPressure, tick).regionalDetectionPressure];
+}
 
 export interface AgentDetectionWrite {
   readonly regionId: string;
@@ -66,7 +83,11 @@ export function writeAgentDetection(
     if (resolved && recordCrossings) {
       const before = sink.pendingEncounterSeeds ?? [];
       const after = recordCrossings(tick, resolved, result.fromPressure, result.toPressure, agentId, before, sink.graph);
-      if (after !== before) sink.pendingEncounterSeeds = [...after];
+      if (after !== before) {
+        sink.pendingEncounterSeeds = [...after];
+        // The strike spends the notice, as it does for a card (`noticeAfterStrike`).
+        sink.regionalDetectionPressure = noticeAfterStrike(sink.regionalDetectionPressure ?? [], resolved, result.toPressure, tick);
+      }
     }
     return { regionId, fromPressure: result.fromPressure, toPressure: result.toPressure };
   } catch {

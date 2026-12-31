@@ -822,7 +822,7 @@ export function buildNudgePhaseModel(
     const more = nudge as { poleLean?: unknown; valueDrift?: unknown; reveals?: unknown; grants?: readonly unknown[]; rider?: unknown; costs?: unknown };
     const otherWork = Boolean(more.poleLean || more.valueDrift || more.reveals || (more.grants?.length ?? 0) > 0 || more.rider || more.costs);
     const leanLabel = SCENE_CARDS_SHOW_THEIR_LEAN ? sceneLeanTag(args.template, more.poleLean as StepNudgePoleLean | undefined) : undefined;
-    const stakeTag = leanLabel ? undefined : cardStakeTag(nudge, card.job as CardJob | undefined, gameState, actorId);
+    const stakeTag = leanLabel ? undefined : cardStakeTag(nudge, card.job as CardJob | undefined, gameState, actorId, activeAction.currentStep >= (template.steps?.length ?? 1) - 1);
     const marked: EncounterStageNudgeCardModel = {
       ...card,
       ...(otherWork ? { otherWork: true as const } : {}),

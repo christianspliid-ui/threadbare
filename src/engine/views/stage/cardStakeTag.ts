@@ -20,6 +20,12 @@ import { cardWearEndingPoints } from '../../lossWear';
 import { applyRawDetectionDelta } from '../../encounters/detectionPressure';
 import { resolveAgentRegionId } from '../../agentDetection';
 
+/**
+ * A card's wear lands after its story's roll today, so "Story ends +N if lost" would not be
+ * the roll's number. Turn on with the build that applies wear before the roll.
+ */
+export const WEAR_LANDS_BEFORE_THE_ROLL = false;
+
 /** Days a standard age lasts, for turning Doom ticks into the days the Doom bar counts. */
 export const DOOM_AGE_DAYS = 30;
 
@@ -35,13 +41,19 @@ export function cardStakeTag(
   job: CardJob | undefined,
   gameState: GameState | undefined,
   actorId: string,
+  /**
+   * Is the price charged as printed on this step? Today only a story's last step pays a
+   * card's side price, and wear lands after the roll, so a number anywhere else would
+   * quote a price nobody pays. `false` keeps the words.
+   */
+  charged: boolean = true,
 ): string | undefined {
   if (!CARDS_SHOW_THEIR_STAKE || !job || job === 'other') return undefined;
   const words = CARD_JOB_STAKE_TAGS[job];
-  if (!CARD_STAKE_NUMBERS || !gameState) return words;
+  if (!CARD_STAKE_NUMBERS || !gameState || !charged) return words;
   try {
     const costs = nudge.costs;
-    if (job === 'wear' && (costs?.wear ?? 0) > 0) {
+    if (WEAR_LANDS_BEFORE_THE_ROLL && job === 'wear' && (costs?.wear ?? 0) > 0) {
       const points = cardWearEndingPoints(gameState, actorId, costs!.wear!);
       return points !== null && points > 0 ? `Story ends +${points} if lost` : words;
     }
