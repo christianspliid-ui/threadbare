@@ -2290,6 +2290,14 @@ export interface ActionStep {
    */
   readonly fitBareForecast?: number;
   /**
+   * The bare (no-card) chance of this step is lifted towards this for the acting mortal:
+   * when it stands under it, the step's difficulty is fitted down on entry, through the
+   * same stored fit as `fitBareForecast`, as far as difficulty 0 (a mortal with no hand
+   * for the reach can still stand under it). A step already above it keeps its authored
+   * difficulty. It changes nothing else about the step (hand, play limit).
+   */
+  readonly bareFloor?: number;
+  /**
    * THR-2227 — a named exception to the dealer's hand ceiling (`DEAL_HAND_MAX`).
    * Absent on every step but the Apotheosis's deciding step, so every other hand
    * keeps the constant.

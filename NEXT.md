@@ -23,13 +23,13 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
    - **Met when:** most held mortals still have their story when nobody plays, and the First lives through most played ages.
    - **Scorecard:** `held-keep-story`, `first-alive`
    - **Now:** twelve played ages 12-31: 15 of 36 held mortals lost, the First in 1 (20 and 5 before a win mended half a loss); losses fall in summer and autumn. Nobody playing: 8 of 9 gone by tick 235, not remeasured.
-   - **Next:** one mortal is still lost in nearly every age whatever the wear numbers; find why (stories in a row, work scenes at 5 in 100). The meter and "Story ends N%" are unplayed by a person. A card-bound mortal is stuck on Lives on; "Strengthen it first" names no way.
+   - **Next:** one mortal is still lost in nearly every age whatever the wear numbers; twelve ages cannot tell levers apart; model loss runs. The meter and "Story ends N%" are unplayed by a person.
 
 3. **A loss is a cool failure, and what an ending promises comes back.** Christian: "just failing with no consequence is boring"; the aftermath is a payoff, good or bad.
    - **Met when:** a lost scene leaves its own ending and a mark on the world, and an ending that holds a thread open plants a sequel that arrives with its people in it.
    - **Scorecard:** `loss-leaves-something`, `promise-kept`, `sequel-returns`
    - **Now:** 386 of 555 scene paths (70%) leave something on a loss (`npm run census:losses`). 24 of 142 endings promise a sequel and plant nothing (`npm run census:promises`). A planted sequel does return (96%). Agent players: a loss pays boons, so it does not read as losing. 12-26: a held mortal's named sequel is her next chapter (`HELD_SEQUEL_NEXT_CHAPTER`); the fire's peg has its scene; the census skips hooks whose concept is only a hover (493 endings if counted).
-   - **Next:** written loss endings, most-met first (98 paths still borrow the win's ending, 71 are empty); sequels for the 24 endings (the comet omen and The Apotheosis lead; a generic fallback was rejected); 16 endings promise a story no scene tells; losses that plant a threat at the place; the Civic Guard win never says if he joined.
+   - **Next:** written loss endings, most-met first (98 paths still borrow the win's ending, 71 are empty); sequels for the 24 endings (the comet omen and The Apotheosis lead; a generic fallback was rejected); 16 endings promise a story no scene tells; losses that plant a threat at the place.
 
 4. **Your hand shows in the story.** The cards are asked for, belong to the scene, and playing them changes what happens next. Christian: scenes and undertakings are "the meat and potatoes".
    - **Met when:** cards turn a fair share of the rolls they are played on, the god uses most of the cards it holds, and the age cannot be won without playing.
@@ -94,7 +94,7 @@ Fix when the screen is open anyway.
 - Agent players: "your presence is not here" beside the god's marker (not traced); a lost claim followed at once by "A long work comes to its hour" for the same claim.
 - Rounds 9 to 11: a chapter opening on step 2; a scene's header and corner name different towns; a held mortal's portrait is a letter in stories; The Call has no hover and no stated effect.
 - Round 16 (maybe-yes, maybe-yes, maybe; holds 2, 5, 8; cut at 80 of 120): a second story opens before the first shows its ending; "chose by nature" and "made it Fated" read as wasted or blamed cards; the move banner stays after the move; nobody can say what the four Mandate counts need; nothing says cards stack.
-- Round 17: "Good at" lists Clumsy; "on the field" in a house fire.
+- Round 17: a card-bound mortal is stuck on Lives on, and "Strengthen it first" names no way; the Civic Guard win never says if he joined; "Good at" lists Clumsy.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
 

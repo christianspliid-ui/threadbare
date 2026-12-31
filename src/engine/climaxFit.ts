@@ -41,8 +41,10 @@ import { APOTHEOSIS_ENCOUNTER_TEMPLATE_ID } from '../data/aspect-content';
 import type { ThreadEdgeProperties } from '../types/influence';
 
 /** Does this step ask for a stored climax fit? */
-export function stepWantsClimaxFit(step: Pick<ActionStep, 'fitBareForecast' | 'dealEarned'> | undefined): boolean {
-  return !!step && (step.fitBareForecast !== undefined || step.dealEarned !== undefined);
+export function stepWantsClimaxFit(
+  step: (Pick<ActionStep, 'fitBareForecast' | 'dealEarned'> & Partial<Pick<ActionStep, 'bareFloor'>>) | undefined,
+): boolean {
+  return !!step && (step.fitBareForecast !== undefined || step.dealEarned !== undefined || step.bareFloor !== undefined);
 }
 
 /**
@@ -83,7 +85,7 @@ export function computeClimaxFit(
   let fittedDifficulty = step.difficulty;
   let bareChance = Number.NaN;
   let fitted = false;
-  if (step.fitBareForecast !== undefined) {
+  if (step.fitBareForecast !== undefined || step.bareFloor !== undefined) {
     try {
       const variants = resolveTraitVariants(template, collectHeldTraitIds(state.graph, action.actorId));
       // Bisect on the Stage's own base forecast at each candidate difficulty, so every
@@ -95,8 +97,11 @@ export function computeClimaxFit(
       const chanceAt = (difficulty: number): number => computeBaseStepForecast(
         state.graph, state, action, template, { ...step, difficulty }, variants,
       ).baseSummary.successProbability;
-      const target = step.fitBareForecast;
-      if (chanceAt(0) >= target && chanceAt(1) <= target) {
+      // A floor only fits a step that stands under it; a target fits every step.
+      const authoredChance = step.fitBareForecast === undefined ? chanceAt(step.difficulty) : Number.NaN;
+      const target = step.fitBareForecast ?? step.bareFloor!;
+      const wanted = step.fitBareForecast !== undefined || authoredChance < target;
+      if (wanted && chanceAt(0) >= target && chanceAt(1) <= target) {
         let lo = 0;
         let hi = 1;
         for (let i = 0; i < Math.max(1, FIT_ITERATIONS); i++) {
@@ -105,6 +110,10 @@ export function computeClimaxFit(
           else hi = mid;
         }
         fittedDifficulty = (lo + hi) / 2;
+        fitted = true;
+      } else if (wanted && step.fitBareForecast === undefined && chanceAt(0) < target) {
+        // The floor is out of reach for this mortal: the easiest the step can be.
+        fittedDifficulty = 0;
         fitted = true;
       }
       bareChance = chanceAt(fittedDifficulty);
@@ -185,7 +194,7 @@ export function ensureClimaxFits(
       if (!fit) return action;
       changed = true;
       const updated = { ...action, climaxFit: fit };
-      traceHandBuilt(state, updated, template, fit);
+      if (action.templateId === APOTHEOSIS_ENCOUNTER_TEMPLATE_ID) traceHandBuilt(state, updated, template, fit);
       return updated;
     } catch {
       return action;
