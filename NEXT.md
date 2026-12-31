@@ -23,7 +23,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
    - **Met when:** most held mortals still have their story when nobody plays, and the First lives through most played ages.
    - **Scorecard:** `held-keep-story`, `first-alive`
    - **Now:** twelve played ages 12-31: 15 of 36 held mortals lost, the First in 1 (20 and 5 before a win mended half a loss); losses fall in summer and autumn. Nobody playing: 8 of 9 gone by tick 235, not remeasured.
-   - **Next:** one mortal is still lost in nearly every age whatever the wear numbers; find why (stories in a row, work scenes at 5 in 100). The meter and "Story ends N%" are unplayed by a person.
+   - **Next:** one mortal is still lost in nearly every age whatever the wear numbers; twelve ages cannot tell levers apart; model loss runs. The meter and "Story ends N%" are unplayed by a person.
 
 3. **A loss is a cool failure, and what an ending promises comes back.** Christian: "just failing with no consequence is boring"; the aftermath is a payoff, good or bad.
    - **Met when:** a lost scene leaves its own ending and a mark on the world, and an ending that holds a thread open plants a sequel that arrives with its people in it.

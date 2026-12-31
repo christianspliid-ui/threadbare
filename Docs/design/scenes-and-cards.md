@@ -51,11 +51,11 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 
 ## Levers
 
-- Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `HELD_STORY_RISE_BY_SEASON` (stories harden from spring to winter), `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`); `HELD_STORY_WORST_STEP_FLOOR` (`src/data/loop-shape.ts`, read in `src/engine/heldStoryFloor.ts`).
+- Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `HELD_STORY_RISE_BY_SEASON`, `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`); `HELD_STORY_WORST_STEP_FLOOR` (`src/data/loop-shape.ts`, read in `src/engine/heldStoryFloor.ts`).
 - Hand: `STEP_PLAY_LIMIT`, `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`, `ODDS_CARD_AT_CEILING_NOT_SOLD`; jobs in `src/engine/encounters/cardJob.ts`.
 - Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
 - Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.
-- Loss: `FINAL_STEP_FAILURE_LOSES`.
+- Loss: `FINAL_STEP_FAILURE_LOSES`. Work scenes: `WORK_SCENE_BARE_FLOOR`.
 - Fit: `REPUTATION_FIT_ENABLED`, `RENOWNED_SCENE_NAME_LEVEL`, `NAME_SCENE_MIN_TICKS_APART` (`src/data/name-scene-content.ts`), and the names' price `REPUTATION_LEVEL_1_THRESHOLD`.
 
 ## How it is measured

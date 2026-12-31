@@ -18,11 +18,21 @@
  */
 
 import type { DealContextTag, UnifiedActionTemplate } from '../../types/unifiedAction';
+import { HELD_STORY_WORST_STEP_FLOOR } from '../loop-shape';
 
 /** The approach. A work at its last checkpoint is well along: the first step is the easier one. */
 const CLIMAX_APPROACH_DIFFICULTY = 0.4;
 /** The deciding step: as hard as the work's own checkpoints at their middle tier. */
 const CLIMAX_DECIDING_DIFFICULTY = 0.55;
+/**
+ * A work scene is lifted towards the chance any other held story must offer to be taken
+ * up (`HELD_STORY_WORST_STEP_FLOOR`), as far as its difficulty can fall. The scenes are staged from the work's own schedule,
+ * on fixed reaches, so a mortal sent to build with no hand for stone met "The First Stone"
+ * at 5 in 100: in one played age 10 of 19 work scene steps were lost. Fairness, not
+ * balance: twelve played ages lost 14 of 36 held mortals at 0.3 and at 0.5 alike, 15
+ * without it; thirty-six mortals cannot tell those apart. 0 turns it off.
+ */
+export const WORK_SCENE_BARE_FLOOR: number = HELD_STORY_WORST_STEP_FLOOR;
 
 interface ClimaxProse {
   readonly id: string;
@@ -65,6 +75,7 @@ export function climax(p: ClimaxProse): UnifiedActionTemplate {
         reach: p.reach,
         duration: { min: 1, max: 2 },
         difficulty: CLIMAX_APPROACH_DIFFICULTY,
+        ...(WORK_SCENE_BARE_FLOOR > 0 ? { bareFloor: WORK_SCENE_BARE_FLOOR } : {}),
         failBehavior: 'continue_weakened',
         onSuccess: [],
         onFailure: [],
@@ -78,6 +89,7 @@ export function climax(p: ClimaxProse): UnifiedActionTemplate {
         reach: p.secondReach,
         duration: { min: 1, max: 2 },
         difficulty: CLIMAX_DECIDING_DIFFICULTY,
+        ...(WORK_SCENE_BARE_FLOOR > 0 ? { bareFloor: WORK_SCENE_BARE_FLOOR } : {}),
         failBehavior: 'fail_action',
         onSuccess: [],
         onFailure: [],
