@@ -21,7 +21,11 @@ import { followsFromHeader, WORK_OPENING_FOLLOWS_LEAD } from '../views/stage/fol
 import { UNDERTAKING_PROGRESS_PER_ADVANCE } from '../../data/strategic-action-constants';
 import type { GameState } from '../../types/gameState';
 import type { StrategicActionTemplate, StrategicProjectRuntime } from '../../types/strategicAction';
-import type { UnifiedAction } from '../../types/unifiedAction';
+import type { ActionStep, UnifiedAction } from '../../types/unifiedAction';
+import { WORK_SCENE_BARE_FLOOR } from '../../data/encounters/work-climaxes';
+import { HELD_STORY_WORST_STEP_FLOOR } from '../../data/loop-shape';
+import { computeClimaxFit } from '../climaxFit';
+import { resolveStepDefinition } from '../unifiedActionLifecycle';
 
 function world(threaded = true): GameState {
   const graph = new WorldGraph();
@@ -135,5 +139,70 @@ describe('staging a work\'s opening (2026-12-10)', () => {
     expect(seed.seedLabel).toBe('Seren has decided to break the Iron Wolves Host.');
     expect(followsFromHeader({ spawnedFromSeedId: seed.seedId, spawnedFromSeedLabel: seed.seedLabel }, 'Seren').followsFromLead)
       .toBe(WORK_OPENING_FOLLOWS_LEAD);
+  });
+});
+
+describe('work scenes are fair (2026-12-31)', () => {
+  /** A mortal held on "Asks you" with no capability at all: an authored step is near nothing. */
+  function heldWorld(): GameState {
+    const graph = new WorldGraph();
+    graph.addNode({ id: 'god', type: 'actor', name: 'God', properties: { actorType: 'ascendant' } });
+    graph.addNode({ id: 'seren', type: 'actor', name: 'Seren', properties: { actorType: 'individual' } });
+    graph.addNode({ id: 'host', type: 'location', name: 'The Host', properties: {} });
+    graph.addEdge({ id: 't', source: 'god', target: 'seren', type: 'thread', properties: { courtPosition: 'the_first', attentionMode: 'pause' } });
+    return { tick: 50, seed: 1, graph, ascendantId: 'god', unifiedActions: [], effectStates: new Map() } as unknown as GameState;
+  }
+  const scene = (templateId: string, currentStep: number): UnifiedAction => ({
+    actionId: 'w1', actorId: 'seren', templateId, targetId: 'host', scale: 'local', source: 'system',
+    startTick: 49, currentStep, stepProgress: 0, stepDuration: 1, resolved: false, stepOutcomes: [],
+  } as unknown as UnifiedAction);
+
+  it('every work scene step carries the floor every other held story has', () => {
+    expect(WORK_SCENE_BARE_FLOOR).toBe(HELD_STORY_WORST_STEP_FLOOR);
+    const ids = [...Object.values(WORK_CLIMAX_TEMPLATES_BY_VARIANT).flat(), ...Object.values(WORK_OPENING_TEMPLATES_BY_VARIANT).flat()];
+    expect(ids.length).toBeGreaterThanOrEqual(8);
+    for (const id of ids) {
+      for (const step of getUnifiedTemplateById(id!)!.steps) {
+        expect((step as ActionStep).bareFloor, id).toBe(WORK_SCENE_BARE_FLOOR);
+        // The floor is not the Apotheosis's fit: the hand and the play limit stay as they are.
+        expect((step as ActionStep).fitBareForecast, id).toBeUndefined();
+      }
+    }
+  });
+
+  // She has no hand for the work: the easiest step stands near 2 in 10 for her, so the
+  // tests below set a floor she can reach (1 in 10) on a copy of the scene.
+  const withFloor = (difficulty: number | undefined, bareFloor: number) => {
+    const template = getUnifiedTemplateById('work.opening.create')!;
+    return { ...template, steps: template.steps.map(st => ({ ...(st as ActionStep), ...(difficulty === undefined ? {} : { difficulty }), bareFloor })) } as typeof template;
+  };
+
+  it('a step she would stand under the floor on is lifted to it, and no further', () => {
+    const template = withFloor(undefined, 0.1);
+    const authored = resolveStepDefinition(template, 1, undefined);
+    const fit = computeClimaxFit(heldWorld(), scene(template.id, 1), template)!;
+    expect(fit.fitted).toBe(true);
+    expect(fit.fittedDifficulty).toBeGreaterThan(0);
+    expect(fit.fittedDifficulty).toBeLessThan(authored.difficulty);
+    expect(fit.bareChance).toBeGreaterThanOrEqual(0.08);
+    expect(fit.bareChance).toBeLessThanOrEqual(0.12);
+    // Every reader of the step gets the fitted difficulty.
+    expect(resolveStepDefinition(template, 1, undefined, fit).difficulty).toBe(fit.fittedDifficulty);
+    expect(fit.earnedSlots).toBe(0);
+  });
+
+  it('a floor out of her reach gives her the easiest the step can be', () => {
+    const template = getUnifiedTemplateById('work.opening.create')!;
+    const fit = computeClimaxFit(heldWorld(), scene(template.id, 1), template)!;
+    expect(fit.fitted).toBe(true);
+    expect(fit.fittedDifficulty).toBe(0);
+    expect(fit.bareChance).toBeLessThan(WORK_SCENE_BARE_FLOOR);
+  });
+
+  it('a step that already stands above the floor keeps its authored difficulty', () => {
+    const template = withFloor(0, 0.1);
+    const fit = computeClimaxFit(heldWorld(), scene(template.id, 0), template)!;
+    expect(fit.fitted).toBe(false);
+    expect(fit.fittedDifficulty).toBe(0);
   });
 });
