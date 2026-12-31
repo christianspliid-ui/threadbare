@@ -142,3 +142,6 @@ export function fitDifficultyToForecast(
   const difficulty = (lo + hi) / 2;
   return { difficulty, bareChance: chanceAt(difficulty), fitted: true };
 }
+
+/** Re-exported for the stage's model builder, which may not read the resolver itself (stepResolutionCore contract 2). */
+export { pointsBelowFloor } from './resolutionService';
