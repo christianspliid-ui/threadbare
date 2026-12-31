@@ -532,6 +532,11 @@ export function NudgeCard({
         effectLine: card.effectLine,
         ...(card.leanLabel ? { leanLabel: card.leanLabel } : {}),
         ...(card.stakeTag ? { stakeTag: card.stakeTag } : {}),
+        // The stake's own hover says what the price is and when it bites (round 18: a
+        // player read "Notice 0 → 25" as a meter shown nowhere and played through it).
+        ...(card.stakeTag && card.job && CARD_JOB_DISPLAY[card.job as keyof typeof CARD_JOB_DISPLAY]
+          ? { stakeHover: { id: `ui.card.job.${card.job}`, desc: CARD_JOB_DISPLAY[card.job as keyof typeof CARD_JOB_DISPLAY].desc } }
+          : {}),
         // A nudge *moves* the odds, so it reads them as pips (Law 10). THR-2147 —
         // one that does not says what it does instead, in the same slot.
         ...(card.resultLine
