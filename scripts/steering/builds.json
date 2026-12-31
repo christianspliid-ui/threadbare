@@ -530,7 +530,7 @@
     {
       "build": "winning is a race",
       "date": "2026-12-31",
-      "commit": "pending",
+      "commit": "a2e72a9",
       "changed": [
         "Legend needs 24 won stories, not 18: the standard player wins 10 of 12 ages about day 20 where it was every age by day 17, and two are lost close at the Doom.",
         "A player who pays for no card wins 3 of 12 and loses 27 of 36 mortals.",
