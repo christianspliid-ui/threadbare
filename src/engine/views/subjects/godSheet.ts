@@ -57,7 +57,8 @@ import type { SignaturePathState } from '../../../data/ascendant-bar-content';
 import { mandateDeedLine, mandateFillLine } from '../../../data/ascendant-bar-content';
 import { mandateTrendOf } from '../../mandateLedger';
 import { APOTHEOSIS_THREAD_TIER, measureWinPaths, nearestApotheosisTier, WIN_PATHS_ENABLED, type WinPathId } from '../../winPaths';
-import { WIN_PATH_WORDS, winPathGainCauseLine, winPathGainLine } from '../../../data/win-path-content';
+import { GOAL_PACE_DEFAULT_WAY, GOAL_PACE_STRIP_ENABLED, GOAL_PACE_SWITCH_MARGIN, GOAL_PACE_WORDS, WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN, WIN_PATH_WORDS, winPathGainCauseLine, winPathGainLine } from '../../../data/win-path-content';
+import { MANDATE_CHECKPOINT_THRESHOLDS } from '../../../data/game-config';
 import { sphereWord } from '../../../data/essence-format';
 import type { RaceState } from '../../../types/mandate';
 import { raceLever, shownRaceState } from '../../raceForecast';
@@ -655,6 +656,60 @@ export function selectMandateRow(gameState: GameState): MandateRowView | null {
   };
 }
 
+/** The goal beside the Doom: one way, its count, and its bar against the Doom's on one scale. */
+export interface GoalPaceView {
+  id: WinPathId;
+  name: string;
+  icon: IconName;
+  reading: string;
+  /** The way's fill, 0 to 1. */
+  fill: number;
+  /** The Doom's fill, 0 to 1. */
+  doom: number;
+  pace: 'ahead' | 'behind' | 'won';
+  /** Where the omens are judged, as shares of the bar (the last, at 1, is the bar's end). */
+  marks: readonly number[];
+  hoverLabel: string;
+  hover: string;
+}
+
+/**
+ * `GOAL_PACE_DEFAULT_WAY`, until another way is further along by `GOAL_PACE_SWITCH_MARGIN`
+ * (by fill, never the forecast's `leadWay`, which flips between "lands first" and "fullest").
+ */
+export function selectGoalPace(gameState: GameState): GoalPaceView | null {
+  if (!GOAL_PACE_STRIP_ENABLED) return null;
+  try {
+    const st = gameState.mandateState;
+    if (!st || !gameState.mandateDefinition) return null;
+    const paths = selectWinPaths(gameState, st.progress ?? 0);
+    if (paths.length === 0) return null;
+    const won = paths.find(p => p.won);
+    const fullest = paths.reduce((best, p) => (p.progress > best.progress ? p : best), paths[0]);
+    // Stories are what every god does, so their way holds the strip until another is clearly
+    // further along: one claimed place (1/12) must not rename the goal on day 2.
+    const usual = paths.find(p => p.id === GOAL_PACE_DEFAULT_WAY) ?? fullest;
+    const doom = Math.max(0, Math.min(1, gameState.doomClock?.progress ?? 0));
+    // An omen is judged on the fullest way (`phaseMandate.ts`), so the strip never shows a
+    // way behind the Doom while another is ahead of it: then the fullest is the one shown.
+    const verdictsDiffer = (fullest.progress >= doom) !== (usual.progress >= doom);
+    const way = won ?? (verdictsDiffer || fullest.progress >= usual.progress + GOAL_PACE_SWITCH_MARGIN ? fullest : usual);
+    const fill = won ? 1 : way.progress;
+    // The omen's own comparison: at least as full as the Doom holds it.
+    const pace: GoalPaceView['pace'] = won || st.completed ? 'won' : fill >= doom ? 'ahead' : 'behind';
+    return {
+      id: way.id, name: way.name, icon: way.icon,
+      reading: way.reading || `${Math.round(way.progress * 100)}%`,
+      fill, doom, pace,
+      marks: MANDATE_CHECKPOINT_THRESHOLDS.filter(t => t < 1),
+      hoverLabel: way.name,
+      hover: [GOAL_PACE_WORDS.oneOfFour, way.counts, way.needs, pace === 'won' ? '' : GOAL_PACE_WORDS.goal, GOAL_PACE_WORDS[pace], pace === 'won' ? '' : GOAL_PACE_WORDS.omens].filter(Boolean).join(' '),
+    };
+  } catch {
+    return null; // Fail-soft: the Doom bar stands alone.
+  }
+}
+
 /** The most-filled way to win, clamped to 0–1 (non-finite reads as 0). Pure. */
 export function nearestWinFill(progress: number, paths: readonly Pick<WinPathView, 'progress'>[]): number {
   const fills = [progress, ...paths.map(p => p.progress)].filter(n => Number.isFinite(n));
@@ -700,13 +755,16 @@ export function selectWinPaths(gameState: GameState, sphereProgress: number): Wi
       if (p.won || p.progress >= 1) {
         reading = `${p.current ?? 1}/${p.target ?? 1}`;
       } else {
-        reading = `${nearest.tier}/${APOTHEOSIS_THREAD_TIER}`;
-        barFill = clamp(nearest.tier / APOTHEOSIS_THREAD_TIER);
+        // A thread tier is not a share of the win: tier 3 of 4 on day 4 read "nearly won"
+        // while an offer and a won story still stood between (design read, 2026-12-31).
+        reading = WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN ? '' : `${nearest.tier}/${APOTHEOSIS_THREAD_TIER}`;
+        barFill = WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN ? 0 : clamp(nearest.tier / APOTHEOSIS_THREAD_TIER);
         needs = nearest.mortalId
           ? WIN_PATH_WORDS.nearestTier(nearestName || 'a held mortal', nearest.tier, APOTHEOSIS_THREAD_TIER)
           : WIN_PATH_WORDS.noneHeld;
       }
     }
+    if (WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN && !p.won && Math.round(p.progress * 100) <= 0 && p.id !== leadId && p.id !== GOAL_PACE_DEFAULT_WAY) reading = '';
     const gains = (st?.recentGains ?? [])
       .filter(g => g.path === p.id)
       .slice(0, WIN_PATH_GAINS_SHOWN_PER_WAY)

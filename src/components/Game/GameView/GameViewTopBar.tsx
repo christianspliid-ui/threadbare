@@ -1,3 +1,4 @@
+import { selectGoalPace } from '../../../engine/views/subjects/godSheet';
 import {
   useEffect,
   useRef,
@@ -376,6 +377,7 @@ export function GameViewTopBar({
           stayLine={doomStayNotice(gameState, { includeNotHeld: true }).line}
           // THR-2256: where the Doom feeds, one line in the hover.
           feedLine={doomFeedHoverLine(selectDoomFeedings(gameState))}
+          pace={selectGoalPace(gameState)}
           daysLeft={doomDaysLeft(gameState.doomClock, gameState.mandateState?.raceWatch, gameState.tick, gameState.mandateState?.completed ? WON_AGE_WINTER_ENDS_AT_DOOM : 1)}
         />
       </div>
