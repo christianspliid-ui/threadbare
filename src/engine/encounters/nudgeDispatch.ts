@@ -56,9 +56,11 @@ import { applyEncounterAftermathReaction } from '../encounterAftermath';
 import { applyRawDetectionDelta } from './detectionPressure';
 import { recordDetectionCrossings } from '../orchestrator/phaseDetectionPressure';
 import { driftTowardPole } from './branchDecision';
-import { resolveAgentRegionId } from '../agentDetection';
+import { resolveAgentRegionId, noticeAfterStrike } from '../agentDetection';
 import { UNDERTOW_DRIFT_MAGNITUDE } from '../../data/nudge-constants';
 import { accelerateDoomClock, decelerateDoomClock } from '../doomClock';
+import { applyCardWear } from '../lossWear';
+import { DOOM_CARDS_PAY_FLAT, doomCardFlatTicks } from '../../data/game-config';
 import { emitTrace } from '../traceBuffer';
 import type { NudgeCostChargedTrace, NudgeDispatchFailedTrace } from '../../types/trace';
 
@@ -139,17 +141,20 @@ export function collectNudgeCostChannels(
   const byId = new Map(step.nudges.map((n) => [n.id, n]));
   let detectionDelta = 0;
   let doomDelta = 0;
+  let wear = 0;
   for (const id of activeNudgeIds) {
     const costs = byId.get(id)?.costs;
     if (!costs) continue;
     detectionDelta += costs.detectionDelta ?? 0;
     doomDelta += costs.doomDelta ?? 0;
+    wear += Math.max(0, costs.wear ?? 0);
   }
   const result: NudgeCostChannels = {};
   return {
     ...result,
     ...(detectionDelta !== 0 ? { detectionDelta } : {}),
     ...(doomDelta !== 0 ? { doomDelta } : {}),
+    ...(wear > 0 ? { wear } : {}),
   };
 }
 
@@ -221,9 +226,28 @@ export function dispatchNudgeCommitments(
   activeNudgeIds: readonly string[] | undefined,
   tick: number,
   runtime: SimulationRuntime,
+  /** `stepIndex`: the hand was played on an earlier step; it keys the minted ids. */
+  opts: { readonly stepIndex?: number } = {},
 ): NudgeDispatchResult {
   const grants = collectNudgeGrants(step, activeNudgeIds);
-  const costs = collectNudgeCostChannels(step, activeNudgeIds);
+  const allCosts = collectNudgeCostChannels(step, activeNudgeIds);
+  // The last hand's wear lands before the story's ending roll (`cardWearApplied`).
+  const wearAlreadyLanded = action?.cardWearApplied === true && opts.stepIndex === undefined;
+  const costs: NudgeCostChannels = wearAlreadyLanded ? { ...allCosts, wear: undefined } : allCosts;
+  // A played id the step no longer deals pays nothing: say so instead of dropping it.
+  const dealt = new Set((step.nudges ?? []).map((n) => n.id));
+  for (const id of activeNudgeIds ?? []) {
+    if (dealt.has(id)) continue;
+    emitNudgeTrace({
+      tick,
+      category: 'nudge_dispatch_failed',
+      ...agentIdField(action?.actorId),
+      encounterId: action?.templateId ?? 'unknown',
+      channel: 'grants',
+      failReason: 'card_not_in_step',
+      summary: `played card ${id} is not in step ${opts.stepIndex ?? action?.currentStep ?? '?'} of ${action?.templateId ?? 'unknown'}; nothing dispatched for it`,
+    });
+  }
 
   const valueDrifts = collectNudgeValueDrifts(step, activeNudgeIds);
 
@@ -233,6 +257,7 @@ export function dispatchNudgeCommitments(
     && valueDrifts.length === 0
     && costs.detectionDelta === undefined
     && costs.doomDelta === undefined
+    && costs.wear === undefined
   ) {
     return {
       state,
@@ -260,7 +285,8 @@ export function dispatchNudgeCommitments(
   // hand must not mint the same artifact id. A one-card hand keeps the old id.
   for (const [cardIndex, card] of collectNudgeGrantCards(step, activeNudgeIds).entries()) {
     const reaction: EncounterAftermathReaction = {
-      id: cardIndex === 0 ? NUDGE_GRANT_REACTION_ID : `${NUDGE_GRANT_REACTION_ID}_${cardIndex}`,
+      id: (opts.stepIndex === undefined ? '' : `s${opts.stepIndex}_`)
+        + (cardIndex === 0 ? NUDGE_GRANT_REACTION_ID : `${NUDGE_GRANT_REACTION_ID}_${cardIndex}`),
       label: 'the god’s hand',
       effects: card.grants,
     };
@@ -314,9 +340,14 @@ export function dispatchNudgeCommitments(
           nextState.graph,
         )
         : seedsBefore;
+      // 2026-12-31 — a strike answers the notice and spends it: the region falls back to
+      // "noticed". It used to stay at the top, so every later loud card there struck again.
+      const settled = seedsAfter !== seedsBefore
+        ? noticeAfterStrike(result.regionalDetectionPressure, regionId, result.toPressure, tick)
+        : result.regionalDetectionPressure;
       nextState = {
         ...nextState,
-        regionalDetectionPressure: result.regionalDetectionPressure,
+        regionalDetectionPressure: settled,
         ...(seedsAfter !== seedsBefore ? { pendingEncounterSeeds: [...seedsAfter] } : {}),
       };
       emitNudgeTrace({
@@ -344,12 +375,31 @@ export function dispatchNudgeCommitments(
     }
   }
 
+  // ── Wear on the acting mortal, through the loss-wear writer ──
+  if (costs.wear !== undefined && action?.actorId) {
+    if (applyCardWear(nextState, action.actorId, costs.wear)) {
+      mutationSummary = mergeSummaries(mutationSummary, { ...EMPTY_SUMMARY, touchedWorld: true });
+      emitTrace({
+        tick,
+        category: 'loss_mark',
+        actorId: action.actorId,
+        actionId: action.actionId,
+        markKind: 'wear',
+        summary: `Card wear: ${action.actorId} +${costs.wear.toFixed(2)} from a card played on ${action.templateId}`,
+      });
+    }
+  }
+
   // ── Doom clock, through the doom API ──
   if (costs.doomDelta !== undefined && nextState.doomClock) {
     try {
       const delta = costs.doomDelta;
+      // A card's Doom price is a flat push on the clock (`DOOM_CARDS_PAY_FLAT`); a card
+      // that slows the Doom still slows its rate.
       const nextDoom = delta > 0
-        ? accelerateDoomClock(nextState.doomClock, delta)
+        ? (DOOM_CARDS_PAY_FLAT
+          ? { ...nextState.doomClock, currentTick: nextState.doomClock.currentTick + doomCardFlatTicks(delta) }
+          : accelerateDoomClock(nextState.doomClock, delta))
         : decelerateDoomClock(nextState.doomClock, -delta);
       nextState = { ...nextState, doomClock: nextDoom };
       emitNudgeTrace({
@@ -360,7 +410,9 @@ export function dispatchNudgeCommitments(
         channel: 'doom',
         appliedDelta: delta,
         tickModifier: nextDoom.tickModifier,
-        summary: `nudge doom cost: tickModifier → ${nextDoom.tickModifier.toFixed(2)}`,
+        summary: delta > 0 && DOOM_CARDS_PAY_FLAT
+          ? `nudge doom cost: +${doomCardFlatTicks(delta).toFixed(1)} Doom ticks, flat`
+          : `nudge doom cost: tickModifier → ${nextDoom.tickModifier.toFixed(2)}`,
       });
     } catch (error) {
       emitNudgeTrace({

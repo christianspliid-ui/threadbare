@@ -178,6 +178,8 @@ export interface UseNudgeHandResult {
    * in four" with Soft Landing played).
    */
   floorStaged: boolean;
+  /** The step's slots for priced cards, when it has a limit (`STEP_PLAY_LIMIT`). */
+  slots?: { used: number; limit: number };
   toggle: (nudgeId: string) => void;
   clear: () => void;
 }
@@ -212,10 +214,14 @@ export function useNudgeHand(
   }, [phase]);
 
   const toggle = useCallback((nudgeId: string) => {
-    setSelectedIds((prev) => (
-      prev.includes(nudgeId) ? prev.filter((id) => id !== nudgeId) : [...prev, nudgeId]
-    ));
-  }, []);
+    setSelectedIds((prev) => {
+      if (prev.includes(nudgeId)) return prev.filter((id) => id !== nudgeId);
+      const limit = phase?.playLimit;
+      const takes = (id: string) => cardsById.get(id)?.takesSlot === true;
+      if (limit !== undefined && takes(nudgeId) && prev.filter(takes).length >= limit) return prev;
+      return [...prev, nudgeId];
+    });
+  }, [phase, cardsById]);
 
   const clear = useCallback(() => setSelectedIds([]), []);
 
@@ -233,6 +239,10 @@ export function useNudgeHand(
     if (!phase) return { tier: 'uncertain', word: FORECAST_TIER_WORDS.uncertain, probability: 0 };
     return forecastWithNudges(phase, selectedIds);
   }, [phase, selectedIds]);
+
+  const playLimit = phase?.playLimit;
+  const slotsUsed = selectedIds.filter((id) => cardsById.get(id)?.takesSlot).length;
+  const slotsFull = playLimit !== undefined && slotsUsed >= playLimit;
 
   const cards = useMemo((): NudgeHandCard[] => {
     const source = phase?.cards ?? [];
@@ -269,6 +279,17 @@ export function useNudgeHand(
           blockedReason: NUDGE_BLOCKED_REASONS.odds_at_ceiling,
         };
       }
+      // 2026-12-29 — the step's slots are full: a third priced card waits until one is taken back.
+      if (slotsFull && !selected && card.takesSlot && card.state !== 'dimmed') {
+        return {
+          ...card,
+          selected,
+          interactive: false,
+          state: 'dimmed' as const,
+          blockedCode: 'play_limit' as const,
+          blockedReason: NUDGE_BLOCKED_REASONS.play_limit,
+        };
+      }
       const blocked = card.state === 'dimmed' || !affordable;
       return {
         ...card,
@@ -287,7 +308,7 @@ export function useNudgeHand(
           : { shortSphere: card.payingSphere }),
       };
     });
-  }, [phase, selectedIds, remainingEssence, budget, payers, forecast.probability]);
+  }, [phase, selectedIds, remainingEssence, budget, payers, forecast.probability, slotsFull]);
 
   return {
     cards,
@@ -300,6 +321,7 @@ export function useNudgeHand(
     budget,
     payers,
     forecastMoved: !!phase && forecastHasMoved(phase.baseForecast, forecast),
+    ...(playLimit !== undefined ? { slots: { used: Math.min(slotsUsed, playLimit), limit: playLimit } } : {}),
     floorStaged: cards.some((card) => card.selected && card.job === 'floor'),
     toggle,
     clear,

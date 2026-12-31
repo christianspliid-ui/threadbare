@@ -2043,10 +2043,17 @@ export interface NudgeCostChannels {
    */
   readonly detectionDelta?: number;
   /**
-   * Doom-clock delta, applied through `accelerateDoomClock` / `decelerateDoomClock`.
-   * Positive = the clock runs faster.
+   * Doom price, in units where `DOOM_CARD_RATE_STEP` is one card's worth. Positive adds a
+   * flat push to the clock (`doomCardFlatTicks`, `DOOM_CARDS_PAY_FLAT`); negative slows
+   * its rate through `decelerateDoomClock`.
    */
   readonly doomDelta?: number;
+  /**
+   * Lasting wear on the acting mortal, 0–1, applied through `applyCardWear`
+   * (`lossWear.ts`): the same wear a lost story leaves, so it is still there at her
+   * next story. Positive only.
+   */
+  readonly wear?: number;
 }
 
 /**
@@ -2172,6 +2179,11 @@ export interface StepDealDeclaration {
    * sign the step wants an authored hand, which is still legal.
    */
   readonly exclude?: readonly NudgeCardTypeId[];
+  /**
+   * 2026-12-31 — this hand is never given the one trade card every story hand holds
+   * (`HAND_ALWAYS_HOLDS_A_TRADE`). Stamped on chores, whose losses wear nobody.
+   */
+  readonly noTrade?: boolean;
 }
 
 export interface ActionStep {
@@ -3583,6 +3595,18 @@ export interface UnifiedAction {
    * actions from before this field.
    */
   readonly nudgeGrantsDispatched?: boolean;
+  /**
+   * 2026-12-31 — hands played on steps the story has moved past, waiting for the
+   * aftermath phase to pay their side prices and give their grants
+   * (`CARDS_PAY_ON_THEIR_STEP`). Before this a card paid out only when played on a
+   * story's last step. Cleared once dispatched.
+   */
+  readonly stepHandsPending?: readonly { readonly step: number; readonly ids: readonly string[] }[];
+  /**
+   * 2026-12-31 — the last hand's wear landed before the story's ending roll
+   * (`unifiedActionResolution`), so the dispatcher must not charge it again.
+   */
+  readonly cardWearApplied?: true;
   /**
    * THR-636: per-resolved-step replay records — the enriched prose the player
    * saw at each step's resolution, frozen so the encounter step-navigator can

@@ -97,10 +97,10 @@ export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { read
   floor: { label: 'Floor', desc: 'This step cannot end worse than a win at a price.', iconName: 'insurance' },
   spare: { label: 'No disaster', desc: 'The worst ending cannot happen on this step. An ordinary loss still can.', iconName: 'mercy' },
   swing: { label: 'All or nothing', desc: 'Removes the middle endings. The step ends very well or very badly.', iconName: 'gambit' },
-  loud: { label: 'In the open', desc: 'Raises the chance a lot. Rivals notice you more.', iconName: 'heavy-hand' },
-  quiet: { label: 'Unseen', desc: 'Raises the chance a little. Rivals notice you less.', iconName: 'veil' },
-  doom: { label: 'Paid in Doom', desc: 'Raises the chance for no essence. The Doom comes sooner.', iconName: 'bargain' },
-  wear: { label: 'Wears on them', desc: 'Raises the chance a lot. The mortal loses some quintessence.', iconName: 'undertow' },
+  loud: { label: 'In the open', desc: 'Raises the chance a lot and adds to the rival gods\' notice of this land, which fades over days. At 100 a rival strikes at this mortal and the notice falls to 50.', iconName: 'heavy-hand' },
+  quiet: { label: 'Unseen', desc: 'Raises the chance a little and takes a quarter off the rival gods\' notice in this land. At 100 a rival strikes at this mortal.', iconName: 'veil' },
+  doom: { label: 'Paid in Doom', desc: 'Raises the chance for no essence. The Doom\'s clock jumps on by about half a day, once, so the age ends that much sooner.', iconName: 'bargain' },
+  wear: { label: 'Wears on them', desc: 'Raises the chance a lot. It wears the mortal as half a lost story does: if this story is lost, it is likelier to be their last. A win lifts half of it.', iconName: 'undertow' },
   debt: { label: 'A debt', desc: 'Raises the chance a little. The mortal then owes someone a favor.', iconName: 'favour' },
   knowledge: { label: 'A secret learned', desc: 'Raises the chance a little. The mortal learns a secret and keeps it.', iconName: 'reveal' },
   gift: { label: 'A keepsake', desc: 'Leaves the mortal an item or a spell to keep.', iconName: 'cache' },
@@ -108,6 +108,34 @@ export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { read
   drive: { label: 'An urge', desc: 'Changes what the mortal wants or does next.', iconName: 'compel' },
   omen: { label: 'An omen', desc: 'Changes which stories the world offers next.', iconName: 'omen' },
   mark: { label: 'For later', desc: 'Plants something hidden that comes out in a later story.', iconName: 'long-game' },
+};
+
+/**
+ * What a card puts at stake, in a few words on its face, keyed by job. A card that only
+ * raises the odds has its "+N" and needs none; a card with a plus and a price (loud, Doom,
+ * wear) shows both. Written 2026-12-29: three of the six cards a
+ * starter hand deals (Soft Landing, Sudden Urge, a mercy) showed a picture, a price and
+ * nothing else, so the only readable choice was the biggest plus. `CARDS_SHOW_THEIR_STAKE`
+ * turns the tags off.
+ */
+export const CARDS_SHOW_THEIR_STAKE = true;
+/** A card whose price has a number shows the number in place of the words (`cardStakeTag`). */
+export const CARD_STAKE_NUMBERS = true;
+export const CARD_JOB_STAKE_TAGS: Readonly<Partial<Record<CardJob, string>>> = {
+  floor: 'No loss this step',
+  spare: 'No disaster',
+  swing: 'All or nothing',
+  loud: 'Rivals notice',
+  quiet: 'Rivals notice less',
+  doom: 'Doom comes sooner',
+  wear: 'Wears on them',  // a number when the mortal is held: "Story ends +12 if lost"
+  debt: 'Owes a favor',
+  knowledge: 'Learns a secret',
+  gift: 'Leaves a keepsake',
+  heal: 'Heals a hurt',
+  drive: 'Changes what they do next',
+  omen: 'Changes what comes next',
+  mark: 'Comes back later',
 };
 
 /**

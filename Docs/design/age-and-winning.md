@@ -58,7 +58,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 
 ## Levers
 
-- Age length and stages: `DEFAULT_DOOM_TICKS`, `DOOM_MIN_RUN_TICKS_AFTER_BOND`, the `JOURNEY_` phase ends (`src/data/game-config.ts`); a Doom-priced card `DOOM_CARD_RATE_STEP`.
+- Age length and stages: `DEFAULT_DOOM_TICKS`, `DOOM_MIN_RUN_TICKS_AFTER_BOND`, the `JOURNEY_` phase ends (`src/data/game-config.ts`); a Doom card `DOOM_CARD_FLAT_TICKS`.
 - Winning: `MANDATE_ONE_POOL_ENABLED`, `MANDATE_POOL_TARGET_POINTS`, `MANDATE_POOL_SECONDARY_FLOOR_SHARE`, `MANDATE_CAST_POINTS_PER_ESSENCE`, `MANDATE_DEED_POINTS_PER_ESSENCE`, `MANDATE_CLAIM_CAST_POINTS_PER_ESSENCE`, `MANDATE_CAST_POINTS_CAP_PER_PLACE` (`game-config.ts`), `WIN_LEGEND_TARGET`, `WIN_DOMINION_TARGET`, `WIN_APOTHEOSIS_TARGET`, `LEGEND_NEEDS_THE_GODS_HAND`, `LEGEND_KEEPS_ENDED_STORIES` (`src/engine/winPaths.ts`), `REGISTRY_SCENES_ARE_CHAPTERS`.
 - Reading: `OMENS_JUDGE_THE_LEADING_WAY`, `OMEN_LEADING_WAY_MARGIN` (`phaseMandate.ts`), `RACE_READS_EVERY_WAY` (`raceForecast.ts`), `WIN_PATH_GAINS_ENABLED`, `WIN_PATH_GAINS_KEPT`, `APOTHEOSIS_THREAD_TIER` (`winPaths.ts`), `WIN_PATH_GAINS_SHOWN_PER_WAY` (`godSheet.ts`), `LEGEND_AFTERMATH_ROW` (`unifiedActionResolution.ts`).
 - Closing: `MANDATE_WAITS_FOR_THE_FIRSTS_RETURN`, `WON_AGE_WINTER_ENDS_AT_DOOM` (`src/engine/ageCloses.ts`).

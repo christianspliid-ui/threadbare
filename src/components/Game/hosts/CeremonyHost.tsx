@@ -13,7 +13,7 @@
  * interrupt resolution names its kind in `rendering`; ceremonies and Stage moments share
  * one foreground, so a ceremony never draws over an open moment, or under one.
  */
-import { Component, Fragment, useMemo, type ReactNode } from 'react';
+import { Component, Fragment, useMemo, useRef, type ReactNode } from 'react';
 import type { CeremonyHomedKind, HomedSurfaceKind } from '../../../data/homed-surfaces';
 import type { GameState } from '../../../types/gameState';
 import type { AscendantArchetype } from '../../../types/influence';
@@ -37,6 +37,9 @@ import { AgeTwilightScreen } from '../AgeTwilightScreen';
 import type { TwilightBeats } from '../../../engine/twilight';
 import { HomedSurfaceFallback } from './HomedSurfaceFallback';
 import { CEREMONY_HOST_KINDS } from './hostKinds';
+
+/** A rite that has shown stays mounted, hidden, while another surface holds the foreground. */
+export const RITE_STAYS_MOUNTED = true;
 
 export interface CeremonyHostProps {
   gameState: GameState;
@@ -124,6 +127,16 @@ export function CeremonyHost({
   // THR-1877 — ceremonies share the foreground with the Stage: each renders only while
   // the resolution names its kind, through this exhaustive switch.
   const renders = new Set<HomedSurfaceKind>(interruptResolution.rendering);
+  // 2026-12-31 — a rite under way stays mounted when something else takes the
+  // foreground for a moment (agent rounds 17 and 18: the hand was paid, another
+  // surface cut in, and the rite came back at its first page with the essence gone).
+  // Its progress is component state, so unmounting it is what lost it. Once a rite
+  // has shown, it is hidden instead of unmounted until that rite is done.
+  const riteKey = pendingRite ? `${pendingRite.agentId}_${pendingRite.tick}` : null;
+  const riteShownRef = useRef<string | null>(null);
+  if (riteKey === null) riteShownRef.current = null;
+  else if (renders.has('threading-rite')) riteShownRef.current = riteKey;
+  const riteKept = RITE_STAYS_MOUNTED && riteKey !== null && riteShownRef.current === riteKey;
   const renderCeremony = (kind: CeremonyHomedKind): ReactNode => {
     switch (kind) {
     // The end of the age (THR-1381): the closing beats, before the harvest.
@@ -195,7 +208,8 @@ export function CeremonyHost({
 
     // The Rite of the Thread — every thread the god binds (THR-1754). Keyed on
     // the rite so the next queued rite mounts fresh.
-    case 'threading-rite': return renders.has(kind) && pendingRite && (
+    case 'threading-rite': return (renders.has(kind) || riteKept) && pendingRite && (
+      <div style={renders.has(kind) ? { display: 'contents' } : { display: 'none' }} data-testid="rite-keeper">
         <ThreadingRite
           key={`${pendingRite.agentId}_${pendingRite.tick}`}
           graph={gameState.graph}
@@ -209,6 +223,7 @@ export function CeremonyHost({
           onBondWithoutHand={handleRiteWithoutHand}
           face={riteFace}
         />
+      </div>
       );
 
     default: {

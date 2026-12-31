@@ -1,3 +1,5 @@
+import { idsWithinPlayLimit } from '../../engine/godsHandWeight';
+import { withRiteHold } from './giftDelivery';
 import { buildHexPlaceHovers, hexOwnPlaceId } from '../../engine/views/hexPlaceHover';
 import { lessonHidesControl } from '../../engine/lessons';
 import { useState, useCallback, useMemo, useEffect, useRef, type DragEvent } from 'react';
@@ -2908,12 +2910,15 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     setTieredEncounterState(null);
   }, [gameState.tick]);
 
-  const handleCommitNudges = useCallback((nudgeIds: string[], _essenceCost: number) => {
+  const handleCommitNudges = useCallback((offeredIds: string[], _essenceCost: number) => {
     if (!tieredEncounterState) return;
     const phase = encounterVeilModel?.nudgePhase;
     if (!phase) return;
 
     const cardsById = new Map(phase.cards.map(c => [c.id, c]));
+    // 2026-12-29 — the step takes `phase.playLimit` priced cards whoever commits (the
+    // hand already holds a third back; an agent player commits through the debug bridge).
+    const nudgeIds = idsWithinPlayLimit(offeredIds, (id) => cardsById.get(id)?.takesSlot === true, phase.playLimit);
     const requests = nudgeIds.map(id => ({
       sphere: cardsById.get(id)?.sphere,
       cost: Math.max(0, cardsById.get(id)?.essenceCost ?? 0),
@@ -4211,7 +4216,13 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   // The ledger and the court are registry interrupts *and* player surfaces: report them
   // once, as surfaces. The gift's own modal is not a hold on itself. THR-2259 — the live
   // answering card holds the gift too, so Play is no resume boundary.
-  const giftOtherInterrupts = giftHoldingInterrupts(interruptResolution.open, interruptResolution.rendering);
+  // 2026-12-31 — a rite that is owed or under way always holds a gift, whatever the registry
+  // lists as open: a gift that entered mid-rite unmounted it, and the rite then began again
+  // and charged its cards a second time (agent round 17, "An Object of Power").
+  const giftOtherInterrupts = withRiteHold(
+    giftHoldingInterrupts(interruptResolution.open, interruptResolution.rendering),
+    pendingRite !== null && !isRiteAgentMissing(gameState.graph, pendingRite),
+  );
   const giftOtherInterruptsKey = giftOtherInterrupts.join('|');
   // THR-1853 — a resume boundary: the interrupt in front of a held gift just closed.
   // Read in render on purpose: the gift effect below runs in the same commit.

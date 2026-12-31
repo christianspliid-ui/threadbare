@@ -90,6 +90,8 @@ export type NudgeBlockedCode =
   | 'trait_missing'
   /** The odds are at their ceiling and the card's only work is raising them (2026-12-27). */
   | 'odds_at_ceiling'
+  /** The step's slots are full (`STEP_PLAY_LIMIT`, 2026-12-29). */
+  | 'play_limit'
   /**
    * THR-2147 — a card whose only work is ending a condition the mortal does not
    * carry (The Balm on an unhurt mortal). Paying for it changes nothing, so the
@@ -345,6 +347,9 @@ export function buildNudgeHand(
     if (
       context.repertoireCardIds
       && nudge.libraryCardId
+      // A dealt card was put in the hand by the deal, which is the authority on what a
+      // god is offered (2026-12-31: the one trade may come from outside the deck).
+      && !isDealtNudgeId(nudge.id)
       && !context.repertoireCardIds.has(nudge.libraryCardId)
     ) {
       dimmed.push({ nudge, blocked: 'sphere_locked' });

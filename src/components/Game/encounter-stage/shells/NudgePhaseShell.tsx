@@ -41,6 +41,7 @@ import {
   NUDGE_BAR_ODDS_UNMOVED,
   forecastExactLine,
   forecastExactMark,
+  forecastShortfallLine,
   NUDGE_BAR_ODDS_AT_CEILING,
   NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK,
   FORECAST_TIER_WEDGE_SHARE,
@@ -530,6 +531,12 @@ export function NudgeCard({
         name: card.name,
         effectLine: card.effectLine,
         ...(card.leanLabel ? { leanLabel: card.leanLabel } : {}),
+        ...(card.stakeTag ? { stakeTag: card.stakeTag } : {}),
+        // The stake's own hover says what the price is and when it bites (round 18: a
+        // player read "Notice 0 → 25" as a meter shown nowhere and played through it).
+        ...(card.stakeTag && card.job && CARD_JOB_DISPLAY[card.job as keyof typeof CARD_JOB_DISPLAY]
+          ? { stakeHover: { id: `ui.card.job.${card.job}`, desc: CARD_JOB_DISPLAY[card.job as keyof typeof CARD_JOB_DISPLAY].desc } }
+          : {}),
         // A nudge *moves* the odds, so it reads them as pips (Law 10). THR-2147 —
         // one that does not says what it does instead, in the same slot.
         ...(card.resultLine
@@ -948,8 +955,8 @@ export function NudgePhaseShell({
               <Tooltip
                 id={`ui.forecast.${hand.forecast.tier}`}
                 {...(stepLine && hand.cards.length > 0
-                  ? { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
-                  : { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() })}
+                  ? { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
+                  : { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() })}
               >
                 <span
                   {...(stepLine && hand.cards.length > 0 ? { 'data-testid': 'nudge-hand-step', 'data-step-line': stepLine } : {})}
@@ -959,13 +966,13 @@ export function NudgePhaseShell({
                 </span>
               </Tooltip>
               {/* The chance as a number, before and after the hand: the mark's own count, on screen. */}
-              {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability) && (
+              {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability, phase.baseShortfall) && (
                 <span
                   data-testid="nudge-bar-exact-chance"
                   aria-label={forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)}
                   style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: TEXT_WARM, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
                 >
-                  {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability)}
+                  {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability, phase.baseShortfall)}
                 </span>
               )}
               {/* The god's circle of influence: a ringed dot beside the odds it moves, lit when this
@@ -1020,6 +1027,29 @@ export function NudgePhaseShell({
                 </span>
               )}
             </div>
+          {hand.slots && (
+            <Tooltip id="ui.card.slots">
+              <span
+                data-testid="nudge-step-slots"
+                aria-label={`${hand.slots.used} of ${hand.slots.limit} cards played`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}
+              >
+                {Array.from({ length: hand.slots.limit }, (_, i) => (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    style={{
+                      width: 9,
+                      height: 12,
+                      borderRadius: 2,
+                      border: '1px solid rgb(var(--veil-gold-rgb) / 0.7)',
+                      background: i < (hand.slots?.used ?? 0) ? 'rgb(var(--veil-gold-rgb) / 0.85)' : 'transparent',
+                    }}
+                  />
+                ))}
+              </span>
+            </Tooltip>
+          )}
           {phase.deck && (
             <Tooltip id="ui.card.deck" desc={`${DECK_COUNT_TOOLTIP.desc} Now: ${phase.deck.names.join(', ')}.`}>
               <span

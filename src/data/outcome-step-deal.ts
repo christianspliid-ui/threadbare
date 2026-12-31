@@ -94,8 +94,31 @@ function borrowedDeal(
  * ("Theirs alone") is dealt the same way unless `DEAL_THEIRS_ALONE_SCENES` is off.
  * Returns the same object when nothing changes.
  */
+/** A chore's dealt hands hold no trade card: a chore's loss wears nobody, so the price would be a lie. */
+function withoutTrade(template: UnifiedActionTemplate): UnifiedActionTemplate {
+  const stamp = (s: ActionStep): ActionStep => (s.deal && !s.deal.noTrade ? { ...s, deal: { ...s.deal, noTrade: true } } : s);
+  let changed = false;
+  const steps = (template.steps ?? []).map((step) => {
+    if (!isBranch(step)) {
+      const next = stamp(step);
+      if (next !== step) changed = true;
+      return next;
+    }
+    const variants: Record<string, ActionStep> = {};
+    for (const [k, v] of Object.entries(step.variants)) {
+      variants[k] = stamp(v);
+      if (variants[k] !== v) changed = true;
+    }
+    const fallback = stamp(step.fallback);
+    if (fallback !== step.fallback) changed = true;
+    return { ...step, variants, fallback };
+  });
+  return changed ? { ...template, steps } as UnifiedActionTemplate : template;
+}
+
 export function withOutcomeStepDeal(template: UnifiedActionTemplate): UnifiedActionTemplate {
-  if (!DEAL_OUTCOME_STEPS || template.routine === true) return template;
+  if (template.routine === true) return withoutTrade(template);
+  if (!DEAL_OUTCOME_STEPS) return template;
   const steps = template.steps ?? [];
   if (DEAL_EVERY_ROLLING_STEP && !DEAL_THEIRS_ALONE_SCENES) {
     const anyMove = steps.some((s) => (isBranch(s) ? [...Object.values(s.variants), s.fallback] : [s]).some(offersMove));

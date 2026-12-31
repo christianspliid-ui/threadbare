@@ -784,6 +784,64 @@
           ]
         }
       ]
+    },
+    {
+      "round": 18,
+      "date": "2026-12-31",
+      "build": "The cards bet: two priced cards a step, fair side-prices as numbers on the card and paid on the step played, one trade card in every hand",
+      "commit": "fa02b3f",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra and Gerrit, four stories won and none lost, 4/18, 1/12, 2/4, 4%",
+          "best": "Tell Me First: her first choice came back as Gerrit at her door with a jug; the card was Nine Years of Suppers.",
+          "worst": "Gerrit's binding: the play button ignored her, then the rite started over with the essence spent and no result.",
+          "wouldQuit": "Soft, at the binding that started over.",
+          "findings": [
+            "Turned down the biggest plus four times: twice for a stated price (Doom half a day, Rivals notice), twice for the story",
+            "A binding scene took 8 essence, showed no result and returned to Reach for them",
+            "Learns a secret was paid three times and no secret was shown",
+            "Chose by nature, your cards did not change the choice: reads as you did not matter",
+            "Three of the four goal counts never meant anything",
+            "Cards with only a title and a plus (the bond hand) are arithmetic",
+            "Time held 8 times on the map"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1 with Thorne (worn down) and Corvin Asch half bound, two stories won at a price and one lost, 2/18, 2/12, 2/4, 2%",
+          "best": "The Men Who Paid: stacked 36 to 88 with the Doom card, lost, was told what it cost, then was offered the man who made the threat.",
+          "worst": "Corvin's binding charged the hand, showed no result and restarted; he ended stuck there.",
+          "wouldQuit": "At the binding loop; nearest before it was four stops in a row that needed nothing.",
+          "findings": [
+            "Passed on the biggest plus in four of six decisions: floor cards and the lean were clearer value than a plus",
+            "36 to 88 with 2 cards a step, take one back: the clearest readout in the game",
+            "A reward card printed +24 came back in a hand at +14",
+            "A gift waits under Needs you, with no such chip and no gift in the list",
+            "Mortal Thread says choose a person and no person on the map can be clicked",
+            "Cards with no plus (Comes back later, Changes what they do next) were never played",
+            "Time held 7 times; two held a decision"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "Summer of year 1 with Mirael (worn down) and Pell Ostry, six stories won and one lost, 6/18, 3/12, 3/4, 9%",
+          "best": "Pell's mercy scene: cards that say Leans Merciful, and he sets the blade down.",
+          "worst": "A stop told her to play Held Against Them on a town: she did not own the card, could not reach the town, and Show did nothing.",
+          "wouldQuit": "At that rival banner, or one step later at a loss on 95.",
+          "findings": [
+            "Took the biggest plus every time until late: Notice 0 to 25 names a meter shown nowhere else",
+            "Skipped Thunderclap once the cheaper cards reached 95 without notice: the first time a side price changed her pick",
+            "Lost at 95: It looked Fated, but fate rolled against it, with no roll shown",
+            "The odds readout for a three-card hand overlapped its icons",
+            "A bond hand took four cards where a story step takes two",
+            "Time held 9 times; one asked for something she could not do"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -103,6 +103,19 @@ export const LAST_STAGE_DECISION_SHARE = 0.5;
  * ended a simulated age on day 41 instead of day 73 (2026-12-22).
  */
 export const DOOM_CARD_RATE_STEP = 0.05;
+/**
+ * 2026-12-31 — a card paid for in Doom adds a flat amount to the clock instead of speeding
+ * it for the rest of the age. The rate step cost about 1.1 days on day 3 and 0.3 on day 22:
+ * cheapest when the god is richest, and no one number to print on the card. One card's
+ * worth (`costs.doomDelta` of `DOOM_CARD_RATE_STEP`) is a sixtieth of the age, about half a
+ * day, which is what the rate step cost on average. `false` restores the rate step.
+ */
+export const DOOM_CARDS_PAY_FLAT = true;
+export const DOOM_CARD_FLAT_TICKS = DEFAULT_DOOM_TICKS / 60;
+/** Flat Doom ticks a card's `costs.doomDelta` adds. */
+export function doomCardFlatTicks(doomDelta: number): number {
+  return Number.isFinite(doomDelta) ? (doomDelta / DOOM_CARD_RATE_STEP) * DOOM_CARD_FLAT_TICKS : 0;
+}
 
 export const DOOM_STAY_COST = 4;
 export const DOOM_STAY_UPKEEP_PER_TICK = 0.15;

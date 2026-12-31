@@ -28,14 +28,14 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 
 ## How it connects
 
-- **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (inside the circle a priced card counts more) and the cards played. A held mortal's story is made harder before cards, so a card is what saves it, but she passes by a story with a step she would win less than `HELD_STORY_WORST_STEP_FLOOR` of the time before cards. Change any of these and you change how many mortals a game loses.
-- **Checkable:** each roll's needle carries its numbers in the hover; at the ceiling a paid odds-only card is greyed (`oddsCardAtCeiling`, never one that also leans, reveals or grants).
-- **Cards cost essence.** Price follows strength and is lower in the god's own spheres. The economy can pay for about half of what hands offer; that squeeze is the decision. See economy.
-- **The hand** is at most five picture cards, one per job (better odds, a floor, no disaster, an urge and so on), dealt from the god's deck plus cards the scene wrote itself plus two for the kind of moment.
-- **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three and you keep one; a claimed place gives one. So winning stories and holding places change later hands.
+- **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (in the circle a priced card counts more) and the cards. A held mortal's story is made harder before cards, so a card saves it, but she passes by a story with a step she would win less than `HELD_STORY_WORST_STEP_FLOOR` of the time before cards. Any of these changes how many mortals a game loses.
+- **Checkable:** a roll's needle has its numbers in the hover; at the ceiling a paid odds-only card is greyed (`oddsCardAtCeiling`; not one that leans, reveals or grants).
+- **Cards cost essence.** Price follows strength, lower in the god's own spheres. A step takes two priced cards (`stepPlayLimitFor`): which two is the choice. Side prices and gifts land that step (`CARDS_PAY_ON_THEIR_STEP`).
+- **The hand** is at most five picture cards, one per job, its stake on its face, dealt from the god's deck plus the scene's own cards plus two for the kind of moment. One is always a trade (`HAND_ALWAYS_HOLDS_A_TRADE`): wear, notice, Doom or all or nothing, deck or not.
+- **The deck grows**: seven cards from the god's spheres and hunger; a won story offers three, keep one; a claimed place gives one.
 - **Outcomes feed everything else**: a loss wears the mortal (mortals), feeds the Doom (age-and-winning), and should leave a mark or plant a sequel; a win with the god's hand in it counts toward Legend; an ending can plant a return that must come back inside the age (loops).
 - **A scene fits its mortal.** A scene written for a reputation or a trade is only drawn for a mortal who has it (`src/engine/reputationFit.ts`), so earning a name opens scenes. Won stories earn a name (one or two are enough); "the Renowned" comes from strength and needs a well-known deed beside it. The name then brings its scene (`src/engine/nameScenes.ts`), one at a time and never the same scene for two mortals. Eight of them come back as a scene of their own that opens on what the player chose (`src/data/encounters/name-sequels.ts`). A family sequel only claims the earlier choice when its seed allows it (`labelFitsFamily`).
-- **The clock stops** for a step and the answer arrives after the world has turned a little.
+- **The clock stops** for a step; the answer comes after the world has turned a little.
 
 ## Decided
 
@@ -52,7 +52,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 ## Levers
 
 - Difficulty and card weight: `HELD_STORY_DIFFICULTY_RISE`, `HELD_STORY_RISE_BY_SEASON` (stories harden from spring to winter), `CARD_ODDS_SCALE`, `FREE_CARDS_COUNT_DOUBLE` (`src/engine/godsHandWeight.ts`); `HELD_STORY_WORST_STEP_FLOOR` (`src/data/loop-shape.ts`, read in `src/engine/heldStoryFloor.ts`).
-- Hand: `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`, `ODDS_CARD_AT_CEILING_NOT_SOLD`; jobs in `src/engine/encounters/cardJob.ts`.
+- Hand: `STEP_PLAY_LIMIT`, `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`, `ODDS_CARD_AT_CEILING_NOT_SOLD`; jobs in `src/engine/encounters/cardJob.ts`.
 - Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
 - Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.
 - Loss: `FINAL_STEP_FAILURE_LOSES`.

@@ -34,6 +34,7 @@ import type { HungerId } from '../types/hunger';
 import type { ReachDomain } from '../types/traits';
 import { MOMENT_CARD_ANSWERS } from './moment-card-answers';
 import { DOOM_CARD_RATE_STEP } from './game-config';
+import { HEAVY_HAND_DETECTION_DELTA, LOUDEST_CARD_DETECTION_DELTA, VEIL_DETECTION_DELTA, DEEPEST_VEIL_DETECTION_DELTA, WEAR_CARD_WEAR } from './nudge-constants';
 import type {
   DealContextTag,
   EncounterAftermathReactionEffect,
@@ -969,7 +970,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.veil.moment.shadow': {
     essenceCost: 2,
     forecastDelta: 0.08,
-    costs: { detectionDelta: -2 },
+    costs: { detectionDelta: VEIL_DETECTION_DELTA },
     effectLine: 'The dark holds a little longer around them, and around you.',
   },
   'card.stumble.moment.shadow': {
@@ -985,7 +986,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.undertow.moment.veil': {
     essenceCost: 2,
     forecastDelta: 0.16,
-    grants: [{ kind: 'quintessence_shift', delta: -0.04, targetAgentId: '$actor' }],
+    costs: { wear: WEAR_CARD_WEAR },
     effectLine: 'It takes at once. It takes a little of them with it.',
   },
   'card.boost.moment.heart': {
@@ -1012,7 +1013,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.heavy_hand.moment.stone': {
     essenceCost: 2,
     forecastDelta: 0.18,
-    costs: { detectionDelta: 3 },
+    costs: { detectionDelta: HEAVY_HAND_DETECTION_DELTA },
     effectLine: 'You take half the load, openly. Anyone watching will count heads.',
   },
   'card.insurance.moment.stone': {
@@ -1029,7 +1030,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.heavy_hand.moment.star': {
     essenceCost: 2,
     forecastDelta: 0.18,
-    costs: { detectionDelta: 3 },
+    costs: { detectionDelta: HEAVY_HAND_DETECTION_DELTA },
     effectLine: 'An answer in daylight. Everyone present will have seen it.',
   },
 
@@ -1124,7 +1125,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.veil.signature.darkness': {
     essenceCost: 1,
     forecastDelta: 0.06,
-    costs: { detectionDelta: -2 },
+    costs: { detectionDelta: VEIL_DETECTION_DELTA },
     contextTags: ['shadow', 'social', 'peril'],
     effectLine: 'The help lands and leaves nothing behind pointing at you.',
   },
@@ -1135,14 +1136,14 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.undertow.signature.darkness': {
     essenceCost: 2,
     forecastDelta: 0.16,
-    grants: [{ kind: 'quintessence_shift', delta: -0.04, targetAgentId: '$actor' }],
+    costs: { wear: WEAR_CARD_WEAR },
     contextTags: ['might', 'shadow', 'peril'],
     effectLine: 'It works. They will be someone slightly different afterwards.',
   },
   'card.heavy_hand.signature.force': {
     essenceCost: 2,
     forecastDelta: 0.18,
-    costs: { detectionDelta: 3 },
+    costs: { detectionDelta: HEAVY_HAND_DETECTION_DELTA },
     contextTags: ['might', 'labor', 'peril'],
     effectLine: 'Everything you have, openly. Anyone watching will know it was you.',
   },
@@ -1301,7 +1302,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.undertow.hunger.consume': {
     essenceCost: 2,
     forecastDelta: 0.16,
-    grants: [{ kind: 'quintessence_shift', delta: -0.04, targetAgentId: '$actor' }],
+    costs: { wear: WEAR_CARD_WEAR },
     contextTags: ['might', 'peril'],
     effectLine: 'They take what is in reach and it serves. It also stays with them.',
   },
@@ -1384,7 +1385,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.heavy_hand.hunger.illuminate': {
     essenceCost: 2,
     forecastDelta: 0.18,
-    costs: { detectionDelta: 4 },
+    costs: { detectionDelta: LOUDEST_CARD_DETECTION_DELTA },
     contextTags: ['might', 'presence', 'social'],
     effectLine: 'Full weight, and lit. Everyone will know whose hand it was.',
   },
@@ -1436,7 +1437,7 @@ export const PLAY_PROFILES: Readonly<Record<string, NudgeCardPlayProfile>> = {
   'card.veil.attunement.darkness': {
     essenceCost: 1,
     forecastDelta: 0.06,
-    costs: { detectionDelta: -3 },
+    costs: { detectionDelta: DEEPEST_VEIL_DETECTION_DELTA },
     contextTags: ['shadow', 'finesse'],
     effectLine: 'A practiced hand. Less is left behind than a careful one leaves.',
   },

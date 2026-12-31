@@ -9,6 +9,7 @@
  * Design doc: Docs/plans/2026-03-12-unified-action-system-design.md
  */
 
+import { CARDS_PAY_ON_THEIR_STEP } from '../data/nudge-constants';
 import type {
   UnifiedAction,
   UnifiedActionOutcome,
@@ -321,6 +322,14 @@ export function advanceStep(
   // pole replaces it at the same step index).
   if ((action.activeNudges?.length ?? 0) > 0) {
     withoutSpentHand.cardsCommitted = true;
+    // 2026-12-31 — the spent hand still owes its side prices and grants; the aftermath
+    // phase pays them against the step it was played on.
+    if (CARDS_PAY_ON_THEIR_STEP) {
+      withoutSpentHand.stepHandsPending = [
+        ...(action.stepHandsPending ?? []),
+        { step: action.currentStep, ids: [...(action.activeNudges ?? [])] },
+      ];
+    }
   }
 
   return {

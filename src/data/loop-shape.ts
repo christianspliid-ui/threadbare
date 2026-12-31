@@ -126,3 +126,12 @@ export const BINDING_OFFERS_END_AT_DOOM = 0.55;
  * wear in 4 of 6 modelled ages (13 of 18 mortals lost; the target is a quarter to a third).
  */
 export const HELD_STORY_WORST_STEP_FLOOR: number = 0.3;
+
+/**
+ * Cards a god may play on one step of a held story, counted over the cards that cost
+ * something (essence, Doom or notice). A free card takes no slot. 0 means no limit.
+ * Every step of The Apotheosis, fights, chores and the meeting hands are outside it (`stepPlayLimitFor`).
+ * Written 2026-12-29: with no limit a hand was "play every plus", not a choice.
+ * @range 0–4
+ */
+export const STEP_PLAY_LIMIT: number = 2;

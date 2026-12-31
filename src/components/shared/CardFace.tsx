@@ -347,6 +347,10 @@ export interface CardFaceModel {
    * as polarity (Law 31). Absent ⇒ nothing renders, and the face is unchanged.
    */
   readonly leanLabel?: string;
+  /** What the card puts at stake, two or three words (`CARD_JOB_STAKE_TAGS`). */
+  readonly stakeTag?: string;
+  /** The stake's hover: what the price is and when it bites (the job's own words). */
+  readonly stakeHover?: { readonly id: string; readonly desc: string };
   readonly odds: CardFaceOdds | null;
   /**
    * THR-2147 — what a card that does not move the odds does to the world
@@ -762,7 +766,8 @@ export function CardFace({
                   {model.pictureCard ? null : channel.label}
                   {/* Only a worsening delta earns penalty pips; relief is stated
                       in the label alone rather than drawn as a price. */}
-                  {channel.delta > 0 && <OddsPips value={-channel.delta} size={CARD_ODDS_PIP_PX} muted={dimmed} />}
+                  {/* A price in notice or Doom is not odds: with its stake on the face no wedge is drawn for it. */}
+                  {channel.delta > 0 && !model.stakeTag && <OddsPips value={-channel.delta} size={CARD_ODDS_PIP_PX} muted={dimmed} />}
                 </span>
               </MaybeTooltip>
             ))}
@@ -799,6 +804,16 @@ export function CardFace({
             >
               {model.leanLabel}
             </span>
+          )}
+          {model.stakeTag && !model.leanLabel && (
+            <MaybeTooltip id={model.stakeHover?.id} desc={model.stakeHover?.desc}>
+              <span
+                data-testid={`${p}-stake-${id}`}
+                style={{ fontSize: 'var(--text-xs)', lineHeight: 1.4, color: TEXT_WARM, fontStyle: 'italic' }}
+              >
+                {model.stakeTag}
+              </span>
+            </MaybeTooltip>
           )}
           {model.odds?.kind === 'delta' && !model.oddsAtFoot && (
             <OddsPips

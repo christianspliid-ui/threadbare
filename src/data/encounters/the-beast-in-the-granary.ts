@@ -188,7 +188,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
           sphere: 'light',
           essenceCost: 0,
           costs: {
-            detectionDelta: 3,
+            detectionDelta: 0.15,
           },
           forecastDelta: 0.06,
           imageTag: 'generic.light',
