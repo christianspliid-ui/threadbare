@@ -21,6 +21,7 @@
  * Pure, zero PRNG. Fail-soft: an unreadable graph reads every path at 0.
  */
 
+import { resolveToParentLocation } from './sublocationShape';
 import type { GameState } from '../types/gameState';
 import { isRoutineChapter } from './chapterArchive';
 import { isAspect } from './aspects';
@@ -34,8 +35,14 @@ export type WinPathId = 'spheres' | 'legend' | 'dominion' | 'apotheosis';
  * and six ages of the standard player hold 17, 15, 21, 22, 16 and 11 such wins on day 24
  * (17.0 on average; 9 to 14 before, when a third of scenes went uncounted). 18 keeps the
  * loop model's "Legend is won" row at 0.94: two of six over by the First's Return.
+ *
+ * 2026-12-31: 24. With the work floor, the mend and the companion, held mortals won 25 stories
+ * an age and the 18th fell on day 17 in twelve of twelve played ages: the age was decided a third
+ * before it ended. At 24 the standard player wins ten of twelve ages about day 20 (five by Legend,
+ * five by The Apotheosis) and loses two at the Doom on 21 and 22; a god who pays for no card
+ * wins fewer (`npm run tune:reading -- --play --ticks 480`, `legendAt` and `wayFullAt`).
  */
-export const WIN_LEGEND_TARGET = 18;
+export const WIN_LEGEND_TARGET = 24;
 /**
  * Places, holdings and roads the god and its bound mortals must hold for the dominion path.
  *
@@ -69,6 +76,13 @@ export const WIN_PATHS_ENABLED = true;
  * thing a player does on the map to hold ground moved no way to win.
  */
 export const DOMINION_COUNTS_THE_GODS_PLACES = true;
+
+/**
+ * A holding inside a location (a vault, a temple, a counting house) counts as that location, once.
+ * Before 2026-12-31 each inner place counted by itself: a bound mortal who held the rooms of one
+ * ruin stood for twelve places, and three of twelve played ages were won by Dominion on day 2 to 9.
+ */
+export const DOMINION_COUNTS_A_LOCATION_ONCE = true;
 
 /** Chapter outcomes that count as won. */
 const WON_OUTCOMES = new Set(['success', 'critical_success', 'contested_won', 'success_at_cost']);
@@ -167,10 +181,16 @@ export function measureWinPathDetail(
     const hold = (holderId: string, byGod: boolean): void => {
       for (const e of state.graph.getOutgoingEdges(holderId)) {
         if (!HOLD_EDGES.has(e.type) || seen.has(e.target)) continue;
-        const t = state.graph.getNode(e.target);
-        if (!t || !HELD_NODE_TYPES.has(t.type)) continue;
+        const inner = state.graph.getNode(e.target);
+        if (!inner || !HELD_NODE_TYPES.has(inner.type)) continue;
+        // A room, vault or temple inside a location is that location, counted once.
+        const t = DOMINION_COUNTS_A_LOCATION_ONCE && inner.type === 'location'
+          ? resolveToParentLocation(state.graph, inner) ?? inner
+          : inner;
+        if (seen.has(t.id)) continue;
         seen.add(e.target);
-        holdings.push({ id: e.target, name: typeof t.name === 'string' ? t.name : '', holderId, byGod });
+        seen.add(t.id);
+        holdings.push({ id: t.id, name: typeof t.name === 'string' ? t.name : '', holderId, byGod });
       }
     };
     // The god's own claims first, so a place both hold reads as the god's.

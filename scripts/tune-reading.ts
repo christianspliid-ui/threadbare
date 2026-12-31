@@ -55,7 +55,7 @@ import { computeMaxEssence } from '../src/engine/influence';
 import { computeSourceIncome } from '../src/engine/essenceSources';
 import { computeThreadYield } from '../src/engine/dominion';
 import { buildHandCards } from '../src/engine/views/godRail';
-import { measureWinPaths } from '../src/engine/winPaths';
+import { measureWinPaths, measureWinPathDetail } from '../src/engine/winPaths';
 import { executeGraphOps } from '../src/engine/graphOpExecutor';
 import { presenceHex } from '../src/engine/godsCircle';
 import { getLocationNodes } from '../src/engine/sublocationShape';
@@ -203,6 +203,10 @@ for (const seed of seeds) {
   const poolFillByDay: number[] = [];
   /** Win paths every six days, as `tick:legend/dominion/apotheosis`. */
   const winPathsLog: string[] = [];
+  /** The tick Legend's count first reached each number, and the tick each way first stood full (within three ticks). */
+  const legendAt: Record<number, number> = {};
+  const wayFullAt: Record<string, number> = {};
+  const dominionHow: string[] = [];
   const med = (xs: number[]) => { if (!xs.length) return null; const a = [...xs].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
   /**
    * Answer every waiting journey vision the way the game's own screen does (`recordJourneyChoice`,
@@ -357,6 +361,21 @@ for (const seed of seeds) {
       if (taken) cardTakenAtTick.push(state.tick);
     }
     ranTo = state.tick;
+    if (state.tick % 3 === 0) {
+      try {
+        for (const w of measureWinPaths(state) as any[]) {
+          if (w.id === 'legend') { for (const n of [18, 20, 22, 24, 26, 28]) if (w.current >= n && legendAt[n] === undefined) legendAt[n] = state.tick; }
+          if (w.progress >= 1 && wayFullAt[w.id] === undefined) wayFullAt[w.id] = state.tick;
+          if (w.id === 'dominion' && w.progress >= 1 && !dominionHow.length) {
+            for (const h of measureWinPathDetail(state).holdings) {
+              const holder = state.graph.getNode(h.holderId); const t = state.graph.getNode(h.id);
+              const edge = state.graph.getOutgoingEdges(h.holderId).find(e => e.target === h.id);
+              dominionHow.push(`${holder?.name ?? h.holderId} ${edge?.type} ${t?.type}:${h.name} [${edge?.id} ${JSON.stringify(edge?.properties ?? {})} ${String(t?.properties?.locationSubtype ?? t?.properties?.locationType ?? "")}]`);
+            }
+          }
+        }
+      } catch { /* a reading is never worth a throw */ }
+    }
     for (const a of (state.unifiedActions ?? []) as any[]) {
       if (!held.has(a.actorId) || isRoutineTemplate(a.templateId)) continue;
       // A mortal whose story with the god has ended lives on unheld: what she starts after that is not a held story
@@ -540,7 +559,7 @@ for (const seed of seeds) {
           storyTicks: med(askedStories.map(x => x.t1 - x.t0)), gapTicks: med(gaps),
           storyStartsByWeek: [0, 1, 2, 3, 4].map(w => askedStories.filter(x => Math.floor(x.t0 / 84) === w).length),
           cardTakenAtTick, tierAtTick: [...tierAtTick.values()], poolFillByDay,
-          boundByOffer, offerLog, winPathsLog,
+          boundByOffer, offerLog, winPathsLog, legendAt, wayFullAt, dominionHow, endPhase: state.phase, endDoom: Number((state.doomClock?.progress ?? 0).toFixed(2)),
           omens: (state.mandateState?.checkpointResults ?? []).map((c: any) => `${c.index}:${c.passed ? (c.exceeded ? 'room' : 'held') : 'missed'}${c.heldByWay ? `(${c.heldByWay})` : ''}`),
           gains: (state.mandateState?.recentGains ?? []).length, ledger: state.mandateState?.godLedger, mandateSpheres: [state.mandateDefinition?.primarySphere, state.mandateDefinition?.secondarySphere],
           storiesAskedBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k).length),

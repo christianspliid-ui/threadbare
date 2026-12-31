@@ -71,6 +71,14 @@ export const MENTORSHIP_AMBITION_CATEGORIES: readonly string[] = ['mastery', 'di
  */
 export const UNDERTAKING_MAX_ACTIVE_PER_ACTOR = 3;
 
+/**
+ * How many places one actor can hold by a control stance at a time (`claim_control`). A stance
+ * starts at once and from anywhere, and nothing capped it: a bound mortal took a ruin a tick,
+ * twelve by day 2, and that alone won the age by Dominion in three of twelve played ages
+ * (2026-12-31). A further claim is refused on the board (`stance_cap`) until one lapses.
+ */
+export const CONTROL_STANCES_MAX_PER_ACTOR = 2;
+
 // ─── Scoring Weights ────────────────────────────────────────────────
 // These sum > 1.0 intentionally — they are relative weights, not a partition.
 

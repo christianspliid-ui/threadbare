@@ -32,6 +32,7 @@ import {
   STRATEGIC_MAX_CANDIDATES_PER_ACTOR,
   STRATEGIC_MAX_CANDIDATES_PER_AMBITION,
   UNDERTAKING_MAX_ACTIVE_PER_ACTOR,
+  CONTROL_STANCES_MAX_PER_ACTOR,
   STRATEGIC_VERB_IMPACT,
   STRATEGIC_VERB_IMPACT_DEFAULT,
   STRATEGIC_TARGET_SCAN_CAPS,
@@ -188,6 +189,11 @@ export function profiledAmbitionIdsFor(templateId: string, model: UndertakingMod
     .map(a => a.id);
 }
 
+/** How many places this actor holds by a live control stance (`CONTROL_STANCES_MAX_PER_ACTOR`). */
+export function controlStancesHeld(strategicState: StrategicRuntimeState | undefined, actorId: string): number {
+  return strategicState?.controls.filter(c => c.actorId === actorId && c.active).length ?? 0;
+}
+
 export function generateStrategicCandidates(
   graph: WorldGraph,
   actorId: string,
@@ -224,6 +230,7 @@ export function generateStrategicCandidates(
   const activeCount = strategicState?.projects.filter(
     p => p.actorId === actorId && p.status === 'active',
   ).length ?? 0;
+  const stanceCount = controlStancesHeld(strategicState, actorId);
 
   // A held lead is a reason to look (THR-1663, seeded things stay alive S2). The
   // ruins of the actor's live leads, freshest first, ride ahead of the survey cell's
@@ -284,6 +291,12 @@ export function generateStrategicCandidates(
       if (review && templateId !== review.templateId) continue;
       if (activeCount >= UNDERTAKING_MAX_ACTIVE_PER_ACTOR && !review?.bypass.has('active_cap')) {
         rejections.push({ templateId, reason: `active_cap:${activeCount}` });
+        continue;
+      }
+
+      // One actor holds only so many places by a stance (`CONTROL_STANCES_MAX_PER_ACTOR`).
+      if (template.executionMode === 'claim_control' && stanceCount >= CONTROL_STANCES_MAX_PER_ACTOR && !review?.bypass.has('active_cap')) {
+        rejections.push({ templateId, reason: `stance_cap:${stanceCount}` });
         continue;
       }
 
