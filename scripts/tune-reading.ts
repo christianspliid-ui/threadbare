@@ -168,7 +168,8 @@ for (const seed of seeds) {
    */
   const stepsBySeason = [0, 0, 0, 0];
   const seasonEndedAtTick: (number | null)[] = [null, null, null, null];
-  let doomFed = 0, doomCardsPlayed = 0;
+  let doomFed = 0, doomCardsPlayed = 0, tradesOffered = 0, tradesPlayed = 0;
+  const tradesPolicy = (() => { const i = process.argv.indexOf('--trades'); return i >= 0 ? process.argv[i + 1] : undefined; })();
   /** The tick each attunement mark (what opens the god's rungs) was reached, in order. */
   const marksAtTick: number[] = [];
   /** The First's journey visions the player answered, as `phase@tick`, and what the Return made of her. */
@@ -264,13 +265,20 @@ for (const seed of seeds) {
         if (isChore) choreSteps++; else { askedAt.push([state.tick, ageSeasonIndex(state.doomClock?.progress ?? 0), held.size - ends.size]); storySteps++; if (returnTick !== null) stepsAfterReturn++; stepsBySeason[ageSeasonIndex(state.doomClock?.progress ?? 0)]++; }
         handAsked += ((phase?.cards ?? []) as any[]).reduce((x, c) => x + Math.max(0, c.essenceCost ?? 0), 0);
         handCards += ((phase?.cards ?? []) as any[]).filter((c) => (c.essenceCost ?? 0) > 0).length;
+        if (!isChore) tradesOffered += ((phase?.cards ?? []) as any[]).filter((c) => ['wear', 'loud', 'doom', 'swing'].includes(c.job)).length;
         for (const c of (phase?.cards ?? []) as any[]) {
           // `--cards K`: a player who plays at most K priced cards a step, like a person does.
           if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= (ageSeasonIndex(state.doomClock?.progress ?? 0) >= 2 ? cardsLateMax : cardsMax)) continue;
           // The step's own limit (`STEP_PLAY_LIMIT`), as the game's commit applies it.
           if (!process.argv.includes('--noLimit') && c.takesSlot && phase?.playLimit !== undefined && slotsTaken >= phase.playLimit) continue;
           if (c.takesSlot) slotsTaken++;
-          if (c.job === 'doom') { if (!bargain) continue; doomCardsPlayed++; }
+          // `--trades never|always|sense`: what the player does with a card that trades something
+          // (wear, loud, Doom, all-or-nothing, debt). `sense` takes it only on a step under an even chance.
+          const isTrade = ['wear', 'loud', 'doom', 'swing'].includes(c.job);
+          if (isTrade && tradesPolicy === 'never') continue;
+          if (isTrade && tradesPolicy === 'sense' && !(Number(phase?.baseForecast?.probability ?? 1) < 0.5)) continue;
+          if (c.job === 'doom') { if (!bargain && !tradesPolicy) continue; doomCardsPlayed++; }
+          if (isTrade) tradesPlayed++;
           if ((c.essenceCost ?? 0) > 0) pricedPlayed++;
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any, phase?.payableSpheres);
           if (r.ok) { sceneSpent += Math.max(0, c.essenceCost ?? 0); pool = r.pool; played.push(c.id); for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
@@ -476,7 +484,7 @@ for (const seed of seeds) {
     sight: (() => { const all = [...(state.visibilityMap?.values() ?? [])]; const n = Math.max(1, all.length); return { hexes: all.length, visible: Number((all.filter(v => v.state === 'visible').length / n).toFixed(2)), seen: Number((all.filter(v => v.state !== 'unexplored').length / n).toFixed(2)) }; })(),
     pace: {
       stepsBySeason, seasonEndedAtTick, rungOpenedAtTick: state.godProgression?.rungOpenedTick ?? {},
-      doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(Math.max(0, doomFed - doomCardsPlayed * DOOM_CARD_FLAT_TICKS).toFixed(1)), doomFedByCards: Number((doomCardsPlayed * DOOM_CARD_FLAT_TICKS).toFixed(1)), doomCardsPlayed, marksAtTick,
+      doom: Number(Number(state.doomClock?.progress ?? 0).toFixed(2)), doomRate: Number(Number(state.doomClock?.tickModifier ?? 1).toFixed(2)), doomFed: Number(Math.max(0, doomFed - doomCardsPlayed * DOOM_CARD_FLAT_TICKS).toFixed(1)), doomFedByCards: Number((doomCardsPlayed * DOOM_CARD_FLAT_TICKS).toFixed(1)), doomCardsPlayed, tradesOffered, tradesPlayed, marksAtTick,
       phase: state.phase,
       visions, returnEnding,
       loops: (() => {

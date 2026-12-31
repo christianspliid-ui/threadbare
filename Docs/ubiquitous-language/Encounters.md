@@ -544,6 +544,16 @@ One of the two places a step of a held mortal's story has for a card that costs 
 
 ---
 
+### Trade card
+
+**Aliases:** trade, bold card, `TRADE_JOBS`, `HAND_ALWAYS_HOLDS_A_TRADE`
+**Also see:** `[[Card job]]`, `[[Dealt Hand]]`, `[[Card slot]]`
+**Status:** canonical
+
+A card that pays for its plus with something other than essence: wear on the mortal, a rival's notice, the Doom's clock, or all or nothing on the roll. Every dealt story hand holds one (a chore's hand holds none). It comes from the god's own deck when the deck has one that fits, otherwise it is one of four plain trades any god may be offered, paid from any pool. The price is a number on the card's face.
+
+---
+
 ### Deal Declaration
 
 **Aliases:** `StepDealDeclaration`, `ActionStep.deal`, the fill declaration

@@ -737,6 +737,30 @@ export const DEAL_ONE_CARD_PER_JOB: boolean = true;
 export const SCENE_HAND_MAX: number = 5;
 
 /**
+ * 2026-12-31 — every dealt story hand holds one card that trades something for its plus
+ * (`TRADE_JOBS`). Measured before: the five trade cards were dealt once in about 710
+ * slots, so "pick the biggest plus" was the whole decision. Off: hands as before.
+ */
+export const HAND_ALWAYS_HOLDS_A_TRADE = true;
+/** The jobs that pay for their plus with something other than essence. */
+/**
+ * A favor owed (`debt`) is not here yet: nothing brings the favor back as a scene, so it
+ * has no price a player meets. Put it back when a favor called in is a scene.
+ */
+export const TRADE_JOBS: readonly string[] = ['wear', 'loud', 'doom', 'swing'];
+/**
+ * The trades any god is offered when its own deck holds none that fits: the four plain
+ * signature trades. Never a hunger's own card or an attunement card. Which one a step
+ * gets is fixed by the step (no dice), so the same scene always offers the same trade.
+ */
+export const TRADE_LIBRARY_FILL: readonly string[] = [
+  'card.undertow.signature.darkness',
+  'card.heavy_hand.signature.force',
+  'card.bargain.signature.entropy',
+  'card.gambit.signature.chaos',
+];
+
+/**
  * A scene's own cards obey "one card per job" too, for the plainest job: of the
  * cards a step wrote itself that only raise the odds, the hand keeps one (the god's
  * own sphere first) and the dealer fills the freed places from the deck, one job

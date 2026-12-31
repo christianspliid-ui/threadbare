@@ -2179,6 +2179,11 @@ export interface StepDealDeclaration {
    * sign the step wants an authored hand, which is still legal.
    */
   readonly exclude?: readonly NudgeCardTypeId[];
+  /**
+   * 2026-12-31 — this hand is never given the one trade card every story hand holds
+   * (`HAND_ALWAYS_HOLDS_A_TRADE`). Stamped on chores, whose losses wear nobody.
+   */
+  readonly noTrade?: boolean;
 }
 
 export interface ActionStep {
