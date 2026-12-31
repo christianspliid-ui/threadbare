@@ -461,6 +461,22 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "the goal beside the Doom",
+      "date": "2026-12-31",
+      "commit": "2d4015b",
+      "changed": [
+        "One goal sits beside the Doom in the top bar: a way to win, its count (\"4/18\") and a second bar on the Doom's own scale, amber when the Doom is ahead.",
+        "A loss on good odds counts its chance out: \"It stood at 92 in 100, and this was one of the other 8.\"",
+        "When a rival harms a place you hold, the stop's button plays the answering card there or walks the god to it."
+      ],
+      "aimed": [
+        "agent-verdict",
+        "win-paths"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
