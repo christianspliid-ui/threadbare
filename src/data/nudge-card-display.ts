@@ -111,6 +111,32 @@ export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { read
 };
 
 /**
+ * What a card puts at stake, in a few words on its face, keyed by job. A card that only
+ * raises the odds has its "+N" and needs none; a card with a plus and a price (loud, Doom,
+ * wear) shows both. Written 2026-12-29: three of the six cards a
+ * starter hand deals (Soft Landing, Sudden Urge, a mercy) showed a picture, a price and
+ * nothing else, so the only readable choice was the biggest plus. `CARDS_SHOW_THEIR_STAKE`
+ * turns the tags off.
+ */
+export const CARDS_SHOW_THEIR_STAKE = true;
+export const CARD_JOB_STAKE_TAGS: Readonly<Partial<Record<CardJob, string>>> = {
+  floor: 'No loss this step',
+  spare: 'No disaster',
+  swing: 'All or nothing',
+  loud: 'Rivals notice',
+  quiet: 'Rivals notice less',
+  doom: 'Doom comes sooner',
+  wear: 'Wears on them',
+  debt: 'Owes a favor',
+  knowledge: 'Learns a secret',
+  gift: 'Leaves a keepsake',
+  heal: 'Heals a hurt',
+  drive: 'Changes what they do next',
+  omen: 'Changes what comes next',
+  mark: 'Comes back later',
+};
+
+/**
  * The picture a card wears when its scene gave it none: one per job, from the
  * generic card pictures (`public/concept-art/nudge/`). A hand holds one card per
  * job, so no two dealt cards share a picture. A card with its own `imageTag` keeps it.
