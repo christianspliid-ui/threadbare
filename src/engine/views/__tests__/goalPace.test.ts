@@ -2,9 +2,15 @@
  * The goal beside the Doom (`selectGoalPace`): one way, its count, and whether it is ahead
  * of the Doom on the Doom's own scale.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// The ways are measured live from the world; here the reading is the one the state carries.
+vi.mock('../../winPaths', async (orig) => ({
+  ...(await orig<typeof import('../../winPaths')>()),
+  measureWinPaths: (state: { mandateState?: { winPaths?: unknown[] } }) => state.mandateState?.winPaths ?? [],
+}));
 import { selectGoalPace } from '../subjects/godSheet';
-import { GOAL_PACE_DEFAULT_WAY, GOAL_PACE_SWITCH_MARGIN } from '../../../data/win-path-content';
+import { GOAL_PACE_DEFAULT_WAY, GOAL_PACE_SWITCH_MARGIN, goalPaceNeededLine } from '../../../data/win-path-content';
 import type { GameState } from '../../../types/gameState';
 
 function stateWith(legend: number, dominion: number, doom: number, spheres = 0): GameState {
@@ -41,10 +47,11 @@ describe('the goal beside the Doom', () => {
     expect(selectGoalPace(stateWith(0.5, 0, 0.51))?.pace).toBe('behind');
   });
 
-  it('never shows a way behind the Doom while another way is ahead of it', () => {
-    // Legend 38%, Dominion 45%, Doom 40%: the omen is held on Dominion, so the strip shows it.
+  it('judges the verdict on the fullest way, as the omen does, without renaming the goal', () => {
+    // Legend 38%, Dominion 45%, Doom 40%: the omen is held on Dominion, so the verdict is
+    // "ahead", and the way named does not change for a lead under the margin.
     const pace = selectGoalPace(stateWith(0.38, 0.45, 0.4));
-    expect(pace?.id).toBe('dominion');
+    expect(pace?.id).toBe('legend');
     expect(pace?.pace).toBe('ahead');
   });
 
@@ -52,6 +59,13 @@ describe('the goal beside the Doom', () => {
     const pace = selectGoalPace(stateWith(0.5, 0, 0.3));
     expect(pace?.marks).toEqual([0.4, 0.6, 0.8]);
     expect(pace?.hover).toContain('9 more stories to win.');
-    expect(pace?.hover).toContain('before the Doom fills its own');
+    expect(pace?.hover).toContain('Any one of four ways wins the age');
+  });
+
+  it('says the pace the count still needs, in days', () => {
+    expect(goalPaceNeededLine(14, 23)).toBe('That is one every 1.6 days until the Doom lands.');
+    expect(goalPaceNeededLine(18, 9)).toBe('That is 2 a day until the Doom lands.');
+    expect(goalPaceNeededLine(0, 9)).toBe('');
+    expect(goalPaceNeededLine(5, null)).toBe('');
   });
 });

@@ -46,7 +46,7 @@ const doomState: DoomClockState = {
 
 const way = (over: Partial<MandateRowView['paths'][number]>): MandateRowView['paths'][number] => ({
   id: 'legend', name: 'Legend', counts: 'Stories.', rule: 'One for each story.', icon: 'way-legend', progress: 0.2,
-  barFill: 0.2, reading: '3/15', needs: '12 more stories to win.', won: false, lead: false, gains: [], ...over,
+  barFill: 0.2, reading: '3/15', needs: '12 more stories to win.', won: false, lead: false, gains: [], left: 12, ...over,
 });
 
 // 2026-12-27 — the opened block is the four ways to win. The forecast moved off the block's
