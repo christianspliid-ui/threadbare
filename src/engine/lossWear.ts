@@ -51,14 +51,19 @@ export const LOSS_WEAR_PER_LOSS = 0.2;
 export const CHORES_WEAR_MORTALS = false;
 /** Wear a critical loss adds. */
 export const LOSS_WEAR_PER_GRAVE_LOSS = 0.3;
-/** Wear a won scene lifts: a quarter of what an ordinary loss costs. It was the whole of it (0.15), so a
+/** Wear a won scene lifts: half of what an ordinary loss costs. It was the whole of it (0.15), then a quarter (0.05): a
  * win and a loss evened out; in the one-year age a mortal has 5 to 15 stories and wins two of three, and
- * no run of losses ever mounted (1 mortal lost of 18, six simulated games, 2026-12-22). */
-export const LOSS_WEAR_HEAL_PER_WIN = 0.05;
-/** Share of the bar a won scene gives back: two-thirds of what an ordinary loss takes, so a mixed run holds
+ * no run of losses ever mounted (1 mortal lost of 18, six simulated games, 2026-12-22).
+ * Half of it since 2026-12-31 (0.05 to 0.1, with `LOSS_WIN_RESTORES_QUINTESSENCE`): under the two-card
+ * limit a player wins about six stories in ten, and at a quarter wear only piled up. Twelve played
+ * ages (`tune:reading --seeds 42,99,7,1,2,3` and `4,5,6,8,9,10`, `--bound 2 --play`): 20 of 36 held
+ * mortals lost and the First in 5 ages at 0.05; 15 of 36 and the First in 1 at 0.1, the losses falling
+ * in summer and autumn. 0.13 read the same, and so did `STORY_ENDING_MAX_CHANCE` 0.75 (14 of 36). */
+export const LOSS_WEAR_HEAL_PER_WIN = 0.1;
+/** Share of the bar a won scene gives back: half of what an ordinary loss takes (see above), so a mixed run holds
  * a mortal steady and only a losing streak drains them. Dashboard worlds 42/99/7, nobody playing: at 0.15
  * no story ended by losses, at 0.10 one of nine did (a six-loss streak). */
-export const LOSS_WIN_RESTORES_QUINTESSENCE = 0.05;
+export const LOSS_WIN_RESTORES_QUINTESSENCE = 0.1;
 /** Wear that eases each tick on its own: one ordinary loss is gone after a season of rest. */
 export const LOSS_WEAR_EASE_PER_TICK = LOSS_WEAR_PER_LOSS / TICKS_PER_SEASON;
 /** Wear never quite reaches 1, so the regen ceiling is never zero. */
@@ -206,6 +211,38 @@ export function storyEndingChance(ratio: number): number {
   return STORY_ENDING_MAX_CHANCE * (1 - clamp01(ratio) / STORY_ENDING_BELOW_RATIO);
 }
 
+/**
+ * A whole mortal cannot be ended by one lost story: the rule this file was tuned to ("the
+ * second loss a mortal carries is the first that can end the story"). Whole means wear
+ * under `WHOLE_MORTAL_WEAR_BELOW` and a bar at or above `STORY_ENDING_BELOW_RATIO`. Before, a bar a few points
+ * short of full (a win at a cost, a fight's blow) put the first loss just under the line:
+ * a played age lost the First on day 4 to a roll of 1 in 100 on her first lost story.
+ * `false` restores that.
+ */
+export const WHOLE_MORTALS_SURVIVE_A_LOSS: boolean = true;
+/** Wear under this counts as none: the last sliver of an old loss easing away (half a win's mend). */
+export const WHOLE_MORTAL_WEAR_BELOW = 0.05;
+
+/**
+ * The chance that a loss ends this mortal's story: the one sum the roll, the rail and the
+ * cards' prices read. `before` is the mortal before the loss lands.
+ */
+export function endingChanceOnLoss(
+  before: { readonly wear: number; readonly ratio: number },
+  ratioAfter: number,
+  isFirst: boolean,
+): number {
+  if (WHOLE_MORTALS_SURVIVE_A_LOSS && before.wear < WHOLE_MORTAL_WEAR_BELOW && before.ratio >= STORY_ENDING_BELOW_RATIO) return 0;
+  return storyEndingChance(ratioAfter) * (isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1);
+}
+
+/** What `endingChanceOnLoss` needs of a mortal as she stands. */
+function standing(node: { properties: Record<string, unknown> }): { wear: number; ratio: number } {
+  const max = (node.properties.quintessenceMax ?? QUINTESSENCE_MAX_DEFAULT) as number;
+  const q = (node.properties.quintessence ?? QUINTESSENCE_DEFAULT) as number;
+  return { wear: lossWearOf(node), ratio: clamp01(q / (max > 0 ? max : 1)) };
+}
+
 /** The wear this mortal carries, 0–1. */
 export function lossWearOf(node: { properties: Record<string, unknown> } | undefined): number {
   const w = node?.properties?.[LOSS_WEAR_PROPERTY];
@@ -310,11 +347,10 @@ export function cardWearEndingPoints(state: GameState, actorId: string, wear: nu
     if (!LOSS_WEARS_MORTALS || !isHeldMortal(state, actorId)) return null;
     const node = state.graph.getNode(actorId)!;
     const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
-    const mult = isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1;
-    const plain = storyEndingChance(lossLanding(state, node, isFirst).ratioAfter) * mult;
+    const plain = endingChanceOnLoss(standing(node), lossLanding(state, node, isFirst).ratioAfter, isFirst);
     const worn = cardWearLanding(node, isFirst, wear);
     const wornNode = { id: node.id, properties: { ...node.properties, [LOSS_WEAR_PROPERTY]: worn.wearAfter, quintessence: worn.qAfter } };
-    const after = storyEndingChance(lossLanding(state, wornNode, isFirst).ratioAfter) * mult;
+    const after = endingChanceOnLoss(standing(wornNode), lossLanding(state, wornNode, isFirst).ratioAfter, isFirst);
     return Math.max(0, Math.round((after - plain) * 100));
   } catch {
     return null;
@@ -344,7 +380,7 @@ export function storyRiskOf(state: GameState, actorId: string): StoryRisk | null
     const { ratioAfter } = lossLanding(state, node, isFirst);
     return {
       ratio: clamp01(getQuintessenceRatio(node)),
-      nextLossChance: storyEndingChance(ratioAfter) * (isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1),
+      nextLossChance: endingChanceOnLoss(standing(node), ratioAfter, isFirst),
       isFirst,
     };
   } catch {
@@ -425,7 +461,8 @@ export function applyLossWear(
       properties: { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: qAfter },
     });
 
-    const chance = storyEndingChance(ratioAfter) * (isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1);
+    // As she stood before the loss, not what the loss just wrote.
+    const chance = endingChanceOnLoss({ wear: wearBefore, ratio: clamp01(q / (max > 0 ? max : 1)) }, ratioAfter, isFirst);
     const roll = storyEndingRoll(Number(state.seed ?? 0), action.actionId, args.tick);
     emitTrace({
       tick: args.tick,

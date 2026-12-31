@@ -494,6 +494,22 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "fewer mortals lost",
+      "date": "2026-12-31",
+      "commit": "pending",
+      "changed": [
+        "A won story mends half of what a lost one wears (it was a quarter), so a mortal who wins more than she loses holds steady.",
+        "A mortal who is whole cannot be ended by a single lost story; the First once died on day 4 to a 1 in 100 roll on her first loss.",
+        "Twelve played ages: 15 of 36 held mortals lost and the First in 1 age, against 20 of 36 and 5 before."
+      ],
+      "aimed": [
+        "first-alive",
+        "held-keep-story"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
