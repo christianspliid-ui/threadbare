@@ -28,6 +28,8 @@ const EVAL_AGENT_VERDICT = 3;
 // arrive because of who she is or what she did: her own thread, a sequel, her work. A guess.
 const EVAL_FIRST_OWN_SHARE = 0.4;
 const EVAL_NAMED_CAST_SHARE = 0.7;
+// People cast in a held mortal's scenes who are seen in a second one. A guess: one in three.
+const EVAL_PEOPLE_RETURN_SHARE = 0.33;
 const EVAL_PROMISE_KEPT_SHARE = 0.9;
 const EVAL_SEQUEL_RETURN_SHARE = 0.8;
 const EVAL_CARDS_CAST_SHARE = 0.5;
@@ -94,6 +96,8 @@ function computeEvals(D) {
   }
   const drawn = sum(played().map(p => p.castScenes?.drawn ?? 0));
   if (drawn) { const named = 1 - sum(played().map(p => p.castScenes?.drawnNobodyBound ?? 0)) / drawn; add('stories', 'scenes-named-cast', 'Scenes that open with a named person in them', pct(named), `at least ${pct(EVAL_NAMED_CAST_SHARE)}`, named >= EVAL_NAMED_CAST_SHARE, 'player'); }
+  const castPeople = sum(played().map(p => p.heldCast?.people ?? 0));
+  if (castPeople) { const back = sum(played().map(p => p.heldCast?.returning ?? 0)) / castPeople; add('stories', 'people-return', "People in your mortals' scenes who are seen again", `${pct(back)} (${num(sum(played().map(p => p.heldCast?.returning ?? 0)))} of ${num(castPeople)})`, `at least ${pct(EVAL_PEOPLE_RETURN_SHARE)}`, back >= EVAL_PEOPLE_RETURN_SHARE, 'player'); }
 
   // Cool failures
   const loss = D.content?.scenes?.loss;

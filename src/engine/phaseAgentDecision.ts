@@ -2653,6 +2653,7 @@ export function phaseAgentDecision(
                 // binding un-ledgered (THR-1305 moved it out of here so the debug
                 // tools and the CLI share one copy of that rule).
                 buildEncounterBinderContext(runtime, state, agentId),
+                agentId,
               );
               const gateInit = initializeClearanceGates(
                 nextClearanceGateStates,

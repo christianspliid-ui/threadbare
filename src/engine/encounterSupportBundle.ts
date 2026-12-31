@@ -22,6 +22,8 @@ import { isAgentGone } from './groups/groupQueries';
 import { isMonster } from './monsters/isMonster';
 import { hexDistance, type HexPosition } from './delivery';
 import { resolveToParentLocation } from './sublocationShape';
+import { pickCulturalName } from '../data/culture-name-pools';
+import type { CultureIdentity, CulturePhoneticSignature } from '../types/culture';
 
 const PERMANENT_SUBLOCATION_PERSISTENCE: SublocationPersistence = { type: 'permanent' };
 
@@ -353,6 +355,190 @@ export function materializeWalkOnActor(
   return spec.nodeId;
 }
 
+// ─── The people of a held mortal's scenes (agent round 19, goal 1 of NEXT.md) ─────────────
+//
+// One played age cast 14 people into the held mortals' scenes and none was seen twice,
+// though 10 of 15 scenes were in a place she had already had one and the same roles were
+// asked for again (elder, neighbour, bystander four times each). Two causes: a `pre-seeded`
+// role that found nobody stayed empty, and a walk-on was one per template, so each scene
+// in a village minted its own elder. For a scene whose actor is held by a thread, a role
+// is now one person per place: found anywhere in the place, else made once and kept, with
+// a name from the place's culture instead of "the Elder".
+
+/** A held mortal's scenes share one person per role per place, and an empty role is filled. */
+export const HELD_SCENES_SHARE_THEIR_PEOPLE: boolean = true;
+/** How many holders of one role a place keeps for held mortals' scenes (a second slot, a successor to the dead). */
+export const PLACE_ROLE_HOLDERS_MAX = 4;
+
+/**
+ * Roles that are the same standing in a town under different scene authors' words. A town
+ * has one elder whichever scene asks; a role not listed is its own family.
+ */
+export const PLACE_ROLE_FAMILIES: Readonly<Record<string, string>> = {
+  'settlement elder': 'village_elder',
+  harvest_elder: 'village_elder',
+  market_trader: 'merchant',
+  'grain merchant': 'merchant',
+  healer: 'town_healer',
+  watch_sergeant: 'town_watch',
+  watch_officer: 'town_watch',
+  gate_sentry: 'town_watch',
+  night_clerk: 'town_clerk',
+  record_keeper: 'town_clerk',
+  'manor steward': 'steward',
+  house_steward: 'steward',
+  ts_celebrant: 'shrine_celebrant',
+  ts_acolyte: 'shrine_attendant',
+};
+
+/**
+ * Roles anyone in town can stand in: the crowd, the neighbour, the one waiting. In a held
+ * mortal's scene they are filled by a face she has already met here when there is one,
+ * so the smith she bargained with is the bystander at the next scene.
+ */
+export const ANYONE_ROLES: ReadonlySet<string> = new Set([
+  'village_bystander', 'village_neighbor', 'witness', 'first_witness', 'social_onlooker',
+  'waiting_supplicant', 'tavern_regular',
+]);
+
+/**
+ * The standings a town keeps: one named person each, whichever scene asks. Everything not
+ * listed (kin such as the pilgrim's father, travellers, challengers, a person in danger,
+ * a bandit captain, a part written for one scene) is cast as before: sharing those by place
+ * would give two mortals one father and bring the same stranger to town each time.
+ */
+export const PLACE_STANDINGS: ReadonlySet<string> = new Set([
+  'village_elder', 'town_watch', 'town_clerk', 'assize_clerk', 'town_healer', 'steward', 'merchant',
+  'forge-master', 'reeve', 'tavern_keeper', 'store_keeper', 'shrine_celebrant', 'shrine_attendant',
+  'hedge_priest', 'ferryman', 'bridge_toll_keeper', 'wayside_keeper', 'guild_warden', 'lodge_master',
+  'toll_master', 'mint_master', 'works_foreman', 'head_herdsman', 'rite_keeper', 'roof_keeper',
+]);
+
+/** A role a held mortal's scene shares by place: a standing (by family) or a crowd role. */
+export function isPlaceSharedRole(supportRole: string): boolean {
+  return ANYONE_ROLES.has(supportRole) || PLACE_STANDINGS.has(placeRoleFamily(supportRole) ?? '');
+}
+
+export function placeRoleFamily(supportRole: string | undefined): string | undefined {
+  if (supportRole === undefined) return undefined;
+  return PLACE_ROLE_FAMILIES[supportRole] ?? supportRole;
+}
+
+/** Held by the player's god: the same test as {@link heldMortalIds}, so a rival's mortal makes no place people. */
+function isHeldByThread(state: GameState, actorId: string | undefined): boolean {
+  if (!actorId || !state.ascendantId) return false;
+  try {
+    return state.graph.getOutgoingEdges(state.ascendantId, 'thread').some(e => e.target === actorId);
+  } catch {
+    return false;
+  }
+}
+
+function circleRng(seed: number, key: string): () => number {
+  let h = seed | 0;
+  for (let i = 0; i < key.length; i++) h = (Math.imul(31, h) + key.charCodeAt(i)) | 0;
+  let x = h | 0;
+  return () => {
+    x = (x + 0x6d2b79f5) | 0;
+    let t = Math.imul(x ^ (x >>> 15), 1 | x);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** "the Elder", "Village Elder", "Town Watch": a job, not a name. It shares a word with the role or starts with "the". */
+export function isRoleTitle(name: string, spec: Pick<EncounterSupportActorSpec, 'supportRole' | 'spawnNpcRole'>): boolean {
+  if (/^(the|a|an)\s/i.test(name)) return true;
+  const roleWords = new Set(`${spec.supportRole} ${spec.spawnNpcRole ?? ''}`.toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2));
+  return name.toLowerCase().split(/[^a-z]+/).some(w => roleWords.has(w));
+}
+
+/** A proper name for a person of this place; an authored proper name is kept while nobody else in the world bears it. */
+function placePersonName(state: GameState, placeId: string, nodeId: string, spec: EncounterSupportActorSpec): string {
+  const used = new Set<string>();
+  for (const node of state.graph.getNodesByType('actor')) used.add(node.name);
+  const authored = spec.spawnName;
+  if (authored && !isRoleTitle(authored, spec) && !used.has(authored)) return authored;
+  const cultureId = getLocationCultureId(state, placeId);
+  const culture = cultureId ? state.graph.getNode(cultureId) : undefined;
+  const identity = culture?.properties?.cultureIdentity as CultureIdentity | undefined;
+  const signature = culture?.properties?.culturePhoneticSignature as CulturePhoneticSignature | undefined;
+  return pickCulturalName(
+    identity?.foundationBias ?? '',
+    identity?.veneratedSpheres?.[0] ?? '',
+    circleRng(state.seed, nodeId),
+    used,
+    signature,
+    cultureId ?? undefined,
+    state.tick,
+  );
+}
+
+/**
+ * The holder of `spec.supportRole` in this place for a held mortal's scene: someone living
+ * anywhere in the place who already holds the role, else the place's own holder, made once.
+ * Null leaves the caller on its usual path.
+ */
+function resolvePlaceRoleHolder(
+  state: GameState,
+  templateId: string,
+  anchorLocationId: string,
+  placementId: string,
+  spec: EncounterSupportActorSpec,
+  alreadyCast: ReadonlySet<string>,
+  /** The families the scene's other roles ask for: a crowd role never takes the scene's own clerk. */
+  wantedElsewhere: ReadonlySet<string> = new Set(),
+): { nodeId: string; reused: boolean } | null {
+  if (!isPlaceSharedRole(spec.supportRole)) return null;
+  const placeId = normalizeAnchorLocationId(state, anchorLocationId);
+  const held = heldMortalIds(state);
+  const usable = (node: { id: string; properties: Record<string, unknown> } | undefined): boolean =>
+    !!node && node.properties.actorType === 'individual' && !isAgentGone(node as never) && !isMonster(node as never)
+    && !held.has(node.id) && !alreadyCast.has(node.id);
+
+  const family = placeRoleFamily(spec.supportRole)!;
+  // The caller searched the placement for the exact role; the family may still be there.
+  const nodes = [...new Set([placementId, placeId, ...getSublocationsAt(state.graph, placeId).map(n => n.id)])];
+  for (const at of nodes) {
+    const found = getAllActorsAtLocation(state.graph, at)
+      .find(node => usable(node) && placeRoleFamily(node.properties.encounterSupportRole as string | undefined) === family);
+    if (found) return { nodeId: found.id, reused: true };
+  }
+
+  if (ANYONE_ROLES.has(spec.supportRole)) {
+    const known = nodes
+      .flatMap(at => getAllActorsAtLocation(state.graph, at))
+      .filter(node => usable(node) && node.properties.placeRoleHolder === true
+        && !wantedElsewhere.has(String(node.properties.encounterSupportRole)))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    if (known.length > 0) {
+      // Which familiar face: fixed by the scene and the role, so a replay casts the same one.
+      const pick = Math.floor(circleRng(state.seed, `${templateId}|${placeId}|${spec.key}`)() * known.length);
+      return { nodeId: known[pick].id, reused: true };
+    }
+  }
+
+  for (let n = 0; n < PLACE_ROLE_HOLDERS_MAX; n++) {
+    const nodeId = `enc_place_role_${placeId}_${family}_${n}`;
+    const existing = state.graph.getNode(nodeId);
+    if (existing) {
+      if (usable(existing)) return { nodeId, reused: true };
+      continue; // dead, gone or already in this scene: the next holder
+    }
+    materializeWalkOnActor(state, anchorLocationId, placementId, {
+      nodeId,
+      name: placePersonName(state, placeId, nodeId, spec),
+      npcRole: spec.spawnNpcRole,
+      supportRole: family,
+      factionDefId: spec.factionDefId,
+      generatedBy: 'encounter_support_bundle',
+      extraProperties: { encounterSupportKey: spec.key, encounterTemplateId: templateId, placeRoleHolder: true, ...(spec.spawnName && isRoleTitle(spec.spawnName, spec) ? { roleTitle: spec.spawnName } : {}) },
+    });
+    return { nodeId, reused: false };
+  }
+  return null;
+}
+
 function materializeActorSupport(
   state: GameState,
   templateId: string,
@@ -380,7 +566,7 @@ function resolveActorSupport(
   anchorLocationId: string,
   bindings: Map<string, EncounterSupportBinding>,
   spec: EncounterSupportActorSpec,
-  options: { allowMaterializePreseeded?: boolean } = {},
+  options: { allowMaterializePreseeded?: boolean; forActorId?: string; bundleFamilies?: ReadonlySet<string> } = {},
 ): EncounterSupportBinding | null {
   const placementId = spec.preferredLocationKey
     ? bindings.get(spec.preferredLocationKey)?.nodeId
@@ -404,6 +590,17 @@ function resolveActorSupport(
   // not mint a monster (`createNamedElite` owns creation); an unmatched key stays
   // unbound, and the fight that names it ends `no_opponent`.
   if (spec.matchProperty) return null;
+
+  if (HELD_SCENES_SHARE_THEIR_PEOPLE && spec.persistence !== 'scene-only' && isHeldByThread(state, options.forActorId)) {
+    try {
+      const holder = resolvePlaceRoleHolder(state, templateId, anchorLocationId, placementId, spec, boundActorIds(bindings), options.bundleFamilies);
+      if (holder) {
+        return { key: spec.key, nodeId: holder.nodeId, kind: spec.kind, delivery: spec.delivery, persistence: spec.persistence, reused: holder.reused };
+      }
+    } catch {
+      // Fail-soft: the usual path below.
+    }
+  }
 
   if (spec.delivery !== 'lazy-materialize-on-trigger' && !(options.allowMaterializePreseeded && spec.delivery === 'pre-seeded')) {
     return null;
@@ -662,7 +859,7 @@ function prepareEncounterSupportBundleInternal(
   template: UnifiedActionTemplate,
   targetId: string,
   fallbackLocationId?: string,
-  options: { allowMaterializePreseeded?: boolean; binder?: EncounterBinderContext } = {},
+  options: { allowMaterializePreseeded?: boolean; binder?: EncounterBinderContext; forActorId?: string } = {},
 ): PreparedEncounterSupportBundleResult {
   if (!template.supportBundle || template.supportBundle.length === 0) {
     const anchorLocationId = resolveAnchorLocationId(state, targetId, fallbackLocationId);
@@ -696,6 +893,12 @@ function prepareEncounterSupportBundleInternal(
   // fail-soft, and the reason the golden test can assert byte-identity by simply
   // omitting the context.
   const useBinder = template.useScoredBinder === true && options.binder !== undefined;
+  const legacyOptions = {
+    ...options,
+    bundleFamilies: new Set(template.supportBundle
+      .filter(spec => spec.kind === 'actor' && !ANYONE_ROLES.has(spec.supportRole))
+      .map(spec => placeRoleFamily((spec as EncounterSupportActorSpec).supportRole)!)),
+  };
 
   for (const spec of template.supportBundle) {
     if (spec.delivery === 'blocked-primitive') continue;
@@ -713,10 +916,10 @@ function prepareEncounterSupportBundleInternal(
       // the legacy path, so an opted-in template never resolves *worse* than an
       // un-migrated one (NFP #4) without letting the fallback overrule a real verdict.
       else if (routed.outcome === 'no_answer') {
-        binding = resolveActorSupport(state, template.id, anchorLocationId, bindings, spec, options);
+        binding = resolveActorSupport(state, template.id, anchorLocationId, bindings, spec, legacyOptions);
       }
     } else {
-      binding = resolveActorSupport(state, template.id, anchorLocationId, bindings, spec, options);
+      binding = resolveActorSupport(state, template.id, anchorLocationId, bindings, spec, legacyOptions);
     }
     if (binding) bindings.set(spec.key, binding);
     else unresolved.push(spec);
@@ -744,9 +947,11 @@ export function prepareEncounterSupportBundle(
   targetId: string,
   fallbackLocationId?: string,
   binder?: EncounterBinderContext,
+  /** Whose scene this is. A held mortal's scene shares its people by place (`HELD_SCENES_SHARE_THEIR_PEOPLE`). */
+  forActorId?: string,
 ): EncounterSupportBinding[] {
   return prepareEncounterSupportBundleInternal(
-    state, template, targetId, fallbackLocationId, { binder },
+    state, template, targetId, fallbackLocationId, { binder, forActorId: forActorId ?? binder?.actorId },
   ).bindings;
 }
 
@@ -761,5 +966,6 @@ export function prepareEncounterSupportBundleForContext(
   return prepareEncounterSupportBundleInternal(state, template, targetId, fallbackLocationId, {
     allowMaterializePreseeded: true,
     binder,
+    forActorId: binder?.actorId,
   });
 }
