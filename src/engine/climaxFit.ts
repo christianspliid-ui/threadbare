@@ -32,6 +32,8 @@ import {
   NUDGE_ESSENCE_COST_SCALE,
 } from '../data/nudge-constants';
 import { getUnifiedTemplateById } from '../data/unified-action-templates';
+import { HELD_FLOOR_LIFTS_EVERY_STORY, HELD_STORY_WORST_STEP_FLOOR } from '../data/loop-shape';
+import { heldOnAsksYou, stepKeepsOwnNumbers } from './godsHandWeight';
 import { actionGodPaid, resolveStepDefinition } from './unifiedActionLifecycle';
 import { computeBaseStepForecast } from './views/stage/baseStepForecast';
 import { collectHeldTraitIds, resolveTraitVariants } from './encounters/nudges';
@@ -39,6 +41,24 @@ import { composeDealtStepFromState } from './encounters/dealHand';
 import { emitTrace } from './traceBuffer';
 import { APOTHEOSIS_ENCOUNTER_TEMPLATE_ID } from '../data/aspect-content';
 import type { ThreadEdgeProperties } from '../types/influence';
+
+/**
+ * Does the held-story floor lift this step (`HELD_FLOOR_LIFTS_EVERY_STORY`)? Keyed like the
+ * held-story rise: a story (not a chore) of a mortal held on "Asks you", on a step that offers a
+ * hand, not a fight and not a step that keeps its own numbers or its own fit.
+ */
+export function heldFloorApplies(
+  state: Pick<GameState, 'graph'>,
+  action: Pick<UnifiedAction, 'actorId'>,
+  template: Pick<UnifiedActionTemplate, 'routine'>,
+  step: ActionStep | undefined,
+): boolean {
+  if (!HELD_FLOOR_LIFTS_EVERY_STORY || HELD_STORY_WORST_STEP_FLOOR <= 0 || !step) return false;
+  if (template.routine === true || step.fightRole || stepKeepsOwnNumbers(step)) return false;
+  if (step.fitBareForecast !== undefined) return false;
+  if ((step.nudges?.length ?? 0) === 0 && step.deal === undefined) return false;
+  return heldOnAsksYou(state.graph, action.actorId);
+}
 
 /** Does this step ask for a stored climax fit? */
 export function stepWantsClimaxFit(
@@ -76,7 +96,9 @@ export function computeClimaxFit(
 ): ClimaxStepFit | undefined {
   const stepIndex = action.currentStep;
   const step = resolveStepDefinition(template, stepIndex, action.choiceHistory);
-  if (!stepWantsClimaxFit(step)) return undefined;
+  const heldFloor = heldFloorApplies(state, action, template, step);
+  if (!stepWantsClimaxFit(step) && !heldFloor) return undefined;
+  const floor = step.bareFloor ?? (heldFloor ? HELD_STORY_WORST_STEP_FLOOR : undefined);
 
   const earnedSlots = step.dealEarned === 'apotheosis' && step.deal
     ? apotheosisEarnedSlots(state.chapterArchive, action.actorId)
@@ -85,7 +107,7 @@ export function computeClimaxFit(
   let fittedDifficulty = step.difficulty;
   let bareChance = Number.NaN;
   let fitted = false;
-  if (step.fitBareForecast !== undefined || step.bareFloor !== undefined) {
+  if (step.fitBareForecast !== undefined || floor !== undefined) {
     try {
       const variants = resolveTraitVariants(template, collectHeldTraitIds(state.graph, action.actorId));
       // Bisect on the Stage's own base forecast at each candidate difficulty, so every
@@ -99,7 +121,7 @@ export function computeClimaxFit(
       ).baseSummary.successProbability;
       // A floor only fits a step that stands under it; a target fits every step.
       const authoredChance = step.fitBareForecast === undefined ? chanceAt(step.difficulty) : Number.NaN;
-      const target = step.fitBareForecast ?? step.bareFloor!;
+      const target = step.fitBareForecast ?? floor!;
       const wanted = step.fitBareForecast !== undefined || authoredChance < target;
       if (wanted && chanceAt(0) >= target && chanceAt(1) <= target) {
         let lo = 0;
@@ -123,7 +145,7 @@ export function computeClimaxFit(
     }
   }
 
-  return { stepIndex, fittedDifficulty, bareChance, fitted, earnedSlots };
+  return { stepIndex, fittedDifficulty, bareChance, fitted, earnedSlots, ...(heldFloor && step.bareFloor === undefined ? { heldFloor: true } : {}) };
 }
 
 /** The Apotheosis's hand on entry, for the `apotheosis.hand_built` trace. */
@@ -186,7 +208,16 @@ export function ensureClimaxFits(
   let changed = false;
   const next = actions.map((action) => {
     if (action.resolved) return action;
-    if (action.climaxFit?.stepIndex === action.currentStep) return action;
+    if (action.climaxFit?.stepIndex === action.currentStep) {
+      // A lift given because she waits for the god goes when she no longer does: the rise it
+      // was fitted against is read live, and the eased step without it would be a gift.
+      if (action.climaxFit.heldFloor === true && !heldOnAsksYou(state.graph, action.actorId)) {
+        changed = true;
+        const { climaxFit: _dropped, ...rest } = action;
+        return rest as UnifiedAction;
+      }
+      return action;
+    }
     try {
       const template = templates?.find((t) => t.id === action.templateId) ?? getUnifiedTemplateById(action.templateId);
       if (!template) return action;

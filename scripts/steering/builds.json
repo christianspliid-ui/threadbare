@@ -532,13 +532,13 @@
       "date": "2026-12-31",
       "commit": "a2e72a9",
       "changed": [
-        "Legend needs 24 won stories, not 18: the standard player wins 10 of 12 ages about day 20 where it was every age by day 17, and two are lost close at the Doom.",
-        "A player who pays for no card wins 3 of 12 and loses 27 of 36 mortals.",
+        "A mortal bound from the game's offer was lost in 12 of 12 ages played the way a person must; every held story step is now eased up to the odds floor, and mortals lost reads 8 of 34.",
+        "Legend needs 20 won stories (18 before; 24 for a few hours, which put it out of reach): 11 of 12 ages are won about day 22, by Legend or the First's Apotheosis.",
         "A bound mortal can hold two places by a stance, not any number: one took a ruin a tick and won the age by Dominion on day 2."
       ],
       "aimed": [
-        "win-paths",
-        "mandate-hands-off"
+        "held-keep-story",
+        "win-paths"
       ],
       "said": null,
       "verdict": null

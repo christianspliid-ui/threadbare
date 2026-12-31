@@ -28,7 +28,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 
 ## How it connects
 
-- **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (in the circle a priced card counts more) and the cards. A held mortal's story is made harder before cards, so a card saves it, but she passes by a story with a step she would win less than `HELD_STORY_WORST_STEP_FLOOR` of the time before cards. Any of these changes how many mortals a game loses.
+- **Odds** come from the mortal (the step's Reach tests her capability), the place (held ground eases it), the god's position (in the circle a priced card counts more) and the cards. A held mortal's story is made harder before cards, so a card saves it, and a step under `HELD_STORY_WORST_STEP_FLOOR` before cards is passed by or eased up to it (`HELD_FLOOR_LIFTS_EVERY_STORY`). Any of these changes how many mortals a game loses.
 - **Checkable:** a roll's needle has its numbers in the hover; at the ceiling a paid odds-only card is greyed (`oddsCardAtCeiling`; not one that leans, reveals or grants).
 - **Cards cost essence.** Price follows strength, lower in the god's own spheres. A step takes two priced cards (`stepPlayLimitFor`): which two is the choice. Side prices and gifts land that step (`CARDS_PAY_ON_THEIR_STEP`).
 - **The hand** is at most five picture cards, one per job, its stake on its face, dealt from the god's deck plus the scene's own cards plus two for the kind of moment. One is always a trade (`HAND_ALWAYS_HOLDS_A_TRADE`): wear, notice, Doom or all or nothing, deck or not.
@@ -55,7 +55,7 @@ The core decision of the game. A held mortal reaches a moment; the player reads 
 - Hand: `STEP_PLAY_LIMIT`, `SCENE_HAND_MAX`, `DEAL_ONE_CARD_PER_JOB`, `AUTHORED_ONE_ODDS_CARD`, `DEAL_MOMENT_CARDS_MAX`, `ODDS_CARD_AT_CEILING_NOT_SOLD`; jobs in `src/engine/encounters/cardJob.ts`.
 - Price: `NUDGE_ESSENCE_COST_SCALE`, `SPHERE_DISCOUNT`.
 - Deck: `SMALL_STARTER_DECK`, `CARD_OFFER_SIZE`, `CARD_OFFER_MIN_TICKS_APART`.
-- Loss: `FINAL_STEP_FAILURE_LOSES`. Work scenes: `WORK_SCENE_BARE_FLOOR`.
+- Loss: `FINAL_STEP_FAILURE_LOSES`.
 - Fit: `REPUTATION_FIT_ENABLED`, `RENOWNED_SCENE_NAME_LEVEL`, `NAME_SCENE_MIN_TICKS_APART` (`src/data/name-scene-content.ts`), and the names' price `REPUTATION_LEVEL_1_THRESHOLD`.
 
 ## How it is measured
