@@ -89,7 +89,7 @@ import {
 import { applyAgentDecidedBranches } from './encounters/branchDecision';
 import { applyLossMark, planLossMark } from './lossMark';
 import { settleEnemyReturn } from './enemyReturns';
-import { applyLossWear, isHeldMortal } from './lossWear';
+import { applyLossWear, applyCardWear, isHeldMortal } from './lossWear';
 import { offerCardsForWonStory } from './cardDeck';
 import { computeCapability, computeCapabilityWithRawBonus } from './domainCapability';
 import { getAscendantDomainAffinities } from './ascendant';
@@ -4200,6 +4200,10 @@ function withResolvedAftermathSummary(
       : null) ?? vagueLossRow;
     // 2026-12-09 — a won return of an old enemy ends the feud and says so.
     const settledRow = world ? settleEnemyReturn(world.state, finalAction, currentActorName) : null;
+    // 2026-12-31 — the last hand's wear lands before the ending roll, so the card's
+    // "Story ends +N if lost" is the roll's own number.
+    const lastHandWear = world ? committedHandWear(world.state, finalAction, template) : 0;
+    const cardWearApplied = lastHandWear > 0 && world ? applyCardWear(world.state, finalAction.actorId, lastHandWear) : false;
     // 2026-12-10 — losses wear a held mortal down, and near nothing one can end their story.
     const wear = world
       ? applyLossWear(world.state, finalAction, template.reach, { actorName: currentActorName, sceneName: title, tick: world.tick })
@@ -4250,9 +4254,25 @@ function withResolvedAftermathSummary(
     finalAction = {
       ...finalAction,
       aftermathSummary: finalSummary,
+      ...(cardWearApplied ? { cardWearApplied: true as const } : {}),
     };
   }
   return finalAction;
+}
+
+/** Wear asked by the cards committed to the action's current (last) step. Fail-soft: 0. */
+function committedHandWear(state: GameState, action: UnifiedAction, template: UnifiedActionTemplate): number {
+  try {
+    if (!action.activeNudges?.length) return 0;
+    const def = resolveStepDefinition(template, action.currentStep, action.choiceHistory, action.climaxFit);
+    if (!def || isActionStepBranch(def)) return 0;
+    const nudges = composeDealtStepFromState(def, state).step.nudges ?? [];
+    let total = 0;
+    for (const n of nudges) if (action.activeNudges.includes(n.id)) total += Math.max(0, n.costs?.wear ?? 0);
+    return total;
+  } catch {
+    return 0;
+  }
 }
 
 /**

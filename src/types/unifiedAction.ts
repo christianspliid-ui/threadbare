@@ -3591,6 +3591,18 @@ export interface UnifiedAction {
    */
   readonly nudgeGrantsDispatched?: boolean;
   /**
+   * 2026-12-31 — hands played on steps the story has moved past, waiting for the
+   * aftermath phase to pay their side prices and give their grants
+   * (`CARDS_PAY_ON_THEIR_STEP`). Before this a card paid out only when played on a
+   * story's last step. Cleared once dispatched.
+   */
+  readonly stepHandsPending?: readonly { readonly step: number; readonly ids: readonly string[] }[];
+  /**
+   * 2026-12-31 — the last hand's wear landed before the story's ending roll
+   * (`unifiedActionResolution`), so the dispatcher must not charge it again.
+   */
+  readonly cardWearApplied?: true;
+  /**
    * THR-636: per-resolved-step replay records — the enriched prose the player
    * saw at each step's resolution, frozen so the encounter step-navigator can
    * replay a past step without re-enriching against a moved-on world. Additive/

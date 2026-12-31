@@ -481,6 +481,13 @@ export const WEAR_CARD_WEAR = 0.1;
 export const STRIKE_SPENDS_NOTICE = true;
 
 /**
+ * 2026-12-31 — a card pays its side price and gives its grant on the step it is played
+ * on. Before, only a hand played on a story's last step paid out: a Doom, loud, wear,
+ * debt, keepsake or healing card on an earlier step moved the odds and nothing else.
+ */
+export const CARDS_PAY_ON_THEIR_STEP = true;
+
+/**
  * Forecast shift a Heavy Hand contributes — the "large boost" half of the trade.
  *
  * Deliberately above the ordinary Boost band (~0.06–0.08 across shipped cards):

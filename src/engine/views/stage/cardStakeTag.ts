@@ -24,7 +24,7 @@ import { resolveAgentRegionId } from '../../agentDetection';
  * A card's wear lands after its story's roll today, so "Story ends +N if lost" would not be
  * the roll's number. Turn on with the build that applies wear before the roll.
  */
-export const WEAR_LANDS_BEFORE_THE_ROLL = false;
+export const WEAR_LANDS_BEFORE_THE_ROLL = true;
 
 /** Days a standard age lasts, for turning Doom ticks into the days the Doom bar counts. */
 export const DOOM_AGE_DAYS = 30;

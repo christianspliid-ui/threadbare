@@ -37,6 +37,7 @@
  * | No reaction carries a moral signal    | Apply authored reactions[0]            |
  * | applyEncounterAftermathReaction throws| Caught by runRegisteredPhases; skipped |
  */
+import type { NudgeWriteRecord } from '../../types/unifiedAction';
 import type { GameState } from '../../types/gameState';
 import type { ActionStep, UnifiedAction } from '../../types/unifiedAction';
 import { isActionStepBranch } from '../../types/unifiedAction';
@@ -70,14 +71,14 @@ import { UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
  * Fail-soft: a retired template, a step index past the end, or a branch node
  * (which carries no nudges) all yield undefined and dispatch nothing.
  */
-function templateStep(action: UnifiedAction, state: GameState): Pick<ActionStep, 'nudges'> | undefined {
+function templateStep(action: UnifiedAction, state: GameState, stepIndex: number = action.currentStep): Pick<ActionStep, 'nudges'> | undefined {
   const template = UNIFIED_ACTION_TEMPLATES.find((t) => t.id === action.templateId);
-  if (!template?.steps?.[action.currentStep]) return undefined;
+  if (!template?.steps?.[stepIndex]) return undefined;
   // THR-2147 — the hand the player committed, as resolution reads it: the branch
   // variant the choice history picked, plus the dealt fill (`composeDealtStepFromState`,
   // pure and zero-PRNG). Reading the raw template step dropped every dealt card —
   // a played Balm, Cache or Kindled Ambition charged essence and never dispatched.
-  const step = resolveStepDefinition(template, action.currentStep, action.choiceHistory, action.climaxFit) as ActionStep | undefined;
+  const step = resolveStepDefinition(template, stepIndex, action.choiceHistory, action.climaxFit) as ActionStep | undefined;
   if (!step || isActionStepBranch(step)) return undefined;
   return composeDealtStepFromState(step, state).step;
 }
@@ -219,6 +220,14 @@ export function processAutonomousAftermath(state: GameState, ctx: PhaseContext):
     applied += 1;
   }
 
+  // 2026-12-31 — hands played on steps the story has moved past pay out now, on the
+  // tick their step resolved, whether or not the story is over.
+  for (const action of s.unifiedActions) {
+    if (!action.stepHandsPending?.length) continue;
+    s = dispatchStepHands(s, action, runtime);
+    applied += 1;
+  }
+
   // THR-2147 — the cards played on an encounter this phase does not choose for:
   // the god's own mortals (the First, retinue, avatars), whose reaction the player
   // picks, and any action with no authored reaction. Before this pass their cards
@@ -261,8 +270,37 @@ function dispatchCommittedCards(state: GameState, action: UnifiedAction, runtime
     ...s,
     unifiedActions: (s.unifiedActions ?? []).map((a) =>
       a.actionId === action.actionId
-        ? { ...a, nudgeGrantsDispatched: true, ...(writes ? { nudgeWrites: writes } : {}) }
+        ? { ...a, nudgeGrantsDispatched: true, ...(writes ? { nudgeWrites: [...(a.nudgeWrites ?? []), ...writes] } : {}) }
         : a),
+  };
+}
+
+/**
+ * 2026-12-31 — pay the hands of earlier steps (`stepHandsPending`), each against the
+ * step it was played on. Leaves `nudgeGrantsDispatched` alone (that is the last hand's)
+ * and appends to `nudgeWrites`, so the Aftermath still lists what every card did.
+ */
+function dispatchStepHands(state: GameState, action: UnifiedAction, runtime: SimulationRuntime): GameState {
+  let s = state;
+  const writes: NudgeWriteRecord[] = [];
+  for (const hand of action.stepHandsPending ?? []) {
+    const step = templateStep(action, s, hand.step);
+    if (!step) continue;
+    const dispatched = dispatchNudgeCommitments(s, action, step, hand.ids, s.tick, runtime, { stepIndex: hand.step });
+    s = dispatched.state;
+    writes.push(...dispatched.nudgeWrites);
+    if (dispatched.mutationSummary.touchedStructure) touchStructure(runtime);
+    else if (dispatched.mutationSummary.touchedWorld) touchWorld(runtime);
+  }
+  return {
+    ...s,
+    unifiedActions: (s.unifiedActions ?? []).map((a) => {
+      if (a.actionId !== action.actionId) return a;
+      const rest: { -readonly [K in keyof UnifiedAction]?: UnifiedAction[K] } = { ...a };
+      delete rest.stepHandsPending;
+      if (writes.length > 0) rest.nudgeWrites = [...(a.nudgeWrites ?? []), ...writes];
+      return rest as UnifiedAction;
+    }),
   };
 }
 
