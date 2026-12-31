@@ -444,6 +444,23 @@
       ],
       "said": "Agreed the bet it belongs to (fewer, larger bets; cards as a real decision first): \"That sounds good. Proceed.\" Asked whether stakes on card faces may be words; no answer yet.",
       "verdict": null
+    },
+    {
+      "build": "a trade in every hand",
+      "date": "2026-12-31",
+      "commit": "fa02b3f",
+      "changed": [
+        "Every story hand holds one card that trades something for its plus: wear on the mortal, a rival's notice, half a day of the Doom, or all or nothing.",
+        "The price is a number on the card's face (\"Doom ½d sooner\", \"Notice 0 → 25\") and it is paid on the step the card is played on, not only on a story's last step.",
+        "A binding scene under way keeps its place when something else takes the screen for a moment."
+      ],
+      "aimed": [
+        "cards-turn",
+        "agent-verdict",
+        "held-keep-story"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
