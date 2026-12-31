@@ -24,7 +24,8 @@ import type { StrategicActionTemplate, StrategicProjectRuntime } from '../../typ
 import type { ActionStep, UnifiedAction } from '../../types/unifiedAction';
 import { WORK_SCENE_BARE_FLOOR } from '../../data/encounters/work-climaxes';
 import { HELD_STORY_WORST_STEP_FLOOR } from '../../data/loop-shape';
-import { computeClimaxFit } from '../climaxFit';
+import { computeClimaxFit, ensureClimaxFits } from '../climaxFit';
+import { HELD_FLOOR_LIFTS_EVERY_STORY } from '../../data/loop-shape';
 import { resolveStepDefinition } from '../unifiedActionLifecycle';
 
 function world(threaded = true): GameState {
@@ -204,5 +205,40 @@ describe('work scenes are fair (2026-12-31)', () => {
     const fit = computeClimaxFit(heldWorld(), scene(template.id, 0), template)!;
     expect(fit.fitted).toBe(false);
     expect(fit.fittedDifficulty).toBe(0);
+  });
+
+  // 2026-12-31: the floor lifts every held story step, not only one that asks for it.
+  const plain = (over: Record<string, unknown> = {}) => {
+    const template = getUnifiedTemplateById('work.opening.create')!;
+    return { ...template, ...over, steps: template.steps.map(st => { const { bareFloor: _b, ...rest } = st as ActionStep; return rest; }) } as typeof template;
+  };
+
+  it('a held story step with no floor of its own is lifted by the held-story floor', () => {
+    expect(HELD_FLOOR_LIFTS_EVERY_STORY).toBe(true);
+    const template = plain();
+    const authored = resolveStepDefinition(template, 1, undefined);
+    const fit = computeClimaxFit(heldWorld(), scene(template.id, 1), template)!;
+    expect(fit.heldFloor).toBe(true);
+    expect(fit.fitted).toBe(true);
+    expect(fit.fittedDifficulty).toBeLessThan(authored.difficulty);
+    expect(resolveStepDefinition(template, 1, undefined, fit).difficulty).toBe(fit.fittedDifficulty);
+  });
+
+  it('the lift goes when she is switched off Asks you while the step is open', () => {
+    const template = plain();
+    const world = heldWorld();
+    const fit = computeClimaxFit(world, scene(template.id, 1), template)!;
+    const open = { ...scene(template.id, 1), climaxFit: fit };
+    (world as { unifiedActions: UnifiedAction[] }).unifiedActions = [open];
+    expect(ensureClimaxFits(world, [template])).toBe(world.unifiedActions);
+    world.graph.getOutgoingEdges('god', 'thread')[0].properties.attentionMode = 'notify';
+    expect(ensureClimaxFits(world, [template])[0].climaxFit).toBeUndefined();
+  });
+
+  it('a chore, and a mortal who is not held on Asks you, get no lift', () => {
+    expect(computeClimaxFit(heldWorld(), scene('x', 1), plain({ routine: true }))).toBeUndefined();
+    const world = heldWorld();
+    world.graph.getOutgoingEdges('god', 'thread')[0].properties.attentionMode = 'notify';
+    expect(computeClimaxFit(world, scene('x', 1), plain())).toBeUndefined();
   });
 });

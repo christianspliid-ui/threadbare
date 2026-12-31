@@ -79,14 +79,14 @@ export const MEASURED = {
   cardsWonPerAge: 9,
   /** Tick each rung opened: 37, 81 to 90, 144 to 155, 202 to 212. */
   rungAtTick: [37, 86, 150, 207] as readonly number[],
-  /** Legend wins on day 24 (tick 288), twelve worlds, standard player (2026-12-31, after the work floor, the mend and the companion): 18 to 32. It was 17.0 on 2026-12-28. */
-  legendAtDay24: 24.9,
+  /** Legend wins on day 24 (tick 288), twelve worlds, the standard player above (2026-12-31, every held story lifted to the floor): 24, 18, 20, 18, 24, 21, 9, 18, 28, 14, 21, 28. It was 17.0 over six worlds on 2026-12-28. */
+  legendAtDay24: 20.3,
   /** Places counting for Dominion at the end, standard player (four claims): 5, 5, 5. */
   dominionStandard: 5,
   /** Places counting for Dominion on day 24 for a player who claims every two days (`--claim 14 --claimEvery 24 --defend`): 11, 12, 13 on 2026-12-31, with a mortal's stances capped and a location counted once (15 at the end; 14, 12 before). */
   dominionFocused: 12,
-  /** Held mortals lost in an age, standard player: 12 of 36 over twelve worlds on 2026-12-31 (seeds 42, 99, 7, 1, 2, 3, 4, 5, 6, 8, 9, 10) once work scenes are lifted towards the held-story floor, 40 of 108 over the three batches played with that floor; `model:loss-runs` reads 0.33 from the same ages' stories. 15 of 36 that day once a win mends half a loss; 20 of 36 before it. Earlier, six worlds: 6 of 18 on 2026-12-28 once every scene counts as a chapter; 7 of 18 on 2026-12-26 with `HELD_STORY_WORST_STEP_FLOOR` 0.3 (13 of 18 that day before the floor, once reputation scenes were held back; 5 of 18 after the wear retune of 2026-12-22). Target a quarter to a third. */
-  mortalsLostShare: 12 / 36,
+  /** Held mortals lost in an age, the standard player above (binds from the game's offers): 8 of 34 over twelve worlds on 2026-12-31 with every held story lifted to the floor (`HELD_FLOOR_LIFTS_EVERY_STORY`); 15 of 27 before it, where the mortal bound from an offer was lost in twelve of twelve. The 12 of 36 read earlier that day held three mortals from day 0 (`--bound 2`), which no person can. */
+  mortalsLostShare: 8 / 34,
   /** Share of rolls with cards played that the cards turned: 17/52, 14/42, 14/49. */
   cardsTurnedShare: 0.31,
   /** Pools' fill at the end of spring, summer, autumn and the age: 0.23, 0.33, 0.43, 0.53. */

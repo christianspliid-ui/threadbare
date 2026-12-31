@@ -94,8 +94,8 @@ export const MEASURED = {
   retendsPerPlaceDay: 0.09,
   /** A rival's move on one claimed place, per day held. Seed 42: 10 answers over about 150 place-days; seed 7: 2 over about 150. */
   contestsPerPlaceDay: 0.04,
-  /** Day the Legend win path (24 stories) was complete, twelve worlds on 2026-12-31: day 18 to 26 in 9 of 12, never in 3. The age itself is won about day 20 (Apotheosis is as often first). */
-  legendWonAtDay: 21,
+  /** Day the Legend win path (20 stories) was complete, twelve worlds of the standard player on 2026-12-31: day 18 to 26 in 8 of 12, never in 4. */
+  legendWonAtDay: 22,
   /** Tick each rung opened with PROGRESSION_RUNG_MARKS [0, 3, 5, 6]: 37, 71, 133, 196 to 201 in nine games. Marks come by the clock, the same in every world. */
   rungAtTick: [0, 37, 71, 133, 197] as readonly number[],
 } as const;

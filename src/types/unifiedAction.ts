@@ -2159,6 +2159,8 @@ export interface ClimaxStepFit {
   readonly fitted: boolean;
   /** Earned cards added to the step's `deal.count` (0 when the step deals none). */
   readonly earnedSlots: number;
+  /** The fit came from the held-story floor (`HELD_FLOOR_LIFTS_EVERY_STORY`), not from the step. */
+  readonly heldFloor?: boolean;
 }
 
 /** THR-1247 — a step's request for cards from the god's Repertoire. */

@@ -36,7 +36,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
   - Dominion: places held (map-and-places);
   - Apotheosis: a mortal becomes the god's aspect (mortals, thread tier).
   A retune anywhere moves which ways are reachable. A way nobody can reach in a standard game, or one always won by midsummer, is a fault.
-- **Every move of a way is named** (`winPathGains`): one notice with count and cause ("Legend 3/24. Kael won The Page's Errand."); a held mortal's won story says whether it counted. The rail shows a mark per way, with a count once it has moved.
+- **Every move of a way is named** (`winPathGains`): one notice with count and cause ("Legend 3/20. Kael won The Page's Errand."); a held mortal's won story says whether it counted. The rail shows a mark per way, with a count once it has moved.
 - **The goal is one bar beside the Doom** (`selectGoalPace`): Legend, or a way clearly further along, drawn on the Doom's scale so ahead or behind is one look.
 - **Omens are that race's checkpoints.** At Doom 40, 60, 80 and 100% an omen is held when the fullest way is at least that full. Held with room softens the Doom's next blow; missed, it lands harder (weight unproven in the models).
 - **The forecast** reads each way's pace and speaks of the one that lands first.
@@ -75,8 +75,8 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 ## Open
 
 - Whether all four ways are seen in played games is not yet read (`win-paths`).
-- Remembrance is not in the loop model. Three seeds: tending five places fills it tick 288 to 330; cards alone end at 27 to 36%, the standard god at 37 to 51%. Christian has not confirmed it.
+- Remembrance is not in the loop model. Three seeds: tending five places fills it tick 288 to 330; cards alone end at 27 to 36%, the standard god at 83 to 100% on day 24. Christian has not confirmed it.
 - The way called Dominion shares its name with the map lens.
 - Rungs arrive by the clock; they should be earned by what the god holds.
-- Played ages (12-31, Legend 24): the standard god wins 10 of 12 about day 20, half by Legend, half by The Apotheosis (by the clock, tick 237); Dominion ends at 2 to 8.
+- Played ages (12-31, Legend 20, the standard player): 11 of 12 won about day 22, by Legend or by the First's Apotheosis after her Ordeal; Dominion ends at 1 to 5.
 - The ending does not yet retell the player's own choices (NEXT.md goal 10).

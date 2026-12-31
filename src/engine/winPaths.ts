@@ -41,8 +41,13 @@ export type WinPathId = 'spheres' | 'legend' | 'dominion' | 'apotheosis';
  * before it ended. At 24 the standard player wins ten of twelve ages about day 20 (five by Legend,
  * five by The Apotheosis) and loses two at the Doom on 21 and 22; a god who pays for no card
  * wins fewer (`npm run tune:reading -- --play --ticks 480`, `legendAt` and `wayFullAt`).
+ *
+ * Later the same day: 20. Those twelve ages held three mortals from day 0, which no person can
+ * do. Played as the game is (the First alone, others bound from its offers), 24 was reached in
+ * one age of twelve and The Apotheosis decided every other win. At 20, with every held story
+ * lifted to the floor, the age is won in eleven of twelve about day 22, five by Legend.
  */
-export const WIN_LEGEND_TARGET = 24;
+export const WIN_LEGEND_TARGET = 20;
 /**
  * Places, holdings and roads the god and its bound mortals must hold for the dominion path.
  *

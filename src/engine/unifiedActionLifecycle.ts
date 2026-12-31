@@ -84,7 +84,8 @@ export function applyClimaxFit(
   climaxFit: ClimaxStepFit | undefined,
 ): ActionStep {
   if (!step || !climaxFit || climaxFit.stepIndex !== stepIndex) return step;
-  const fitDifficulty = (step.fitBareForecast !== undefined || step.bareFloor !== undefined) && Number.isFinite(climaxFit.fittedDifficulty);
+  const fitDifficulty = (step.fitBareForecast !== undefined || step.bareFloor !== undefined || (climaxFit.heldFloor === true && climaxFit.fitted))
+    && Number.isFinite(climaxFit.fittedDifficulty);
   const addEarned = step.dealEarned !== undefined && step.deal !== undefined && climaxFit.earnedSlots > 0;
   if (!fitDifficulty && !addEarned) return step;
   return {
