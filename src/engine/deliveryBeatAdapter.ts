@@ -276,6 +276,7 @@ export function prepareDeliveryEncounter(
     const supportBindings = prepareEncounterSupportBundle(
       state, template, anchorLocationId, undefined,
       options.binder ? { ...options.binder, actorId: subjectId } : undefined,
+      subjectId,
     );
     const gateInit = initializeClearanceGates(
       state.clearanceGateStates, template, supportBindings, anchorLocationId, state.tick,

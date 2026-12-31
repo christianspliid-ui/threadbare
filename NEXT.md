@@ -15,9 +15,9 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 
 1. **The First stays a person after the opening.** What the opening said about her and what you chose for her come back in her scenes, and her age reads as a story a player could retell, not a list of chores.
    - **Met when:** most of what the First does in an age is a story, the people in her scenes have names and return, and a played age's transcript shows the opening's premise coming back.
-   - **Scorecard:** `first-own-chapters`, `scenes-named-cast`
-   - **Now:** About a third of the chapters a player is shown for the First follow from her own story (8 of 19 to 83 in six ages); the rest are drawn from the deck. 60% of scenes open with a named person. All 24 openings return (`first-thread-stories.ts`): a return, a close and a third chapter by autumn; nothing in year two. Agent players: her own returns are the best moment (12-24: all). Since 12-26 reputation scenes open only for a mortal who has the name, and the journey visions are concrete.
-   - **Next:** her own story in year two (the first year now ends it); everyday scenes cast named people who persist instead of "the Father"; a mark for a chapter her path pulled (its line left the prose 12-26); sequels for the six reputation scenes without one (`name-sequels.ts`).
+   - **Scorecard:** `first-own-chapters`, `scenes-named-cast`, `people-return`
+   - **Now:** About a third of the chapters a player is shown for the First follow from her own story (8 of 19 to 83 in six ages); the rest are drawn from the deck. 60% of scenes open with a named person; since 12-31 a town's elder, clerk or smith is one named person across her scenes. All 24 openings return (`first-thread-stories.ts`): a return, a close and a third chapter by autumn; nothing in year two. Agent players: her own returns are the best moment (12-24: all). Since 12-26 reputation scenes open only for a mortal who has the name, and the journey visions are concrete.
+   - **Next:** her own story in year two (the first year now ends it); people who follow her between towns (kin, a companion); a mark for a chapter her path pulled (its line left the prose 12-26); sequels for the six reputation scenes without one (`name-sequels.ts`).
 
 2. **A mortal's story lasts long enough to be an arc.** A game holds three to six mortals (Christian, 2026-12-06), and losing one is an event, not the usual end of season two.
    - **Met when:** most held mortals still have their story when nobody plays, and the First lives through most played ages.
