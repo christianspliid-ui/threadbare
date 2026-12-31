@@ -41,6 +41,7 @@ import {
   NUDGE_BAR_ODDS_UNMOVED,
   forecastExactLine,
   forecastExactMark,
+  forecastShortfallLine,
   NUDGE_BAR_ODDS_AT_CEILING,
   NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK,
   FORECAST_TIER_WEDGE_SHARE,
@@ -949,8 +950,8 @@ export function NudgePhaseShell({
               <Tooltip
                 id={`ui.forecast.${hand.forecast.tier}`}
                 {...(stepLine && hand.cards.length > 0
-                  ? { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
-                  : { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() })}
+                  ? { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
+                  : { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() })}
               >
                 <span
                   {...(stepLine && hand.cards.length > 0 ? { 'data-testid': 'nudge-hand-step', 'data-step-line': stepLine } : {})}
@@ -960,13 +961,13 @@ export function NudgePhaseShell({
                 </span>
               </Tooltip>
               {/* The chance as a number, before and after the hand: the mark's own count, on screen. */}
-              {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability) && (
+              {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability, phase.baseShortfall) && (
                 <span
                   data-testid="nudge-bar-exact-chance"
                   aria-label={forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)}
                   style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: TEXT_WARM, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
                 >
-                  {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability)}
+                  {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability, phase.baseShortfall)}
                 </span>
               )}
               {/* The god's circle of influence: a ringed dot beside the odds it moves, lit when this

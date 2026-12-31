@@ -1027,6 +1027,8 @@ export interface EncounterStageNudgePhaseModel {
   cards: EncounterStageNudgeCardModel[];
   /** Withheld by ruling 4 or trait gate — designer view only. */
   withheld: EncounterStageWithheldNudgeModel[];
+  /** Points in 100 the bare chance stands below the lowest chance (`pointsBelowFloor`); absent when none. */
+  baseShortfall?: number;
   /** Priced cards this step takes at most (`stepPlayLimitFor`); absent → no limit. */
   playLimit?: number;
   /** Ids already committed on this step (a re-opened stage restores them). */

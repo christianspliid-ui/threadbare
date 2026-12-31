@@ -30,6 +30,7 @@
 
 import { repertoireContextOf } from '../../cardDeck';
 import { cardDisplayTitle } from '../../../data/nudge-card-library';
+import { pointsBelowFloor } from '../../resolutionService';
 import { cardOddsScaleFor, cardTakesSlot, heldStoryDifficultyRise, stepPlayLimitFor } from '../../godsHandWeight';
 import { circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
@@ -1014,6 +1015,8 @@ export function buildNudgePhaseModel(
 
   const committedIds = [...(activeAction.activeNudges ?? [])];
   const playLimit = stepPlayLimitFor(graph, actorId, template, step);
+  // A fight step resolves at its own scale; the plain sum says nothing about its floor.
+  const baseShortfall = forecastScale ? 0 : pointsBelowFloor(forecastInput);
 
   // THR-1706 — who pays. A sphere-less card bills the god's primary first
   // (`spendNudgeEssence`), and the commit path reads `budgetSphere` off this
@@ -1118,6 +1121,7 @@ export function buildNudgePhaseModel(
     withheld,
     committedIds,
     ...(playLimit !== undefined ? { playLimit } : {}),
+    ...(baseShortfall > 0 ? { baseShortfall } : {}),
     // The pooled total across every sphere, deliberately NOT the home-sphere sum
     // (THR-2201 review): `useNudgeHand` subtracts *every* selected card from this
     // as its overall guard, gated cards of unbought spheres included, so narrowing

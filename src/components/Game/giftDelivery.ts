@@ -135,6 +135,16 @@ export function giftHoldingInterrupts(
   return held;
 }
 
+/** The hold a pending Rite of the Thread puts on a gift (`withRiteHold`). */
+export const RITE_HOLD_ID = 'ThreadingRite';
+/** `false` lets a gift enter over a rite again. */
+export const RITE_HOLDS_GIFTS = true;
+/** Adds the rite to the interrupts that hold a gift while one is owed or under way. */
+export function withRiteHold(held: readonly string[], ritePending: boolean): string[] {
+  if (!RITE_HOLDS_GIFTS || !ritePending || held.includes(RITE_HOLD_ID)) return [...held];
+  return [...held, RITE_HOLD_ID];
+}
+
 /**
  * Which pending beats enter by themselves at a quiet moment (`GiftDeliveryInput.isSpine`):
  * the opening's gifts, the offer of new mortals (left behind the pill it held the one
