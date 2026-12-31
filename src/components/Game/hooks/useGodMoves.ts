@@ -56,6 +56,7 @@ export interface GodMovesHandle {
   /** The move the clock is held for, or null. */
   askedId: string | null;
   press: (move: GodMoveVM) => void;
+  walkTo: (hex: { col: number; row: number }) => void;
 }
 
 /** The "A move is open" stop ends when the player acts, not only when the move leaves the list. */
@@ -135,6 +136,20 @@ export function useGodMoves({
     }
   }, [askedId, running, covered, askedStillOpen, actedSinceAsk, setRunning, setNamedPause]);
 
+  /** The god's presence sets out for a hex. Shared by a walk move and a stop that names a place out of reach. */
+  const walkTo = useCallback((hex: { col: number; row: number }) => {
+    try {
+      const state = live.current.gameState;
+      if (moveAvatarToHex(state.graph, state.ascendantId, hex, state.tick, tiles as HexTile[], cols, rows)) {
+        // A move command is a player act, and time runs while the presence walks (as the Move button does).
+        setGameState(prev => ({ ...prev, ...recordPlayerAct(prev) }));
+        setRunning(true);
+      }
+    } catch (err) {
+      console.warn('[useGodMoves] walk failed:', err);
+    }
+  }, [tiles, cols, rows, setGameState, setRunning]);
+
   const press = useCallback((move: GodMoveVM) => {
     try {
       if (move.cardId && move.ref) {
@@ -142,16 +157,11 @@ export function useGodMoves({
         armOn(move.cardId, move.ref);
         return;
       }
-      const state = live.current.gameState;
-      if (moveAvatarToHex(state.graph, state.ascendantId, move.hex, state.tick, tiles as HexTile[], cols, rows)) {
-        // A move command is a player act, and time runs while the presence walks (as the Move button does).
-        setGameState(prev => ({ ...prev, ...recordPlayerAct(prev) }));
-        setRunning(true);
-      }
+      walkTo(move.hex);
     } catch (err) {
       console.warn('[useGodMoves] press failed:', err);
     }
-  }, [armOn, focusOn, tiles, cols, rows, setGameState, setRunning]);
+  }, [armOn, focusOn, walkTo]);
 
-  return { moves: covered ? NO_MOVES : shown.current.moves, askedId, press };
+  return { moves: covered ? NO_MOVES : shown.current.moves, askedId, press, walkTo };
 }

@@ -30,6 +30,9 @@ describe('THR-2180 — oddsMissedLine', () => {
     expect(oddsMissedLine('favorable', 'failure')).toBe('It looked Favorable, but fate rolled against it.');
     // A near miss is a roll that passed, close to the line — not a miss.
     expect(oddsMissedLine('fated', 'near_miss')).toBeNull();
+    // With the roll's chance on record the line counts it out instead of naming the word.
+    expect(oddsMissedLine('fated', 'failure', 0.92)).toBe('It stood at 92 in 100, and this was one of the other 8.');
+    expect(oddsMissedLine('fated', 'near_miss', 0.92)).toBeNull();
     expect(oddsMissedLine('fated', 'critical_failure')).toBe(FATED_MISSED);
     expect(oddsMissedLine('fated', 'success_at_cost')).toBeNull();
     expect(oddsMissedLine('uncertain', 'failure')).toBeNull();
@@ -191,7 +194,7 @@ describe('THR-2180 — executeStepResult freezes forecastTier', () => {
     expect(records[0].forecastTier).toBe('fated');
     expect(records[0].forecastTier).toBe(classifyForecast(0.9));
     // The cause line's step reader carries the line from the frozen record.
-    expect(causeLineSteps(updatedAction, template)[0].oddsMissedLine).toBe(FATED_MISSED);
+    expect(causeLineSteps(updatedAction, template)[0].oddsMissedLine).toBe('It stood at 90 in 100, and this was one of the other 10.');
   });
 
   it('a step resolved with no roll stats freezes no tier', () => {

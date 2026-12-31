@@ -70,7 +70,7 @@ export function useWorldStops({
       const harm = HARM_STOPS_ENABLED && free ? events.find(e => e.stopsClock && !harmTold.current.has(e.id)) : undefined;
       if (harm) {
         harmTold.current.add(harm.id);
-        stopFor({ line: harm.message, hex: hexOfPlace(now.gameState, harm.refs?.find(r => r.kind === 'location')?.id), tick: now.gameState.tick }, 'harm');
+        stopFor({ line: harm.message, hex: hexOfPlace(now.gameState, harm.refs?.find(r => r.kind === 'location')?.id), tick: now.gameState.tick, harm: true }, 'harm');
         return;
       }
       const offerApart = lastStopTick.current === null || now.gameState.tick - lastStopTick.current >= OFFER_STOPS_APART_TICKS;

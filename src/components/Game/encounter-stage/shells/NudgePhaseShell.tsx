@@ -970,7 +970,8 @@ export function NudgePhaseShell({
                 <span
                   data-testid="nudge-bar-exact-chance"
                   aria-label={forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)}
-                  style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: TEXT_WARM, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                  // Never shrinks: squeezed, "20 → 84" lost its second number under the slot marks (round 18).
+                  style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: TEXT_WARM, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}
                 >
                   {forecastExactMark(hand.forecast.probability, hand.baseForecast.probability, phase.baseShortfall)}
                 </span>
@@ -1079,7 +1080,8 @@ export function NudgePhaseShell({
                   budget sphere (no identity) the pooled total stays, since the
                   sphere-less cards are priced against it. */}
               {hand.budget && hand.payers.length > 1
-                ? `${hand.payers.map((p) => `${formatEssencePool(p.remaining)} ${sphereWord(p.sphere)}`).join(' · ')} essence left`
+                // Two pools: the numbers and their spheres only, so the odds keep their room.
+                ? hand.payers.map((p) => `${formatEssencePool(p.remaining)} ${sphereWord(p.sphere)}`).join(' · ')
                 : hand.budget
                   ? `${formatEssencePool(hand.budget.remaining)} ${sphereWord(hand.budget.sphere)} essence left`
                   : `${formatEssencePool(hand.remainingEssence)} essence left`}

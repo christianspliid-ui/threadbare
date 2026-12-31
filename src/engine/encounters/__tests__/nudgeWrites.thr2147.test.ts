@@ -150,6 +150,16 @@ describe('THR-2147 — a played card’s write reaches the Aftermath', () => {
     expect(chip.detail).toBe('An omen bends what Elara meets next.');
   });
 
+  // 2026-12-31 (round 18) — "Learns a secret" was paid three times and no secret was shown.
+  it('Whisper teaches a secret the chip names, and says what a secret does', () => {
+    const result = play(buildState(), libraryCard('card.whisper.signature.light'), runtime);
+    expect(result.nudgeWrites).toEqual([expect.objectContaining({ kind: 'intelligence', targetId: ACTOR, refId: 'What was in plain sight' })]);
+    const [chip] = buildNudgeWriteChanges(result.nudgeWrites, buildFightChipWorld(result.state.graph));
+    expect(chip.title).toBe('A secret: What was in plain sight');
+    expect(chip.detail).toContain('Elara learned a secret');
+    expect(chip.detail).toContain('likelier to act on it');
+  });
+
   it('an omen planted at the global cap is still recorded (append + evict)', () => {
     const state = buildState();
     const full = Array.from({ length: EMITTED_OMEN_MAX_ACTIVE }, (_, i) => ({

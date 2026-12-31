@@ -605,6 +605,13 @@ function observeNudgeWrites(
       case 'favor_creation':
         if (summary.touchedWorld) record('favor_creation', action?.actorId);
         break;
+      case 'intelligence':
+        // Round 18: "Learns a secret" was paid three times and no secret was shown.
+        {
+          const known = new Set((before.intelligenceRecords ?? []).map((r) => r.recordId));
+          if ((after.intelligenceRecords ?? []).some((r) => !known.has(r.recordId))) record('intelligence', grant.label);
+        }
+        break;
       default:
         break;
     }

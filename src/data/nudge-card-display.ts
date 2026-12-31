@@ -382,7 +382,7 @@ export interface NudgeWriteChipCopy {
   readonly direction: 'gain' | 'opens';
 }
 
-export const NUDGE_WRITE_CHIP_COPY: Readonly<Record<Exclude<ResultLineGrantKind, 'hidden_mark'>, NudgeWriteChipCopy>> = {
+export const NUDGE_WRITE_CHIP_COPY: Readonly<Record<Exclude<ResultLineGrantKind, 'hidden_mark'> | 'intelligence', NudgeWriteChipCopy>> = {
   remove_condition: { title: '{thing}', sentence: '{name} is no longer {thing}.', category: 'boon', direction: 'gain' },
   spawn_artifact: { title: '{thing}', sentence: '{name} finds {thing}.', category: 'boon', direction: 'gain' },
   spell_grant: { title: '{thing}', sentence: '{name} learns {thing}.', category: 'boon', direction: 'gain' },
@@ -390,6 +390,8 @@ export const NUDGE_WRITE_CHIP_COPY: Readonly<Record<Exclude<ResultLineGrantKind,
   plant_compulsion: { title: 'An urge', sentence: 'An urge toward {thing} takes root in {name}.', category: 'path', direction: 'opens' },
   emit_omen: { title: 'An omen', sentence: 'An omen bends what {name} meets next.', category: 'path', direction: 'opens' },
   favor_creation: { title: 'A favour', sentence: '{name} owes a favour.', category: 'bond', direction: 'gain' },
+  // What a secret does: the mortal leans toward stories it bears on (`INTEL_SCORING_BONUS`).
+  intelligence: { title: 'A secret: {thing}', sentence: '{name} learned a secret, "{thing}", and is likelier to act on it in what comes next.', category: 'path', direction: 'opens' },
 };
 
 /** Cost channels beyond essence — the keys of `NudgeCostChannels`. */

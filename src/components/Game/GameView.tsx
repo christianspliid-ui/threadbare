@@ -188,7 +188,7 @@ import { useNotifications } from './hooks/useNotifications';
 import { useActionToasts } from './hooks/useActionToasts';
 import { useWorldStops } from './hooks/useWorldStops';
 import { WorldClock } from './frame/WorldClock';
-import { GIFT_NOTICE_MS, GIFT_OPENS_ITSELF, GIFT_STOPS_ENABLED, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, STILL_CARD_NAMES_WHAT_WAITS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
+import { GIFT_NOTICE_MS, GIFT_OPENS_ITSELF, GIFT_STOPS_ENABLED, HARM_STOP_DOES_THE_ANSWER, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, STILL_CARD_NAMES_WHAT_WAITS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
 import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type InterruptAutoPauseHandle } from './hooks/useInterruptAutoPause';
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
@@ -4861,6 +4861,14 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
         label: askedMove.cardId ? WORLD_CLOCK_WORDS.aimMove : WORLD_CLOCK_WORDS.walkMove,
         onPress: () => godMoves.press(askedMove),
       };
+    }
+    // A rival's harm names a card to play there (agent round 18: "Show did nothing", and the
+    // place was out of reach): the button plays it when the god can, and walks the god there when not.
+    if (HARM_STOP_DOES_THE_ANSWER && namedPause.harm && hex) {
+      const defend = godMoves.moves.find(m => m.kind === 'defend' && m.hex.col === hex.col && m.hex.row === hex.row);
+      return defend
+        ? { label: WORLD_CLOCK_WORDS.aimMove, onPress: () => godMoves.press(defend) }
+        : { label: WORLD_CLOCK_WORDS.walkMove, onPress: () => { focusMapOn(hex); godMoves.walkTo(hex); } };
     }
     return hex ? { label: WORLD_CLOCK_WORDS.show, onPress: () => focusMapOn(hex) } : null;
   }, [namedPause, godMoves, openOfferId, handleOpenCrossroadsBadge, focusMapOn, setBeatEntered]);
