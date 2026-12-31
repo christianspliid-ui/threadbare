@@ -728,6 +728,62 @@
           ]
         }
       ]
+    },
+    {
+      "round": 17,
+      "date": "2026-12-31",
+      "build": "Main after the held-story gate: the next story waits until the last one's ending has shown, and a move's stop ends on the act (full 120 actions)",
+      "commit": "2c15107",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Ondra and Aurin, Gerrit half bound, four stories won and one lost without her, Legend 4/18, Dominion 2/12",
+          "best": "Ondra says it aloud at the well: \"Half the town buys her drinks now. The mayor's brother has stopped saying good morning.\"",
+          "worst": "Aurin's binding scene was cut off by a gift, started again and charged twice; then his stories played without her.",
+          "wouldQuit": "Aurin's panel, told to \"Strengthen it first\" with nothing there that strengthens.",
+          "findings": [
+            "A gift pop-up cut the Rite of the Thread short, the rite restarted from its first page and the 5 Mind was paid again",
+            "A mortal bound with the Mortal Thread card is stuck on Lives on, and the way out is never shown",
+            "The pilgrim's ending came only after Ondra's Journey and The Seat",
+            "Plain-word choices in Ondra's Journey hit harder than any hand of cards",
+            "Pictures do not fit: a funeral debate before a burning village, a bard in plate armour",
+            "A bond ends on one thin line, \"They will carry it gladly\""
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1 with Thorne, Kelund and Liss, three stories won and none lost, Legend 3/18, Dominion 1/12",
+          "best": "The Third Bolt: the hanged gatekeeper's daughter asks Thorne about the bolt, and later he could bind her.",
+          "worst": "His first paid win ended \"Thorne is either a recruit of the Civic Guard or not\".",
+          "wouldQuit": "None; nearest was that ending. His doubt is that 90% can nearly always be bought.",
+          "findings": [
+            "Good at lists Shadow: Clumsy and Shadow: Void as strengths",
+            "Liss, a daughter, has an old man's portrait",
+            "Binding Kelund ended gladly, then a notice said it landed at a cost from a roll he never saw",
+            "8 essence took the bond test from 33 to 91, with no limit on cards",
+            "\"Raised your Mandate by 2.7 in Entropy\" fits none of the four counts",
+            "The result dial's hover with the roll and both odds is the best thing in the interface, and hidden"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Mirael and Hesk Morrow, four stories won and one lost, Legend 4/18, Dominion 1/12",
+          "best": "Losing the fire: \"They found Wenna in the morning\", and Mirael still has the carved bird.",
+          "worst": "Binding Hesk, whose child had just died, answered with a story about clay tablets.",
+          "wouldQuit": "The gift A Thing Left Behind, after a run of pop-ups while the arson story went quiet.",
+          "findings": [
+            "Cards of +20, +8 and +36 took the odds from 5 to only 36, with no reason shown",
+            "A grieving parent's binding never mentions the dead child",
+            "A card's hover covered the Play button and the click missed",
+            "A house fire says \"Everyone on the field saw it\"; a boxing match waits for a reeve's warrant",
+            "An early choice coming due made the clicks feel trusted",
+            "Wanted to go after the arsonist and found no way to"
+          ]
+        }
+      ]
     }
   ]
 }
