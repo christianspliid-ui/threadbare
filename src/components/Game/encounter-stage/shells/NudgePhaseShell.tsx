@@ -13,6 +13,7 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
+import { PROBABILITY_CEILING } from '../../../../engine/resolutionService';
 import { chanceAtCeiling, liftedToCeiling } from '../../../../engine/encounters/oddsCardAtCeiling';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { EntityVisual } from '../../../shared/EntityVisual';
@@ -620,13 +621,14 @@ export function NudgePhaseShell({
   // silently diverge from the one the header is reading.
   const ownHand = useNudgeHand(externalHand ? undefined : phase);
   const hand = externalHand ?? ownHand;
-  const barOddsLine = hand.forecastMoved
+  const barOddsLineRaw = hand.forecastMoved
                     ? (liftedToCeiling(hand.baseForecast.probability, hand.forecast.probability)
                         ? NUDGE_BAR_ODDS_LIFTED_TO_CEILING
                         : forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast)))
                     : chanceAtCeiling(hand.forecast.probability)
                       ? (hand.cards.some((c) => hand.selectedIds.includes(c.id) && (c.otherWork || c.leanLabel)) ? NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK : NUDGE_BAR_ODDS_AT_CEILING)
                       : NUDGE_BAR_ODDS_UNMOVED;
+  const barOddsLine = barOddsLineRaw.replace('{ceiling}', String(Math.round(PROBABILITY_CEILING * 100)));
   const glyphLegend = nudgeGlyphLegendForHand(hand.cards.map((c) => c.forecastDelta));
   const { testPanel } = phase;
   const shellRef = useRef<HTMLDivElement>(null);
