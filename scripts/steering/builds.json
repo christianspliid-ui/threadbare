@@ -578,11 +578,11 @@
     {
       "build": "a held place decides a step",
       "date": "2027-01-01",
-      "commit": null,
+      "commit": "c3bd5ef",
       "changed": [
-        "When a story step held only because the mortal stood on ground you hold, the step says so and names the place. In twelve played ages this happened about once an age.",
+        "When a story step held only because the mortal stood on ground you hold, the step says so and names the place. Held ground is now worth twice as much, and in twelve played ages it decided a step two or three times an age.",
         "A place you can claim where a held mortal's road ends is now the first mark on the map, above the walk, and its hover names her and says her stories are easier there.",
-        "A road ending outside your circle still stops the clock when a claim you were already asked about ranks first."
+        "Stories from summer on are harder away from your ground. Mortals lost had drifted down to about one in nine and is back at one in four (9 of 35), inside the agreed quarter to a third."
       ],
       "aimed": [
         "agent-verdict",

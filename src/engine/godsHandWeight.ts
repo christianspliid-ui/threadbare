@@ -46,9 +46,12 @@ export const HELD_STORY_DIFFICULTY_RISE: number = 0.25;
  * little kinder; the Crisis, the Ordeal and the Return are harder. Before this the squeeze was
  * flat from the first scene to the last while income tripled, so a player's pools stood at a
  * quarter in spring and two thirds by winter with nothing asking for them. All 0 restores that.
+ * 2027-01-01: summer to winter raised (0.02, 0.1, 0.12 before) together with `HELD_GROUND_EASE`
+ * 0.1 to 0.2: mortals lost had drifted to 4 of 35, and now stands at 9 of 35 over twelve ages,
+ * while a held place turns a step 2.6 times an age (1 before). Spring is untouched.
  * @range -0.1–0.15 each
  */
-export const HELD_STORY_RISE_BY_SEASON: readonly [number, number, number, number] = [-0.05, 0.02, 0.1, 0.12];
+export const HELD_STORY_RISE_BY_SEASON: readonly [number, number, number, number] = [-0.05, 0.08, 0.15, 0.15];
 
 /**
  * Multiplier on every played card's odds shift (authored and dealt alike). 1 restores
