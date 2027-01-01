@@ -905,7 +905,7 @@ export const NUDGE_BAR_ODDS_AT_CEILING = '{ceiling} is as high as it goes';
  */
 export const NUDGE_BAR_ODDS_LIFTED_TO_CEILING = '\u25B2 {ceiling} is as high as it goes';
 /** At the ceiling with a staged card that also leans a choice, drifts a value, reveals or grants: its other work still lands. */
-export const NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK = 'the odds are already at their highest; these cards still do their other work';
+export const NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK = '{ceiling} is the top; effects still apply';
 /** Heads the reach mark in the scene's title row: what this step tests. */
 export const NUDGE_HEADER_TEST_LABEL = 'Tests';
 /** Heads the first half of the stakes sentence: what the mortal is trying to do. */

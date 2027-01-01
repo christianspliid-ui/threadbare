@@ -1190,7 +1190,6 @@ export function buildUnifiedEncounterStageModel(
     ? {
         src: illustrationSrc,
         alt: illustrationAltText(args.template),
-        caption: 'Some encounters arrive with a remembered image already clinging to them.',
       }
     : undefined;
 

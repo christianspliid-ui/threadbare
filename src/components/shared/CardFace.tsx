@@ -122,6 +122,9 @@ export const CARD_WIDTH_PX = 210;
  * re-proportioning the card is one number (NFP #1).
  */
 export const CARD_PICTURE_BAND_PX = Math.round((CARD_WIDTH_PX * 9) / 16);
+/** A greyed scene card's reason sits this far inside its picture's edge, on this ground. */
+export const PICTURE_CARD_REASON_INSET_PX = 6;
+export const PICTURE_CARD_REASON_GROUND = 'rgb(0 0 0 / 0.78)';
 /**
  * How a dimmed card recedes (THR-1587). A filter, not `opacity`: opacity made the
  * whole face see-through, so a dimmed card in the backdrop-less ActionDrawer let
@@ -465,6 +468,7 @@ export function CardFace({
         alignItems: 'stretch',
         gap: 0,
         width: model.pictureCard?.width ?? CARD_WIDTH_PX,
+        ...(model.pictureCard ? { position: 'relative' as const } : {}),
         // The row does not wrap, so a card must hold its width rather than
         // compressing into illegibility as the hand grows.
         flexShrink: 0,
@@ -952,7 +956,22 @@ export function CardFace({
         {dimmed && model.blockedReason && (
           <span
             data-testid={`${p}-reason-${id}`}
-            style={{ fontSize: 'var(--text-xs)', color: 'rgb(var(--veil-loss-rgb) / var(--veil-loss-text-alpha))' }}
+            style={{
+              fontSize: 'var(--text-xs)',
+              color: 'rgb(var(--veil-loss-rgb) / var(--veil-loss-text-alpha))',
+              // A scene card wears its reason over its picture, so a card that greys does not
+              // grow and push the hand up over the story (agent round 25: choosing a card hid
+              // the story's last line, once "I will carry it").
+              ...(model.pictureCard ? {
+                position: 'absolute' as const,
+                top: PICTURE_CARD_REASON_INSET_PX,
+                left: PICTURE_CARD_REASON_INSET_PX,
+                right: PICTURE_CARD_REASON_INSET_PX,
+                padding: '2px 6px',
+                borderRadius: 4,
+                background: PICTURE_CARD_REASON_GROUND,
+              } : {}),
+            }}
           >
             {model.blockedReason}
           </span>
