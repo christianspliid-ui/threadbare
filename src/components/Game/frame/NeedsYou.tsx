@@ -98,6 +98,8 @@ function listAttrs(vm: NeedsYouVM, capacity: number, foldedRows: number, open: b
   };
 }
 
+/** With only rows that open "after this", the list stays shut: it would lie over the moment it waits for. */
+export const NEEDS_YOU_FOLDS_BEHIND_A_MOMENT: boolean = true;
 /** A pill that moved less than this has not moved (sub-pixel layout noise). */
 export const NEEDS_YOU_MEASURE_SLACK_PX = 0.5;
 /** Place changes taken in one frame before the next waits for a new frame. */
@@ -228,6 +230,13 @@ export function NeedsYou({ vm, open, onOpenChange, guarded, raised, onPressRow, 
   const afterOnly = vm.count === 0 && [...vm.groups.waiting, ...vm.groups.held].some(r => r.after);
   // Uncounted non-news rows with nothing queued after: a pause with no place.
   const pauseOnly = vm.count === 0 && !afterOnly && vm.groups.waiting.length + vm.groups.held.length > 0;
+  // Agent round 26: the pill was pressed as a vision opened, the list lay over the vision's
+  // text, and every row in it read "after this" (two players; one's would-quit). With nothing
+  // a press can open until the moment on screen closes, the list folds away and stays shut;
+  // the pill's hover says why.
+  useEffect(() => {
+    if (NEEDS_YOU_FOLDS_BEHIND_A_MOMENT && afterOnly && open) onOpenChange(false);
+  }, [afterOnly, open, onOpenChange]);
   const label = vm.count > 0
     ? countWords(vm.count, NEEDS_YOU_PILL_LABEL)
     : afterOnly ? NEEDS_YOU_PILL_AFTER_ONLY_LABEL
@@ -245,7 +254,7 @@ export function NeedsYou({ vm, open, onOpenChange, guarded, raised, onPressRow, 
       desc={desc}
       tint="gold"
       size="md"
-      onOpen={() => onOpenChange(!open)}
+      onOpen={() => { if (!(NEEDS_YOU_FOLDS_BEHIND_A_MOMENT && afterOnly && !open)) onOpenChange(!open); }}
     />
   );
 

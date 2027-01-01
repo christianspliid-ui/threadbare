@@ -140,6 +140,17 @@ describe('E5 / U8 — Needs-you counts only what waits', () => {
     expect(pill.querySelector('button')?.getAttribute('aria-label')).toBe(NEEDS_YOU_PILL_AFTER_ONLY_LABEL);
   });
 
+  // Agent round 26: the list lay over a vision with every row reading "after this".
+  it('with only rows that open after this moment, the list stays shut and an open one folds away', () => {
+    const vm = buildNeedsYou(sources({ held: [{ kind: 'premonition', surfaceId: 'PremonitionModal', subject: 'Kael' }] }));
+    const asked: boolean[] = [];
+    const view = render(<NeedsYou vm={vm} open={false} onOpenChange={(o) => asked.push(o)} guarded={false} raised={false} onPressRow={() => {}} />);
+    (screen.getByTestId('needs-you-pill').querySelector('button') as HTMLButtonElement).click();
+    expect(asked).toEqual([]);
+    view.rerender(<NeedsYou vm={vm} open onOpenChange={(o) => asked.push(o)} guarded={false} raised={false} onPressRow={() => {}} />);
+    expect(asked).toEqual([false]);
+  });
+
   it('with something waiting, the pill shows the waiting count only', () => {
     const vm = buildNeedsYou(sources({
       receipts: [{ id: 'r1', headline: 'The fever breaks.', tick: 95 }],
