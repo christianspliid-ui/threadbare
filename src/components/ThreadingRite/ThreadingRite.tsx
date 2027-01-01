@@ -311,6 +311,7 @@ export function ThreadingRite({
           visions={sparkVisions}
           primarySphere={primarySphere}
           onSelect={(v) => { setVision(v); setStage('bond'); }}
+          subjectName={candidate?.name ?? node?.name}
         />
       )}
 
