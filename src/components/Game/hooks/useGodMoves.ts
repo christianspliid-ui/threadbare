@@ -28,6 +28,9 @@ import {
   type GodMovesVM,
 } from '../../../engine/views/godMoves';
 import { moveAvatarToHex } from '../../../engine/avatarMove';
+import { presenceHex, standWith } from '../../../engine/godsCircle';
+import { hexOfActor } from '../../../engine/warAims/context';
+import { touchWorld } from '../../../engine/simulationRuntime';
 import { recordPlayerAct } from '../../../engine/playerActs';
 import { emitTrace } from '../../../engine/traceBuffer';
 import type { InterruptAutoPauseHandle } from './useInterruptAutoPause';
@@ -57,6 +60,8 @@ export interface GodMovesHandle {
   askedId: string | null;
   press: (move: GodMoveVM) => void;
   walkTo: (hex: { col: number; row: number }) => void;
+  /** Walk to a held mortal and stand with them from then on. */
+  standBeside: (actorId: string) => void;
 }
 
 /** The "A move is open" stop ends when the player acts, not only when the move leaves the list. */
@@ -150,6 +155,25 @@ export function useGodMoves({
     }
   }, [tiles, cols, rows, setGameState, setRunning]);
 
+  const standBeside = useCallback((actorId: string) => {
+    try {
+      const state = live.current.gameState;
+      const hex = hexOfActor(state.graph, actorId);
+      const walking = hex ? moveAvatarToHex(state.graph, state.ascendantId, hex, state.tick, tiles as HexTile[], cols, rows) : false;
+      // The walk drops whom the god stood with; the new choice is set after it, and only when the
+      // presence is on its way or already there (no road means no free arrival).
+      const here = presenceHex(state.graph, state.ascendantId);
+      const there = !!hex && !!here && hex.col === here.col && hex.row === here.row;
+      if (!walking && !there) return;
+      standWith(state.graph, state.ascendantId, actorId, state.tick);
+      if (runtime) touchWorld(runtime);
+      setGameState(prev => ({ ...prev, ...recordPlayerAct(prev) }));
+      if (walking) setRunning(true);
+    } catch (err) {
+      console.warn('[useGodMoves] stand beside failed:', err);
+    }
+  }, [tiles, cols, rows, runtime, setGameState, setRunning]);
+
   const press = useCallback((move: GodMoveVM) => {
     try {
       if (move.cardId && move.ref) {
@@ -157,11 +181,13 @@ export function useGodMoves({
         armOn(move.cardId, move.ref);
         return;
       }
+      // A walk to a held mortal is a choice to stand with them: the presence goes to them and stays beside them.
+      if (move.kind === 'walk' && move.id.startsWith('walk:')) { standBeside(move.id.slice('walk:'.length)); return; }
       walkTo(move.hex);
     } catch (err) {
       console.warn('[useGodMoves] press failed:', err);
     }
-  }, [armOn, focusOn, walkTo]);
+  }, [armOn, focusOn, walkTo, standBeside]);
 
-  return { moves: covered ? NO_MOVES : shown.current.moves, askedId, press, walkTo };
+  return { moves: covered ? NO_MOVES : shown.current.moves, askedId, press, walkTo, standBeside };
 }

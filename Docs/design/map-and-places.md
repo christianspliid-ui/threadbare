@@ -32,7 +32,7 @@ The working shape (proposed, not confirmed by him): Go, Perceive, Act, Hold, Gro
 
 ## How it connects
 
-- **Presence.** The god stands with the First until the Move lesson opens (screens-and-text; `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE`); then it moves freely, for time only. Arriving lifts the fog.
+- **Presence.** The god stands with one held mortal and goes where she goes (`stands_with`; the First from the bond) until the player walks elsewhere; the rail's ◎ row changes whom. Walking costs time only. Arriving lifts the fog.
 - **Card range.** A card lands on the hex the god stands on unless it carries a longer range. A thread reaches its mortal or place from anywhere.
 - **Anchors.** A claimed place, the seat, a place on a thread and a bound mortal each lift the fog around themselves, and a card with the default range also lands there (a flowering place: one hex around it too). Cards with a range of their own (claim, tend, defend) are measured from the presence. A contested place sees but gives no casting; a desecrated one neither.
 - **Circle of influence.** Around the presence, which only the player walks (it joins no company). A priced card played for a held mortal inside it moves the odds further (scenes-and-cards). Its size has a ceiling set by the god's rung (age-and-winning) and is filled by places held.
@@ -57,7 +57,7 @@ The working shape (proposed, not confirmed by him): Go, Perceive, Act, Hold, Gro
 
 ## Levers
 
-- Circle: `GODS_CIRCLE_RADIUS_BY_RUNG`, `GODS_CIRCLE_PLACES_FOR_RADIUS`, `CIRCLE_HAND_SCALE`, `PRESENCE_STARTS_BESIDE_FIRST` (`src/engine/godsCircle.ts`).
+- Circle: `GODS_CIRCLE_RADIUS_BY_RUNG`, `GODS_CIRCLE_PLACES_FOR_RADIUS`, `CIRCLE_HAND_SCALE`, `GOD_STANDS_WITH_A_MORTAL` (`src/engine/godsCircle.ts`).
 - Ground: `HELD_GROUND_REACH`, `HELD_GROUND_EASE` (`src/engine/heldGround.ts`).
 - Range: `src/data/card-reach-content.ts`; `PRESENCE_REACH_HEXES`.
 - Places: the `SOURCE_` and `SANCTITY_` constants in `src/data/essence-sources.ts`; `PLACE_GIVES_CARD`.
@@ -74,8 +74,8 @@ The working shape (proposed, not confirmed by him): Go, Perceive, Act, Hold, Gro
 
 ## Open
 
-- No cost to absence: nothing is lost when the god is far from a held mortal's story.
-- Rungs come by the clock, not by what is held.
+- A scene does not show what standing there would give.
+- Rungs come by the clock.
 - Abilities that extend a card's range do not exist; the range mark is on the rail, not the card face.
 - Unanswered: is one and a half times enough for the circle; may a contested place be defended from afar (today it needs a visit).
 - Moves: a walk's worth is in no model, so they rank by rule. Not marked: town cards, a lean, a binding. The claim card still lands on the seat.

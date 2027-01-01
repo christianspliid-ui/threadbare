@@ -19,6 +19,7 @@
  * Pure and deterministic; no PRNG. A build that throws returns the fallback (an empty
  * rail) through `readView`.
  */
+import { readStanding } from '../godsCircle';
 import { selectHeldPlacesLine, type HeldPlacesLineVM } from './heldPlacesLine';
 import { CAST_RANGE_TOOLTIP, castRangeFigure, castRangeOf } from '../../data/card-reach-content';
 import type { ViewSelector } from './readView';
@@ -104,6 +105,8 @@ export interface GodRailIdentity {
   quintessence: QuintessenceView;
   /** The bonded First, or null before the bond (Law 56: the line renders only while true). */
   first: GodRailFirst | null;
+  /** Whom the god stands with and could; null while there is nothing to choose (`readStanding`). */
+  stand?: ReturnType<typeof readStanding>;
 }
 
 export type AttentionState = 'focused' | 'busy' | 'strained' | 'overwhelmed';
@@ -425,6 +428,7 @@ export function buildGodRail(state: GameState, rawArgs: GodRailArgs): GodRailVM 
           ...(firstNode.properties.deceased === true || firstNode.properties.status === 'dead' || firstNode.properties.storyEnded != null ? { gone: true } : {}),
         }
         : null,
+      stand: readStanding(state),
     },
     essence: {
       rows: selectEssenceRows(state, archetype),

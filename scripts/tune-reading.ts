@@ -47,7 +47,7 @@ import { knownForTheOpposite, missingRequiredReputation } from '../src/engine/re
 import { NAME_SCENE_SEED_PREFIX } from '../src/data/name-scene-content';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
 import { heldPlaces } from '../src/engine/heldGround';
-import { readCircleGrowth, standsInGodsCircle } from '../src/engine/godsCircle';
+import { readCircleGrowth, standsInGodsCircle, standWith } from '../src/engine/godsCircle';
 import { getCompanions } from '../src/engine/companions';
 import { WALKS_WITH_ROW_ID, WALKS_WITH_LEFT_ROW_ID } from '../src/engine/walksWithHer';
 import { computeEssenceIncomeBreakdown } from '../src/engine/essenceIncome';
@@ -79,6 +79,7 @@ const ticks = Number(arg('--ticks') ?? DEFAULT_TICKS);
 const bound = Number(arg('--bound') ?? DEFAULT_BOUND);
 const map = (arg('--map') ?? 'medium') as MapSizePreset;
 const play = argv.includes('--play');
+const STAND = arg('--stand') ?? 'first';
 /** `--steps`: also print one JSON line per held step (its hand, the bare chance, what the cards did). */
 const stepsOut = argv.includes('--steps');
 /** `--aftermath`: also print each held scene's ending rows (kind, polarity, category, title). */
@@ -326,6 +327,15 @@ for (const seed of seeds) {
   for (let i = 1; i <= ticks; i++) {
     try { netPromised += Object.values(computeEssenceIncomeBreakdown(state.graph, state.ascendantId, state.controlEffects, state.essencePool).net).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number; } catch { /* reading only */ }
     const doomBefore = Number(state.doomClock?.currentTick ?? 0), rateBefore = Number(state.doomClock?.tickModifier ?? 1);
+    // `--stand first|weak|none` (default first, as the game starts): whom the god's presence stands with.
+    {
+      const alive = [...held.keys()].filter(id => !ends.has(id) && state.graph.getOutgoingEdges(state.ascendantId, 'thread').some((e: any) => e.target === id));
+      const ratioOf = (id: string) => { const n: any = state.graph.getNode(id); return Number(n?.properties?.quintessence ?? 1) / Number(n?.properties?.quintessenceMax ?? 1); };
+      const who = STAND === 'none' ? null
+        : STAND === 'weak' ? ([...alive].sort((x, y) => ratioOf(x) - ratioOf(y))[0] ?? null)
+        : (firstId && alive.includes(firstId) ? firstId : alive[0] ?? null);
+      standWith(state.graph as any, state.ascendantId, who, state.tick);
+    }
     state = runTick(state, [], runtime);
     // A playing god takes a lesson's or a milestone's gift when it is offered (`engine/lessons.ts`); an unread
     // gift would hold the one beat slot and no later lesson could open.

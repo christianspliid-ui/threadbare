@@ -49,7 +49,7 @@ import { getFirstId } from './meetingEncounter';
 import { resolveDoomWokeAtTick } from './doomClock';
 import { isRoutineChapter } from './chapterArchive';
 import { heldSources } from './essenceSources';
-import { presenceHex, standPresenceBeside } from './godsCircle';
+import { GOD_STANDS_WITH_A_MORTAL, followStoodWith, presenceHex, presenceWalkOrderedAt, standPresenceBeside, standWith } from './godsCircle';
 import { emitTrace } from './traceBuffer';
 import { readOpeningRevealShowAllSetting } from '../data/opening-reveal-table';
 
@@ -154,7 +154,11 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     // ── What the player has done ──
     const storiesClosed = firstStoriesClosed(state, firstId, bondTick);
     if (storiesClosed > 0) done('one_mortal');
-    if (openedAt.move !== undefined && moveFromHex !== undefined && hexKey(here) !== undefined && hexKey(here) !== moveFromHex) done('move');
+    // The presence travels with whom it stands with, so leaving the hex is not the player's walk:
+    // Move is done by a walk the player ordered since it opened.
+    const walkedAt = presenceWalkOrderedAt(graph, ascId);
+    const walkedSinceMove = !GOD_STANDS_WITH_A_MORTAL || (walkedAt !== null && openedAt.move !== undefined && walkedAt >= openedAt.move);
+    if (openedAt.move !== undefined && moveFromHex !== undefined && hexKey(here) !== undefined && hexKey(here) !== moveFromHex && walkedSinceMove) done('move');
     if (held.length > 0) done('claim');
     if (held.some(({ src }) => src.tier === 'flowering' || src.sanctity > 0)) done('tend');
 
@@ -163,6 +167,10 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     // button is in fact hidden (a staged game); a dev or fixture game shows it from the start.
     if (PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE && state.openingRevealStaged === true && openedAt.move === undefined && firstId) {
       standPresenceBeside(graph, ascId, firstId);
+      // She is whom the god stands with when Move opens; from then the player chooses.
+      standWith(graph, ascId, firstId, turn);
+    } else {
+      followStoodWith(graph, ascId);
     }
 
     // ── What opens next (one gift a tick) ──

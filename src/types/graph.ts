@@ -79,6 +79,7 @@ export type EdgeType =
   | 'bonded_to'        // actor bonded to legendary artifact
   | 'accompanies'      // bearer (actor) → companion (THR-1096, AccompaniesEdgeProperties)
   | 'walks_as'         // companion → the place person they are while they walk with a mortal (walksWithHer.ts; sinceTick)
+  | 'stands_with'      // the god's presence → the held mortal it stands with and follows (godsCircle.ts; sinceTick)
   | 'met_in_scene'     // held mortal → place person she has stood in scenes with (walksWithHer.ts; scenes, sinceTick, lastTick)
   | 'controls'         // faction/actor controls resource
   | 'owns'             // actor → the location/resource they hold as a holding (THR-1297; OwnsEdgeProperties)

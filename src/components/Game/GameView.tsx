@@ -5124,6 +5124,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
           opening={openingReveal}
           handleCenterOnHex={handleCenterOnHex}
           handleAvatarMoveClick={handleAvatarMoveClick}
+          handleStandWith={godMoves.standBeside}
           handleScryWithMutex={handleScryWithMutex}
           openCodexEntry={openCodexSheet}
           // THR-1894: the hand rests while a moment is on screen (not while one only waits its turn); an encounter deals its own hand.
