@@ -126,11 +126,13 @@ export const GOD_MOVE_HOVER = {
  * It names the move (agent players, round eleven: "A move is open" did not say which). */
 export const GOD_MOVE_ASK_LINE = 'A move is open: {what}, {price} essence.';
 export const GOD_MOVE_ASK_LINE_WALK = 'A move is open: walk to {place}.';
-/** After the walk line: who walks and why (agent players, round twelve: "who walks? why?"). Slots `{mortal}`, `{card}`. */
+/** After the walk line: what the walk gets the god and what it costs. Agent players, round
+ * twelve: "who walks? why?"; round 25, after two lost stories: "I have a body? Why would I
+ * walk there? What does either button cost me?" Slots `{mortal}`, `{card}`. */
 export const GOD_MOVE_ASK_WALK_WHY = {
-  walk: " You would go yourself: {mortal}'s road ends there, beyond your reach.",
-  walkStands: ' You would go yourself: {mortal} is beyond your reach.',
-  walkToClaim: ' You would go yourself: {card} lands only near you.',
+  walk: " {mortal}'s road ends there, and your cards help more where you stand. The walk costs only time.",
+  walkStands: ' {mortal} is there, and your cards help more where you stand. The walk costs only time.',
+  walkToClaim: ' {card} would claim it for daily essence, and lands only where you stand. The walk costs only time.',
 } as const;
 
 /** The mark's accessible name: "Move open: First Devotion on Harrowgate". */
