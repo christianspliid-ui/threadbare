@@ -4,7 +4,8 @@
 // GET /click?x=&y=       click at screenshot coordinates
 // GET /hover?x=&y=       move the mouse there
 // GET /key?k=Escape      press a key
-// GET /scroll?x=&y=&dy=  wheel at a point
+// GET /type?t=hello     type text into the focused field
+// GET /scroll?dy=&x=&y=  wheel at a point (where the mouse last was when x and y are left out)
 // GET /wait?ms=          wait (max 8000)
 // Every action answers with the path of a fresh screenshot taken after it.
 import http from 'node:http';
@@ -32,14 +33,23 @@ const shot = async () => {
   await page.screenshot({ path: file });
   return file;
 };
+// Where the mouse last was; the middle of the screen until a player moves it.
+let last = { x: 960, y: 540 };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   const q = (k) => Number(u.searchParams.get(k) ?? 0);
   try {
-    if (u.pathname === '/click') await page.mouse.click(q('x'), q('y'));
-    else if (u.pathname === '/hover') await page.mouse.move(q('x'), q('y'));
+    if (u.pathname === '/click') { last = { x: q('x'), y: q('y') }; await page.mouse.click(last.x, last.y); }
+    else if (u.pathname === '/hover') { last = { x: q('x'), y: q('y') }; await page.mouse.move(last.x, last.y); }
+    else if (u.pathname === '/type') await page.keyboard.type(u.searchParams.get('t') ?? '');
     else if (u.pathname === '/key') await page.keyboard.press(u.searchParams.get('k') ?? 'Escape');
-    else if (u.pathname === '/scroll') { await page.mouse.move(q('x'), q('y')); await page.mouse.wheel(0, q('dy')); }
+    else if (u.pathname === '/scroll') {
+      // With no point given the wheel turns where the mouse last was. It used to move to
+      // 0,0 first, so a bare /scroll?dy= scrolled nothing (round 23: "my scroll did nothing").
+      if (u.searchParams.has('x') && u.searchParams.has('y')) last = { x: q('x'), y: q('y') };
+      await page.mouse.move(last.x, last.y);
+      await page.mouse.wheel(0, q('dy'));
+    }
     else if (u.pathname === '/wait') await page.waitForTimeout(Math.min(q('ms'), MAX_WAIT_MS));
     else if (u.pathname === '/quit') { res.end('bye'); await browser.close(); process.exit(0); }
     await page.waitForTimeout(SETTLE_MS);
