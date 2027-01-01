@@ -11,7 +11,8 @@ import {
   doomArchetypeDisplayName,
   doomArchetypeGlyph,
 } from '../../data/doom-archetype-presentation';
-import { DOOM_DAYS_LEFT_HOVER, doomDaysWord } from '../../engine/views/doomDaysLeft';
+import { DOOM_CARD_DAYS_HOVER, DOOM_DAYS_LEFT_HOVER, doomCardDaysPaid, doomDaysWord } from '../../engine/views/doomDaysLeft';
+import { DOOM_AGE_DAYS, daysMark } from '../../engine/views/stage/cardStakeTag';
 import type { GoalPaceView } from '../../engine/views/subjects/godSheet';
 import { Icon } from '../shared/Icon';
 
@@ -115,7 +116,8 @@ export function DoomBar({ definition, state, journeyLabel, locked = false, hideS
   const baseDesc = getUITooltip('ui.doom_bar')?.desc ?? '';
   // THR-2240: the answer line follows the next-stage hint, so the hover says what slows it.
   const showDays = !state.expired && daysLeft !== null && Number.isFinite(daysLeft);
-  const daysLine = showDays ? DOOM_DAYS_LEFT_HOVER.replace('{days}', doomDaysWord(daysLeft as number)) : '';
+  const cardDays = showDays ? doomCardDaysPaid(state, DOOM_AGE_DAYS) : 0;
+  const daysLine = showDays ? DOOM_DAYS_LEFT_HOVER.replace('{days}', doomDaysWord(daysLeft as number)) + (cardDays > 0 ? ` ${DOOM_CARD_DAYS_HOVER.replace('{days}', daysMark(cardDays))}` : '') : '';
   const desc = [daysLine, baseDesc, `${nextStageHint}.`, state.expired ? '' : (stayLine ?? ''), state.expired ? '' : (feedLine ?? ''), locked ? TOPBAR_LOCKED_SUFFIX : ''].filter(Boolean).join(' ');
   const slotWord = state.expired ? DOOM_UNMADE_WORD : stageName;
 
@@ -167,6 +169,9 @@ export function DoomBar({ definition, state, journeyLabel, locked = false, hideS
               style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0, marginLeft: 8 }}
             >
               {daysLeft}d
+              {cardDays > 0 && (
+                <span data-testid="doom-card-days" style={{ marginLeft: 4, fontWeight: 400, color: 'var(--text-secondary)' }}>{`\u2212${daysMark(cardDays)}`}</span>
+              )}
             </span>
           )}
           {/* THR-1424 (Law 15 ruling, 2026-09-10): doom progress is a unitless proportion, and
