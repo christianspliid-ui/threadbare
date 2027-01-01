@@ -1349,7 +1349,6 @@ export function buildGateDutyEncounterStageModel({
     ? {
         src: '/concept-art/encounters/gate-duty.jpg',
         alt: 'A torchlit checkpoint beneath a stone gate at dusk, with a captain stopping a cart while the waiting line watches.',
-        caption: 'Some encounters arrive with a remembered image already clinging to them.',
       }
     : undefined;
   if (isAftermath && encounter.aftermathSummary) {
