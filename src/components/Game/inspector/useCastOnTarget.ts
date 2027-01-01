@@ -27,7 +27,7 @@ import { preparePlayerCast, commitPlayerCast } from '../../../engine/playerCastD
 import { castOpensRite } from '../../../engine/threadingRite';
 import { getSphereColor } from '../../../data/sphereIcons';
 import { actionBlockedReason } from '../../../data/action-card-display';
-import { buildCastReceipt, buildRitePendingReceipt } from '../hooks/castReceipt';
+import { buildCastReceipt, buildRitePendingReceipt, CAST_RECEIPT_ANSWER_COMES } from '../hooks/castReceipt';
 
 /** The drawer's Meet The First slot id, kept so the card reads the same everywhere. */
 export const MEET_THE_FIRST_SLOT_ID = 'meet_the_first';
@@ -121,7 +121,7 @@ export function useCastOnTarget(deps: CastOnTargetDeps): CastOnTarget {
       // THR-1977: a Rite-opening cast still answers at once — the pending line.
       pushToast({
         id: `toast_cast_${Date.now()}`,
-        message: opensRite ? buildRitePendingReceipt(template, targetName).message : message,
+        message: opensRite ? buildRitePendingReceipt(template, targetName).message : `${message} ${CAST_RECEIPT_ANSWER_COMES}`,
         sphere,
         count: 1,
         createdTick: gameState.tick,

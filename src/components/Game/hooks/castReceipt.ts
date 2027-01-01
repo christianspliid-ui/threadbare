@@ -63,6 +63,13 @@ export function buildCastReceipt(template: ReceiptTemplate, targetName: string |
   return { title, body, message: `${title}. ${body}` };
 }
 
+/**
+ * Said after a cast's own line: the cast is rolled as the world turns, so its result comes
+ * in a later message. Agent round 25: "casting First Devotion gave only a poetic toast. I
+ * learned it had worked a minute later from a different toast."
+ */
+export const CAST_RECEIPT_ANSWER_COMES = 'You will hear how it lands.';
+
 /** What the pending-bind line says lands next (THR-1977). */
 export const CAST_RECEIPT_RITE_PENDING = 'The thread is forming. It takes hold in a moment.';
 
