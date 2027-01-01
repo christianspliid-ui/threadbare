@@ -555,7 +555,21 @@ export interface LastStepAnswerSource {
   cardSwayLine?: string;
   /** Where fate landed on the step, for the fate needle. */
   fate?: StepFateView;
+  /** The band the step landed on; a step that cost something caps the story at a win at a price. */
+  outcome?: StepOutcome;
+  /** The god's own cast: its priced ending reads as won, so nothing is said. */
+  godsOwnCast?: boolean;
 }
+
+/**
+ * A step that failed or was won at a price caps the whole story at "won at a price"
+ * (`computeFinalActionOutcome`), and a priced win mends the mortal less than a clean one
+ * (`PRICED_WIN_MEND_SHARE`). The answer to that step says so once, on the step that
+ * did it (agent round 22: 93 in 100 gave "won at a price" and no screen had said so).
+ */
+export const PRICED_ENDING_SAID = true;
+export const PRICED_STEP_BANDS: ReadonlySet<StepOutcome> = new Set<StepOutcome>(['failure', 'critical_failure', 'success_at_cost', 'near_miss']);
+export const PRICED_ENDING_LINE = 'The best this story can now end is won at a price.';
 
 /**
  * THR-2052 — the answer to the step just before the current one, or `null`
@@ -571,12 +585,16 @@ export function lastStepAnswer(
   const previous = history[current - 1];
   if (!previous || previous.status !== 'resolved' || !previous.outcomeWord) return null;
   const choice = previous.choiceDecided ? undefined : previous.choiceText?.trim().replace(/[.!?]+$/, '');
+  const priced = (step: LastStepAnswerSource) => step.outcome !== undefined && PRICED_STEP_BANDS.has(step.outcome);
+  // Said once, on the first step that cost something.
+  const pricedHere = PRICED_ENDING_SAID && !previous.godsOwnCast && priced(previous) && !history.slice(0, current - 1).some(priced);
   const line = CHAPTER_LAST_STEP_ANSWER_LINE
     .replace('{n}', String(current))
     .replace('{word}', previous.outcomeWord)
     + (choice ? CHAPTER_LAST_STEP_CHOICE_SUFFIX.replace('{choice}', `${choice}.`) : '')
     + (previous.playedAloneLine ? ` ${previous.playedAloneLine}` : '')
-    + (previous.oddsMissedLine ? ` ${previous.oddsMissedLine}` : '');
+    + (previous.oddsMissedLine ? ` ${previous.oddsMissedLine}` : '')
+    + (pricedHere ? ` ${PRICED_ENDING_LINE}` : '');
   // The stage model writes a bare 'Succeeded' / 'Failed' when a step authored no
   // afterimage; the line already says how it went, so the frozen narrative reads instead.
   const afterimage = previous.afterimage?.trim();

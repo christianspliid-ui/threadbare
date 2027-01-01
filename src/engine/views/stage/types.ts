@@ -335,6 +335,8 @@ export interface EncounterStageHistoryModel {
    * reader (last-step answer, step-navigator replay) uses this one field.
    */
   oddsMissedLine?: string;
+  /** The step belongs to the god's own cast, whose priced ending reads as won. */
+  godsOwnCast?: boolean;
   /** The step played out alone on the Fated fuse, with no hand from the god (`FATED_FUSE_PLAYED_ALONE_LINE`). */
   playedAloneLine?: string;
   /**
