@@ -39,7 +39,7 @@ import { useNudgeHand } from '../Game/encounter-stage/useNudgeHand';
 import { selectSceneForDilemma } from '../../data/meeting-art-library';
 import {
   MEETING_FATE_REVEAL_CONTINUE,
-  TESTING_TRANSITION_IN,
+  testingTransitionIn,
 } from '../../data/meeting-narrative-prose';
 
 const SCENE_BG = '#0a0a0f';
@@ -203,7 +203,7 @@ export function FormativeTestBeat({
               letterSpacing: '0.06em',
             }}
           >
-            {TESTING_TRANSITION_IN}
+            {testingTransitionIn(candidate.gender)}
           </p>
         </div>
       )}

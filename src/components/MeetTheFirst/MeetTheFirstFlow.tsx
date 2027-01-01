@@ -350,6 +350,7 @@ export function MeetTheFirstFlow({
           primarySphere={primarySphere}
           onSelect={coldOpen ? handleColdOpenSpark : handleSparkSelect}
           subjectName={selectedCandidate?.name}
+          subjectGender={selectedCandidate?.gender}
         />
       )}
 

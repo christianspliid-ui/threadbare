@@ -94,6 +94,7 @@ export function resolveAmbitionPronouns(text: string, pronouns: AmbitionPronouns
     .replace(/\{They\}/g, capitalize(pronouns.they))
     .replace(/\{is\}/g, pronouns.is)
     .replace(/\{have\}/g, pronouns.have)
+    .replace(/\{es\}/g, pronouns.s ? 'es' : '')
     .replace(/\{s\}/g, pronouns.s);
 }
 
