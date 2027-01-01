@@ -43,7 +43,7 @@ import {
   isNudgeDesignerViewEnabled,
   subscribeNudgeDesignerView,
 } from './encounter-stage/designerView';
-import { NudgePhaseShell } from './encounter-stage/shells/NudgePhaseShell';
+import { NudgePhaseShell, CARDS_PER_ROW } from './encounter-stage/shells/NudgePhaseShell';
 import { EncounterStakesLine } from './encounter-stage/shells/EncounterStakesLine';
 import { NudgeBalance, NudgeReadingMarks } from './encounter-stage/shells/NudgeStageHeader';
 import { useNudgeHand } from './encounter-stage/useNudgeHand';
@@ -466,6 +466,16 @@ const VEIL_FOOTER_HEIGHT_PX = 94;
 const VEIL_FOOTER_CLEARANCE_PX = 24;
 
 /**
+ * The pinned hand (2027-01-01): a hand of one row stays whole at the foot of the scene's
+ * column. `HAND_PINS_WHOLE = false` restores the hand in the flow with only its commit bar
+ * pinned. The skirt hides the column's bottom padding under it; the fade softens the cut
+ * where the story scrolls beneath.
+ */
+export const HAND_PINS_WHOLE: boolean = true;
+const HAND_PIN_SKIRT_PX = 32;
+const HAND_PIN_FADE_PX = 30;
+
+/**
  * THR-1895 — the right column's padding on the Stage panel: 20 px a side
  * (`--panel-padding`), so a hand of four 210 px cards (876 px) fits the 932 px
  * column at 1920×1080 (plan THR-1877 § D3). Was a `3vh` / `5vw` / `3vw` inset on
@@ -796,6 +806,8 @@ export function EncounterVeil({
   // THR-1812 — on the answering card, leaving is *Back to the map*.
   // THR-1856 — on the aftermath, leaving is acknowledging: Escape resolves what
   // "Continue" resolves, or a sibling step reopens the same ending.
+  const handPinned = HAND_PINS_WHOLE && !answering && !!model.nudgePhase
+    && model.nudgePhase.cards.length > 0 && model.nudgePhase.cards.length <= CARDS_PER_ROW;
   const leaveVeil = answering && onBackToMap
     ? onBackToMap
     : model.aftermath ? onAcknowledgeAftermath
@@ -2844,9 +2856,23 @@ export function EncounterVeil({
             rollout per-template and reversible. */}
         {!replayEntry && (
         <div
+          data-testid="veil-hand-mount"
+          data-hand-pinned={handPinned ? '' : undefined}
           style={{
             marginTop: 28,
             ...entranceStyle(ENTRANCE_DELAYS.choices, 1.0, 16),
+            // 2027-01-01 — a one-row hand stays whole at the foot of the column and the
+            // story scrolls above it. Before, only the commit bar was pinned, so on a long
+            // step the foot of every card (its plus, the thing chosen on) sat under the
+            // bar until scrolled (agent round 20, three players). A hand that wraps to a
+            // second row keeps the old flow: pinned whole it would leave the story no room.
+            ...(handPinned ? {
+              position: 'sticky' as const,
+              bottom: 0,
+              zIndex: 2,
+              background: 'var(--veil-void)',
+              boxShadow: `0 ${HAND_PIN_SKIRT_PX}px 0 var(--veil-void), 0 -${Math.round(HAND_PIN_FADE_PX / 2)}px ${HAND_PIN_FADE_PX}px ${Math.round(HAND_PIN_FADE_PX / 3)}px var(--veil-void)`,
+            } : {}),
           }}
         >
           {answering ? (
