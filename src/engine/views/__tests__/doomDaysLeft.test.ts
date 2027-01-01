@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { doomDaysLeft, doomDaysWord } from '../doomDaysLeft';
+import { DOOM_DAYS_AGE_LENGTH, doomDaysLeft, doomDaysWord } from '../doomDaysLeft';
 import type { DoomClockState } from '../../../types/doomClock';
 import type { RaceWatch } from '../../../types/mandate';
 import { TICKS_PER_DAY } from '../../../data/attention-constants';
@@ -24,14 +24,21 @@ const watch = (samples: RaceWatch['samples']): RaceWatch => ({ samples, shown: '
 const LATE = DOOM_MIN_RUN_TICKS_AFTER_BOND + 1000;
 
 describe('doomDaysLeft', () => {
-  it('reads the clock\'s own step while there are no samples', () => {
-    // Half of 470 ticks left at one a tick: 235 ticks.
-    expect(doomDaysLeft(clock(), undefined, LATE)).toBe(Math.ceil(235 / TICKS_PER_DAY));
+  it('takes the pace no slower than the age the model runs (about 30 days)', () => {
+    // The clock's own step would take 235 ticks (20 days) for the half left; fed as an age is, 15.
+    expect(doomDaysLeft(clock(), undefined, LATE)).toBe(DOOM_DAYS_AGE_LENGTH / 2);
+    // A new clock opens at the age's length, not at its own 39 days.
+    expect(doomDaysLeft(clock({ progress: 0, currentTick: 0 }), undefined, LATE)).toBe(DOOM_DAYS_AGE_LENGTH);
+  });
+
+  it('reads the clock\'s own step when it runs faster than the age', () => {
+    // Half of 470 ticks left at two a tick: 118 ticks.
+    expect(doomDaysLeft(clock({ tickModifier: 2 }), undefined, LATE)).toBe(Math.ceil(117.5 / TICKS_PER_DAY));
   });
 
   it('counts to where a won age closes, not to a full clock', () => {
-    // A won age closes at 0.9: 0.4 of 470 ticks left at one a tick is 188 ticks.
-    expect(doomDaysLeft(clock(), undefined, LATE, 0.9)).toBe(Math.ceil(188 / TICKS_PER_DAY));
+    // A won age closes at 0.9: 0.4 of the age's 30 days is 12.
+    expect(doomDaysLeft(clock(), undefined, LATE, 0.9)).toBe(Math.ceil(0.4 * DOOM_DAYS_AGE_LENGTH - 1e-9));
   });
 
   it('reads the pace across the samples when lost stories have fed the Doom faster', () => {

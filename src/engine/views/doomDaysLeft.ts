@@ -20,6 +20,17 @@ import { doomFloorMetAtTick } from '../doomClock';
 /** The hover's line; `{days}` is filled. */
 export const DOOM_DAYS_LEFT_HOVER = 'About {days} left at this pace. Lost stories feed the clock.';
 
+/**
+ * The clock's own step fills it in about 39 days, but lost stories and the world feed it and an
+ * age ends about day 30 (`npm run model:loops`, "The age"). Early, before any feed, the number
+ * read 39 and then fell faster than a day a day (agent round 22: "38 to 26" across a few
+ * screens). With this on, the pace is never taken slower than the age's modelled length, so the
+ * number opens near 30 and falls about a day a day. `false` restores the clock's own step.
+ */
+export const DOOM_DAYS_ASSUME_AGE_PACE: boolean = true;
+/** Days an age runs in the model; the same 30 the card stake tag uses (`DOOM_AGE_DAYS`). */
+export const DOOM_DAYS_AGE_LENGTH = 30;
+
 export function doomDaysLeft(
   clock: DoomClockState | undefined,
   watch: RaceWatch | undefined,
@@ -43,8 +54,9 @@ export function doomDaysLeft(
     const pace = span > 0 ? (last.doom - first.doom) / span : 0;
     if (Number.isFinite(pace) && pace > 0) samplePace = pace;
   }
-  const pace = Math.max(stepPace, samplePace);
-  if (!(pace > 0)) return null;
+  const measured = Math.max(stepPace, samplePace);
+  if (!(measured > 0)) return null;
+  const pace = Math.max(measured, DOOM_DAYS_ASSUME_AGE_PACE ? 1 / (DOOM_DAYS_AGE_LENGTH * TICKS_PER_DAY) : 0);
 
   const endTick = Math.max(tick + Math.max(0, endAtProgress - progress) / pace, floor);
   return Math.max(1, Math.ceil((endTick - tick) / TICKS_PER_DAY));
