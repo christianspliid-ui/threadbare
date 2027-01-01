@@ -117,7 +117,7 @@ export const CULTURE_CUSTOMS: Readonly<
   },
   order: {
     iron: [
-      '{place} keeps a written ordinance for this: no one approaches until the reeve signs a warrant, and the reeve is two days away.',
+      'By the ordinance of {place}, no one draws steel until the reeve signs a warrant, and the reeve is two days away.',
       'The {demonym} record every danger in the ward ledger; this one has an entry, a date, and no name beside it.',
       'By {demonym} law, whoever deals with this danger answers for any damage done, and the magistrate of {place} keeps a tally of fines.',
     ],
