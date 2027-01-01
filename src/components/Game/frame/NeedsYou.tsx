@@ -146,6 +146,7 @@ export function NeedsYou({ vm, open, onOpenChange, guarded, raised, onPressRow, 
   const measuresThisFrame = useRef(0);
   const frameReset = useRef<number | null>(null);
   const lastPlace = useRef<NeedsYouPlace | null>(null);
+  const lastViewportH = useRef<number | null>(null);
   measureRef.current = () => {
     const r = anchorRef.current?.getBoundingClientRect();
     if (r && !(lastPlace.current && sameNeedsYouPlace(lastPlace.current, r))) {
@@ -162,7 +163,11 @@ export function NeedsYou({ vm, open, onOpenChange, guarded, raised, onPressRow, 
       lastPlace.current = place;
       setRect(place);
     }
-    setViewportH(window.innerHeight);
+    // Same height, no state set: a set after every render keeps React re-rendering (round 25).
+    if (lastViewportH.current !== window.innerHeight) {
+      lastViewportH.current = window.innerHeight;
+      setViewportH(window.innerHeight);
+    }
   };
   useEffect(() => () => {
     if (frameReset.current !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frameReset.current);
