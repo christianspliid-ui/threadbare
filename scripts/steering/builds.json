@@ -620,6 +620,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "your hand grows with you",
+      "date": "2027-01-01",
+      "commit": "e34f188",
+      "changed": [
+        "Your cards start weaker and grow as you do through the age. In spring a paid card moves the odds two and a half times its face, from autumn three times, so the first scenes can no longer all be pushed to 95.",
+        "Your First's story cannot end in spring. She still takes the wear of a loss; only the ending waits for summer.",
+        "Pressing News or Needs you on the map no longer crashes the game."
+      ],
+      "aimed": [
+        "agent-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
