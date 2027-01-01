@@ -144,14 +144,22 @@ export const FATE_ANSWER_BY_BAND: Readonly<Record<StepOutcome, FateAnswer>> = {
 /** The forecast clause, by what the hand argued for. */
 export const MEETING_FATE_LINE_FORECAST_CLAUSES: Readonly<Record<FateLeanState, string>> = {
   leaned: 'Your hand set the odds at {hand}.',
-  odds_only: 'Your hand set the odds at {hand}, but leaned nowhere.',
+  odds_only: 'Your hand set the odds at {hand} and chose no side.',
   silent: 'You stayed silent. It stood {base}.',
 };
 
 /** The fate clause on a formative test. A hand that did not lean reads the `alone` row. */
 export const MEETING_FATE_LINE_FORMATIVE_CLAUSES: Readonly<
-  Record<'leaned' | 'alone', Readonly<Record<FateAnswer, string>>>
+  Record<'leaned' | 'odds_only' | 'alone', Readonly<Record<FateAnswer, string>>>
 > = {
+  // Cards that moved the odds and chose no side: the player paid for the step to hold, so the
+  // line says whether it did (agent round 21: "I could not tell whether I won").
+  odds_only: {
+    with: 'It held: {name} leans {written} now.',
+    half: 'It held, at a cost: {name} leans {written} now.',
+    turned_soft: 'It slipped, barely: {name} edged toward {written}.',
+    turned: 'It failed: {name} leans {written} now.',
+  },
   leaned: {
     with: 'Fate went with you: {name} leans {leaned} now.',
     half: 'Fate met you halfway: {name} leans {leaned} now, at a cost.',
