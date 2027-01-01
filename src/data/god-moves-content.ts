@@ -28,6 +28,14 @@ export const GOD_MOVES_SHOWN = 3;
 export const GOD_MOVE_CLAIMS_SHOWN = 2;
 export const GOD_MOVE_ASKS_ENABLED: boolean = true;
 /**
+ * The ask for a move waits until the closed chapter's ending has been read (agent round 22:
+ * after "Let the world turn" a move banner stopped the clock before the chapter's answer).
+ * `false` asks the moment a chapter closes, as before.
+ */
+export const GOD_MOVE_ASK_WAITS_FOR_THE_ENDING: boolean = true;
+/** Ticks an unread ending holds the ask back; an ending left unread longer no longer silences the map. */
+export const GOD_MOVE_ASK_ENDING_WAIT_TICKS = 12;
+/**
  * Holds a season. The loop model counts each as a stop of about a minute
  * (`npm run model:loops`, row "The map move"): at 2 an age gains eight minutes; a hold
  * after every chapter would add twenty-eight and agent players already say Play pauses too often.

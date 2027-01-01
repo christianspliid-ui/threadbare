@@ -100,7 +100,7 @@ export function useGodMoves({
     if (covered || !now) return;
     try {
       const step = stepGodMoveAsk(state, now);
-      if (step.why === 'no_new_chapter') return;
+      if (step.why === 'no_new_chapter' || step.why === 'ending_owed') return;
       emitTrace({
         tick: state.tick,
         category: 'map.god_move_ask',
