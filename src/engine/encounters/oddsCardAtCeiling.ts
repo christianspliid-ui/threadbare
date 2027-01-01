@@ -30,6 +30,11 @@ export function chanceAtCeiling(probability: number): boolean {
   return Number.isFinite(probability) && probability >= PROBABILITY_CEILING - CEILING_EPSILON;
 }
 
+/** True when the staged cards carried the chance up to the ceiling from below it. */
+export function liftedToCeiling(baseProbability: number, probability: number): boolean {
+  return chanceAtCeiling(probability) && probability > baseProbability;
+}
+
 /** True when `card` would be paid for and change nothing at `probability`. */
 export function oddsCardAtCeiling(card: OddsOnlyCardShape, probability: number): boolean {
   if (!ODDS_CARD_AT_CEILING_NOT_SOLD) return false;
