@@ -42,4 +42,17 @@ describe('OriginBeat name field (THR-1604)', () => {
     fireEvent.keyDown(screen.getByTestId('mortal-name-input'), { key: 'Enter' });
     expect(onSelect).not.toHaveBeenCalled();
   });
+
+  // Agent round 23: two players typed a name that went nowhere, because the field had no focus.
+  it('takes the cursor when the naming appears', () => {
+    vi.useFakeTimers();
+    render(<OriginBeat fragments={[fragment]} onSelect={vi.fn()} />);
+    act(() => { vi.advanceTimersByTime(1000); });
+    const input = screen.getByTestId('mortal-name-input');
+    expect(document.activeElement).not.toBe(input);
+    fireEvent.click(screen.getByTestId('origin-origin.test'));
+    act(() => { vi.advanceTimersByTime(10_000); });
+    vi.useRealTimers();
+    expect(document.activeElement).toBe(input);
+  });
 });
