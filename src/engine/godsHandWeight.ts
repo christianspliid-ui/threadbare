@@ -166,6 +166,8 @@ export function heldStoryDifficultyRise(
   step: WeightStep | undefined,
   /** The Doom's progress (0..1), which names the age's season; left out, the season adds nothing. */
   doomProgress?: number,
+  /** Ask what the rise would be with no held ground under her (the probe behind "the ground turned this"). */
+  withoutGround = false,
 ): number {
   if (HELD_STORY_DIFFICULTY_RISE === 0 || !step || !template) return 0;
   if (template.routine === true || step.fightRole || stepKeepsOwnNumbers(step)) return 0;
@@ -173,5 +175,5 @@ export function heldStoryDifficultyRise(
   if (!heldOnAsksYou(graph, actorId)) return 0;
   // Held ground takes some of the rise back, never more than the rise (heldGround.ts).
   const season = doomProgress === undefined ? 0 : (HELD_STORY_RISE_BY_SEASON[ageSeasonIndex(doomProgress)] ?? 0);
-  return Math.max(0, HELD_STORY_DIFFICULTY_RISE + season - heldGroundEaseFor(graph, actorId));
+  return Math.max(0, HELD_STORY_DIFFICULTY_RISE + season - (withoutGround ? 0 : heldGroundEaseFor(graph, actorId)));
 }

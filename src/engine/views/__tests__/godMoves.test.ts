@@ -8,7 +8,7 @@ import type { GameState } from '../../../types/gameState';
 import { TICKS_PER_DAY } from '../../../data/attention-constants';
 import { BASE_SOURCE_INCOME, sourceUpkeepAtRank } from '../../../data/essence-sources';
 import {
-  GOD_MOVES_SHOWN, GOD_MOVE_ASKS_PER_SEASON, GOD_MOVE_CARD, GOD_MOVE_PAYING_PLACES, GOD_MOVE_REASON, GOD_MOVE_WALK_TO_CLAIM_HEXES,
+  GOD_MOVES_SHOWN, GOD_MOVE_ASKS_PER_SEASON, GOD_MOVE_CARD, GOD_MOVE_PAYING_PLACES, GOD_MOVE_REASON, GOD_MOVE_SCORE, GOD_MOVE_WALK_TO_CLAIM_HEXES,
 } from '../../../data/god-moves-content';
 import { WIN_DOMINION_TARGET } from '../../winPaths';
 import type { ArmedTargetsVM } from '../armedTargets';
@@ -91,6 +91,21 @@ describe('buildGodMoves', () => {
     expect(move.hover).toContain(`about ${Math.round(perDay)} Mind essence a day`);
     expect(move.hover).toContain(`of ${WIN_DOMINION_TARGET}`);
     expect(move.reasons).toEqual([GOD_MOVE_REASON.claim]);
+  });
+
+  it('names a held mortal who stands at a claimable place, without changing the order', () => {
+    const state = makeState({ towns: [MILL, FAR] });
+    state.graph.addNode({ id: 'first', type: 'actor', name: 'Ondra', properties: { actorType: 'individual' } });
+    state.graph.addEdge({ id: 'at_first', source: 'first', target: 'far', type: 'located_at', properties: {} });
+    state.graph.addEdge({ id: 'th_first', source: GOD, target: 'first', type: 'thread', properties: { courtPosition: 'the_first', tier: 1, attentionMode: 'pause' } });
+    const vm = buildGodMoves(state, lights({ [GOD_MOVE_CARD.claim]: [MILL, FAR] }));
+    const claims = vm.moves.filter(m => m.kind === 'claim');
+    expect(claims[0].id).toBe('claim:mill');
+    const far = claims.find(m => m.id === 'claim:far');
+    expect(far?.hover).toContain('While Ondra is here');
+    expect(far?.reasons).not.toContain(GOD_MOVE_REASON.claimForStory);
+    expect(far?.score).toBeLessThan(GOD_MOVE_SCORE.walk);
+    expect(claims[0].hover).not.toContain('Ondra');
   });
 
   it('never marks the seat, a place already held, or a place the card is already being played on', () => {

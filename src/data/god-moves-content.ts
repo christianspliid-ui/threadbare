@@ -57,8 +57,17 @@ export const GOD_MOVE_CARD: Readonly<Record<Exclude<GodMoveKind, 'walk'>, string
 };
 
 /** Higher goes first. `claimReach` is a place held for the circle and Dominion, not for pay. */
+/**
+ * A place the claim card reaches where a held mortal stands, or where her road ends, is
+ * ranked above everything but a defence, and its hover names her: held ground is the one
+ * thing done on the map that a story feels (`heldGround.ts`). Agent round 21: all three
+ * players acted on the map only when told to, and none could say what a claim was for.
+ */
+export const GOD_MOVE_CLAIM_NAMES_THE_STORY: boolean = true;
+
 export const GOD_MOVE_SCORE = {
   defend: 100,
+  claimForStory: 90,
   walk: 80,
   claim: 70,
   walkToClaim: 65,
@@ -74,6 +83,7 @@ export const GOD_MOVE_REASON = {
   walk: "a held mortal's road ends outside your circle",
   walkStands: 'a held mortal stands outside your circle',
   walkToClaim: 'a known place the claim card cannot reach from here',
+  claimForStory: "a held mortal's road ends at this place, and held ground eases her stories there",
   claim: 'one of the first places, which pay for themselves',
   claimReach: 'a further place, held for the circle and for Dominion',
   tend: 'a held place not yet in flower',
@@ -90,6 +100,8 @@ export const GOD_MOVE_WALK_ICON: IconName = 'move';
 export const GOD_MOVE_HOVER = {
   claim: '{price} essence. It would pay about {pay} {sphere} essence a day after upkeep, and double in flower. Places {places} of {target}.',
   claimReach: '{price} essence. A further place pays about what it costs to hold ({pay} a day). It counts toward Dominion: places {places} of {target}.',
+  claimForStoryRoad: "{mortal}'s road ends here. On ground you hold, the steps of {mortal}'s stories are easier. ",
+  claimForStoryStands: "While {mortal} is here, the steps of {mortal}'s stories would be easier on ground you hold. ",
   claimCircle: ' {more} more and your circle widens.',
   claimCircleNow: ' This one widens your circle.',
   tend: '{price} essence. In flower it pays double. About {tendings} more.',

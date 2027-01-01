@@ -34,6 +34,7 @@ import {
   GOD_MOVE_ASK_WALK_WHY,
   GOD_MOVE_CARD,
   GOD_MOVE_CLAIMS_SHOWN,
+  GOD_MOVE_CLAIM_NAMES_THE_STORY,
   GOD_MOVE_HOVER,
   GOD_MOVE_PAYING_PLACES,
   GOD_MOVE_REASON,
@@ -57,6 +58,7 @@ import { heldSources, upkeepChargedSources } from '../essenceSources';
 import { sourceIncomeMultiplier } from '../dominion';
 import { CIRCLE_HAND_SCALE, godsCircleRadius, presenceHex, presenceIdOf, readCircleGrowth, stoodWithId } from '../godsCircle';
 import { hexDistance } from '../delivery';
+import { HELD_GROUND_EASE, HELD_GROUND_REACH } from '../heldGround';
 import { isActionRevealed } from '../actionUnlock';
 import { lessonOpen, readLessonLedger } from '../lessons';
 import { measureWinPaths } from '../winPaths';
@@ -246,30 +248,45 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
     const card = priceOf(state, GOD_MOVE_CARD.claim, primary);
     if (!card) return;
     const dominion = measureWinPaths(state).find(p => p.id === 'dominion');
+    // The held mortal whose story this hex would ease if it were held: her road ends within held ground's reach, or she stands there.
+    const mortalsHere = GOD_MOVE_CLAIM_NAMES_THE_STORY && HELD_GROUND_EASE > 0 ? buildHeldMortals(graph, godId, state.tick) : [];
+    const storyAt = (hex: HexCoord): { mortal: string; road: boolean } | null => {
+      for (const m of mortalsHere) {
+        if (m.journey && hexDistance(m.journey.destHex, hex) <= HELD_GROUND_REACH) return { mortal: m.name, road: true };
+      }
+      for (const m of mortalsHere) {
+        if (!m.journey && hexDistance(m.hex, hex) <= HELD_GROUND_REACH) return { mortal: m.name, road: false };
+      }
+      return null;
+    };
     const growth = readCircleGrowth(state);
     const charged = upkeepChargedSources(graph, godId).length;
     const open = castable(state, read, GOD_MOVE_CARD.claim)
       .filter(e => !heldById.has(e.ref.id) && e.ref.id !== seatId)
       .map(e => ({ entry: e, hex: parseHexKey(e.hexKey) }))
       .filter((x): x is { entry: typeof x.entry; hex: HexCoord } => !!x.hex)
-      .sort((a, b) => hexDistance(here, a.hex) - hexDistance(here, b.hex) || a.entry.name.localeCompare(b.entry.name))
+      .map(x => ({ ...x, story: storyAt(x.hex) }))
+      // A place a held mortal's story is at comes first, then the nearest.
+      .sort((a, b) => Number(!!b.story?.road) - Number(!!a.story?.road) || hexDistance(here, a.hex) - hexDistance(here, b.hex) || a.entry.name.localeCompare(b.entry.name))
       .slice(0, GOD_MOVE_CLAIMS_SHOWN);
     const pays = charged < GOD_MOVE_PAYING_PLACES;
     const slots = (place: string, hostId: string) => ({
       card: card.name, place, price: card.price, pay: payWords(claimNetPerTick(graph, godId, hostId, primary) * TICKS_PER_DAY),
       sphere: sphereWord(primary), places: (dominion?.current ?? 0) + 1, target: dominion?.target ?? '',
     });
-    for (const { entry, hex } of open) {
+    for (const { entry, hex, story } of open) {
+      const forStory = story ? fill(story.road ? GOD_MOVE_HOVER.claimForStoryRoad : GOD_MOVE_HOVER.claimForStoryStands, { mortal: story.mortal }) : '';
       const circle = growth.placesToNext === null ? ''
         : growth.placesToNext <= 1 ? GOD_MOVE_HOVER.claimCircleNow
           : fill(GOD_MOVE_HOVER.claimCircle, { more: growth.placesToNext });
       found.push({
         id: `claim:${entry.ref.id}`, kind: 'claim', cardId: GOD_MOVE_CARD.claim, ref: entry.ref, hex, name: entry.name,
         price: card.price, paySphere: card.paySphere,
-        hover: fill(pays ? GOD_MOVE_HOVER.claim : GOD_MOVE_HOVER.claimReach, slots(entry.name, entry.ref.id)) + circle + GOD_MOVE_HOVER.press,
+        hover: forStory + fill(pays ? GOD_MOVE_HOVER.claim : GOD_MOVE_HOVER.claimReach, slots(entry.name, entry.ref.id)) + circle + GOD_MOVE_HOVER.press,
         what: `${card.name} on ${entry.name}`,
-        score: (pays ? GOD_MOVE_SCORE.claim : GOD_MOVE_SCORE.claimReach) - hexDistance(here, hex) * 0.01,
-        reasons: [pays ? GOD_MOVE_REASON.claim : GOD_MOVE_REASON.claimReach],
+        // Only a road's end outranks the walk: where she merely stands, the pay-against-reach order still decides.
+        score: (story?.road ? GOD_MOVE_SCORE.claimForStory : pays ? GOD_MOVE_SCORE.claim : GOD_MOVE_SCORE.claimReach) - hexDistance(here, hex) * 0.01,
+        reasons: [...(story?.road ? [GOD_MOVE_REASON.claimForStory] : []), pays ? GOD_MOVE_REASON.claim : GOD_MOVE_REASON.claimReach],
       });
     }
     // Nothing in reach: the nearest known place the card takes is worth the walk.
@@ -388,8 +405,7 @@ export function stepGodMoveAsk(state: GameState, moves: GodMovesVM): GodMoveAskS
   const seen: GodMoveAskLedger = { ...ledger, chaptersSeen: closed, seenAtTick: state.tick };
   const quiet = (why: GodMoveQuietWhy): GodMoveAskStep => ({ ledger: seen, ask: null, why, line: null });
   if (!GOD_MOVES_ENABLED || !GOD_MOVE_ASKS_ENABLED) return quiet('switch_off');
-  const best = moves.moves[0];
-  if (!best) return quiet('no_moves');
+  if (!moves.moves[0]) return quiet('no_moves');
 
   // A lesson that arrived since the last look already put something new in front of the player.
   const opened = Object.values(readLessonLedger(state.graph, state.ascendantId).openedAt);
@@ -399,11 +415,14 @@ export function stepGodMoveAsk(state: GameState, moves: GodMovesVM): GodMoveAskS
 
   const season = ageSeasonIndex(state.doomClock?.progress ?? 0);
 
-  const why: GodMoveAskWhy | null = !ledger.kindsAsked.includes(best.kind) ? 'first_of_kind'
-    : best.kind === 'defend' ? 'rival'
-      : best.kind === 'walk' && best.towardStory ? 'road_outside_circle'
+  const whyOf = (m: GodMoveVM): GodMoveAskWhy | null => !ledger.kindsAsked.includes(m.kind) ? 'first_of_kind'
+    : m.kind === 'defend' ? 'rival'
+      : m.kind === 'walk' && m.towardStory ? 'road_outside_circle'
         : null;
-  if (!why) return quiet('nothing_new');
+  // The highest move with a reason to ask: a claim already asked about, ranked first, must not silence a road outside the circle.
+  const best = moves.moves.find(m => whyOf(m) !== null);
+  const why = best ? whyOf(best) : null;
+  if (!best || !why) return quiet('nothing_new');
   // A rival at a held place is never silenced by the cap: a place lost unwarned is the worse failure.
   if (why !== 'rival' && (ledger.asksBySeason[season] ?? 0) >= GOD_MOVE_ASKS_PER_SEASON) return quiet('season_cap');
 
