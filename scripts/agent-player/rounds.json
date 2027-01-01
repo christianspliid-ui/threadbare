@@ -1322,6 +1322,71 @@
           ]
         }
       ]
+    },
+    {
+      "round": 26,
+      "date": "2027-01-01",
+      "build": "round 25's faults fixed",
+      "commit": "5103ebe",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Spring of year 1, five stories won of twenty, 19 Doom days left",
+          "best": "The Star Pilgrim: the father who did not say please, then his letter: You could have tried it yourself and been wrong. Thank you.",
+          "worst": "Landing on the map for the first time after a gentle opening: Doom, Mandate, Essence, seven circles, Threads, Trouble, and no sentence saying what to do.",
+          "wouldQuit": "About action 50: the first two stories on the map lost back to back at 68 and 89.",
+          "findings": [
+            "The goal surfaced at about action 90, only by hovering Doom",
+            "Your cards in the left panel were never playable in a scene",
+            "Aftermath rows cut off behind the choice prompt or Take one card",
+            "A card hover pops over the story because the new hand lands under the resting mouse",
+            "Story text still fades behind the cards until scrolled",
+            "The panel jumps about 40 px when cards are chosen as the title row re-wraps",
+            "Stay silent reads as giving up",
+            "Ondra's byname flips from the Oracle to the Blessed",
+            "Your cards went from 5 to 8 with no notice",
+            "Map labels stack and cannot be read"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Day 6 of the first spring, two mortals",
+          "best": "Pilgrim's Offering: 60 to 90 with two cheap cards and won, then 26 Perilous, half a Doom day to reach 61, and lost: It stood at 61 in 100, and this was one of the other 39.",
+          "worst": "Three inputs swallowed in a row: Needs you opened over a scene and every row read after this; Mortal Thread's click went to another scene; Continue moved 40 px up and the click missed.",
+          "wouldQuit": "Near action 90: a second straight loss plus the third swallowed click.",
+          "findings": [
+            "The win condition found at action 110 in a hover on the smallest row; At this pace Doom ends the age with no lever shown",
+            "Pause brought up a memory screen and the clock ran again after",
+            "Fated shown as a bare word where odds are numbers elsewhere",
+            "Won First Devotion, at a price names no price",
+            "Step two fell from 60 to 26 with no reason shown",
+            "Piercing Gaze resolved three days later and said only Eye grew",
+            "A mortal reads True Believer, Stranger and Touched at once",
+            "Bond scenes let three cards stack to 95 where stories allow two",
+            "Read the Threads showed a hover and opened nothing"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-no",
+          "reached": "Summer of year 1, two mortals, six card scenes, never lost",
+          "best": "Warlord's Tribute: forty men were eating in the warlord's hall when Mirael walked in, and then forty men were not eating.",
+          "worst": "The first full return to the map: banner, Threads, Chronicle with elder history, seven icons, Needs you 2, Doom, Mandate, and nothing saying do this.",
+          "wouldQuit": "Minute eight to ten: a Needs you 1 pill whose one row could not be opened (after this), right after the second memory screen.",
+          "findings": [
+            "Every scene stood at 95 or was won anyway: pick the biggest plus and press play",
+            "Continue jumps up 38 px a second after the result appears and the click misses",
+            "The ending must be scrolled to reach the choice, the card pick and Continue",
+            "A won scene shows reputation fell in red",
+            "First Devotion on Grandtown, 5 essence, Aim it was the one clear map move and came late",
+            "Bind candidates share a portrait and a Trouble sentence",
+            "A sign scene lists its options instead of picking one",
+            "A second mortal shows a letter in Threads though he has a portrait"
+          ]
+        }
+      ]
     }
   ]
 }
