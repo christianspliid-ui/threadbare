@@ -590,6 +590,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "a win at a price costs something",
+      "date": "2027-01-01",
+      "commit": "e918aae",
+      "changed": [
+        "A story won at a price (a step failed or cost along the way) no longer mends your mortal. Her meter and the chance her story ends stay where the last loss left them; only a clean win mends.",
+        "The answer to the step that did it says once: the best this story can now end is won at a price.",
+        "Nothing opens over a hover you are reading, the map's ask for a move waits until the chapter's ending is read, and a chosen mortal's paths say she or he."
+      ],
+      "aimed": [
+        "agent-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
