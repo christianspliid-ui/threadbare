@@ -1206,6 +1206,65 @@
           ]
         }
       ]
+    },
+    {
+      "round": 24,
+      "date": "2027-01-01",
+      "build": "a bargain card is played alone",
+      "commit": "e95f858",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Early summer of year 1, two mortals bound, five card scenes",
+          "best": "Tell Me First won outright: the card Nine Years of Suppers, the choice and the ending were all one thought.",
+          "worst": "Arriving on the full map after naming herself: every thing on screen a number or an icon and no sentence saying what a god does here.",
+          "wouldQuit": "The first full map (screen 065).",
+          "findings": [
+            "The first map is a wall of numbers; she never took a map action on purpose",
+            "Odds 34 to 95 and the step then wavered; staying silent at 95 also wavered: the number did not predict the result",
+            "Step 1 held printed above Ondra went against your lean",
+            "Heal the Sick prose is system jargon",
+            "An innkeeper drawn as an undead figure and called they",
+            "Second mortals show a letter in the Threads panel; four notices stack as a scene opens",
+            "After Walk there the map was black for three seconds"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe",
+          "reached": "Spring of year 1, three stories, one place claimed, then a crash",
+          "best": "An earlier choice comes due: the paymaster mentions the street where Thorne's sister lives.",
+          "worst": "The game crashed on the Needs you pill and Restore did nothing.",
+          "wouldQuit": "At the crash (screen 122).",
+          "findings": [
+            "Crash: React error 185 after pressing Needs you; Restore and reload did not recover",
+            "Numbers feel like decoration: Borrowed Time alone took 54 to 95, essence never short, Legend rises one a scene whatever he does",
+            "Soft Landing, No loss this step, capped his best ending at won at a price and only said so after",
+            "No arithmetic behind the odds: rung fourth of five at 36, no difficulty shown, a band in the hover beside one number",
+            "A trade is played alone: the word trade appears only then",
+            "Dead-entity tooltip on a live place; two tabs shown active; wrong initial on a person; same art on two cards",
+            "First Devotion rolled dice he was never shown"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "no",
+          "reached": "Two scenes and the first map, then a crash at about minute five",
+          "best": "Winning Called to the Ring: Your cards turned this, and a result list that read like a story.",
+          "worst": "The error page after pressing News, with a Restore that shows the same error.",
+          "wouldQuit": "At the crash (screen 049); before it, maybe leaning yes.",
+          "findings": [
+            "Crash: React error 185 after pressing News on the first map; Restore, F5 and Ctrl+R did not recover",
+            "Back on the map nothing said what to do next",
+            "A card's tooltip covers the commit button; a tooltip opened over reward rows by itself",
+            "The odds line is cut: your hand lifts the odd...",
+            "Mortal Thread leaves the hand without a word",
+            "The first scene's backdrop is a cathedral for a night wall",
+            "A story line about an arm with no scene shown"
+          ]
+        }
+      ]
     }
   ]
 }
