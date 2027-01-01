@@ -38,10 +38,11 @@ export const HELD_GROUND_REACH: number = 1;
 /**
  * Difficulty taken off a held mortal's story step on held ground. Never more than
  * the rise the step carries (`HELD_STORY_DIFFICULTY_RISE`, 0.25): held ground makes
- * a held story less hard, never easier than an unheld mortal's.
+ * a held story less hard, never easier than an unheld mortal's. 0.2 since 2027-01-01 (0.1
+ * before, when a held place turned a step once an age); set together with the season row.
  * @range 0–0.25
  */
-export const HELD_GROUND_EASE: number = 0.1;
+export const HELD_GROUND_EASE: number = 0.2;
 
 /** Edge types by which a place is held (the ones Dominion counts). */
 const HOLD_EDGES: ReadonlySet<string> = new Set(['owns', 'controls']);

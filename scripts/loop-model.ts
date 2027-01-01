@@ -86,7 +86,8 @@ export const MEASURED = {
   /** Places counting for Dominion on day 24 for a player who claims every two days (`--claim 14 --claimEvery 24 --defend`): 11, 12, 13 on 2026-12-31, with a mortal's stances capped and a location counted once (15 at the end; 14, 12 before). */
   dominionFocused: 12,
   /** Held mortals lost in an age, the standard player above (binds from the game's offers): 8 of 34 over twelve worlds on 2026-12-31 with every held story lifted to the floor (`HELD_FLOOR_LIFTS_EVERY_STORY`); 15 of 27 before it, where the mortal bound from an offer was lost in twelve of twelve. The 12 of 36 read earlier that day held three mortals from day 0 (`--bound 2`), which no person can. */
-  mortalsLostShare: 8 / 34,
+  // 2027-01-01: 9 of 35 (First 1) with summer to winter harder and held ground at 0.2; it had drifted to 4 of 35 before that.
+  mortalsLostShare: 9 / 35,
   /** Share of rolls with cards played that the cards turned: 17/52, 14/42, 14/49. */
   cardsTurnedShare: 0.31,
   /** Pools' fill at the end of spring, summer, autumn and the age: 0.23, 0.33, 0.43, 0.53. */
