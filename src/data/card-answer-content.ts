@@ -326,8 +326,8 @@ export const CARD_ANSWERS: Readonly<Partial<Record<NudgeCardTypeId, Readonly<Rec
       broke: '{name} would not change pace. The work did not wait.',
     },
     star: {
-      held: '{name} came to the altar with empty hands. That was accepted.',
-      broke: '{name} came to the altar with empty hands, and was asked for more.',
+      held: '{name} came with empty hands. That was accepted.',
+      broke: '{name} came with empty hands, and was asked for more.',
     },
   },
 
