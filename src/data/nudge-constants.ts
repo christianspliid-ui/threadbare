@@ -822,14 +822,16 @@ export const CARD_SWING_LINES: Record<'turned' | 'cost', string> = {
  * The sentence the next step opens on when the god played cards into a choice
  * the mortal made themselves (`EncounterChoiceMemory.cardSway`).
  */
-export const CARD_SWAY_LINES: Record<'swayed' | 'tipped' | 'unmoved', string> = {
+export const CARD_SWAY_LINES: Record<'swayed' | 'tipped' | 'unmoved' | 'agreed' | 'resisted', string> = {
   swayed: 'Your cards swayed {name}, who would have gone another way alone.',
   tipped: '{name} was undecided, and your cards tipped the choice.',
   unmoved: '{name} chose by nature. Your cards did not change the choice.',
+  agreed: '{name} went the way you leaned, and would have alone.',
+  resisted: '{name} went against your lean. Nature was the stronger.',
 };
 
 /** The sway line with the mortal's name: a named man or woman is never "they" (agent rounds 12, 13). */
-export function cardSwayLineFor(sway: 'swayed' | 'tipped' | 'unmoved', name: string): string {
+export function cardSwayLineFor(sway: 'swayed' | 'tipped' | 'unmoved' | 'agreed' | 'resisted', name: string): string {
   return CARD_SWAY_LINES[sway].replace('{name}', name || BRANCH_CHOICE_NAMELESS);
 }
 

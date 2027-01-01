@@ -292,7 +292,7 @@ export interface EncounterChoiceMemory {
    * they chose what they would have chosen anyway. Absent when no card was
    * played, when a coin or tiebreak settled it, and on old saves.
    */
-  readonly cardSway?: 'swayed' | 'tipped' | 'unmoved';
+  readonly cardSway?: 'swayed' | 'tipped' | 'unmoved' | 'agreed' | 'resisted';
 }
 
 /** Stored legacy encounter resolution snapshot for inspectable UI/debug rendering. */

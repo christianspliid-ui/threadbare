@@ -248,6 +248,29 @@ export function scoreRoutes(
   });
 }
 
+/** Below this a hand's lean counts as none: the cards were played for the odds, not the choice. */
+export const CARD_LEAN_NONE_EPSILON = 1e-6;
+
+/**
+ * What to say of cards that did not change a mortal's own choice, from how far they leaned
+ * toward what the mortal did. Toward it: the god and the mortal `agreed`. Away: the mortal
+ * `resisted`. No lean at all: nothing is said (the cards were there for the roll). Agent
+ * rounds 16 to 20 read the one old line, "your cards did not change the choice", as a
+ * wasted card in all three cases. Pure.
+ */
+export function unmovedSway(leanTowardChoice: number): 'agreed' | 'resisted' | undefined {
+  if (!Number.isFinite(leanTowardChoice) || Math.abs(leanTowardChoice) <= CARD_LEAN_NONE_EPSILON) return undefined;
+  return leanTowardChoice > 0 ? 'agreed' : 'resisted';
+}
+
+/** The cards' lean toward the chosen route, less the most they gave any other route. Pure. */
+export function leanTowardChosenRoute(decision: RouteDecisionResult): number {
+  const chosen = decision.scores.find(s => s.key === decision.routeKey)?.cardLean ?? 0;
+  const others = decision.scores.filter(s => s.key !== decision.routeKey).map(s => s.cardLean);
+  const rival = others.length > 0 ? Math.max(...others) : 0;
+  return chosen - Math.max(0, rival);
+}
+
 /**
  * Pick the winning route. Pure.
  *
@@ -428,7 +451,8 @@ function applyPoleDecision(
   let cardSway: EncounterChoiceMemory['cardSway'];
   if ((action.activeNudges?.length ?? 0) > 0 && decision.decidedBy === 'conviction') {
     const alone = decideBranchPole(profileLean, 0, () => 0);
-    cardSway = alone.decidedBy === 'coin' ? 'tipped' : alone.pole === decision.pole ? 'unmoved' : 'swayed';
+    cardSway = alone.decidedBy === 'coin' ? 'tipped' : alone.pole !== decision.pole ? 'swayed'
+      : unmovedSway(decision.cardLean * (decision.pole === 'positive' ? 1 : -1));
   }
 
   return {
@@ -488,7 +512,8 @@ function applyRouteDecision(
     const alone = decideBranchRoute(
       scoreRoutes(state, action.actorId, routes, resolvedStep.nudges, undefined), () => 0,
     );
-    cardSway = alone.decidedBy === 'tiebreak' ? 'tipped' : alone.routeKey === decision.routeKey ? 'unmoved' : 'swayed';
+    cardSway = alone.decidedBy === 'tiebreak' ? 'tipped' : alone.routeKey !== decision.routeKey ? 'swayed'
+      : unmovedSway(leanTowardChosenRoute(decision));
   }
 
   return {
