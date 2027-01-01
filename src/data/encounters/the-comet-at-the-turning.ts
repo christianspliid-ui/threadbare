@@ -224,7 +224,7 @@ const TURNING_AFTERMATH = {
     'found its apprentices suddenly unwilling to wait their turn. Pilgrims left their fields and walked ' +
     'toward the horizon for no reason they could name except that a prophet had told them the world was ' +
     'allowed to move. Not all of it was ruin and not all of it was freedom; it was simply the turning, ' +
-    'and the god had been the one to whisper *now*. The old order would not end in a year. But it had ' +
+    'and the god had been the one to whisper now. The old order would not end in a year. But it had ' +
     'been told, on the authority of heaven, that it was permitted to.',
   changes: [
     {

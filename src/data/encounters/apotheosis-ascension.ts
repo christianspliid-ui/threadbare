@@ -287,7 +287,7 @@ const step0TheThreshold: ActionStep = {
     'standing open. The mortal had given what a mortal can give — years, certainty, the shape of an ' +
     'ordinary life worn down like a coin handled too long — and in the giving the boundary between ' +
     'worshipper and worshipped had gone thin as wet paper. The god could see through it. Not into the ' +
-    'mortal: *out* through them, as though their eyes had become a second window onto the world, and ' +
+    'mortal: out through them, as though their eyes had become a second window onto the world, and ' +
     'through that window the god glimpsed standing in two places at once — walking a dusty road on ' +
     'tired feet, and hanging in the high cold air above the whole of it, both, together, from here on. ' +
     'Doorways like this open once, and they do not stay open. The god can hold it while the mortal ' +

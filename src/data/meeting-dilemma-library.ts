@@ -342,7 +342,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ax-iron-03-a',
-        text: '{agent.name} drags the children out through smoke that tastes like the end of the world. The mother follows, screaming for her husband. {agent.name} turns back for the father, but the roof comes down in a sound like the sky breaking, and there is nothing left to save. {agent.name} sits in the ash with two small children clinging to bruised arms and thinks: *I chose. I chose who lived.* The mother does not blame {agent.name}. That makes it worse.',
+        text: '{agent.name} drags the children out through smoke that tastes like the end of the world. The mother follows, screaming for her husband. {agent.name} turns back for the father, but the roof comes down in a sound like the sky breaking, and there is nothing left to save. {agent.name} sits in the ash with two small children clinging to bruised arms and thinks: I chose. I chose who lived. The mother does not blame {agent.name}. That makes it worse.',
         godAction: '',
         axiologicalShifts: { 'mercy_ruthlessness': 0.2 },
         gateTags: ['sacrifice_seed', 'heroic_origin'],
@@ -712,7 +712,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-gold-01-b',
-        text: '{agent.name} watches the tables go up and the lanterns come out and thinks: *they need this.* Not the food — the feeling. People who have been counting grain for months need one night where they don\'t count anything. {agent.name} sits with the children and watches them taste honey for the first time, and the sweetness on their faces is worth more than arithmetic. The winter is harder for it. But something survives the winter that would have died without the feast: the belief that life contains more than endurance.',
+        text: '{agent.name} watches the tables go up and the lanterns come out and thinks: they need this. Not the food — the feeling. People who have been counting grain for months need one night where they don\'t count anything. {agent.name} sits with the children and watches them taste honey for the first time, and the sweetness on their faces is worth more than arithmetic. The winter is harder for it. But something survives the winter that would have died without the feast: the belief that life contains more than endurance.',
         godAction: '',
         axiologicalShifts: { 'asceticism_extravagance': -0.3 },
         gateTags: ['heroic_origin', 'devotion_seed'],
@@ -825,7 +825,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ax-gold-02-a',
-        text: '{agent.name} unfastens the clasp without ceremony. The pendant changes hands. The healer works through the night, and by morning the sibling breathes easily. {agent.name} touches the empty space at the collarbone where four generations of memory used to hang and thinks: *this is what things are for.* The pendant is gone. The family\'s history is lighter by one silver weight. The sibling lives, and {agent.name} learns that wealth is only meaningful when it moves.',
+        text: '{agent.name} unfastens the clasp without ceremony. The pendant changes hands. The healer works through the night, and by morning the sibling breathes easily. {agent.name} touches the empty space at the collarbone where four generations of memory used to hang and thinks: this is what things are for. The pendant is gone. The family\'s history is lighter by one silver weight. The sibling lives, and {agent.name} learns that wealth is only meaningful when it moves.',
         godAction: '',
         axiologicalShifts: { 'asceticism_extravagance': 0.2 },
         gateTags: ['sacrifice_seed', 'devotion_seed'],
@@ -956,7 +956,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-gold-03-b',
-        text: '{agent.name} watches the merchant\'s hands and learns. Not the specific cheat — chaff in grain is crude — but the *principle*: that wealth flows to those who understand the difference between the appearance of value and value itself. {agent.name} does not adulterate grain. But {agent.name} learns to buy low from the desperate, sell high to the hungry, and call it the market. The merchant smiles. "Now you understand." {agent.name} does. That understanding will build empires.',
+        text: '{agent.name} watches the merchant\'s hands and learns. Not the specific cheat — chaff in grain is crude — but the principle: that wealth flows to those who understand the difference between the appearance of value and value itself. {agent.name} does not adulterate grain. But {agent.name} learns to buy low from the desperate, sell high to the hungry, and call it the market. The merchant smiles. "Now you understand." {agent.name} does. That understanding will build empires.',
         godAction: '',
         axiologicalShifts: { 'asceticism_extravagance': -0.25 },
         gateTags: ['cunning_origin', 'ruthless_origin'],
@@ -1323,7 +1323,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-shadow-01-b',
-        text: '{agent.name} says nothing to the elders. Instead, {agent.name} goes to the youth and says, "I know." Two words. The youth\'s smile falters. From that day, {agent.name} has leverage — not power, not authority, but the quiet currency of a secret held. The youth is careful around {agent.name}. Doors open. Favors flow. {agent.name} has learned the first lesson of shadows: truth is not a thing you speak. It is a thing you *hold*.',
+        text: '{agent.name} says nothing to the elders. Instead, {agent.name} goes to the youth and says, "I know." Two words. The youth\'s smile falters. From that day, {agent.name} has leverage — not power, not authority, but the quiet currency of a secret held. The youth is careful around {agent.name}. Doors open. Favors flow. {agent.name} has learned the first lesson of shadows: truth is not a thing you speak. It is a thing you hold.',
         godAction: '',
         axiologicalShifts: { 'honesty_cunning': -0.3 },
         gateTags: ['cunning_origin'],
@@ -1443,7 +1443,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-shadow-02-b',
-        text: '{agent.name} speaks to the sibling one more time, plainly: "I believe they will hurt you. I have no proof. I am asking you to trust me." The sibling does not trust. The marriage proceeds. Within a year, the sibling arrives at {agent.name}\'s door with a bruised face and nowhere else to go. {agent.name} opens the door and does not say *I told you.* The truth was not enough. Being right was not enough. But {agent.name} is still the person who told the truth, and the sibling is at the door of the person who told the truth, and that is the only foundation strong enough to rebuild on.',
+        text: '{agent.name} speaks to the sibling one more time, plainly: "I believe they will hurt you. I have no proof. I am asking you to trust me." The sibling does not trust. The marriage proceeds. Within a year, the sibling arrives at {agent.name}\'s door with a bruised face and nowhere else to go. {agent.name} opens the door and does not say I told you. The truth was not enough. Being right was not enough. But {agent.name} is still the person who told the truth, and the sibling is at the door of the person who told the truth, and that is the only foundation strong enough to rebuild on.',
         godAction: '',
         axiologicalShifts: { 'honesty_cunning': 0.3 },
         gateTags: ['devotion_seed'],
@@ -1565,7 +1565,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-shadow-03-b',
-        text: '{agent.name} seals the message and walks it to its destination and says nothing about its contents. The deal goes through. The neighboring village\'s wells begin to fail before the season turns. {agent.name} watches from across the border and thinks: *I could have stopped this.* But {agent.name} also thinks: *my settlement is safe.* The two thoughts do not cancel each other out. They coexist, and {agent.name} learns to live in the space between them, which is the space where every spy eventually makes their home.',
+        text: '{agent.name} seals the message and walks it to its destination and says nothing about its contents. The deal goes through. The neighboring village\'s wells begin to fail before the season turns. {agent.name} watches from across the border and thinks: I could have stopped this. But {agent.name} also thinks: my settlement is safe. The two thoughts do not cancel each other out. They coexist, and {agent.name} learns to live in the space between them, which is the space where every spy eventually makes their home.',
         godAction: '',
         axiologicalShifts: { 'honesty_cunning': -0.2 },
         gateTags: ['ruthless_origin', 'duty_over_desire'],
@@ -1810,7 +1810,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-shadow-05-b',
-        text: '{agent.name} shakes their head and walks away. The mystic calls after: "Everyone is afraid of what the mirror shows." {agent.name} does not turn around. It is not fear. It is the understanding that some knowledge changes the knower, and {agent.name} is not ready to be changed by other people\'s truths. The mirror will be there tomorrow. {agent.name} will not sit. Not because ignorance is bliss, but because choosing *when* to learn is its own form of power.',
+        text: '{agent.name} shakes their head and walks away. The mystic calls after: "Everyone is afraid of what the mirror shows." {agent.name} does not turn around. It is not fear. It is the understanding that some knowledge changes the knower, and {agent.name} is not ready to be changed by other people\'s truths. The mirror will be there tomorrow. {agent.name} will not sit. Not because ignorance is bliss, but because choosing when to learn is its own form of power.',
         godAction: '',
         axiologicalShifts: { 'honesty_cunning': -0.15 },
         gateTags: ['discipline_seed'],
@@ -1923,7 +1923,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ax-veil-01-a',
-        text: '{agent.name} stands with the elders. The smoke rises, the old wrong words are sung, and the dead are honored in the way the dead have always been honored here — imperfectly, but faithfully. The scholar leaves in disgust. {agent.name} watches her go and thinks: *maybe she was right about the words.* But the rite was never about the words. It was about the people standing together to say them. {agent.name} learns that tradition is a form of loyalty to the dead, and loyalty does not require perfection.',
+        text: '{agent.name} stands with the elders. The smoke rises, the old wrong words are sung, and the dead are honored in the way the dead have always been honored here — imperfectly, but faithfully. The scholar leaves in disgust. {agent.name} watches her go and thinks: maybe she was right about the words. But the rite was never about the words. It was about the people standing together to say them. {agent.name} learns that tradition is a form of loyalty to the dead, and loyalty does not require perfection.',
         godAction: '',
         axiologicalShifts: { 'tradition_novelty': 0.3 },
         gateTags: ['devotion_seed', 'duty_over_desire'],
@@ -1931,7 +1931,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-veil-01-b',
-        text: '{agent.name} memorizes the scholar\'s translation and stands before the assembly and speaks the new words. The elders\' faces go white. Some walk out. But something happens that has never happened before — the smoke changes color, or the wind shifts, or the silence after the last word is deeper than any silence {agent.name} has known. Something *answered*. The scholar weeps. Half the settlement is furious. {agent.name} stands in the aftermath knowing that the old ways were a closed door, and the new words opened it, and what came through is not yet understood.',
+        text: '{agent.name} memorizes the scholar\'s translation and stands before the assembly and speaks the new words. The elders\' faces go white. Some walk out. But something happens that has never happened before — the smoke changes color, or the wind shifts, or the silence after the last word is deeper than any silence {agent.name} has known. Something answered. The scholar weeps. Half the settlement is furious. {agent.name} stands in the aftermath knowing that the old ways were a closed door, and the new words opened it, and what came through is not yet understood.',
         godAction: '',
         axiologicalShifts: { 'tradition_novelty': -0.3 },
         gateTags: ['transcendence_seed', 'courage_shown'],
@@ -2415,7 +2415,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-veil-05-b',
-        text: '{agent.name} takes the book home and reads it by candlelight, and the world shifts. Not shatters — shifts. Every custom, every prayer, every prohibition that seemed natural now reveals its seams: the places where someone decided, and someone else agreed, and someone else forgot that a decision had been made. {agent.name} returns the book and says nothing to anyone for a week. But from then on, when the settlement follows tradition, {agent.name} follows *knowingly* — seeing the mechanism behind the ritual, the choice behind the compulsion. The covenant is the same. {agent.name} is not.',
+        text: '{agent.name} takes the book home and reads it by candlelight, and the world shifts. Not shatters — shifts. Every custom, every prayer, every prohibition that seemed natural now reveals its seams: the places where someone decided, and someone else agreed, and someone else forgot that a decision had been made. {agent.name} returns the book and says nothing to anyone for a week. But from then on, when the settlement follows tradition, {agent.name} follows knowingly — seeing the mechanism behind the ritual, the choice behind the compulsion. The covenant is the same. {agent.name} is not.',
         godAction: '',
         axiologicalShifts: { 'tradition_novelty': -0.2 },
         gateTags: ['transcendence_seed', 'loss_of_innocence'],
@@ -2530,7 +2530,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ax-heart-01-a',
-        text: '{agent.name} watches the master artisan\'s wagon disappear down the road and goes back to the forge. The bellows. The same bellows. The old smith sees {agent.name}\'s face and says nothing, but that evening he teaches a technique he has never shared before — something subtle, personal, the kind of knowledge that only passes between people who have chosen each other. {agent.name} will never be legendary. But {agent.name} will be *here*, and being here is its own kind of mastery: the slow, unglamorous work of tending what you\'ve been given.',
+        text: '{agent.name} watches the master artisan\'s wagon disappear down the road and goes back to the forge. The bellows. The same bellows. The old smith sees {agent.name}\'s face and says nothing, but that evening he teaches a technique he has never shared before — something subtle, personal, the kind of knowledge that only passes between people who have chosen each other. {agent.name} will never be legendary. But {agent.name} will be here, and being here is its own kind of mastery: the slow, unglamorous work of tending what you\'ve been given.',
         godAction: '',
         axiologicalShifts: { 'loyalty_ambition': 0.3 },
         gateTags: ['devotion_seed', 'duty_over_desire'],
@@ -2659,7 +2659,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-heart-02-b',
-        text: '{agent.name} stands before the council and says, "I won\'t lie for anyone." The faction leader\'s face doesn\'t change. The consequences are slow and thorough: doors close, invitations stop, the family\'s name is spoken with a particular inflection that means *ungrateful*. {agent.name} is free — free and exposed, like a tree stripped of its grove. But the rival faction\'s leader, who was meant to fall, remembers who refused to push. Months later, a new door opens. {agent.name} learns that breaking with your people is not the same as being alone. It is the first step toward choosing your people for yourself.',
+        text: '{agent.name} stands before the council and says, "I won\'t lie for anyone." The faction leader\'s face doesn\'t change. The consequences are slow and thorough: doors close, invitations stop, the family\'s name is spoken with a particular inflection that means ungrateful. {agent.name} is free — free and exposed, like a tree stripped of its grove. But the rival faction\'s leader, who was meant to fall, remembers who refused to push. Months later, a new door opens. {agent.name} learns that breaking with your people is not the same as being alone. It is the first step toward choosing your people for yourself.',
         godAction: '',
         axiologicalShifts: { 'loyalty_ambition': -0.25 },
         gateTags: ['heroic_origin', 'courage_shown'],
@@ -2768,7 +2768,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'AX-HEART-03',
     category: 'axiological',
     targetValuePair: 'loyalty_ambition',
-    setup: '{agent.name} and a childhood friend grew up inseparable — shared meals, shared secrets, shared the particular bond that only forms when two people learn the world together. Now the friend is in trouble: gambling debts to dangerous people, a drinking problem that is eroding everything, a slow collapse that everyone can see but no one can stop. The friend asks {agent.name} for money. Again. {agent.name} knows where the money will go. The friend\'s eyes say: *if you love me, you won\'t ask questions.*',
+    setup: '{agent.name} and a childhood friend grew up inseparable — shared meals, shared secrets, shared the particular bond that only forms when two people learn the world together. Now the friend is in trouble: gambling debts to dangerous people, a drinking problem that is eroding everything, a slow collapse that everyone can see but no one can stop. The friend asks {agent.name} for money. Again. {agent.name} knows where the money will go. The friend\'s eyes say: if you love me, you won\'t ask questions.',
     godVoice: '',
     choices: [
       {
@@ -2895,7 +2895,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ax-heart-04-a',
-        text: '{agent.name} buries the dying leader\'s words with the body. The sibling takes the role, and {agent.name} stands in the crowd and applauds and feels the promise dissolving like salt in rain. It is the right thing. The sibling is good and will lead well. But {agent.name} carries the old leader\'s words like a splinter — *You see what they don\'t see* — and wonders, in the years that follow, whether loyalty to family was also a betrayal of something larger. The sibling leads. {agent.name} watches. The wondering never stops.',
+        text: '{agent.name} buries the dying leader\'s words with the body. The sibling takes the role, and {agent.name} stands in the crowd and applauds and feels the promise dissolving like salt in rain. It is the right thing. The sibling is good and will lead well. But {agent.name} carries the old leader\'s words like a splinter — You see what they don\'t see — and wonders, in the years that follow, whether loyalty to family was also a betrayal of something larger. The sibling leads. {agent.name} watches. The wondering never stops.',
         godAction: '',
         axiologicalShifts: { 'loyalty_ambition': 0.25 },
         gateTags: ['duty_over_desire', 'sacrifice_seed'],
@@ -3000,7 +3000,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
         },
       ],
       bandProse: {
-        cleanA: '{agent.name} puts the words in the ground with the man who said them. The sibling takes the seat, and {agent.name} stands in the crowd and applauds and feels the promise go. It is the right thing and the sibling will lead well. But *you see what they don\'t see* stays lodged where {agent.name} put it, and comes back every time the eastern accounts are read out and nobody flinches.',
+        cleanA: '{agent.name} puts the words in the ground with the man who said them. The sibling takes the seat, and {agent.name} stands in the crowd and applauds and feels the promise go. It is the right thing and the sibling will lead well. But you see what they don\'t see stays lodged where {agent.name} put it, and comes back every time the eastern accounts are read out and nobody flinches.',
         cleanB: '{agent.name} says the dying leader\'s words in front of the council. The sibling\'s face is the worst part of it — not anger, bewilderment, the look of someone who trusted the floor. The fight is ugly and personal and {agent.name} wins it by being precisely what the old man saw: sharper, harder, willing to reach for what was not offered. The sibling leaves the settlement. The chair is not comfortable.',
         tempered: '{agent.name} tells the sibling privately, and only the sibling, and lets them decide what to do with it. They do nothing with it, publicly, and take the seat as expected. But they count the eastern debt that winter without being asked, and the two of them never speak of the night again, and something in the room changes whenever they are both in it.',
         brokenIntoA: '{agent.name} stands to speak with the whole thing ready and watches the sibling\'s face turn toward {agent.name} with plain trust on it, and what comes out is a eulogy. A good one. The council takes it as endorsement and settles the succession that afternoon. {agent.name} did not decide to keep the promise; {agent.name} simply could not spend it while being looked at like that.',
@@ -3389,7 +3389,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-eye-03-b',
-        text: '{agent.name} swallows the grandmother\'s story and lifts a cup to the dignitary\'s sanitized version. The toast is sincere enough — the trade agreement *is* important. Grain flows. Medicine flows. {agent.name}\'s settlement prospers. But at night, {agent.name} tells the grandmother\'s story to the children, quietly, in the voice reserved for truths that cannot be spoken at feasts. {agent.name} learns the diplomat\'s art: the public face and the private record, the truth kept alive in whispers while the useful lie does its work in daylight.',
+        text: '{agent.name} swallows the grandmother\'s story and lifts a cup to the dignitary\'s sanitized version. The toast is sincere enough — the trade agreement is important. Grain flows. Medicine flows. {agent.name}\'s settlement prospers. But at night, {agent.name} tells the grandmother\'s story to the children, quietly, in the voice reserved for truths that cannot be spoken at feasts. {agent.name} learns the diplomat\'s art: the public face and the private record, the truth kept alive in whispers while the useful lie does its work in daylight.',
         godAction: '',
         axiologicalShifts: { 'revelation_discretion': -0.25 },
         gateTags: ['cunning_origin'],
@@ -3489,7 +3489,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
         cleanA: '"That isn\'t what happened." It cuts the hall quiet. {agent.name} tells it the way the grandmother told it — not cruelly, but completely, with the three village names in it, which makes her clean version impossible to return to. She smiles the smile that means war and says history is a matter of perspective. The agreement collapses. The settlement loses a good partner, and the lie does not get to become the record.',
         cleanB: '{agent.name} lifts the cup with everyone else and means it well enough, because the agreement is real and the grain is real. It is signed. Medicine comes north for eleven years. And at night {agent.name} tells the children the grandmother\'s version, with the village names, in the voice kept for things that cannot be said at feasts — the public face and the private record, both maintained, by the same person.',
         tempered: '{agent.name} asks her, pleasantly, what became of the river villages. She says they were resettled, and the word sits in the hall for a moment and then the music starts again. The agreement is signed. Two traders find {agent.name} afterwards to say they were glad someone asked, which is the entire result.',
-        brokenIntoA: '{agent.name} has decided to drink to it and is drinking to it when she adds a flourish that was not in the story an hour ago — the villages *welcomed* them — and the cup goes down on the table harder than {agent.name} meant. What follows is not planned and does not stop until it is finished. The hall is very quiet. So is the road out, the next morning.',
+        brokenIntoA: '{agent.name} has decided to drink to it and is drinking to it when she adds a flourish that was not in the story an hour ago — the villages welcomed them — and the cup goes down on the table harder than {agent.name} meant. What follows is not planned and does not stop until it is finished. The hall is very quiet. So is the road out, the next morning.',
         brokenIntoB: '{agent.name} is on {agent.name}\'s feet with the grandmother\'s first sentence ready when the host stands at the same instant to thank the guest, and the moment closes over. {agent.name} sits and drinks and is thanked afterwards for good sense by three people who do not know what was almost said. The children get the true version that winter, and every winter after.',
       },
     },
@@ -3888,7 +3888,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-stone-02-b',
-        text: '{agent.name} meets the champion\'s eyes and says, "No." The match is exactly what the champion promised: brief, decisive, and painful. {agent.name} lands one strike — a single clean hit that makes the champion\'s head snap sideways — before being put on the ground with a cracked rib and a shoulder that won\'t stop screaming. But that one strike. The crowd saw it. The champion *felt* it. As {agent.name} is carried out, bleeding and grinning, the lesson is already settling in: pride is not about winning. It is about refusing to let someone else write the story of your defeat.',
+        text: '{agent.name} meets the champion\'s eyes and says, "No." The match is exactly what the champion promised: brief, decisive, and painful. {agent.name} lands one strike — a single clean hit that makes the champion\'s head snap sideways — before being put on the ground with a cracked rib and a shoulder that won\'t stop screaming. But that one strike. The crowd saw it. The champion felt it. As {agent.name} is carried out, bleeding and grinning, the lesson is already settling in: pride is not about winning. It is about refusing to let someone else write the story of your defeat.',
         godAction: '',
         axiologicalShifts: { 'preservation_transformation': 0.25 },
         gateTags: ['courage_shown'],
@@ -3989,7 +3989,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
         cleanA: '{agent.name} holds his eye and says no. The match is exactly what he promised — short, decisive, expensive. But coming out of the turn the lead hand drops and {agent.name} is already there, one clean strike that snaps his head sideways, before the ground arrives with a cracked rib and a shoulder that will not stop. The crowd saw it. He felt it. {agent.name} is carried out bleeding and grinning.',
         tempered: '{agent.name} fights and yields, both, in the wrong order — a genuine exchange for half a minute and then the arranged fall, which reads to the crowd as exactly what it is. The champion is unimpressed. {agent.name} walks out unbroken and unadmired, and thinks about the dropped lead hand for years.',
         brokenIntoB: '{agent.name} goes in meaning to refuse and finds out inside the first exchange what the difference actually feels like, and takes the arranged fall at the arranged moment after all. It looks fine. The champion is kind about it afterwards, which is the part {agent.name} cannot stop remembering.',
-        brokenIntoA: '{agent.name} intends to take the deal, and in the ring he says something under his breath meant to be steadying — *stay down and it stays clean* — and {agent.name}\'s answer is a strike that neither of them planned. Everything after that is the cracked rib. {agent.name} does not regret it and could not, honestly, call it a decision.',
+        brokenIntoA: '{agent.name} intends to take the deal, and in the ring he says something under his breath meant to be steadying — stay down and it stays clean — and {agent.name}\'s answer is a strike that neither of them planned. Everything after that is the cracked rib. {agent.name} does not regret it and could not, honestly, call it a decision.',
       },
     },
   },
@@ -4112,7 +4112,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
         cleanA: '{agent.name} says nothing. The scholar arrives, recognises the method, and puts it to {agent.name} privately. {agent.name} answers evenly: your method is saving lives here — is the credit worth more than the water? There is no answer to that which does not sound small, and the scholar leaves without making one. {agent.name} keeps the name. The knowing sits somewhere behind the ribs and does not move, and the children still drink.',
         tempered: '{agent.name} mentions a traveling scholar, once, in a sentence with several other things in it, at a meeting about something else. It is technically said. Nobody hears it. When the scholar arrives {agent.name} points at the minute-book, which is true and is not the same as having told anyone, and both of them know it.',
         brokenIntoB: '{agent.name} has decided to hold the line and is thanked publicly by a woman whose son has stopped being ill, and hears {agent.name}\'s own voice say the scholar\'s name out loud before {agent.name} has decided anything. It is a bad moment to do it in and it is done. The rest of the admission takes a week to finish and cannot be stopped once started.',
-        brokenIntoA: '{agent.name} goes to the council meaning to say it and is introduced, by the elder, as the settlement\'s own — with a small proud pause on *own* — and the correction stays in {agent.name}\'s throat. {agent.name} speaks about maintenance schedules instead, at length, extremely well, and walks home having kept something nobody offered to take.',
+        brokenIntoA: '{agent.name} goes to the council meaning to say it and is introduced, by the elder, as the settlement\'s own — with a small proud pause on own — and the correction stays in {agent.name}\'s throat. {agent.name} speaks about maintenance schedules instead, at length, extremely well, and walks home having kept something nobody offered to take.',
       },
     },
   },
@@ -4120,7 +4120,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'AX-STONE-04',
     category: 'axiological',
     targetValuePair: 'preservation_transformation',
-    setup: 'Something happens to {agent.name} that has never happened to anyone in {agent.location}: a sign from the divine. Not a subtle sign — a visible one. A pillar of light, or a voice in the wind, or a wound that heals overnight. The settlement gathers and stares. The priest says it means {agent.name} has been chosen. Chosen for what, no one knows. But the word spreads: {agent.name} is *marked*. People who used to ignore {agent.name} now step aside. People who used to challenge {agent.name} now look away. The power of being considered holy is intoxicating. The responsibility is terrifying.',
+    setup: 'Something happens to {agent.name} that has never happened to anyone in {agent.location}: a sign from the divine. Not a subtle sign — a visible one. A pillar of light, or a voice in the wind, or a wound that heals overnight. The settlement gathers and stares. The priest says it means {agent.name} has been chosen. Chosen for what, no one knows. But the word spreads: {agent.name} is marked. People who used to ignore {agent.name} now step aside. People who used to challenge {agent.name} now look away. The power of being considered holy is intoxicating. The responsibility is terrifying.',
     godVoice: '',
     choices: [
       {
@@ -4256,7 +4256,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-stone-05-b',
-        text: '"No. It\'s better than adequate, and you know it." The teacher\'s eyebrows rise. {agent.name} walks through the work point by point — the structural innovation, the technique that took three attempts, the deliberate asymmetry that turns function into art. The teacher listens with the expression of someone watching a fire they lit. "You\'re right," the teacher says eventually. "It is excellent. But *adequate* would have been a gift. Now you\'ll spend your life measuring yourself against *excellent*, and that is a much harder path." {agent.name} keeps the compliment and the warning. Both burn equally.',
+        text: '"No. It\'s better than adequate, and you know it." The teacher\'s eyebrows rise. {agent.name} walks through the work point by point — the structural innovation, the technique that took three attempts, the deliberate asymmetry that turns function into art. The teacher listens with the expression of someone watching a fire they lit. "You\'re right," the teacher says eventually. "It is excellent. But adequate would have been a gift. Now you\'ll spend your life measuring yourself against excellent, and that is a much harder path." {agent.name} keeps the compliment and the warning. Both burn equally.',
         godAction: '',
         axiologicalShifts: { 'preservation_transformation': 0.2 },
         gateTags: ['courage_shown'],
@@ -4355,10 +4355,10 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       ],
       bandProse: {
         cleanB: '"Thank you," {agent.name} says. The teacher blinks. {agent.name} bows, carries the work home, and hangs it up without saying anything else about it. The next morning the teacher is at the door with the tools — the ones with forty years worn into the handles. "Most people argue," the teacher says. "You\'re ready." Mastery, it turns out, is not proved by defending the work.',
-        cleanA: '"No. It\'s better than adequate, and you know it." The eyebrows go up. {agent.name} walks the whole thing through — the join in the middle, the technique that failed twice, the asymmetry that turns a function into something worth looking at — and the teacher listens like someone watching a fire they lit. "You\'re right. It is excellent. *Adequate* would have been a gift. Now you\'ll measure yourself against excellent for the rest of your life."',
+        cleanA: '"No. It\'s better than adequate, and you know it." The eyebrows go up. {agent.name} walks the whole thing through — the join in the middle, the technique that failed twice, the asymmetry that turns a function into something worth looking at — and the teacher listens like someone watching a fire they lit. "You\'re right. It is excellent. Adequate would have been a gift. Now you\'ll measure yourself against excellent for the rest of your life."',
         tempered: '{agent.name} says thank you and then, at the door, asks whether the middle join was really only adequate. The teacher says it was interesting. Neither of them takes it further. {agent.name} gets the tools eventually, two years later, without ceremony, and never learns whether the question cost anything.',
         brokenIntoB: '{agent.name} has the whole defence assembled and is one breath from starting it when the teacher turns away to bank the fire, entirely unbothered, and the defence stops being worth giving. "Thank you," {agent.name} says, to the teacher\'s back, and means it by the time it is out.',
-        brokenIntoA: '{agent.name} intends to take it gracefully and hears the word *adequate* land on the join in the middle — the one worked out alone, over three nights — and the objection is already half-said. It comes out less composed than {agent.name} would have liked. The teacher lets it run all the way to the end, and then agrees.',
+        brokenIntoA: '{agent.name} intends to take it gracefully and hears the word adequate land on the join in the middle — the one worked out alone, over three nights — and the objection is already half-said. It comes out less composed than {agent.name} would have liked. The teacher lets it run all the way to the end, and then agrees.',
       },
     },
   },
@@ -4621,7 +4621,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-star-03-b',
-        text: '{agent.name} helps the harbor-master. Together they pole the ship past the breakwater and watch it drift on the current. The survivors\' cries carry across the water for an hour. Then they stop. {agent.name} stands on the dock and watches the ship until it disappears and thinks: *this is what it costs to keep the living alive.* The settlement doesn\'t get sick. The ship becomes a ghost story. {agent.name} becomes the person who made the practical choice and will never be forgiven for making it look easy.',
+        text: '{agent.name} helps the harbor-master. Together they pole the ship past the breakwater and watch it drift on the current. The survivors\' cries carry across the water for an hour. Then they stop. {agent.name} stands on the dock and watches the ship until it disappears and thinks: this is what it costs to keep the living alive. The settlement doesn\'t get sick. The ship becomes a ghost story. {agent.name} becomes the person who made the practical choice and will never be forgiven for making it look easy.',
         godAction: '',
         axiologicalShifts: { 'sacrifice_survival': -0.3 },
         gateTags: ['ruthless_origin', 'loss_of_innocence'],
@@ -5053,7 +5053,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ax-meta-03-b',
-        text: '{agent.name} runs. Not into the river but along it, upstream, legs burning, toward the bridge that is a day\'s walk for normal speed. {agent.name} is not at normal speed. The bridge is reached in hours. {agent.name} crosses, doubles back, and reaches the family\'s spit of land just as the water touches their feet. The margin is minutes. But the margin exists because {agent.name} chose the path with a margin instead of the path with none. The family is saved by endurance, not risk. {agent.name} collapses on the far bank and thinks: *the river would have killed me.* And the family would have died watching.',
+        text: '{agent.name} runs. Not into the river but along it, upstream, legs burning, toward the bridge that is a day\'s walk for normal speed. {agent.name} is not at normal speed. The bridge is reached in hours. {agent.name} crosses, doubles back, and reaches the family\'s spit of land just as the water touches their feet. The margin is minutes. But the margin exists because {agent.name} chose the path with a margin instead of the path with none. The family is saved by endurance, not risk. {agent.name} collapses on the far bank and thinks: the river would have killed me. And the family would have died watching.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['heroic_origin', 'discipline_seed'],
@@ -5076,7 +5076,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ax-meta-04-a',
-        text: '{agent.name} rides out before the argument is settled. The eastern hills are quiet for the first hour. Then {agent.name} sees it: not a creature, not a force, but the *absence* of something. Birds are gone. Insects are silent. The trees at the edge of the eastern village are standing dead, leaves still attached, as if life simply stopped. {agent.name} does not enter the village. {agent.name} rides back faster than the ride out, and the warning, delivered with the authority of a witness, saves the settlement the time it needs to prepare. What came from the east is a story for another telling. {agent.name} was the one who chose to look.',
+        text: '{agent.name} rides out before the argument is settled. The eastern hills are quiet for the first hour. Then {agent.name} sees it: not a creature, not a force, but the absence of something. Birds are gone. Insects are silent. The trees at the edge of the eastern village are standing dead, leaves still attached, as if life simply stopped. {agent.name} does not enter the village. {agent.name} rides back faster than the ride out, and the warning, delivered with the authority of a witness, saves the settlement the time it needs to prepare. What came from the east is a story for another telling. {agent.name} was the one who chose to look.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['courage_shown', 'heroic_origin'],
@@ -5541,12 +5541,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'RC-GOLD-01',
     category: 'reach_specific',
     targetReach: 'gold',
-    setup: '{agent.name} is sent to the market with the family\'s surplus — three bushels of grain and a cask of preserved fruit — with instructions to bring back iron nails and cloth. Simple enough. But the market is a chaos of competing offers, and {agent.name} quickly discovers that the grain is worth more than expected (a neighboring settlement\'s harvest failed) and the nails are worth less (a new smithy has opened). The original trade is achievable. But the gap between what {agent.name} was told to get and what {agent.name} *could* get is enormous.',
+    setup: '{agent.name} is sent to the market with the family\'s surplus — three bushels of grain and a cask of preserved fruit — with instructions to bring back iron nails and cloth. Simple enough. But the market is a chaos of competing offers, and {agent.name} quickly discovers that the grain is worth more than expected (a neighboring settlement\'s harvest failed) and the nails are worth less (a new smithy has opened). The original trade is achievable. But the gap between what {agent.name} was told to get and what {agent.name} could get is enormous.',
     godVoice: '',
     choices: [
       {
         id: 'rc-gold-01-a',
-        text: '{agent.name} gets the nails and cloth and brings home the extra grain and fruit, untouched, plus a careful accounting of the market prices. The family is satisfied. But {agent.name} has learned something more valuable than any single trade: the map of who needs what, who has what, and where the gaps are. {agent.name} begins keeping a ledger — not of transactions but of *information*. The ledger becomes the foundation of everything that follows.',
+        text: '{agent.name} gets the nails and cloth and brings home the extra grain and fruit, untouched, plus a careful accounting of the market prices. The family is satisfied. But {agent.name} has learned something more valuable than any single trade: the map of who needs what, who has what, and where the gaps are. {agent.name} begins keeping a ledger — not of transactions but of information. The ledger becomes the foundation of everything that follows.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'gold': 0.25 },
@@ -5555,7 +5555,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'rc-gold-01-b',
-        text: '{agent.name} trades the grain high, buys nails low, uses the surplus to acquire dye (cheap here, expensive upriver), and returns home with the nails, the cloth, the dye, and a profit that makes the family stare. "How?" the mother asks. {agent.name} explains the chain — grain to coin to nails to dye — and sees the mother\'s expression shift from surprise to something more cautious: the recognition that the child has a talent that can build or destroy. {agent.name} has discovered the Gold reach: not wealth itself, but the *current* of wealth, the invisible river that flows through every exchange.',
+        text: '{agent.name} trades the grain high, buys nails low, uses the surplus to acquire dye (cheap here, expensive upriver), and returns home with the nails, the cloth, the dye, and a profit that makes the family stare. "How?" the mother asks. {agent.name} explains the chain — grain to coin to nails to dye — and sees the mother\'s expression shift from surprise to something more cautious: the recognition that the child has a talent that can build or destroy. {agent.name} has discovered the Gold reach: not wealth itself, but the current of wealth, the invisible river that flows through every exchange.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'gold': 0.3 },
@@ -5574,12 +5574,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'RC-GOLD-02',
     category: 'reach_specific',
     targetReach: 'gold',
-    setup: 'A family in {agent.location} owes a significant debt to {agent.name}\'s household. The debt is old, legitimate, and the family can pay — they\'ve simply chosen not to. {agent.name} is sent to collect. The debtor family is large, well-connected, and the patriarch meets {agent.name} at the door with a smile that says: *What are you going to do about it?*',
+    setup: 'A family in {agent.location} owes a significant debt to {agent.name}\'s household. The debt is old, legitimate, and the family can pay — they\'ve simply chosen not to. {agent.name} is sent to collect. The debtor family is large, well-connected, and the patriarch meets {agent.name} at the door with a smile that says: What are you going to do about it?',
     godVoice: '',
     choices: [
       {
         id: 'rc-gold-02-a',
-        text: '{agent.name} sits at the patriarch\'s table and says, "You owe us forty measures. I\'ll take five per month for eight months, plus your daughter\'s weaving for the first two months. Everyone walks away clean." The patriarch\'s smile falters. The offer is fair — fairer than the original debt demanded. But it\'s also inescapable: the specific terms make refusal look like theft rather than delay. The patriarch agrees. {agent.name} walks home having learned the Gold reach\'s deepest lesson: the best deal is the one your debtor *wants* to honor.',
+        text: '{agent.name} sits at the patriarch\'s table and says, "You owe us forty measures. I\'ll take five per month for eight months, plus your daughter\'s weaving for the first two months. Everyone walks away clean." The patriarch\'s smile falters. The offer is fair — fairer than the original debt demanded. But it\'s also inescapable: the specific terms make refusal look like theft rather than delay. The patriarch agrees. {agent.name} walks home having learned the Gold reach\'s deepest lesson: the best deal is the one your debtor wants to honor.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'gold': 0.3 },
@@ -6225,7 +6225,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'rc-shadow-04-b',
-        text: '{agent.name} reaches for the seventh cup without thinking. The hand moves before the mind engages. "That one." The apothecary\'s eyebrows rise. She drinks from the seventh cup herself. Nothing happens. "Wrong. It was the fourth." But as {agent.name}\'s face falls, the apothecary adds: "Your instinct pointed to the cup *next* to the poisoned one. That\'s closer than analysis gets most people on the first try. Train the instinct, and the instinct will train you." The Shadow reach, {agent.name} learns, has two languages: logic and gut. Mastery requires both.',
+        text: '{agent.name} reaches for the seventh cup without thinking. The hand moves before the mind engages. "That one." The apothecary\'s eyebrows rise. She drinks from the seventh cup herself. Nothing happens. "Wrong. It was the fourth." But as {agent.name}\'s face falls, the apothecary adds: "Your instinct pointed to the cup next to the poisoned one. That\'s closer than analysis gets most people on the first try. Train the instinct, and the instinct will train you." The Shadow reach, {agent.name} learns, has two languages: logic and gut. Mastery requires both.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'shadow': 0.3 },
@@ -6363,7 +6363,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'rc-veil-01-a',
-        text: '{agent.name} clears the path by torchlight, restores the stones by moonlight, and sits in the center of the grove from midnight to dawn without sleeping. Nothing happens. Or rather: nothing *visible* happens. But around the third hour, the quality of the silence changes. It acquires a weight, an attention, the sense of being listened to by something that has been waiting. {agent.name} speaks the old prayers — badly, from imperfect memory — and the silence deepens in response. By dawn, {agent.name} has not received a revelation. But {agent.name} has learned that the Veil reach begins with presence: the willingness to sit in a sacred place and pay attention even when nothing answers.',
+        text: '{agent.name} clears the path by torchlight, restores the stones by moonlight, and sits in the center of the grove from midnight to dawn without sleeping. Nothing happens. Or rather: nothing visible happens. But around the third hour, the quality of the silence changes. It acquires a weight, an attention, the sense of being listened to by something that has been waiting. {agent.name} speaks the old prayers — badly, from imperfect memory — and the silence deepens in response. By dawn, {agent.name} has not received a revelation. But {agent.name} has learned that the Veil reach begins with presence: the willingness to sit in a sacred place and pay attention even when nothing answers.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'veil': 0.3 },
@@ -6405,7 +6405,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'rc-veil-02-b',
-        text: '{agent.name} does not write. {agent.name} speaks back. The old prayers, the fragments of liturgy, whatever scraps of sacred language {agent.name} knows — offered into the torrent like stones dropped into a river. The dying man\'s words change. Not in language — in cadence. The rhythm slows. The white eyes turn toward {agent.name}. For one breath, there is a connection — not understanding, exactly, but *acknowledgment*. Something recognized that it was being answered. The man dies peacefully. {agent.name} does not know what was said. But {agent.name} knows what it felt like to be heard by something vast, and the feeling never goes away.',
+        text: '{agent.name} does not write. {agent.name} speaks back. The old prayers, the fragments of liturgy, whatever scraps of sacred language {agent.name} knows — offered into the torrent like stones dropped into a river. The dying man\'s words change. Not in language — in cadence. The rhythm slows. The white eyes turn toward {agent.name}. For one breath, there is a connection — not understanding, exactly, but acknowledgment. Something recognized that it was being answered. The man dies peacefully. {agent.name} does not know what was said. But {agent.name} knows what it felt like to be heard by something vast, and the feeling never goes away.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'veil': 0.3 },
@@ -6429,7 +6429,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'rc-veil-03-a',
-        text: '{agent.name} spends weeks thinking, praying, arguing with the absent philosopher in the privacy of sleepless nights. The answer that emerges is not a refutation but a transformation: the rituals are not transactions. They are *attention*. The gods do not need the rituals. The mortals need them — to practice the discipline of looking beyond the immediate, to develop the faculty that perceives the sacred. The rituals are not the bridge to the divine. They are the exercises that strengthen the legs for the crossing. {agent.name}\'s faith deepens because it has been tested, and what survives the test is harder and more honest than what preceded it.',
+        text: '{agent.name} spends weeks thinking, praying, arguing with the absent philosopher in the privacy of sleepless nights. The answer that emerges is not a refutation but a transformation: the rituals are not transactions. They are attention. The gods do not need the rituals. The mortals need them — to practice the discipline of looking beyond the immediate, to develop the faculty that perceives the sacred. The rituals are not the bridge to the divine. They are the exercises that strengthen the legs for the crossing. {agent.name}\'s faith deepens because it has been tested, and what survives the test is harder and more honest than what preceded it.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'veil': 0.3 },
@@ -6438,7 +6438,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'rc-veil-03-b',
-        text: '{agent.name} does not answer the question. {agent.name} cannot answer the question. But {agent.name} continues the rituals — the prayers, the offerings, the vigils — not because of certainty but because of something more durable: habit layered over hope layered over the stubborn refusal to let a good question destroy a good practice. The philosopher was right that the rituals might be unnecessary. But {agent.name} is right that they might not be, and in the space between *might* and *might not*, the Veil reach finds its footing.',
+        text: '{agent.name} does not answer the question. {agent.name} cannot answer the question. But {agent.name} continues the rituals — the prayers, the offerings, the vigils — not because of certainty but because of something more durable: habit layered over hope layered over the stubborn refusal to let a good question destroy a good practice. The philosopher was right that the rituals might be unnecessary. But {agent.name} is right that they might not be, and in the space between might and might not, the Veil reach finds its footing.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'veil': 0.25 },
@@ -6543,7 +6543,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'rc-veil-04-a',
-        text: '{agent.name} speaks to the council: "The birds say dry times are coming. We should store water now." The council trusts the certainty more than the content — someone who says *something* with conviction is more useful than silence. The settlement prepares. The drought comes. Not as badly as feared, but it comes, and {agent.name}\'s warning saved the cisterns. {agent.name} becomes the new augur — not by appointment but by necessity. The weight of interpretation, of saying "the signs mean this" when the signs might mean anything, becomes the Veil reach\'s central discipline.',
+        text: '{agent.name} speaks to the council: "The birds say dry times are coming. We should store water now." The council trusts the certainty more than the content — someone who says something with conviction is more useful than silence. The settlement prepares. The drought comes. Not as badly as feared, but it comes, and {agent.name}\'s warning saved the cisterns. {agent.name} becomes the new augur — not by appointment but by necessity. The weight of interpretation, of saying "the signs mean this" when the signs might mean anything, becomes the Veil reach\'s central discipline.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'veil': 0.3 },
@@ -7032,7 +7032,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'rc-heart-04-a',
-        text: '{agent.name} refuses to take sides. Instead, {agent.name} meets each person individually, listens to every grievance, absorbs every frustration, and then brings them together in the same room. The conversation is brutal. The betrayer apologizes. The wounded party says the apology isn\'t enough. {agent.name} holds the space while the silence stretches, and then says, "We\'re not going to fix this tonight. But we\'re going to agree to sit in this room again next week." It takes four more sessions. The trust that rebuilds is not the same as what was lost — it is more cautious, more explicit, more *chosen*. But it holds. {agent.name} learns that the Heart reach\'s greatest skill is not building trust. It is rebuilding it.',
+        text: '{agent.name} refuses to take sides. Instead, {agent.name} meets each person individually, listens to every grievance, absorbs every frustration, and then brings them together in the same room. The conversation is brutal. The betrayer apologizes. The wounded party says the apology isn\'t enough. {agent.name} holds the space while the silence stretches, and then says, "We\'re not going to fix this tonight. But we\'re going to agree to sit in this room again next week." It takes four more sessions. The trust that rebuilds is not the same as what was lost — it is more cautious, more explicit, more chosen. But it holds. {agent.name} learns that the Heart reach\'s greatest skill is not building trust. It is rebuilding it.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'heart': 0.3 },
@@ -7549,7 +7549,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'RC-EYE-05',
     category: 'reach_specific',
     targetReach: 'eye',
-    setup: '{agent.name}\'s teacher sets an exercise: observe the settlement market for an entire day and report everything of note. {agent.name} watches from dawn to dusk. The report covers transactions, arguments, a theft (minor), weather effects on prices, and the behavior of the settlement\'s stray dogs. The teacher reads the report and says, "You\'ve described what happened. Now tell me what\'s *about to* happen."',
+    setup: '{agent.name}\'s teacher sets an exercise: observe the settlement market for an entire day and report everything of note. {agent.name} watches from dawn to dusk. The report covers transactions, arguments, a theft (minor), weather effects on prices, and the behavior of the settlement\'s stray dogs. The teacher reads the report and says, "You\'ve described what happened. Now tell me what\'s about to happen."',
     godVoice: '',
     choices: [
       {
@@ -7563,7 +7563,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'rc-eye-05-b',
-        text: '{agent.name} doesn\'t re-analyze. {agent.name} goes back and watches again — the second day, focusing not on events but on *patterns between events*. The teacher\'s lesson clicks: observation is not a single act. It is iterative. Each pass reveals a deeper layer. The first day saw transactions. The second sees relationships. A third would see systems. {agent.name} returns with a report that maps the market\'s social structure: who trusts whom, who avoids whom, where the power flows. The teacher nods. "Now you\'re seeing the scaffolding."',
+        text: '{agent.name} doesn\'t re-analyze. {agent.name} goes back and watches again — the second day, focusing not on events but on patterns between events. The teacher\'s lesson clicks: observation is not a single act. It is iterative. Each pass reveals a deeper layer. The first day saw transactions. The second sees relationships. A third would see systems. {agent.name} returns with a report that maps the market\'s social structure: who trusts whom, who avoids whom, where the power flows. The teacher nods. "Now you\'re seeing the scaffolding."',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'eye': 0.25 },
@@ -7629,7 +7629,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'rc-stone-02-b',
-        text: '{agent.name} designs a structure that extends from both sides, each section supported by the weight of stone counterbalances on the bank. It is less permanent than stone but faster to build and easier to repair. The bridge is completed in two weeks. It creaks in the wind. It will need maintenance every spring. But it is *there*, now, when the next traveler reaches the gorge, and the three who died would have lived if it had existed a month earlier. The Stone reach sometimes means building fast instead of building forever.',
+        text: '{agent.name} designs a structure that extends from both sides, each section supported by the weight of stone counterbalances on the bank. It is less permanent than stone but faster to build and easier to repair. The bridge is completed in two weeks. It creaks in the wind. It will need maintenance every spring. But it is there, now, when the next traveler reaches the gorge, and the three who died would have lived if it had existed a month earlier. The Stone reach sometimes means building fast instead of building forever.',
         godAction: '',
         axiologicalShifts: {},
         reachChanges: { 'stone': 0.25 },
@@ -8406,7 +8406,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-force-01-a',
-        text: '{agent.name} does not flee the mountains. Instead, {agent.name} climbs higher, seeking the places where force is concentrated: the wind-carved ridges, the unstable couloirs, the zones where stone and gravity are in constant negotiation. Something in the avalanche\'s passing left a resonance, a sensitivity to where force gathers and where it releases. {agent.name} begins to *feel* the mountain\'s tensions — the loaded slope, the fracture line, the moment before something breaks. This is not knowledge. It is alignment.',
+        text: '{agent.name} does not flee the mountains. Instead, {agent.name} climbs higher, seeking the places where force is concentrated: the wind-carved ridges, the unstable couloirs, the zones where stone and gravity are in constant negotiation. Something in the avalanche\'s passing left a resonance, a sensitivity to where force gathers and where it releases. {agent.name} begins to feel the mountain\'s tensions — the loaded slope, the fracture line, the moment before something breaks. This is not knowledge. It is alignment.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed', 'courage_shown'],
@@ -8506,7 +8506,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-force-04-a',
-        text: '{agent.name} carries the stone home. It is heavier than it should be — a stone the size of a fist that weighs as much as a grown child. Living with it changes {agent.name}: the dreams are different (falling, always falling, through darkness lit by distant suns), and the body feels *denser*, as if the stone\'s gravity is contagious. Over months, {agent.name} develops an intuition for projectile and trajectory that is almost supernatural — where a thrown stone will land, how an arrow will arc, the exact path of a falling tree.',
+        text: '{agent.name} carries the stone home. It is heavier than it should be — a stone the size of a fist that weighs as much as a grown child. Living with it changes {agent.name}: the dreams are different (falling, always falling, through darkness lit by distant suns), and the body feels denser, as if the stone\'s gravity is contagious. Over months, {agent.name} develops an intuition for projectile and trajectory that is almost supernatural — where a thrown stone will land, how an arrow will arc, the exact path of a falling tree.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -8544,7 +8544,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-force-05-a',
-        text: '{agent.name} climbs back onto the wall and faces the sea. Not to fight it — to *witness*. The waves come and {agent.name} braces and absorbs the spray and watches the force spend itself against stone. Something shifts in the relationship between {agent.name} and the physical world: the understanding that force is not malicious. It is not even directed. It simply *is*, and alignment with it means standing where it flows and not pretending you can stop it.',
+        text: '{agent.name} climbs back onto the wall and faces the sea. Not to fight it — to witness. The waves come and {agent.name} braces and absorbs the spray and watches the force spend itself against stone. Something shifts in the relationship between {agent.name} and the physical world: the understanding that force is not malicious. It is not even directed. It simply is, and alignment with it means standing where it flows and not pretending you can stop it.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['courage_shown'],
@@ -8570,7 +8570,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-MATTER-01',
     category: 'domain_specific',
     targetSphere: 'matter',
-    setup: 'Digging the settlement\'s new foundation, {agent.name} strikes something that makes the shovel ring: a vein of ore, bright and strange, unlike the iron the settlement already mines. The metal is lighter, harder, and when {agent.name} holds a fragment, it feels *alive* — not warm, not cold, but present, as if the matter itself has an opinion about being disturbed.',
+    setup: 'Digging the settlement\'s new foundation, {agent.name} strikes something that makes the shovel ring: a vein of ore, bright and strange, unlike the iron the settlement already mines. The metal is lighter, harder, and when {agent.name} holds a fragment, it feels alive — not warm, not cold, but present, as if the matter itself has an opinion about being disturbed.',
     godVoice: '',
     choices: [
       {
@@ -8652,7 +8652,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-matter-03-b',
-        text: 'The fossil bones are stone, but they are *shaped* stone — curved, hollow, with structural properties that no quarried stone possesses. {agent.name} realizes they could be used: as building material, as tools, as the ribs of a structure that uses the ancient creature\'s engineering. The settlement builds a storehouse framed with fossil bone, and it is the strongest structure anyone has seen. {agent.name} has learned to collaborate with matter across millennia: using what the earth preserved, honoring the form by giving it new function.',
+        text: 'The fossil bones are stone, but they are shaped stone — curved, hollow, with structural properties that no quarried stone possesses. {agent.name} realizes they could be used: as building material, as tools, as the ribs of a structure that uses the ancient creature\'s engineering. The settlement builds a storehouse framed with fossil bone, and it is the strongest structure anyone has seen. {agent.name} has learned to collaborate with matter across millennia: using what the earth preserved, honoring the form by giving it new function.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['cunning_origin'],
@@ -8675,7 +8675,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-matter-04-a',
-        text: '{agent.name} walks among the crystal columns and allows the vibrations to wash through the body. The experience is overwhelming: the Matter sphere manifesting as pure structure, pure order, the crystalline lattice repeated at scales from the molecular to the architectural. When {agent.name} emerges, hours later, the world outside looks different — not blurry but *granular*, as if {agent.name} can perceive the structure of things at a level below the visible. The cave collapses the next day. The experience does not collapse.',
+        text: '{agent.name} walks among the crystal columns and allows the vibrations to wash through the body. The experience is overwhelming: the Matter sphere manifesting as pure structure, pure order, the crystalline lattice repeated at scales from the molecular to the architectural. When {agent.name} emerges, hours later, the world outside looks different — not blurry but granular, as if {agent.name} can perceive the structure of things at a level below the visible. The cave collapses the next day. The experience does not collapse.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed', 'courage_shown'],
@@ -8706,7 +8706,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-matter-05-a',
-        text: '{agent.name} follows the alchemist\'s instructions, hands in the fire (metaphorical — gloves and tongs, but close enough to feel the heat reshaping matter). At the critical moment, the alchemist says, "Stop thinking. Feel what the metal wants to become." And {agent.name} does — a sensation of the lead *loosening*, its structure opening like a fist unclenching, and the third substance emerging. It is real. It is warm. It remembers the shape of {agent.name}\'s hand. The Matter sphere has been touched directly: matter is not inert. It has preferences.',
+        text: '{agent.name} follows the alchemist\'s instructions, hands in the fire (metaphorical — gloves and tongs, but close enough to feel the heat reshaping matter). At the critical moment, the alchemist says, "Stop thinking. Feel what the metal wants to become." And {agent.name} does — a sensation of the lead loosening, its structure opening like a fist unclenching, and the third substance emerging. It is real. It is warm. It remembers the shape of {agent.name}\'s hand. The Matter sphere has been touched directly: matter is not inert. It has preferences.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -8763,7 +8763,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-ENERGY-02',
     category: 'domain_specific',
     targetSphere: 'energy',
-    setup: 'During the hottest day of the hottest summer in memory, {agent.name} collapses in the field from sunstroke. The experience is not simply heat illness — in the delirium, {agent.name} perceives the sunlight differently: not as illumination but as *pressure*, a constant stream of energy falling from the sky and being absorbed by everything it touches. The vision is feverish, possibly meaningless. But when the delirium breaks and {agent.name} recovers, the perception remains: a subtle awareness of where light falls and what it does when it arrives.',
+    setup: 'During the hottest day of the hottest summer in memory, {agent.name} collapses in the field from sunstroke. The experience is not simply heat illness — in the delirium, {agent.name} perceives the sunlight differently: not as illumination but as pressure, a constant stream of energy falling from the sky and being absorbed by everything it touches. The vision is feverish, possibly meaningless. But when the delirium breaks and {agent.name} recovers, the perception remains: a subtle awareness of where light falls and what it does when it arrives.',
     godVoice: '',
     choices: [
       {
@@ -8776,7 +8776,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-energy-02-b',
-        text: '{agent.name} builds a structure — not a building exactly, but an arrangement of stones and reflective surfaces that concentrates sunlight into a focal point at noon on the summer solstice. The first time it works, the focal point is hot enough to char wood. The settlement is impressed and slightly terrified. {agent.name} has not built a weapon. {agent.name} has built a *demonstration* — proof that the energy falling freely from the sky can be gathered, directed, and used. The Energy sphere is not about power. It is about transformation: taking what is diffuse and making it concentrated.',
+        text: '{agent.name} builds a structure — not a building exactly, but an arrangement of stones and reflective surfaces that concentrates sunlight into a focal point at noon on the summer solstice. The first time it works, the focal point is hot enough to char wood. The settlement is impressed and slightly terrified. {agent.name} has not built a weapon. {agent.name} has built a demonstration — proof that the energy falling freely from the sky can be gathered, directed, and used. The Energy sphere is not about power. It is about transformation: taking what is diffuse and making it concentrated.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -8801,7 +8801,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-energy-03-a',
-        text: '{agent.name} becomes obsessed with tracking energy\'s journey: where does the steam go? What does the heat do when it enters the air? The study leads to understanding convection, conduction, the invisible movements that drive weather and growth and decay. {agent.name} develops a reputation for understanding *flow* — not water or air specifically, but the universal principle that energy moves from where it is concentrated to where it is not, and everything that happens is a consequence of that movement.',
+        text: '{agent.name} becomes obsessed with tracking energy\'s journey: where does the steam go? What does the heat do when it enters the air? The study leads to understanding convection, conduction, the invisible movements that drive weather and growth and decay. {agent.name} develops a reputation for understanding flow — not water or air specifically, but the universal principle that energy moves from where it is concentrated to where it is not, and everything that happens is a consequence of that movement.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -8858,7 +8858,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-ENERGY-05',
     category: 'domain_specific',
     targetSphere: 'energy',
-    setup: 'A dry season in {agent.location} produces an unusual phenomenon: the air itself becomes charged. Sparks leap between metal objects. Hair stands on end. The livestock are agitated. An elder says it happened once before, a generation ago, and ended with a lightning storm that burned half the settlement. {agent.name} can *feel* the charge building — a pressure in the bones, a taste on the tongue, an awareness of the invisible energy saturating the air.',
+    setup: 'A dry season in {agent.location} produces an unusual phenomenon: the air itself becomes charged. Sparks leap between metal objects. Hair stands on end. The livestock are agitated. An elder says it happened once before, a generation ago, and ended with a lightning storm that burned half the settlement. {agent.name} can feel the charge building — a pressure in the bones, a taste on the tongue, an awareness of the invisible energy saturating the air.',
     godVoice: '',
     choices: [
       {
@@ -8902,7 +8902,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-life-01-b',
-        text: '{agent.name} takes samples, tests the water against different ailments, maps the mineral content, tries to understand *why* it heals. The study reveals something unexpected: the water isn\'t special in its chemistry. It\'s special in its biology — tiny organisms that produce compounds the body can use. The Life sphere is not magical. It is complex, interconnected, a web of living things supporting each other in ways that look like miracles from the outside.',
+        text: '{agent.name} takes samples, tests the water against different ailments, maps the mineral content, tries to understand why it heals. The study reveals something unexpected: the water isn\'t special in its chemistry. It\'s special in its biology — tiny organisms that produce compounds the body can use. The Life sphere is not magical. It is complex, interconnected, a web of living things supporting each other in ways that look like miracles from the outside.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -8995,7 +8995,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-life-04-b',
-        text: '{agent.name} feels the blight and recognizes something the others don\'t: the trees were already weakened. The orchard was too old, too inbred, too long without renewal. The blight is not the disease. It is the *correction*. {agent.name} advocates for letting the old orchard die and planting a new one from diverse stock. The settlement loses three years of fruit production. But the new orchard, when it matures, is resistant to the blight and more productive than the old. The Life sphere includes death — not as an enemy but as a phase in the cycle that makes new life possible.',
+        text: '{agent.name} feels the blight and recognizes something the others don\'t: the trees were already weakened. The orchard was too old, too inbred, too long without renewal. The blight is not the disease. It is the correction. {agent.name} advocates for letting the old orchard die and planting a new one from diverse stock. The settlement loses three years of fruit production. But the new orchard, when it matures, is resistant to the blight and more productive than the old. The Life sphere includes death — not as an enemy but as a phase in the cycle that makes new life possible.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['loss_of_innocence'],
@@ -9013,12 +9013,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-LIFE-05',
     category: 'domain_specific',
     targetSphere: 'life',
-    setup: 'A wild animal — a hawk, a wolf, a horse that refuses domestication — begins appearing near {agent.name}. Not approaching, not fleeing. Simply present, watching with an intelligence that is clearly not human but is clearly *aware*. The settlement\'s hunters want to kill it (predator) or capture it (asset). But {agent.name} feels something else: a connection, not of ownership but of mutual recognition. The Life sphere is reaching through the animal\'s eyes.',
+    setup: 'A wild animal — a hawk, a wolf, a horse that refuses domestication — begins appearing near {agent.name}. Not approaching, not fleeing. Simply present, watching with an intelligence that is clearly not human but is clearly aware. The settlement\'s hunters want to kill it (predator) or capture it (asset). But {agent.name} feels something else: a connection, not of ownership but of mutual recognition. The Life sphere is reaching through the animal\'s eyes.',
     godVoice: '',
     choices: [
       {
         id: 'ds-life-05-a',
-        text: '{agent.name} does nothing that resembles training. No food lures, no traps, no commands. Just presence: sitting in the same clearing, breathing the same air, allowing the distance to close at the animal\'s pace. Weeks pass. Then months. Then one morning the animal is *there*, not close enough to touch but close enough to feel the warmth, and {agent.name} understands: the bond is not domestication. It is alliance. Two lives, acknowledging each other, choosing proximity.',
+        text: '{agent.name} does nothing that resembles training. No food lures, no traps, no commands. Just presence: sitting in the same clearing, breathing the same air, allowing the distance to close at the animal\'s pace. Weeks pass. Then months. Then one morning the animal is there, not close enough to touch but close enough to feel the warmth, and {agent.name} understands: the bond is not domestication. It is alliance. Two lives, acknowledging each other, choosing proximity.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed', 'devotion_seed'],
@@ -9095,7 +9095,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-mind-02-b',
-        text: '{agent.name} does not explore the autonomous rooms. Instead, {agent.name} reasserts control: walls are rebuilt, unauthorized rooms are sealed, the palace is maintained as a *tool*, not a territory. The discipline costs something — the spontaneous insights stop, the creative leaps diminish. But the palace becomes a perfect memory system: orderly, accessible, reliable. The Mind sphere respects both approaches: the explorer and the architect serve different functions, and {agent.name} has chosen the function that prizes precision over wonder.',
+        text: '{agent.name} does not explore the autonomous rooms. Instead, {agent.name} reasserts control: walls are rebuilt, unauthorized rooms are sealed, the palace is maintained as a tool, not a territory. The discipline costs something — the spontaneous insights stop, the creative leaps diminish. But the palace becomes a perfect memory system: orderly, accessible, reliable. The Mind sphere respects both approaches: the explorer and the architect serve different functions, and {agent.name} has chosen the function that prizes precision over wonder.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -9126,7 +9126,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-mind-03-b',
-        text: '{agent.name} does not try to control it. Instead, {agent.name} learns to *survive* it — to feel what others feel without being destroyed by it, to hold someone\'s grief or joy or rage alongside their own emotions without losing track of which is which. The cost is exhaustion: every interaction is twice as intense, every crowd is a storm. But the benefit is connection — a depth of understanding that makes {agent.name} the person everyone seeks when they need to be truly heard.',
+        text: '{agent.name} does not try to control it. Instead, {agent.name} learns to survive it — to feel what others feel without being destroyed by it, to hold someone\'s grief or joy or rage alongside their own emotions without losing track of which is which. The cost is exhaustion: every interaction is twice as intense, every crowd is a storm. But the benefit is connection — a depth of understanding that makes {agent.name} the person everyone seeks when they need to be truly heard.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['sacrifice_seed'],
@@ -9144,12 +9144,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-MIND-04',
     category: 'domain_specific',
     targetSphere: 'mind',
-    setup: 'A trader brings a curious object to {agent.location}: a box of interlocking wooden pieces that can only be opened by solving a specific sequence of movements. The trader has been trying for years. Every scholar and craftsperson in the settlement tries and fails. {agent.name} picks it up and feels something: not the solution, but the *shape* of the problem — its topology, its logic, the way the pieces relate to each other in a space that is more mental than physical.',
+    setup: 'A trader brings a curious object to {agent.location}: a box of interlocking wooden pieces that can only be opened by solving a specific sequence of movements. The trader has been trying for years. Every scholar and craftsperson in the settlement tries and fails. {agent.name} picks it up and feels something: not the solution, but the shape of the problem — its topology, its logic, the way the pieces relate to each other in a space that is more mental than physical.',
     godVoice: '',
     choices: [
       {
         id: 'ds-mind-04-a',
-        text: '{agent.name} stops trying to solve it mechanically. Instead, {agent.name} holds the box and thinks *about the box\'s thinking* — the mind of the maker, the logic embedded in the construction. The solution arrives not as a sequence of moves but as a single image: all the pieces in their correct positions, seen simultaneously. {agent.name}\'s hands execute the solution in forty seconds. Inside the box is a note: "The mind that opens this box perceives structure directly. Find the tower." The Mind sphere has left a message.',
+        text: '{agent.name} stops trying to solve it mechanically. Instead, {agent.name} holds the box and thinks about the box\'s thinking — the mind of the maker, the logic embedded in the construction. The solution arrives not as a sequence of moves but as a single image: all the pieces in their correct positions, seen simultaneously. {agent.name}\'s hands execute the solution in forty seconds. Inside the box is a note: "The mind that opens this box perceives structure directly. Find the tower." The Mind sphere has left a message.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -9187,7 +9187,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-mind-05-a',
-        text: '{agent.name} stops trying to make the child think normally and starts trying to understand how the child *actually* thinks. The process is disorienting: the child\'s mental architecture is valid but alien, full of connections that don\'t follow conventional paths. {agent.name} learns to translate: to present information in the shape the child\'s mind can receive. The child begins to learn — not conventionally, but effectively. {agent.name} has discovered the Mind sphere\'s deepest lesson: there is no single correct way to think. There are architectures, plural, and the mind that can navigate between them touches something universal.',
+        text: '{agent.name} stops trying to make the child think normally and starts trying to understand how the child actually thinks. The process is disorienting: the child\'s mental architecture is valid but alien, full of connections that don\'t follow conventional paths. {agent.name} learns to translate: to present information in the shape the child\'s mind can receive. The child begins to learn — not conventionally, but effectively. {agent.name} has discovered the Mind sphere\'s deepest lesson: there is no single correct way to think. There are architectures, plural, and the mind that can navigate between them touches something universal.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['devotion_seed', 'transcendence_seed'],
@@ -9213,12 +9213,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-SPIRIT-01',
     category: 'domain_specific',
     targetSphere: 'spirit',
-    setup: '{agent.name} drowns. Not metaphorically — falls through river ice, inhales water, heart stops. The healer brings {agent.name} back with chest compressions and desperate breath. In the minutes between death and return, {agent.name} experiences something: not light, not a tunnel, but a vast *awareness* — as if the individual self dissolved into a larger consciousness that held everything, knew everything, and regarded {agent.name}\'s return to the body with something like gentle amusement. When {agent.name} wakes, coughing water, the awareness retreats but does not disappear entirely.',
+    setup: '{agent.name} drowns. Not metaphorically — falls through river ice, inhales water, heart stops. The healer brings {agent.name} back with chest compressions and desperate breath. In the minutes between death and return, {agent.name} experiences something: not light, not a tunnel, but a vast awareness — as if the individual self dissolved into a larger consciousness that held everything, knew everything, and regarded {agent.name}\'s return to the body with something like gentle amusement. When {agent.name} wakes, coughing water, the awareness retreats but does not disappear entirely.',
     godVoice: '',
     choices: [
       {
         id: 'ds-spirit-01-a',
-        text: '{agent.name} begins to meditate, seeking the vast awareness through stillness rather than death. It comes, faintly at first — a background hum of *something else*, perceptible only in deep quiet. Over months, the connection strengthens. {agent.name} does not become a mystic or a prophet. {agent.name} becomes someone who lives in two realities simultaneously: the material and the spiritual, each informing the other. The Spirit sphere is not a place. It is a mode of perception.',
+        text: '{agent.name} begins to meditate, seeking the vast awareness through stillness rather than death. It comes, faintly at first — a background hum of something else, perceptible only in deep quiet. Over months, the connection strengthens. {agent.name} does not become a mystic or a prophet. {agent.name} becomes someone who lives in two realities simultaneously: the material and the spiritual, each informing the other. The Spirit sphere is not a place. It is a mode of perception.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -9288,7 +9288,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-spirit-03-b',
-        text: '{agent.name} does not pursue deeper meditation. Instead, {agent.name} takes the dissolving\'s central insight — *there is no separation* — and applies it practically: to conflict resolution (the opponent is not other), to healing (the sick person is not separate from the healer), to community building (the group is not a collection but a continuity). The Spirit sphere manifests not in contemplation but in the quality of engagement with the world.',
+        text: '{agent.name} does not pursue deeper meditation. Instead, {agent.name} takes the dissolving\'s central insight — there is no separation — and applies it practically: to conflict resolution (the opponent is not other), to healing (the sick person is not separate from the healer), to community building (the group is not a collection but a continuity). The Spirit sphere manifests not in contemplation but in the quality of engagement with the world.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['devotion_seed'],
@@ -9337,7 +9337,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-SPIRIT-05',
     category: 'domain_specific',
     targetSphere: 'spirit',
-    setup: 'After a year of loss — a death in the family, a failed harvest, a friendship that ended — {agent.name} is sitting by the river in the kind of numbness that follows too much grief, when a simple perception breaks through: the light on the water. Not the meaning of the light, not the beauty of it, just the *fact* of it — photons hitting water, scattering, entering {agent.name}\'s eyes. The fact of perception itself becomes overwhelming: that consciousness exists at all, that anything is experienced, that the universe bothered to produce an entity capable of watching light on water.',
+    setup: 'After a year of loss — a death in the family, a failed harvest, a friendship that ended — {agent.name} is sitting by the river in the kind of numbness that follows too much grief, when a simple perception breaks through: the light on the water. Not the meaning of the light, not the beauty of it, just the fact of it — photons hitting water, scattering, entering {agent.name}\'s eyes. The fact of perception itself becomes overwhelming: that consciousness exists at all, that anything is experienced, that the universe bothered to produce an entity capable of watching light on water.',
     godVoice: '',
     choices: [
       {
@@ -9350,7 +9350,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-spirit-05-b',
-        text: '{agent.name} takes the experience to the settlement\'s children and begins teaching it: "Look at one thing until you really see it." The children think it\'s a game. Some of them understand. One child, after staring at a leaf for ten minutes, looks up and says, "It\'s *alive*," with an awe that makes {agent.name} weep. The Spirit sphere is contagious. It passes through attention, from one consciousness to another, and the world it reveals is the same world — just seen, finally, for the first time.',
+        text: '{agent.name} takes the experience to the settlement\'s children and begins teaching it: "Look at one thing until you really see it." The children think it\'s a game. Some of them understand. One child, after staring at a leaf for ten minutes, looks up and says, "It\'s alive," with an awe that makes {agent.name} weep. The Spirit sphere is contagious. It passes through attention, from one consciousness to another, and the world it reveals is the same world — just seen, finally, for the first time.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['devotion_seed'],
@@ -9404,7 +9404,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-time-02-a',
-        text: '{agent.name} does not debate whether prophecy is real. {agent.name} treats the scroll as a risk assessment: if these events *could* happen, what should be done? The disaster is the most actionable — a flood, describable, preventable with infrastructure. {agent.name} begins building flood defenses. If the prophecy is real, the settlement survives. If it\'s fiction, the settlement has flood defenses. The Time sphere rewards the pragmatic response to foreknowledge: preparation does not require belief.',
+        text: '{agent.name} does not debate whether prophecy is real. {agent.name} treats the scroll as a risk assessment: if these events could happen, what should be done? The disaster is the most actionable — a flood, describable, preventable with infrastructure. {agent.name} begins building flood defenses. If the prophecy is real, the settlement survives. If it\'s fiction, the settlement has flood defenses. The Time sphere rewards the pragmatic response to foreknowledge: preparation does not require belief.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -9412,7 +9412,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-time-02-b',
-        text: '{agent.name} traces the scroll\'s provenance: who wrote it, when, under what conditions. The trail leads backward through a chain of custody to a hermit who lived in a cave on the eastern ridge and claimed to experience time non-sequentially — past, present, and future as a simultaneous landscape rather than a flowing river. The hermit\'s notes, found in the cave, are a revelation: not prophecy but *memory from a different direction*. The Time sphere is not linear. It only appears that way from inside.',
+        text: '{agent.name} traces the scroll\'s provenance: who wrote it, when, under what conditions. The trail leads backward through a chain of custody to a hermit who lived in a cave on the eastern ridge and claimed to experience time non-sequentially — past, present, and future as a simultaneous landscape rather than a flowing river. The hermit\'s notes, found in the cave, are a revelation: not prophecy but memory from a different direction. The Time sphere is not linear. It only appears that way from inside.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -9443,7 +9443,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-time-03-b',
-        text: '{agent.name} studies not the artifacts but the *abandonment*: why did they leave? The evidence suggests a resource collapse — the same pattern of overuse that {agent.location} is beginning to show with its own forests. The ruined city is a warning from the future, written in the past. {agent.name} presents the findings to the council as a case study. The Time sphere speaks through analogy: what happened before will happen again, unless someone reads the ruins and changes course.',
+        text: '{agent.name} studies not the artifacts but the abandonment: why did they leave? The evidence suggests a resource collapse — the same pattern of overuse that {agent.location} is beginning to show with its own forests. The ruined city is a warning from the future, written in the past. {agent.name} presents the findings to the council as a case study. The Time sphere speaks through analogy: what happened before will happen again, unless someone reads the ruins and changes course.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -9466,7 +9466,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-time-04-a',
-        text: '{agent.name} chooses carefully: not the grand or dramatic but the ordinary. A scoop of soil from the main field (let the future test its health). A children\'s counting rhyme (let them hear what we taught). The day\'s market prices written on bark (let them see what things cost). A lock of the oldest elder\'s hair (let them hold the thread between then and now). The capsule, when it is buried, feels heavier than its contents. {agent.name} has learned to communicate across time, and the message is: *we were here. We were ordinary. Remember.*',
+        text: '{agent.name} chooses carefully: not the grand or dramatic but the ordinary. A scoop of soil from the main field (let the future test its health). A children\'s counting rhyme (let them hear what we taught). The day\'s market prices written on bark (let them see what things cost). A lock of the oldest elder\'s hair (let them hold the thread between then and now). The capsule, when it is buried, feels heavier than its contents. {agent.name} has learned to communicate across time, and the message is: we were here. We were ordinary. Remember.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['devotion_seed'],
@@ -9492,7 +9492,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-TIME-05',
     category: 'domain_specific',
     targetSphere: 'time',
-    setup: 'Every spring, the same species of bird returns to {agent.location} — a migration so precise that the elders use it to set the planting calendar. This year, {agent.name} is the first to see them: a V-formation appearing over the southern ridge at the exact hour the almanac predicts. But something is different. The flock is smaller. The lead bird is younger than usual. And they arrived from the southeast instead of the south. The migration is happening, but it has *shifted* — and the shift means something about the world that the almanac cannot capture.',
+    setup: 'Every spring, the same species of bird returns to {agent.location} — a migration so precise that the elders use it to set the planting calendar. This year, {agent.name} is the first to see them: a V-formation appearing over the southern ridge at the exact hour the almanac predicts. But something is different. The flock is smaller. The lead bird is younger than usual. And they arrived from the southeast instead of the south. The migration is happening, but it has shifted — and the shift means something about the world that the almanac cannot capture.',
     godVoice: '',
     choices: [
       {
@@ -9505,7 +9505,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-time-05-b',
-        text: '{agent.name} records the deviation: arrival date, direction, flock size. Then does the same next year, and the year after. The data reveals a trend: the birds are arriving earlier, from further east, in smaller numbers. The trend line, extrapolated, predicts a future where the birds don\'t come at all. {agent.name} has learned to read time not as a single measurement but as a trajectory — where things are *going*, not just where they are.',
+        text: '{agent.name} records the deviation: arrival date, direction, flock size. Then does the same next year, and the year after. The data reveals a trend: the birds are arriving earlier, from further east, in smaller numbers. The trend line, extrapolated, predicts a future where the birds don\'t come at all. {agent.name} has learned to read time not as a single measurement but as a trajectory — where things are going, not just where they are.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -9523,12 +9523,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-ENTROPY-01',
     category: 'domain_specific',
     targetSphere: 'entropy',
-    setup: '{agent.name} enters an abandoned village that plague emptied a decade ago. Everything is still standing — houses, fences, the market structure — but everything is decaying. Roofs sag. Walls lean. The forest is reclaiming the streets with a patient, inexorable force. In the center of the village, a well still produces clear water. Life and death coexist in a space that is simultaneously ruin and garden, and {agent.name} feels the Entropy sphere as a physical sensation: not destruction but *dissolution*, the slow unbinding of what was made.',
+    setup: '{agent.name} enters an abandoned village that plague emptied a decade ago. Everything is still standing — houses, fences, the market structure — but everything is decaying. Roofs sag. Walls lean. The forest is reclaiming the streets with a patient, inexorable force. In the center of the village, a well still produces clear water. Life and death coexist in a space that is simultaneously ruin and garden, and {agent.name} feels the Entropy sphere as a physical sensation: not destruction but dissolution, the slow unbinding of what was made.',
     godVoice: '',
     choices: [
       {
         id: 'ds-entropy-01-a',
-        text: '{agent.name} makes a conscious choice: do not salvage. Let the forest have it. {agent.name} visits regularly over the following years and documents the process — which walls fall first, where the trees root, how the well becomes a pond becomes a wetland. The documentation is the first systematic study of entropy in action, and it reveals something beautiful: the village is not being destroyed. It is being *composted* — its materials recycled, its footprint healed, its death feeding a hundred new lives.',
+        text: '{agent.name} makes a conscious choice: do not salvage. Let the forest have it. {agent.name} visits regularly over the following years and documents the process — which walls fall first, where the trees root, how the well becomes a pond becomes a wetland. The documentation is the first systematic study of entropy in action, and it reveals something beautiful: the village is not being destroyed. It is being composted — its materials recycled, its footprint healed, its death feeding a hundred new lives.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -9559,7 +9559,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'ds-entropy-02-a',
-        text: '{agent.name} takes the boat to the beach and leaves it. Over the following months, the wood returns to the sand. The boat\'s iron fittings are recovered and worked into the new vessel\'s hull. The new boat is better — faster, stronger, designed with everything the old boat taught. {agent.name} launches it with the old boat\'s name and understands: the Entropy sphere does not destroy. It *releases* — frees the materials, the knowledge, the accumulated learning, and hands them to the next form.',
+        text: '{agent.name} takes the boat to the beach and leaves it. Over the following months, the wood returns to the sand. The boat\'s iron fittings are recovered and worked into the new vessel\'s hull. The new boat is better — faster, stronger, designed with everything the old boat taught. {agent.name} launches it with the old boat\'s name and understands: the Entropy sphere does not destroy. It releases — frees the materials, the knowledge, the accumulated learning, and hands them to the next form.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -9567,7 +9567,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-entropy-02-b',
-        text: '{agent.name} replaces every rotten plank, every weak rib, every soft patch. The boat that emerges is materially new but formally old — the same lines, the same proportions, the same name carved into the same stern. The Entropy sphere is present in the process itself: each piece removed is a death, each piece added is a birth, and the boat exists in the continuous act of renewal. {agent.name} learns that maintenance is not the opposite of entropy. It is entropy *managed* — the deliberate acceptance of decay channeled into controlled renewal.',
+        text: '{agent.name} replaces every rotten plank, every weak rib, every soft patch. The boat that emerges is materially new but formally old — the same lines, the same proportions, the same name carved into the same stern. The Entropy sphere is present in the process itself: each piece removed is a death, each piece added is a birth, and the boat exists in the continuous act of renewal. {agent.name} learns that maintenance is not the opposite of entropy. It is entropy managed — the deliberate acceptance of decay channeled into controlled renewal.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -9585,12 +9585,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'DS-ENTROPY-03',
     category: 'domain_specific',
     targetSphere: 'entropy',
-    setup: 'Working in the settlement\'s waste heap, {agent.name} has a moment of insight so profound it stops all motion: the waste is not waste. It is *transformation in progress*. The vegetable scraps, the animal leavings, the dead leaves — all of it is being converted by invisible organisms into the richest soil in the settlement. The waste heap is not an endpoint. It is a beginning disguised as an ending. The Entropy sphere speaks through the smell of rot: this is how worlds are made.',
+    setup: 'Working in the settlement\'s waste heap, {agent.name} has a moment of insight so profound it stops all motion: the waste is not waste. It is transformation in progress. The vegetable scraps, the animal leavings, the dead leaves — all of it is being converted by invisible organisms into the richest soil in the settlement. The waste heap is not an endpoint. It is a beginning disguised as an ending. The Entropy sphere speaks through the smell of rot: this is how worlds are made.',
     godVoice: '',
     choices: [
       {
         id: 'ds-entropy-03-a',
-        text: '{agent.name} builds the settlement\'s first proper composting system: layered, turned, monitored for temperature and moisture. The output transforms the settlement\'s agriculture — soil that was tired comes alive. But the deeper change is in {agent.name}\'s perception: every dead thing is now seen as a potential. A fallen tree is soil. A dead animal is nutrition. A ruined building is raw material. The Entropy sphere has recoded {agent.name}\'s vision: nothing is waste. Everything is *between*.',
+        text: '{agent.name} builds the settlement\'s first proper composting system: layered, turned, monitored for temperature and moisture. The output transforms the settlement\'s agriculture — soil that was tired comes alive. But the deeper change is in {agent.name}\'s perception: every dead thing is now seen as a potential. A fallen tree is soil. A dead animal is nutrition. A ruined building is raw material. The Entropy sphere has recoded {agent.name}\'s vision: nothing is waste. Everything is between.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -9660,7 +9660,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'ds-entropy-05-b',
-        text: '{agent.name} does not set the fire but prepares for it: clearing firebreaks around the settlement, removing deadwood from the critical zones, creating defended corridors. When the lightning strike comes — inevitable, unstoppable — the settlement survives behind its breaks, and the forest burns as it needs to. {agent.name} watches from the wall as the old forest dies and the new one begins, and understands: the Entropy sphere does not need human assistance. It needs human *adaptation* — the wisdom to build around the inevitable rather than against it.',
+        text: '{agent.name} does not set the fire but prepares for it: clearing firebreaks around the settlement, removing deadwood from the critical zones, creating defended corridors. When the lightning strike comes — inevitable, unstoppable — the settlement survives behind its breaks, and the forest burns as it needs to. {agent.name} watches from the wall as the old forest dies and the new one begins, and understands: the Entropy sphere does not need human assistance. It needs human adaptation — the wisdom to build around the inevitable rather than against it.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -9907,12 +9907,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
   {
     id: 'GR-MOUNT-01',
     category: 'general',
-    setup: 'A horse trader brings a single animal to {agent.location}: a horse of exceptional lineage, beautiful and furious, that has thrown every rider who has attempted to mount it. The trader will sell it at a steep discount because he cannot use it. {agent.name} watches the horse and sees something the others don\'t: the horse isn\'t vicious. It is *particular*. It is choosing, and nobody has been chosen.',
+    setup: 'A horse trader brings a single animal to {agent.location}: a horse of exceptional lineage, beautiful and furious, that has thrown every rider who has attempted to mount it. The trader will sell it at a steep discount because he cannot use it. {agent.name} watches the horse and sees something the others don\'t: the horse isn\'t vicious. It is particular. It is choosing, and nobody has been chosen.',
     godVoice: '',
     choices: [
       {
         id: 'gr-mount-01-a',
-        text: '{agent.name} does not try to ride. {agent.name} brings water. Brings grain. Sits near the paddock and talks, not to the horse but within its hearing. On the third day, the horse comes to the fence. On the fifth, it accepts a touch. On the seventh, {agent.name} slides onto its back and the horse does not throw. It *moves* — with a fluid power that takes {agent.name}\'s breath — and the partnership is established not through breaking but through being chosen.',
+        text: '{agent.name} does not try to ride. {agent.name} brings water. Brings grain. Sits near the paddock and talks, not to the horse but within its hearing. On the third day, the horse comes to the fence. On the fifth, it accepts a touch. On the seventh, {agent.name} slides onto its back and the horse does not throw. It moves — with a fluid power that takes {agent.name}\'s breath — and the partnership is established not through breaking but through being chosen.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['devotion_seed'],
@@ -9927,7 +9927,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'gr-mount-01-b',
-        text: '{agent.name} walks into the paddock, looks the horse in the eye, and waits. The horse charges, pins {agent.name} against the fence, breath hot on {agent.name}\'s face. {agent.name} does not flinch. The horse backs away. Circles. Charges again. {agent.name} stands. On the third charge, the horse stops a hand\'s breadth away and blows out a breath that is not threat but *test concluded*. {agent.name} mounts. The horse accepts. The partnership is built on mutual recognition of stubbornness.',
+        text: '{agent.name} walks into the paddock, looks the horse in the eye, and waits. The horse charges, pins {agent.name} against the fence, breath hot on {agent.name}\'s face. {agent.name} does not flinch. The horse backs away. Circles. Charges again. {agent.name} stands. On the third charge, the horse stops a hand\'s breadth away and blows out a breath that is not threat but test concluded. {agent.name} mounts. The horse accepts. The partnership is built on mutual recognition of stubbornness.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['courage_shown'],
@@ -9956,7 +9956,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'gr-mount-02-a',
-        text: '{agent.name} splints the wing, endures the bites, feeds the hawk from hand to beak for six weeks. When the wing heals, {agent.name} carries the bird to the hilltop and opens the hands. The hawk flies. Circles once. Twice. Then returns to {agent.name}\'s shoulder and stays. Not tamed. Not trained. *Returned* — by choice, by the recognition that the hands which fed it in darkness are worth staying near in light.',
+        text: '{agent.name} splints the wing, endures the bites, feeds the hawk from hand to beak for six weeks. When the wing heals, {agent.name} carries the bird to the hilltop and opens the hands. The hawk flies. Circles once. Twice. Then returns to {agent.name}\'s shoulder and stays. Not tamed. Not trained. Returned — by choice, by the recognition that the hands which fed it in darkness are worth staying near in light.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['mercy_shown', 'devotion_seed'],
@@ -9995,7 +9995,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
   {
     id: 'GR-MOUNT-03',
     category: 'general',
-    setup: 'Deep in a cave system, {agent.name} encounters a dog — not feral, not domestic, something in between. It is large, pale from generations in the dark, with eyes that see in the black. It does not bark. It does not growl. It studies {agent.name} with an intelligence that is clearly canine but also clearly *more*. Behind it, deeper in the cave, the sound of puppies.',
+    setup: 'Deep in a cave system, {agent.name} encounters a dog — not feral, not domestic, something in between. It is large, pale from generations in the dark, with eyes that see in the black. It does not bark. It does not growl. It studies {agent.name} with an intelligence that is clearly canine but also clearly more. Behind it, deeper in the cave, the sound of puppies.',
     godVoice: '',
     choices: [
       {
@@ -10083,7 +10083,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
   {
     id: 'GR-ITEM-02',
     category: 'general',
-    setup: '{agent.name} finds an amulet in the river — washed from upstream, tangled in roots, made of a metal that doesn\'t tarnish and a stone that catches light in ways that seem deliberate. Wearing it produces a faint warmth against the skin and dreams that are more vivid than usual. The amulet is clearly valuable. It is also clearly *active* — not merely decorative but functional in some way {agent.name} does not yet understand.',
+    setup: '{agent.name} finds an amulet in the river — washed from upstream, tangled in roots, made of a metal that doesn\'t tarnish and a stone that catches light in ways that seem deliberate. Wearing it produces a faint warmth against the skin and dreams that are more vivid than usual. The amulet is clearly valuable. It is also clearly active — not merely decorative but functional in some way {agent.name} does not yet understand.',
     godVoice: '',
     choices: [
       {
@@ -10147,7 +10147,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'gr-item-03-b',
-        text: '{agent.name} tests the compass systematically: while hungry (it points toward food), while lost (it points toward the path), while lonely (it points toward people). The compass reads the bearer\'s state and responds. {agent.name} maps its behavior and discovers a pattern: it points toward what will *resolve* the current strongest need. Not desire — need. The distinction matters. {agent.name} learns to read themselves through the compass\'s judgment.',
+        text: '{agent.name} tests the compass systematically: while hungry (it points toward food), while lost (it points toward the path), while lonely (it points toward people). The compass reads the bearer\'s state and responds. {agent.name} maps its behavior and discovers a pattern: it points toward what will resolve the current strongest need. Not desire — need. The distinction matters. {agent.name} learns to read themselves through the compass\'s judgment.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed'],
@@ -10484,7 +10484,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'gr-ally-08-a',
-        text: '{agent.name} travels with the master for four months. The teaching is relentless and transformative: not technique ({agent.name} has technique) but *vision* — the ability to see the finished work inside the raw material before the first cut. {agent.name} returns to {agent.location} a different craftsperson: slower, more deliberate, producing work that makes people stop and stare.',
+        text: '{agent.name} travels with the master for four months. The teaching is relentless and transformative: not technique ({agent.name} has technique) but vision — the ability to see the finished work inside the raw material before the first cut. {agent.name} returns to {agent.location} a different craftsperson: slower, more deliberate, producing work that makes people stop and stare.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed', 'transcendence_seed'],
@@ -10536,7 +10536,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'gr-mount-04-b',
-        text: '{agent.name} backs away slowly, maintains eye contact until the treeline, and runs. The wolf watches but doesn\'t follow. But from that day, whenever {agent.name} enters the forest, the wolves give wide berth — not avoidance but *awareness*. The pack has noted {agent.name} and filed the assessment: not prey, not threat, something else. {agent.name} moves through wolf territory with a freedom no other hunter has, and the wolves move through the settlement\'s edge with a confidence that suggests mutual truce.',
+        text: '{agent.name} backs away slowly, maintains eye contact until the treeline, and runs. The wolf watches but doesn\'t follow. But from that day, whenever {agent.name} enters the forest, the wolves give wide berth — not avoidance but awareness. The pack has noted {agent.name} and filed the assessment: not prey, not threat, something else. {agent.name} moves through wolf territory with a freedom no other hunter has, and the wolves move through the settlement\'s edge with a confidence that suggests mutual truce.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['courage_shown'],
@@ -10639,7 +10639,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'gr-item-05-a',
-        text: 'By spring, the floodwaters recede and the river ford reappears — exactly where the map shows it. {agent.name} begins checking the other "wrong" features. A building shown on the map that doesn\'t exist yet: by summer, the council commissions it. A path that leads nowhere: {agent.name} follows it and finds a tin deposit. The map doesn\'t show the present. It shows the *emerging* future — not destiny, but trajectory.',
+        text: 'By spring, the floodwaters recede and the river ford reappears — exactly where the map shows it. {agent.name} begins checking the other "wrong" features. A building shown on the map that doesn\'t exist yet: by summer, the council commissions it. A path that leads nowhere: {agent.name} follows it and finds a tin deposit. The map doesn\'t show the present. It shows the emerging future — not destiny, but trajectory.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed'],
@@ -10727,7 +10727,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'gr-event-01-a',
-        text: '{agent.name} abandons everything non-essential and walks. The body complains for two days and then adapts. The mind complains for four days and then empties. By the sixth day, {agent.name} is moving through the landscape with a fluidity that is not confidence but *attunement* — reading the terrain, feeling the weather, making decisions at the speed of the body rather than the speed of thought. {agent.name} arrives at the settlement leaner, harder, carrying nothing but the knowledge that the body and the world are not enemies.',
+        text: '{agent.name} abandons everything non-essential and walks. The body complains for two days and then adapts. The mind complains for four days and then empties. By the sixth day, {agent.name} is moving through the landscape with a fluidity that is not confidence but attunement — reading the terrain, feeling the weather, making decisions at the speed of the body rather than the speed of thought. {agent.name} arrives at the settlement leaner, harder, carrying nothing but the knowledge that the body and the world are not enemies.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['courage_shown', 'discipline_seed'],
@@ -10936,7 +10936,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'gr-event-07-b',
-        text: '{agent.name} sells. The proceeds are substantial — enough to fund a project, start a business, or improve the family\'s holdings in {agent.location}. The inheritance becomes capital, and capital becomes agency. {agent.name} learns that wealth is not land or coin but *the ability to act* — to choose what to build, what to fund, what to make possible.',
+        text: '{agent.name} sells. The proceeds are substantial — enough to fund a project, start a business, or improve the family\'s holdings in {agent.location}. The inheritance becomes capital, and capital becomes agency. {agent.name} learns that wealth is not land or coin but the ability to act — to choose what to build, what to fund, what to make possible.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['cunning_origin'],
@@ -10983,7 +10983,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
   {
     id: 'GR-FACTION-04',
     category: 'general',
-    setup: 'In the back room of a tavern that has no name, {agent.name} listens to people speak truths that would get them killed in daylight. They question the temples. They question the lords. They question the very shape of the world as it has been explained to them. These are not angry people — they are *careful* people, and their carefulness is what makes them dangerous. The person beside {agent.name} slides a small clay token across the table. "You\'ve been listening for three meetings now. Time to decide if you\'re listening because you agree, or listening so you can report."',
+    setup: 'In the back room of a tavern that has no name, {agent.name} listens to people speak truths that would get them killed in daylight. They question the temples. They question the lords. They question the very shape of the world as it has been explained to them. These are not angry people — they are careful people, and their carefulness is what makes them dangerous. The person beside {agent.name} slides a small clay token across the table. "You\'ve been listening for three meetings now. Time to decide if you\'re listening because you agree, or listening so you can report."',
     godVoice: '',
     choices: [
       {
@@ -11013,12 +11013,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
   {
     id: 'GR-FACTION-05',
     category: 'general',
-    setup: 'The old woman spreads a map across the table — not a map of roads and rivers, but of *possibilities*. Here, she has marked where the soil changes color. Here, where birds refuse to nest. Here, where the stars look wrong on certain nights. "We map what others ignore," she tells {agent.name}. "The world has a shape beneath its shape. Most people walk across the surface and never look down." The Compact is small — perhaps forty people across the known lands — but their accumulated knowledge is staggering. She offers {agent.name} a blank journal, leather-bound, with the Compact\'s cartouche pressed into the cover.',
+    setup: 'The old woman spreads a map across the table — not a map of roads and rivers, but of possibilities. Here, she has marked where the soil changes color. Here, where birds refuse to nest. Here, where the stars look wrong on certain nights. "We map what others ignore," she tells {agent.name}. "The world has a shape beneath its shape. Most people walk across the surface and never look down." The Compact is small — perhaps forty people across the known lands — but their accumulated knowledge is staggering. She offers {agent.name} a blank journal, leather-bound, with the Compact\'s cartouche pressed into the cover.',
     godVoice: '',
     choices: [
       {
         id: 'gr-faction-05-a',
-        text: '{agent.name} takes the journal and begins to record. Within months, the world becomes a different place — not because it changed, but because {agent.name} learned to *see*. The temperature of a stream tells stories. The pattern of lichen on a ruin whispers dates. The Compact\'s other members send letters in a cipher that {agent.name} learns like a second language, and each letter is a gift: *I found something strange. Come look.* {agent.name} discovers that curiosity, organized and shared, becomes a form of power.',
+        text: '{agent.name} takes the journal and begins to record. Within months, the world becomes a different place — not because it changed, but because {agent.name} learned to see. The temperature of a stream tells stories. The pattern of lichen on a ruin whispers dates. The Compact\'s other members send letters in a cipher that {agent.name} learns like a second language, and each letter is a gift: I found something strange. Come look. {agent.name} discovers that curiosity, organized and shared, becomes a form of power.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['transcendence_seed', 'devotion_seed'],
@@ -11048,7 +11048,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'gr-faction-06-a',
-        text: '{agent.name} digs for three days. Blisters open and heal and open again. The Wardens don\'t talk much while working, but at night, around the fire, they talk about everything — the patterns of disaster, how to rebuild faster, which crops survive ash-soil best. By the fourth day, {agent.name} understands: the Wardens are not mourners. They are *engineers of recovery*. The scarred woman offers a grey cloak. {agent.name} puts it on and discovers that hope, paradoxically, lives closest to destruction.',
+        text: '{agent.name} digs for three days. Blisters open and heal and open again. The Wardens don\'t talk much while working, but at night, around the fire, they talk about everything — the patterns of disaster, how to rebuild faster, which crops survive ash-soil best. By the fourth day, {agent.name} understands: the Wardens are not mourners. They are engineers of recovery. The scarred woman offers a grey cloak. {agent.name} puts it on and discovers that hope, paradoxically, lives closest to destruction.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['heroic_origin', 'sacrifice_seed'],
@@ -11176,7 +11176,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
       },
       {
         id: 'gr-item-07-b',
-        text: '{agent.name} picks up the key, holds it for a long time, and slides it back under the door. The guard\'s footsteps pause, then continue. {agent.name} serves the remaining thirty-four days. On release, the warden signs a paper that says *sentence served in full*. {agent.name} keeps the paper. It becomes armor of a kind — proof that they can endure what is demanded of them, that they do not run from consequences even when offered the chance.',
+        text: '{agent.name} picks up the key, holds it for a long time, and slides it back under the door. The guard\'s footsteps pause, then continue. {agent.name} serves the remaining thirty-four days. On release, the warden signs a paper that says sentence served in full. {agent.name} keeps the paper. It becomes armor of a kind — proof that they can endure what is demanded of them, that they do not run from consequences even when offered the chance.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['discipline_seed', 'duty_over_desire'],
@@ -11198,7 +11198,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'gr-item-08-a',
-        text: '{agent.name} lifts the weapon and feels its weight — not just physical, but temporal. This thing has a history longer than {agent.name}\'s life. The leather wrapping is worn smooth by another person\'s grip. {agent.name} begins to practice with it daily, and discovers that inherited skill is a myth but inherited *purpose* is not. The weapon becomes an extension of a story that started before {agent.name} and will continue after.',
+        text: '{agent.name} lifts the weapon and feels its weight — not just physical, but temporal. This thing has a history longer than {agent.name}\'s life. The leather wrapping is worn smooth by another person\'s grip. {agent.name} begins to practice with it daily, and discovers that inherited skill is a myth but inherited purpose is not. The weapon becomes an extension of a story that started before {agent.name} and will continue after.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['heroic_origin', 'devotion_seed'],
@@ -11223,12 +11223,12 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
   {
     id: 'GR-FACTION-07',
     category: 'general',
-    setup: '{agent.name} discovers the Night Market by accident — a wrong turn in an unfamiliar city, a door that shouldn\'t have been open, and suddenly a vast underground hall lit by phosphorescent moss and oil lamps. People trade things here that don\'t exist in daylight commerce: debts written on skin, maps to places that move, jars of preserved silence. The guild that runs this market is ancient and pragmatic. A woman with ink-stained fingers and a merchant\'s smile sits behind a counter made of stacked ledgers. "Everyone finds us eventually. The question is whether you\'re here to buy, to sell, or to *work*."',
+    setup: '{agent.name} discovers the Night Market by accident — a wrong turn in an unfamiliar city, a door that shouldn\'t have been open, and suddenly a vast underground hall lit by phosphorescent moss and oil lamps. People trade things here that don\'t exist in daylight commerce: debts written on skin, maps to places that move, jars of preserved silence. The guild that runs this market is ancient and pragmatic. A woman with ink-stained fingers and a merchant\'s smile sits behind a counter made of stacked ledgers. "Everyone finds us eventually. The question is whether you\'re here to buy, to sell, or to work."',
     godVoice: '',
     choices: [
       {
         id: 'gr-faction-07-a',
-        text: '{agent.name} becomes a runner — someone who carries packages between the Night Market and its clients above. The packages are never opened. The clients are never questioned. The pay is extraordinary. Within months, {agent.name} learns the secret geography of the city — the tunnels, the hidden doors, the routes that exist between walls. The Guild asks no loyalty oaths. They ask only for reliability, and {agent.name} discovers that in a world full of broken promises, simply *showing up when you said you would* is a rare and valuable thing.',
+        text: '{agent.name} becomes a runner — someone who carries packages between the Night Market and its clients above. The packages are never opened. The clients are never questioned. The pay is extraordinary. Within months, {agent.name} learns the secret geography of the city — the tunnels, the hidden doors, the routes that exist between walls. The Guild asks no loyalty oaths. They ask only for reliability, and {agent.name} discovers that in a world full of broken promises, simply showing up when you said you would is a rare and valuable thing.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['cunning_origin'],
@@ -11258,7 +11258,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     choices: [
       {
         id: 'gr-mount-06-a',
-        text: 'Some instinct older than thought tells {agent.name} to pick the flower and hold it out. The creature lowers its massive head and breathes against {agent.name}\'s palm — the breath is warm and smells like rain on hot stone. The flower dissolves into light. The creature does not kneel, does not submit, does not do anything so simple as *agree*. But when {agent.name} turns to walk down the hill, the creature follows, and keeps following. It tolerates a saddle the way a thunderstorm tolerates a kite — with dangerous indifference that could become attention at any moment.',
+        text: 'Some instinct older than thought tells {agent.name} to pick the flower and hold it out. The creature lowers its massive head and breathes against {agent.name}\'s palm — the breath is warm and smells like rain on hot stone. The flower dissolves into light. The creature does not kneel, does not submit, does not do anything so simple as agree. But when {agent.name} turns to walk down the hill, the creature follows, and keeps following. It tolerates a saddle the way a thunderstorm tolerates a kite — with dangerous indifference that could become attention at any moment.',
         godAction: '',
         axiologicalShifts: {},
         gateTags: ['courage_shown', 'transcendence_seed'],
