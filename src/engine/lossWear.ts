@@ -200,6 +200,28 @@ export function wornRowFor(actorId: string, actorName: string, nextLossChance: n
   };
 }
 
+/** The row a win at a price shows when it mended nothing a clean win would have. */
+export const PRICE_ROW_ID = 'aftermath.price';
+export const PRICE_ROW_TITLE = 'The price';
+export const PRICE_ROW_LINE = '{actor} is no less worn. A clean win would have eased it.';
+
+/**
+ * "Won, at a price" named no price on any screen (agent round 25, two players of three: "I
+ * couldn't find the price in the list"). The price a priced win has by rule is the mending
+ * it forgoes (`PRICED_WIN_MEND_SHARE`); this row says so when there was something to mend. Pure.
+ */
+export function priceRowFor(actorId: string, actorName: string): WornRow {
+  const chip: EncounterAftermathConceptRef = { text: actorName, entityId: actorId, visualKind: 'agent', visualName: actorName };
+  return {
+    ...wornRowFor(actorId, actorName, 0),
+    id: PRICE_ROW_ID,
+    title: PRICE_ROW_TITLE,
+    detail: PRICE_ROW_LINE.replace(/\{actor\}/g, actorName),
+    concepts: [chip],
+    stateNoun: { text: PRICE_ROW_TITLE },
+  };
+}
+
 function clamp01(x: number): number {
   return Math.max(0, Math.min(1, x));
 }
@@ -477,7 +499,14 @@ export function applyLossWear(
       const wearAfter = Math.max(0, wearBefore - LOSS_WEAR_HEAL_PER_WIN * mend);
       const hasBar = node.properties.quintessence != null;
       const qAfter = hasBar ? Math.max(q, Math.min(max * (1 - wearAfter), q + max * LOSS_WIN_RESTORES_QUINTESSENCE * mend)) : q;
-      if (wearAfter === wearBefore && qAfter === q) return null;
+      if (wearAfter === wearBefore && qAfter === q) {
+        // A priced win that a clean one would have mended names that as its price.
+        if (mend >= 1) return null;
+        const cleanWear = Math.max(0, wearBefore - LOSS_WEAR_HEAL_PER_WIN);
+        const cleanQ = hasBar ? Math.max(q, Math.min(max * (1 - cleanWear), q + max * LOSS_WIN_RESTORES_QUINTESSENCE)) : q;
+        if (cleanWear === wearBefore && cleanQ === q) return null;
+        return { wearBefore, wearAfter, ratioAfter: getQuintessenceRatio(node), wornRow: priceRowFor(node.id, args.actorName) };
+      }
       state.graph.updateNode(node.id, {
         properties: hasBar ? { [LOSS_WEAR_PROPERTY]: wearAfter, quintessence: qAfter } : { [LOSS_WEAR_PROPERTY]: wearAfter },
       });
