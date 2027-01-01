@@ -280,7 +280,9 @@ export function BondBeat({
             style={{
               fontFamily: FONT_PROSE,
               fontSize: '1.15rem',
-              color: `${sphereColor}cc`,
+              // Agent round 23: in the god's sphere colour a Force god's "takes your thread
+              // as a gift" was red, which everywhere else means bad news. Prose is parchment.
+              color: 'var(--text-primary)',
               lineHeight: 1.75,
               marginBottom: '4vh',
             }}
