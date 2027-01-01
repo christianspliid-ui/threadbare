@@ -49,6 +49,7 @@ This page holds the rules. The references are live pages, and they win over this
 
 - What arrives when on the first map: `src/data/opening-reveal-table.ts`, `QUIET_FIRST_MAP`, `FIRST_USE_CAPTIONS_ON_SCREEN`.
 - The lessons: `LESSON_TABLE`, `LESSONS_ENABLED`, `LESSON_MOVE_IDLE_TICKS`, `LESSON_CLAIM_IDLE_TICKS`, `LESSON_SEEK_IDLE_TICKS`, `LESSON_BIND_STORIES`, `LESSON_BIND_IDLE_TICKS`, `PRESENCE_FOLLOWS_FIRST_BEFORE_MOVE`, `LESSONS_ARRIVE_QUIETLY`, `HAND_NEW_CARD_RING_MS` (`src/data/lessons-content.ts`).
+- One story on screen at a time: `STORY_FINISHES_FIRST`, `STORY_IN_FLIGHT_HOLD_MAX_TICKS` (`interruptRegistry.ts`). Until its ending is read or it is set down, no other story, vision or gift opens.
 - Standing rules for building screens are in the frontend-ui skill; for prose and card names in the prose-content skill; for the map in the hexmap skill.
 
 ## How it is measured

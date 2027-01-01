@@ -542,6 +542,22 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "a story finishes first",
+      "date": "2027-01-01",
+      "commit": "284dd8d",
+      "changed": [
+        "While a story is under way, no other story, vision or gift opens until its ending is read or it is set down; two mortals' stories alternated step by step before.",
+        "Agent round 20 on the builds since round 19: maybe-yes from all three (one of three last round); each player's opening choice came back later and was their best moment.",
+        "The card-slot hover says a Doom or notice price counts as a price."
+      ],
+      "aimed": [
+        "agent-verdict",
+        "reading-share"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

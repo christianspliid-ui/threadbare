@@ -193,7 +193,7 @@ import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type Interrup
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
   resolveInterrupts, worldOpenedEncounterHeldBy, INTERRUPT_QUIET_AFTER_INPUT_MS, type ArrivalHoldReason,
-  chapterBreatherTicksLeft, chapterKeyOf, OPENED_CHAPTER_MEMORY_MAX,
+  chapterBreatherTicksLeft, chapterKeyOf, OPENED_CHAPTER_MEMORY_MAX, storyInFlight, waitsBehindStoryInFlight,
 } from './interruptRegistry';
 import { HOMED_SURFACES, type HomedSurfaceKind, type StageHomedKind } from '../../data/homed-surfaces';
 import { selectEncounterBadges, type EncounterBadgeModel } from './encounterBadgeModel';
@@ -1412,10 +1412,13 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   const openedChapterKeysRef = useRef<Set<string>>(new Set());
   /** The cold open: the tick a chapter beat last mounted with no Aftermath dismissed since (null = no chapter open). */
   const [chapterOpenSinceTick, setChapterOpenSinceTick] = useState<number | null>(null);
+  /** The chapter in flight (`STORY_FINISHES_FIRST`): the key of the chapter whose beat last mounted, and when. */
+  const [storyInFlightAt, setStoryInFlightAt] = useState<{ key: string; tick: number } | null>(null);
   const rememberOpenedChapter = useCallback((notif: EncounterNotification) => {
     setChapterOpenSinceTick(_gameStateRef.current.tick);
     const keys = openedChapterKeysRef.current;
     const key = chapterKeyOf(notif);
+    setStoryInFlightAt({ key, tick: _gameStateRef.current.tick });
     keys.delete(key);
     keys.add(key);
     while (keys.size > OPENED_CHAPTER_MEMORY_MAX) {
@@ -1426,6 +1429,8 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   }, []);
   /** THR-2266 — Needs you's "‹Mortal› — ‹chapter› waits for you" row source. */
   const [heldChapter, setHeldChapter] = useState<NeedsYouHeldChapter | null>(null);
+  /** `STORY_FINISHES_FIRST` — a chapter is in flight this tick: visions, premonitions and gifts wait for its Aftermath. */
+  const storyInFlightNow = storyInFlight(storyInFlightAt?.tick ?? null, gameState.tick);
   /** THR-2266 — running ticks left in the quiet day; changes only while one runs, so the scan re-runs per tick then. */
   const breatherTicksLeft = Math.max(
     chapterBreatherTicksLeft(breatherClosedAtTick, gameState.tick),
@@ -2282,6 +2287,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       // THR-2266 — leaving an Aftermath starts the quiet day as "Return to the world" does.
       setBreatherClosedAtTick(gameState.tick);
       setChapterOpenSinceTick(null);
+      setStoryInFlightAt(null);
       setGameState(prev => ({
         ...prev,
         encounterNotifications: resolveNotificationsOnVeilLeave(
@@ -2357,6 +2363,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     const minimisedId = tieredEncounterState?.notification?.id;
     if (minimisedId) {
       minimisedEncounterNotificationIds.current.add(minimisedId);
+      setStoryInFlightAt(null); // set down by the player: the others may come
       setInterruptSuppressedUntilTick(gameState.tick + 1);
       // THR-1730 (U1) — a pause-tier unified-action step waits for its god: the
       // set-down writes a hold that Phase 1 honours. Auto-mode and legacy
@@ -2410,6 +2417,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       // THR-2266 — the quiet day on the map: the next chapter the world opens waits it out.
       setBreatherClosedAtTick(gameState.tick);
       setChapterOpenSinceTick(null);
+      setStoryInFlightAt(null);
       // THR-1778: resolve every record this aftermath discharges, not only the one
       // on screen — a leftover step notification otherwise re-opens the aftermath.
       setGameState(prev => ({
@@ -2906,6 +2914,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   /** THR-1812 — *Back to the map*: the answer waits; the clock stays paused. */
   const handleChapterBackToMap = useCallback(() => {
     chapterAnswerRef.current?.backToMap();
+    setStoryInFlightAt(null); // set down by the player: the others may come
     setInterruptSuppressedUntilTick(gameState.tick + 1);
     setTieredEncounterState(null);
   }, [gameState.tick]);
@@ -3143,8 +3152,9 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     if (liveAnswerPending) return;
     if (isEncounterAutoOpenSuppressed(interruptsSuppressed, running)) return;
     // Don't auto-open tiered encounters while a premonition modal is active —
-    // compulsion handles encounter selection for that agent
-    if (activePremonition) return;
+    // compulsion handles encounter selection for that agent. A premonition waiting behind a
+    // chapter in flight (`STORY_FINISHES_FIRST`) is not on screen, so the chapter's beats open.
+    if (activePremonition && !storyInFlightNow) return;
     const notifications = gameState.encounterNotifications ?? [];
     if (suppressedEncounterNotificationId.current) {
       const suppressedStillPending = notifications.some(
@@ -3167,9 +3177,12 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     // suppressed id covered that while only the First's scenes paused; with two mortals'
     // scenes waiting, committing the second un-suppressed the first, and the veil flipped
     // between two decided steps while the clock stayed held.
-    const candidates = minimised.size > 0 || committed.size > 0
+    // `STORY_FINISHES_FIRST` — while a chapter is in flight the world opens no other one.
+    const inFlight = storyInFlightAt;
+    const candidates = (minimised.size > 0 || committed.size > 0
       ? notifications.filter(n => !minimised.has(n.id) && !committed.has(n.id))
-      : notifications;
+      : notifications)
+      .filter(n => !waitsBehindStoryInFlight(n, inFlight?.key ?? null, inFlight?.tick ?? null, gameState.tick));
     // THR-2053 — the world never opens a chapter under the player's click or over a
     // surface they opened; it looks again when the quiet window ends or the surface closes.
     // A dry run of the scan with the open's own checks: the chapter it would open.
@@ -3242,7 +3255,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       handleOpenEncounterFromNotification,
     );
   // eslint-disable-next-line react-hooks/exhaustive-deps -- gameState.tick is read for the trace/row stamp only; breatherTicksLeft re-runs the scan each tick of a quiet day
-  }, [gameState.encounterNotifications, handleOpenEncounterFromNotification, interruptsSuppressed, running, activePremonition, encounterHoldRecheck, canOpenEncounterNotification, liveAnswerPending, breatherTicksLeft]);
+  }, [gameState.encounterNotifications, handleOpenEncounterFromNotification, interruptsSuppressed, running, activePremonition, encounterHoldRecheck, canOpenEncounterNotification, liveAnswerPending, breatherTicksLeft, storyInFlightNow, storyInFlightAt]);
 
   // THR-2266 (review gate) — every route that mounts a chapter (the scan, a badge, Needs
   // you, the Witness delivery, a debug lever) marks it opened, so its later beats never wait
@@ -4001,8 +4014,8 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     worldIntroPending: worldIntroOwed && !!worldIntroPages && worldIntroPages.length > 0,
     rememberingPending: rememberingDue !== null && !!ascendantIdentity
       && !rememberingHeldByChapter(chapterOpenSinceTick, gameState.tick),
-    premonitionPending: activePremonition !== null,
-    vignettePending: activeVignette !== null,
+    premonitionPending: activePremonition !== null && !storyInFlightNow,
+    vignettePending: activeVignette !== null && !storyInFlightNow,
     storyBeatPending: !!activeStoryBeatId && !!activeStoryBeatTemplate,
     ascendantBeatEntered: !!pendingBeat && beatEntered,
     choiceSetPending: !!pendingChoice,
@@ -4288,13 +4301,14 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       }
     }
     if (delivery.enter) {
-      setBeatEntered(true);
+      // `STORY_FINISHES_FIRST` — a gift waits for the Aftermath of the chapter in flight.
+      if (!storyInFlightNow) setBeatEntered(true);
       return undefined;
     }
     if (delivery.recheckInMs === null) return undefined;
     const timer = setTimeout(() => setGiftRecheck(n => n + 1), delivery.recheckInMs);
     return () => clearTimeout(timer);
-  }, [pendingBeat, beatEntered, computeGiftDelivery, giftRecheck]);
+  }, [pendingBeat, beatEntered, computeGiftDelivery, giftRecheck, storyInFlightNow]);
 
   // THR-1809: the held pill rises above the player surface holding the gift, never above
   // an interrupt or a vignette (there it stays under the backdrop and cannot stack the gift).
