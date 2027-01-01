@@ -189,6 +189,13 @@ export const CHAPTER_UNPLAYED_AFTERMATH_LINE = '{name} played this chapter out w
 export const FATED_FUSE_FAILED_AFTERMATH_LINE =
   'This step was Fated, and Fated is likely, never certain. It went against {name} while it played out alone.';
 
+/**
+ * Said at the top of the next step when the step before it played out alone on the Fated
+ * fuse. Agent round 22: a story "opened at 2 of 2 with step 1 already played", and with
+ * "Asks you" on that read as the game playing without her; nothing said why.
+ */
+export const FATED_FUSE_PLAYED_ALONE_LINE = 'It was Fated, so it played out without stopping you.';
+
 /** THR-2211 — a fused step's badge meta (tooltip body and aria line). */
 export const BADGE_FATED_FUSE_META = 'Fated — plays out soon unless you step in';
 

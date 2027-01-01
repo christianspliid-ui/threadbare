@@ -48,6 +48,7 @@ import {
   CHAPTER_ALONE_AFTERMATH_LINE,
   CHAPTER_UNPLAYED_AFTERMATH_LINE,
   FATED_FUSE_FAILED_AFTERMATH_LINE,
+  FATED_FUSE_PLAYED_ALONE_LINE,
 } from '../../../data/ui-content';
 import { godPresentForEncounter } from '../../unifiedActionResolution';
 import { BRANCH_DECISION_INTERVENTION_TYPE } from '../../encounters/branchDecision';
@@ -590,6 +591,13 @@ function buildHistory(
   ctx: NarrativeContext,
 ): EncounterStageHistoryModel[] {
   const { template, activeAction, graph } = args;
+  // Steps of this chapter that went out on the Fated fuse (the poster's stamp outlives the step).
+  const fusedSteps = new Set<number>();
+  try {
+    for (const n of args.gameState?.encounterNotifications ?? []) {
+      if (n.fatedFuse === true && n.actionId === activeAction.actionId && n.stepIndex !== undefined) fusedSteps.add(n.stepIndex);
+    }
+  } catch { /* fail-soft: nothing is claimed */ }
 
   return template.steps.map((step, index) => {
     const isResolved = index < activeAction.stepOutcomes.length;
@@ -705,6 +713,8 @@ function buildHistory(
       choiceText,
       ...(choiceDecided ? { choiceDecided } : {}),
       ...(oddsMissed ? { oddsMissedLine: oddsMissed } : {}),
+      // Untouched and fused: it played out alone, and the next step says why.
+      ...(isResolved && fusedSteps.has(index) && !choiceText && !cardLines ? { playedAloneLine: FATED_FUSE_PLAYED_ALONE_LINE } : {}),
       ...(cardLines ? { cardLines } : {}),
       ...(cardSwayLine ? { cardSwayLine } : {}),
       ...(fate ? { fate } : {}),

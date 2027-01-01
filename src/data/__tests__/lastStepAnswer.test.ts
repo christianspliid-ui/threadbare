@@ -15,6 +15,14 @@ const resolved = (over: Partial<LastStepAnswerSource> = {}): LastStepAnswerSourc
 });
 
 describe('THR-2052 — lastStepAnswer', () => {
+  it('says why a step played out without the player', () => {
+    const answer = lastStepAnswer([
+      resolved({ outcomeWord: 'triumphed', playedAloneLine: 'It was Fated, so it played out without stopping you.' }),
+      { status: 'current' },
+    ]);
+    expect(answer?.line).toBe('Step 1 triumphed. It was Fated, so it played out without stopping you.');
+  });
+
   it('names the step before the current one, its band word and what the player played', () => {
     const answer = lastStepAnswer([
       resolved({ choiceText: 'Severed Tie' }),
