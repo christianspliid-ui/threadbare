@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { lastStepAnswer, type LastStepAnswerSource } from '../nudge-stage-content';
+import { lastStepAnswer, PRICED_ENDING_LINE, type LastStepAnswerSource } from '../nudge-stage-content';
 import { CARD_SWING_LINES } from '../nudge-constants';
 
 const resolved = (over: Partial<LastStepAnswerSource> = {}): LastStepAnswerSource => ({
@@ -15,6 +15,19 @@ const resolved = (over: Partial<LastStepAnswerSource> = {}): LastStepAnswerSourc
 });
 
 describe('THR-2052 — lastStepAnswer', () => {
+  it('says once that the story can now only be won at a price', () => {
+    const broke = resolved({ outcomeWord: 'broke', outcome: 'failure' });
+    const first = lastStepAnswer([broke, { status: 'current' }]);
+    expect(first?.line).toBe(`Step 1 broke. ${PRICED_ENDING_LINE}`);
+    // The step after an already priced one does not repeat it.
+    const later = lastStepAnswer([broke, resolved({ outcome: 'success_at_cost' }), { status: 'current' }]);
+    expect(later?.line).toBe('Step 2 held.');
+    // The god's own cast reads a priced ending as won.
+    expect(lastStepAnswer([{ ...broke, godsOwnCast: true }, { status: 'current' }])?.line).toBe('Step 1 broke.');
+    // A clean step says nothing.
+    expect(lastStepAnswer([resolved({ outcome: 'success' }), { status: 'current' }])?.line).toBe('Step 1 held.');
+  });
+
   it('says why a step played out without the player', () => {
     const answer = lastStepAnswer([
       resolved({ outcomeWord: 'triumphed', playedAloneLine: 'It was Fated, so it played out without stopping you.' }),

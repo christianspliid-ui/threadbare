@@ -713,6 +713,8 @@ function buildHistory(
       choiceText,
       ...(choiceDecided ? { choiceDecided } : {}),
       ...(oddsMissed ? { oddsMissedLine: oddsMissed } : {}),
+      // A god's own cast at a price reads as won (`GOD_CAST_AT_COST_READS_WON`): no priced ending to name.
+      ...(args.gameState?.ascendantId && activeAction.actorId === args.gameState.ascendantId ? { godsOwnCast: true } : {}),
       // Untouched and fused: it played out alone, and the next step says why.
       ...(isResolved && fusedSteps.has(index) && !choiceText && !cardLines ? { playedAloneLine: FATED_FUSE_PLAYED_ALONE_LINE } : {}),
       ...(cardLines ? { cardLines } : {}),

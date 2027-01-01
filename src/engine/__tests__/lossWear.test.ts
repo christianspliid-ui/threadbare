@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { WorldGraph } from '../graph';
 import {
   applyLossWear,
+  PRICED_WIN_MEND_SHARE,
   CHORES_WEAR_MORTALS,
   LOSS_WEAR_PER_LOSS,
   LOSS_WEAR_HEAL_PER_WIN,
@@ -57,6 +58,18 @@ describe('losses wear a held mortal down', () => {
     expect(state.graph.getNode('seren')!.properties.quintessence).toBeCloseTo(1 - LOSS_WEAR_PER_LOSS);
     expect(r?.ending).toBeUndefined();
     expect(applyLossWear(state, scene('failure', 'ilsa'), 'heart', args)).toBeNull();
+  });
+
+  it('a story won at a price mends by its share of a clean win', () => {
+    const state = baseState();
+    for (let i = 0; i < 3; i++) applyLossWear(state, scene('failure', 'seren', `p${i}`), 'heart', { ...args, tick: 10 + i });
+    const wear = lossWearOf(state.graph.getNode('seren'));
+    const bar = state.graph.getNode('seren')!.properties.quintessence as number;
+    applyLossWear(state, scene('success_at_cost'), 'heart', args);
+    expect(lossWearOf(state.graph.getNode('seren'))).toBeCloseTo(wear - LOSS_WEAR_HEAL_PER_WIN * PRICED_WIN_MEND_SHARE);
+    if (PRICED_WIN_MEND_SHARE === 0) expect(state.graph.getNode('seren')!.properties.quintessence).toBeCloseTo(bar);
+    // It never wears her further: a priced win is still a win.
+    expect(lossWearOf(state.graph.getNode('seren'))).toBeLessThanOrEqual(wear);
   });
 
   it('regen stops short while the losses are carried, a win lifts wear, and rest eases it away', () => {
