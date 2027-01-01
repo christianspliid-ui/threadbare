@@ -92,7 +92,7 @@ export const NUDGE_CARD_TYPE_ICON_NAMES: Readonly<Record<NudgeCardTypeId, IconNa
  * Stumble do one job and wear one mark. `'other'` has no mark.
  */
 /** Added to the hover of every trade card's job mark (`TRADE_TAKES_THE_STEP`). */
-export const TRADE_PLAYED_ALONE_SENTENCE = 'Played alone: no other priced card on this step.';
+export const TRADE_PLAYED_ALONE_SENTENCE = 'Played alone, with free cards only.';
 
 export const CARD_JOB_DISPLAY: Readonly<Record<Exclude<CardJob, 'other'>, { readonly label: string; readonly desc: string; readonly iconName: IconName }>> = {
   odds: { label: 'Better odds', desc: 'Raises the chance this step goes well. Nothing else.', iconName: 'boost' },
