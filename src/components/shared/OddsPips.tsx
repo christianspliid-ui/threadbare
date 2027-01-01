@@ -23,6 +23,7 @@ import { oddsPips, pipReadingLabel, PIP_ODDS_TIERS, PIPS_PER_TIER, PIP_STEP_PERC
 import { ChanceWedge } from './ChanceWedge';
 import { Tooltip } from './Tooltip';
 import { resolveTooltip } from '../../engine/tooltipResolver';
+import { PROBABILITY_CEILING, PROBABILITY_FLOOR } from '../../engine/resolutionService';
 
 /** Gold, matching the veil's essence accent (Law 30 — the token, not a copy). */
 const ESSENCE_COLOR = 'var(--veil-gold)';
@@ -95,10 +96,12 @@ export const OddsPips = memo(function OddsPips({
   const from = base ?? 0;
   const slice = reading.polarity === 'penalty'
     ? { from: Math.max(0, from - push), to: from, color: reading.tier.color }
-    : { from, to: Math.min(1, from + push), color: reading.tier.color };
+    : { from, to: Math.min(base == null ? 1 : Math.max(from, PROBABILITY_CEILING), from + push), color: reading.tier.color };
 
-  // The push in wins per 100, held to what the step can still gain or lose.
-  const room = reading.polarity === 'penalty' ? from : 1 - from;
+  // The push in wins per 100, held to what the step can still gain or lose. A roll is
+  // clamped at the ceiling and the floor (`PROBABILITY_CEILING`, `PROBABILITY_FLOOR`), not
+  // at 100 and 0: a card marked +33 at 74 gave 21, and the face said 26 (agent round 22).
+  const room = Math.max(0, reading.polarity === 'penalty' ? from - PROBABILITY_FLOOR : PROBABILITY_CEILING - from);
   const points = Math.round(Math.sign(value) * Math.min(Math.abs(value), base == null ? 1 : room) * 100);
 
   const row = (
