@@ -57,7 +57,7 @@ The working shape (proposed, not confirmed by him): Go, Perceive, Act, Hold, Gro
 
 ## Levers
 
-- Circle: `GODS_CIRCLE_RADIUS_BY_RUNG`, `GODS_CIRCLE_PLACES_FOR_RADIUS`, `CIRCLE_HAND_SCALE`, `GOD_STANDS_WITH_A_MORTAL` (`src/engine/godsCircle.ts`).
+- Circle: `GODS_CIRCLE_RADIUS_BY_RUNG`, `GODS_CIRCLE_PLACES_FOR_RADIUS`, `CIRCLE_HAND_SCALE_BY_RUNG`, `GOD_STANDS_WITH_A_MORTAL` (`src/engine/godsCircle.ts`).
 - Ground: `HELD_GROUND_REACH`, `HELD_GROUND_EASE`, `GROUND_SAYS_WHEN_IT_HELD` (`src/engine/heldGround.ts`).
 - Range: `src/data/card-reach-content.ts`; `PRESENCE_REACH_HEXES`.
 - Places: the `SOURCE_` and `SANCTITY_` constants in `src/data/essence-sources.ts`; `PLACE_GIVES_CARD`.
@@ -75,5 +75,5 @@ The working shape (proposed, not confirmed by him): Go, Perceive, Act, Hold, Gro
 ## Open
 
 - Rungs come by the clock. Abilities that extend a card's range do not exist; the range mark is on the rail, not the card face.
-- Unanswered: is 1.5 enough for the circle; may a contested place be defended from afar (today it needs a visit).
+- Unanswered: is 1.5 enough; may a contested place be defended from afar (today it needs a visit).
 - Moves: a walk's worth is in no model, so they rank by rule. Unmarked: town cards, a lean, a binding. The claim card still lands on the seat.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CIRCLE_HAND_SCALE, GODS_CIRCLE_PLACES_FOR_RADIUS, GODS_CIRCLE_RADIUS_BY_RUNG, circleGrowthLine, circleHandScaleFor,
+  CIRCLE_HAND_SCALE, CIRCLE_HAND_SCALE_BY_RUNG, GODS_CIRCLE_PLACES_FOR_RADIUS, GODS_CIRCLE_RADIUS_BY_RUNG, circleGrowthLine, circleHandScaleFor,
   godsCircleRadius, godsCircleRadiusForPlaces, godsCircleRadiusForRung,
   godsCircleRoadTooltip, godsCircleTooltip, readCircleGrowth, readGodsCircle, readGodsCircleAtHex, standPresenceBeside, standsInGodsCircle,
   followStoodWith, readStanding, standWith, stoodWithId,
@@ -43,7 +43,12 @@ describe('the god\'s circle of influence', () => {
   it('holds a mortal on the presence\'s own hex and loses one far away', () => {
     expect(standsInGodsCircle(state(world([5, 5], [5, 5]), 0), 'mortal')).toBe(true);
     expect(standsInGodsCircle(state(world([5, 5], [15, 5]), 0), 'mortal')).toBe(false);
-    expect(circleHandScaleFor(state(world([5, 5], [5, 5]), 0), 'mortal')).toBe(CIRCLE_HAND_SCALE);
+    expect(circleHandScaleFor(state(world([5, 5], [5, 5]), 3), 'mortal')).toBe(CIRCLE_HAND_SCALE);
+    // 2027-01-01: the hand grows with the god.
+    expect(circleHandScaleFor(state(world([5, 5], [5, 5]), 0), 'mortal')).toBe(CIRCLE_HAND_SCALE_BY_RUNG[0]);
+    expect(CIRCLE_HAND_SCALE_BY_RUNG[0]!).toBeLessThan(CIRCLE_HAND_SCALE);
+    expect(circleHandScaleFor(state(world([5, 5], [5, 5]), 1), 'mortal')).toBe(CIRCLE_HAND_SCALE_BY_RUNG[1]);
+    for (let i = 1; i < CIRCLE_HAND_SCALE_BY_RUNG.length; i++) expect(CIRCLE_HAND_SCALE_BY_RUNG[i]!).toBeGreaterThanOrEqual(CIRCLE_HAND_SCALE_BY_RUNG[i - 1]!);
     expect(circleHandScaleFor(state(world([5, 5], [15, 5]), 0), 'mortal')).toBe(1);
   });
 
@@ -51,7 +56,7 @@ describe('the god\'s circle of influence', () => {
     const graph = world([5, 5], [5, 8], GODS_CIRCLE_PLACES_FOR_RADIUS[3]); // three hexes down the column
     expect(standsInGodsCircle(state(graph, 0), 'mortal')).toBe(false);
     expect(standsInGodsCircle(state(graph, 3), 'mortal')).toBe(true);
-    expect(readGodsCircle(state(graph, 0), 'mortal')).toEqual({ inside: false, hexesOutside: 2 });
+    expect(readGodsCircle(state(graph, 0), 'mortal')).toMatchObject({ inside: false, hexesOutside: 2 });
   });
 
   it('a god who holds nothing stays small, whatever its rung', () => {
@@ -99,25 +104,25 @@ describe('the god\'s circle of influence', () => {
   });
 
   it('says in the hover where the mortal stands', () => {
-    expect(godsCircleTooltip({ inside: true, hexesOutside: 0 }, 'Seren')).toContain('Seren stands inside it');
-    expect(godsCircleTooltip({ inside: false, hexesOutside: 1 }, 'Seren')).toContain('1 hex outside');
-    expect(godsCircleTooltip({ inside: false, hexesOutside: 4 }, 'Seren')).toContain('4 hexes outside');
+    expect(godsCircleTooltip({ inside: true, hexesOutside: 0, scale: 1.5 }, 'Seren')).toContain('Seren stands inside it');
+    expect(godsCircleTooltip({ inside: false, hexesOutside: 1, scale: 1.5 }, 'Seren')).toContain('1 hex outside');
+    expect(godsCircleTooltip({ inside: false, hexesOutside: 4, scale: 1.5 }, 'Seren')).toContain('4 hexes outside');
   });
 });
 
 describe('a hex read against the circle', () => {
   it('reads a road\'s end as inside or so many hexes outside', () => {
     const s = state(world([5, 5], [5, 5]), 0);
-    expect(readGodsCircleAtHex(s, { col: 5, row: 6 })).toEqual({ inside: true, hexesOutside: 0 });
-    expect(readGodsCircleAtHex(s, { col: 5, row: 9 })).toEqual({ inside: false, hexesOutside: 3 });
+    expect(readGodsCircleAtHex(s, { col: 5, row: 6 })).toMatchObject({ inside: true, hexesOutside: 0 });
+    expect(readGodsCircleAtHex(s, { col: 5, row: 9 })).toMatchObject({ inside: false, hexesOutside: 3 });
     expect(readGodsCircleAtHex(s, null)).toBeNull();
     expect(readGodsCircleAtHex(null, { col: 1, row: 1 })).toBeNull();
   });
 
   it('says in the hover what moving the presence would buy', () => {
-    expect(godsCircleRoadTooltip({ inside: true, hexesOutside: 0 })).toContain(`${CIRCLE_HAND_SCALE} times as far there`);
-    expect(godsCircleRoadTooltip({ inside: false, hexesOutside: 1 })).toContain('1 hex outside it');
-    expect(godsCircleRoadTooltip({ inside: false, hexesOutside: 4 })).toContain('4 hexes outside it');
+    expect(godsCircleRoadTooltip({ inside: true, hexesOutside: 0, scale: CIRCLE_HAND_SCALE })).toContain(`${CIRCLE_HAND_SCALE} times as far there`);
+    expect(godsCircleRoadTooltip({ inside: false, hexesOutside: 1, scale: CIRCLE_HAND_SCALE })).toContain('1 hex outside it');
+    expect(godsCircleRoadTooltip({ inside: false, hexesOutside: 4, scale: CIRCLE_HAND_SCALE })).toContain('4 hexes outside it');
   });
 });
 
