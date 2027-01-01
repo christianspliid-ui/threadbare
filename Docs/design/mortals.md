@@ -68,9 +68,9 @@ A game holds three to six mortals. The First is the main character: a game is he
 
 ## Open
 
-- Mortals lost is above the target: 15 of 36 in twelve played ages on 2026-12-31. Twelve ages cannot tell the levers apart; model loss runs, `LOSS_WEAR_EASE_PER_TICK` first.
+- Mortals lost reads 12 of 36 (2026-12-31, top of the target), 40 of 108 over three batches. `npm run model:loss-runs` sweeps it: 5 points of stories won move it 7.
 - `held-keep-story` tests a game nobody plays: the wrong yardstick.
-- The First has nothing of her own after year one's three chapters. Her scenes share one named person per role per place (`HELD_SCENES_SHARE_THEIR_PEOPLE`); nobody follows her to the next.
+- The First has nothing of her own after year one's three chapters. Her scenes share one named person per role per place (`HELD_SCENES_SHARE_THEIR_PEOPLE`); one may walk with her (world-and-rivals).
 - A hunter always knows where the enemy is; no vow reached the player in a full run (NEXT.md goal 9).
 - Journey stage and thread tier come by the clock; scene selection does not read them. No way to let a mortal go.
 - May mortals other than the First be offered the Apotheosis? Christian's call.

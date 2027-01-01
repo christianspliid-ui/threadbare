@@ -58,11 +58,11 @@ The working shape (proposed, not confirmed by him): Go, Perceive, Act, Hold, Gro
 ## Levers
 
 - Circle: `GODS_CIRCLE_RADIUS_BY_RUNG`, `GODS_CIRCLE_PLACES_FOR_RADIUS`, `CIRCLE_HAND_SCALE`, `PRESENCE_STARTS_BESIDE_FIRST` (`src/engine/godsCircle.ts`).
-- Held ground: `HELD_GROUND_REACH`, `HELD_GROUND_EASE` (`src/engine/heldGround.ts`).
-- Range per card: `src/data/card-reach-content.ts`; `PRESENCE_REACH_HEXES`.
+- Ground: `HELD_GROUND_REACH`, `HELD_GROUND_EASE` (`src/engine/heldGround.ts`).
+- Range: `src/data/card-reach-content.ts`; `PRESENCE_REACH_HEXES`.
 - Places: the `SOURCE_` and `SANCTITY_` constants in `src/data/essence-sources.ts`; `PLACE_GIVES_CARD`.
-- Anchors: `ANCHORS_ENABLED`, the `ANCHOR_SIGHT_` and `ANCHOR_REACH_` constants (`src/data/anchors-content.ts`).
-- Dominion: `WIN_DOMINION_TARGET`.
+- Anchors: `ANCHORS_ENABLED`, `ANCHOR_SIGHT_`, `ANCHOR_REACH_` (`src/data/anchors-content.ts`).
+- Dominion: `WIN_DOMINION_TARGET`, `DOMINION_COUNTS_A_LOCATION_ONCE`.
 - Moves (`src/data/god-moves-content.ts`): `GOD_MOVES_SHOWN`, `GOD_MOVE_ASKS_PER_SEASON`, `GOD_MOVE_SCORE`, `GOD_MOVE_PAYING_PLACES` (from the economy model).
 
 ## How it is measured

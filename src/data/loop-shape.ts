@@ -128,6 +128,16 @@ export const BINDING_OFFERS_END_AT_DOOM = 0.55;
 export const HELD_STORY_WORST_STEP_FLOOR: number = 0.3;
 
 /**
+ * The floor also lifts a held story she did not choose. The floor above only filters what she
+ * picks from the pool; a scene that comes to her (a name scene, a lead, a sequel, a work) skipped
+ * it. Played as a person must play (the First alone, others bound from the game's offers), the
+ * mortal bound from an offer stood under 25 in 100 bare on 49 of 114 stories and was lost in
+ * twelve of twelve ages (2026-12-31). With this on, a held story step that stands under the
+ * floor is eased up to it when the step is entered (`computeClimaxFit`), as far as it can fall.
+ */
+export const HELD_FLOOR_LIFTS_EVERY_STORY: boolean = true;
+
+/**
  * Cards a god may play on one step of a held story, counted over the cards that cost
  * something (essence, Doom or notice). A free card takes no slot. 0 means no limit.
  * Every step of The Apotheosis, fights, chores and the meeting hands are outside it (`stepPlayLimitFor`).

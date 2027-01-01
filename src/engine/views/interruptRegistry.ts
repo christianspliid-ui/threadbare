@@ -235,6 +235,39 @@ export function chapterKeyOf(notif: { actionId?: string; agentId: string; encoun
   return notif.actionId ? `action:${notif.actionId}` : `chapter:${notif.agentId}|${notif.encounterId}`;
 }
 
+/**
+ * A story finishes on screen before anything else may take it (agent round 20: two mortals'
+ * chapters alternated step by step, and a chapter's last step was followed by a journey
+ * vision and a gift before its own ending). While a chapter is in flight (one of its beats
+ * mounted, its Aftermath not yet read, the player has not set it down) the world opens no
+ * other chapter, journey vision, premonition or gift. `false` restores first come, first shown.
+ */
+export const STORY_FINISHES_FIRST: boolean = true;
+
+/**
+ * Running ticks a chapter in flight holds the screen after its last beat mounted. A chapter
+ * whose next beat never comes (it collapsed, its mortal was lost) lets the rest through then.
+ */
+export const STORY_IN_FLIGHT_HOLD_MAX_TICKS = 12;
+
+/** Is a chapter in flight? `mountedAtTick` is the tick its last beat mounted (null = none). Pure. */
+export function storyInFlight(mountedAtTick: number | null, tick: number): boolean {
+  if (!STORY_FINISHES_FIRST) return false;
+  if (mountedAtTick === null || !Number.isFinite(mountedAtTick) || !Number.isFinite(tick)) return false;
+  return tick - mountedAtTick <= STORY_IN_FLIGHT_HOLD_MAX_TICKS;
+}
+
+/** Does this beat wait behind the chapter in flight? Its own chapter's beats never do. Pure. */
+export function waitsBehindStoryInFlight(
+  notif: { actionId?: string; agentId: string; encounterId: string },
+  inFlightKey: string | null,
+  mountedAtTick: number | null,
+  tick: number,
+): boolean {
+  if (inFlightKey === null || !storyInFlight(mountedAtTick, tick)) return false;
+  return chapterKeyOf(notif) !== inFlightKey;
+}
+
 /** THR-2266 — opened chapters remembered for the breather's "already opened" test (oldest dropped first). */
 export const OPENED_CHAPTER_MEMORY_MAX = 200;
 

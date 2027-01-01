@@ -61,7 +61,7 @@ export const CARD_ODDS_SCALE: number = 2;
 type WeightStep = Pick<ActionStep, 'handMaxTotalDelta' | 'fightRole' | 'nudges' | 'deal'>;
 
 /** A step fitted to its own hand (The Apotheosis) keeps its authored numbers. */
-function stepKeepsOwnNumbers(step: WeightStep | undefined): boolean {
+export function stepKeepsOwnNumbers(step: WeightStep | undefined): boolean {
   const own = step?.handMaxTotalDelta;
   return typeof own === 'number' && Number.isFinite(own) && own > 0;
 }

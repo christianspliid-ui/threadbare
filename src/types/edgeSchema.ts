@@ -89,6 +89,25 @@ export const EDGE_SCHEMA: Record<EdgeType, EdgeSchema> = {
     description: 'Bearer (actor) is accompanied by a companion. Edge properties: sinceTick, source, and — for contracted companions only — ticksRemaining/totalTicks, which expireCompanions counts down (absent = stays until a story removes them).',
   },
 
+  walks_as: {
+    type: 'walks_as',
+    sourceNodeType: 'companion',
+    targetNodeType: 'actor',
+    direction: 'directed',
+    cardinality: 'one-to-one',
+    requiredProperties: ['sinceTick'],
+    description: 'A companion who came out of a held mortal\'s scenes is this place person (walksWithHer.ts). While the edge stands the person is away from her place and is not cast there; it goes when the companion node goes.',
+  },
+  met_in_scene: {
+    type: 'met_in_scene',
+    sourceNodeType: 'actor',
+    targetNodeType: 'actor',
+    direction: 'directed',
+    cardinality: 'many-to-many',
+    requiredProperties: ['scenes', 'sinceTick', 'lastTick'],
+    description: 'A held mortal has stood in scenes with this place person (walksWithHer.ts). Edge properties: scenes (count), sinceTick, lastTick. It starts no dealings and carries no sentiment: it only counts.',
+  },
+
   // ── Possession ─────────────────────────────────────────────
   possesses: {
     type: 'possesses',

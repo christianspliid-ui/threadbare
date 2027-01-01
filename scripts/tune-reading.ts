@@ -12,6 +12,8 @@
  * One short game, one question, so a sweep (`npm run sweep`) can ask it many times.
  * The last line printed is one JSON object: `{ seed, play, held, lost, firstLost, ends }`,
  * with `rolledWithCards` and `cardsTurned` (rolls the played cards turned from lost to held).
+ * `--stories` adds `storyRuns`: per held mortal, each asked story as `[tick, won, wear and bar before,
+ * wear and bar after, template, hardest bare chance, in the circle]`, the input of `model:loss-runs`.
  * `--steps` also prints one JSON line per held step: its hand, the chance without and with
  * the cards, the roll, the outcome and the card lines the player read; each hand entry is
  * `id|state|cost|odds shift`. `misread` marks a step of a scene written for a reputation: true when the
@@ -45,13 +47,15 @@ import { knownForTheOpposite, missingRequiredReputation } from '../src/engine/re
 import { NAME_SCENE_SEED_PREFIX } from '../src/data/name-scene-content';
 import { isRoutineTemplate } from '../src/engine/attentionCadence';
 import { heldPlaces } from '../src/engine/heldGround';
-import { readCircleGrowth } from '../src/engine/godsCircle';
+import { readCircleGrowth, standsInGodsCircle } from '../src/engine/godsCircle';
+import { getCompanions } from '../src/engine/companions';
+import { WALKS_WITH_ROW_ID, WALKS_WITH_LEFT_ROW_ID } from '../src/engine/walksWithHer';
 import { computeEssenceIncomeBreakdown } from '../src/engine/essenceIncome';
 import { computeMaxEssence } from '../src/engine/influence';
 import { computeSourceIncome } from '../src/engine/essenceSources';
 import { computeThreadYield } from '../src/engine/dominion';
 import { buildHandCards } from '../src/engine/views/godRail';
-import { measureWinPaths } from '../src/engine/winPaths';
+import { measureWinPaths, measureWinPathDetail } from '../src/engine/winPaths';
 import { executeGraphOps } from '../src/engine/graphOpExecutor';
 import { presenceHex } from '../src/engine/godsCircle';
 import { getLocationNodes } from '../src/engine/sublocationShape';
@@ -186,6 +190,8 @@ for (const seed of seeds) {
    * model (`npm run model:loops`). A story is one non-routine action of a held mortal, from its start
    * to its resolution; `asked` is how many of its steps stopped for the player.
    */
+  let walksJoined = 0, walksLeft = 0;
+  const standBefore = new Map<string, { wear: number; ratio: number }>();
   const storyLog = new Map<string, { actor: string; t0: number; t1: number | null; steps: number; asked: number; won: boolean | null; template?: string; tier?: string }>();
   const cardTakenAtTick: number[] = [];
   /** `--offers`: the tick each mortal was bound from an offer, and every offer as `tick:bound|passed`. */
@@ -197,6 +203,10 @@ for (const seed of seeds) {
   const poolFillByDay: number[] = [];
   /** Win paths every six days, as `tick:legend/dominion/apotheosis`. */
   const winPathsLog: string[] = [];
+  /** The tick Legend's count first reached each number, and the tick each way first stood full (within three ticks). */
+  const legendAt: Record<number, number> = {};
+  const wayFullAt: Record<string, number> = {};
+  const dominionHow: string[] = [];
   const med = (xs: number[]) => { if (!xs.length) return null; const a = [...xs].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
   /**
    * Answer every waiting journey vision the way the game's own screen does (`recordJourneyChoice`,
@@ -247,6 +257,12 @@ for (const seed of seeds) {
           phase = buildNudgePhaseModel({ template, activeAction: live, step, graph: state.graph, gameState: state, allowEmptyHand: true } as any);
         } catch { phase = undefined; }
         if (phase?.heldGround) { groundShown++; if (phase.heldGround.on) onHeldGround++; }
+        {
+          // `--stories`: the hardest bare chance the story asked, and whether she stood in the circle.
+          const slp: any = storyLog.get(live.actionId);
+          const bare = Number(phase?.baseForecast?.probability ?? NaN);
+          if (slp && Number.isFinite(bare)) { slp.bare = Math.min(slp.bare ?? 1, bare); slp.circle = standsInGodsCircle(state as any, live.actorId) ? 1 : 0; }
+        }
         const budget = phase?.budgetSphere ?? primary;
         const stepKey = `${live.actionId}:${live.currentStep}`;
         // A step held a second time is a step the player is asked twice.
@@ -345,6 +361,21 @@ for (const seed of seeds) {
       if (taken) cardTakenAtTick.push(state.tick);
     }
     ranTo = state.tick;
+    if (state.tick % 3 === 0) {
+      try {
+        for (const w of measureWinPaths(state) as any[]) {
+          if (w.id === 'legend') { for (const n of [18, 20, 22, 24, 26, 28]) if (w.current >= n && legendAt[n] === undefined) legendAt[n] = state.tick; }
+          if (w.progress >= 1 && wayFullAt[w.id] === undefined) wayFullAt[w.id] = state.tick;
+          if (w.id === 'dominion' && w.progress >= 1 && !dominionHow.length) {
+            for (const h of measureWinPathDetail(state).holdings) {
+              const holder = state.graph.getNode(h.holderId); const t = state.graph.getNode(h.id);
+              const edge = state.graph.getOutgoingEdges(h.holderId).find(e => e.target === h.id);
+              dominionHow.push(`${holder?.name ?? h.holderId} ${edge?.type} ${t?.type}:${h.name} [${edge?.id} ${JSON.stringify(edge?.properties ?? {})} ${String(t?.properties?.locationSubtype ?? t?.properties?.locationType ?? "")}]`);
+            }
+          }
+        }
+      } catch { /* a reading is never worth a throw */ }
+    }
     for (const a of (state.unifiedActions ?? []) as any[]) {
       if (!held.has(a.actorId) || isRoutineTemplate(a.templateId)) continue;
       // A mortal whose story with the god has ended lives on unheld: what she starts after that is not a held story
@@ -352,7 +383,18 @@ for (const seed of seeds) {
       if (ends.has(a.actorId) && !storyLog.has(a.actionId)) continue;
       let sl = storyLog.get(a.actionId);
       if (!sl) { sl = { actor: a.actorId, t0: Number(a.startTick ?? state.tick), t1: null, steps: 0, asked: 0, won: null }; storyLog.set(a.actionId, sl); }
+      if (a.resolved && sl.t1 === null) {
+        for (const ch of (a.aftermathSummary?.changes ?? []) as any[]) { if (ch.id === WALKS_WITH_ROW_ID) walksJoined++; if (ch.id === WALKS_WITH_LEFT_ROW_ID) walksLeft++; }
+        // `--stories`: where the mortal stood before and after, for `model:loss-runs`.
+        const n: any = state.graph.getNode(a.actorId);
+        const now = { wear: Number(n?.properties?.lossWear ?? 0), ratio: Number(n?.properties?.quintessence ?? 1) / Number(n?.properties?.quintessenceMax ?? 1) };
+        (sl as any).stand = [standBefore.get(a.actorId) ?? { wear: 0, ratio: 1 }, now];
+      }
       if (a.resolved && sl.t1 === null) { sl.t1 = state.tick; sl.steps = (a.stepOutcomes ?? []).length; sl.won = !(LOSS_OUTCOMES as ReadonlySet<string>).has(a.outcome); sl.template = a.templateId; sl.tier = `${String(a.effectiveTier ?? 'none')}/${String(a.source ?? '?')}${a.fightRole ? '/fight' : ''}${a.targetId && held.has(a.targetId) ? '/onHeld' : ''}`; }
+    }
+    for (const id of held.keys()) {
+      const n: any = state.graph.getNode(id);
+      standBefore.set(id, { wear: Number(n?.properties?.lossWear ?? 0), ratio: Number(n?.properties?.quintessence ?? 1) / Number(n?.properties?.quintessenceMax ?? 1) });
     }
     for (const e of state.graph.getOutgoingEdges(state.ascendantId, 'thread') as any[]) {
       if (!held.has(e.target)) continue;
@@ -517,7 +559,7 @@ for (const seed of seeds) {
           storyTicks: med(askedStories.map(x => x.t1 - x.t0)), gapTicks: med(gaps),
           storyStartsByWeek: [0, 1, 2, 3, 4].map(w => askedStories.filter(x => Math.floor(x.t0 / 84) === w).length),
           cardTakenAtTick, tierAtTick: [...tierAtTick.values()], poolFillByDay,
-          boundByOffer, offerLog, winPathsLog,
+          boundByOffer, offerLog, winPathsLog, legendAt, wayFullAt, dominionHow, endPhase: state.phase, endDoom: Number((state.doomClock?.progress ?? 0).toFixed(2)),
           omens: (state.mandateState?.checkpointResults ?? []).map((c: any) => `${c.index}:${c.passed ? (c.exceeded ? 'room' : 'held') : 'missed'}${c.heldByWay ? `(${c.heldByWay})` : ''}`),
           gains: (state.mandateState?.recentGains ?? []).length, ledger: state.mandateState?.godLedger, mandateSpheres: [state.mandateDefinition?.primarySphere, state.mandateDefinition?.secondarySphere],
           storiesAskedBySeason: [0, 1, 2, 3].map(k => askedStories.filter(x => seasonAt(x.t0) === k).length),
@@ -533,5 +575,11 @@ for (const seed of seeds) {
     },
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
+    walksWith: [...held.keys()].map(id => getCompanions(state.graph, id).map(c => `${c.name} (${c.profession}) t${c.sinceTick}`)), walksJoined, walksLeft,
+    ...(argv.includes('--stories') ? { storyRuns: [...held.keys()].map(id => ({
+      first: id === firstId, endedAt: ends.get(id)?.tick ?? null,
+      runs: [...storyLog.values()].filter(x => x.actor === id && x.t1 !== null && x.asked > 0).sort((x, y) => x.t1! - y.t1!)
+        .map(x => [x.t1, x.won ? 1 : 0, ...((x as any).stand ?? []).flatMap((st: any) => [Math.round(st.wear * 1000) / 1000, Math.round(st.ratio * 1000) / 1000]), x.template, Math.round(((x as any).bare ?? -1) * 100) / 100, (x as any).circle ?? -1]),
+    })) } : {}),
   }));
 }

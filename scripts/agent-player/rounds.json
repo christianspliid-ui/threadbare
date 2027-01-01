@@ -901,6 +901,65 @@
           ]
         }
       ]
+    },
+    {
+      "round": 20,
+      "date": "2026-12-31",
+      "build": "People who return, a companion who walks with her, fewer mortals lost, Legend needs 20, every held story lifted to the odds floor",
+      "commit": "284dd8d",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Mid spring of year 1 with Ondra, three stories won, Legend 3/20, 26 days left",
+          "best": "Tell Me First: Gerrit from the opening scene comes back with a jug, and she still eats alone.",
+          "worst": "The pilgrim's last step vanished with no result; another panel and a gift popup came before the ending.",
+          "wouldQuit": "From the first map and its four pages of history to the Doom hover.",
+          "findings": [
+            "Could say the goal: Legend out of 20 before the Doom; did not know what 1/12 or the percent were",
+            "An earlier choice comes due: the opening choice returned three stories later, the best thing in the game",
+            "Chose by nature, your cards did not change the choice, after paying, in nearly every step: felt pointless",
+            "A story's last step closed with no result and the ending came two popups later",
+            "Doom bar, Mandate strip, News, Move and three toasts arrived together",
+            "In Tell Me First every card pushed the same side",
+            "Paid for Learns a secret and no secret was shown"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Thorne, two stories won and one lost, Legend 2/20, Dominion 1/12, 23 days left",
+          "best": "Losing The Third Bolt at 82 in 100: a fair, stated roll, a scar with a number and a line that hurt.",
+          "worst": "The journey beat, Nudge or Watch and wait: no odds, no cost, no stated consequence.",
+          "wouldQuit": "None; nearest the third time a scene opened under the cursor while reading the map.",
+          "findings": [
+            "Named the goal and its pace: Legend 2/20, Dominion 11 more places, 23 days",
+            "Borrowed Time is a free plus 28 to 42 in every hand; the half day of Doom does not hurt, so he takes it every time",
+            "The hover says a free card takes no slot, but the free card filled a slot and locked the others",
+            "The hover on the Entropy bar is titled Matter 35/40",
+            "Never played one of his four map cards; wants a quiet minute on the map",
+            "Liss returned as a consequence but is not in Thorne's bonds",
+            "After pausing, a played hand waits and reads as stuck"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-yes",
+          "reached": "Day 9 with Mirael and Hedor, four stories won, Legend 5/20, Dominion 2/12, 28 days left",
+          "best": "Word from the Wall: the first click of the game came back as a runner from that wall.",
+          "worst": "Warlord's Tribute cut away to the second mortal's rite and back, twice, without showing what a click had done.",
+          "wouldQuit": "Soft, at the third gift popup right after binding a second mortal, when six essence types, Places, Covenants and Dominion appeared.",
+          "findings": [
+            "Could say the goal: Legend 5/20 before 28 days of Doom",
+            "Two mortals' scenes alternated step by step with a bare held map between",
+            "Thunderclap at plus 36 to 50 for 5 is always the answer; nothing visible came of its Notice",
+            "Staying silent lost a step and left Mirael Shaken: a real choice",
+            "A companion, Fen, joined and was listed on every scene but never did or said anything",
+            "The binding offer was three strangers, none of the people she had met",
+            "Took Borrowed Time as a reward and saw its Doom price only afterwards"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -341,7 +341,7 @@
         "Hovering anywhere on a scene card says what it does and what it costs. Picking a card no longer moves the hand or the Play button.",
         "Small untruths fixed: the name you type is the name you go by, no fixed text calls every mortal \"she\", and a loss summary no longer says none of your cards were on it after you played some.",
         "The map no longer blinks: it redrew every town and road about once a game day, and now redraws only the place marks. The Mandate bar draws its fill, and the scene deck is named apart from the cards you play on the map. After the agent players: the Walk button starts a walk, a cast's result carries the card's name, a place's pay reads +5, and a card's hover opens below it, off the story.",
-  "A story a scene promises comes back as that mortal's next scene instead of after unrelated ones, and the fire's clue has its scene, The Carved Peg. A deed says how many points it gave the Mandate, and a card that makes a step safe shows a mark beside the odds."
+        "A story a scene promises comes back as that mortal's next scene instead of after unrelated ones, and the fire's clue has its scene, The Carved Peg. A deed says how many points it gave the Mandate, and a card that makes a step safe shows a mark beside the odds."
       ],
       "aimed": [
         "agent-verdict",
@@ -502,11 +502,59 @@
       "changed": [
         "A won story mends half of what a lost one wears (it was a quarter), so a mortal who wins more than she loses holds steady.",
         "A mortal who is whole cannot be ended by a single lost story; the First once died on day 4 to a 1 in 100 roll on her first loss.",
-        "Twelve played ages: 15 of 36 held mortals lost and the First in 1 age, against 20 of 36 and 5 before."
+        "Twelve played ages: 15 of 36 held mortals lost against 20 before; once work scenes got fair odds (a mortal with no hand for a work met steps at 5 in 100), 12 of 36."
       ],
       "aimed": [
         "first-alive",
         "held-keep-story"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "someone walks with her",
+      "date": "2026-12-31",
+      "commit": "2869dc6",
+      "changed": [
+        "A town's person she has stood with in two scenes joins her after a won story, under the same name, and is then in the cast of every scene of hers.",
+        "They lift one or two of her reaches a little; a grave loss sends them home.",
+        "A one-second model of how many mortals an age loses, fitted to played ages; mortals lost is back at a third."
+      ],
+      "aimed": [
+        "people-return",
+        "held-keep-story"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "winning is a race",
+      "date": "2026-12-31",
+      "commit": "a2e72a9",
+      "changed": [
+        "A mortal bound from the game's offer was lost in 12 of 12 ages played the way a person must; every held story step is now eased up to the odds floor, and mortals lost reads 8 of 34.",
+        "Legend needs 20 won stories (18 before; 24 for a few hours, which put it out of reach): 11 of 12 ages are won about day 22, by Legend or the First's Apotheosis.",
+        "A bound mortal can hold two places by a stance, not any number: one took a ruin a tick and won the age by Dominion on day 2."
+      ],
+      "aimed": [
+        "held-keep-story",
+        "win-paths"
+      ],
+      "said": null,
+      "verdict": null
+    },
+    {
+      "build": "a story finishes first",
+      "date": "2027-01-01",
+      "commit": "284dd8d",
+      "changed": [
+        "While a story is under way, no other story, vision or gift opens until its ending is read or it is set down; two mortals' stories alternated step by step before.",
+        "Agent round 20 on the builds since round 19: maybe-yes from all three (one of three last round); each player's opening choice came back later and was their best moment.",
+        "The card-slot hover says a Doom or notice price counts as a price."
+      ],
+      "aimed": [
+        "agent-verdict",
+        "reading-share"
       ],
       "said": null,
       "verdict": null

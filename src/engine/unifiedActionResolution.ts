@@ -90,6 +90,7 @@ import { applyAgentDecidedBranches } from './encounters/branchDecision';
 import { applyLossMark, planLossMark } from './lossMark';
 import { settleEnemyReturn } from './enemyReturns';
 import { applyLossWear, applyCardWear, isHeldMortal } from './lossWear';
+import { settleWalksWithHer } from './walksWithHer';
 import { offerCardsForWonStory } from './cardDeck';
 import { computeCapability, computeCapabilityWithRawBonus } from './domainCapability';
 import { getAscendantDomainAffinities } from './ascendant';
@@ -4208,7 +4209,9 @@ function withResolvedAftermathSummary(
     const wear = world
       ? applyLossWear(world.state, finalAction, template.reach, { actorName: currentActorName, sceneName: title, tick: world.tick })
       : null;
-    const endingRows = wear?.row ? [wear.row] : wear?.wornRow ? [wear.wornRow] : [];
+    // 2026-12-31: a place person she has met before may join her after a win (walksWithHer.ts).
+    const walksRow = world && !wear?.row ? settleWalksWithHer(world.state, finalAction, { actorName: currentActorName, tick: world.tick }) : null;
+    const endingRows = [...(wear?.row ? [wear.row] : wear?.wornRow ? [wear.wornRow] : []), ...(walksRow ? [walksRow] : [])];
     // 2026-12-18: a won story of a held mortal offers three cards; the player keeps one.
     if (world) offerCardsForWonStory(world.state, finalAction, template.reach, {
       actorName: currentActorName, sceneName: title, tick: world.tick, held: isHeldMortal(world.state, finalAction.actorId),

@@ -733,6 +733,13 @@ export const NUDGE_REJECT_TOAST_MS = 6000;
  * Register is plain and descriptive on purpose — these sit under the prose, not
  * beside it, and a lyrical factor line competes with the scene for attention.
  */
+/**
+ * A companion whose trade bears on the step's reach (2026-12-31). Their lift is already
+ * inside the mortal's reach, so the line carries no pips: it says who is there and why
+ * the reach reads higher than hers alone.
+ */
+export const COMPANION_FACTOR_LINE = '{source}, {profession}, is at {actor}\'s side.';
+
 export const DERIVED_FACTOR_SENTENCES: Readonly<
   Record<string, { readonly for: string; readonly against: string }>
 > = {
