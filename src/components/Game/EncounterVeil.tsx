@@ -502,6 +502,18 @@ const AFTERMATH_PIN_PAD_BOTTOM_PX = 24;
 export const AFTERMATH_PIN_MAX_COLUMN_SHARE = 0.4;
 
 /**
+ * When the exit block sits in flow and starts below the fold, a mark pinned at the column's
+ * foot says so and scrolls to it. Off restores the bare first screen.
+ */
+export const AFTERMATH_MARKS_WHAT_IS_BELOW = true;
+
+/** The mark goes once the exit block's top is this far above the column's foot. */
+const AFTERMATH_BELOW_MARK_CLEAR_PX = 120;
+
+/** The mark's top edge, measured up from the column's foot. */
+const AFTERMATH_BELOW_MARK_FROM_FOOT_PX = 40;
+
+/**
  * THR-2140 — breathing room under the choice path's pinned Play. Small, because
  * the column already reserves the footer strip below it.
  */
@@ -773,6 +785,25 @@ export function EncounterVeil({
     observer.observe(exit);
     return () => observer.disconnect();
   });
+  // Agent round 20: with the exit block in flow, the first screen of a won ending showed
+  // no way on and no sign of the card to take. A small mark at the column's foot says
+  // there is more and scrolls to it; it goes once any of the block is in view.
+  const [exitBelowFold, setExitBelowFold] = useState(false);
+  useEffect(() => {
+    const column = contentColumnRef.current;
+    const exit = pinnedExitRef.current;
+    if (!AFTERMATH_MARKS_WHAT_IS_BELOW || !exitInFlow || !column || !exit) { setExitBelowFold(false); return; }
+    const measure = () => {
+      const top = exit.getBoundingClientRect().top - column.getBoundingClientRect().top;
+      setExitBelowFold(top > column.clientHeight - AFTERMATH_BELOW_MARK_CLEAR_PX);
+    };
+    measure();
+    column.addEventListener('scroll', measure, { passive: true });
+    return () => column.removeEventListener('scroll', measure);
+  });
+  const scrollToExit = useCallback(() => {
+    pinnedExitRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+  }, []);
   const handleVeilWheel = useCallback((event: WheelEvent<HTMLDivElement>) => {
     // THR-1895 — a left column long enough to scroll keeps its own wheel, so the
     // cast list scrolls without dragging the scene along with it.
@@ -1065,6 +1096,31 @@ export function EncounterVeil({
             overflowY: 'auto',
           }}
         >
+          {exitBelowFold && (
+            <div style={{ position: 'sticky', top: `calc(100% - ${AFTERMATH_BELOW_MARK_FROM_FOOT_PX}px)`, height: 0, flexShrink: 0, zIndex: 3, display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
+              <Tooltip label="More below" desc={onTakeCard && cardOffer ? 'A card to take, and the way on.' : 'Your answer, and the way on.'}>
+                <button
+                  className="focus-ring"
+                  data-testid="aftermath-below-mark"
+                  aria-label="Scroll down to the rest of the ending"
+                  onClick={scrollToExit}
+                  style={{
+                    padding: '4px 18px',
+                    borderRadius: 999,
+                    border: `1px solid ${GOLD}`,
+                    background: VOID,
+                    color: GOLD,
+                    fontSize: 'var(--text-sm)',
+                    lineHeight: 1.2,
+                    cursor: 'pointer',
+                    boxShadow: `0 0 18px 10px ${VOID}`,
+                  }}
+                >
+                  {onTakeCard && cardOffer ? '\u25AE \u2193' : '\u2193'}
+                </button>
+              </Tooltip>
+            </div>
+          )}
           {/* ── Encounter identity chrome (THR-1003) ─────────────────
               The aftermath is the last page of one encounter, not a separate
               screen, so it wears the header the step view wears: navigator,
