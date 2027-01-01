@@ -126,6 +126,9 @@ const READING_LABEL_STYLE: CSSProperties = {
 /** Space between a reading label and its mark, tighter than between two marks. */
 const READING_LABEL_GAP_PX = 7;
 
+/** The mark whose width the title row keeps free for the odds' moved mark. */
+export const FORECAST_MOVED_SLOT_MARK = '\u25B2';
+
 /**
  * Reach, the mortal's standing in it, the forecast — the title row's marks.
  *
@@ -239,6 +242,17 @@ export function NudgeReadingMarks({
               <Icon name={CARD_JOB_DISPLAY.floor.iconName} size="floor" label={CARD_JOB_DISPLAY.floor.label} />
             </span>
           </Tooltip>
+        )}
+        {/* Agent round 26: the mark appearing made a title row that just fitted wrap, and the
+            whole panel dropped 39 px as a card was picked. Its place is kept while it is absent. */}
+        {!forecastMoved && (
+          <span
+            data-testid="nudge-forecast-moved-slot"
+            aria-hidden="true"
+            style={{ fontSize: 'var(--text-xs)', whiteSpace: 'nowrap', visibility: 'hidden' }}
+          >
+            {FORECAST_MOVED_SLOT_MARK}
+          </span>
         )}
         {forecastMoved && (() => {
           // 2026-12-26 — the mark alone on the title row, its sentence in the hover (and
