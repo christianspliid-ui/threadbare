@@ -895,6 +895,11 @@ export const NUDGE_ODDS_DIFFICULTY_LINE = (difficultyWord: string, actorName?: s
 export const NUDGE_BAR_ODDS_UNMOVED = 'your hand does not move the odds';
 /** The same line when the chance already stands at its ceiling: it gives the reason (agent round 15: +12 cards paid for, "does not move the odds", no why). */
 export const NUDGE_BAR_ODDS_AT_CEILING = 'the odds are already at their highest';
+/**
+ * Said when the staged cards carry the odds to the ceiling. Agent round 23: the veteran took
+ * every scene to 95 with the same two cards and was never told 95 is as high as a step goes.
+ */
+export const NUDGE_BAR_ODDS_LIFTED_TO_CEILING = '\u25B2 your hand lifts the odds as high as they go';
 /** At the ceiling with a staged card that also leans a choice, drifts a value, reveals or grants: its other work still lands. */
 export const NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK = 'the odds are already at their highest; these cards still do their other work';
 /** Heads the reach mark in the scene's title row: what this step tests. */

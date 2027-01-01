@@ -13,7 +13,7 @@
  * Plan: `Docs/plans/2026-07-27-nudge-encounter-experience-ws1-ws2.md` § WS2
  */
 
-import { chanceAtCeiling } from '../../../../engine/encounters/oddsCardAtCeiling';
+import { chanceAtCeiling, liftedToCeiling } from '../../../../engine/encounters/oddsCardAtCeiling';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { EntityVisual } from '../../../shared/EntityVisual';
 import { Tooltip } from '../../../shared/Tooltip';
@@ -44,6 +44,7 @@ import {
   forecastShortfallLine,
   NUDGE_BAR_ODDS_AT_CEILING,
   NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK,
+  NUDGE_BAR_ODDS_LIFTED_TO_CEILING,
   FORECAST_TIER_WEDGE_SHARE,
   nudgeHandSharedHintLine,
   nudgeHandStepLine,
@@ -620,7 +621,9 @@ export function NudgePhaseShell({
   const ownHand = useNudgeHand(externalHand ? undefined : phase);
   const hand = externalHand ?? ownHand;
   const barOddsLine = hand.forecastMoved
-                    ? forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast))
+                    ? (liftedToCeiling(hand.baseForecast.probability, hand.forecast.probability)
+                        ? NUDGE_BAR_ODDS_LIFTED_TO_CEILING
+                        : forecastMoveLine(forecastMoveDetail(hand.baseForecast, hand.forecast)))
                     : chanceAtCeiling(hand.forecast.probability)
                       ? (hand.cards.some((c) => hand.selectedIds.includes(c.id) && (c.otherWork || c.leanLabel)) ? NUDGE_BAR_ODDS_AT_CEILING_OTHER_WORK : NUDGE_BAR_ODDS_AT_CEILING)
                       : NUDGE_BAR_ODDS_UNMOVED;
