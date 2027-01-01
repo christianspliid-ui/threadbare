@@ -341,8 +341,9 @@ function handleHeldSteps(): void {
         let slotsTaken = 0;
         for (const c of cards) {
           // The step's own limit (`STEP_PLAY_LIMIT`), as the game's commit applies it.
-          if (c.takesSlot && phase?.playLimit !== undefined && slotsTaken >= phase.playLimit) continue;
-          if (c.takesSlot) slotsTaken++;
+          const slotCost = c.takesStep && phase?.playLimit !== undefined ? phase.playLimit : c.takesSlot ? 1 : 0;
+          if (slotCost > 0 && phase?.playLimit !== undefined && slotsTaken + slotCost > phase.playLimit) continue;
+          slotsTaken += slotCost;
           const r: any = spendNudgeEssence(pool, [{ sphere: c.sphere ?? undefined, cost: Math.max(0, c.essenceCost ?? 0) }] as any, budget as any);
           if (r.ok) { pool = r.pool; played.push(c.id); essenceSpent += r.spent; for (const [k, v] of Object.entries(r.bySphere ?? {})) bySphere[k] = (bySphere[k] ?? 0) + (v as number); }
         }

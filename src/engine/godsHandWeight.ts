@@ -30,7 +30,8 @@ import { resolveAttentionMode } from './attentionCadence';
 import { getThreadTo } from './graphQueries';
 import { heldGroundEaseFor } from './heldGround';
 import { ageSeasonIndex } from './ageSeason';
-import { STEP_PLAY_LIMIT } from '../data/loop-shape';
+import { STEP_PLAY_LIMIT, TRADE_TAKES_THE_STEP } from '../data/loop-shape';
+import { TRADE_JOBS } from '../data/nudge-constants';
 
 /**
  * Difficulty added to a story step that waits for the god's hand. At `ODDS_GAIN`
@@ -131,18 +132,35 @@ export function cardTakesSlot(card: CardPrice | undefined): boolean {
   return !!card && !isFreeCard(card);
 }
 
+/** Does this card take the whole step (`TRADE_TAKES_THE_STEP`)? A trade does, priced or free. */
+export function cardTakesStep(card: CardPrice | undefined, job: string | undefined): boolean {
+  return TRADE_TAKES_THE_STEP && !!card && job !== undefined && TRADE_JOBS.includes(job);
+}
+
+/** The slots a card fills under `limit`: all of them for a trade (even a free one), 0 for a free card, else 1. */
+export function cardSlotCost(card: { takesSlot?: true; takesStep?: true } | undefined, limit: number | undefined): number {
+  if (card?.takesStep && limit !== undefined && limit > 0) return limit;
+  return card?.takesSlot ? 1 : 0;
+}
+
 /**
- * The ids a step accepts under its limit: every free card, and the first `limit`
- * cards that take a slot, in the order given. No limit → all of them.
+ * The ids a step accepts under its limit: every free card, and the cards that take
+ * slots while their cost still fits, in the order given. No limit → all of them.
  */
 export function idsWithinPlayLimit(
   ids: readonly string[],
-  takesSlot: (id: string) => boolean,
+  slotCost: (id: string) => number | boolean,
   limit: number | undefined,
 ): string[] {
   if (limit === undefined || !(limit > 0)) return [...ids];
   let used = 0;
-  return ids.filter((id) => !takesSlot(id) || ++used <= limit);
+  return ids.filter((id) => {
+    const cost = Number(slotCost(id));
+    if (!(cost > 0)) return true;
+    if (used + cost > limit) return false;
+    used += cost;
+    return true;
+  });
 }
 
 /** Is the actor held on a live "Asks you" thread? Missing thread or unreadable → false. */

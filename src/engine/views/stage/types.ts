@@ -875,6 +875,8 @@ export interface EncounterStageNudgeCardModel {
   otherWork?: true;
   /** Takes one of the step's slots (`STEP_PLAY_LIMIT`): any card that is not free. */
   takesSlot?: true;
+  /** A trade: it fills every slot of the step (`TRADE_TAKES_THE_STEP`), so only free cards sit beside it. */
+  takesStep?: true;
   /** What the card puts at stake, in two or three words on its face (`CARD_JOB_STAKE_TAGS`). */
   stakeTag?: string;
 }

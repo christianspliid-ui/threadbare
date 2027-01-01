@@ -285,12 +285,31 @@ for (const seed of seeds) {
         handAsked += ((phase?.cards ?? []) as any[]).reduce((x, c) => x + Math.max(0, c.essenceCost ?? 0), 0);
         handCards += ((phase?.cards ?? []) as any[]).filter((c) => (c.essenceCost ?? 0) > 0).length;
         if (!isChore) tradesOffered += ((phase?.cards ?? []) as any[]).filter((c) => ['wear', 'loud', 'doom', 'swing'].includes(c.job)).length;
+        // A trade fills the step (`TRADE_TAKES_THE_STEP`): the player takes whichever lifts the
+        // odds more, the best trade it may play or its best priced cards, never both.
+        const aloneSkip = new Set<string>();
+        {
+          const limit = phase?.playLimit;
+          const live = ((phase?.cards ?? []) as any[]).filter((c) => (c.takesSlot || c.takesStep) && c.state !== 'dimmed');
+          const mayTrade = (c: any) => tradesPolicy !== 'never' && !(tradesPolicy === 'sense' && !(Number(phase?.baseForecast?.probability ?? 1) < 0.5)) && !(c.job === 'doom' && !bargain && !tradesPolicy);
+          const trades = live.filter((c) => c.takesStep && mayTrade(c)).sort((x, y) => Number(y.forecastDelta ?? 0) - Number(x.forecastDelta ?? 0));
+          if (limit !== undefined && !process.argv.includes('--noLimit') && live.some((c) => c.takesStep)) {
+            const priced = live.filter((c) => !c.takesStep).sort((x, y) => Number(y.forecastDelta ?? 0) - Number(x.forecastDelta ?? 0)).slice(0, limit);
+            const pricedLift = priced.reduce((x, c) => x + Math.max(0, Number(c.forecastDelta ?? 0)), 0);
+            const tradeLift = trades.length ? Math.max(0, Number(trades[0].forecastDelta ?? 0)) : -1;
+            for (const c of live) {
+              if (tradeLift > pricedLift ? c.id !== trades[0].id : c.takesStep) aloneSkip.add(c.id);
+            }
+          }
+        }
         for (const c of (phase?.cards ?? []) as any[]) {
+          if (aloneSkip.has(c.id)) continue;
           // `--cards K`: a player who plays at most K priced cards a step, like a person does.
           if ((c.essenceCost ?? 0) > 0 && pricedPlayed >= (ageSeasonIndex(state.doomClock?.progress ?? 0) >= 2 ? cardsLateMax : cardsMax)) continue;
           // The step's own limit (`STEP_PLAY_LIMIT`), as the game's commit applies it.
-          if (!process.argv.includes('--noLimit') && c.takesSlot && phase?.playLimit !== undefined && slotsTaken >= phase.playLimit) continue;
-          if (c.takesSlot) slotsTaken++;
+          const slotCost = c.takesStep && phase?.playLimit !== undefined ? phase.playLimit : c.takesSlot ? 1 : 0;
+          if (!process.argv.includes('--noLimit') && slotCost > 0 && phase?.playLimit !== undefined && slotsTaken + slotCost > phase.playLimit) continue;
+          slotsTaken += slotCost;
           // `--trades never|always|sense`: what the player does with a card that trades something
           // (wear, loud, Doom, all-or-nothing, debt). `sense` takes it only on a step under an even chance.
           const isTrade = ['wear', 'loud', 'doom', 'swing'].includes(c.job);

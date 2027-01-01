@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cardTakesSlot, idsWithinPlayLimit, stepPlayLimitFor } from '../godsHandWeight';
+import { cardSlotCost, cardTakesSlot, cardTakesStep, idsWithinPlayLimit, stepPlayLimitFor } from '../godsHandWeight';
 import { APOTHEOSIS_ASCENSION_TEMPLATE as apotheosisAscension } from '../../data/encounters/apotheosis-ascension';
 import { isActionStepBranch } from '../../types/unifiedAction';
 import { STEP_PLAY_LIMIT } from '../../data/loop-shape';
@@ -26,6 +26,22 @@ describe('the step play limit', () => {
     expect(cardTakesSlot({ essenceCost: 0, costs: { doomDelta: 1 } })).toBe(true);
     expect(cardTakesSlot({ essenceCost: 0, costs: { detectionDelta: 1 } })).toBe(true);
     expect(cardTakesSlot(undefined)).toBe(false);
+  });
+
+  // 2027-01-01, agent rounds 21 to 23: a trade and a priced card always fitted the two
+  // slots, so one pair was always right.
+  it('a trade fills the step: it is played with free cards only', () => {
+    expect(cardTakesStep({ essenceCost: 0, costs: { doomDelta: 1 } }, 'doom')).toBe(true);
+    expect(cardTakesStep({ essenceCost: 4 }, 'wear')).toBe(true);
+    expect(cardTakesStep({ essenceCost: 4 }, 'odds')).toBe(false);
+    expect(cardTakesStep({ essenceCost: 0 }, 'swing')).toBe(true);
+    expect(cardSlotCost({ takesStep: true }, 2)).toBe(2);
+    expect(cardSlotCost({ takesSlot: true, takesStep: true }, 2)).toBe(2);
+    expect(cardSlotCost({ takesSlot: true }, 2)).toBe(1);
+    expect(cardSlotCost({}, 2)).toBe(0);
+    const cost = (id: string) => (id === 'trade' ? 2 : id.startsWith('free') ? 0 : 1);
+    expect(idsWithinPlayLimit(['trade', 'a', 'free1'], cost, 2)).toEqual(['trade', 'free1']);
+    expect(idsWithinPlayLimit(['a', 'trade', 'b'], cost, 2)).toEqual(['a', 'b']);
   });
 
   it('every card that shows no plus says its stake in a few words', () => {

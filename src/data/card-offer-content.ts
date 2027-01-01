@@ -17,7 +17,7 @@ export const DECK_COUNT_TOOLTIP_ID = 'ui.card.deck';
 /** The hand bar's slot marks (`STEP_PLAY_LIMIT`): one pip per priced card the step takes. */
 export const STEP_SLOTS_TOOLTIP = {
   label: 'Cards this step',
-  desc: `A step takes ${STEP_PLAY_LIMIT} cards that cost something. Choose which. A card with no price at all takes no slot; a Doom or notice price counts.`,
+  desc: `A step takes ${STEP_PLAY_LIMIT} cards that cost something, or one card that trades something (wear, notice, Doom, all or nothing) alone. Any other card with no price takes no slot.`,
 };
 export const DECK_COUNT_TOOLTIP = {
   label: 'Your scene deck',
