@@ -507,8 +507,19 @@ export const AFTERMATH_PIN_MAX_COLUMN_SHARE = 0.4;
  */
 export const AFTERMATH_MARKS_WHAT_IS_BELOW = true;
 
-/** The mark goes once the exit block's top is this far above the column's foot. */
-const AFTERMATH_BELOW_MARK_CLEAR_PX = 120;
+/**
+ * The mark stays while more than this much of the exit block is still under the column's
+ * foot. It used to go once the block's top was 120 px in view, so the first won story
+ * showed "Take one card", the top strip of three pictures, and neither the mark nor a way
+ * on (agent round 23: the would-quit point of two players of three).
+ */
+export const AFTERMATH_BELOW_MARK_HIDDEN_PX = 48;
+/** True while the way on (the exit block's foot) is still under the column's foot. */
+export function exitHiddenBelow(exitBottom: number, columnBottom: number): boolean {
+  return exitBottom - columnBottom > AFTERMATH_BELOW_MARK_HIDDEN_PX;
+}
+/** How often the mark is measured again: pictures and late rows move the block with no scroll. */
+const AFTERMATH_BELOW_MARK_POLL_MS = 300;
 
 /** The mark's top edge, measured up from the column's foot. */
 const AFTERMATH_BELOW_MARK_FROM_FOOT_PX = 40;
@@ -794,12 +805,12 @@ export function EncounterVeil({
     const exit = pinnedExitRef.current;
     if (!AFTERMATH_MARKS_WHAT_IS_BELOW || !exitInFlow || !column || !exit) { setExitBelowFold(false); return; }
     const measure = () => {
-      const top = exit.getBoundingClientRect().top - column.getBoundingClientRect().top;
-      setExitBelowFold(top > column.clientHeight - AFTERMATH_BELOW_MARK_CLEAR_PX);
+      setExitBelowFold(exitHiddenBelow(exit.getBoundingClientRect().bottom, column.getBoundingClientRect().bottom));
     };
     measure();
     column.addEventListener('scroll', measure, { passive: true });
-    return () => column.removeEventListener('scroll', measure);
+    const poll = setInterval(measure, AFTERMATH_BELOW_MARK_POLL_MS);
+    return () => { column.removeEventListener('scroll', measure); clearInterval(poll); };
   });
   const scrollToExit = useCallback(() => {
     pinnedExitRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });

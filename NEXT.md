@@ -93,7 +93,7 @@ Fix when the screen is open anyway.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: a lost claim followed at once by "A long work comes to its hour" for the same claim.
 - Rounds 9 to 11: a chapter opening on step 2; a scene's header and corner name different towns; a held mortal's portrait is a letter in stories; The Call has no hover and no stated effect.
-- Round 22 (maybe-yes, maybe-yes, maybe; notes in `/mnt/project-files/director/agent-play-22/`): gift windows gone and not missed. Open: chapters play a step or resolve without the player ("Asks you" on); four lore pages after the first scene; scenes open over a map being read; no story lost; the aftermath panel shifts after a step; a Needs you crash (round 21).
+- Round 23 (three maybe-yes; notes in `/mnt/project-files/director/agent-play-23/`): Doom days and the Fated line read well. Open: the first ending hid its way on (fixed: the mark stays until it shows); story text under the scene's cards; the typed name not kept; every scene solved by the same two cards to 95; goal learned late; template leaks.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
 

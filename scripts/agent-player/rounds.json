@@ -1151,6 +1151,61 @@
           ]
         }
       ]
+    },
+    {
+      "round": 23,
+      "date": "2027-01-01",
+      "build": "a win at a price costs something",
+      "commit": "2f40617",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Early summer of year 1, several chapters with the First and a second mortal",
+          "best": "An earlier choice coming back in a later chapter.",
+          "worst": "Story text fades out under the cards with no way to scroll to it.",
+          "wouldQuit": "No hard quit.",
+          "findings": [
+            "Story text is hidden under the cards on a scene, no scroll",
+            "The name typed on What were you called is not kept; the game says The Unnamed",
+            "Things arrive without cause: pools, the Seat, Covenants upkeep, new cards",
+            "Template leaks: Either it has been gutted; the rope parted anyway in a cave battle; the reeve line in two towns",
+            "Art that does not fit: a graveyard for a feast"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Early summer of year 1, every story won",
+          "best": "An earlier choice coming back; the line that a step was Fated and played out.",
+          "worst": "The first won story: Take one card with the three cards cut off at the foot of the panel, no Continue and no mark that there is more (screens 052 to 065).",
+          "wouldQuit": "At the first ending with no way on.",
+          "findings": [
+            "First ending: reward cards cut off, no way on in view",
+            "Every scene solved the same way: Thunderclap plus the free card to 95, and the 95 cap is stated nowhere",
+            "Told at this pace Doom ends the age, with no lever offered",
+            "The typed name is not kept",
+            "A Perilous cast landed at a cost and still claimed",
+            "Step 1 wavered shown beside Your cards turned this"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-yes",
+          "reached": "Late spring of year 1",
+          "best": "An earlier choice coming back.",
+          "worst": "The first ending with the reward cards cut off (screens 047 to 055).",
+          "wouldQuit": "At the first ending with no way on.",
+          "findings": [
+            "First ending: reward cards cut off, no way on in view",
+            "The goal was learned at minute 12",
+            "The card list shifts under the cursor and the wrong card was armed",
+            "Choose a hex for your presence returns after cancel",
+            "Good news shown in red; raw asterisks in Hedor is *marked*",
+            "A tooltip opens over the ending because the mouse rests where Play was"
+          ]
+        }
+      ]
     }
   ]
 }

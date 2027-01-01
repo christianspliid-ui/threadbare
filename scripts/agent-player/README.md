@@ -7,7 +7,7 @@ A round runs twice a week as a scheduled task, and by hand whenever a build chan
 ## Running a round
 
 1. **Serve the build.** `npx vite build`, then `npx vite preview --port 4173 --strictPort`. The live site is not reachable from a cloud session.
-2. **Start one browser per player.** `node scripts/agent-player/driver.mjs <port> http://localhost:4173/ <outDir>` for ports 4801, 4802, 4803. Each player drives its browser with `curl` (`/shot`, `/click?x=&y=`, `/hover`, `/key?k=`, `/scroll`, `/wait?ms=`); every call answers with the path of a fresh screenshot.
+2. **Start one browser per player.** `node scripts/agent-player/driver.mjs <port> http://localhost:4173/ <outDir>` for ports 4801, 4802, 4803. Each player drives its browser with `curl` (`/shot`, `/click?x=&y=`, `/hover`, `/key?k=`, `/type?t=`, `/scroll?dy=`, `/wait?ms=`); every call answers with the path of a fresh screenshot.
 3. **Brief three players, one per persona** in `scripts/cold-playtest/personas.json` (story lover, strategy veteran, skimmer). Each is a fresh agent that gets `scripts/cold-playtest/player-brief.md` with its persona filled in, plus how to use the curl driver. A player must not read the repository or be told anything about the game beyond the brief. About 20 minutes or 120 actions each.
 4. **Do not run `npm test` or `npm run play:run` at the same time.** Together they overload a four-core container and the players time out.
 
