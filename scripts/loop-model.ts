@@ -91,7 +91,8 @@ export const MEASURED = {
   // player changed with it: it takes the best trade when that lifts more than its priced cards. Careful (`--trades sense`) 5 of 35, keen 8 of 31.
   // 2027-01-01, the circle's hand grows by rung (`CIRCLE_HAND_SCALE_BY_RUNG` 1.25, 1.25, 1.35, 1.5, 1.5): 12 of 35 over twelve worlds,
   // First lost in three (ticks 232, 313, 328, none in spring); with the 24 worlds before it, 33 of 106.
-  mortalsLostShare: 33 / 106,
+  // With `FIRST_SURVIVES_SPRING` and a second sample (seeds 11 to 22: 6 of 34), the final table reads 18 of 69 over 24 worlds.
+  mortalsLostShare: 18 / 69,
   /** Share of rolls with cards played that the cards turned: 17/52, 14/42, 14/49. */
   cardsTurnedShare: 0.31,
   /** Pools' fill at the end of spring, summer, autumn and the age: 0.23, 0.33, 0.43, 0.53. */
