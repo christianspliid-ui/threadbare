@@ -291,9 +291,9 @@ describe('opening reveal copy (THR-1837 C2–C4)', () => {
   });
 
   it('the direction line names The First with her pronoun and never leaks a token', () => {
-    expect(formatOpeningDirection('chapter_waiting', 'Elara', 'her')).toBe('Watch over Elara. A chapter of her story is waiting →');
-    expect(formatOpeningDirection('let_time_run', 'Elara', 'her')).toBe('Watch over Elara. Let time run, and her next chapter will come to you.');
-    expect(formatOpeningDirection('let_time_run', undefined, 'their')).toBe('Watch over The First. Let time run, and their next chapter will come to you.');
+    expect(formatOpeningDirection('chapter_waiting', 'Elara', 'her')).toBe("Win 20 stories before Doom. Elara's chapter is waiting →");
+    expect(formatOpeningDirection('let_time_run', 'Elara', 'her')).toBe("Win 20 stories before Doom. Let time run, and Elara's next will come.");
+    expect(formatOpeningDirection('let_time_run', undefined, 'their')).toBe("Win 20 stories before Doom. Let time run, and The First's next will come.");
   });
 
   it('one merged reveal line per render, labels in table order', () => {
