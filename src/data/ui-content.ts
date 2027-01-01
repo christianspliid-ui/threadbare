@@ -13,7 +13,9 @@ import { buildReachTierTooltips } from './ascendant-reach-register';
 import { REACH_COPY } from './ascendant-bar-content';
 import { NUDGE_CARD_TYPES } from './nudge-card-library';
 import { CARD_OFFER_TOOLTIP, DECK_COUNT_TOOLTIP, STEP_SLOTS_TOOLTIP } from './card-offer-content';
-import { CARD_JOB_DISPLAY } from './nudge-card-display';
+import { CARD_JOB_DISPLAY, TRADE_PLAYED_ALONE_SENTENCE } from './nudge-card-display';
+import { TRADE_JOBS } from './nudge-constants';
+import { TRADE_TAKES_THE_STEP } from './loop-shape';
 import { SPHERE_POUR_REFILL_SENTENCE } from './sphere-points-content';
 import { DOMINION_BAND_WORDS, DOMINION_BAND_LINES } from './dominion-content';
 
@@ -1819,7 +1821,9 @@ function buildFirstPathTooltips(): Record<string, TooltipContent> {
 function buildCardJobTooltips(): Record<string, TooltipContent> {
   const out: Record<string, TooltipContent> = {};
   for (const [job, row] of Object.entries(CARD_JOB_DISPLAY)) {
-    out[`ui.card.job.${job}`] = { label: row.label, desc: row.desc };
+    // 2027-01-01: a trade fills the step (`TRADE_TAKES_THE_STEP`); its hover says so before it is pressed.
+    const alone = TRADE_TAKES_THE_STEP && TRADE_JOBS.includes(job) ? ` ${TRADE_PLAYED_ALONE_SENTENCE}` : '';
+    out[`ui.card.job.${job}`] = { label: row.label, desc: `${row.desc}${alone}` };
   }
   return out;
 }
