@@ -13,7 +13,10 @@ import {
   type InterruptSnapshot,
 } from '../interruptRegistry';
 import {
+  installOpenHoverStamp,
   installQuietWindowStamp,
+  QUIET_WINDOW_HOVER_MAX_MS,
+  QUIET_WINDOW_HOVER_POLL_MS,
   QUIET_WINDOW_MOVE_THROTTLE_MS,
 } from '../inputQuietWindow';
 
@@ -180,5 +183,28 @@ describe('THR-2197 — the threading rite and the receipt wait like arrivals', (
       alreadyShown: ['PremonitionModal'], foregroundIncumbent: 'premonition',
     }));
     expect(r.foreground).toBe('encounter');
+  });
+});
+
+describe('an open hover is the player reading', () => {
+  it('stamps while a hover is open, stops when it closes, and never holds past the cap', () => {
+    let clock = 1000;
+    let open = true;
+    let tick: () => void = () => {};
+    const stamps: number[] = [];
+    const detach = installOpenHoverStamp(() => open, at => stamps.push(at), () => clock, (fn) => { tick = fn; return 1; }, () => {});
+    tick();
+    expect(stamps).toEqual([1000]);
+    clock += QUIET_WINDOW_HOVER_POLL_MS; tick();
+    expect(stamps).toHaveLength(2);
+    open = false; clock += QUIET_WINDOW_HOVER_POLL_MS; tick();
+    expect(stamps).toHaveLength(2);
+    // A mouse parked on a mark: the read is capped, so the world goes on.
+    open = true; clock += QUIET_WINDOW_HOVER_POLL_MS; tick();
+    const started = clock;
+    expect(stamps).toHaveLength(3);
+    clock = started + QUIET_WINDOW_HOVER_MAX_MS + 1; tick();
+    expect(stamps).toHaveLength(3);
+    detach();
   });
 });

@@ -25,6 +25,42 @@ export const QUIET_WINDOW_THROTTLED_EVENTS = ['pointermove'] as const;
 export const QUIET_WINDOW_MOVE_THROTTLE_MS = 250;
 
 /**
+ * A hover left open is the player reading: while a game tooltip is on screen the hand counts
+ * as busy, so a scene or an arrival does not open over it. Agent round 22: two players had a
+ * chapter open by itself eight times while they read a hover on the map; a still mouse over
+ * a mark stamps nothing, so the 2.5 s window had run out. `false` restores that.
+ */
+export const QUIET_WINDOW_COUNTS_AN_OPEN_HOVER: boolean = true;
+/** How often an open hover is looked for. */
+export const QUIET_WINDOW_HOVER_POLL_MS = 500;
+/** The longest one unbroken read holds the world, so a mouse parked on a mark never stops the game. */
+export const QUIET_WINDOW_HOVER_MAX_MS = 15000;
+
+/**
+ * Stamp `onStamp(now)` every `QUIET_WINDOW_HOVER_POLL_MS` while `isOpen()` says a hover is
+ * open, for at most `QUIET_WINDOW_HOVER_MAX_MS` of one unbroken read. Returns the detach.
+ */
+export function installOpenHoverStamp(
+  isOpen: () => boolean,
+  onStamp: (at: number) => void,
+  now: () => number = Date.now,
+  every: (fn: () => void, ms: number) => unknown = setInterval,
+  stop: (handle: unknown) => void = h => clearInterval(h as ReturnType<typeof setInterval>),
+): () => void {
+  if (!QUIET_WINDOW_COUNTS_AN_OPEN_HOVER) return () => {};
+  let openSince: number | null = null;
+  const handle = every(() => {
+    let open = false;
+    try { open = isOpen(); } catch { open = false; }
+    const at = now();
+    if (!open) { openSince = null; return; }
+    if (openSince === null) openSince = at;
+    if (at - openSince <= QUIET_WINDOW_HOVER_MAX_MS) onStamp(at);
+  }, QUIET_WINDOW_HOVER_POLL_MS);
+  return () => stop(handle);
+}
+
+/**
  * Listen on `target` and call `onStamp(now)` for each counted input. Returns the
  * detach function. `now` is injectable for tests.
  */
