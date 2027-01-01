@@ -199,7 +199,12 @@ export function FateNeedle({
           flexShrink: 0,
           overflow: 'visible',
           cursor: done ? 'help' : 'pointer',
-          transition: reduced ? 'none' : `width ${SETTLE_MS}ms ease, height ${SETTLE_MS}ms ease`,
+          // The playing needle is drawn larger but takes the resting needle's height in its
+          // row: when it shrank it pulled everything under it up 38 px a second after the
+          // ending showed, and Continue moved from under the click (agent rounds 22, 23, 26).
+          marginTop: -(size - FATE_NEEDLE_REST_PX) / 2,
+          marginBottom: -(size - FATE_NEEDLE_REST_PX) / 2,
+          transition: reduced ? 'none' : `width ${SETTLE_MS}ms ease, height ${SETTLE_MS}ms ease, margin ${SETTLE_MS}ms ease`,
           animation: shaking ? `fate-needle-shake ${plan.kind === 'disaster' ? 700 : 400}ms` : undefined,
         }}
       >
