@@ -16,6 +16,7 @@ import { CARD_OFFER_TOOLTIP, DECK_COUNT_TOOLTIP, STEP_SLOTS_TOOLTIP } from './ca
 import { CARD_JOB_DISPLAY, TRADE_PLAYED_ALONE_SENTENCE } from './nudge-card-display';
 import { TRADE_JOBS } from './nudge-constants';
 import { TRADE_TAKES_THE_STEP } from './loop-shape';
+import { WIN_LEGEND_TARGET } from '../engine/winPaths';
 import { SPHERE_POUR_REFILL_SENTENCE } from './sphere-points-content';
 import { DOMINION_BAND_WORDS, DOMINION_BAND_LINES } from './dominion-content';
 
@@ -31,8 +32,14 @@ export const FIRST_RUN_PROMPT_CAPTION = 'Time is still. Press Play or Space to l
  * first chapter is seen through. `{firstName}` is The First's name;
  * `{theirPossessive}` comes from `getPronouns`, "their" when unknown.
  */
-export const OPENING_DIRECTION_CHAPTER_WAITING = 'Watch over {firstName}. A chapter of {theirPossessive} story is waiting →';
-export const OPENING_DIRECTION_LET_TIME_RUN = 'Watch over {firstName}. Let time run, and {theirPossessive} next chapter will come to you.';
+/**
+ * The line opens on the goal (agent round 26, all three players: the first map said nothing
+ * to do, and the goal was found at minute 12 in a hover on Doom or Mandate). `{target}` is
+ * `WIN_LEGEND_TARGET`.
+ */
+export const OPENING_DIRECTION_GOAL = 'Win {target} stories before Doom.';
+export const OPENING_DIRECTION_CHAPTER_WAITING = `${OPENING_DIRECTION_GOAL} {firstName}'s chapter is waiting →`;
+export const OPENING_DIRECTION_LET_TIME_RUN = `${OPENING_DIRECTION_GOAL} Let time run, and {firstName}'s next will come.`;
 /** THR-1875 (frame plan § F3, yield step 5) — the short forms the top bar takes when short of room. */
 export const OPENING_DIRECTION_CHAPTER_WAITING_SHORT = "{firstName}'s chapter is waiting →";
 export const OPENING_DIRECTION_LET_TIME_RUN_SHORT = 'Let time run for {firstName}';
@@ -102,7 +109,7 @@ export function formatOpeningDirection(
     ? (mode === 'chapter_waiting' ? OPENING_DIRECTION_CHAPTER_WAITING_SHORT : OPENING_DIRECTION_LET_TIME_RUN_SHORT)
     : (mode === 'chapter_waiting' ? OPENING_DIRECTION_CHAPTER_WAITING : OPENING_DIRECTION_LET_TIME_RUN);
   const name = firstName?.trim() || OPENING_DIRECTION_FIRST_FALLBACK;
-  return template.replace('{firstName}', () => name).replace('{theirPossessive}', () => theirPossessive);
+  return template.replace('{target}', String(WIN_LEGEND_TARGET)).replace('{firstName}', () => name).replace('{theirPossessive}', () => theirPossessive);
 }
 
 /**
