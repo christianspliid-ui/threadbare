@@ -170,7 +170,9 @@ const CALL_FALLBACK: JourneyBeatTemplate = {
         {
           id: 'call_guide',
           text: 'Nudge {them} toward the road',
-          effects: { interventionType: 'supportive', consequenceProse: 'A letter that had been lost for a year turned up under a drawer. The First read it twice, and then asked a neighbor what a good pair of boots costs.' },
+          // The nudge leans them a little toward the road; watching leaves them as they are (agent round 20:
+          // both choices changed nothing, and the screen said nothing).
+          effects: { interventionType: 'supportive', axiologicalShifts: { courage_prudence: 0.05 }, consequenceProse: 'A letter that had been lost for a year turned up under a drawer. The First read it twice, and then asked a neighbor what a good pair of boots costs.' },
         },
         {
           id: 'call_observe',
