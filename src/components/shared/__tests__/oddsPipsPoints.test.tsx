@@ -11,8 +11,14 @@ describe('OddsPips — the push as a number', () => {
   });
 
   it('never claims more than the step can still gain', () => {
+    // The roll is clamped at 95 in 100, so a +33 card at 74 gives 21.
+    render(<OddsPips value={0.33} base={0.74} showPoints data-testid="odds" />);
+    expect(screen.getByTestId('odds').querySelector('[data-odds-points]')?.textContent).toBe('+21');
+  });
+
+  it('writes no number at the ceiling, where the card adds nothing', () => {
     render(<OddsPips value={0.2} base={0.95} showPoints data-testid="odds" />);
-    expect(screen.getByTestId('odds').querySelector('[data-odds-points]')?.textContent).toBe('+5');
+    expect(screen.getByTestId('odds').querySelector('[data-odds-points]')).toBeNull();
   });
 
   it('stays a bare wedge where no number is asked for', () => {
