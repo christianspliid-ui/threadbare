@@ -252,15 +252,35 @@ export function scoreRoutes(
 export const CARD_LEAN_NONE_EPSILON = 1e-6;
 
 /**
- * What to say of cards that did not change a mortal's own choice, from how far they leaned
- * toward what the mortal did. Toward it: the god and the mortal `agreed`. Away: the mortal
- * `resisted`. No lean at all: nothing is said (the cards were there for the roll). Agent
- * rounds 16 to 20 read the one old line, "your cards did not change the choice", as a
- * wasted card in all three cases. Pure.
+ * A lean against the mortal's choice is named only when it came at least this share of the
+ * way to turning it. Every card leans somewhere, so a card played for its odds leaned too,
+ * and agent round 25 read "went against your lean" under three chapters running, under a
+ * win, as a second hidden roll that always failed.
  */
-export function unmovedSway(leanTowardChoice: number): 'agreed' | 'resisted' | undefined {
+export const RESISTED_SAID_FROM_SHARE = 0.5;
+
+/**
+ * What to say of cards that did not change a mortal's own choice, from how far they leaned
+ * toward what the mortal did. Toward it: the god and the mortal `agreed`. Away, and at
+ * least `RESISTED_SAID_FROM_SHARE` of what the mortal's nature held against it
+ * (`natureMargin`, in the lean's own units): the mortal `resisted`. A weaker lean away, or
+ * no lean at all: nothing is said (the cards were there for the roll). Agent rounds 16 to 20
+ * read the one old line, "your cards did not change the choice", as a wasted card in all
+ * three cases. Pure.
+ */
+export function unmovedSway(leanTowardChoice: number, natureMargin?: number): 'agreed' | 'resisted' | undefined {
   if (!Number.isFinite(leanTowardChoice) || Math.abs(leanTowardChoice) <= CARD_LEAN_NONE_EPSILON) return undefined;
-  return leanTowardChoice > 0 ? 'agreed' : 'resisted';
+  if (leanTowardChoice > 0) return 'agreed';
+  if (natureMargin !== undefined && Number.isFinite(natureMargin)
+    && -leanTowardChoice < RESISTED_SAID_FROM_SHARE * natureMargin) return undefined;
+  return 'resisted';
+}
+
+/** How far the chosen route led the next one. Pure; 0 for a lone route. */
+export function routeLead(decision: RouteDecisionResult): number {
+  const chosen = decision.scores.find(s => s.key === decision.routeKey)?.score ?? 0;
+  const others = decision.scores.filter(s => s.key !== decision.routeKey).map(s => s.score);
+  return others.length > 0 ? Math.max(0, chosen - Math.max(...others)) : 0;
 }
 
 /** The cards' lean toward the chosen route, less the most they gave any other route. Pure. */
@@ -452,7 +472,7 @@ function applyPoleDecision(
   if ((action.activeNudges?.length ?? 0) > 0 && decision.decidedBy === 'conviction') {
     const alone = decideBranchPole(profileLean, 0, () => 0);
     cardSway = alone.decidedBy === 'coin' ? 'tipped' : alone.pole !== decision.pole ? 'swayed'
-      : unmovedSway(decision.cardLean * (decision.pole === 'positive' ? 1 : -1));
+      : unmovedSway(decision.cardLean * (decision.pole === 'positive' ? 1 : -1), Math.abs(decision.profileLean));
   }
 
   return {
@@ -513,7 +533,7 @@ function applyRouteDecision(
       scoreRoutes(state, action.actorId, routes, resolvedStep.nudges, undefined), () => 0,
     );
     cardSway = alone.decidedBy === 'tiebreak' ? 'tipped' : alone.routeKey !== decision.routeKey ? 'swayed'
-      : unmovedSway(leanTowardChosenRoute(decision));
+      : unmovedSway(leanTowardChosenRoute(decision), routeLead(alone) / ROUTE_DECISION_CARD_WEIGHT);
   }
 
   return {
