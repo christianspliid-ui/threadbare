@@ -38,6 +38,7 @@ import {
   OPENING_REVEAL_TABLE,
   OPENING_REVEAL_CEILING_TICKS,
   OPENING_REVEAL_CHAPTERS_PER_ARRIVAL,
+  OPENING_FIRST_ARRIVAL_WAITS,
   OPENING_REVEAL_ARRIVAL_IDLE_TICKS,
   QUIET_FIRST_MAP,
   type OpeningArrivalLedger,
@@ -359,9 +360,11 @@ export function releaseOpeningArrivals(
     return { arrived, lastArrivalTick: ctx.tick };
   }
   const last = ledger.lastArrivalTick;
-  const due = last === null
-    || ctx.chaptersClosedSince(last) >= OPENING_REVEAL_CHAPTERS_PER_ARRIVAL
-    || ctx.tick - last >= OPENING_REVEAL_ARRIVAL_IDLE_TICKS;
+  // With no arrival yet the count runs from the start of the game (`OPENING_FIRST_ARRIVAL_WAITS`).
+  const since = last ?? (OPENING_FIRST_ARRIVAL_WAITS ? 0 : null);
+  const due = since === null
+    || ctx.chaptersClosedSince(since) >= OPENING_REVEAL_CHAPTERS_PER_ARRIVAL
+    || ctx.tick - since >= OPENING_REVEAL_ARRIVAL_IDLE_TICKS;
   if (!due) return ledger;
 
   const partnerOf = new Map<OpeningRevealSurfaceId, OpeningRevealSurfaceId>();

@@ -247,7 +247,7 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
   'ui.doom_bar': {
     label: 'Doom Clock',
     // THR-1965 — the pacing sentence says why The First's road sits in the Doom box (≤200 chars: tooltipValidation).
-    desc: 'A slow five-stage clock to the world\'s unmaking. It wakes when you bond The First and cannot end the world early. The First\'s road follows this clock: each stage opens the next part of their story.',
+    desc: 'The age ends when this bar fills, so win before it does. It fills by the day. Failures can feed it; ground you tend slows it. Each of its five stages opens the next part of The First\'s road.',
   },
   // THR-1814 — the three top-bar readings that bypassed the registry (Law 17).
   'ui.omen': {

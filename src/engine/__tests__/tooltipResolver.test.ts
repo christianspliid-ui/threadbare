@@ -16,9 +16,8 @@ describe('resolveTooltip', () => {
       const tooltip = resolveTooltip('ui.doom_bar');
       expect(tooltip).not.toBeNull();
       expect(tooltip?.label).toBe('Doom Clock');
-      // THR-1814 — says it is a slow clock that cannot end the world early.
-      expect(tooltip?.desc).toContain('unmaking');
-      expect(tooltip?.desc).toContain('cannot end the world early');
+      // Agent round 20: the hover leads with what the bar means for the player.
+      expect(tooltip?.desc).toContain('The age ends when this bar fills');
     });
 
     it('resolves ui.essence_panel', () => {

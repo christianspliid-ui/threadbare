@@ -160,7 +160,7 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
     expect(r.rows.chapter_ledger).toEqual({ revealed: false, reason: 'waiting:first_chapter_closed' });
   });
 
-  it('her first closed story brings the Chronicle with its Ledger, then the Crossroads (the quiet first map)', () => {
+  it('her second closed story brings the Chronicle with its Ledger, then the Crossroads (the quiet first map)', () => {
     const open = selectOpeningReveal(makeState({ activeChapter: true }));
     expect(open.rows.chronicle.revealed || open.rows.crossroads.revealed).toBe(false);
     const closed = selectOpeningReveal(makeState({ resolvedChapter: { tick: BOND_TICK + 3 } }));
@@ -171,7 +171,9 @@ describe('selectOpeningReveal (THR-1837 E1)', () => {
       tick, chaptersClosedSince: (since: number) => chapters.filter(t => t > since).length,
     });
     const arrivedOf = (ledger: OpeningArrivalLedger) => Object.keys(ledger.arrived).sort();
-    let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(BOND_TICK + 5));
+    // The first panel waits its turn too: her first closed story already brings Move (agent round 20).
+    expect(releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(BOND_TICK + 4, [BOND_TICK + 3]))).toBe(EMPTY_ARRIVAL_LEDGER);
+    let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(BOND_TICK + 5, [BOND_TICK + 3, BOND_TICK + 4]));
     expect(arrivedOf(l)).toEqual(['chapter_ledger', 'chronicle']);
     expect(revealToastFor(new Set(['chronicle', 'chapter_ledger']), applyArrivalLedger(closed, l)))
       .toBe('New: the Chronicle and the Chapter Ledger. What the world remembers, and each chapter your mortals close.');
@@ -346,7 +348,7 @@ describe('the arrival queue (THR-2060 E1–E2)', () => {
   // THR-2265: Mandate jumps the queue, so these use rows that queue normally.
   it('three rows ready at once arrive one at a time, each after two more chapter closes', () => {
     const ready: OpeningRevealSurfaceId[] = ['doom', 'investiture', 'lens_threads'];
-    let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(20));
+    let l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(20, [5, 6]));
     expect(arrivedOf(l)).toEqual(['doom']);
     expect(releaseOpeningArrivals(l, ready, at(21))).toBe(l);
     // One closed chapter is not enough: a panel arrives every second story (2026-12-17).
@@ -360,17 +362,17 @@ describe('the arrival queue (THR-2060 E1–E2)', () => {
 
   it('with no chapter, the next row arrives after OPENING_REVEAL_ARRIVAL_IDLE_TICKS', () => {
     const ready: OpeningRevealSurfaceId[] = ['doom', 'investiture'];
-    const l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(20));
+    const l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(20, [5, 6]));
     expect(releaseOpeningArrivals(l, ready, at(20 + OPENING_REVEAL_ARRIVAL_IDLE_TICKS - 1))).toBe(l);
     expect(arrivedOf(releaseOpeningArrivals(l, ready, at(20 + OPENING_REVEAL_ARRIVAL_IDLE_TICKS)))).toEqual(['doom', 'investiture']);
   });
 
   it('dominion arrives in the same step as reaches', () => {
     const ready: OpeningRevealSurfaceId[] = ['reaches', 'dominion', 'world_soul'];
-    const l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(40));
+    const l = releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ready, at(40, [5, 6]));
     expect(l.arrived).toEqual({ reaches: 40, dominion: 40 });
     // Dominion never leads while its partner waits, whatever the list order.
-    expect(releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ['dominion', 'reaches'], at(40)).arrived).toEqual({ reaches: 40, dominion: 40 });
+    expect(releaseOpeningArrivals(EMPTY_ARRIVAL_LEDGER, ['dominion', 'reaches'], at(40, [5, 6])).arrived).toEqual({ reaches: 40, dominion: 40 });
   });
 
   it('past the ceiling every row is ready, and they still arrive one per step', () => {
