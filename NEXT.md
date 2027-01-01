@@ -93,7 +93,7 @@ Fix when the screen is open anyway.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: a lost claim followed at once by "A long work comes to its hour" for the same claim.
 - Rounds 9 to 11: a chapter opening on step 2; a scene's header and corner name different towns; a held mortal's portrait is a letter in stories; The Call has no hover and no stated effect.
-- Round 24 (maybe, maybe, no; notes in `/mnt/project-files/director/agent-play-24/`): two of three crashed on the Needs you pill (fixed: its measuring cannot loop). Open: a trade alone still reaches 95, so the choice is not felt; no arithmetic behind the odds; the first map is a wall of numbers; 95 then "wavered"; Soft Landing caps the ending unsaid.
+- Round 25 (yes, maybe-yes, no; notes in `/mnt/project-files/director/agent-play-25/`): the card choice is felt (lost at 70 and at 95). One crashed on Needs you again (fixed). Open: "went against your lean" on nearly every step; the move banner after two losses; panels open and the clock runs under a hover; text behind the cards; "at a price" names no price.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
 
