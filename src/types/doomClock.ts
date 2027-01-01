@@ -86,6 +86,8 @@ export interface DoomClockState {
    * where `tickModifier` was the step.
    */
   lastStep?: number;
+  /** Doom ticks the god's cards have pushed onto the clock this age (`nudgeDispatch.ts`); absent means none. */
+  cardTicksPaid?: number;
   /** Added severity for the next doom escalation, usually from missed mandate checkpoints. */
   nextEscalationSeverityModifier: number;
   /** Counter-omens banked from outperforming mandate checkpoints. */

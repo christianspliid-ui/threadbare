@@ -109,6 +109,116 @@ export function standPresenceBeside(graph: WorldGraph, ascendantId: string, acto
   }
 }
 
+/** A scene outside the circle shows, beside the circle's dim mark, the points its strongest card would give more inside. */
+export const CIRCLE_SHOWS_WHAT_IS_MISSED: boolean = true;
+
+/**
+ * The god stands with one held mortal and goes where she goes, until the player walks the
+ * presence somewhere else. Agent rounds 14 to 20: nobody made a map decision, and after the
+ * Move lesson the First walked out of the circle with nothing said. Whom to stand with is
+ * the decision; a walk away (to claim, to tend) is paid for in her cards. `false` restores
+ * the presence that stays where it was last walked.
+ */
+export const GOD_STANDS_WITH_A_MORTAL: boolean = true;
+
+/** A living individual whose story has not ended: the one test for the edge's reading and the rail's choices. */
+function canBeStoodWith(graph: WorldGraph, actorId: string): boolean {
+  const p = graph.getNode(actorId)?.properties;
+  if (!p || p.actorType !== 'individual') return false;
+  return !(p.deceased === true || p.status === 'dead' || p.storyEnded != null);
+}
+
+/** The tick of the last walk the player ordered for the presence, or null (`moveAvatarToHex` stamps it). */
+export function presenceWalkOrderedAt(graph: WorldGraph, ascendantId: string): number | null {
+  try {
+    const presenceId = presenceIdOf(graph, ascendantId);
+    const at = presenceId ? graph.getNode(presenceId)?.properties?.walkOrderedAtTick : undefined;
+    return typeof at === 'number' && Number.isFinite(at) ? at : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The held mortal the presence stands with, or null. An edge to someone no longer held reads as null. */
+export function stoodWithId(graph: WorldGraph, ascendantId: string): string | null {
+  if (!GOD_STANDS_WITH_A_MORTAL) return null;
+  try {
+    const presenceId = presenceIdOf(graph, ascendantId);
+    if (!presenceId) return null;
+    const target = graph.getOutgoingEdges(presenceId, 'stands_with')[0]?.target;
+    if (!target) return null;
+    if (!graph.getOutgoingEdges(ascendantId, 'thread').some(e => e.target === target)) return null;
+    return canBeStoodWith(graph, target) ? target : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Stand with this held mortal (null: with nobody). Returns whether anything changed. Never throws. */
+export function standWith(graph: WorldGraph, ascendantId: string, actorId: string | null, tick: number): boolean {
+  if (!GOD_STANDS_WITH_A_MORTAL) return false;
+  try {
+    const presenceId = presenceIdOf(graph, ascendantId);
+    if (!presenceId) return false;
+    const current = graph.getOutgoingEdges(presenceId, 'stands_with');
+    if (actorId && current.length === 1 && current[0].target === actorId) return false;
+    if (!actorId && current.length === 0) return false;
+    for (const edge of current) graph.removeEdge(edge.id);
+    if (actorId) {
+      graph.addEdge({
+        id: `${presenceId}_stands_with_${actorId}`,
+        source: presenceId,
+        target: actorId,
+        type: 'stands_with',
+        properties: { sinceTick: tick },
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** One held mortal the god could stand with, for the rail. */
+export interface StandingChoice { id: string; name: string; standing: boolean }
+
+/** The row's name and hovers. */
+export const STANDS_WITH_NAME = 'You stand with';
+export const STANDS_WITH_HOVER = {
+  standing: 'Your presence goes where {name} goes, so {name}\'s stories fall inside your circle and your priced cards count for more there. It stays until you walk elsewhere.',
+  other: 'Walk to {name} and stand with them. Your circle goes along; whoever you leave plays without it.',
+  nobody: 'Your presence stands with nobody. Choose a mortal to walk to and stay beside.',
+} as const;
+
+/**
+ * Whom the god stands with and whom it could, for the rail. Null while there is nothing to
+ * choose: nobody held, or one mortal held and stood with.
+ */
+export function readStanding(state: CircleState | null | undefined): { withId: string | null; choices: StandingChoice[] } | null {
+  if (!GOD_STANDS_WITH_A_MORTAL || !GODS_CIRCLE_ENABLED || !state?.graph || !state.ascendantId) return null;
+  try {
+    const graph = state.graph;
+    const withId = stoodWithId(graph, state.ascendantId);
+    const choices: StandingChoice[] = [];
+    for (const edge of graph.getOutgoingEdges(state.ascendantId, 'thread')) {
+      const node = graph.getNode(edge.target);
+      if (!node || !canBeStoodWith(graph, node.id)) continue;
+      choices.push({ id: node.id, name: node.name ?? node.id, standing: node.id === withId });
+    }
+    if (choices.length === 0) return null;
+    if (choices.length === 1 && choices[0].standing) return null;
+    return { withId, choices };
+  } catch {
+    return null;
+  }
+}
+
+/** Each tick: bring the presence to the mortal it stands with. A presence on a walk is left to finish it. */
+export function followStoodWith(graph: WorldGraph, ascendantId: string): boolean {
+  const actorId = stoodWithId(graph, ascendantId);
+  return actorId ? standPresenceBeside(graph, ascendantId, actorId) : false;
+}
+
 /** The circle's radius in hexes for this rung. */
 export function godsCircleRadiusForRung(rung: number): number {
   const table = GODS_CIRCLE_RADIUS_BY_RUNG;
@@ -246,7 +356,7 @@ export function godsCircleTooltip(reading: GodsCircleReading, actorName: string,
   const size = growth ? ` ${circleGrowthLine(growth)}` : '';
   if (reading.inside) return `${actorName} stands inside it. ${gain}.${size}`;
   const hexes = reading.hexesOutside === 1 ? '1 hex' : `${reading.hexesOutside} hexes`;
-  return `${actorName} stands ${hexes} outside it. ${gain} for a mortal inside: move your presence closer before the next step.${size}`;
+  return `${actorName} stands ${hexes} outside it. ${gain} for a mortal inside: choose whom you stand with on the left rail.${size}`;
 }
 
 /** One sentence on what would widen the circle. */

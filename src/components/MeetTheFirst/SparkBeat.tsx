@@ -8,6 +8,8 @@ interface SparkBeatProps {
   visions: SparkVision[];
   primarySphere: SphereName;
   onSelect: (vision: SparkVision, index: number) => void;
+  /** The mortal whose path is chosen: named in the question, so a named man or woman is not "they" (agent round 20). */
+  subjectName?: string;
 }
 
 export const REST_POSITIONS = [
@@ -32,7 +34,7 @@ const SCENE_BG = '#0a0a0f';
 /** The beat's opening line at rest: readable on the void, quieter than the instruction that replaces it. */
 const MEETING_PROSE_COLOR = 'rgba(160,140,180,0.78)';
 
-export function SparkBeat({ visions, primarySphere, onSelect }: SparkBeatProps) {
+export function SparkBeat({ visions, primarySphere, onSelect, subjectName }: SparkBeatProps) {
   const [phase, setPhase] = useState<'transition' | 'choosing'>('transition');
   const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
   const [confirmedIdx, setConfirmedIdx] = useState<number | null>(null);
@@ -152,7 +154,7 @@ export function SparkBeat({ visions, primarySphere, onSelect }: SparkBeatProps) 
           ? SPARK_TRANSITION_IN
           : focusedIdx !== null
             ? 'Click again to choose this path.'
-            : 'What will they become?'}
+            : subjectName ? `What will ${subjectName} become?` : 'What will they become?'}
       </p>
 
       {/* Vision images — same spatial layout as SensingBeat */}

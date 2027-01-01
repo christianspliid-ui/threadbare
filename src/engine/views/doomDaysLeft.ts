@@ -50,6 +50,20 @@ export function doomDaysLeft(
   return Math.max(1, Math.ceil((endTick - tick) / TICKS_PER_DAY));
 }
 
+/**
+ * The days of this age the god's cards have spent, beside the days left. Agent round 20:
+ * the card that pays in Doom was "always the answer" because its half day was never added up.
+ */
+export const DOOM_SHOWS_CARD_DAYS: boolean = true;
+export const DOOM_CARD_DAYS_HOVER = 'Your cards have brought the end {days} sooner.';
+
+/** Days the cards have cost, to the half day; 0 when none. `ageDays` is the age's length in days. */
+export function doomCardDaysPaid(clock: DoomClockState | undefined, ageDays: number): number {
+  const paid = clock?.cardTicksPaid ?? 0;
+  if (!DOOM_SHOWS_CARD_DAYS || !clock || !(paid > 0) || !(clock.totalTicks > 0)) return 0;
+  return Math.round((paid / clock.totalTicks) * ageDays * 2) / 2;
+}
+
 /** "1 day" / "12 days". */
 export function doomDaysWord(days: number): string {
   return days === 1 ? '1 day' : `${days} days`;

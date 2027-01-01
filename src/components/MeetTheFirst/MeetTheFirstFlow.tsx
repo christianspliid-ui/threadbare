@@ -349,6 +349,7 @@ export function MeetTheFirstFlow({
           visions={sparkVisions}
           primarySphere={primarySphere}
           onSelect={coldOpen ? handleColdOpenSpark : handleSparkSelect}
+          subjectName={selectedCandidate?.name}
         />
       )}
 

@@ -43,7 +43,7 @@ import {
   isNudgeDesignerViewEnabled,
   subscribeNudgeDesignerView,
 } from './encounter-stage/designerView';
-import { NudgePhaseShell } from './encounter-stage/shells/NudgePhaseShell';
+import { NudgePhaseShell, CARDS_PER_ROW } from './encounter-stage/shells/NudgePhaseShell';
 import { EncounterStakesLine } from './encounter-stage/shells/EncounterStakesLine';
 import { NudgeBalance, NudgeReadingMarks } from './encounter-stage/shells/NudgeStageHeader';
 import { useNudgeHand } from './encounter-stage/useNudgeHand';
@@ -466,6 +466,16 @@ const VEIL_FOOTER_HEIGHT_PX = 94;
 const VEIL_FOOTER_CLEARANCE_PX = 24;
 
 /**
+ * The pinned hand (2027-01-01): a hand of one row stays whole at the foot of the scene's
+ * column. `HAND_PINS_WHOLE = false` restores the hand in the flow with only its commit bar
+ * pinned. The skirt hides the column's bottom padding under it; the fade softens the cut
+ * where the story scrolls beneath.
+ */
+export const HAND_PINS_WHOLE: boolean = true;
+const HAND_PIN_SKIRT_PX = 32;
+const HAND_PIN_FADE_PX = 30;
+
+/**
  * THR-1895 — the right column's padding on the Stage panel: 20 px a side
  * (`--panel-padding`), so a hand of four 210 px cards (876 px) fits the 932 px
  * column at 1920×1080 (plan THR-1877 § D3). Was a `3vh` / `5vw` / `3vw` inset on
@@ -490,6 +500,18 @@ const AFTERMATH_PIN_PAD_BOTTOM_PX = 24;
  * from the story down to the choices (Christian, 2026-12-06: scrolling there is fine).
  */
 export const AFTERMATH_PIN_MAX_COLUMN_SHARE = 0.4;
+
+/**
+ * When the exit block sits in flow and starts below the fold, a mark pinned at the column's
+ * foot says so and scrolls to it. Off restores the bare first screen.
+ */
+export const AFTERMATH_MARKS_WHAT_IS_BELOW = true;
+
+/** The mark goes once the exit block's top is this far above the column's foot. */
+const AFTERMATH_BELOW_MARK_CLEAR_PX = 120;
+
+/** The mark's top edge, measured up from the column's foot. */
+const AFTERMATH_BELOW_MARK_FROM_FOOT_PX = 40;
 
 /**
  * THR-2140 — breathing room under the choice path's pinned Play. Small, because
@@ -763,6 +785,25 @@ export function EncounterVeil({
     observer.observe(exit);
     return () => observer.disconnect();
   });
+  // Agent round 20: with the exit block in flow, the first screen of a won ending showed
+  // no way on and no sign of the card to take. A small mark at the column's foot says
+  // there is more and scrolls to it; it goes once any of the block is in view.
+  const [exitBelowFold, setExitBelowFold] = useState(false);
+  useEffect(() => {
+    const column = contentColumnRef.current;
+    const exit = pinnedExitRef.current;
+    if (!AFTERMATH_MARKS_WHAT_IS_BELOW || !exitInFlow || !column || !exit) { setExitBelowFold(false); return; }
+    const measure = () => {
+      const top = exit.getBoundingClientRect().top - column.getBoundingClientRect().top;
+      setExitBelowFold(top > column.clientHeight - AFTERMATH_BELOW_MARK_CLEAR_PX);
+    };
+    measure();
+    column.addEventListener('scroll', measure, { passive: true });
+    return () => column.removeEventListener('scroll', measure);
+  });
+  const scrollToExit = useCallback(() => {
+    pinnedExitRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+  }, []);
   const handleVeilWheel = useCallback((event: WheelEvent<HTMLDivElement>) => {
     // THR-1895 — a left column long enough to scroll keeps its own wheel, so the
     // cast list scrolls without dragging the scene along with it.
@@ -796,6 +837,8 @@ export function EncounterVeil({
   // THR-1812 — on the answering card, leaving is *Back to the map*.
   // THR-1856 — on the aftermath, leaving is acknowledging: Escape resolves what
   // "Continue" resolves, or a sibling step reopens the same ending.
+  const handPinned = HAND_PINS_WHOLE && !answering && !!model.nudgePhase
+    && model.nudgePhase.cards.length > 0 && model.nudgePhase.cards.length <= CARDS_PER_ROW;
   const leaveVeil = answering && onBackToMap
     ? onBackToMap
     : model.aftermath ? onAcknowledgeAftermath
@@ -1053,6 +1096,31 @@ export function EncounterVeil({
             overflowY: 'auto',
           }}
         >
+          {exitBelowFold && (
+            <div style={{ position: 'sticky', top: `calc(100% - ${AFTERMATH_BELOW_MARK_FROM_FOOT_PX}px)`, height: 0, flexShrink: 0, zIndex: 3, display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
+              <Tooltip label="More below" desc={onTakeCard && cardOffer ? 'A card to take, and the way on.' : 'Your answer, and the way on.'}>
+                <button
+                  className="focus-ring"
+                  data-testid="aftermath-below-mark"
+                  aria-label="Scroll down to the rest of the ending"
+                  onClick={scrollToExit}
+                  style={{
+                    padding: '4px 18px',
+                    borderRadius: 999,
+                    border: `1px solid ${GOLD}`,
+                    background: VOID,
+                    color: GOLD,
+                    fontSize: 'var(--text-sm)',
+                    lineHeight: 1.2,
+                    cursor: 'pointer',
+                    boxShadow: `0 0 18px 10px ${VOID}`,
+                  }}
+                >
+                  {onTakeCard && cardOffer ? '\u25AE \u2193' : '\u2193'}
+                </button>
+              </Tooltip>
+            </div>
+          )}
           {/* ── Encounter identity chrome (THR-1003) ─────────────────
               The aftermath is the last page of one encounter, not a separate
               screen, so it wears the header the step view wears: navigator,
@@ -2844,9 +2912,23 @@ export function EncounterVeil({
             rollout per-template and reversible. */}
         {!replayEntry && (
         <div
+          data-testid="veil-hand-mount"
+          data-hand-pinned={handPinned ? '' : undefined}
           style={{
             marginTop: 28,
             ...entranceStyle(ENTRANCE_DELAYS.choices, 1.0, 16),
+            // 2027-01-01 — a one-row hand stays whole at the foot of the column and the
+            // story scrolls above it. Before, only the commit bar was pinned, so on a long
+            // step the foot of every card (its plus, the thing chosen on) sat under the
+            // bar until scrolled (agent round 20, three players). A hand that wraps to a
+            // second row keeps the old flow: pinned whole it would leave the story no room.
+            ...(handPinned ? {
+              position: 'sticky' as const,
+              bottom: 0,
+              zIndex: 2,
+              background: 'var(--veil-void)',
+              boxShadow: `0 ${HAND_PIN_SKIRT_PX}px 0 var(--veil-void), 0 -${Math.round(HAND_PIN_FADE_PX / 2)}px ${HAND_PIN_FADE_PX}px ${Math.round(HAND_PIN_FADE_PX / 3)}px var(--veil-void)`,
+            } : {}),
           }}
         >
           {answering ? (

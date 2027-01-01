@@ -35,7 +35,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
    - **Met when:** cards turn a fair share of the rolls they are played on, the god uses most of the cards it holds, and the age cannot be won without playing.
    - **Scorecard:** `cards-turn`, `cards-cast`, `mandate-hands-off`
    - **Now:** a story that waits for you is harder and every card counts double (`godsHandWeight.ts`). The cards bet (12-31): a step takes two priced cards; a hand is five picture cards, one per job, one of them a trade (wear, a rival's notice, the Doom's clock, all or nothing) whose price is a number on its face and lands on the step played. Played ages: taking the trade only under an even chance loses 3 of 18 mortals, always 6 of 18 and ends the age a seventh sooner. Round 18 (maybe-yes, maybe, maybe): all three turned down the biggest plus at least once; the skimmer never saw what "Notice 0 → 25" does.
-   - **Next:** a mark on screen for a region's notice; a favor called in as a scene (then debt is a trade again); bond hands are arithmetic (title and plus only) and take three cards; "chose by nature" still reads as a wasted card (rounds 19, 20); a paid lean ignored; `tune:reading` gives one world different counts by run order.
+   - **Next:** a mark on screen for a region's notice; a favor called in as a scene (then debt is a trade again); bond hands are arithmetic (title and plus only) and take three cards; no card says beforehand whether its lean can carry; `tune:reading` gives one world different counts by run order.
 
 5. **An age is one full cycle: the First's whole journey and the god's four seasons.** Christian, 2026-12-11: "a full story arc for the first is a good size of game"; the god grows "young, growing through spring, growing into summer, becoming powerful, going into autumn, becoming at the peak of your powers and wisdom, and then, winter sort of settling and getting ready for the next cycle"; "that's what should be what a cycle of the game is about, not the amount of time", and a person "should be able to play it casually within 4 hours". The Mandate "should be a great, flexible set of win conditions".
    - **Met when:** every played age carries the First through Call, Trials, Crisis, Ordeal and Return (`journeyEngine.ts`), the god climbs all four rungs (`godProgression.ts`) on the way, a person could play it within four hours, and at least three of the four ways to win are seen.
@@ -61,7 +61,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
    - **Scorecard:** by picture: `atlas-picture` (pictures of the map at three zoom levels, shown to Christian).
    - **Now:** dusk ground, rivers, landmarks, held mortals named with their road ahead, the Crossroads on the map. Since 2026-12-12 each card has its own range from the god's presence (`card-reach-content.ts`: own hex by default, 2 or 5 hexes or anywhere for sight, dreams, whispers, a herald, a strike; Christian: "like dnd spells the answer depends on the 'spell'"), except through a thread.
    - **Now (details, 12-17):** hover names place and kind; a town's hex opens the town, whose page lists the Places that matter; Explore (a day, lost if the god leaves) finds more; other hexes open their land.
-   - **Next:** a Place's title repeats its town; a land's name and its "At" line name two places; abilities that extend a card's range (Christian asked for them, none exist yet); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
+   - **Next:** a Place's title repeats its town; a land's name and its "At" line name two places; range-extending abilities (asked for, none exist); the range mark on the card face, not only the rail; the Crossroads panel covers the lower left and shows one mortal; unknown land cannot be clicked in Move; roads cut corners.
 
 9. **A hunt runs on what the hunter has heard, and you can follow it.** A mortal with a vow hears a rumour, goes there, asks, and picks up the next lead; each stop can be a scene.
    - **Met when:** a played age shows a vow, a chase and its end to the player.
@@ -79,7 +79,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
-- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 3 of 4 (round 20, `rounds.json`).
+- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.7 of 4 (round 21, `rounds.json`).
 - **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
@@ -93,10 +93,10 @@ Fix when the screen is open anyway.
 - Binding: most offered people are strangers; a bound mortal reaches tier 4 in two seasons and is offered The Apotheosis before the First; whether other mortals may ascend is Christian's call.
 - Agent players: a lost claim followed at once by "A long work comes to its hour" for the same claim.
 - Rounds 9 to 11: a chapter opening on step 2; a scene's header and corner name different towns; a held mortal's portrait is a letter in stories; The Call has no hover and no stated effect.
-- Round 20 (maybe-yes from all three; notes in `/mnt/project-files/director/agent-play-20/`): a story now finishes before another opens (`STORY_FINISHES_FIRST`). Open: panels arrive in a heap (two would-quit points); Borrowed Time is always taken; a companion never speaks; a pool hover names another pool.
-- Round 17: a card-bound mortal is stuck on Lives on, and "Strengthen it first" names no way; the Civic Guard win never says if he joined; "Good at" lists Clumsy.
+- Round 21 (maybe, maybe-yes, maybe-yes; notes in `/mnt/project-files/director/agent-play-21/`): the god stands with a mortal and nobody noticed. Open: nobody can lose (two cards put every roll near 90, essence never runs short); the map is "a waiting room" of prompts; a crash on Needs you, not reproduced; six one-button screens in the first minutes.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
+- Round 17: a card-bound mortal is stuck on Lives on, and "Strengthen it first" names no way; the Civic Guard win never says if he joined; "Good at" lists Clumsy.
 
 ## The director's loop
 

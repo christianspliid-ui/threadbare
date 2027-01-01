@@ -82,8 +82,8 @@ describe('THR-1814 registry entries', () => {
     expect(tip!.desc.length).toBeLessThanOrEqual(200);
   });
 
-  it('Doom says it is a slow clock that cannot end the world early', () => {
-    expect(resolveTooltip('ui.doom_bar')!.desc).toContain('cannot end the world early');
+  it('Doom says first what it means for the player: the age ends when it fills', () => {
+    expect(resolveTooltip('ui.doom_bar')!.desc).toContain('The age ends when this bar fills');
   });
 });
 
@@ -240,7 +240,7 @@ describe('THR-1814 top bar stays explainable inside a veil', () => {
     fireEvent.pointerEnter(doomTrigger);
     act(() => { vi.advanceTimersByTime(400); });
     const tip = screen.getByRole('tooltip');
-    expect(tip.textContent).toContain('cannot end the world early');
+    expect(tip.textContent).toContain('The age ends when this bar fills');
     expect(tip.textContent).toContain(TOPBAR_LOCKED_SUFFIX);
 
     fireEvent.click(screen.getByLabelText('View doom clock details'));

@@ -62,6 +62,8 @@ interface AscendantBarProps {
   showMandate?: boolean;
   /** THR-1792 — centre the map on the god's seat (the Seat line's link). */
   onCenterOnSeat?: (locationId: string) => void;
+  /** Walk the presence to a held mortal and stand with them. */
+  onStandWith?: (actorId: string) => void;
   /** THR-1837 — the staged opening reveal. Omitted means everything shows. */
   opening?: { show: OpeningRevealShow; newly: ReadonlySet<OpeningRevealSurfaceId> };
   /** THR-1894 — why the hand rests (a moment is open), or null while it answers. */
@@ -190,6 +192,7 @@ export function AscendantBar({
   onOpenAttachment,
   showMandate = true,
   onCenterOnSeat,
+  onStandWith,
   opening,
   handRest = null,
 }: AscendantBarProps) {
@@ -220,7 +223,7 @@ export function AscendantBar({
   // Bodies are plain functions of the bag (no hooks), so a closed row can build its body cheaply.
   const bag: GodRailBag = {
     vm, gameState, shown, newly, handRest,
-    onOpenSheet, onOpenMandate, onMove, onInvestiture, onReleaseControl, onOpenCodex, onOpenAttachment, onCenterOnSeat,
+    onOpenSheet, onOpenMandate, onMove, onInvestiture, onReleaseControl, onOpenCodex, onOpenAttachment, onCenterOnSeat, onStandWith,
   };
 
   /** Whether a section renders now: its reveal and its gate, and — for a row the list marks `rendersWhenEmpty: false` — whether it holds anything (THR-1814 rule 4). */

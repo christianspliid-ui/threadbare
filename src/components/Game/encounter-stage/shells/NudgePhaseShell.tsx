@@ -993,6 +993,9 @@ export function NudgePhaseShell({
                     }}
                   >
                     {GODS_CIRCLE_MARK}
+                    {phase.godsCircle.missedPoints ? (
+                      <span data-testid="nudge-gods-circle-missed" style={{ marginLeft: 3, fontSize: 'var(--text-xs)', alignSelf: 'center' }}>+{phase.godsCircle.missedPoints}</span>
+                    ) : null}
                   </span>
                 </Tooltip>
               )}

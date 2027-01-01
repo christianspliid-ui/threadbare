@@ -27,6 +27,7 @@ import { executeStepResult } from '../unifiedActionResolution';
 import {
   decideBranchPole,
   decideBranchRoute,
+  unmovedSway,
   driftAxisIdForValuePair,
   readLiveAxisLean,
   scoreRoutes,
@@ -238,8 +239,10 @@ describe('THR-894 — agent-decided branches reach their variants', () => {
     const card = leaningCard('n1', 'positive');
     // Alone they go negative; the card carries them over.
     expect(sway(resolveFork(-0.2, [card], ['n1']))).toBe('swayed');
-    // Alone they already go positive; the card changes nothing.
-    expect(sway(resolveFork(0.8, [card], ['n1']))).toBe('unmoved');
+    // Alone they already go positive; the card leaned the same way.
+    expect(sway(resolveFork(0.8, [card], ['n1']))).toBe('agreed');
+    // Alone they go hard negative; the card leaned the other way and was not enough.
+    expect(sway(resolveFork(-0.95, [card], ['n1']))).toBe('resisted');
     // Alone they are undecided; the card settles it.
     expect(sway(resolveFork(0, [card], ['n1']))).toBe('tipped');
     // No card played, nothing to say.
@@ -516,7 +519,10 @@ describe('THR-898 — N-route forks reach their variants', () => {
   it('a route choice records what the cards did to it', () => {
     const sway = (r: { action: UnifiedAction }) => r.action.choiceHistory?.find(c => c.stepIndex === 0)?.cardSway;
     expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'intimidate', 1)], activeNudges: ['n1'] }))).toBe('swayed');
-    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'bribe', 1)], activeNudges: ['n1'] }))).toBe('unmoved');
+    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'bribe', 1)], activeNudges: ['n1'] }))).toBe('agreed');
+    // A card for the other course, too weak to carry it.
+    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'intimidate', 0.01)], activeNudges: ['n1'] }))).toBe('resisted');
+    expect(unmovedSway(0)).toBeUndefined();
     expect(sway(resolveRoute(GOLD_LEADS))).toBeUndefined();
   });
 

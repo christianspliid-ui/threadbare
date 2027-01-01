@@ -558,6 +558,22 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "whom the god stands with",
+      "date": "2027-01-01",
+      "commit": "2dc6954",
+      "changed": [
+        "The god stands with one held mortal and goes where she goes, so her stories fall inside the circle where priced cards count half again as much; it stood still after the Move lesson before, and the First walked out of the circle with nothing said.",
+        "A row under the First's name on the left rail shows whom you stand with once there is a choice; a press on another mortal walks the presence to them. Walking anywhere else ends it.",
+        "Seven fixes from agent round 20: a story's ending says whether a lean was agreed with or resisted, a companion acts in the ending, journey choices say what they change, the hand stays whole at the foot of a scene, a mark for what is below a long ending."
+      ],
+      "aimed": [
+        "agent-verdict",
+        "cards-turn"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }

@@ -993,7 +993,7 @@ export interface EncounterStageNudgePhaseModel {
    * hover that says what that does to the hand. Absent when there is no circle, or the step keeps
    * its own numbers.
    */
-  godsCircle?: { readonly inside: boolean; readonly tooltip: string };
+  godsCircle?: { readonly inside: boolean; readonly tooltip: string; /** Outside only: points the strongest card on the tray would give more inside. */ readonly missedPoints?: number };
   /** Held ground (`heldGround.ts`): whether this mortal is within reach of a place held for the god, and the hover. Absent while nothing is held. */
   heldGround?: { readonly on: boolean; readonly tooltip: string };
   templateId: string;

@@ -1195,7 +1195,7 @@ export interface CauseLineStep {
   /** The played cards changed how this step landed (`StepProseRecord.cardSwing`). */
   readonly cardSwing?: 'turned' | 'cost';
   /** What the cards did to a choice the mortal made on this step (`EncounterChoiceMemory.cardSway`). */
-  readonly cardSway?: 'swayed' | 'tipped' | 'unmoved';
+  readonly cardSway?: 'swayed' | 'tipped' | 'unmoved' | 'agreed' | 'resisted';
   /** THR-2180 — "It looked Fated, but fate rolled against it.", when a good-odds step missed. */
   readonly oddsMissedLine?: string;
   /** THR-2180 — that step's odds word ("Fated"), to name the step when it is not the deciding one. */
@@ -1281,7 +1281,7 @@ export function buildAftermathCauseLine(args: {
   // 2026-12-26 — "your cards did not move the choice" is dropped when the cards
   // decided a roll in the same story: straight after "your cards turned it: without
   // them it was lost" it read as the game contradicting itself (agent players, rounds 4 and 7).
-  if (sway === 'unmoved' && args.steps.some(step => step.cardSwing)) return buildCauseLineCore(args);
+  if ((sway === 'unmoved' || sway === 'agreed' || sway === 'resisted') && args.steps.some(step => step.cardSwing)) return buildCauseLineCore(args);
   const steps = args.steps.map(step => (step.cardSway && !step.cardSwing ? { ...step, godTouched: false } : step));
   // 2026-12-28 — with the god's cards only on that choice, the core said "{name} faced it
   // alone" straight before "Your cards ..." and beside "a story won with your hand in it"
@@ -1295,10 +1295,12 @@ export function buildAftermathCauseLine(args: {
 }
 
 /** The ending's sentence for a choice the mortal made with the god's cards in it. */
-export const CAUSE_CARD_SWAY: Record<'swayed' | 'tipped' | 'unmoved', (actorName: string) => string> = {
+export const CAUSE_CARD_SWAY: Record<'swayed' | 'tipped' | 'unmoved' | 'agreed' | 'resisted', (actorName: string) => string> = {
   swayed: actorName => `Your cards swayed ${actorName}'s choice: left alone, they would have gone another way.`,
   tipped: actorName => `${actorName} was undecided at the choice, and your cards tipped it.`,
   unmoved: actorName => `${actorName} chose by nature: your cards did not move the choice.`,
+  agreed: actorName => `${actorName} went the way you leaned, and would have alone.`,
+  resisted: actorName => `${actorName} went against your lean: nature was the stronger.`,
 };
 
 function buildCauseLineCore(args: {

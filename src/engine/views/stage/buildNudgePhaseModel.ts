@@ -32,7 +32,7 @@ import { repertoireContextOf } from '../../cardDeck';
 import { cardDisplayTitle } from '../../../data/nudge-card-library';
 import { pointsBelowFloor } from '../../scaledForecast';
 import { cardOddsScaleFor, cardTakesSlot, heldStoryDifficultyRise, stepPlayLimitFor } from '../../godsHandWeight';
-import { circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
+import { CIRCLE_HAND_SCALE, CIRCLE_SHOWS_WHAT_IS_MISSED, circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
 import { openingColorationReach } from '../../openingColoration';
 import { getCompanions } from '../../companions';
@@ -1097,8 +1097,23 @@ export function buildNudgePhaseModel(
   const circleReading = cardOddsScaleFor(step, { essenceCost: 1 }, 2) !== cardOddsScaleFor(step, { essenceCost: 1 }, 1)
     ? readGodsCircle(gameState, actorId)
     : null;
+  // Outside the circle: what the strongest card on the tray would give more if the god stood with her,
+  // in the points the card faces show, so absence has a number (`CIRCLE_SHOWS_WHAT_IS_MISSED`).
+  let circleMissed = 0;
+  if (CIRCLE_SHOWS_WHAT_IS_MISSED && circleReading && !circleReading.inside) {
+    for (const entry of hand.playable) {
+      const more = entry.nudge.forecastDelta * (cardOddsScaleFor(step, entry.nudge, CIRCLE_HAND_SCALE) - cardOddsScaleFor(step, entry.nudge, 1));
+      if (Number.isFinite(more) && more > circleMissed) circleMissed = more;
+    }
+  }
+  const circleMissedPoints = Math.round(circleMissed * 100);
   const circleMark = circleReading
-    ? { inside: circleReading.inside, tooltip: godsCircleTooltip(circleReading, graph.getNode(actorId)?.name ?? 'She', gameState ? readCircleGrowth(gameState) : null) }
+    ? {
+      inside: circleReading.inside,
+      tooltip: godsCircleTooltip(circleReading, graph.getNode(actorId)?.name ?? 'She', gameState ? readCircleGrowth(gameState) : null)
+        + (circleMissedPoints > 0 ? ` Here your strongest card would give ${circleMissedPoints} more.` : ''),
+      ...(circleMissedPoints > 0 ? { missedPoints: circleMissedPoints } : {}),
+    }
     : null;
 
   // Held ground: shown only on a step it can ease (a held story step) and once the god holds a place.

@@ -3,6 +3,7 @@ import {
   CIRCLE_HAND_SCALE, GODS_CIRCLE_PLACES_FOR_RADIUS, GODS_CIRCLE_RADIUS_BY_RUNG, circleGrowthLine, circleHandScaleFor,
   godsCircleRadius, godsCircleRadiusForPlaces, godsCircleRadiusForRung,
   godsCircleRoadTooltip, godsCircleTooltip, readCircleGrowth, readGodsCircle, readGodsCircleAtHex, standPresenceBeside, standsInGodsCircle,
+  followStoodWith, readStanding, standWith, stoodWithId,
 } from '../godsCircle';
 import { WorldGraph as RealGraph } from '../graph';
 import { CARD_ODDS_SCALE, cardOddsShift } from '../godsHandWeight';
@@ -141,6 +142,33 @@ describe('the presence comes to stand beside the First', () => {
     expect(g.getOutgoingEdges('presence', 'located_at').map(e => e.target)).toEqual(['town']);
     expect(standsInGodsCircle({ graph: g, ascendantId: 'god', godProgression: { rung: 0 } }, 'first')).toBe(true);
     expect(standPresenceBeside(g, 'god', 'first')).toBe(false); // already there
+  });
+
+  it('stands with a held mortal, follows her, and lets go when told', () => {
+    const g = bondWorld();
+    g.addEdge({ id: 'th', source: 'god', target: 'first', type: 'thread', properties: {} });
+    expect(stoodWithId(g, 'god')).toBeNull();
+    expect(followStoodWith(g, 'god')).toBe(false);
+    expect(standWith(g, 'god', 'first', 5)).toBe(true);
+    expect(standWith(g, 'god', 'first', 6)).toBe(false); // already
+    expect(stoodWithId(g, 'god')).toBe('first');
+    expect(followStoodWith(g, 'god')).toBe(true);
+    expect(g.getOutgoingEdges('presence', 'located_at').map(e => e.target)).toEqual(['town']);
+    // One mortal, stood with: nothing to choose, so the rail shows no row.
+    expect(readStanding({ graph: g, ascendantId: 'god', godProgression: { rung: 0 } })).toBeNull();
+    // A second held mortal makes it a choice.
+    g.addNode({ id: 'second', type: 'actor', name: 'Orsa', properties: { actorType: 'individual' } });
+    g.addEdge({ id: 'th2', source: 'god', target: 'second', type: 'thread', properties: {} });
+    expect(readStanding({ graph: g, ascendantId: 'god', godProgression: { rung: 0 } })?.choices.map(c => [c.name, c.standing])).toEqual([['Mirael', true], ['Orsa', false]]);
+    expect(standWith(g, 'god', null, 7)).toBe(true);
+    expect(stoodWithId(g, 'god')).toBeNull();
+    expect(readStanding({ graph: g, ascendantId: 'god', godProgression: { rung: 0 } })?.withId).toBeNull();
+  });
+
+  it('no longer stands with a mortal who is not held', () => {
+    const g = bondWorld();
+    standWith(g, 'god', 'first', 1);
+    expect(stoodWithId(g, 'god')).toBeNull();
   });
 
   it('leaves a walking presence and an unplaced mortal alone', () => {

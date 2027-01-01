@@ -18,6 +18,7 @@ import { BASE_EDGE_TRAVERSAL_COST } from '../types/movement';
 import { getTerrainTax } from '../data/movement-content';
 import { hexKeyFromCoord } from '../lib/hexKey';
 import { abandonTownWalk } from './placeUnveiling';
+import { standWith } from './godsCircle';
 
 /**
  * Resolve the avatar node ID from an ascendant ID.
@@ -110,13 +111,16 @@ export function moveAvatarToHex(
     currentTick,
   );
 
+  // A walk the player orders ends standing with a mortal; the caller that walks *to* her sets it again.
+  standWith(graph, ascendantId, null, currentTick);
+
   // 2026-12-17: setting out breaks off a walk through a town that is not done.
   abandonTownWalk(graph, avatarId, currentTick);
 
   // Store on avatar node
   const avatar = graph.getNode(avatarId)!;
   graph.updateNode(avatarId, {
-    properties: { ...avatar.properties, movementState },
+    properties: { ...avatar.properties, movementState, walkOrderedAtTick: currentTick },
   });
 
   return true;

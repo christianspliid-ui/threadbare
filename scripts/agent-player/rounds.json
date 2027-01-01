@@ -960,6 +960,65 @@
           ]
         }
       ]
+    },
+    {
+      "round": 21,
+      "date": "2027-01-01",
+      "build": "The god stands with one mortal, the days cards cost add up beside the Doom, seven fixes from round 20",
+      "commit": "2dc6954",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe",
+          "reached": "Early summer of year 1 with Ondra and Elund, about five stories, Legend 4/20, 25 days left; ended by a crash",
+          "best": "Tell Me First: the card Nine Years of Suppers and the story were about the same thing.",
+          "worst": "Pressing Needs you, the one thing the screen asked for, opened the error screen and Restore did nothing four times.",
+          "wouldQuit": "The crash in summer; before it, the first map with Needs you lit and nothing explained.",
+          "findings": [
+            "Could say the goal: 20 of 20 before the Doom",
+            "Everything done on the map was answering a yellow prompt, never her own idea: the map is a waiting room",
+            "Walk there appeared to do nothing",
+            "A crash on Needs you with a gift and a story waiting, not reproduced",
+            "A red Scar line under a story that says Won reads as a contradiction",
+            "Elund's binding scene reads as a template: the faction, a rival faction",
+            "Pronouns wobble: Ondra is she in stories and they in two lines"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Thorne and Watar, about seven stories, none lost, Legend 5/20, Dominion 4/12, 18 days left",
+          "best": "The Men Who Paid: an earlier choice walked back in, 37 raised to 95 with two cards he could reason about, and a loose end left.",
+          "worst": "Watar's rite: paid 6 for 52 to 88 and was told the hand leaned nowhere; could not tell whether he had won.",
+          "wouldQuit": "None; nearest the pile of essence pools with no word on what each is for.",
+          "findings": [
+            "Never lost: two cards put every roll at 88 to 95 and essence refilled to near its cap between stories",
+            "Borrowed Time is the best card in almost every hand and free; saw the days it cost beside the Doom and did not feel them",
+            "Claimed three places and tended one because hex marks told him to; never used Move or the other map cards: no mark, no reason given",
+            "Does not know whether one bar or four wins, or what the Doom does at zero",
+            "Needs you showed only its tooltip and the gift it named was never found",
+            "A map cast at Perilous says a card or two can turn it, and no cards are offered",
+            "Thorne is drawn and described as a smith and tested as a thief"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe-yes",
+          "reached": "Summer of year 1 with Mirael and Hedor, seven stories, one lost at 83 in 100, Legend 5/20, 21 days left",
+          "best": "The Drain Sealed: the mark she chose on the wax tablet came back two stories later with a claw.",
+          "worst": "Six one-button screens in a row (three gifts, two memory pictures, the naming) that told her nothing she used.",
+          "wouldQuit": "About minute four, on the second memory picture right after a lost story.",
+          "findings": [
+            "No real decision: the best card is the biggest plus, essence never runs low",
+            "Played Thunderclap every time; the notice price never did anything",
+            "Walk there did nothing on two clicks",
+            "The aftermath panel shifts up a moment after it appears, so the first click on Continue misses",
+            "A culture line about closing a sick quarter in a tavern story about a robbed merchant",
+            "Two bind candidates share a portrait and a trouble text",
+            "Learned the goal only from the Mandate hover at the very end"
+          ]
+        }
+      ]
     }
   ]
 }

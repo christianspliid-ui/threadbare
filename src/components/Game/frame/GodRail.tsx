@@ -34,6 +34,7 @@ export interface GodRailProps {
   opening: AscendantBarProps['opening'];
   handleCenterOnHex: NonNullable<AscendantBarProps['onCenterOnSeat']>;
   handleAvatarMoveClick: NonNullable<AscendantBarProps['onMove']>;
+  handleStandWith?: AscendantBarProps['onStandWith'];
   handleScryWithMutex: NonNullable<AscendantBarProps['onInvestiture']>;
   /** Open one Codex entry; false when the Codex has no such entry (GameView's `openCodexSheet`). */
   openCodexEntry?: (entryId: string) => boolean | void;
@@ -55,6 +56,7 @@ export function GodRail({
   opening,
   handleCenterOnHex,
   handleAvatarMoveClick,
+  handleStandWith,
   handleScryWithMutex,
   openCodexEntry,
   handRest = null,
@@ -89,6 +91,7 @@ export function GodRail({
       opening={opening}
       onCenterOnSeat={handleCenterOnHex}
       onMove={handleAvatarMoveClick}
+      onStandWith={handleStandWith}
       onInvestiture={handleScryWithMutex}
       onReleaseControl={(effectId) =>
         // Queue a voluntary release; phaseControlEffects lapses it next tick (THR-613 §3.4).

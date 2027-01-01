@@ -8,7 +8,7 @@
 // GET /wait?ms=          wait (max 8000)
 // Every action answers with the path of a fresh screenshot taken after it.
 import http from 'node:http';
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const [port, startUrl, outDir] = process.argv.slice(2);
@@ -19,7 +19,11 @@ mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
+// Errors go to a file as they happen: a round's crash (round 21, "Needs you") could not be traced
+// because they lived only in this process.
+const logError = (kind, text) => { errors.push(text); try { appendFileSync(`${outDir}/errors.log`, `[shot ${n}] ${kind}: ${text}\n`); } catch { /* the round goes on */ } };
+page.on('pageerror', (e) => logError('pageerror', e.stack || e.message));
+page.on('console', (m) => { if (m.type() === 'error') logError('console', m.text().slice(0, 2000)); });
 await page.goto(startUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
 let n = 0;
 const shot = async () => {

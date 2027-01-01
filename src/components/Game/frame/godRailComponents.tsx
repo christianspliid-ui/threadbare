@@ -6,6 +6,7 @@
  * …>`, so a section listed without a body is a type error (Law 58). Adding a row: one
  * entry there, one body here, its data in `engine/views/godRail.ts`.
  */
+import { GODS_CIRCLE_MARK, STANDS_WITH_HOVER, STANDS_WITH_NAME } from '../../../engine/godsCircle';
 import { useSyncExternalStore, type ReactElement } from 'react';
 import type { GameState } from '../../../types/gameState';
 import { godRailSectionIcon, type GodRailSectionId } from '../../../data/frame-registry';
@@ -53,11 +54,12 @@ export interface GodRailBag {
   onOpenCodex?: (filter?: CodexRunStateFilter) => void;
   onOpenAttachment?: (templateNodeId: string) => void;
   onCenterOnSeat?: (locationId: string) => void;
+  onStandWith?: (actorId: string) => void;
 }
 
-function IdentityBody({ vm, onOpenSheet }: GodRailBag): ReactElement | null {
+function IdentityBody({ vm, onOpenSheet, onStandWith }: GodRailBag): ReactElement | null {
   if (!vm.identity) return null;
-  const { view, quintessence, first } = vm.identity;
+  const { view, quintessence, first, stand } = vm.identity;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
       <IdentityStrip identity={view} quintessence={quintessence} treatment="breathe" onOpen={onOpenSheet} />
@@ -76,6 +78,38 @@ function IdentityBody({ vm, onOpenSheet }: GodRailBag): ReactElement | null {
           ) : (
             <EntityLink id={first.id} name={first.name} entityRef={{ kind: 'agent', id: first.id }} />
           )}
+        </div>
+      )}
+      {/* Whom the god stands with: the circle's mark, then each held mortal. The one stood with is gold;
+          a press on another walks the presence to them. Words are in the hovers. */}
+      {stand && (
+        <div data-testid="god-rail-stands-with" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-1)', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
+          <Tooltip label={STANDS_WITH_NAME} desc={stand.withId ? STANDS_WITH_HOVER.standing.split('{name}').join(stand.choices.find(c => c.standing)?.name ?? '') : STANDS_WITH_HOVER.nobody} focusable={false}>
+            <span aria-label={STANDS_WITH_NAME} style={{ color: stand.withId ? 'var(--veil-gold)' : 'inherit', cursor: 'help' }}>{GODS_CIRCLE_MARK}</span>
+          </Tooltip>
+          {stand.choices.map(choice => (
+            <Tooltip key={choice.id} label={choice.standing ? STANDS_WITH_NAME : choice.name} desc={(choice.standing ? STANDS_WITH_HOVER.standing : STANDS_WITH_HOVER.other).split('{name}').join(choice.name)}>
+              <button
+                className="focus-ring"
+                data-testid="god-rail-stand-with"
+                data-standing={choice.standing ? 'true' : 'false'}
+                aria-pressed={choice.standing}
+                disabled={!onStandWith || choice.standing}
+                onClick={() => onStandWith?.(choice.id)}
+                style={{
+                  padding: '1px 8px',
+                  borderRadius: 999,
+                  border: `1px solid ${choice.standing ? 'var(--veil-gold)' : 'var(--border-subtle, rgba(255,255,255,0.18))'}`,
+                  background: 'transparent',
+                  color: choice.standing ? 'var(--veil-gold)' : 'var(--text-secondary)',
+                  fontSize: 'var(--text-xs)',
+                  cursor: choice.standing ? 'default' : 'pointer',
+                }}
+              >
+                {choice.name}
+              </button>
+            </Tooltip>
+          ))}
         </div>
       )}
     </div>
