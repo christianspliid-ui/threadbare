@@ -44,6 +44,27 @@ export const ARCHETYPE_PORTRAITS: Record<ArchetypeId, string | null> = {
 };
 
 /**
+ * Who each archetype's portrait shows. A person made with an archetype is drawn with its
+ * portrait, so the prose takes its pronouns from the same picture: agent round 21 met a
+ * bearded man called "they" in every line beside a First called "she". An archetype whose
+ * picture does not say (a veiled face, a robed elder) is left out and reads they/them.
+ */
+export const PORTRAIT_GENDER_FOLLOWS_THE_PICTURE: boolean = true;
+export const ARCHETYPE_PORTRAIT_GENDER: Readonly<Partial<Record<ArchetypeId, 'female' | 'male'>>> = {
+  tragic_hero: 'male', trickster: 'male', brooding_warrior: 'male', coming_of_age: 'male',
+  fallen_noble: 'male', schemer: 'male', wanderer: 'male', folk_hero: 'male',
+  reluctant_king: 'male', oathkeeper: 'male', kingmaker: 'male', maker: 'male', noble_savage: 'male',
+  seeker: 'female', doomed_innocent: 'female',
+};
+
+/** `{ gender }` to spread into a new person's properties, or nothing when the picture does not say. */
+export function genderForArchetype(archetypeId: string | undefined | null): { gender?: 'female' | 'male' } {
+  if (!PORTRAIT_GENDER_FOLLOWS_THE_PICTURE || !archetypeId) return {};
+  const gender = ARCHETYPE_PORTRAIT_GENDER[archetypeId as ArchetypeId];
+  return gender ? { gender } : {};
+}
+
+/**
  * THR-1554 — one pre-baked portrait per monster family, keyed by
  * `monsterState.family`, so every elite of a family shares its look.
  * A family with no entry (or null) falls back to the generic `monster`

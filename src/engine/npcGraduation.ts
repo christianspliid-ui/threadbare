@@ -10,6 +10,7 @@
  *      Fail-soft (no-op on missing nodes/legacy nodes), Inspectability (NpcGraduatedEvent).
  */
 
+import { genderForArchetype } from '../data/portrait-assets';
 import type { WorldGraph } from './graph';
 import type { GameState } from '../types/gameState';
 import { NPC_CONSTANTS, NPC_ROLE_REACH_MAP } from '../types/npc';
@@ -278,6 +279,7 @@ export function hydrateToTier(
   if (targetTier === 'notable' || targetTier === 'spotlight') {
     if (typeof node.properties.narrativeArchetype !== 'string') {
       updates.narrativeArchetype = pickNarrativeArchetypeId(rng);
+      if (typeof node.properties.gender !== 'string') Object.assign(updates, genderForArchetype(updates.narrativeArchetype as string));
     }
 
     if (!node.properties.axiologicalProfile) {
