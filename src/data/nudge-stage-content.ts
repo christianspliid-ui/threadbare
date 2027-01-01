@@ -547,6 +547,8 @@ export interface LastStepAnswerSource {
   choiceDecided?: boolean;
   /** THR-2180 — "It looked Fated, but fate rolled against it.", when a good-odds step missed. */
   oddsMissedLine?: string;
+  /** "It was Fated, so it played out without stopping you.", when the step went out on the Fated fuse untouched. */
+  playedAloneLine?: string;
   /** The step's frozen card lines; a swing sentence (`CARD_SWING_LINES`) leads them when the cards decided it. */
   cardLines?: readonly string[];
   /** What the cards did to a choice the mortal made themselves (`CARD_SWAY_LINES`). */
@@ -573,6 +575,7 @@ export function lastStepAnswer(
     .replace('{n}', String(current))
     .replace('{word}', previous.outcomeWord)
     + (choice ? CHAPTER_LAST_STEP_CHOICE_SUFFIX.replace('{choice}', `${choice}.`) : '')
+    + (previous.playedAloneLine ? ` ${previous.playedAloneLine}` : '')
     + (previous.oddsMissedLine ? ` ${previous.oddsMissedLine}` : '');
   // The stage model writes a bare 'Succeeded' / 'Failed' when a step authored no
   // afterimage; the line already says how it went, so the frozen narrative reads instead.

@@ -335,6 +335,8 @@ export interface EncounterStageHistoryModel {
    * reader (last-step answer, step-navigator replay) uses this one field.
    */
   oddsMissedLine?: string;
+  /** The step played out alone on the Fated fuse, with no hand from the god (`FATED_FUSE_PLAYED_ALONE_LINE`). */
+  playedAloneLine?: string;
   /**
    * THR-2187 — what the god's played cards did on this step, frozen at the roll
    * ("<card name> — <band line>"). Rendered under the afterimage; the Ledger
