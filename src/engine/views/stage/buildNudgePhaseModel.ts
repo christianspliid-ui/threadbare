@@ -31,7 +31,7 @@
 import { repertoireContextOf } from '../../cardDeck';
 import { cardDisplayTitle } from '../../../data/nudge-card-library';
 import { pointsBelowFloor } from '../../scaledForecast';
-import { cardOddsScaleFor, cardTakesSlot, heldStoryDifficultyRise, stepPlayLimitFor } from '../../godsHandWeight';
+import { cardOddsScaleFor, cardTakesSlot, cardTakesStep, heldStoryDifficultyRise, stepPlayLimitFor } from '../../godsHandWeight';
 import { CIRCLE_HAND_SCALE, CIRCLE_SHOWS_WHAT_IS_MISSED, circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
 import { openingColorationReach } from '../../openingColoration';
@@ -830,6 +830,7 @@ export function buildNudgePhaseModel(
       ...(leanLabel ? { leanLabel } : {}),
       ...(stakeTag ? { stakeTag } : {}),
       ...(cardTakesSlot(nudge) ? { takesSlot: true as const } : {}),
+      ...(cardTakesStep(nudge, card.job) ? { takesStep: true as const } : {}),
     };
     return resultLine ? { ...marked, resultLine } : marked;
   };

@@ -145,3 +145,13 @@ export const HELD_FLOOR_LIFTS_EVERY_STORY: boolean = true;
  * @range 0–4
  */
 export const STEP_PLAY_LIMIT: number = 2;
+
+/**
+ * A card that trades something (a `TRADE_JOBS` job: wear, notice, Doom, all or nothing)
+ * takes every slot of its step: it is played with free cards only. `false` lets it sit
+ * beside a priced card again.
+ * Written 2027-01-01: agent rounds 21 to 23, "every scene is solved the same way". A trade
+ * and a priced card always fitted the two slots, so the pair was always right and the
+ * trade's price rode along on a step already won.
+ */
+export const TRADE_TAKES_THE_STEP: boolean = true;

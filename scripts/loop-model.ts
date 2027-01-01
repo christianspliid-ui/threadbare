@@ -87,7 +87,9 @@ export const MEASURED = {
   dominionFocused: 12,
   /** Held mortals lost in an age, the standard player above (binds from the game's offers): 8 of 34 over twelve worlds on 2026-12-31 with every held story lifted to the floor (`HELD_FLOOR_LIFTS_EVERY_STORY`); 15 of 27 before it, where the mortal bound from an offer was lost in twelve of twelve. The 12 of 36 read earlier that day held three mortals from day 0 (`--bound 2`), which no person can. */
   // 2027-01-01: 9 of 35 (First 1) with summer to winter harder and held ground at 0.2; it had drifted to 4 of 35 before that.
-  mortalsLostShare: 9 / 35,
+  // 2027-01-01, a trade is played alone (`TRADE_TAKES_THE_STEP`): 21 of 71 over 24 worlds (13 of 35, then 8 of 36), and the model
+  // player changed with it: it takes the best trade when that lifts more than its priced cards. Careful (`--trades sense`) 5 of 35, keen 8 of 31.
+  mortalsLostShare: 21 / 71,
   /** Share of rolls with cards played that the cards turned: 17/52, 14/42, 14/49. */
   cardsTurnedShare: 0.31,
   /** Pools' fill at the end of spring, summer, autumn and the age: 0.23, 0.33, 0.43, 0.53. */

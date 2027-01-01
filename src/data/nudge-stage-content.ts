@@ -321,6 +321,9 @@ export const NUDGE_FACTOR_KIND_TAGS: Readonly<Record<'for' | 'against', string>>
  * player stage — the other codes are withheld (ruling 4) and read in the
  * designer view, where the full lexicon is still wanted.
  */
+/** 2027-01-01 — said on a card held back because a trade fills the step (`TRADE_TAKES_THE_STEP`). */
+export const NUDGE_TRADE_ALONE_REASON = 'A trade is played alone.';
+
 export const NUDGE_BLOCKED_REASONS: Readonly<Record<NudgeBlockedCode, string>> = {
   essence_unavailable: 'Not enough essence',
   sphere_locked: 'Sphere beyond your reach',

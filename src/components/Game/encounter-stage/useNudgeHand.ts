@@ -20,7 +20,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { oddsCardAtCeiling } from '../../../engine/encounters/oddsCardAtCeiling';
 import { forecastAction } from '../../../engine/resolutionService';
 import { forecastActionAtScale } from '../../../engine/scaledForecast';
-import { FORECAST_TIER_WORDS, NUDGE_BLOCKED_REASONS } from '../../../data/nudge-stage-content';
+import { cardSlotCost } from '../../../engine/godsHandWeight';
+import { FORECAST_TIER_WORDS, NUDGE_BLOCKED_REASONS, NUDGE_TRADE_ALONE_REASON } from '../../../data/nudge-stage-content';
 import type {
   EncounterStageForecastModel,
   EncounterStageNudgeCardModel,
@@ -217,8 +218,9 @@ export function useNudgeHand(
     setSelectedIds((prev) => {
       if (prev.includes(nudgeId)) return prev.filter((id) => id !== nudgeId);
       const limit = phase?.playLimit;
-      const takes = (id: string) => cardsById.get(id)?.takesSlot === true;
-      if (limit !== undefined && takes(nudgeId) && prev.filter(takes).length >= limit) return prev;
+      const cost = (id: string) => cardSlotCost(cardsById.get(id), limit);
+      const used = prev.reduce((sum, id) => sum + cost(id), 0);
+      if (limit !== undefined && cost(nudgeId) > 0 && used + cost(nudgeId) > limit) return prev;
       return [...prev, nudgeId];
     });
   }, [phase, cardsById]);
@@ -241,8 +243,9 @@ export function useNudgeHand(
   }, [phase, selectedIds]);
 
   const playLimit = phase?.playLimit;
-  const slotsUsed = selectedIds.filter((id) => cardsById.get(id)?.takesSlot).length;
+  const slotsUsed = selectedIds.reduce((sum, id) => sum + cardSlotCost(cardsById.get(id), playLimit), 0);
   const slotsFull = playLimit !== undefined && slotsUsed >= playLimit;
+  const tradeStaged = selectedIds.some((id) => cardsById.get(id)?.takesStep);
 
   const cards = useMemo((): NudgeHandCard[] => {
     const source = phase?.cards ?? [];
@@ -280,14 +283,19 @@ export function useNudgeHand(
         };
       }
       // 2026-12-29 — the step's slots are full: a third priced card waits until one is taken back.
-      if (slotsFull && !selected && card.takesSlot && card.state !== 'dimmed') {
+      // 2027-01-01 — a trade fills the step: it waits while any priced card is staged, and
+      // priced cards wait while it is.
+      const slotCost = cardSlotCost(card, playLimit);
+      const noRoom = playLimit !== undefined && slotCost > 0 && slotsUsed + slotCost > playLimit;
+      if ((slotsFull || noRoom) && !selected && slotCost > 0 && card.state !== 'dimmed') {
+        const alone = card.takesStep || tradeStaged;
         return {
           ...card,
           selected,
           interactive: false,
           state: 'dimmed' as const,
           blockedCode: 'play_limit' as const,
-          blockedReason: NUDGE_BLOCKED_REASONS.play_limit,
+          blockedReason: alone ? NUDGE_TRADE_ALONE_REASON : NUDGE_BLOCKED_REASONS.play_limit,
         };
       }
       const blocked = card.state === 'dimmed' || !affordable;
@@ -308,7 +316,7 @@ export function useNudgeHand(
           : { shortSphere: card.payingSphere }),
       };
     });
-  }, [phase, selectedIds, remainingEssence, budget, payers, forecast.probability, slotsFull]);
+  }, [phase, selectedIds, remainingEssence, budget, payers, forecast.probability, slotsFull, slotsUsed, tradeStaged, playLimit]);
 
   return {
     cards,
