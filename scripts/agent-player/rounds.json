@@ -13,7 +13,12 @@
           "best": "The Comet at the Turning (\"What does the god do with a world it has set loose?\").",
           "worst": "First scene lost after playing a Mercy card; the ending read as a ledger and the prose was behind \"re-read the steps\".",
           "wouldQuit": "A scene lost with no ending prose and \"your cards were on another step, not this one\".",
-          "findings": ["Cards offered at step 1 applied to a step never shown", "Odds label FATED has no place on the scale", "Left rail (12 pools, Mandate, Doom, Rivals) ignored and intimidating", "\"Waiting for you\" dropdown covers the scene title"]
+          "findings": [
+            "Cards offered at step 1 applied to a step never shown",
+            "Odds label FATED has no place on the scale",
+            "Left rail (12 pools, Mandate, Doom, Rivals) ignored and intimidating",
+            "\"Waiting for you\" dropdown covers the scene title"
+          ]
         },
         {
           "persona": "veteran",
@@ -22,7 +27,12 @@
           "best": "The Cooper's Pawned Box: cards that were things in the fiction and a loss with a face.",
           "worst": "\"Road of Trials\" filler beat arriving while broke and Doom winning.",
           "wouldQuit": "Autumn: Mind 0 of 45, every card unaffordable, \"Doom lands first\" and no lever visible.",
-          "findings": ["Lost four \"Favorable\" rolls in a row and stopped trusting the label; never saw a number", "Only one real consequence seen; other hooks never returned", "Second mortal doubled Mind upkeep with no warning and had no scenes of her own", "World handsome but thin; people pages generic"]
+          "findings": [
+            "Lost four \"Favorable\" rolls in a row and stopped trusting the label; never saw a number",
+            "Only one real consequence seen; other hooks never returned",
+            "Second mortal doubled Mind upkeep with no warning and had no scenes of her own",
+            "World handsome but thin; people pages generic"
+          ]
         },
         {
           "persona": "skimmer",
@@ -31,7 +41,12 @@
           "best": "The Hired Knives with \"An earlier choice comes due\": the one time a card choice visibly caused a later scene.",
           "worst": "The Hostage Exchange, Favorable at both steps, lost badly after staying silent: \"a coin flip I was not part of\".",
           "wouldQuit": "Third scene in a row with the same panel, portrait and card names; staying silent won as often as playing cards.",
-          "findings": ["Own cards greyed in every scene, never used", "Mandate went to \"Doom lands first\" with no idea why", "A gift waited behind \"after this\" for about five scenes", "Never looked at the map"]
+          "findings": [
+            "Own cards greyed in every scene, never used",
+            "Mandate went to \"Doom lands first\" with no idea why",
+            "A gift waited behind \"after this\" for about five scenes",
+            "Never looked at the map"
+          ]
         }
       ]
     },
@@ -47,7 +62,12 @@
           "best": "Choosing Seren and her first three chapters (the friend's debt, the refugees, the mill loft).",
           "worst": "Consecrate the Ground lost with \"your cards were on another step\" after paying essence, then an empty Divine Court.",
           "wouldQuit": "Same as worst, at about the 62nd action.",
-          "findings": ["Two-step scenes still open already at step 2", "\"Won, at a price\" never says what the consequence is", "Same three cards three scenes running; scenes arrive back to back", "Goal asks for followers with no visible way to gain one"]
+          "findings": [
+            "Two-step scenes still open already at step 2",
+            "\"Won, at a price\" never says what the consequence is",
+            "Same three cards three scenes running; scenes arrive back to back",
+            "Goal asks for followers with no visible way to gain one"
+          ]
         },
         {
           "persona": "veteran",
@@ -56,7 +76,12 @@
           "best": "The Spy in the Guildhall aftermath receipt (bond, boons, path); the Doom clock tooltip; the Codex.",
           "worst": "Every card cost Mind, so seven of eight pools sat full and the sphere screen felt meaningless.",
           "wouldQuit": null,
-          "findings": ["Wants numbers one hover away: odds, skill rung, boon size, upkeep", "A step resolved without showing a hand; result cut mid-sentence", "Same sentence in three chapters", "Late chapters chain while already Fated with no cards"]
+          "findings": [
+            "Wants numbers one hover away: odds, skill rung, boon size, upkeep",
+            "A step resolved without showing a hand; result cut mid-sentence",
+            "Same sentence in three chapters",
+            "Late chapters chain while already Fated with no cards"
+          ]
         },
         {
           "persona": "skimmer",
@@ -65,7 +90,12 @@
           "best": "The Cooper's Box and the spy hunt; \"Your cards turned it: without them it was lost\".",
           "worst": "A \"Won\" chapter never played, then jargon, then the map.",
           "wouldQuit": null,
-          "findings": ["Wants one line on how winning a chapter feeds the god's goal", "A dream choice popped up before the step result", "Doom, Rivals, Trouble and Needs you all appear at once after the Seat", "\"Fate chose alone, and well\" over an outcome that read like a loss"]
+          "findings": [
+            "Wants one line on how winning a chapter feeds the god's goal",
+            "A dream choice popped up before the step result",
+            "Doom, Rivals, Trouble and Needs you all appear at once after the Seat",
+            "\"Fate chose alone, and well\" over an outcome that read like a loss"
+          ]
         }
       ]
     },
@@ -82,7 +112,12 @@
           "best": "\"One Body Short\": the count comes out one short, a survivor won't talk, and Stir Memory fit the scene.",
           "worst": "The full map screen arriving with eight essence numbers, side panels and a new \"New beside the map\" note every few minutes.",
           "wouldQuit": null,
-          "findings": ["A waiting chapter sent her back to the map to hunt for it under Waiting or Needs you", "\"Let the world turn\" after every played step felt like an extra step", "Card cost tags kept changing sphere between looks", "Never knew how close the Mandate was to done"]
+          "findings": [
+            "A waiting chapter sent her back to the map to hunt for it under Waiting or Needs you",
+            "\"Let the world turn\" after every played step felt like an extra step",
+            "Card cost tags kept changing sphere between looks",
+            "Never knew how close the Mandate was to done"
+          ]
         },
         {
           "persona": "veteran",
@@ -91,7 +126,12 @@
           "best": "The odds hover (\"wins about six times in seven\") and the Doom clock's hover: concrete rules to plan around.",
           "worst": "The first result screen: Lost, \"the work on Heart failed\", \"Heart grew to a new tier\", a boon and \"Mandate raised\" stacked with no hovers.",
           "wouldQuit": "Close at the result screens and vague road choices, about actions 25 to 45.",
-          "findings": ["\"Fate: fell in a fight\" on a sheet beside Thorne's next roads while he lived", "Mandate and skill rungs rise with no number or target", "Clicking Rivals or Investiture opened a vision or the naming screen instead", "\"Thorne faced it alone\" after two cards were played on the scene"]
+          "findings": [
+            "\"Fate: fell in a fight\" on a sheet beside Thorne's next roads while he lived",
+            "Mandate and skill rungs rise with no number or target",
+            "Clicking Rivals or Investiture opened a vision or the naming screen instead",
+            "\"Thorne faced it alone\" after two cards were played on the scene"
+          ]
         },
         {
           "persona": "skimmer",
@@ -100,7 +140,12 @@
           "best": "The Hired Knives: a rival sent killers because her heavy hand had been seen, an earlier choice coming back as story.",
           "worst": "The Raise Monument: three waits, half-hidden cards, and \"Lost\" over three green Boon rows.",
           "wouldQuit": "The second scene, about 8 to 10 minutes in.",
-          "findings": ["A loss with mostly green rows did not feel like losing", "The card row collapses to \"See your N cards\"", "Clicking a road or Rivals opened a cutscene or a scene instead", "The Third Watch's mystery noise ends in one flat line"]
+          "findings": [
+            "A loss with mostly green rows did not feel like losing",
+            "The card row collapses to \"See your N cards\"",
+            "Clicking a road or Rivals opened a cutscene or a scene instead",
+            "The Third Watch's mystery noise ends in one flat line"
+          ]
         }
       ]
     },
@@ -117,7 +162,12 @@
           "best": "Ondra's frost warning: \"Nobody thanks her. The frost comes, as she said.\" Then Whaiwhau's burning bridge.",
           "worst": "The first full map screen: eight pools, Mandate, Threads, Needs you, Doom, Rivals, Trouble and the map at once.",
           "wouldQuit": "At the first full map screen, and again when Mind ran low with no warning.",
-          "findings": ["\"Your cards did not move them\" and then \"your cards turned it\" on the same scene", "The Play button moved after picking cards, so the click missed; the card row needs scrolling", "Cards greyed \"Not enough Mind\" with no warning of overspending", "An emergence dilemma about a stranger with three of four choices greyed"]
+          "findings": [
+            "\"Your cards did not move them\" and then \"your cards turned it\" on the same scene",
+            "The Play button moved after picking cards, so the click missed; the card row needs scrolling",
+            "Cards greyed \"Not enough Mind\" with no warning of overspending",
+            "An emergence dilemma about a stranger with three of four choices greyed"
+          ]
         },
         {
           "persona": "veteran",
@@ -126,7 +176,12 @@
           "best": "The Beast Hunt aftermath: \"Your cards turned this. Without them it was lost.\", with exact stat changes; the bread card returning.",
           "worst": "Wellspring, First Devotion and Move: a target refused with no reason, and a scene popping up mid-targeting that took the click and dropped the armed card.",
           "wouldQuit": null,
-          "findings": ["Card prices name spheres with no pool in the sidebar (Chaos, Order, Darkness, Light)", "No distance to the Mandate's goal or size of a Doom push", "A paid lean's road vanished from the list", "Thorne's skill hover calls him \"she\""]
+          "findings": [
+            "Card prices name spheres with no pool in the sidebar (Chaos, Order, Darkness, Light)",
+            "No distance to the Mandate's goal or size of a Doom push",
+            "A paid lean's road vanished from the list",
+            "Thorne's skill hover calls him \"she\""
+          ]
         },
         {
           "persona": "skimmer",
@@ -135,7 +190,12 @@
           "best": "The Men Who Paid: the paymaster names the sister's street and the Heel of Bread card brings back the opening's bread.",
           "worst": "The run of generic Journey visions (\"Another step on the long road\", \"There is no wrong answer\").",
           "wouldQuit": "Around the third generic Journey vision, about 20 minutes in, after the sister thread went quiet.",
-          "findings": ["Step 2 opens Doomed and two free cards make it Fated, so the warning stops meaning anything", "A loss cost a little reputation and still gave three boons", "\"Won, at a price\" with only boon rows", "The sister and paymaster thread never came back"]
+          "findings": [
+            "Step 2 opens Doomed and two free cards make it Fated, so the warning stops meaning anything",
+            "A loss cost a little reputation and still gave three boons",
+            "\"Won, at a price\" with only boon rows",
+            "The sister and paymaster thread never came back"
+          ]
         }
       ]
     },
@@ -152,7 +212,12 @@
           "best": "Tell Me First: the headman brings a jug and offers a seat at his table; \"She has eaten alone for nine years.\" \"He left the jug, which she takes as a sign of something. She still eats alone.\"",
           "worst": "The first full map screen: pools, refill dots, cards whose price kept changing, threads, chronicle, rings on the map and several hints at once.",
           "wouldQuit": "Nearly at the first full map screen; bored at the lean list between chapters.",
-          "findings": ["The sidebar cards' price changed sphere (Mind, Spirit, Chaos, Force, Light, Entropy) with nothing done", "\"It looked Favorable, but fate rolled against it\" when she never saw it was favourable", "The origin grudge picture and the naming arrived mid-game with no frame", "The lean list (\"Spar with a Stranger\", \"Drill the Watch\") reads as chores"]
+          "findings": [
+            "The sidebar cards' price changed sphere (Mind, Spirit, Chaos, Force, Light, Entropy) with nothing done",
+            "\"It looked Favorable, but fate rolled against it\" when she never saw it was favourable",
+            "The origin grudge picture and the naming arrived mid-game with no frame",
+            "The lean list (\"Spar with a Stranger\", \"Drill the Watch\") reads as chores"
+          ]
         },
         {
           "persona": "veteran",
@@ -161,7 +226,13 @@
           "best": "The Ledger by Lamplight: three cards stacked to Fated, each card got its own line of story, then a fresh hand for step two and a win.",
           "worst": "Trouble 3: an emergence dilemma about a stranger with three of four choices greyed out, like a debug screen.",
           "wouldQuit": null,
-          "findings": ["Twelve essence pools by the third story with no word why", "Paid a card, then \"Your cards did not move them\"", "\"Fits the voice behind the general.\" opened several chapters as a bare fragment", "The Skoto quarrel line repeated word for word in two towns", "Wants the odds as a percent and what each card adds"]
+          "findings": [
+            "Twelve essence pools by the third story with no word why",
+            "Paid a card, then \"Your cards did not move them\"",
+            "\"Fits the voice behind the general.\" opened several chapters as a bare fragment",
+            "The Skoto quarrel line repeated word for word in two towns",
+            "Wants the odds as a percent and what each card adds"
+          ]
         },
         {
           "persona": "skimmer",
@@ -170,7 +241,12 @@
           "best": "Word from the Wall: Recall the Third Night and Steady the Stylus matched the story, and \"your cards were behind it\".",
           "worst": "Every chapter opening: eleven pools, a wall of tags, seven cards with tiny pies, three legends; then lost on good odds.",
           "wouldQuit": "At the second chapter, the ring fight, lost on Favorable while staring at eleven pools.",
-          "findings": ["Lost twice on Favorable and felt the cards were pointless", "\"Mirael thinks less of Mirael now\" in the ring fight's aftermath", "A lost claim followed at once by \"A long work comes to its hour\" for the same claim", "A loss still paid a Mandate boon"]
+          "findings": [
+            "Lost twice on Favorable and felt the cards were pointless",
+            "\"Mirael thinks less of Mirael now\" in the ring fight's aftermath",
+            "A lost claim followed at once by \"A long work comes to its hour\" for the same claim",
+            "A loss still paid a Mandate boon"
+          ]
         }
       ]
     },
@@ -187,7 +263,12 @@
           "best": "The Low Field: the frost warning and the headman's offer came back as a barn in a flood field; \"Somebody kept a place for her at it... now it shows.\"",
           "worst": "Read the Threads: a wall of empire names and the Singularity, Mandate and Chronicle in one sentence, right after falling for Ondra.",
           "wouldQuit": "Nearly at the history page after the opening.",
-          "findings": ["\"Ondra's deed raised your Mandate far\" while the bar did not move", "A vision or memory scene grabbed the screen when she clicked Ledger or Needs you", "A result screen for a step she never saw, played while she was in a vision", "The scene said Lost while the map tag said wavered"]
+          "findings": [
+            "\"Ondra's deed raised your Mandate far\" while the bar did not move",
+            "A vision or memory scene grabbed the screen when she clicked Ledger or Needs you",
+            "A result screen for a step she never saw, played while she was in a vision",
+            "The scene said Lost while the map tag said wavered"
+          ]
         },
         {
           "persona": "veteran",
@@ -196,7 +277,13 @@
           "best": "The card hand in a chapter: odds bands on hover, Floor and No disaster on the cards, and The Men Who Paid calling back the bolt he restored.",
           "worst": "A run of Journey visions with no visible effect while essence sat full and the Mandate stuck at 7% beside \"Doom lands first\".",
           "wouldQuit": "At the third Journey vision in a row, summer of year 1.",
-          "findings": ["No number for how near the Doom is", "Fated, the best odds, is grey while Favorable is green", "A held wellspring was contested and desecrated off screen with no warning", "Tutorial hovers call Thorne \"she\"", "\"Until now you have only watched\" after four scenes of played cards"]
+          "findings": [
+            "No number for how near the Doom is",
+            "Fated, the best odds, is grey while Favorable is green",
+            "A held wellspring was contested and desecrated off screen with no warning",
+            "Tutorial hovers call Thorne \"she\"",
+            "\"Until now you have only watched\" after four scenes of played cards"
+          ]
         },
         {
           "persona": "skimmer",
@@ -205,7 +292,12 @@
           "best": "The Call: Mirael feels warmth with no fire near and knows someone is watching.",
           "worst": "Losing The Writ and The Story Got Here First back to back on Heart, her lowest reach, without seeing what the cards did.",
           "wouldQuit": "At the second loss in a row, about action 95; first near-quit at the history page.",
-          "findings": ["A green pie with four cards still broke", "A card won into the deck left \"Your cards\" unchanged", "Scenes kept testing her lowest reach", "Seven pools arriving one by one with no word why"]
+          "findings": [
+            "A green pie with four cards still broke",
+            "A card won into the deck left \"Your cards\" unchanged",
+            "Scenes kept testing her lowest reach",
+            "Seven pools arriving one by one with no word why"
+          ]
         }
       ]
     },
@@ -222,7 +314,13 @@
           "best": "Tell Me First: the headman climbs to her hut with a jug because of what she said at the feast; \"I'd buy the game for that scene.\"",
           "worst": "The start of summer: \"Doom lands first\", a vague journey vision and the Pressure Front box, three in a row she could not picture or act on.",
           "wouldQuit": "At the Gathering Forces box at the start of summer.",
-          "findings": ["The secret vision says \"a scroll in a ruin, or a dying stranger, or a pattern\" and never picks one", "\"Fits the voice in the wilderness.\" opened a chapter like a fallen label", "A line about an altar in a scene with no altar", "\"Your cards turned it\" followed at once by \"your cards did not move the choice\"", "Reward cards join the deck but never show under Your cards"]
+          "findings": [
+            "The secret vision says \"a scroll in a ruin, or a dying stranger, or a pattern\" and never picks one",
+            "\"Fits the voice in the wilderness.\" opened a chapter like a fallen label",
+            "A line about an altar in a scene with no altar",
+            "\"Your cards turned it\" followed at once by \"your cards did not move the choice\"",
+            "Reward cards join the deck but never show under Your cards"
+          ]
         },
         {
           "persona": "veteran",
@@ -231,7 +329,13 @@
           "best": "The Men Who Paid: caused by his own opening choice, a named enemy, and \"your cards turned it: without them it was lost\".",
           "worst": "Forge New Tools: his worst skill at one in ten, a callback that made no sense, and a loss that put his life at risk unwarned.",
           "wouldQuit": null,
-          "findings": ["No doom clock, though Borrowed Time is paid in doom", "Losing could end the mortal, but At stake named only Reputation", "\"A generation has passed\" on a forging scene in the same spring as the ruling", "Soft Landing guarantees the step while the dial still says one in four", "A clumsy saboteur is sent for as the Steadfast Builder"]
+          "findings": [
+            "No doom clock, though Borrowed Time is paid in doom",
+            "Losing could end the mortal, but At stake named only Reputation",
+            "\"A generation has passed\" on a forging scene in the same spring as the ruling",
+            "Soft Landing guarantees the step while the dial still says one in four",
+            "A clumsy saboteur is sent for as the Steadfast Builder"
+          ]
         },
         {
           "persona": "skimmer",
@@ -240,7 +344,13 @@
           "best": "The Men Who Paid: short, from the very first choice, and the cards turned it. \"That is the game the store page promised.\"",
           "worst": "The Stone's Judgement, right after the opening: a long page about a famous builder, not the saboteur he picked, and then a loss.",
           "wouldQuit": "At the Road of Trials vision at the start of summer, about 70 actions in.",
-          "findings": ["The first full chapter was about the wrong man", "Two pop-ups call Thorne \"she\"", "Pressed Walk and another scene took over", "Warned twice that another loss could end Thorne, then lost and nothing ended", "Grey for the best odds looks switched off"]
+          "findings": [
+            "The first full chapter was about the wrong man",
+            "Two pop-ups call Thorne \"she\"",
+            "Pressed Walk and another scene took over",
+            "Warned twice that another loss could end Thorne, then lost and nothing ended",
+            "Grey for the best odds looks switched off"
+          ]
         }
       ]
     },
@@ -257,7 +367,13 @@
           "best": "Tell Me First: \"She still eats alone. A few people have started nodding to her at the well.\"",
           "worst": "The map between scenes: one teaching pop-up after another, each handing her a card with a grand name and no reason to use it.",
           "wouldQuit": "On the map right after Tell Me First, with four cards she did not understand and a goal bar that was not moving.",
-          "findings": ["Nothing on the map says what to do next to move the Mandate", "A second mortal's binding rite showed another face and told another person's story", "A reward card had no hover", "Cards and the play button slid below the panel after step 1", "One lost scene gave three scars and a 5% chance of her last story"]
+          "findings": [
+            "Nothing on the map says what to do next to move the Mandate",
+            "A second mortal's binding rite showed another face and told another person's story",
+            "A reward card had no hover",
+            "Cards and the play button slid below the panel after step 1",
+            "One lost scene gave three scars and a 5% chance of her last story"
+          ]
         },
         {
           "persona": "veteran",
@@ -266,7 +382,14 @@
           "best": "The Men Who Paid, and the odds dial that gives a real frequency on hover.",
           "worst": "Four teaching pop-ups in a row, a pause on every arrival, and a Move he could not follow.",
           "wouldQuit": "Mildly, at the pop-up chain right after naming himself.",
-          "findings": ["The red pips and 4% under At stake never said what they are a percent of", "Free cards have no visible downside, so the choice is to select everything free", "Mandate rose for spending, not for choosing well", "Places: 5 reads as a count and is income", "First Devotion's result is titled Consecrate a Source", "The Seat went to a town he never chose"]
+          "findings": [
+            "The red pips and 4% under At stake never said what they are a percent of",
+            "Free cards have no visible downside, so the choice is to select everything free",
+            "Mandate rose for spending, not for choosing well",
+            "Places: 5 reads as a count and is income",
+            "First Devotion's result is titled Consecrate a Source",
+            "The Seat went to a town he never chose"
+          ]
         },
         {
           "persona": "skimmer",
@@ -275,7 +398,13 @@
           "best": "Smoke Under the Door: his own loud cards caused the fire, and \"Pegs can be traced.\"",
           "worst": "The fifteen minutes after it: a Walk pop-up whose button did nothing, a lore wall, a memory screen, two claim-a-place pop-ups, and an unrelated exam.",
           "wouldQuit": "Nearly, right after the fire scene, in the run of pop-ups and map waiting.",
-          "findings": ["Nothing followed the hook the fire scene left", "The Walk button on The God Walks only closes it", "A card's hover covered the story text three times", "Ascendant read as the mortal for half the session", "The same sentence about the Castren in two unrelated scenes"]
+          "findings": [
+            "Nothing followed the hook the fire scene left",
+            "The Walk button on The God Walks only closes it",
+            "A card's hover covered the story text three times",
+            "Ascendant read as the mortal for half the session",
+            "The same sentence about the Castren in two unrelated scenes"
+          ]
         }
       ]
     },
@@ -960,6 +1089,65 @@
             "A culture line about closing a sick quarter in a tavern story about a robbed merchant",
             "Two bind candidates share a portrait and a trouble text",
             "Learned the goal only from the Mandate hover at the very end"
+          ]
+        }
+      ]
+    },
+    {
+      "round": 22,
+      "date": "2027-01-01",
+      "build": "a held place decides a step",
+      "commit": "65ce884",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Early summer of year 1 with Ondra and Imiel, four chapters, two journey scenes, one place claimed",
+          "best": "Tell Me First: the headman comes up with a jug, and the card Nine Years of Suppers takes the ache out of eating alone for one evening.",
+          "worst": "Pressed Let the world turn twice and got a paused map with a banner about the Sacred Grove instead of the pilgrim story's ending.",
+          "wouldQuit": "No hard quit; nearest at about minute 11 on the pilgrim ending, and at minute 3 on the hex map with four lore pages.",
+          "findings": [
+            "A chapter resolved without her twice and three opened at step 2 of 2 with step 1 already played, with Asks you on",
+            "Four lore pages after the first scene felt like a waste; page 4 states the goal in three undefined words",
+            "Chapters open by themselves while she hovers the map",
+            "A Scar on a won story; Learns a secret gives the same string each time",
+            "Imiel's bonding scene reads as an unfilled template",
+            "Casting First Devotion showed no visible result",
+            "Did not miss the gift windows; saw the seat and new card as notices"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "maybe-yes",
+          "reached": "Three stories with Thorne, two won and one won at a price, Legend 2/20, Dominion 2/12, 24 days left",
+          "best": "The Men Who Paid: an earlier choice comes due with a named paymaster and a threat to the sister.",
+          "worst": "Paid 5 from a Mind pool the screen had not shown for Piercing Gaze and saw nothing change.",
+          "wouldQuit": "No definite quit; the risk was lore pages 3 and 4 through the memory chooser and name prompt.",
+          "findings": [
+            "Walked and claimed a place unprompted because the mark's hover gave numbers; no hover gave a reason tied to his mortal",
+            "Borrowed Time is an automatic pick: half a day of Doom has no felt cost",
+            "93 in 100 gave won at a price with no tiers shown; a +33 card gave +21 with no cap stated",
+            "Learned the goal and the clock only after the first win, after already paying Doom",
+            "Scenes opened over the map five times while he was reading it",
+            "Tooltips clipped at the left edge; a card labelled Mind charged Entropy",
+            "The mortal's panel and the map disagreed on where he was; a location chip said the entity is no longer in the world"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "maybe",
+          "reached": "About twelve scenes with Mirael and Venia, every one won, Mandate 3/20 and 2/12, 22 days left",
+          "best": "Venia telling the council and taking the chair after two cards took it from 27 to 53.",
+          "worst": "Clicked the main button in the Guild scene and hit a card, because the panel had slid up and a tooltip covered the button.",
+          "wouldQuit": "About minute 13, back on the map with Needs you 3, a wall of town lore and no stated goal.",
+          "findings": [
+            "Won every step including five where she stayed silent: no tension",
+            "The aftermath panel shifts up 20 to 40 px a second or two after a step resolves",
+            "Black one-line screens with no button read as a hang",
+            "Four lore pages: read one line of each and remembers none",
+            "Two bind candidates share a portrait and two share a trouble text",
+            "Template text: The guild records petition the adventurers guild in ledger ink",
+            "Cannot say what the goal is after 15 minutes"
           ]
         }
       ]

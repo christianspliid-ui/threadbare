@@ -54,6 +54,8 @@ export function buildWorldIntro(input: {
   first: WorldIntroFirst | null;
   /** The name of the doom's last stage. */
   doomName?: string;
+  /** Which pages to show, in order; the game's own order when left out. */
+  order?: readonly WorldIntroPageKey[];
 }): WorldIntroPage[] {
   const { groups, first, doomName } = input;
   const lines: Record<WorldIntroPageKey, PastLine[]> = { here: [], elder: [], living: [], coming: [] };
@@ -77,7 +79,7 @@ export function buildWorldIntro(input: {
     lines.coming.push({ id: 'intro:closing', segments: [{ text: WORLD_INTRO_CLOSING_LINE }] });
   }
 
-  return WORLD_INTRO_PAGE_ORDER
+  return (input.order ?? WORLD_INTRO_PAGE_ORDER)
     .filter(key => lines[key].length > 0)
     .map(key => ({ key, title: WORLD_INTRO_TITLES[key], lines: lines[key] }));
 }
