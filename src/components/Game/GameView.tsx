@@ -236,7 +236,7 @@ import {
   beatDeliversItself,
 } from './giftDelivery';
 import { LESSON_MOVE_BEAT_ID } from '../../data/lessons-content';
-import { installQuietWindowStamp } from './inputQuietWindow';
+import { installOpenHoverStamp, installQuietWindowStamp } from './inputQuietWindow';
 import { getUnifiedTemplateById, UNIFIED_ACTION_TEMPLATES } from '../../data/unified-action-templates';
 import { preparePlayerCast, commitPlayerCast } from '../../engine/playerCastDispatch';
 import { withEssenceSpend, recordEssenceMovement } from '../../engine/essenceMovement';
@@ -623,6 +623,11 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   // Starts at 0, so with no input yet the hold is surface-only (fail-soft).
   const lastInputAtRef = useRef(0);
   useEffect(() => installQuietWindowStamp(window, at => { lastInputAtRef.current = at; }), []);
+  // A hover left open is the player reading: it holds what would open by itself.
+  useEffect(() => installOpenHoverStamp(
+    () => document.querySelector('[role="tooltip"]') !== null,
+    at => { lastInputAtRef.current = at; },
+  ), []);
 
   // THR-1853: the top bar's Rivals and Notables dropdowns, reported up so a queued
   // arrival or a waiting gift never mounts over them.
