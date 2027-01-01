@@ -98,6 +98,15 @@ export const EDGE_SCHEMA: Record<EdgeType, EdgeSchema> = {
     requiredProperties: ['sinceTick'],
     description: 'A companion who came out of a held mortal\'s scenes is this place person (walksWithHer.ts). While the edge stands the person is away from her place and is not cast there; it goes when the companion node goes.',
   },
+  stands_with: {
+    type: 'stands_with',
+    sourceNodeType: 'actor',
+    targetNodeType: 'actor',
+    direction: 'directed',
+    cardinality: 'one-to-one',
+    requiredProperties: ['sinceTick'],
+    description: 'The god\'s presence stands with this held mortal and goes where she goes, so her stories fall inside the circle (godsCircle.ts). It goes when the player walks the presence elsewhere or she is no longer held.',
+  },
   met_in_scene: {
     type: 'met_in_scene',
     sourceNodeType: 'actor',

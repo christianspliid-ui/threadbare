@@ -55,7 +55,7 @@ import { getUnifiedTemplateById } from '../../data/unified-action-templates';
 import { sphereWord } from '../../data/essence-format';
 import { heldSources, upkeepChargedSources } from '../essenceSources';
 import { sourceIncomeMultiplier } from '../dominion';
-import { CIRCLE_HAND_SCALE, godsCircleRadius, presenceHex, presenceIdOf, readCircleGrowth } from '../godsCircle';
+import { CIRCLE_HAND_SCALE, godsCircleRadius, presenceHex, presenceIdOf, readCircleGrowth, stoodWithId } from '../godsCircle';
 import { hexDistance } from '../delivery';
 import { isActionRevealed } from '../actionUnlock';
 import { lessonOpen, readLessonLedger } from '../lessons';
@@ -218,7 +218,10 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
     const mortals = buildHeldMortals(graph, godId, state.tick);
     // One walk at most: a mortal on the road to a story first, then the First, then by name (the list's order).
     const ordered = [...mortals].sort((a, b) => Number(!!b.journey?.purpose) - Number(!!a.journey?.purpose));
+    // The mortal the god stands with takes the presence along: there is no walk to offer for her.
+    const stoodWith = stoodWithId(graph, godId);
     for (const m of ordered) {
+      if (m.agentId === stoodWith) continue;
       const dest = m.journey?.destHex ?? m.hex;
       const beyond = hexDistance(here, dest) - radius;
       if (beyond <= 0) continue;
