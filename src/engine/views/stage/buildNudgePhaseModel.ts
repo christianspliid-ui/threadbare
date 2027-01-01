@@ -32,7 +32,7 @@ import { repertoireContextOf } from '../../cardDeck';
 import { cardDisplayTitle } from '../../../data/nudge-card-library';
 import { pointsBelowFloor } from '../../scaledForecast';
 import { cardOddsScaleFor, cardTakesSlot, cardTakesStep, heldStoryDifficultyRise, stepPlayLimitFor } from '../../godsHandWeight';
-import { CIRCLE_HAND_SCALE, CIRCLE_SHOWS_WHAT_IS_MISSED, circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
+import { CIRCLE_SHOWS_WHAT_IS_MISSED, circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
 import { openingColorationReach } from '../../openingColoration';
 import { getCompanions } from '../../companions';
@@ -1103,7 +1103,7 @@ export function buildNudgePhaseModel(
   let circleMissed = 0;
   if (CIRCLE_SHOWS_WHAT_IS_MISSED && circleReading && !circleReading.inside) {
     for (const entry of hand.playable) {
-      const more = entry.nudge.forecastDelta * (cardOddsScaleFor(step, entry.nudge, CIRCLE_HAND_SCALE) - cardOddsScaleFor(step, entry.nudge, 1));
+      const more = entry.nudge.forecastDelta * (cardOddsScaleFor(step, entry.nudge, circleReading.scale) - cardOddsScaleFor(step, entry.nudge, 1));
       if (Number.isFinite(more) && more > circleMissed) circleMissed = more;
     }
   }

@@ -58,7 +58,7 @@ import { getUnifiedTemplateById } from '../../data/unified-action-templates';
 import { sphereWord } from '../../data/essence-format';
 import { heldSources, upkeepChargedSources } from '../essenceSources';
 import { sourceIncomeMultiplier } from '../dominion';
-import { CIRCLE_HAND_SCALE, godsCircleRadius, presenceHex, presenceIdOf, readCircleGrowth, stoodWithId } from '../godsCircle';
+import { circleHandScaleNow, godsCircleRadius, presenceHex, presenceIdOf, readCircleGrowth, stoodWithId } from '../godsCircle';
 import { hexDistance } from '../delivery';
 import { HELD_GROUND_EASE, HELD_GROUND_REACH } from '../heldGround';
 import { isActionRevealed } from '../actionUnlock';
@@ -218,7 +218,7 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
 
   // ── Walk: a held mortal's road ends (or she stands) outside the circle ──
   kind(() => {
-    if (walking || !lessonOpen(state, 'move') || CIRCLE_HAND_SCALE === 1) return;
+    if (walking || !lessonOpen(state, 'move') || circleHandScaleNow(state) === 1) return;
     const radius = godsCircleRadius(state);
     const mortals = buildHeldMortals(graph, godId, state.tick);
     // One walk at most: a mortal on the road to a story first, then the First, then by name (the list's order).
@@ -235,7 +235,7 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
       found.push({
         id: `walk:${m.agentId}`, kind: 'walk', cardId: null, ref: null, hex: { col: dest.col, row: dest.row }, name: place,
         price: null, paySphere: null,
-        hover: fill(toRoadEnd ? GOD_MOVE_HOVER.walk : GOD_MOVE_HOVER.walkStands, { place, mortal: m.name, hexes: hexWords(beyond), scale: CIRCLE_HAND_SCALE }) + GOD_MOVE_HOVER.pressWalk,
+        hover: fill(toRoadEnd ? GOD_MOVE_HOVER.walk : GOD_MOVE_HOVER.walkStands, { place, mortal: m.name, hexes: hexWords(beyond), scale: circleHandScaleNow(state) }) + GOD_MOVE_HOVER.pressWalk,
         what: `walk to ${place}`,
         askWhy: fill(toRoadEnd ? GOD_MOVE_ASK_WALK_WHY.walk : GOD_MOVE_ASK_WALK_WHY.walkStands, { mortal: m.name }),
         towardStory: !!m.journey?.purpose,

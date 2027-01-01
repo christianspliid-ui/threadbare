@@ -235,3 +235,19 @@ describe('a whole mortal survives a lost story (2026-12-31)', () => {
     expect(LOSS_WEAR_HEAL_PER_WIN).toBeLessThan(LOSS_WEAR_PER_LOSS);
   });
 });
+
+// 2027-01-01: a played age lost the First on day 2 (a wear trade, then one lost story).
+describe('the First survives spring', () => {
+  const worn = { wear: 0.5, ratio: 0.3 };
+  it('her story cannot end in spring, and can from summer', async () => {
+    const { endingChanceOnLoss, FIRST_SURVIVES_SPRING } = await import('../lossWear');
+    expect(FIRST_SURVIVES_SPRING).toBe(true);
+    expect(endingChanceOnLoss(worn, 0.1, true, 0)).toBe(0);
+    expect(endingChanceOnLoss(worn, 0.1, true, 1)).toBeGreaterThan(0);
+    expect(endingChanceOnLoss(worn, 0.1, true)).toBeGreaterThan(0);
+  });
+  it('another mortal can be lost in spring', async () => {
+    const { endingChanceOnLoss } = await import('../lossWear');
+    expect(endingChanceOnLoss(worn, 0.1, false, 0)).toBeGreaterThan(0);
+  });
+});

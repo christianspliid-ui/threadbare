@@ -47,6 +47,26 @@ export const GODS_CIRCLE_RADIUS_BY_RUNG: readonly number[] = [1, 1, 2, 3, 4];
  */
 export const CIRCLE_HAND_SCALE: number = 1.5;
 
+/**
+ * The circle's hand scale by the god's rung (0 = before the opening spine ends, 4 = the
+ * last rung); a rung past the table reads its last entry. The peak is `CIRCLE_HAND_SCALE`.
+ * Written 2027-01-01: since the god stands with the First she is always inside the circle
+ * in spring, so every priced card landed at three times its face and one trade or two
+ * cards reached the ceiling on every step (agent rounds 21 to 24: "pick the biggest +N").
+ * The god is "small in spring and at its peak in autumn", so its hand grows with it.
+ * A first table of 1, 1.1, 1.25 lost the First on day 6 in two worlds of twelve; this one is gentler.
+ * @range 1–2 each
+ */
+export const CIRCLE_HAND_SCALE_BY_RUNG: readonly number[] = [1.25, 1.25, 1.35, CIRCLE_HAND_SCALE, CIRCLE_HAND_SCALE];
+
+/** The circle's hand scale at this rung. */
+export function circleHandScaleForRung(rung: number | undefined | null): number {
+  const table = CIRCLE_HAND_SCALE_BY_RUNG;
+  const i = typeof rung === 'number' && Number.isFinite(rung) ? Math.max(0, Math.min(table.length - 1, Math.floor(rung))) : 0;
+  const scale = table[i];
+  return typeof scale === 'number' && Number.isFinite(scale) && scale > 0 ? scale : 1;
+}
+
 type CircleState = Pick<GameState, 'graph' | 'ascendantId'> & { godProgression?: { rung?: number } | null };
 
 /** The god's presence on the map: the node that is `avatar_of` the ascendant. */
@@ -300,7 +320,12 @@ export function standsInGodsCircle(state: CircleState | null | undefined, actorI
 
 /** The scale the god's cards gain for this actor: {@link CIRCLE_HAND_SCALE} inside the circle, else 1. */
 export function circleHandScaleFor(state: CircleState | null | undefined, actorId: string): number {
-  return standsInGodsCircle(state, actorId) ? CIRCLE_HAND_SCALE : 1;
+  return standsInGodsCircle(state, actorId) ? circleHandScaleNow(state) : 1;
+}
+
+/** What the circle gives a mortal inside it today, at the god's rung. */
+export function circleHandScaleNow(state: CircleState | null | undefined): number {
+  return circleHandScaleForRung(state?.godProgression?.rung);
 }
 
 /** How the circle stands to a mortal's scene, for the mark above the hand. */
@@ -308,6 +333,13 @@ export interface GodsCircleReading {
   inside: boolean;
   /** Hexes the mortal stands beyond the circle's edge; 0 inside. */
   hexesOutside: number;
+  /** What the circle gives inside it today (`circleHandScaleNow`). */
+  scale: number;
+}
+
+/** The scale as a hover writes it: "1.25". */
+function scaleWords(reading: GodsCircleReading): string {
+  return String(Math.round(reading.scale * 100) / 100);
 }
 
 /** Where this actor stands to the circle; null when there is no circle to read. */
@@ -318,7 +350,7 @@ export function readGodsCircle(state: CircleState | null | undefined, actorId: s
     const at = hexOfActor(state.graph, actorId);
     if (!centre || !at) return null;
     const beyond = hexDistance(centre, at) - godsCircleRadius(state);
-    return { inside: beyond <= 0, hexesOutside: Math.max(0, beyond) };
+    return { inside: beyond <= 0, hexesOutside: Math.max(0, beyond), scale: circleHandScaleNow(state) };
   } catch {
     return null;
   }
@@ -331,17 +363,26 @@ export function readGodsCircleAtHex(state: CircleState | null | undefined, hex: 
     const centre = presenceHex(state.graph, state.ascendantId);
     if (!centre) return null;
     const beyond = hexDistance(centre, hex) - godsCircleRadius(state);
-    return { inside: beyond <= 0, hexesOutside: Math.max(0, beyond) };
+    return { inside: beyond <= 0, hexesOutside: Math.max(0, beyond), scale: circleHandScaleNow(state) };
   } catch {
     return null;
   }
 }
 
+/** What the circle gives today, as a hover's sentence; before the god's first rung it gives nothing yet. */
+function circleGainWords(reading: GodsCircleReading): string | null {
+  return reading.scale > 1 ? `${scaleWords(reading)} times as far` : null;
+}
+const CIRCLE_NOT_YET = 'It adds nothing to your cards yet, and grows as you do.';
+
 /** A road's hover: whether the god's hand will be strong where the road leads. */
 export function godsCircleRoadTooltip(reading: GodsCircleReading): string {
-  if (reading.inside) return `This road ends inside it. Your priced cards will move the odds ${CIRCLE_HAND_SCALE} times as far there.`;
+  const gain = circleGainWords(reading);
+  if (reading.inside) return gain ? `This road ends inside it. Your priced cards will move the odds ${gain} there.` : `This road ends inside it. ${CIRCLE_NOT_YET}`;
   const hexes = reading.hexesOutside === 1 ? '1 hex' : `${reading.hexesOutside} hexes`;
-  return `This road ends ${hexes} outside it. Move your presence there first and your priced cards move the odds ${CIRCLE_HAND_SCALE} times as far.`;
+  return gain
+    ? `This road ends ${hexes} outside it. Move your presence there first and your priced cards move the odds ${gain}.`
+    : `This road ends ${hexes} outside it. ${CIRCLE_NOT_YET}`;
 }
 
 /** The mark above a scene's hand: a ringed dot, lit when the mortal is inside. */
@@ -352,10 +393,12 @@ export const GODS_CIRCLE_NAME = 'Circle of influence';
 
 /** The mark's hover: the word for the concept lives here, not on the screen. */
 export function godsCircleTooltip(reading: GodsCircleReading, actorName: string, growth?: CircleGrowthReading | null): string {
-  const gain = `Your priced cards move the odds ${CIRCLE_HAND_SCALE} times as far`;
+  const words = circleGainWords(reading);
   const size = growth ? ` ${circleGrowthLine(growth)}` : '';
-  if (reading.inside) return `${actorName} stands inside it. ${gain}.${size}`;
   const hexes = reading.hexesOutside === 1 ? '1 hex' : `${reading.hexesOutside} hexes`;
+  if (!words) return `${actorName} stands ${reading.inside ? 'inside it' : `${hexes} outside it`}. ${CIRCLE_NOT_YET}${size}`;
+  const gain = `Your priced cards move the odds ${words}`;
+  if (reading.inside) return `${actorName} stands inside it. ${gain}.${size}`;
   return `${actorName} stands ${hexes} outside it. ${gain} for a mortal inside: choose whom you stand with on the left rail.${size}`;
 }
 

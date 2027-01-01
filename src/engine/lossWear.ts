@@ -35,6 +35,7 @@ import { markMortalDead } from './agentLifecycle';
 import { getFirstId } from './meetingEncounter';
 import { emitTrace } from './traceBuffer';
 import { isRoutineTemplate } from './attentionCadence';
+import { ageSeasonIndex } from './ageSeason';
 
 /** Master switch. Off: losses cost no quintessence and never end a story. */
 export const LOSS_WEARS_MORTALS = true;
@@ -233,6 +234,21 @@ export const WHOLE_MORTALS_SURVIVE_A_LOSS: boolean = true;
 export const WHOLE_MORTAL_WEAR_BELOW = 0.05;
 
 /**
+ * The First's story cannot end in spring. She still wears and her bar still falls, so
+ * summer finds her as the losses left her; only the ending waits. Written 2027-01-01: with
+ * the circle's hand grown by rung and trades played alone, a played age lost the First on
+ * day 2 (a wear trade, then one lost story), which ends the game inside the first half
+ * hour, against the kinder spring. `false` restores that.
+ */
+export const FIRST_SURVIVES_SPRING: boolean = true;
+
+/** The age's season as the ending chance reads it. Fail-soft: unreadable is "no season". */
+function seasonOf(state: { doomClock?: { progress?: number } | null }): number | undefined {
+  const p = state.doomClock?.progress;
+  return typeof p === 'number' && Number.isFinite(p) ? ageSeasonIndex(p) : undefined;
+}
+
+/**
  * The chance that a loss ends this mortal's story: the one sum the roll, the rail and the
  * cards' prices read. `before` is the mortal before the loss lands.
  */
@@ -240,7 +256,10 @@ export function endingChanceOnLoss(
   before: { readonly wear: number; readonly ratio: number },
   ratioAfter: number,
   isFirst: boolean,
+  /** The age's season (0 spring to 3 winter); left out, the season changes nothing. */
+  season?: number,
 ): number {
+  if (FIRST_SURVIVES_SPRING && isFirst && season === 0) return 0;
   if (WHOLE_MORTALS_SURVIVE_A_LOSS && before.wear < WHOLE_MORTAL_WEAR_BELOW && before.ratio >= STORY_ENDING_BELOW_RATIO) return 0;
   return storyEndingChance(ratioAfter) * (isFirst ? STORY_ENDING_FIRST_CHANCE_MULT : 1);
 }
@@ -356,10 +375,10 @@ export function cardWearEndingPoints(state: GameState, actorId: string, wear: nu
     if (!LOSS_WEARS_MORTALS || !isHeldMortal(state, actorId)) return null;
     const node = state.graph.getNode(actorId)!;
     const isFirst = state.ascendantId ? getFirstId(state.graph, state.ascendantId) === node.id : false;
-    const plain = endingChanceOnLoss(standing(node), lossLanding(state, node, isFirst).ratioAfter, isFirst);
+    const plain = endingChanceOnLoss(standing(node), lossLanding(state, node, isFirst).ratioAfter, isFirst, seasonOf(state));
     const worn = cardWearLanding(node, isFirst, wear);
     const wornNode = { id: node.id, properties: { ...node.properties, [LOSS_WEAR_PROPERTY]: worn.wearAfter, quintessence: worn.qAfter } };
-    const after = endingChanceOnLoss(standing(wornNode), lossLanding(state, wornNode, isFirst).ratioAfter, isFirst);
+    const after = endingChanceOnLoss(standing(wornNode), lossLanding(state, wornNode, isFirst).ratioAfter, isFirst, seasonOf(state));
     return Math.max(0, Math.round((after - plain) * 100));
   } catch {
     return null;
@@ -389,7 +408,7 @@ export function storyRiskOf(state: GameState, actorId: string): StoryRisk | null
     const { ratioAfter } = lossLanding(state, node, isFirst);
     return {
       ratio: clamp01(getQuintessenceRatio(node)),
-      nextLossChance: endingChanceOnLoss(standing(node), ratioAfter, isFirst),
+      nextLossChance: endingChanceOnLoss(standing(node), ratioAfter, isFirst, seasonOf(state)),
       isFirst,
     };
   } catch {
@@ -472,7 +491,7 @@ export function applyLossWear(
     });
 
     // As she stood before the loss, not what the loss just wrote.
-    const chance = endingChanceOnLoss({ wear: wearBefore, ratio: clamp01(q / (max > 0 ? max : 1)) }, ratioAfter, isFirst);
+    const chance = endingChanceOnLoss({ wear: wearBefore, ratio: clamp01(q / (max > 0 ? max : 1)) }, ratioAfter, isFirst, seasonOf(state));
     const roll = storyEndingRoll(Number(state.seed ?? 0), action.actionId, args.tick);
     emitTrace({
       tick: args.tick,
