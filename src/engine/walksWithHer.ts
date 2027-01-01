@@ -20,6 +20,8 @@ import { isRoutineTemplate } from './attentionCadence';
 import { isHeldMortal } from './lossWear';
 import { getCompanions, mintCompanion, removeCompanion } from './companions';
 import { placeRoleFamily } from './encounterSupportBundle';
+import { resolveStepDefinition } from './unifiedActionLifecycle';
+import { getUnifiedTemplateById } from '../data/unified-action-templates';
 
 /** `false`: place people stay where they are and no meeting is recorded. */
 export const PLACE_PEOPLE_WALK_WITH_HER: boolean = true;
@@ -40,6 +42,43 @@ export const WALKS_WITH_ROW_ID = 'aftermath.walks_with';
 export const WALKS_WITH_LEFT_ROW_ID = 'aftermath.walks_with_left';
 export const WALKS_WITH_ROW_TITLE = 'Walks with them';
 export const WALKS_WITH_LEFT_ROW_TITLE = 'Went home';
+export const WALKS_WITH_DID_ROW_ID = 'aftermath.walks_with_did';
+export const WALKS_WITH_DID_ROW_TITLE = 'At their side';
+/**
+ * A companion whose trade bore on the story is told doing it, once the story has ended
+ * (agent round 20: "listed on every scene but never did or said anything"). Only a story
+ * with a step in a reach she is good at gets the row, so it is earned, not a line on
+ * every ending. `false` leaves her to the cast strip and the helps.
+ */
+export const COMPANION_ACTS_IN_THE_ENDING: boolean = true;
+/** What each kind of companion did, by how the story went. `{name}` is her, `{actor}` the mortal. */
+export const WALKS_WITH_DID_LINES: Readonly<Record<string, { readonly won: string; readonly lost: string }>> = {
+  'companion.wayfarer': {
+    won: '{name} knew the ground and said so in time.',
+    lost: '{name} found the way out when it was needed.',
+  },
+  'companion.guild-scribe': {
+    won: '{name} read the terms twice and caught the clause that mattered.',
+    lost: '{name} wrote down what was said, for the next time.',
+  },
+  'companion.lantern-bearer': {
+    won: '{name} went ahead with the light, and nothing came unannounced.',
+    lost: '{name} saw it coming and called out. It was not enough.',
+  },
+  'companion.hedge-healer': {
+    won: '{name} said the right word to the right person before it began.',
+    lost: '{name} saw to the hurt afterwards and asked no questions.',
+  },
+  'companion.shadow-broker': {
+    won: '{name} already knew who in the room could be bought.',
+    lost: '{name} had warned {actor} who not to trust.',
+  },
+  'companion.temple-cantor': {
+    won: '{name} sang the old words correctly, and it mattered.',
+    lost: '{name} sang the old words correctly. It went badly anyway.',
+  },
+};
+
 export const WALKS_WITH_LINES = {
   joined: '{name} goes with {actor} from here.',
   left: '{name} has seen enough and goes home.',
@@ -105,6 +144,27 @@ function row(id: string, title: string, line: string, polarity: 'gain' | 'loss',
   } as EncounterAftermathChange;
 }
 
+/** The row for a walking companion whose trade bore on a step of this story, or null. */
+function companionActed(
+  state: GameState,
+  action: UnifiedAction,
+  walking: { id: string; name: string; personId: string },
+  lost: boolean,
+  actorName: string,
+): EncounterAftermathChange | null {
+  if (!COMPANION_ACTS_IN_THE_ENDING) return null;
+  const companion = getCompanions(state.graph, action.actorId).find(c => c.id === walking.id);
+  const lines = companion ? WALKS_WITH_DID_LINES[companion.templateId] : undefined;
+  const template = getUnifiedTemplateById(action.templateId);
+  if (!companion || !lines || !template) return null;
+  const bore = template.steps.some((_, i) => {
+    const reach = resolveStepDefinition(template, i)?.reach;
+    return !!reach && (companion.domainContributions[reach] ?? 0) > 0;
+  });
+  if (!bore) return null;
+  return row(WALKS_WITH_DID_ROW_ID, WALKS_WITH_DID_ROW_TITLE, lost ? lines.lost : lines.won, 'gain', walking.name, walking.personId, action, actorName);
+}
+
 /**
  * Settle a resolved story of a held mortal: record who she stood with, and on a win let
  * the one she has met most join her; on a grave loss the one walking with her goes home.
@@ -149,6 +209,7 @@ export function settleWalksWithHer(
       graph.updateNode(mortalId, { properties: { [LAST_LEFT_PROPERTY]: args.tick } });
       return row(WALKS_WITH_LEFT_ROW_ID, WALKS_WITH_LEFT_ROW_TITLE, WALKS_WITH_LINES.left, 'loss', leaving.name, leaving.personId, action, args.actorName);
     }
+    if (walking.length > 0) return companionActed(state, action, walking[0], lost, args.actorName);
     if (lost || walking.length >= WALKS_WITH_MAX) return null;
     const leftAt = Number(graph.getNode(mortalId)?.properties?.[LAST_LEFT_PROPERTY] ?? NaN);
     if (Number.isFinite(leftAt) && args.tick - leftAt < WALKS_WITH_REST_TICKS) return null;

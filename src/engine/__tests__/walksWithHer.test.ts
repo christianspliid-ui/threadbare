@@ -10,6 +10,7 @@ import {
   settleWalksWithHer, scenesMet, walkingWith,
   WALKS_WITH_ROW_ID, WALKS_WITH_LEFT_ROW_ID, WALKS_WITH_SCENES_NEEDED, WALKS_WITH_REST_TICKS,
   WALKS_WITH_TEMPLATE_BY_ROLE, WALKS_WITH_DEFAULT_TEMPLATE, hasWalkedAway, MET_IN_SCENE_EDGE,
+  WALKS_WITH_DID_ROW_ID, WALKS_WITH_DID_LINES,
 } from '../walksWithHer';
 import { getCompanions, removeCompanion } from '../companions';
 import { getCompanionTemplate } from '../../data/companion-templates';
@@ -111,6 +112,26 @@ describe('a place person walks with her', () => {
     state.graph.updateNode('healer', { properties: { deceased: true } });
     settleWalksWithHer(state, scene('success', []), at(32));
     expect(getCompanions(state.graph, 'seren')).toHaveLength(0);
+  });
+
+  it('a story her trade bore on tells what she did; one it did not bear on says nothing', () => {
+    const state = world();
+    settleWalksWithHer(state, scene('success', ['healer']), at(10));
+    settleWalksWithHer(state, scene('success', ['healer']), at(30));
+    expect(getCompanions(state.graph, 'seren')[0].templateId).toBe('companion.hedge-healer');
+    // A hedge-healer is good at heart: a heart story names her act, won or lost.
+    const won = settleWalksWithHer(state, scene('success', [], 'seren', 'action.heart.forge-alliance'), at(40));
+    expect(won?.id).toBe(WALKS_WITH_DID_ROW_ID);
+    expect(won?.detail).toBe('Maren Voss said the right word to the right person before it began.');
+    const lost = settleWalksWithHer(state, scene('failure', [], 'seren', 'action.heart.forge-alliance'), at(50));
+    expect(lost?.detail).toBe('Maren Voss saw to the hurt afterwards and asked no questions.');
+    // Control: a story of iron alone is not her trade, and a story with no known template says nothing.
+    expect(settleWalksWithHer(state, scene('success', [], 'seren', 'action.iron.raise-force'), at(60))).toBeNull();
+    expect(settleWalksWithHer(state, scene('success', [], 'seren', 'social.test'), at(70))).toBeNull();
+    // Every companion a place person can become has its lines.
+    for (const id of new Set([...Object.values(WALKS_WITH_TEMPLATE_BY_ROLE), WALKS_WITH_DEFAULT_TEMPLATE])) {
+      expect(WALKS_WITH_DID_LINES[id], id).toBeDefined();
+    }
   });
 
   it('every role named leads to a real companion, and is a role the places cast', () => {

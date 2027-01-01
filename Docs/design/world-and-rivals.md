@@ -48,7 +48,7 @@ Its job is to give scenes their cast, stakes and consequences, and to be worth b
 ## Levers
 
 - Rivals: `src/data/rival-content.ts`, `src/data/rival-scheme-config.ts`; pressure on places `SANCTITY_DRAIN_PER_TICK_CONTESTED`, `RIVAL_SOURCE_DRAIN_CAPTURE`; the answer `RIVAL_REBUKE_WINDOW_DAYS`, `RIVAL_REBUKE_HOLD_DAYS`; notice from loud cards `HEAVY_HAND_DETECTION_DELTA`, `DETECTION_THRESHOLD_ENCOUNTER`, `STRIKE_SPENDS_NOTICE`.
-- Who walks with her: `PLACE_PEOPLE_WALK_WITH_HER`, `WALKS_WITH_SCENES_NEEDED`, `WALKS_WITH_MAX`, `WALKS_WITH_REST_TICKS`, `WALKS_WITH_TEMPLATE_BY_ROLE`.
+- Who walks with her: `PLACE_PEOPLE_WALK_WITH_HER`, `WALKS_WITH_SCENES_NEEDED`, `WALKS_WITH_MAX`, `WALKS_WITH_REST_TICKS`, `WALKS_WITH_TEMPLATE_BY_ROLE`. A story that asks for her trade tells what she did in its ending: `COMPANION_ACTS_IN_THE_ENDING`, `WALKS_WITH_DID_LINES`.
 - Factions: `src/data/faction-constants.ts`, `src/data/faction-action-constants.ts`.
 - Holding by a stance: `CONTROL_STANCES_MAX_PER_ACTOR` (a stance starts at once and from anywhere; presence should gate it later).
 - Dealings: `DILEMMA_PAIR_REST_TICKS`, `DILEMMA_MUTUAL_TRUST_SENTIMENT`, `DILEMMA_BETRAYAL_SENTIMENT`; the lines are `DILEMMA_STAKES_PROSE`.
