@@ -29,6 +29,7 @@ import { JOURNEY_STAGE_LABELS, JOURNEY_CONTINUE_LABEL, JOURNEY_CHOICE_UNAFFORDAB
 import { VISION_PRICE_LINE } from '../../data/vision-scene-content';
 import { FORECAST_TIER_WORDS } from '../../data/nudge-stage-content';
 import { sphereWord } from '../../data/essence-format';
+import { journeyChoiceStakeLine } from '../../engine/journeyChoiceStake';
 
 // ─── Props ──────────────────────────────────────────────────────────
 
@@ -137,7 +138,9 @@ function ChoiceButton({
   const spokenVoice = choice.godVoice && !SILENT_VOICE.test(choice.godVoice) ? choice.godVoice : null;
   // THR-2226 — an Ordeal choice no longer names an outcome, so no polarity colour.
   const borderColor = 'var(--accent-gold)';
-  const showMeta = essenceCost > 0 || forecast !== undefined;
+  // What the choice changes in the mortal, as a scene card says its lean (agent round 20).
+  const stake = journeyChoiceStakeLine(choice.effects);
+  const showMeta = essenceCost > 0 || forecast !== undefined || stake !== null;
 
   return (
     <button
@@ -186,6 +189,9 @@ function ChoiceButton({
           fontSize: 'var(--text-xs)',
           marginTop: '4px',
         }}>
+          {stake !== null && (
+            <span data-testid="journey-choice-stake">{stake}{essenceCost > 0 || forecast ? ' · ' : ''}</span>
+          )}
           {essenceCost > 0 && (
             <span data-testid="journey-choice-price">
               {visionPriceLine(essenceCost, payingSphere)}{unaffordable ? ` · ${JOURNEY_CHOICE_UNAFFORDABLE}` : ''}
