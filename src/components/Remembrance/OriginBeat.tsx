@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { RemembranceFragment, StirringImage } from '../../types/remembrance';
 import { STIRRING_PROMPT } from '../../data/stirring-images';
 import { FragmentCard, FRAGMENT_CAPTION_REST_COLOR } from './FragmentCard';
@@ -30,6 +30,9 @@ const PROMPT_SHADOW = '0 1px 8px rgba(0,0,0,0.7), 0 0 30px rgba(0,0,0,0.4)';
 /** The one instruction on the game's first screen. */
 const ORIGIN_CHOOSE_HINT = 'Three memories. Choose the one that is yours.';
 
+/** How strongly the name field's line shows. At 0.2 it did not read as a field. */
+const NAME_FIELD_LINE_ALPHA = 0.55;
+
 export function OriginBeat({ fragments, onSelect, backdrop, notice }: OriginBeatProps) {
   const opensFlow = backdrop !== undefined;
   const [mortalName, setMortalName] = useState('');
@@ -50,6 +53,14 @@ export function OriginBeat({ fragments, onSelect, backdrop, notice }: OriginBeat
     const t2 = setTimeout(() => setCardsVisible(true), 800);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
+
+  // Agent round 23: two players typed a name and stayed "The Unnamed": the field had no
+  // focus, no caret and a line too faint to read as a field. It takes the cursor when it
+  // appears, so typing lands in it.
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (showNaming) nameInputRef.current?.focus({ preventScroll: true });
+  }, [showNaming]);
 
   const handleContinue = useCallback(() => {
     if (!selectedFragment) return;
@@ -240,6 +251,7 @@ export function OriginBeat({ fragments, onSelect, backdrop, notice }: OriginBeat
           You had a name once.
         </p>
         <input
+          ref={nameInputRef}
           type="text"
           value={mortalName}
           onChange={e => setMortalName(e.target.value)}
@@ -254,9 +266,10 @@ export function OriginBeat({ fragments, onSelect, backdrop, notice }: OriginBeat
             width: '320px',
             background: 'transparent',
             border: 'none',
-            borderBottom: '1px solid rgba(155,196,169,0.2)',
+            borderBottom: `1px solid rgba(155,196,169,${NAME_FIELD_LINE_ALPHA})`,
             padding: '12px 0',
             color: '#d0e8d8',
+            caretColor: '#d0e8d8',
             fontFamily: 'var(--font-prose)',
             fontStyle: 'italic',
             fontSize: '1.1rem',
