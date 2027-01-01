@@ -98,6 +98,16 @@ function listAttrs(vm: NeedsYouVM, capacity: number, foldedRows: number, open: b
   };
 }
 
+/** A pill that moved less than this has not moved (sub-pixel layout noise). */
+export const NEEDS_YOU_MEASURE_SLACK_PX = 0.5;
+/** Place changes taken in one frame before the next waits for a new frame. */
+export const NEEDS_YOU_MEASURES_PER_FRAME = 3;
+type NeedsYouPlace = { left: number; top: number; bottom: number };
+export function sameNeedsYouPlace(a: NeedsYouPlace, b: NeedsYouPlace): boolean {
+  const near = (x: number, y: number) => Math.abs(x - y) <= NEEDS_YOU_MEASURE_SLACK_PX;
+  return near(a.left, b.left) && near(a.top, b.top) && near(a.bottom, b.bottom);
+}
+
 export function NeedsYou({ vm, open, onOpenChange, guarded, raised, onPressRow, trimmedAtCap = 0 }: NeedsYouProps) {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const raisedRef = useRef<HTMLSpanElement>(null);
@@ -128,15 +138,35 @@ export function NeedsYou({ vm, open, onOpenChange, guarded, raised, onPressRow, 
   // line, a yield step), so the raised copy never drifts from its slot (review gate).
   const tracking = shown && (open || raised);
   const measureRef = useRef<() => void>(() => {});
+  // Agent round 24: two players of three pressed the pill and the game died with React's
+  // "too many updates" error, and Restore died the same way. Measuring after every render
+  // set state whenever the pill had moved at all, so a pill that moved because of the
+  // measure chased itself. A move under `NEEDS_YOU_MEASURE_SLACK_PX` is now no move, and
+  // after `NEEDS_YOU_MEASURES_PER_FRAME` changes in one frame the next waits for a new frame.
+  const measuresThisFrame = useRef(0);
+  const frameReset = useRef<number | null>(null);
+  const lastPlace = useRef<NeedsYouPlace | null>(null);
   measureRef.current = () => {
     const r = anchorRef.current?.getBoundingClientRect();
-    if (r) {
-      setRect(prev => (prev && prev.left === r.left && prev.top === r.top && prev.bottom === r.bottom
-        ? prev
-        : { left: r.left, top: r.top, bottom: r.bottom }));
+    if (r && !(lastPlace.current && sameNeedsYouPlace(lastPlace.current, r))) {
+      if (measuresThisFrame.current >= NEEDS_YOU_MEASURES_PER_FRAME) return;
+      measuresThisFrame.current += 1;
+      if (frameReset.current === null && typeof requestAnimationFrame === 'function') {
+        frameReset.current = requestAnimationFrame(() => {
+          frameReset.current = null;
+          measuresThisFrame.current = 0;
+          measureRef.current();
+        });
+      }
+      const place = { left: r.left, top: r.top, bottom: r.bottom };
+      lastPlace.current = place;
+      setRect(place);
     }
     setViewportH(window.innerHeight);
   };
+  useEffect(() => () => {
+    if (frameReset.current !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frameReset.current);
+  }, []);
   useLayoutEffect(() => {
     if (tracking) measureRef.current();
   });
