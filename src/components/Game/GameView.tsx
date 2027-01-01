@@ -188,7 +188,7 @@ import { useNotifications } from './hooks/useNotifications';
 import { useActionToasts } from './hooks/useActionToasts';
 import { useWorldStops } from './hooks/useWorldStops';
 import { WorldClock } from './frame/WorldClock';
-import { GIFT_NOTICE_MS, GIFT_OPENS_ITSELF, GIFT_STOPS_ENABLED, HARM_STOP_DOES_THE_ANSWER, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, STILL_CARD_NAMES_WHAT_WAITS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
+import { giftIsWindowless, GIFT_NOTICE_MS, GIFT_OPENS_ITSELF, GIFT_STOPS_ENABLED, HARM_STOP_DOES_THE_ANSWER, QUIET_NEWS_TICKS, QUIET_SKIP_YIELDS_TO_NEEDS_YOU, STILL_CARD_NAMES_WHAT_WAITS, WORLD_CLOCK_WORDS } from '../../data/world-clock-content';
 import { useInterruptAutoPause, releaseClockOnBond, clockHoldOpen, type InterruptAutoPauseHandle } from './hooks/useInterruptAutoPause';
 import { useChapterAnswerRun, type ChapterAnswerRunHandle } from './hooks/useChapterAnswerRun';
 import {
@@ -4292,6 +4292,11 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
       giftHoldLogRef.current = '';
       return undefined;
     }
+    // `GIFT_GIVEN_WITHOUT_WINDOW` — a gift with nothing to choose is given between stories, with no window.
+    if (giftIsWindowless(pendingBeat.beatId)) {
+      if (!storyInFlightNow && !interruptsSuppressed) handleResolveBeat();
+      return undefined;
+    }
     const delivery = computeGiftDelivery();
     if (import.meta.env.DEV && delivery.heldBy.length > 0) {
       const key = `${delivery.heldBy.join(',')}:${delivery.heldBySurfaces.join(',')}`;
@@ -4308,7 +4313,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
     if (delivery.recheckInMs === null) return undefined;
     const timer = setTimeout(() => setGiftRecheck(n => n + 1), delivery.recheckInMs);
     return () => clearTimeout(timer);
-  }, [pendingBeat, beatEntered, computeGiftDelivery, giftRecheck, storyInFlightNow]);
+  }, [pendingBeat, beatEntered, computeGiftDelivery, giftRecheck, storyInFlightNow, interruptsSuppressed, handleResolveBeat]);
 
   // THR-1809: the held pill rises above the player surface holding the gift, never above
   // an interrupt or a vignette (there it stays under the backdrop and cannot stack the gift).
@@ -4831,7 +4836,7 @@ export function GameView({ archetype: arrivalArchetype, avatarName, cosmology, s
   const stoppingOfferId = waitingOffer?.kind === 'gift' && !GIFT_STOPS_ENABLED ? null : openOfferId;
   const openOfferLine = waitingOffer ? beatOfferLine(waitingOffer) : '';
   // The gift still announces itself once: a notice, not a stop.
-  const giftNoticeId = waitingOffer?.kind === 'gift' && !GIFT_STOPS_ENABLED ? openOfferId : null;
+  const giftNoticeId = waitingOffer?.kind === 'gift' && !GIFT_STOPS_ENABLED && !giftIsWindowless(openOfferId) ? openOfferId : null;
   const giftNoticeTold = useRef<string | null>(null);
   useEffect(() => {
     if (!giftNoticeId || giftNoticeTold.current === giftNoticeId) return;

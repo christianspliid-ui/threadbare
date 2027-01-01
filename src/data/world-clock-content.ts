@@ -48,6 +48,21 @@ export const QUIET_SKIP_YIELDS_TO_NEEDS_YOU: boolean = true;
  * Keep on until a gift can be given without its window.
  */
 export const GIFT_OPENS_ITSELF: boolean = true;
+/**
+ * The three opening gifts with nothing to choose (the Seat, the object, the first word) are
+ * given without their window: the gift resolves itself between stories and its notices say
+ * what arrived ("X is now your seat.", "New card: Y."). Agent round 21: with the two memory
+ * pictures and the naming they were six one-button screens in the first minutes, the
+ * skimmer's would-quit point; rounds 11 to 14 said the same. `false` restores the windows.
+ */
+export const GIFT_GIVEN_WITHOUT_WINDOW: boolean = true;
+export const WINDOWLESS_GIFT_BEATS: readonly string[] = [
+  'beat.spine.the_seat', 'beat.spine.thing_left_behind', 'beat.spine.the_first_word',
+];
+/** True when this gift is given without a window. */
+export function giftIsWindowless(beatId: string | null | undefined): boolean {
+  return GIFT_GIVEN_WITHOUT_WINDOW && !!beatId && WINDOWLESS_GIFT_BEATS.includes(beatId);
+}
 /** How long a waiting gift's notice stays up (ms). */
 export const GIFT_NOTICE_MS = 9000;
 export const QUIET_NEWS_TICKS = 3;
