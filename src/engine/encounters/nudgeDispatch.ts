@@ -398,7 +398,7 @@ export function dispatchNudgeCommitments(
       // that slows the Doom still slows its rate.
       const nextDoom = delta > 0
         ? (DOOM_CARDS_PAY_FLAT
-          ? { ...nextState.doomClock, currentTick: nextState.doomClock.currentTick + doomCardFlatTicks(delta) }
+          ? { ...nextState.doomClock, currentTick: nextState.doomClock.currentTick + doomCardFlatTicks(delta), cardTicksPaid: (nextState.doomClock.cardTicksPaid ?? 0) + doomCardFlatTicks(delta) }
           : accelerateDoomClock(nextState.doomClock, delta))
         : decelerateDoomClock(nextState.doomClock, -delta);
       nextState = { ...nextState, doomClock: nextDoom };

@@ -109,6 +109,9 @@ export function standPresenceBeside(graph: WorldGraph, ascendantId: string, acto
   }
 }
 
+/** A scene outside the circle shows, beside the circle's dim mark, the points its strongest card would give more inside. */
+export const CIRCLE_SHOWS_WHAT_IS_MISSED: boolean = true;
+
 /**
  * The god stands with one held mortal and goes where she goes, until the player walks the
  * presence somewhere else. Agent rounds 14 to 20: nobody made a map decision, and after the

@@ -63,3 +63,14 @@ describe('doomDaysLeft', () => {
     expect(doomDaysWord(12)).toBe('12 days');
   });
 });
+
+describe('the days the cards have cost', () => {
+  it('adds up the Doom ticks cards paid, to the half day', async () => {
+    const { doomCardDaysPaid } = await import('../doomDaysLeft');
+    const clock = { totalTicks: 470, cardTicksPaid: 470 / 60 } as never;
+    expect(doomCardDaysPaid(clock, 30)).toBe(0.5);
+    expect(doomCardDaysPaid({ totalTicks: 470, cardTicksPaid: 3 * 470 / 60 } as never, 30)).toBe(1.5);
+    expect(doomCardDaysPaid({ totalTicks: 470 } as never, 30)).toBe(0);
+    expect(doomCardDaysPaid(undefined, 30)).toBe(0);
+  });
+});
