@@ -11,11 +11,23 @@ const group = (key: BeforeYouWokeGroup['key'], ids: string[], count = ids.length
 const first = { id: 'a1', name: 'Mirael', place: { id: 'l1', name: 'Pale Camp' }, placeLine: line('place-past') };
 
 describe('buildWorldIntro', () => {
+  const ALL_PAGES = ['here', 'elder', 'living', 'coming'] as const;
+
+  it('shows two pages by default: where the First stands and what is coming', () => {
+    const pages = buildWorldIntro({
+      groups: [group('elder', ['e1']), group('living', ['w1'])],
+      first,
+      doomName: 'The Reckoning',
+    });
+    expect(pages.map(p => p.key)).toEqual(['here', 'coming']);
+  });
+
   it('orders the pages: here, before, living memory, what is coming', () => {
     const pages = buildWorldIntro({
       groups: [group('elder', ['e1', 'e2', 'e3']), group('settling', ['s1']), group('living', ['w1'])],
       first,
       doomName: 'The Reckoning',
+      order: ALL_PAGES,
     });
     expect(pages.map(p => p.key)).toEqual(['here', 'elder', 'living', 'coming']);
     expect(pages[0].lines[0].segments.map(s => s.text).join('')).toBe('Mirael is at Pale Camp.');
@@ -30,6 +42,7 @@ describe('buildWorldIntro', () => {
     const pages = buildWorldIntro({
       groups: [group('elder', ['elder:empty'], 0), group('settling', ['s1', 's2', 's3']), group('living', ['living:empty'], 0)],
       first: { id: 'a1', name: 'Mirael' },
+      order: ALL_PAGES,
     });
     expect(pages.map(p => p.key)).toEqual(['living']);
     expect(pages[0].lines.map(l => l.id)).toEqual(['s1', 's2']);
