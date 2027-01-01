@@ -9,6 +9,7 @@ import { WorldGraph } from '../graph';
 import {
   applyLossWear,
   PRICED_WIN_MEND_SHARE,
+  PRICE_ROW_ID,
   CHORES_WEAR_MORTALS,
   LOSS_WEAR_PER_LOSS,
   LOSS_WEAR_HEAL_PER_WIN,
@@ -70,6 +71,22 @@ describe('losses wear a held mortal down', () => {
     if (PRICED_WIN_MEND_SHARE === 0) expect(state.graph.getNode('seren')!.properties.quintessence).toBeCloseTo(bar);
     // It never wears her further: a priced win is still a win.
     expect(lossWearOf(state.graph.getNode('seren'))).toBeLessThanOrEqual(wear);
+  });
+
+  // Agent round 25: "Won, at a price" and two players of three could not find the price.
+  it('a story won at a price names the mending it went without', () => {
+    if (PRICED_WIN_MEND_SHARE !== 0) return;
+    const worn = baseState();
+    applyLossWear(worn, scene('failure', 'seren', 'p0'), 'heart', { ...args, tick: 10 });
+    const r = applyLossWear(worn, scene('success_at_cost'), 'heart', args);
+    expect(r?.wornRow?.id).toBe(PRICE_ROW_ID);
+    expect(r?.wornRow?.detail).toContain('no less worn');
+    expect(r?.ending).toBeUndefined();
+    // Nothing to mend, nothing to name; and a clean win shows no price.
+    expect(applyLossWear(baseState(), scene('success_at_cost'), 'heart', args)).toBeNull();
+    const clean = baseState();
+    applyLossWear(clean, scene('failure', 'seren', 'p0'), 'heart', { ...args, tick: 10 });
+    expect(applyLossWear(clean, scene('success'), 'heart', args)?.wornRow).toBeUndefined();
   });
 
   it('regen stops short while the losses are carried, a win lifts wear, and rest eases it away', () => {
