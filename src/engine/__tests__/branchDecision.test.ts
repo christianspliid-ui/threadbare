@@ -28,6 +28,7 @@ import {
   decideBranchPole,
   decideBranchRoute,
   unmovedSway,
+  RESISTED_SAID_FROM_SHARE,
   driftAxisIdForValuePair,
   readLiveAxisLean,
   scoreRoutes,
@@ -241,8 +242,10 @@ describe('THR-894 — agent-decided branches reach their variants', () => {
     expect(sway(resolveFork(-0.2, [card], ['n1']))).toBe('swayed');
     // Alone they already go positive; the card leaned the same way.
     expect(sway(resolveFork(0.8, [card], ['n1']))).toBe('agreed');
-    // Alone they go hard negative; the card leaned the other way and was not enough.
-    expect(sway(resolveFork(-0.95, [card], ['n1']))).toBe('resisted');
+    // Alone they go negative; the card leaned the other way and came close.
+    expect(sway(resolveFork(-0.5, [card], ['n1']))).toBe('resisted');
+    // Alone they go hard negative; one card is far from enough, and nothing is said (round 25).
+    expect(sway(resolveFork(-0.95, [card], ['n1']))).toBeUndefined();
     // Alone they are undecided; the card settles it.
     expect(sway(resolveFork(0, [card], ['n1']))).toBe('tipped');
     // No card played, nothing to say.
@@ -520,9 +523,18 @@ describe('THR-898 — N-route forks reach their variants', () => {
     const sway = (r: { action: UnifiedAction }) => r.action.choiceHistory?.find(c => c.stepIndex === 0)?.cardSway;
     expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'intimidate', 1)], activeNudges: ['n1'] }))).toBe('swayed');
     expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'bribe', 1)], activeNudges: ['n1'] }))).toBe('agreed');
-    // A card for the other course, too weak to carry it.
-    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'intimidate', 0.01)], activeNudges: ['n1'] }))).toBe('resisted');
+    // A card for the other course, far too weak to carry it: nothing is said (round 25).
+    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'intimidate', 0.01)], activeNudges: ['n1'] }))).toBeUndefined();
+    // Strong enough to come most of the way: the mortal is said to have gone against it.
+    expect(sway(resolveRoute(GOLD_LEADS, { nudges: [routeCard('n1', 'intimidate', 0.15)], activeNudges: ['n1'] }))).toBe('resisted');
     expect(unmovedSway(0)).toBeUndefined();
+    // A lean away is named from half of what nature held against it.
+    expect(unmovedSway(-0.2, 1)).toBeUndefined();
+    expect(unmovedSway(-0.5, 1)).toBe('resisted');
+    expect(unmovedSway(-0.2)).toBe('resisted');
+    expect(unmovedSway(0.2, 1)).toBe('agreed');
+    expect(RESISTED_SAID_FROM_SHARE).toBeGreaterThan(0);
+    expect(RESISTED_SAID_FROM_SHARE).toBeLessThan(1);
     expect(sway(resolveRoute(GOLD_LEADS))).toBeUndefined();
   });
 
