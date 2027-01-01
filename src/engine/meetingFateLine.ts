@@ -184,7 +184,7 @@ export function selectFormativeFateLine(o: FormativeOutcome, agentName: string):
 
   const leaned = o.netLean === 'none' ? words[o.writtenPole] : words[o.netLean];
   const other = o.netLean === 'b' ? words.a : words.b;
-  const row = leanState === 'leaned' ? 'leaned' : 'alone';
+  const row = leanState === 'silent' ? 'alone' : leanState;
   const fate = fill(MEETING_FATE_LINE_FORMATIVE_CLAUSES[row][answer], {
     name: displayName(agentName),
     leaned,

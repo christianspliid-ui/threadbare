@@ -98,7 +98,8 @@ export const VISION_SCENE_OPENERS: Readonly<Record<SceneActivity, { readonly wit
   labour: { withPlace: 'At {their} work in {place},', withoutPlace: 'At {their} work,' },
   worship: { withPlace: 'At prayer in {place},', withoutPlace: 'At prayer,' },
   conflict: { withPlace: 'In the thick of the fighting at {place},', withoutPlace: 'In the thick of the fighting,' },
-  court: { withPlace: 'Among the powerful at {place},', withoutPlace: 'Among the powerful,' },
+  // Plain on purpose: "Among the powerful at {place}," read as a template slot before any sentence (agent round 21).
+  court: { withPlace: 'At {place},', withoutPlace: 'Among people of rank,' },
   rest: { withPlace: 'In a quiet hour at {place},', withoutPlace: 'In a quiet hour,' },
 };
 
