@@ -605,6 +605,21 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "a bargain card is played alone",
+      "date": "2027-01-01",
+      "commit": "645a433",
+      "changed": [
+        "A card that trades something (wear on your mortal, notice, half a day of Doom, all or nothing) now fills the whole step. You play it alone, or you pay essence for up to two other cards. Before, one paid card plus the bargain always fitted and always won.",
+        "The first won story keeps its \"more below\" mark until Continue and the cards to take are in view, and the name you type for yourself is kept.",
+        "The scene says when your cards have lifted the odds as high as they go, and story lines no longer show raw asterisks."
+      ],
+      "aimed": [
+        "agent-verdict"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
