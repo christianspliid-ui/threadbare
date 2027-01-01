@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore, type ReactNode, type WheelEvent } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, useSyncExternalStore, type ReactNode, type WheelEvent } from 'react';
 import { EntityVisual } from '../shared/EntityVisual';
 import { Icon } from '../shared/Icon';
 import { ICON_FOR_CONSEQUENCE } from '../../data/icons/conceptIcons';
@@ -507,6 +507,16 @@ export const AFTERMATH_PIN_MAX_COLUMN_SHARE = 0.4;
  */
 export const AFTERMATH_MARKS_WHAT_IS_BELOW = true;
 
+/** A step after the first opens scrolled to the answer to the step before it. */
+export const LATER_STEP_OPENS_AT_ITS_ANSWER: boolean = true;
+/** Room left above that answer, in px. */
+export const LATER_STEP_TOP_GAP_PX = 14;
+/** Where the scene's column scrolls to so the last step's answer sits at its top. Pure. */
+export function laterStepScrollTop(scrollTop: number, answerTop: number, columnTop: number): number {
+  if (![scrollTop, answerTop, columnTop].every(Number.isFinite)) return scrollTop;
+  return Math.max(0, scrollTop + (answerTop - columnTop) - LATER_STEP_TOP_GAP_PX);
+}
+
 /**
  * The mark stays while more than this much of the exit block is still under the column's
  * foot. It used to go once the block's top was 120 px in view, so the first won story
@@ -779,6 +789,17 @@ export function EncounterVeil({
   // THR-1856 — the scrolling content column, so a wheel anywhere on the veil
   // scrolls it (`forwardVeilWheel`). One ref: only one path renders at a time.
   const contentColumnRef = useRef<HTMLDivElement>(null);
+  // Agent round 25: on a second step the title, the aim and the risk stood above the answer
+  // to the first step, and two lines of the new story showed above the cards. A later step
+  // opens scrolled to that answer; the header is one scroll up.
+  const currentStepAt = (model.history ?? []).findIndex((h) => h.status === 'current');
+  useLayoutEffect(() => {
+    if (!LATER_STEP_OPENS_AT_ITS_ANSWER || currentStepAt <= 0) return;
+    const column = contentColumnRef.current;
+    const answer = column?.querySelector?.('[data-testid="veil-last-step-answer"]');
+    if (!column || !answer) return;
+    column.scrollTop = laterStepScrollTop(column.scrollTop, answer.getBoundingClientRect().top, column.getBoundingClientRect().top);
+  }, [currentStepAt]);
   const pinnedExitRef = useRef<HTMLDivElement>(null);
   const [exitInFlow, setExitInFlow] = useState(false);
   useEffect(() => {
