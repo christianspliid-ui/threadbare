@@ -47,6 +47,7 @@
  * queue happened to drain (NFP #3). A slow tick changes the timing of a birth, never
  * its identity.
  */
+import { genderForArchetype } from '../../data/portrait-assets';
 import type { GameState } from '../../types/gameState';
 import type { WorldGraph } from '../graph';
 import type { GraphNode } from '../../types/graph';
@@ -315,6 +316,7 @@ export function mintInhabitant(
         // the property, so an edge-only mint is on the map and absent from the index.
         locationId: placement.placementId,
         narrativeArchetype: archetype?.id ?? 'wanderer',
+        ...genderForArchetype(archetype?.id ?? 'wanderer'),
         cooperationStrategy,
         wealth: ROLE_WEALTH[role] ?? DEFAULT_WEALTH,
         reputationScore: DEFAULT_REPUTATION,

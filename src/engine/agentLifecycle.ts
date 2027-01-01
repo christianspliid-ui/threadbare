@@ -6,6 +6,7 @@
  *
  * All functions are pure (read graph, return events + mutations).
  */
+import { genderForArchetype } from '../data/portrait-assets';
 import type { GameState, TickEvent } from '../types/gameState';
 import type { SphereName } from '../types/index';
 import type { ReachDomain } from '../types/traits';
@@ -580,6 +581,7 @@ export function phaseAgentLifecycle(
             domainCapabilities: domainCaps,
             locationId: locId,
             narrativeArchetype: archetype.id,
+            ...genderForArchetype(archetype.id),
             cooperationStrategy,
             reputationScore: DEFAULT_REPUTATION,
             bornTick: state.tick,

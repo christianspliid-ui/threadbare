@@ -6,6 +6,7 @@
  * Creates actors, locations, artifacts, and relationships from
  * cosmology profile + seed + echo injections.
  */
+import { genderForArchetype } from '../data/portrait-assets';
 import { WorldGraph } from './graph';
 import { seedEncounterTraitDefinitions } from './traitDefinitionSeeding';
 import { seedFirstMarkTraits } from './firstMark';
@@ -1853,6 +1854,7 @@ export function seedWorld(
         domainCapabilities: generateDomainCapabilities(rng),
         locationId,
         narrativeArchetype: narrativeArchetypeId,
+        ...genderForArchetype(narrativeArchetypeId),
         cooperationStrategy,
         reputationScore: DEFAULT_REPUTATION,
       },
