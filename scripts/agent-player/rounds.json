@@ -1265,6 +1265,63 @@
           ]
         }
       ]
+    },
+    {
+      "round": 25,
+      "date": "2027-01-01",
+      "build": "your hand grows with you",
+      "commit": "e34f188",
+      "players": [
+        {
+          "persona": "story",
+          "verdict": "maybe-yes",
+          "reached": "Spring of year 1, four card scenes, two lost",
+          "best": "Pilgrim's Offering: Ondra knelt on the road and took the bundle with both hands, and then the win.",
+          "worst": "After the second loss the game paused on the map with A move is open: walk to Sacred Grove, four story labels stacked on the castle and new panels.",
+          "wouldQuit": "The paused map after Tell Me First: two losses at 70 and 95, then a strategy prompt she could not read.",
+          "findings": [
+            "Lost at 70 and at 95: the odds now bite",
+            "Ondra went against your lean. Nature was the stronger shown on nearly every step, under a win too, with no lean card played",
+            "held by a chapter with no panel for several seconds",
+            "Story text sits behind the cards with no cue; a selected card grows and hides the last line",
+            "Won, at a price names no price",
+            "Stakes and place lines leak templates: The Elsin settle every quarrel in unrelated scenes, Scout Post (Blackwood), Dungeon",
+            "Portraits do not fit the bind candidates; pronouns they"
+          ]
+        },
+        {
+          "persona": "veteran",
+          "verdict": "yes",
+          "reached": "Early summer of year 1, one place claimed, five stories",
+          "best": "The Men Who Paid: his first decision came back as Corvin Asch naming the street where Thorne's sister lives, with a Held ground bonus from the town he had just claimed.",
+          "worst": "The minute after the first chapter: the Trouble hover covered its own legend, two Doom days went by, a Seat and cards appeared unannounced, a panel opened over what he read.",
+          "wouldQuit": "Soft, at the Trouble lens right after the first chapter.",
+          "findings": [
+            "The card choice is a real call: 48 safe or 83 for half a Doom day; odds seen 40 to 62, 74, 83, 91",
+            "Panels open by themselves and the clock runs under a hover: Doom 29 to 27 days during one click",
+            "First Devotion gives no answer on whether it worked; its range is never drawn",
+            "Mind fell 2 for a card that costs 5",
+            "Trouble 3 is a hotkey read as a count",
+            "Tooltips cover the button or text they explain",
+            "Mortal Thread leaves and returns unannounced; scene deck versus Your cards unexplained",
+            "Codex shows Scale: Cosmic and Unknown sphere"
+          ]
+        },
+        {
+          "persona": "skimmer",
+          "verdict": "no",
+          "reached": "Spring of year 1, three scenes, then a crash at minute seven",
+          "best": "The first scene: Something below goes quiet when her boots land, then Your cards turned this. Without them it was lost.",
+          "worst": "Pressing Needs you 1 to open Word from the Wall gave a blank screen with React error 185; Restore threw it again.",
+          "wouldQuit": "The error screen, about seven minutes in.",
+          "findings": [
+            "Crash: React error 185 on the Needs you pill, on a build with the round 24 fix; Restore did not recover",
+            "Before the crash he won everything with the same two cards",
+            "Reward row and Continue below the fold",
+            "ERR_CONNECTION_REFUSED page errors on returning to the map"
+          ]
+        }
+      ]
     }
   ]
 }
