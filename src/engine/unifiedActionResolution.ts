@@ -16,6 +16,7 @@
 
 import { openingColorationReach } from './openingColoration';
 import { heldStoryDifficultyRise } from './godsHandWeight';
+import { GROUND_HELD_LINE, GROUND_SAYS_WHEN_IT_HELD, readHeldGround } from './heldGround';
 import { circleHandScaleFor } from './godsCircle';
 import { buildTierUpProse } from './chronicleGrowth';
 import type { GameState, TickEvent } from '../types/gameState';
@@ -391,6 +392,8 @@ export interface StepResolutionResult {
   opponentRoll?: OpponentFightRoll;
   /** What the god's played cards did to this roll ({@link cardSwingFor}); absent when nothing. */
   cardSwing?: CardSwing;
+  /** The held place whose ground turned this roll ({@link groundSwingFor}); absent when it did not. */
+  groundHeld?: string;
   /** The chance this roll would have met with the cards taken out ({@link cardFreeProbe}); absent when no card was played. */
   cardFreeProbability?: number;
 }
@@ -829,6 +832,43 @@ export function cardSwingFor(
 }
 
 /**
+ * Did held ground change how this step landed? The same roll is asked again with the
+ * ground's ease taken out of the difficulty. Returns the held place's name when the step
+ * held and would have failed without it; undefined otherwise (and fail-soft). The map's
+ * one effect on a story, said where the story is read (`GROUND_SAYS_WHEN_IT_HELD`).
+ */
+export function groundSwingFor(
+  action: UnifiedAction,
+  template: UnifiedActionTemplate,
+  step: ActionStep,
+  state: GameState,
+  rollInputs: ReturnType<typeof deriveStepRollInputs>,
+  roll: number,
+  outcome: StepOutcome,
+): string | undefined {
+  if (!GROUND_SAYS_WHEN_IT_HELD || isStepFailure(outcome)) return undefined;
+  // A fitted step (a climax, the held floor's lift) was fitted with the ground already in its
+  // forecast: off that ground the fit would have eased it to the same chance, so nothing is claimed.
+  if (action.climaxFit?.stepIndex === action.currentStep && action.climaxFit.fitted) return undefined;
+  try {
+    const progress = state.doomClock?.progress;
+    const taken = heldStoryDifficultyRise(state.graph, action.actorId, template, step, progress, true)
+      - heldStoryDifficultyRise(state.graph, action.actorId, template, step, progress);
+    if (!(taken > 0)) return undefined;
+    const bareInputs = { ...rollInputs, effectiveDifficulty: Math.min(1, rollInputs.effectiveDifficulty + taken) };
+    const bare = resolveStepCore(
+      { ...buildStepCoreInput(action, step, state, bareInputs, undefined), resistEligible: false, luckRoll: roll },
+      () => CARD_SWING_PROBE_DRAW,
+    );
+    if (!isStepFailure(bare.outcome)) return undefined;
+    const reading = readHeldGround(state.graph, state.ascendantId, action.actorId);
+    return reading?.on ? reading.place.placeName : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * The same roll asked with the god's cards taken out: the band it would have
  * landed on and the chance it would have rolled against. Read by
  * {@link cardSwingFor} and by the fate needle, which draws the cards' share of
@@ -991,6 +1031,7 @@ export function resolveUncontestedStep(
   const cardSwing = pinnedBand
     ? undefined
     : cardSwingFor(action, step, state, rollInputs, core.roll, core.outcome);
+  const groundHeld = pinnedBand ? undefined : groundSwingFor(action, template, step, state, rollInputs, core.roll, core.outcome);
   // The fate needle's card slice: the chance the roll would have met without the cards.
   const cardFreeProbability = pinnedBand
     ? undefined
@@ -1071,6 +1112,7 @@ export function resolveUncontestedStep(
     ...(fightInputs ? { reach: fightInputs.reach, difficulty: effectiveDifficulty } : {}),
     ...(opponentRoll ? { opponentRoll } : {}),
     ...(cardSwing ? { cardSwing } : {}),
+    ...(groundHeld ? { groundHeld } : {}),
     ...(cardFreeProbability !== undefined ? { cardFreeProbability } : {}),
     ...(stepCast ? { stepCast } : {}),
   };
@@ -2061,6 +2103,8 @@ export function executeStepResult(
     stepCast?: StepCastRecord;
     /** What the played cards did to the roll (`StepResolutionResult.cardSwing`). */
     cardSwing?: CardSwing;
+    /** The held place whose ground turned the roll (`StepResolutionResult.groundHeld`). */
+    groundHeld?: string;
     /** The chance without the cards (`StepResolutionResult.cardFreeProbability`). */
     cardFreeProbability?: number;
   },
@@ -2897,6 +2941,8 @@ export function executeStepResult(
     }
     // The swing sentence leads the card lines, so the veil and the Ledger both say it.
     if (resolutionStats?.cardSwing) cardLines = [CARD_SWING_LINES[resolutionStats.cardSwing], ...cardLines];
+    // And the ground's, after it: the place the god holds, named where it decided the step.
+    if (resolutionStats?.groundHeld) cardLines = [...cardLines, GROUND_HELD_LINE.replace('{place}', resolutionStats.groundHeld)];
     const choiceMemory = action.choiceHistory?.find(c => c.stepIndex === resolvedStepIndex);
     const record: StepProseRecord = {
       index: resolvedStepIndex,
@@ -2917,6 +2963,7 @@ export function executeStepResult(
         : {}),
       ...(cardLines.length > 0 ? { cardLines } : {}),
       ...(resolutionStats?.cardSwing ? { cardSwing: resolutionStats.cardSwing } : {}),
+      ...(resolutionStats?.groundHeld ? { groundHeld: resolutionStats.groundHeld } : {}),
       // The fate needle: where the d100 landed against the chance it met, frozen at the roll.
       ...(resolutionStats && !resolutionStats.fightEnd && Number.isFinite(resolutionStats.probability)
         && Number.isFinite(resolutionStats.roll) && resolutionStats.roll > 0
@@ -4854,6 +4901,7 @@ export function phaseUnifiedActionProgress(
         // THR-1670 — and the step's cast record, resolved on this band.
         ...(stepResult.stepCast ? { stepCast: stepResult.stepCast } : {}),
         ...(stepResult.cardSwing ? { cardSwing: stepResult.cardSwing } : {}),
+        ...(stepResult.groundHeld ? { groundHeld: stepResult.groundHeld } : {}),
         ...(stepResult.cardFreeProbability !== undefined ? { cardFreeProbability: stepResult.cardFreeProbability } : {}),
       },
       runtime,

@@ -126,6 +126,13 @@ export function heldGroundAtHex(graph: WorldGraph, ascendantId: string, hex: Hex
   }
 }
 
+/**
+ * A step that held only because of held ground says so, with the place's name, in the step's
+ * result (agent round 21: nothing done on the map was ever felt in a story).
+ */
+export const GROUND_SAYS_WHEN_IT_HELD: boolean = true;
+export const GROUND_HELD_LINE = 'Your hold on {place} turned this. On ground that was not yours it was lost.';
+
 /** A road's hover: the road ends on held ground. */
 export function heldGroundRoadTooltip(place: HeldPlace): string {
   return `This road ends on held ground, by ${place.placeName}. Story steps are easier there.`;

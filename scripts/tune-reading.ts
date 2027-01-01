@@ -162,6 +162,8 @@ for (const seed of seeds) {
   let groundShown = 0, onHeldGround = 0;
   /** Steps that rolled with cards played, and how many of those rolls the cards turned (`StepProseRecord.cardSwing`). */
   const swings = new Map<string, string>();
+  /** Held steps a held place turned from lost to held (`StepProseRecord.groundHeld`). */
+  const groundTurned = new Set<string>();
   const stepLog = new Map<string, any>();
   /** For the economy model: what hands asked and what was paid, and how many steps were stories or chores. */
   let handAsked = 0, handCards = 0, sceneSpent = 0, storySteps = 0, choreSteps = 0;
@@ -510,6 +512,7 @@ for (const seed of seeds) {
     }
     for (const a of (state.unifiedActions ?? []) as any[]) for (const r of (a.stepProseHistory ?? []) as any[]) {
       if (held.has(a.actorId) && r.fate && r.fate.cardFreeProbability !== undefined) swings.set(`${a.actionId}:${r.index}`, r.cardSwing ?? 'same');
+      if (held.has(a.actorId) && r.groundHeld) groundTurned.add(`${a.actionId}:${r.index}`);
     }
     if (stepsOut) for (const a of (state.unifiedActions ?? []) as any[]) for (const r of (a.stepProseHistory ?? []) as any[]) {
       const row = stepLog.get(`${a.actionId}:${r.index}`);
@@ -583,6 +586,7 @@ for (const seed of seeds) {
       winter: { returnTick, closedAtTick: state.tick, stepsAfterReturn, openAtReturn: [...openAtReturn.values()] },
       legendWins: (() => { try { return (measureWinPaths(state) as any[]).find(p => p.id === 'legend')?.current ?? null; } catch { return null; } })(),
     },
+    groundTurned: groundTurned.size,
     rolledWithCards: swings.size, cardsTurned: [...swings.values()].filter(v => v === 'turned').length,
     ends: [...ends].map(([id, e]) => ({ name: held.get(id), first: id === firstId, ...e })), alive,
     walksWith: [...held.keys()].map(id => getCompanions(state.graph, id).map(c => `${c.name} (${c.profession}) t${c.sinceTick}`)), walksJoined, walksLeft,

@@ -76,6 +76,11 @@ export interface StepProseRecord {
    */
   readonly cardSwing?: CardSwing;
   /**
+   * The held place whose ground turned this step: it held, and on ground that was not
+   * the god's the same roll would have failed (`groundSwingFor`). Its sentence is in `cardLines`.
+   */
+  readonly groundHeld?: string;
+  /**
    * The roll itself, frozen for the fate needle: the d100 (1 to 100), the chance
    * it was rolled against, and that chance without the god's cards when any were
    * played. Absent on old saves, no-roll steps and fights that ended before their roll.

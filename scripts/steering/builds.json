@@ -574,6 +574,22 @@
       ],
       "said": null,
       "verdict": null
+    },
+    {
+      "build": "a held place decides a step",
+      "date": "2027-01-01",
+      "commit": null,
+      "changed": [
+        "When a story step held only because the mortal stood on ground you hold, the step says so and names the place. In twelve played ages this happened about once an age.",
+        "A place you can claim where a held mortal's road ends is now the first mark on the map, above the walk, and its hover names her and says her stories are easier there.",
+        "A road ending outside your circle still stops the clock when a claim you were already asked about ranks first."
+      ],
+      "aimed": [
+        "agent-verdict",
+        "cards-turn"
+      ],
+      "said": null,
+      "verdict": null
     }
   ]
 }
