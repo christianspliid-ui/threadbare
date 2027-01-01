@@ -1427,7 +1427,7 @@ export const UK_JOIN_TEMPLATE: UnifiedActionTemplate = {
       failBehavior: 'continue_weakened',
       onSuccess: [],
       onFailure: [],
-      narrativeTemplate: '{?has_faction}The Court demands proof of skill. Steal something valuable without being caught. The old word for this test is simply: the courtesy you pay to be allowed to pay the Court.{/has_faction}{?no_faction}{name} proves their worth to the throne beneath. The compact begins with a clean job.{/no_faction}',
+      narrativeTemplate: '{?has_faction}The Court demands proof of skill. Steal something valuable without being caught. The old word for this test is simply: the courtesy you pay to be allowed to pay the Court.{/has_faction}{?no_faction}{name} proves {their} worth to the throne beneath. The compact begins with a clean job.{/no_faction}',
       successAfterimage: 'Clean work. {name} is a pawn of the Court now. What is owed begins today.',
       failureAfterimage: 'Too clumsy. The Court has no use for those who cannot hold what they take.',
     },

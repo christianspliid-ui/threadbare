@@ -3,7 +3,7 @@ import type { NarrativeCandidate } from '../../types/meetingEncounter';
 import type { DilemmaInstance, DilemmaChoiceRecord } from '../../types/meetingEncounter';
 import { ComicPanel } from './ComicPanel';
 import { selectSceneForDilemma } from '../../data/meeting-art-library';
-import { TESTING_TRANSITION_IN, TESTING_BETWEEN_DILEMMAS } from '../../data/meeting-narrative-prose';
+import { testingTransitionIn, TESTING_BETWEEN_DILEMMAS } from '../../data/meeting-narrative-prose';
 
 interface TestingBeatProps {
   candidate: NarrativeCandidate;
@@ -92,7 +92,7 @@ export function TestingBeat({ candidate, dilemmas, locationName, godVoiceOverrid
               transition: 'opacity 1s ease',
             }}
           >
-            {TESTING_TRANSITION_IN}
+            {testingTransitionIn(candidate.gender)}
           </p>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { ambitionPronounsFor, resolveAmbitionPronouns } from '../../engine/ambitionProse';
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { SparkVision } from '../../types/meetingEncounter';
 import { getSphereColor } from '../../data/sphereIcons';
@@ -10,6 +11,8 @@ interface SparkBeatProps {
   onSelect: (vision: SparkVision, index: number) => void;
   /** The mortal whose path is chosen: named in the question, so a named man or woman is not "they" (agent round 20). */
   subjectName?: string;
+  /** The mortal's gender, so a path reads "she" or "he" and not a template "they". */
+  subjectGender?: string;
 }
 
 export const REST_POSITIONS = [
@@ -34,7 +37,7 @@ const SCENE_BG = '#0a0a0f';
 /** The beat's opening line at rest: readable on the void, quieter than the instruction that replaces it. */
 const MEETING_PROSE_COLOR = 'rgba(160,140,180,0.78)';
 
-export function SparkBeat({ visions, primarySphere, onSelect, subjectName }: SparkBeatProps) {
+export function SparkBeat({ visions, primarySphere, onSelect, subjectName, subjectGender }: SparkBeatProps) {
   const [phase, setPhase] = useState<'transition' | 'choosing'>('transition');
   const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
   const [confirmedIdx, setConfirmedIdx] = useState<number | null>(null);
@@ -229,7 +232,7 @@ export function SparkBeat({ visions, primarySphere, onSelect, subjectName }: Spa
                   margin: '0 auto',
                 }}
               >
-                {vision.prose}
+                {resolveAmbitionPronouns(vision.prose, ambitionPronounsFor(subjectGender))}
               </p>
             </div>
           </button>

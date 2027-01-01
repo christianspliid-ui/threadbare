@@ -16,6 +16,7 @@
 
 import type { StoredHungerId } from '../types/hunger';
 import type { StepOutcome } from '../types/unifiedAction';
+import { ambitionPronounsFor, resolveAmbitionPronouns } from '../engine/ambitionProse';
 
 /** Beat 1 opening prose — what the god is looking for, per hunger. */
 export const SENSING_OPENING_PROSE: Record<StoredHungerId, string> = {
@@ -60,7 +61,11 @@ export function sensingPassedOverLine(count: number): string | null {
 export const SENSING_REST_PROMPT ='Three lives are open to you. Which one do you watch?';
 
 /** Beat 2 transition prose. */
-export const TESTING_TRANSITION_IN = 'You keep your attention on them. A moment arrives that will settle part of who they become.';
+/** Pronoun tokens are filled for the watched mortal by `testingTransitionIn`. */
+export const TESTING_TRANSITION_IN = 'You keep your attention on {them}. A moment arrives that will settle part of who {they} become{s}.';
+export function testingTransitionIn(gender: unknown): string {
+  return resolveAmbitionPronouns(TESTING_TRANSITION_IN, ambitionPronounsFor(gender));
+}
 export const TESTING_BETWEEN_DILEMMAS = 'Another moment comes.';
 
 /**
