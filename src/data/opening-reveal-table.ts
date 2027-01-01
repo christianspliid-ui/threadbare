@@ -173,6 +173,15 @@ export const OPENING_REVEAL_TABLE: readonly OpeningRevealRow[] = [
  */
 export const OPENING_REVEAL_CEILING_TICKS = 200;
 
+/**
+ * The first queued panel waits its turn like the rest: two closed chapters of the First
+ * (or the idle ticks) from the start, not the moment her first story closes. That moment
+ * already brings the Move button and often the Mandate and the Doom; the Chronicle and its
+ * Ledger landed on top of them (agent round 20: "arrived together", a would-quit point).
+ * `false` restores the first arrival at once.
+ */
+export const OPENING_FIRST_ARRIVAL_WAITS: boolean = true;
+
 /** Closed First chapters between two arrivals (THR-2060). */
 export const OPENING_REVEAL_CHAPTERS_PER_ARRIVAL = 2;
 
