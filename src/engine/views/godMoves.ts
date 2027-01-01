@@ -29,6 +29,8 @@ import {
   GOD_MOVES_SHOWN,
   GOD_MOVE_ASKS_ENABLED,
   GOD_MOVE_ASKS_PER_SEASON,
+  GOD_MOVE_ASK_ENDING_WAIT_TICKS,
+  GOD_MOVE_ASK_WAITS_FOR_THE_ENDING,
   GOD_MOVE_ASK_LINE,
   GOD_MOVE_ASK_LINE_WALK,
   GOD_MOVE_ASK_WALK_WHY,
@@ -72,6 +74,7 @@ import { buildHandCard, isGodCard } from './godRail';
 import { buildHeldMortals } from './map/heldMortals';
 import { payWords } from './heldPlacesLine';
 import { readView, type ViewSelector } from './readView';
+import { shouldAutoOpenEncounterNotification } from './stage/encounterNotificationRuntime';
 
 export interface GodMoveVM {
   /** `kind:targetId`: stable while the move stays open. */
@@ -378,7 +381,7 @@ export interface GodMoveAskLedger {
 export const EMPTY_GOD_MOVE_ASKS: GodMoveAskLedger = { chaptersSeen: 0, seenAtTick: 0, kindsAsked: [], asksBySeason: [0, 0, 0, 0] };
 
 export type GodMoveAskWhy = 'first_of_kind' | 'rival' | 'road_outside_circle';
-export type GodMoveQuietWhy = 'no_new_chapter' | 'switch_off' | 'no_moves' | 'lesson_arrived' | 'season_cap' | 'nothing_new';
+export type GodMoveQuietWhy = 'no_new_chapter' | 'ending_owed' | 'switch_off' | 'no_moves' | 'lesson_arrived' | 'season_cap' | 'nothing_new';
 
 export interface GodMoveAskStep {
   ledger: GodMoveAskLedger;
@@ -394,6 +397,14 @@ export function closedHeldChapters(state: Pick<GameState, 'chapterArchive'>): nu
   return (state.chapterArchive ?? []).filter(r => r.threaded && r.resolved !== false && !isRoutineChapter(r)).length;
 }
 
+/** An ending that will open by itself and has not been read yet (see `GOD_MOVE_ASK_WAITS_FOR_THE_ENDING`). */
+export function endingStillOwed(state: Pick<GameState, 'encounterNotifications' | 'tick'>): boolean {
+  if (!GOD_MOVE_ASK_WAITS_FOR_THE_ENDING) return false;
+  return (state.encounterNotifications ?? []).some(n => n.kind === 'aftermath'
+    && shouldAutoOpenEncounterNotification(n)
+    && state.tick - n.createdTick <= GOD_MOVE_ASK_ENDING_WAIT_TICKS);
+}
+
 /**
  * One look, taken on the map with nothing else open. Returns the same ledger object when
  * no new chapter has closed, so the caller can skip the write.
@@ -402,6 +413,8 @@ export function stepGodMoveAsk(state: GameState, moves: GodMovesVM): GodMoveAskS
   const ledger = state.godMoveAsks ?? EMPTY_GOD_MOVE_ASKS;
   const closed = closedHeldChapters(state);
   if (closed <= ledger.chaptersSeen) return { ledger, ask: null, why: 'no_new_chapter', line: null };
+  // The chapter's own ending comes first. The ledger is returned unseen, so the next look asks.
+  if (endingStillOwed(state)) return { ledger, ask: null, why: 'ending_owed', line: null };
   const seen: GodMoveAskLedger = { ...ledger, chaptersSeen: closed, seenAtTick: state.tick };
   const quiet = (why: GodMoveQuietWhy): GodMoveAskStep => ({ ledger: seen, ask: null, why, line: null });
   if (!GOD_MOVES_ENABLED || !GOD_MOVE_ASKS_ENABLED) return quiet('switch_off');

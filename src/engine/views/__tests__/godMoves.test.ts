@@ -177,6 +177,29 @@ describe('stepGodMoveAsk', () => {
     expect(step.ledger).toBe(state.godMoveAsks);
   });
 
+  it('waits for the closed chapter\'s ending to be read, then asks', () => {
+    const state = makeState({ chapters: 2, asks: seen(), tick: 100 });
+    const ending = { kind: 'aftermath', resolved: false, autoResolveTick: null, createdTick: 98 };
+    (state as { encounterNotifications?: unknown }).encounterNotifications = [ending];
+    const waiting = stepGodMoveAsk(state, vm(move('claim')));
+    expect(waiting.why).toBe('ending_owed');
+    expect(waiting.ask).toBeNull();
+    // The ledger is untouched, so the chapter is still new at the next look.
+    expect(waiting.ledger).toBe(state.godMoveAsks);
+    ending.resolved = true;
+    expect(stepGodMoveAsk(state, vm(move('claim'))).why).toBe('first_of_kind');
+  });
+
+  it('an ending left unread for long, or one that waits on its badge, does not silence the map', () => {
+    const state = makeState({ chapters: 2, asks: seen(), tick: 100 });
+    (state as { encounterNotifications?: unknown }).encounterNotifications = [
+      { kind: 'aftermath', resolved: false, autoResolveTick: null, createdTick: 80 },
+      { kind: 'aftermath', resolved: false, autoResolveTick: null, createdTick: 99, badgeOnly: true },
+      { kind: 'encounter', resolved: false, autoResolveTick: null, createdTick: 99 },
+    ];
+    expect(stepGodMoveAsk(state, vm(move('claim'))).why).toBe('first_of_kind');
+  });
+
   it('holds the clock for the first move of a kind, and names the place', () => {
     const step = stepGodMoveAsk(makeState({ chapters: 2, asks: seen() }), vm(move('claim', { what: 'First Devotion on Millford' })));
     expect(step.ask?.kind).toBe('claim');
