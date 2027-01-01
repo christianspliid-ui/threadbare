@@ -182,7 +182,8 @@ export function useGodMoves({
         return;
       }
       // A walk to a held mortal is a choice to stand with them: the presence goes to them and stays beside them.
-      if (move.kind === 'walk' && move.id.startsWith('walk:')) { standBeside(move.id.slice('walk:'.length)); return; }
+      // (a walk to a place, `walk:claim:<place>`, is only a walk: agent round 21, "Walk there" did nothing).
+      if (move.kind === 'walk' && move.id.startsWith('walk:') && !move.id.startsWith('walk:claim:')) { standBeside(move.id.slice('walk:'.length)); return; }
       walkTo(move.hex);
     } catch (err) {
       console.warn('[useGodMoves] press failed:', err);

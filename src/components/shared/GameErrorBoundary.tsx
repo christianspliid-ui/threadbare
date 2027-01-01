@@ -19,6 +19,11 @@ export class GameErrorBoundary extends React.Component<Props, State> {
     return { hasError: true, error };
   }
 
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    // Said aloud so a played session's log can name the fault (agent round 21: a crash nobody could trace).
+    console.error('[GameErrorBoundary]', error?.name, error?.message, info?.componentStack?.split('\n').slice(0, 6).join(' | '));
+  }
+
   private handleRestore = () => {
     this.setState({ hasError: false, error: null });
   };
@@ -51,6 +56,12 @@ export class GameErrorBoundary extends React.Component<Props, State> {
           >
             The threads of reality fray here. The world endures.
           </p>
+          {/* The fault's own words, small: a tester's screenshot then says what broke. */}
+          {this.state.error?.message && (
+            <p data-testid="game-error-message" style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', maxWidth: '60ch', textAlign: 'center', overflowWrap: 'anywhere' }}>
+              {this.state.error.message.slice(0, 240)}
+            </p>
+          )}
           <div className="flex gap-3">
             <button
               onClick={this.handleRestore}
