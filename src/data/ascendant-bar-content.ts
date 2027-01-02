@@ -151,7 +151,7 @@ export const MANDATE_DEED_WAY = 'Remembrance';
 export const MANDATE_RECENT_DEEDS_HEADING = 'Last deeds';
 
 /** One small line on a nudge card's face, shown only when the card's spend will credit the Mandate. */
-export const MANDATE_CARD_HINT = 'Counts toward your Mandate.';
+export const MANDATE_CARD_HINT = 'Counts toward Remembrance.';
 
 // THR-2249 — the god's own cast on a place in a Mandate sphere. No strong form: a place
 // cast is one fixed-cost act (plan 2026-11-19-thr-2245 § Player-facing text).

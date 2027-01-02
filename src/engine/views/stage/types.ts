@@ -816,7 +816,7 @@ export interface EncounterStageNudgeCardModel {
    */
   costNote?: string;
   /**
-   * THR-2208 — "Counts toward your Mandate.", set only when the card is paid in one of
+   * THR-2208 — "Counts toward Remembrance.", set only when the card is paid in one of
    * the Mandate's spheres and the chapter's mortal is bound to the god by a thread, so
    * the close will credit it (Law 56). Absent otherwise.
    */
@@ -1037,6 +1037,8 @@ export interface EncounterStageNudgePhaseModel {
   withheld: EncounterStageWithheldNudgeModel[];
   /** Points in 100 the bare chance stands below the lowest chance (`pointsBelowFloor`); absent when none. */
   baseShortfall?: number;
+  /** The sum behind the bare chance, as the wedge's hover says it (`forecastSumLine`); absent on a fight step or at a limit. */
+  baseSumLine?: string;
   /** Priced cards this step takes at most (`stepPlayLimitFor`); absent → no limit. */
   playLimit?: number;
   /** Ids already committed on this step (a re-opened stage restores them). */

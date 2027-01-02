@@ -30,7 +30,7 @@
 
 import { repertoireContextOf } from '../../cardDeck';
 import { cardDisplayTitle } from '../../../data/nudge-card-library';
-import { pointsBelowFloor } from '../../scaledForecast';
+import { ODDS_AT_PAR, ODDS_GAIN, pointsBelowFloor } from '../../scaledForecast';
 import { cardOddsScaleFor, cardTakesSlot, cardTakesStep, heldStoryDifficultyRise, stepPlayLimitFor } from '../../godsHandWeight';
 import { CIRCLE_SHOWS_WHAT_IS_MISSED, circleHandScaleFor, godsCircleTooltip, readCircleGrowth, readGodsCircle } from '../../godsCircle';
 import { heldGroundTooltip, readHeldGround } from '../../heldGround';
@@ -52,7 +52,8 @@ import type {
 import { isActionStepBranch, isRouteDecision } from '../../../types/unifiedAction';
 import type { StepNudgePoleLean, BranchPoleKey, BranchRoute } from '../../../types/unifiedAction';
 import { poleWordsFor } from '../../meetingFateLine';
-import { NUDGE_LEAN_TAG, SCENE_CARDS_SHOW_THEIR_LEAN, COMPANION_FACTOR_LINE } from '../../../data/nudge-stage-content';
+import { chanceAtCeiling } from '../../encounters/oddsCardAtCeiling';
+import { forecastSumLine, NUDGE_LEAN_TAG, SCENE_CARDS_SHOW_THEIR_LEAN, COMPANION_FACTOR_LINE } from '../../../data/nudge-stage-content';
 import { getCapabilityTier } from '../../../data/domain-words';
 import { DEFAULT_FORECAST_FACTORS } from '../../../data/encounter-contract-builder';
 import {
@@ -1036,6 +1037,16 @@ export function buildNudgePhaseModel(
   // A fight step resolves at its own scale; the plain sum says nothing about its floor.
   const baseShortfall = forecastScale ? 0 : pointsBelowFloor(forecastInput);
 
+  // A fight step has its own named terms, and a chance at a limit is not the sum of its parts.
+  const bareAtLimit = baseSummary.scaleFloorRaised || chanceAtCeiling(baseSummary.successProbability);
+  const baseSumLine = fightInputs || bareAtLimit ? '' : forecastSumLine({
+    start: ODDS_AT_PAR * 100,
+    skill: ODDS_GAIN * Math.max(0, capability) * 100,
+    difficulty: ODDS_GAIN * baseSummary.adjustedDifficulty * 100,
+    total: baseSummary.successProbability * 100,
+    reach: stepReach.charAt(0).toUpperCase() + stepReach.slice(1),
+  });
+
   // THR-1706 — who pays. A sphere-less card bills the god's primary first
   // (`spendNudgeEssence`), and the commit path reads `budgetSphere` off this
   // model, so the name on the card and the pool that is charged cannot drift.
@@ -1155,6 +1166,7 @@ export function buildNudgePhaseModel(
     committedIds,
     ...(playLimit !== undefined ? { playLimit } : {}),
     ...(baseShortfall > 0 ? { baseShortfall } : {}),
+    ...(baseSumLine ? { baseSumLine } : {}),
     // The pooled total across every sphere, deliberately NOT the home-sphere sum
     // (THR-2201 review): `useNudgeHand` subtracts *every* selected card from this
     // as its overall guard, gated cards of unbought spheres included, so narrowing
