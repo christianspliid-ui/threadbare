@@ -528,8 +528,32 @@ export const AFTERMATH_BELOW_MARK_HIDDEN_PX = 48;
 export function exitHiddenBelow(exitBottom: number, columnBottom: number): boolean {
   return exitBottom - columnBottom > AFTERMATH_BELOW_MARK_HIDDEN_PX;
 }
+/**
+ * The same mark over a *pinned* exit block, while more than this much of the ending is still
+ * under it. Agent round 26: a pinned choice cut the second row of what changed in half, and
+ * nothing said that more rows lay behind it (five pictures from one player).
+ */
+export const AFTERMATH_ROWS_BEHIND_PIN_PX = 20;
+/** True while rows of the ending lie behind the pinned exit block. */
+export function rowsBehindPin(scrollTop: number, clientHeight: number, scrollHeight: number): boolean {
+  return scrollHeight - clientHeight - scrollTop > AFTERMATH_ROWS_BEHIND_PIN_PX;
+}
+/** How much of the column's height one press on that mark scrolls. */
+const AFTERMATH_ROWS_SCROLL_SHARE = 0.4;
 /** How often the mark is measured again: pictures and late rows move the block with no scroll. */
 const AFTERMATH_BELOW_MARK_POLL_MS = 300;
+
+const BELOW_MARK_STYLE: React.CSSProperties = {
+  padding: '4px 18px',
+  borderRadius: 999,
+  border: `1px solid ${GOLD}`,
+  background: VOID,
+  color: GOLD,
+  fontSize: 'var(--text-sm)',
+  lineHeight: 1.2,
+  cursor: 'pointer',
+  boxShadow: `0 0 18px 10px ${VOID}`,
+};
 
 /** The mark's top edge, measured up from the column's foot. */
 const AFTERMATH_BELOW_MARK_FROM_FOOT_PX = 40;
@@ -836,6 +860,22 @@ export function EncounterVeil({
   const scrollToExit = useCallback(() => {
     pinnedExitRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
   }, []);
+  const [rowsHiddenByPin, setRowsHiddenByPin] = useState(false);
+  useEffect(() => {
+    // Set only on a change: this runs after every render (see NeedsYou.tsx, React error 185).
+    const show = (next: boolean) => { if (next !== rowsHiddenByPin) setRowsHiddenByPin(next); };
+    const column = contentColumnRef.current;
+    if (!AFTERMATH_MARKS_WHAT_IS_BELOW || exitInFlow || !column || !pinnedExitRef.current) { show(false); return; }
+    const measure = () => show(rowsBehindPin(column.scrollTop, column.clientHeight, column.scrollHeight));
+    measure();
+    column.addEventListener('scroll', measure, { passive: true });
+    const poll = setInterval(measure, AFTERMATH_BELOW_MARK_POLL_MS);
+    return () => { column.removeEventListener('scroll', measure); clearInterval(poll); };
+  });
+  const scrollRowsOn = useCallback(() => {
+    const column = contentColumnRef.current;
+    column?.scrollBy?.({ top: column.clientHeight * AFTERMATH_ROWS_SCROLL_SHARE, behavior: 'smooth' });
+  }, []);
   const handleVeilWheel = useCallback((event: WheelEvent<HTMLDivElement>) => {
     // THR-1895 — a left column long enough to scroll keeps its own wheel, so the
     // cast list scrolls without dragging the scene along with it.
@@ -1136,17 +1176,7 @@ export function EncounterVeil({
                   data-testid="aftermath-below-mark"
                   aria-label="Scroll down to the rest of the ending"
                   onClick={scrollToExit}
-                  style={{
-                    padding: '4px 18px',
-                    borderRadius: 999,
-                    border: `1px solid ${GOLD}`,
-                    background: VOID,
-                    color: GOLD,
-                    fontSize: 'var(--text-sm)',
-                    lineHeight: 1.2,
-                    cursor: 'pointer',
-                    boxShadow: `0 0 18px 10px ${VOID}`,
-                  }}
+                  style={BELOW_MARK_STYLE}
                 >
                   {onTakeCard && cardOffer ? '\u25AE \u2193' : '\u2193'}
                 </button>
@@ -1829,6 +1859,21 @@ export function EncounterVeil({
               background: exitInFlow ? 'transparent' : `linear-gradient(to bottom, transparent 0px, ${VOID} ${AFTERMATH_PIN_FADE_PX}px)`,
             }}
           >
+          {rowsHiddenByPin && (
+            <div style={{ position: 'absolute', top: 0, right: 0 }}>
+              <Tooltip label="More below" desc="More of what this story changed.">
+                <button
+                  className="focus-ring"
+                  data-testid="aftermath-rows-mark"
+                  aria-label="Scroll down to more of what changed"
+                  onClick={scrollRowsOn}
+                  style={BELOW_MARK_STYLE}
+                >
+                  {'\u2193'}
+                </button>
+              </Tooltip>
+            </div>
+          )}
           {/* Reactions */}
           {aftermath.reactions && aftermath.reactions.length > 0 && (
             <div
