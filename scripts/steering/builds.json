@@ -318,7 +318,7 @@
     {
       "build": "anchors and the bind lesson",
       "date": "2026-12-22",
-      "commit": null,
+      "commit": "6f26c2e",
       "changed": [
         "What you hold gives sight: a claimed place, your seat and a place on a thread lift the fog around themselves, a flowering place as far as the god itself.",
         "A card with no range of its own can be played at a place you hold and where a mortal on your thread stands, without walking there. Claim, tend and defend still need the god near, and a contested place gives no casting.",
@@ -329,7 +329,7 @@
         "trips",
         "agent-verdict"
       ],
-      "said": "Asked for it 2026-12-22 in answer to the lessons build (the words are in that row).",
+      "said": "Asked for it 2026-12-22 in answer to the lessons build (the words are in that row). 2027-01-02, on defending from afar: \"yes if you have the right powers/cards\"; on claiming from what you hold: \"yes if you have the right powers/cards/through agents and threads\"; on investing in an artifact: \"yes\".",
       "verdict": null
     },
     {
@@ -634,6 +634,22 @@
         "agent-verdict"
       ],
       "said": null,
+      "verdict": null
+    },
+    {
+      "build": "reach from afar, earned",
+      "date": "2027-01-02",
+      "commit": null,
+      "changed": [
+        "Held Against Them reaches any place of yours under attack once you have grown into your second strength (about day 6), and First Devotion spreads up to three hexes from places you hold from the third (about day 11). Both show a plus on their range mark. A mortal held for about a week carries the place cards wherever they stand.",
+        "Breath of the Sphere on an item makes it your eyes: you see the land around whoever carries it, and cards land there, even when its carrier is no one of yours. The last two items count.",
+        "Cards now really land at places you hold and where your mortals stand. The build of 12-22 promised it, but the live game refused them as out of range. Claiming a place while standing on it starts it one tending on."
+      ],
+      "aimed": [
+        "win-paths",
+        "agent-verdict"
+      ],
+      "said": "Asked for it 2027-01-02 in answer to the anchors build (the words are in that row).",
       "verdict": null
     }
   ]
