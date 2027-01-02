@@ -11,7 +11,8 @@ import {
   GOD_MOVES_SHOWN, GOD_MOVE_ASKS_PER_SEASON, GOD_MOVE_CARD, GOD_MOVE_PAYING_PLACES, GOD_MOVE_REASON, GOD_MOVE_SCORE, GOD_MOVE_WALK_TO_CLAIM_HEXES,
 } from '../../../data/god-moves-content';
 import { WIN_DOMINION_TARGET } from '../../winPaths';
-import type { ArmedTargetsVM } from '../armedTargets';
+import { evaluateCardOnTarget, type ArmedTargetsVM } from '../armedTargets';
+import { REACH_DEFEND_AFAR_RUNG } from '../../../data/anchors-content';
 import {
   EMPTY_GOD_MOVE_ASKS, buildGodMoves, claimNetPerTick, closedHeldChapters, godMovesSignature, stepGodMoveAsk,
   type GodMoveAskLedger, type GodMoveVM, type GodMovesVM,
@@ -237,5 +238,34 @@ describe('stepGodMoveAsk', () => {
   it('keeps the first chapter quiet: the lessons arrive with it', () => {
     const state = makeState({ chapters: 1, lessons: { one_mortal: 1, move: 47 } });
     expect(stepGodMoveAsk(state, vm(move('walk'))).why).toBe('lesson_arrived');
+  });
+});
+
+describe('the map and the real range gate agree on earned reach (2027-01-02)', () => {
+  const CONTESTED: Town = { id: 'fort', name: 'Coldharbor', hex: [5, 20], held: { kind: 'shrine', sphereAffinity: 'mind', sanctity: 0, tier: 'dormant', discoveredBy: GOD, contestedBy: 'rival' } };
+  const state = (rung: number, towns: Town[]) => ({
+    ...makeState({ towns }),
+    ascendantIdentity: { sphereAlignment: { primary: 'mind', secondary: 'spirit' } },
+    godProgression: { rung, rungOpenedTick: {}, rungGiftQueue: [], nextRungGiftTick: 0 },
+  }) as unknown as GameState;
+
+  it('a far place under attack is marked for defence once the rung brings it', () => {
+    const defend = (rung: number) => evaluateCardOnTarget(state(rung, [CONTESTED]), GOD_MOVE_CARD.defend, { kind: 'location', id: 'fort' }).state;
+    expect(defend(0)).toBe('locked');
+    expect(defend(REACH_DEFEND_AFAR_RUNG)).toBe('castable');
+  });
+
+  it('a touch card lands on a mortal standing at a far held place: the gate reads the anchors in the real hand', () => {
+    const s = state(0, [{ id: 'far', name: 'Farrow', hex: [5, 20], held: true }, { id: 'other', name: 'Otham', hex: [5, 14] }]);
+    for (const [id, at] of [['guest', 'far'], ['stranger', 'other']]) {
+      s.graph.addNode({ id, type: 'actor', name: id, properties: { actorType: 'individual' } });
+      s.graph.addEdge({ id: `at_${id}`, source: id, target: at, type: 'located_at', properties: {} });
+      s.graph.addNode({ id: `ring_${id}`, type: 'artifact', name: `Ring of ${id}`, properties: { attachmentCategory: 'possession' } });
+      s.graph.addEdge({ id: `has_${id}`, source: id, target: `ring_${id}`, type: 'possesses', properties: {} });
+    }
+    const withCard = { ...s, unlockedActionIds: ['action.imbue'] } as GameState;
+    const verdict = (id: string) => evaluateCardOnTarget(withCard, 'action.imbue', { kind: 'artifact', id }).state;
+    expect(verdict('ring_guest')).toBe('castable');
+    expect(verdict('ring_stranger')).toBe('locked');
   });
 });

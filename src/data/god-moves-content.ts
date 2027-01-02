@@ -117,7 +117,7 @@ export const GOD_MOVE_HOVER = {
   defendDesecrated: '{price} essence. {rival} desecrated it and it pays nothing. This takes it back.',
   walk: "Walk to {place}. {mortal}'s road ends there, {hexes} outside your circle. A priced card moves the odds {scale} times as far for a mortal inside it. You then stand with {mortal}; walking costs only time.",
   walkStands: 'Walk to {mortal}, {hexes} outside your circle. A priced card moves the odds {scale} times as far for a mortal inside it. You then stand with {mortal}; walking costs only time.',
-  walkToClaim: 'Walk to {place}, {hexes} away. {card} lands only inside your circle. There it would pay about {pay} {sphere} essence a day, and it would make places {places} of {target}. Walking costs only time.',
+  walkToClaim: 'Walk to {place}, {hexes} away. {card} does not reach it from here. Claimed, it would pay about {pay} {sphere} essence a day, and it would make places {places} of {target}. Walking costs only time.',
   press: ' Press to aim it.',
   pressWalk: ' Press to go.',
 } as const;
@@ -132,7 +132,7 @@ export const GOD_MOVE_ASK_LINE_WALK = 'A move is open: walk to {place}.';
 export const GOD_MOVE_ASK_WALK_WHY = {
   walk: " {mortal}'s road ends there, and your cards help more where you stand. The walk costs only time.",
   walkStands: ' {mortal} is there, and your cards help more where you stand. The walk costs only time.',
-  walkToClaim: ' {card} would claim it for daily essence, and lands only where you stand. The walk costs only time.',
+  walkToClaim: ' {card} would claim it for daily essence, but does not reach it from here. The walk costs only time.',
 } as const;
 
 /** The mark's accessible name: "Move open: First Devotion on Harrowgate". */

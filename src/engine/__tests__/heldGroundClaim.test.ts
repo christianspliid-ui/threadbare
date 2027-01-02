@@ -47,6 +47,6 @@ describe('the place-holding cards land inside the circle', () => {
   it('shows the circle\'s own mark and says so in the hover', () => {
     expect(CAST_RANGE_CIRCLE_MARK).toBe(GODS_CIRCLE_MARK);
     expect(castRangeFigure('circle')).toBe(GODS_CIRCLE_MARK);
-    expect(CAST_RANGE_TOOLTIP.circle).toBe('Lands anywhere inside your circle of influence.');
+    expect(CAST_RANGE_TOOLTIP.circle).toMatch(/^Lands anywhere inside your circle of influence, and wherever .* deep thread/);
   });
 });

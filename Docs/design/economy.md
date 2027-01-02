@@ -69,6 +69,7 @@ What follows from that:
 - Places one to three pay back in days; whether a fourth is worth holding in a 28-day game should be rechecked against the model.
 - The dearest thread's upkeep rises as fast as its pay, so deepening the First's thread earns nothing more.
 - Is binding every offered mortal always right? Not modeled, and easier since 12-29 (the bind no longer draws on the story pool).
+- A god who claims from afar every second day goes broke in a place-rich world (seed 7: 12 places, pools 1% full, Dominion won about day 23); four places stay healthy.
 - No sink for full pools late in the game (proposed: the god's works on held ground).
 - A rising claim price is not built. (What a claim would pay is in its mark's hover on the map.)
 - The older `npm run model:power` and `npm run model:god-cards` still assume the long age.

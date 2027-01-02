@@ -13,7 +13,7 @@
  * | one_mortal | the First has closed a story since the bond            |
  * | move       | the presence stands on another hex than when Move opened |
  * | claim      | the god holds a claimed place (the seat does not count)  |
- * | tend       | a held place has been tended (sanctity above 0), or flowers |
+ * | tend       | a held place has been tended (sanctity above what a claim in person starts with), or flowers |
  * | defend     | (opens when a held place is contested or desecrated)     |
  * | bind       | (opens when the First has closed LESSON_BIND_STORIES stories; until then a staged game keeps Mortal Thread out of the hand) |
  *
@@ -25,6 +25,7 @@
  * | Any throw                  | `{}`: no change this tick      |
  */
 
+import { CLAIM_IN_PERSON_SANCTITY } from '../data/anchors-content';
 import type { GameState } from '../types/gameState';
 import type { WorldGraph } from './graph';
 import type { PendingBeat } from '../types/ascendantBeat';
@@ -160,7 +161,8 @@ export function stepLessons(state: GameState, slotFree: boolean, turn: number): 
     const walkedSinceMove = !GOD_STANDS_WITH_A_MORTAL || (walkedAt !== null && openedAt.move !== undefined && walkedAt >= openedAt.move);
     if (openedAt.move !== undefined && moveFromHex !== undefined && hexKey(here) !== undefined && hexKey(here) !== moveFromHex && walkedSinceMove) done('move');
     if (held.length > 0) done('claim');
-    if (held.some(({ src }) => src.tier === 'flowering' || src.sanctity > 0)) done('tend');
+    // A place claimed in person starts one tending on, which is not the player's own tending.
+    if (held.some(({ src }) => src.tier === 'flowering' || src.sanctity > (src.claimedInPerson ? CLAIM_IN_PERSON_SANCTITY : 0))) done('tend');
 
     // Until Move opens the god stands with her: the circle is not on screen yet, so it
     // must not be something her cards can silently fall out of. Only where the Move

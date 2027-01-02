@@ -57,7 +57,9 @@ import { computeThreadYield } from '../src/engine/dominion';
 import { buildHandCards } from '../src/engine/views/godRail';
 import { measureWinPaths, measureWinPathDetail } from '../src/engine/winPaths';
 import { executeGraphOps } from '../src/engine/graphOpExecutor';
-import { presenceHex } from '../src/engine/godsCircle';
+import { presenceHex, godsCircleRadius } from '../src/engine/godsCircle';
+import { resolveLocationToHex } from '../src/engine/encounterAwareness';
+import { earnedReachOf, godAnchors } from '../src/engine/anchors';
 import { getLocationNodes } from '../src/engine/sublocationShape';
 import { hexDistance } from '../src/lib/hexMath';
 import { ageSeasonIndex, AGE_SEASON_ENDS } from '../src/engine/ageSeason';
@@ -98,6 +100,7 @@ const cardsMax = Number(arg('--cards') ?? Infinity);
 const cardsLateMax = Number(arg('--cardsLate') ?? cardsMax);
 /** `--defend`: with `--claim`, the test player pays to undo a rival's contest or desecration at once. */
 const defend = argv.includes('--defend');
+const RANGE = argv.includes('--range');
 /**
  * `--bargain`: the test player also takes every card that is paid for in Doom (job `doom`: the Bargain
  * and four authored cards). They cost no essence, so the player used to take each one it was dealt, and
@@ -343,6 +346,7 @@ for (const seed of seeds) {
   const circleLog: string[] = [];
   let claims = 0, deepens = 0, claimSpent = 0, defends = 0;
   const claimRefused = new Set<string>();
+  const reachUsed: Record<string, number> = {}; let defendsOutOfRange = 0;
   /** For the economy model: income the ledger promised, summed, to set against what the pools really gained. */
   let netPromised = 0; const poolAtStart = Object.values(state.essencePool ?? {}).reduce((x: number, y: any) => x + (Number(y) || 0), 0) as number;
   for (let i = 1; i <= ticks; i++) {
@@ -452,6 +456,17 @@ for (const seed of seeds) {
         const credit = own.includes(k) && placeId ? [{ entityId: placeId, sphere: k, points: cost * MANDATE_CAST_POINTS_PER_ESSENCE, cause: 'god', sources: ['divine_action'], source: 'cast' }] : [];
         state = { ...state, essencePool: pool, pendingMandateCredits: [...(state.pendingMandateCredits ?? []), ...credit] } as any; return true;
       };
+      // `--range`: the bot may claim, tend and defend only where the card would land for a player
+      // (the circle around the presence, which stands with the First, or what the god has earned).
+      const lands = (card: string, id: string): boolean => {
+        if (!RANGE) return true;
+        const at = presenceHex(state.graph, state.ascendantId), hex = resolveLocationToHex(state.graph, id);
+        if (!at || !hex) return false;
+        if (hexDistance(at, hex) <= godsCircleRadius(state)) return true;
+        const why = earnedReachOf({ graph: state.graph, ascendantId: state.ascendantId, templateId: card, targetId: id, hex, rung: currentRung(state), anchors: godAnchors(state.graph, state.ascendantId) });
+        if (why) reachUsed[why] = (reachUsed[why] ?? 0) + 1; else if (card === 'loc.defend_source') defendsOutOfRange++;
+        return !!why;
+      };
       const mine = () => state.graph.getOutgoingEdges(state.ascendantId, 'controls').map((e: any) => e.target).filter((id: string) => state.graph.getNode(id)?.properties?.essenceSource?.sphereAffinity);
       // The claim card arrives with its lesson (`engine/lessons.ts`); the player cannot claim before it.
       const canClaim = !LESSONS_ENABLED || (state.unlockedActionIds ?? []).includes('loc.consecrate_source');
@@ -464,7 +479,7 @@ for (const seed of seeds) {
           .sort((x: any, y: any) => x.d - y.d || String(x.n.id).localeCompare(String(y.n.id)));
         // A place that will not take the claim (another god's, or no sphere to give) is tried once and
         // never paid for: the game's own card would not be offered there.
-        const open = spots.filter((x: any) => !claimRefused.has(x.n.id));
+        const open = spots.filter((x: any) => !claimRefused.has(x.n.id) && lands('loc.consecrate_source', x.n.id));
         for (const spot of open.slice(0, 6)) {
           const before = mine().length;
           executeGraphOps(state.graph, [{ op: 'consecrate_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: spot.n.id, locationId: spot.n.id, tick: state.tick });
@@ -475,12 +490,12 @@ for (const seed of seeds) {
       // `--defend`: answer a rival's contest or desecration with Held Against Them (4 essence).
       if (defend) for (const id of mine()) {
         const src: any = state.graph.getNode(id)?.properties?.essenceSource;
-        if ((src?.contestedBy || src?.desecrated) && pay(DEFEND_COST, id)) {
+        if ((src?.contestedBy || src?.desecrated) && lands('loc.defend_source', id) && pay(DEFEND_COST, id)) {
           executeGraphOps(state.graph, [{ op: 'defend_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: id, locationId: id, tick: state.tick });
           defends++;
         }
       }
-      if (state.tick % DEEPEN_EVERY === 0) for (const id of mine()) if (!(state.graph.getNode(id)?.properties as any)?.essenceSource?.desecrated && (((state.graph.getNode(id)?.properties as any)?.essenceSource?.sanctity ?? 0) < 0.9) && pay(DEEPEN_COST, id)) {
+      if (state.tick % DEEPEN_EVERY === 0) for (const id of mine()) if (!(state.graph.getNode(id)?.properties as any)?.essenceSource?.desecrated && (((state.graph.getNode(id)?.properties as any)?.essenceSource?.sanctity ?? 0) < 0.9) && lands('loc.sanctify_source', id) && pay(DEEPEN_COST, id)) {
         executeGraphOps(state.graph, [{ op: 'sanctify_source', nodeId: '$target' } as any], { actorId: state.ascendantId, targetId: id, locationId: id, tick: state.tick });
         deepens++;
       }
@@ -502,7 +517,7 @@ for (const seed of seeds) {
         fromEffects: r2((state.controlEffects ?? []).reduce((x: number, e: any) => x + (e.active ? sum(e.perTickIncome) : 0), 0)),
         controls: controls.length, placesHeld: heldPlaces(state.graph, state.ascendantId).length,
         mapCards: hand.length, mapCardNames: hand.map((c: any) => c.name),
-        claims, deepens, defends, claimSpent,
+        claims, deepens, defends, claimSpent, reachUsed, defendsOutOfRange,
         poolTotal: r2(sum(state.essencePool)), poolAtStart: r2(poolAtStart), netPromised: r2(netPromised), pools: Object.fromEntries(Object.entries(state.essencePool ?? {}).map(([k, v]) => [k, Math.round(Number(v))])),
         heldSteps, storySteps, choreSteps, handAsked, handCards, sceneSpent: r2(sceneSpent), cardsPlayed,
         doom: r2(state.doomClock?.progress ?? 0), rung: currentRung(state), rungMarks: rungMarks(state), circle: readCircleGrowth(state).radius, mortals: held.size - ends.size, phase: state.phase,

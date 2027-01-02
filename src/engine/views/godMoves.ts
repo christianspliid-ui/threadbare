@@ -57,7 +57,7 @@ import { TICKS_PER_DAY } from '../../data/attention-constants';
 import { getUnifiedTemplateById } from '../../data/unified-action-templates';
 import { sphereWord } from '../../data/essence-format';
 import { heldSources, upkeepChargedSources } from '../essenceSources';
-import { sourceIncomeMultiplier } from '../dominion';
+import { dominionScaledEssenceCost, sourceIncomeMultiplier } from '../dominion';
 import { circleHandScaleNow, godsCircleRadius, presenceHex, presenceIdOf, readCircleGrowth, stoodWithId } from '../godsCircle';
 import { hexDistance } from '../delivery';
 import { HELD_GROUND_EASE, HELD_GROUND_REACH } from '../heldGround';
@@ -167,6 +167,15 @@ function priceOf(state: GameState, cardId: string, primary: SphereName): { price
   return { price: card.parCost, paySphere: card.paySphere, name: armedCardName(t) };
 }
 
+/**
+ * What the card costs on this place: the god's Dominion there scales it, as the card's
+ * own face and the charge do. The mark printed the price at par until 2027-01-02.
+ */
+function priceOn(state: GameState, cardId: string, targetId: string, par: number): number {
+  const t = getUnifiedTemplateById(cardId);
+  return t ? dominionScaledEssenceCost(state.graph, state.ascendantId, t, targetId).cost : par;
+}
+
 /** Every move open now, best first, capped at `GOD_MOVES_SHOWN`. */
 export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildArmedTargets(state, id)): GodMovesVM {
   if (!GOD_MOVES_ENABLED) return EMPTY;
@@ -206,10 +215,11 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
       if (!src || (!src.contestedBy && !src.desecrated)) continue;
       const hex = parseHexKey(entry.hexKey);
       if (!hex) continue;
+      const price = priceOn(state, GOD_MOVE_CARD.defend, entry.ref.id, card.price);
       found.push({
         id: `defend:${entry.ref.id}`, kind: 'defend', cardId: GOD_MOVE_CARD.defend, ref: entry.ref, hex, name: entry.name,
-        price: card.price, paySphere: card.paySphere,
-        hover: fill(src.desecrated ? GOD_MOVE_HOVER.defendDesecrated : GOD_MOVE_HOVER.defend, { card: card.name, place: entry.name, price: card.price, rival: rivalName(src.contestedBy) }) + GOD_MOVE_HOVER.press,
+        price, paySphere: card.paySphere,
+        hover: fill(src.desecrated ? GOD_MOVE_HOVER.defendDesecrated : GOD_MOVE_HOVER.defend, { card: card.name, place: entry.name, price, rival: rivalName(src.contestedBy) }) + GOD_MOVE_HOVER.press,
         what: `${card.name} on ${entry.name}`,
         score: GOD_MOVE_SCORE.defend, reasons: [GOD_MOVE_REASON.defend],
       });
@@ -274,7 +284,7 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
       .slice(0, GOD_MOVE_CLAIMS_SHOWN);
     const pays = charged < GOD_MOVE_PAYING_PLACES;
     const slots = (place: string, hostId: string) => ({
-      card: card.name, place, price: card.price, pay: payWords(claimNetPerTick(graph, godId, hostId, primary) * TICKS_PER_DAY),
+      card: card.name, place, price: priceOn(state, GOD_MOVE_CARD.claim, hostId, card.price), pay: payWords(claimNetPerTick(graph, godId, hostId, primary) * TICKS_PER_DAY),
       sphere: sphereWord(primary), places: (dominion?.current ?? 0) + 1, target: dominion?.target ?? '',
     });
     for (const { entry, hex, story } of open) {
@@ -284,7 +294,7 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
           : fill(GOD_MOVE_HOVER.claimCircle, { more: growth.placesToNext });
       found.push({
         id: `claim:${entry.ref.id}`, kind: 'claim', cardId: GOD_MOVE_CARD.claim, ref: entry.ref, hex, name: entry.name,
-        price: card.price, paySphere: card.paySphere,
+        price: priceOn(state, GOD_MOVE_CARD.claim, entry.ref.id, card.price), paySphere: card.paySphere,
         hover: forStory + fill(pays ? GOD_MOVE_HOVER.claim : GOD_MOVE_HOVER.claimReach, slots(entry.name, entry.ref.id)) + circle + GOD_MOVE_HOVER.press,
         what: `${card.name} on ${entry.name}`,
         // Only a road's end outranks the walk: where she merely stands, the pay-against-reach order still decides.
@@ -328,10 +338,11 @@ export function buildGodMoves(state: GameState, read: ReadArmed = (id) => buildA
       const hex = parseHexKey(entry.hexKey);
       if (!hex) continue;
       const left = Math.max(1, Math.ceil((SANCTITY_FLOWERING_THRESHOLD - (src.sanctity ?? 0)) / SANCTITY_BUILD_PER_ACTION - 1e-9));
+      const price = priceOn(state, GOD_MOVE_CARD.tend, entry.ref.id, card.price);
       found.push({
         id: `tend:${entry.ref.id}`, kind: 'tend', cardId: GOD_MOVE_CARD.tend, ref: entry.ref, hex, name: entry.name,
-        price: card.price, paySphere: card.paySphere,
-        hover: fill(GOD_MOVE_HOVER.tend, { card: card.name, place: entry.name, price: card.price, tendings: left === 1 ? 'one tending' : `${left} tendings` }) + GOD_MOVE_HOVER.press,
+        price, paySphere: card.paySphere,
+        hover: fill(GOD_MOVE_HOVER.tend, { card: card.name, place: entry.name, price, tendings: left === 1 ? 'one tending' : `${left} tendings` }) + GOD_MOVE_HOVER.press,
         what: `${card.name} on ${entry.name}`,
         // The place nearest to flower first.
         score: GOD_MOVE_SCORE.tend - left * 0.1, reasons: [GOD_MOVE_REASON.tend],

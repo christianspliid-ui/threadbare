@@ -15,6 +15,8 @@ import type { EssenceSource, SourceKind } from '../types/essenceSource';
 import { readEssenceSource, findLatentSourcesInRange } from './essenceSources';
 import { writeEssenceSource } from './essenceSourceWrite';
 import { resolveLocationToHex } from './encounterAwareness';
+import { presenceHex } from './godsCircle';
+import { CLAIM_IN_PERSON_SANCTITY, EARNED_REACH_ENABLED } from '../data/anchors-content';
 import { getFortificationModifier } from './siegeResolution';
 import { markMortalDead, type MortalDeathCause } from './agentLifecycle';
 import {
@@ -1012,6 +1014,25 @@ function readActorPrimarySphere(
  * already-typed source is a no-op success. A migrated, untyped place of power is
  * upgraded in place (sanctity / contested / desecrated state preserved).
  */
+/**
+ * Whether the god stands on the place's own hex as the claim lands. Only the player-god
+ * has a presence, so a faithful town's own gift never counts.
+ */
+function claimedInPerson(graph: WorldGraph, actorId: string, hostId: string): boolean {
+  if (!EARNED_REACH_ENABLED || CLAIM_IN_PERSON_SANCTITY <= 0) return false;
+  const here = presenceHex(graph, actorId);
+  const at = resolveLocationToHex(graph, hostId);
+  return !!here && !!at && here.col === at.col && here.row === at.row;
+}
+
+/** A place claimed in person starts one tending on: the reason left to walk there (2027-01-02). */
+function startTended(graph: WorldGraph, hostId: string): void {
+  const host = graph.getNode(hostId);
+  const src = readEssenceSource(host?.properties);
+  if (!host || !src || (src.sanctity ?? 0) >= CLAIM_IN_PERSON_SANCTITY) return;
+  graph.updateNode(hostId, { properties: { ...host.properties, essenceSource: { ...src, sanctity: CLAIM_IN_PERSON_SANCTITY, claimedInPerson: true } } });
+}
+
 function executeConsecrateSource(
   graph: WorldGraph,
   op: GraphOp,
@@ -1045,6 +1066,7 @@ function executeConsecrateSource(
     tick: ctx.tick,
     nextControlsEdgeId: () => `edge_controls_${++opCounter}`,
   });
+  if (claimedInPerson(graph, ctx.actorId, targetId)) startTended(graph, targetId);
   if (!res.success) return { op, success: false, error: `consecrate_source: ${res.error}` };
   return { op, success: true, createdId: res.createdId };
 }
@@ -1165,6 +1187,7 @@ function executeClaimSource(
 
   const createdId = `edge_controls_${++opCounter}`;
   graph.addEdge({ id: createdId, source: ctx.actorId, target: targetId, type: 'controls', properties: {} });
+  if (claimedInPerson(graph, ctx.actorId, targetId)) startTended(graph, targetId);
   return { op, success: true, createdId };
 }
 

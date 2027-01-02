@@ -19,7 +19,7 @@
  */
 
 import { CAST_RANGE_HEXES, DEFAULT_CAST_RANGE, cardReachHexes, castRangeOf } from '../data/card-reach-content';
-import { godAnchors, anchorReaches, type Anchor } from './anchors';
+import { godAnchors, anchorReaches, earnedReachOf, type Anchor } from './anchors';
 import type { TargetContext, TargetCategory } from '../types/targetContext';
 import type { WheelSlot } from './wheel';
 import type { UnifiedAction, UnifiedActionTemplate, HexRevelation } from '../types/unifiedAction';
@@ -182,6 +182,8 @@ export interface TargetActionParams {
   avatarPos?: HexPosition;
   /** The god's circle of influence in hexes now (`godsCircleRadius`); a `circle` card lands this far. Omit: the god's own hex. */
   circleRadius?: number;
+  /** The god's rung (`currentRung`): it widens the place cards (`anchors.ts` `earnedReachOf`). Omit: none earned. */
+  rung?: number;
   /** Player's accessible spheres (for sphere gating) */
   accessibleSpheres: readonly SphereName[];
   /** Per-hex layer revelation state. Key: hexKey(col,row). Omit to skip revelation gating. */
@@ -593,6 +595,11 @@ export function getTargetActionSlots(params: TargetActionParams): WheelSlot[] {
       if (rangeStatus === 'out_of_range' && castRangeOf(template.id) === DEFAULT_CAST_RANGE) {
         anchors ??= graph ? godAnchors(graph, params.ascendantId ?? controlOwnerId ?? '') : [];
         if (anchorReaches(anchors, targetPos)) rangeStatus = 'in_range';
+      } else if (rangeStatus === 'out_of_range' && graph && castRangeOf(template.id) === 'circle') {
+        // The place cards land further once the god has earned it (2027-01-02).
+        const godId = params.ascendantId ?? controlOwnerId ?? '';
+        anchors ??= godAnchors(graph, godId);
+        if (earnedReachOf({ graph, ascendantId: godId, templateId: template.id, targetId: target.nodeId, hex: targetPos, rung: params.rung ?? 0, anchors })) rangeStatus = 'in_range';
       }
     } else {
       rangeStatus = 'unlimited';

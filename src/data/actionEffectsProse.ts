@@ -60,7 +60,7 @@ export const ACTION_EFFECTS_PROSE: Record<string, string> = {
 
   // — Per-graph expression verbs (imbue / consecrate / bestow / anoint) —
   'action.imbue':
-    'Presses a sliver of your nature into an artifact, waking a power shaped by your sphere.',
+    'Wakes a power of your sphere in an item. From then on you see the land around whoever carries it, and your cards land there.',
   'action.consecrate':
     'Hallows a holy place so the faithful gathered there are drawn toward your design, while you sustain it.',
   'action.consecrate-relic':
@@ -78,11 +78,11 @@ export const ACTION_EFFECTS_PROSE: Record<string, string> = {
   'loc.claim_source':
     'Takes an uncontrolled wellspring for your own, and it begins to feed you the essence of its nature.',
   'loc.consecrate_source':
-    'Makes a place near you yours. It pays essence each day, eases your mortals\' stories there, and you see and play cards there from afar.',
+    'Makes a place yours. It pays essence each day, eases your mortals\' stories there, and you see and play cards there from afar.',
   'loc.sanctify_source':
     'Tends a place you hold, from near it. Tended enough, it pays double. Each further place you hold takes more upkeep than the last.',
   'loc.defend_source':
-    'Drives off what bleeds a place of yours and mends it, holding it against rival gods. You must stand near it.',
+    'Drives off what bleeds a place of yours and mends it, holding it against rival gods.',
 
   // — First divine economic verbs (THR-616 P2) —
   'loc.bless_harvest':

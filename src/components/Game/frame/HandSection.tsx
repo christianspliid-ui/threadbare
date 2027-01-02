@@ -270,7 +270,10 @@ export function HandSection({ hand, showMove = true, moveNewlyRevealed = false, 
   // 2026-12-26 — a card that arrives after the hand was first shown keeps a gold ring for
   // a while. Since the lessons stopped opening a pop-up (`LESSONS_ARRIVE_QUIETLY`) this
   // ring is how a new card says it is new; what it does is in its hover.
-  const newCardIds = useNewlyArrivedCards(cards);
+  // A card whose range a power has just widened (`reachGrown`) is ringed as new once more.
+  const ringKeys = cards.map((c) => ({ id: c.reachGrown ? `${c.id}+` : c.id }));
+  const ringed = useNewlyArrivedCards(ringKeys);
+  const newCardIds = { has: (id: string) => ringed.has(id) || ringed.has(`${id}+`) };
 
   // The free height: the hand region's own box, which takes what the pinned sections,
   // the core-verb row and the open folded rows leave (one ResizeObserver).

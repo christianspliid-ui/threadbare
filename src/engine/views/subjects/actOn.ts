@@ -11,6 +11,7 @@
  * cast on bare land are bound by `PRESENCE_REACH_HEXES`.
  */
 import { godsCircleRadius } from '../../godsCircle';
+import { currentRung } from '../../godProgression';
 import { getAvatarsOf } from '../../graphQueries';
 import type { GameState } from '../../../types/gameState';
 import type { TargetCategory, TargetContext } from '../../../types/targetContext';
@@ -154,6 +155,11 @@ export function actOnSlots(
     primarySphere: spheres.primary,
     avatarPos: getAvatarHexPosition(graph, state.ascendantId) ?? undefined,
     circleRadius: godsCircleRadius(state),
+    rung: currentRung(state),
+    // The range gate reads the god's anchors off the graph. Until 2027-01-02 this was not
+    // passed, so a touch card never in fact landed at an anchor outside the tests.
+    graph,
+    ascendantId: state.ascendantId,
     accessibleSpheres: [spheres.primary, spheres.secondary],
     hexRevelation: state.hexRevelation,
     existingThreadTier: threadTier,
