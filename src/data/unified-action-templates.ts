@@ -2760,7 +2760,7 @@ const LOCATION_ACTION_TEMPLATES: UnifiedActionTemplate[] = [
     spellName: 'First Devotion',
     rarityTier: 2,
     intrinsicTier: 'shaping',
-    description: 'Makes a place yours and dedicates it to your foremost sphere. It feeds you essence, weak at first, and it becomes held ground: the stories of your mortals at it and beside it are easier.',
+    description: 'Makes a place yours and dedicates it to your foremost sphere. It feeds you essence, weak at first, and it becomes held ground: the stories of your mortals at it and beside it are easier. Claimed on the hex you stand on, it starts one tending on.',
     technicalEffect: 'Turns the location into a typed essence source feeding your primary sphere and binds it to you. It begins at the dormant tier (base income); Deepen the Source raises it toward flowering. The place is held ground for your mortals.',
     reach: 'star',
     crudType: 'create',
@@ -3082,8 +3082,8 @@ const ATTACHMENT_ACTION_TEMPLATES: UnifiedActionTemplate[] = [
     intrinsicTier: 'shaping',
     description:
       'You press a fragment of your own nature into the object until it holds. ' +
-      'The artifact wakes with a power shaped by your dominant sphere — and whoever ' +
-      'carries it carries a sliver of you, whether they know it or not.',
+      'The item wakes with a power of your foremost sphere. Wherever it is carried you see the land around it, ' +
+      'and your cards land there as if you stood beside it. You keep this through the last two items you imbued.',
     reach: 'star',
     trayTier: 'core',
     crudType: 'update',

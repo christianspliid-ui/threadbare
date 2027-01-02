@@ -21,7 +21,9 @@
  */
 import { readStanding } from '../godsCircle';
 import { selectHeldPlacesLine, type HeldPlacesLineVM } from './heldPlacesLine';
-import { CAST_RANGE_TOOLTIP, castRangeFigure, castRangeOf } from '../../data/card-reach-content';
+import { castRangeNow, imbuedNowWords } from '../anchors';
+import { IMBUE_CARD } from '../../data/anchors-content';
+import { currentRung } from '../godProgression';
 import type { ViewSelector } from './readView';
 import type { GameState } from '../../types/gameState';
 import type { SphereName } from '../../types';
@@ -155,6 +157,8 @@ export interface HandCardVM {
   reachFigure: string | null;
   /** The reach mark's hover. */
   reachTooltip: string;
+  /** True once a power of the god's rung has widened the card's range: the row is ringed as new again. */
+  reachGrown?: boolean;
 }
 
 export interface GodRailHand {
@@ -239,12 +243,13 @@ export function buildHandCard(
   const free = par.cost === 0;
   const anyPool = !template.sphereAffinity && UNSPHERED_CARDS_PAY_FROM_FULLEST;
   const payable = sovereign <= 0 || pool >= sovereign;
+  const range = castRangeNow(template.id, currentRung(state));
   const parPriceLabel = essencePriceLabel(par.cost);
   return {
     id: template.id,
     // The gift modal and the cast drawer print the spell name; the rail must too (THR-1979).
     name: playerFacingTemplateName(template),
-    description: template.description ?? '',
+    description: (template.description ?? '') + (template.id === IMBUE_CARD ? imbuedNowWords(state.graph, state.ascendantId) : ''),
     paySphere,
     paySphereWord,
     parPriceLabel,
@@ -260,8 +265,9 @@ export function buildHandCard(
     payable,
     reason: payable ? null : HAND_UNPAYABLE_REASON.replace('{sphere}', paySphereWord),
     codexEntryId: template.id,
-    reachFigure: castRangeFigure(castRangeOf(template.id)),
-    reachTooltip: CAST_RANGE_TOOLTIP[castRangeOf(template.id)],
+    reachFigure: range.figure,
+    reachTooltip: range.tooltip,
+    reachGrown: range.grown,
   };
 }
 

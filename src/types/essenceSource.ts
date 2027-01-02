@@ -62,6 +62,8 @@ export interface EssenceSource {
   contestedBy?: string;
   /** Set true when a completed rival drain has desecrated the source (→ income redirects). */
   desecrated?: boolean;
+  /** Claimed on the hex the god stood on, so it started one tending on (`CLAIM_IN_PERSON_SANCTITY`). */
+  claimedInPerson?: boolean;
   /** Tick this source bag was created / migrated (audit + fail-soft). */
   originTick?: number;
   /**

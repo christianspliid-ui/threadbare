@@ -261,6 +261,8 @@ export const ARMED_WORDS = {
   targetOr: ' or ',
   /** The commit line, once a target is chosen: the card, the target, the card's own effect line. */
   commit: '{card} on {name}.',
+  /** An item a card can land on, named with who carries it. */
+  carriedBy: '{item}, carried by {mortal}',
   /** The row button that casts on that row's thing. */
   castHere: 'Cast here',
   /** A click on a thing the card cannot land on, when the card names nothing it lands on. */

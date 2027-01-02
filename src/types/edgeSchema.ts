@@ -276,7 +276,7 @@ export const EDGE_SCHEMA: Record<EdgeType, EdgeSchema> = {
     direction: 'directed',
     cardinality: 'many-to-many',
     requiredProperties: [],
-    description: 'RESERVED: Source → target blessing. Not yet implemented.',
+    description: 'A god\'s lasting favour on a thing, told apart by `kind`: `holding_yield` on a held place (`godsStake.ts`), `imbued_anchor` on an artifact the god has imbued, which then sees and reaches for it (`anchors.ts`; `sinceTick` decides which count).',
   },
 
   // ── Location ───────────────────────────────────────────────

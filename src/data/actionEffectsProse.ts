@@ -60,7 +60,7 @@ export const ACTION_EFFECTS_PROSE: Record<string, string> = {
 
   // — Per-graph expression verbs (imbue / consecrate / bestow / anoint) —
   'action.imbue':
-    'Presses a sliver of your nature into an artifact, waking a power shaped by your sphere.',
+    'Wakes a power of your sphere in an item. From then on you see the land around whoever carries it, and your cards land there.',
   'action.consecrate':
     'Hallows a holy place so the faithful gathered there are drawn toward your design, while you sustain it.',
   'action.consecrate-relic':

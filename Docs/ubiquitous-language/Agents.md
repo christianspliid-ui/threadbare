@@ -326,7 +326,7 @@ An agent created as a physical manifestation of the Ascendant's divine presence.
 
 How far from the god's presence (the Avatar's hex, moved with the Move button) a card can land. One of five: **touch** (the god's own hex, the default), **circle** (anywhere inside the Circle of influence, so 1 to 4 hexes by rung: the four cards that take and keep a place, First Devotion among them), **near** (2 hexes), **far** (5 hexes), **anywhere**. Authored per card in `src/data/card-reach-content.ts`; enforced by the range gate in `getTargetActionSlots`. A target the god holds a Thread to is reached through the thread from anywhere, and a target with no hex (a Faction) is not bound.
 
-**Display rule:** on screen the word is "Range", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere, the circle's ringed dot ◎ for circle), and no mark for touch. Never "Reach", which names the eight Reaches.
+**Display rule:** on screen the word is "Range", in a tooltip; the hand row shows a hex mark and the number of hexes (∞ for anywhere, the circle's ringed dot ◎ for circle, ◎+ once the god's rung has widened the card), and no mark for touch. Never "Reach", which names the eight Reaches.
 
 ---
 
@@ -372,7 +372,7 @@ One step in the order the god's own controls arrive: one mortal, move, claim, te
 **Also see:** `[[Claimed place]]`, `[[Cast range]]`, `[[Circle of influence]]`, `[[Thread]]`
 **Status:** canonical (Christian, 2026-12-22: "the god can invest in certain nodes in the graph (consecreated places, threaded agents and artifacts) that could potentially give line of sight and allow for the casting of god powers in that area")
 
-Something the god has invested in that gives sight and a place to cast from: a claimed place, the seat, a place on a thread, a bound mortal (`godAnchors` in `src/engine/anchors.ts`, numbers in `src/data/anchors-content.ts`). An anchor lifts the fog around itself, and a card with the default cast range lands at it without the god walking there. Cards with a range of their own are measured from the presence only. A contested place sees but gives no casting; a desecrated one gives neither.
+Something the god has invested in that gives sight and a place to cast from: a claimed place, the seat, a place on a thread, a bound mortal, an item the god has imbued, on whoever carries it (`godAnchors` in `src/engine/anchors.ts`, numbers in `src/data/anchors-content.ts`). An anchor lifts the fog around itself, and a card with the default cast range lands at it without the god walking there. The four place cards (range circle) also land where a deep thread ends, and with the god's rung on any held place under attack and near quiet held places (`earnedReachOf`). A contested place sees but gives no casting; a desecrated one gives neither.
 
 **Display rule:** no word on screen. The range hover and the Places chip hover say what a held place lets you do; an armed card lights the hexes it can land on.
 

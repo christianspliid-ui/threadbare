@@ -27,6 +27,7 @@
 
 import type { WorldGraph } from './graph';
 import type { GameState } from '../types/gameState';
+import { markImbued } from './anchors';
 import type { GraphNode } from '../types/graph';
 import type { PendingEncounterSeed, HiddenMark } from '../types/unifiedAction';
 import type { SphereName } from '../types/index';
@@ -143,6 +144,8 @@ export function applyImbueItem(
   graph.updateNode(artifactId, {
     properties: { ...artifact.properties, effects: [...existing, effect] },
   });
+  // From now it sees and reaches for the god wherever it is carried (`anchors.ts`).
+  markImbued(graph, ascendantId, artifactId, tick);
 
   emitTrace({
     tick,

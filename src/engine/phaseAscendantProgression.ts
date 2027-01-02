@@ -76,6 +76,10 @@ import {
 import { DRAW_TOGETHER_MIN_THREADED_FOR_UNLOCK } from '../data/group-constants';
 import { isBrokenMortal } from './brokenState';
 import { stepLessons } from './lessons';
+import {
+  EARNED_REACH_ENABLED, REACH_DEFEND_AFAR_RUNG, REACH_CLAIM_SPREAD_RUNG, REACH_DEFEND_CARDS, REACH_CLAIM_CARDS,
+  REACH_DEFEND_NOTICE, REACH_CLAIM_NOTICE,
+} from '../data/anchors-content';
 import { LESSONS_ENABLED, LESSONS_ARRIVE_QUIETLY, LESSON_MOVE_NOTICE, LESSON_NOTICE_SIGNIFICANCE } from '../data/lessons-content';
 
 type EmitInput = Parameters<typeof emitTrace>[0];
@@ -628,6 +632,11 @@ export function phaseAscendantProgression(state: GameState): Partial<GameState> 
     }
   }
 
+  // A rung may widen the place cards (`anchors.ts`): said once, by the same small notice,
+  // and only for a card already in the hand (one that comes later arrives with the power).
+  const reachEvents = reachPowerEvents(state, ladder.godProgression?.rung, turn);
+  lessonEvents.push(...reachEvents);
+
   if (snapshotChanged) {
     node.properties.reachTierSnapshot = snapshot;
   }
@@ -750,6 +759,29 @@ function stepGodProgression(
     console.warn(`[stepGodProgression] error (turn ${turn}): ${err instanceof Error ? err.message : String(err)}`);
     return {};
   }
+}
+
+/** The notice for each card the god's new rung has just widened. */
+function reachPowerEvents(state: GameState, nextRung: number | undefined, turn: number): TickEvent[] {
+  const was = state.godProgression?.rung ?? 0;
+  if (!EARNED_REACH_ENABLED || nextRung === undefined || nextRung <= was) return [];
+  const rows = [
+    { rung: REACH_DEFEND_AFAR_RUNG, cards: REACH_DEFEND_CARDS, line: REACH_DEFEND_NOTICE },
+    { rung: REACH_CLAIM_SPREAD_RUNG, cards: REACH_CLAIM_CARDS, line: REACH_CLAIM_NOTICE },
+  ];
+  const out: TickEvent[] = [];
+  for (const { rung, cards, line } of rows) {
+    if (was >= rung || nextRung < rung) continue;
+    const card = cards.find(id => (state.unlockedActionIds ?? []).includes(id));
+    const template = card ? getUnifiedTemplateById(card) : undefined;
+    if (!card || !template) continue;
+    out.push({
+      id: `reach_power_${card}_${turn}`, tick: turn, type: 'narrative',
+      message: line.replace('{card}', playerFacingTemplateName(template)),
+      significance: LESSON_NOTICE_SIGNIFICANCE, notification: { channel: 'toast' },
+    });
+  }
+  return out;
 }
 
 /** One reach's live progression readout — for the debug bridge + (Slice 3+) UI. */

@@ -36,7 +36,8 @@ import { actionBlockedReason } from '../../data/action-card-display';
 import { ARMED_HOVER_MAX_NAMES, ARMED_SUBTYPE_WORDS, ARMED_TARGET_WORDS, ARMED_WORDS } from '../../data/view-content';
 import { templateIdFromSlotId } from '../targetActions';
 import { CAST_RANGE_HEXES, DEFAULT_CAST_RANGE, cardReachHexes, castRangeOf } from '../../data/card-reach-content';
-import { godAnchors } from '../anchors';
+import { godAnchors, imbuedAnchorIds, isImbuable } from '../anchors';
+import type { GraphNode } from '../../types/graph';
 import { godsCircleRadius } from '../godsCircle';
 
 /** How far around the presence a card that lands anywhere lights bare land. */
@@ -183,14 +184,46 @@ function acceptsTarget(declared: readonly string[], category: TargetCategory, ki
   return declared.includes(category) || (kind === 'faction' && declared.includes('faction'));
 }
 
+/**
+ * The one item on a hex an armed card aims at: what the living people there carry and
+ * what lies at its places. One, not all: a town's people carry a dozen things, and the
+ * land page a crowded hex opens does not list them. First something the god has not
+ * imbued yet, carried by someone it does not hold (the new foothold), then a legendary
+ * one, then by name. Any other item is aimed at from its own page.
+ */
+function itemOnHex(state: GameState, hex: HexContentsVM): RefRow[] {
+  const { graph, ascendantId } = state;
+  const imbued = new Set(imbuedAnchorIds(graph, ascendantId));
+  const held = new Set(graph.getOutgoingEdges(ascendantId, 'thread').map(e => e.target));
+  const found: { row: RefRow; rank: number }[] = [];
+  const add = (id: string, carrier: GraphNode | undefined) => {
+    const item = graph.getNode(id);
+    if (!item || !isImbuable(item)) return;
+    found.push({
+      row: { ref: { kind: 'artifact', id }, name: carrier ? ARMED_WORDS.carriedBy.replace('{item}', item.name).replace('{mortal}', carrier.name) : item.name },
+      rank: (imbued.has(id) ? 4 : 0) + (carrier && held.has(carrier.id) ? 2 : 0) + (item.type === 'artifact_legendary' ? 0 : 1),
+    });
+  };
+  for (const person of hex.people) {
+    for (const type of ['possesses', 'bonded_to'] as const) {
+      for (const e of graph.getOutgoingEdges(person.ref.id, type)) add(e.target, graph.getNode(person.ref.id));
+    }
+  }
+  for (const place of [...hex.locations, ...hex.places]) {
+    for (const e of graph.getIncomingEdges(place.ref.id, 'lies_at')) add(e.source, undefined);
+  }
+  found.sort((a, b) => a.rank - b.rank || a.row.name.localeCompare(b.row.name) || (a.row.ref.id < b.row.ref.id ? -1 : 1));
+  return found.slice(0, 1).map(f => f.row);
+}
+
 /** The rows of a hex that a category's candidates come from. */
-function candidatesOf(hex: HexContentsVM, category: TargetCategory | 'faction'): RefRow[] {
+function candidatesOf(state: GameState, hex: HexContentsVM, category: TargetCategory | 'faction'): RefRow[] {
   switch (category) {
     case 'actor': return [...hex.people, ...hex.halls.map(h => ({ ref: h.ref, name: h.name }))];
     case 'location': return hex.locations;
     case 'sublocation': return hex.places;
     case 'artifact':
-    case 'artifact_legendary': return hex.artifacts;
+    case 'artifact_legendary': return itemOnHex(state, hex);
     case 'faction': return hex.halls.map(h => ({ ref: h.ref, name: h.name }));
     case 'hex': return [];
     // Authored data can carry a category outside the type (fail-soft): nothing to light.
@@ -307,7 +340,7 @@ export function buildArmedTargetsFrom(
     }
     for (const [hexKey, hex] of Object.entries(index)) {
       if (!isHexKnownFor('armedTargets', state, hexKey)) continue;
-      for (const row of candidatesOf(hex, category)) consider(row.ref, row.name, hexKey);
+      for (const row of candidatesOf(state, hex, category)) consider(row.ref, row.name, hexKey);
     }
   }
 

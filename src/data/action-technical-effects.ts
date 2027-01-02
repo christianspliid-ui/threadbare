@@ -214,7 +214,7 @@ export const ACTION_TECHNICAL_EFFECTS: Readonly<Record<string, string>> = {
   'action.anoint-champion':
     "On success, writes a time-limited `championBlessing` onto the target (a duration plus a faction-reputation-gain multiplier and an encounter-score boost). Expires when its `ticksRemaining` runs out.",
   'action.imbue':
-    "Beat verb: appends a sphere-flavored `AttachmentEffect` (drawn from the ascendant's primary sphere) to the target artifact's `effects` array. The effect is then read by the standard effect resolver into the holder's modifiers. No-op if the target is not an artifact or the ascendant has no sphere.",
+    "Beat verb: appends a sphere-flavored `AttachmentEffect` (drawn from the ascendant's primary sphere) to the target artifact's `effects` array. The effect is then read by the standard effect resolver into the holder's modifiers. Also makes the item an anchor (a `blessed` edge, kind `imbued_anchor`): sight and touch casting on its carrier's hex, newest two at once. No-op if the target is not an artifact or the ascendant has no sphere.",
   'action.bestow':
     "Beat verb: mints a 'Divine Gift' artifact bound to the threaded agent via a `possesses` edge, carrying a passive reach bonus (BESTOW_REACH_BONUS in the ascendant's primary reach) and a per-tick quintessence regen (BESTOW_QUINTESSENCE_REGEN). Gated on thread awareness ≥ BESTOW_MIN_AWARENESS; no-op otherwise.",
   'action.teach_spell':

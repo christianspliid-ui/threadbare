@@ -41,7 +41,7 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 - **Omens are that race's checkpoints.** At Doom 40, 60, 80 and 100% an omen is held when the fullest way is at least that full. Held with room softens the Doom's next blow; missed, it lands harder (weight unproven in the models).
 - **The forecast** reads each way's pace and speaks of the one that lands first.
 - **A won age runs on** to the First's Return and a short winter: a game is her whole arc.
-- **Rungs** open by attunement marks; a rung widens the circle and opens stronger cards.
+- **Rungs** open by attunement marks; a rung widens the circle and the place cards and opens stronger cards.
 - **Days left** beside the Doom bar (`doomDaysLeft`): the clock left at the present pace; it falls as lost stories feed it.
 - **The ending** names the doom, how the First ended and any honour earned. Only honours and echoes carry to the next world.
 
@@ -76,7 +76,6 @@ The god's own growth is the age's second arc: four rungs through four seasons, s
 
 - Whether all four ways are seen in played games is not yet read (`win-paths`).
 - Remembrance is not in the loop model. Three seeds: tending five places fills it tick 288 to 330; cards alone end at 27 to 36%, the standard god at 83 to 100% on day 24. Christian has not confirmed it.
-- The way called Dominion shares its name with the map lens.
-- Rungs arrive by the clock; they should be earned by what the god holds.
-- Played ages (12-31, Legend 20, the standard player): 11 of 12 won about day 22, by Legend or by the First's Apotheosis after her Ordeal; Dominion ends at 1 to 5.
+- Rungs arrive by the clock, unearned; some gifts come too late.
+- Played ages (12-31, Legend 20, the standard player): 11 of 12 won about day 22, by Legend or by the First's Apotheosis after her Ordeal; Dominion ends at 1 to 5, or 6 to 13 for a god who only expands.
 - The ending does not yet retell the player's own choices (NEXT.md goal 10).

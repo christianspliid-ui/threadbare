@@ -10,6 +10,7 @@ import type { TargetContext } from '../types/targetContext';
 import type { WorldGraph } from './graph';
 import type { SphereName } from '../types/index';
 import { getLocationNodes } from './sublocationShape';
+import { hexOfArtifact } from './anchors';
 import { resolveMortalHex, resolvePlaceHex } from './views/map/focusTargets';
 
 // ─── Actor (agent) ──────────────────────────────────────────────────────────
@@ -190,6 +191,7 @@ export function buildArtifactTargetContext(
     traitIds: traitEdges.map(e => e.target),
     sphereAffinity: (node.properties.sphereAffinity as SphereName) ?? null,
     position: null,
+    standsAt: hexOfArtifact(graph, nodeId),
     properties: node.properties,
   };
 }
@@ -215,6 +217,7 @@ export function buildLegendaryArtifactTargetContext(
     traitIds: traitEdges.map(e => e.target),
     sphereAffinity: (node.properties.sphereAffinity as SphereName) ?? null,
     position: null,
+    standsAt: hexOfArtifact(graph, nodeId),
     properties: node.properties,
   };
 }
