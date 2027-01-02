@@ -20,6 +20,7 @@
  * NFP #1: All difficulty values are named constants.
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 
@@ -120,9 +121,14 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The hillside at {location} is quieter now. Whether {name} extracted anything or not, ' +
-          'the survey is done — the knowledge of what lies beneath is a kind of possession even before anything is removed.',
+          '{name} leaves the hillside at {location} with a palmful of gems and the place marked on a map.',
+        outcomeEffects: lossMark('Seen digging on a hillside that sealed itself', ['encounter']),
+        byOutcome: lossBands({
+          overview:
+            'The vein at {location} sealed itself and will not open again today. {name} leaves with the place marked on a map.',
+        }),
         changes: [
+          lostRow('encounter_anomaly_gleaming_vein_lost', 'Seen Digging', 'Someone saw {name} come down from the hillside with a pick and no gems.', 'saw'),
           {
             id: 'gleaming_vein_knowledge',
             kind: 'future_hook',
@@ -166,7 +172,7 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'gleaming_vein_extraction_mark',
+            id: 'gleaming_vein_extraction_mark', endsIn: 'won',
             label: 'The stone remembers being opened.',
             intent:
               'Deep digging does not go unnoticed by the things that watch the deep places. ' +
@@ -705,12 +711,16 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The sealed chamber at {location} is closed again, or open and collapsed — either way, it won\'t be opened a second time. ' +
-          'What passed in that hour between seal-break and closure is part of {name} now, whether {they} wanted{s} it or not. ' +
-          'Knowledge of what a vault was sealed to contain is its own kind of burden.',
+          '{name} got out of the chamber at {location} with what was in reach. It has closed for good, and {name} knows what it was built to hold.',
+        outcomeEffects: lossMark('Opened a seal that closed again', ['encounter']),
+        byOutcome: lossBands({
+          overview:
+            '{name} got out of the chamber at {location} with nothing. It has sealed again, and whoever built it meant it to.',
+        }),
         changes: [
+          lostRow('encounter_anomaly_sealed_chamber_lost', 'The Seal Was Touched', 'Whoever watches the seal knows it was opened, and by whom.', 'knows'),
           {
-            id: 'sealed_chamber_knowledge',
+            id: 'sealed_chamber_knowledge', endsIn: 'won',
             kind: 'future_hook',
             title: 'Vault Knowledge',
             detail: 'What the ancient builders sealed away — and why.',
@@ -720,7 +730,7 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What weight does the god place on what {name} has seen?',
         reactions: [
           {
-            id: 'sealed_chamber_ancient_intel',
+            id: 'sealed_chamber_ancient_intel', endsIn: 'won',
             label: 'The vault\'s contents are worth understanding.',
             intent:
               'What a pre-civilizational culture sealed and preserved this carefully was not accidental. ' +
@@ -1132,12 +1142,16 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          '{name} stands at the edge of the crater with the star metal in hand, or with the crater still full and {their} tools broken. ' +
-          'Either way, the decision about what to do with an object that fell from somewhere else is not a small one. ' +
-          'The god is watching. This is the kind of moment the god watches for.',
+          '{name} stands at the edge of the crater with the star metal in hand. It is cold and heavy, and it hums.',
+        outcomeEffects: lossMark('Left broken tools at a crater', ['encounter']),
+        byOutcome: lossBands({
+          overview:
+            'The star metal is still in the ground and {name}\'s tools are broken. Someone with better tools will come for it.',
+        }),
         changes: [
+          lostRow('encounter_anomaly_fallen_star_lost', 'Broken Tools at the Crater', '{name}\'s broken tools are still lying there for the next person to find.', 'still lying there'),
           {
-            id: 'fallen_star_possession',
+            id: 'fallen_star_possession', endsIn: 'won',
             kind: 'item',
             title: 'Star Metal',
             detail: 'Dense, cold, vibrating. Not of this earth.',
@@ -1147,7 +1161,7 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does the god do with what fell from above?',
         reactions: [
           {
-            id: 'fallen_star_claim',
+            id: 'fallen_star_claim', endsIn: 'won',
             label: 'Let {name} carry it. What falls from above belongs to whoever finds it.',
             intent:
               'The star metal will change {name} — not dramatically, not immediately, but the contact registers. ' +
@@ -1174,7 +1188,7 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'fallen_star_partial',
+            id: 'fallen_star_partial', endsIn: 'won',
             label: 'Chip a fragment. Leave the rest where it landed.',
             intent:
               'The crater keeps the bulk of the mass. {name} takes a small piece — enough to understand what it is, ' +
@@ -1297,12 +1311,16 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The shoal at {location} returns to its slow tidal rhythm. ' +
-          'The pearls {name} took — or didn\'t take — are part of a larger system, ' +
-          'one that measures its cycles against something larger than individual visits.',
+          '{name} came up at {location} with both hands full of pearls. They are warmer than the water.',
+        outcomeEffects: lossMark('Came up empty from the pearl bed', ['encounter']),
+        byOutcome: lossBands({
+          overview:
+            'The tide came back before {name} reached the pearls at {location}. {name} is wet, salt-stung and empty-handed.',
+        }),
         changes: [
+          lostRow('encounter_anomaly_moons_tears_lost', 'Turned Back by the Tide', 'The pearl divers watched {name} come up empty.', 'watched'),
           {
-            id: 'moons_tears_tidal',
+            id: 'moons_tears_tidal', endsIn: 'won',
             kind: 'future_hook',
             title: 'Tidal Knowledge',
             detail: 'The specific timing of the pearl-bed conjunction.',
@@ -1331,7 +1349,7 @@ export const ANOMALY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'moons_tears_spirit_mark',
+            id: 'moons_tears_spirit_mark', endsIn: 'won',
             label: 'The moon noticed {name} taking what it gives.',
             intent:
               'Spirit-sphere systems that operate on lunar cycles keep a different kind of record than material ones. ' +

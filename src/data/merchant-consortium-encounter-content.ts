@@ -14,6 +14,7 @@
  *   • hidden marks — ledger manipulation, monopoly secrets, broken handshakes
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -290,8 +291,7 @@ export const MERCHANT_CONSORTIUM_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
       variants: {},
       fallback: {
         overview:
-          'The contract is signed — or it is not, in the way that still counts as a relationship ' +
-          'recorded with this supplier at {location}.',
+          'The supplier in {location} signed on {name}\'s terms. He will remember who set them.',
         // 2026-12-16 — a lost negotiation borrowed the win's "Supplier Relationship" row.
         // Now the supplier remembers who gave him no trouble, and the follow-up
         // reactions above still apply: he will want to renegotiate from strength.
@@ -462,7 +462,7 @@ export const MERCHANT_CONSORTIUM_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
             id: 'caravan_record',
             kind: 'reputation',
             title: 'Caravan Logistics',
-            detail: 'A caravan either arrives, or it arrives short. The consortium tracks which.',
+            detail: 'The consortium counts every crate at the far end.',
             polarity: 'mixed',
           },
         ],
@@ -591,11 +591,16 @@ export const MERCHANT_CONSORTIUM_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
       variants: {},
       fallback: {
         overview:
-          'The arbitration at {location} is closed — cleanly or incompletely — and either way, ' +
-          'the consortium has a third party to account for.',
+          'Both houses in {location} signed the settlement. The consortium also knows now that the harbor clerk takes money.',
+        outcomeEffects: lossMark('Blamed for a dispute that went to court', ['mct']),
+        byOutcome: lossBands({
+          overview:
+            'The dispute in {location} goes to the civil court, where everyone can hear it. The consortium also knows now that the harbor clerk takes money.',
+        }),
         changes: [
+          lostRow('mct_quest_settle_dispute_lost', 'Heard in Open Court', 'Both houses blame {name} for what the court heard.', 'blame'),
           {
-            id: 'arbitration_standing',
+            id: 'arbitration_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Arbitration Record',
             detail: 'The consortium settles disputes when it is useful; the useful part is being remembered as fair.',
@@ -621,7 +626,7 @@ export const MERCHANT_CONSORTIUM_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
             closeAfterSelection: true,
           },
           {
-            id: 'arbitration_tally',
+            id: 'arbitration_tally', endsIn: 'won',
             label: 'The seal is on the settlement. File it.',
             intent: 'A fair resolution under consortium authority. The kind of work the guild compounds.',
             effects: [
@@ -1003,8 +1008,17 @@ export const MERCHANT_CONSORTIUM_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The foreign negotiation at {location} is closed. A new route either opens or does not, ' +
-          'and the consortium will remember either way.',
+          'The delegation signed the pact. A new trade route opens from {location}.',
+        outcomeEffects: lossMark('Let a foreign delegation leave unsigned', ['mct']),
+        byOutcome: lossBands({
+          overview:
+            'The delegation left {location} without signing. Its next offer will be worse.',
+          changes: [lostRow('mct_senior_foreign_deal_lost', 'The Delegation\'s Report', 'The delegation\'s report says {name} let them walk away.', 'report')],
+          reactionPrompt: 'The delegation is already on the road.',
+          reactions: [
+            { id: 'loss_told', label: 'Let them go.', intent: 'There is no route to scale and no summit to call.', effects: [], closeAfterSelection: true },
+          ],
+        }),
         changes: [
           {
             id: 'foreign_deal_outcome',
@@ -1143,15 +1157,24 @@ export const MERCHANT_CONSORTIUM_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The warehouse search at {location} has resolved one way or the other, and the consortium ' +
-          'now knows what the commercial property market near the docks will bear.',
+          'The consortium owns a dry warehouse eighty paces from the quay in {location}.',
+        outcomeEffects: lossMark('Showed a seller the consortium\'s limit', ['mct']),
+        byOutcome: lossBands({
+          overview:
+            'The owner would not lower his price, and {name} left without the keys. The consortium has to look for another building in {location}.',
+          changes: [lostRow('mct_senior_acquire_warehouse_lost', 'His Price', 'The owner tells other sellers what {name} was willing to pay.', 'tells')],
+          reactionPrompt: 'The owner has gone back to his lunch.',
+          reactions: [
+            { id: 'loss_told', label: 'Look for another building.', intent: 'The consortium still has no address by the docks.', effects: [], closeAfterSelection: true },
+          ],
+        }),
         changes: [
           {
             id: 'warehouse_acquisition',
             kind: 'reputation',
             title: 'Property Acquisition',
-            detail: 'A warehouse is not a contract — it is a fixed presence. The consortium adds one or it does not.',
-            polarity: 'mixed',
+            detail: 'The consortium has a building of its own by the docks.',
+            polarity: 'gain',
           },
         ],
         reactionPrompt: 'What does the god note from the acquisition?',
@@ -1305,14 +1328,17 @@ export const MERCHANT_CONSORTIUM_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The summit at {location} is closed. What was signed — or not signed — will shape the ' +
-          'next five years of regional commerce.',
+          'Seventeen houses signed the charter in {location}. The consortium sets the rules of trade in the region.',
+        byOutcome: lossBands({
+          overview:
+            'Three houses refused to sign in {location}. The charter stands without them, and it is weaker for it.',
+        }),
         changes: [
           {
             id: 'summit_outcome',
             kind: 'faction_reputation',
             title: 'Regional Charter',
-            detail: 'A summit produces either a framework or a story about a framework that failed.',
+            detail: 'The charter is the first the region has had.',
             polarity: 'mixed',
           },
         ],
@@ -1481,11 +1507,16 @@ export const MERCHANT_CONSORTIUM_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The domination campaign at {location} has ended. The market is restructured — fully or ' +
-          'partially — and the consortium owns the consequences either way.',
+          'Trade in {location} runs on the terms {name} named. The houses that lost by it know who to blame.',
+        outcomeEffects: lossMark('Tried to take a whole market and failed', ['mct']),
+        byOutcome: lossBands({
+          overview:
+            'The consortium reached too far in {location} and fell back to what it had already bought. The other houses saw it fail.',
+        }),
         changes: [
+          lostRow('mct_elite_market_domination_lost', 'Overreach', 'The other houses remember who tried to close the market to them.', 'remember'),
           {
-            id: 'domination_outcome',
+            id: 'domination_outcome', endsIn: 'won',
             kind: 'faction_reputation',
             title: 'Market Consolidation',
             detail: 'A market dominated is a market that will organize against the dominator eventually.',
@@ -1511,7 +1542,7 @@ export const MERCHANT_CONSORTIUM_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'domination_seed_resistance',
+            id: 'domination_seed_resistance', endsIn: 'won',
             label: 'The displaced houses will coordinate.',
             intent:
               'Closing a market creates a shared enemy for everyone who was closed out. That ' +
@@ -1527,7 +1558,7 @@ export const MERCHANT_CONSORTIUM_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'domination_tally',
+            id: 'domination_tally', endsIn: 'won',
             label: 'The market runs through the consortium now.',
             intent: 'The work is complete. The consortium\'s reach at {location} is measurably deeper.',
             effects: [
@@ -1610,11 +1641,16 @@ export const MERCHANT_CONSORTIUM_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The tasting at {location} is over. What {name} collected — contacts, impressions, ' +
-          'overheard mentions — will either surface in the next quarter or will not.',
+          'The tasting in {location} is over, and {name} has three new contacts.',
+        outcomeEffects: lossMark('Claimed as a friend by a bore', ['mct']),
+        byOutcome: lossBands({
+          overview:
+            'The tasting in {location} is over. {name} spent it with a bore and met nobody useful.',
+        }),
         changes: [
+          lostRow('mct_social_wine_tasting_lost', 'Cornered by a Bore', 'The bore thinks {name} is a friend now, and says so.', 'thinks'),
           {
-            id: 'tasting_presence',
+            id: 'tasting_presence', endsIn: 'won',
             kind: 'reputation',
             title: 'Social Standing',
             detail: 'The consortium runs on evenings like this. Showing up is how membership compounds.',
@@ -1624,7 +1660,7 @@ export const MERCHANT_CONSORTIUM_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does the god take from the evening?',
         reactions: [
           {
-            id: 'tasting_seed_contact',
+            id: 'tasting_seed_contact', endsIn: 'won',
             label: 'One of the contacts wants a follow-up conversation.',
             intent:
               'A useful evening produces at least one thread worth pulling. The consortium will ' +
@@ -1959,14 +1995,13 @@ export const MCT_JOIN_TEMPLATE: UnifiedActionTemplate = {
         contested_lost: MCT_JOIN_DEFERRED_BAND,
       },
       overview:
-        'The entrance examination at {location} is complete. {name} either join{s} the consortium ' +
-        'today or is given a specific note to work on.',
+        '{name} passed the examination in {location} and is a member of the consortium.',
       changes: [
         {
           id: 'join_outcome',
           kind: 'faction_reputation',
           title: 'Consortium Application',
-          detail: 'The examination measured judgment, not cleverness. The consortium remembers either way.',
+          detail: 'The examination measured judgment, and {name} had enough of it.',
           polarity: 'mixed',
         },
       ],

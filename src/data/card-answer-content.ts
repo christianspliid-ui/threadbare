@@ -82,8 +82,8 @@ export const CARD_ANSWERS: Readonly<Partial<Record<NudgeCardTypeId, Readonly<Rec
   // ── Heavy Hand: open force, and seen ────────────────────────────
   heavy_hand: {
     iron: {
-      held: '{name} hit harder than {their} arm can. Everyone on the field saw it.',
-      broke: 'The blow had a god in it and still fell short. Everyone on the field saw that too.',
+      held: '{name} hit harder than {their} arm can. Everyone there saw it.',
+      broke: 'The blow had a god in it and still fell short. Everyone there saw that too.',
     },
     gold: {
       held: 'The scale tipped for {name} with nobody touching it, in front of the whole stall.',

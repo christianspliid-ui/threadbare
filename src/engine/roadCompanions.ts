@@ -21,6 +21,7 @@ import type { ReachDomain } from '../types/traits';
 import { REACH_DOMAINS } from '../types/traits';
 import type { ChapterRecord } from '../types/chapterRecord';
 import { computeFullProfile } from './domainCapability';
+import { getCapabilityTier, getCapabilityWord } from '../data/domain-words';
 import { getOriginVignetteById } from '../data/origin-vignettes';
 import { resolveAgentHex } from './relocationIntent';
 import { hexDistance } from './delivery';
@@ -72,6 +73,8 @@ export interface CompanionStrength {
   readonly tier: number;
   /** The standing word the sheet shows for that reach and tier. */
   readonly label: string;
+  /** Where that word sits on the reach's five words, 0 to 4. */
+  readonly rung: number;
 }
 
 export type CompanionTroubleKind = 'enemy' | 'debt' | 'shared_loss';
@@ -145,7 +148,7 @@ function strengthOf(graph: WorldGraph, agentId: string): CompanionStrength | nul
       const row = profile[reach];
       if (!row || !(row.capability > bestCapability)) continue;
       bestCapability = row.capability;
-      best = { reach, tier: row.tier, label: row.label };
+      best = { reach, tier: row.tier, label: getCapabilityWord(reach, row.capability), rung: getCapabilityTier(row.capability) };
     }
     return best;
   } catch {

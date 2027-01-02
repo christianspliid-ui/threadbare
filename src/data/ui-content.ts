@@ -1307,8 +1307,8 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
     desc: "Open the Chapter Ledger at The First's newest chapter.",
   },
   'ui.attention.thread_too_thin': {
-    label: 'Thread too thin',
-    desc: 'The thread is too thin for this mortal to stop the world. Strengthen it first.',
+    label: 'Thread too new',
+    desc: 'This thread is too new for {name} to stop the world. It deepens by itself {days} days after binding, while you pay its upkeep.',
   },
   'ui.ledger.daily_life': {
     label: 'Daily life',
