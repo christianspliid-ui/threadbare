@@ -198,7 +198,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'ac.quest.anomaly_report',
                 delayTicks: 10,
-                seedLabel: 'The ley deviation at the third marker requires a dedicated investigation',
+                seedLabel: 'The ley line bends at the third marker, and nobody knows why yet.',
                 inheritContext: true, // same site, third marker
               },
               { kind: 'faction_reputation_gain', factionId: 'arcane_circle', amount: 0.05 },
@@ -471,7 +471,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 encounterFamily: 'ac.quest',
                 delayTicks: 15,
-                seedLabel: 'The ward probing at {location} suggests someone is preparing an approach',
+                seedLabel: 'Somebody has been testing the wards at {location}.',
                 inheritContext: true, // same place is being probed
               },
             ],
@@ -784,7 +784,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'ac.senior.planar_probe',
                 delayTicks: 12,
-                seedLabel: 'The anomaly at {location} develops into something the circle can\'t ignore',
+                seedLabel: 'The trouble at {location} is growing, and the circle has noticed.',
                 inheritContext: true, // the SAME anomaly develops
               },
               { kind: 'faction_reputation_gain', factionId: 'arcane_circle', amount: 0.05 },

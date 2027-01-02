@@ -414,7 +414,7 @@ export const ARMY_THRESHOLD_SUPPLY_CRISIS_TEMPLATE: UnifiedActionTemplate = {
               templateId: 'army.threshold.desertion',
               delayTicks: 8,
               priority: 0.8,
-              seedLabel: 'The supply shortfall under {name}\'s command is bleeding into morale — desertions are coming.',
+              seedLabel: '{name}\'s soldiers are hungry, and some of them are packing to leave.',
             },
           ],
           closeAfterSelection: true,

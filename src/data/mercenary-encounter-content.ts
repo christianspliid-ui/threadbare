@@ -931,7 +931,7 @@ export const MERCENARY_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'mc.senior.hostile_negotiation',
                 delayTicks: FACTION_PROSE_SEED_DELAY_SOCIAL_TICKS,
-                seedLabel: 'mc_extraction_reprisal_talks',
+                seedLabel: 'Whoever wanted that person kept has asked for a meeting.',
               },
               {
                 kind: 'recent_event',
@@ -1064,7 +1064,7 @@ export const MERCENARY_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'mc.elite.siege_contract',
                 delayTicks: FACTION_PROSE_SEED_DELAY_SOCIAL_TICKS * 2,
-                seedLabel: 'mc_war_council_first_contract',
+                seedLabel: 'The contract is signed. Next comes the siege it was signed for.',
               },
               {
                 kind: 'recent_event',

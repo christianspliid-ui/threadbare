@@ -448,7 +448,7 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'tg.quest.warehouse_raid',
                 delayTicks: 8,
-                seedLabel: 'The casing job opens a window for the follow-up',
+                seedLabel: 'The place has been watched, and there is an hour when nobody is on the door.',
                 inheritContext: true, // the raid hits the SAME cased mark
               },
             ],
@@ -1347,7 +1347,7 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 encounterFamily: 'civic_guard',
                 delayTicks: 25,
                 priority: 1.5,
-                seedLabel: 'The vault investigation reaches a named suspect',
+                seedLabel: 'The search for who opened the vault has come down to one name.',
               },
             ],
             closeAfterSelection: true,
@@ -1528,7 +1528,7 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 encounterFamily: 'tg.quest',
                 delayTicks: 30,
                 priority: 1.2,
-                seedLabel: 'Rival guild remnants resurface with a specific grievance',
+                seedLabel: 'What is left of the rival guild has come back with a complaint.',
                 inheritContext: true, // the SAME survivors return with the grudge
               },
               {
