@@ -37,6 +37,39 @@ describe('Tooltip', () => {
     expect(screen.getByText('Test Label')).toBeInTheDocument();
   });
 
+  it('waits for a move when the trigger lands under a resting mouse', () => {
+    fireEvent(window, new MouseEvent('pointermove', { clientX: 300, clientY: 200, bubbles: true }));
+    render(
+      <Tooltip label="Dealt Card">
+        <button>Card</button>
+      </Tooltip>
+    );
+    const card = screen.getByText('Card');
+    const at = (type: string, x: number, dx = 0) =>
+      fireEvent(card, new MouseEvent(type, { clientX: x, clientY: 200, movementX: dx, bubbles: true }));
+
+    // React makes `pointerenter` from `pointerover`: the page put the card under the mouse.
+    at('pointerover', 300);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    at('pointermove', 302, 2);
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+  });
+
+  it('opens at once when the mouse moved onto the trigger', () => {
+    fireEvent(window, new MouseEvent('pointermove', { clientX: 300, clientY: 200, bubbles: true }));
+    render(
+      <Tooltip label="Reached Card">
+        <button>Card</button>
+      </Tooltip>
+    );
+    fireEvent(screen.getByText('Card'), new MouseEvent('pointerover', { clientX: 310, clientY: 200, bubbles: true }));
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+  });
+
   it('does not show tooltip before delay completes', () => {
     render(
       <Tooltip label="Test Label">
