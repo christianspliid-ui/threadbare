@@ -144,4 +144,4 @@ export function fitDifficultyToForecast(
 }
 
 /** Re-exported for the stage's model builder, which may not read the resolver itself (stepResolutionCore contract 2). */
-export { pointsBelowFloor } from './resolutionService';
+export { pointsBelowFloor, ODDS_AT_PAR, ODDS_GAIN } from './resolutionService';

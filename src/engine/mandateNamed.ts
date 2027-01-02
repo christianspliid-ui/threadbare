@@ -3,7 +3,7 @@
  *
  * One predicate, read by both places that speak of the Mandate before the player
  * has met it: the opening reveal's `mandate` rail row (trigger `mandate_named`)
- * and the card hint "Counts toward your Mandate." (`buildNudgePhaseModel`). One
+ * and the card hint "Counts toward Remembrance." (`buildNudgePhaseModel`). One
  * reader, so the row and the words cannot drift (UI Law 56).
  *
  * True when any of:

@@ -216,7 +216,7 @@ describe('THR-2208 — trend, window and lines', () => {
   });
 
   it('the card hint is the plan\'s exact text', () => {
-    expect(MANDATE_CARD_HINT).toBe('Counts toward your Mandate.');
+    expect(MANDATE_CARD_HINT).toBe('Counts toward Remembrance.');
   });
 });
 

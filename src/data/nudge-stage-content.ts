@@ -85,6 +85,30 @@ export function forecastShortfallLine(base: number, shortfall: number = 0): stri
   if (!BAR_SHOWS_SHORTFALL || !(shortfall > 0) || !Number.isFinite(base)) return '';
   return FORECAST_SHORTFALL_LINE.replace('{gap}', String(shortfall)).replace('{floor}', String(Math.round(base * 100)));
 }
+/**
+ * The sum behind the chance before any card, for the wedge's hover. Agent rounds 24 and 26:
+ * "no arithmetic behind the odds", "step two fell from 60 to 26 with no reason shown"; the
+ * second step was simply harder and nothing said so. `false` hides it.
+ */
+export const FORECAST_SAYS_ITS_SUM = true;
+export const FORECAST_SUM_LINE = 'Before cards: {start} to start, {skill} for {reach}, {difficulty} for how hard this step is{rest}.';
+export const FORECAST_SUM_REST = ', {rest} for what they carry and where they are';
+/** A leftover this small is rounding, and goes into the difficulty. */
+const FORECAST_SUM_ROUNDING = 1;
+const signedPoints = (n: number): string => (n < 0 ? `\u2212${Math.abs(n)}` : `+${n}`);
+/** All in points of 100. The parts always add up to `total`, the number on the bar. Pure. */
+export function forecastSumLine(parts: { start: number; skill: number; difficulty: number; total: number; reach: string }): string {
+  const { start, skill, difficulty, total } = parts;
+  if (!FORECAST_SAYS_ITS_SUM || ![start, skill, difficulty, total].every(Number.isFinite)) return '';
+  const s = Math.round(start), k = Math.round(skill);
+  let d = -Math.round(difficulty);
+  let rest = Math.round(total) - s - k - d;
+  if (Math.abs(rest) <= FORECAST_SUM_ROUNDING) { d += rest; rest = 0; }
+  return FORECAST_SUM_LINE
+    .replace('{start}', String(s)).replace('{skill}', signedPoints(k)).replace('{reach}', parts.reach)
+    .replace('{difficulty}', signedPoints(d))
+    .replace('{rest}', rest === 0 ? '' : FORECAST_SUM_REST.replace('{rest}', signedPoints(rest)));
+}
 export function forecastExactLine(now: number, base?: number): string {
   if (!Number.isFinite(now)) return '';
   const n = Math.round(Math.max(0, Math.min(1, now)) * 100);

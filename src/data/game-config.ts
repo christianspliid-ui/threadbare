@@ -283,7 +283,7 @@ export const MANDATE_CAST_POINTS_CAP_PER_PLACE = 90;
 
 /**
  * How the chapter ended scales its credit (Law 23: the hand shows at every band). Every
- * band credits something, so the card-face hint "Counts toward your Mandate." is never
+ * band credits something, so the card-face hint "Counts toward Remembrance." is never
  * a promise the world breaks (Law 56).
  */
 export const MANDATE_DEED_BAND_FACTOR = {
