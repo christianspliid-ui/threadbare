@@ -11,9 +11,13 @@ import type {
   AftermathOutcomeOverride, AftermathVariant, EncounterAftermathChange, EncounterAftermathReactionEffect, OutcomeEffectsTable,
 } from '../types/unifiedAction';
 
-/** The same override on each losing outcome. Fields left out keep the shared ending's. */
+/**
+ * The same override on each loss the roll produces. Fields left out keep the shared
+ * ending's. `contested_lost` borrows it (`resolveAftermathVariant`): a row on that band
+ * would have no write behind it, because an effects table may not key on it.
+ */
 export function lossBands(band: AftermathOutcomeOverride): NonNullable<AftermathVariant['byOutcome']> {
-  return { failure: band, critical_failure: band, contested_lost: band };
+  return { failure: band, critical_failure: band };
 }
 
 /** How heavily a lost story's mark weighs when a later scene looks for it. */
