@@ -8,6 +8,7 @@
  * corruption and compromise, encounter seeds for institutional consequences).
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -197,14 +198,19 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The wall patrol is complete. What was found — or not found — is now part of the watch record. ' +
-          'The third intruder asked about the grain stores, which was not a random question.',
+          '{name} caught the intruders on the wall. The third one kept asking about the grain stores, and that goes in the watch record.',
+        outcomeEffects: lossMark('Let intruders over the wall', ['cg']),
+        byOutcome: lossBands({
+          overview:
+            'The intruders got over the parapet. {name} has three sets of boot prints for the watch record and no names.',
+        }),
         changes: [
+          lostRow('cg_quest_wall_patrol_lost', 'Over the Wall', '{cast:officer} knows whose stretch of wall they came over.', 'knows whose'),
           {
-            id: 'wall_patrol_standing',
+            id: 'wall_patrol_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Watch Standing',
-            detail: 'A thorough patrol builds trust with {cast:officer}. A missed section does the opposite.',
+            detail: '{cast:officer} trusts {name} with the wall now.',
             polarity: 'mixed',
           },
         ],
@@ -825,9 +831,11 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The escort is complete, or it is not. Either way, the ambush existed — ' +
-          'three people with advance information tried to prevent this prisoner ' +
-          'from reaching custody. That level of organization means something.',
+          'The prisoner is in custody. Three people knew the route and the hour, so someone in the watch is talking.',
+        byOutcome: lossBands({
+          overview:
+            'The prisoner is gone. Three people knew the route and the hour, so someone in the watch is talking.',
+        }),
         changes: [
           {
             id: 'escort_ambush_intel',
@@ -875,7 +883,7 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
           {
             id: 'escort_complete',
             label: 'Duty done.',
-            intent: 'The prisoner is in custody, or was not. Either way, the escort is over.',
+            intent: 'The escort is over.',
             effects: [
               { kind: 'faction_reputation_gain', factionId: 'civic_guard', amount: 0.05 },
             ],
@@ -978,16 +986,18 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The disturbance has been investigated. What was found — or not found — ' +
-          'is part of the watch\'s record now, at least in the version {name} decides to write.',
+          'The cellar is clear and the ward can sleep. {name} decides how much of it goes in the watch\'s record.',
+        byOutcome: lossBands({
+          overview:
+            '{name} came back up and the threat is still below. {name} decides how much of that goes in the watch\'s record.',
+        }),
         changes: [
           {
             id: 'disturbance_finding',
             kind: 'future_hook',
             title: 'Underground Threat',
             detail:
-              'What was in that cellar will be there whether it was cleared or not. ' +
-              'Or something else will take its place.',
+              'The cellar goes deeper than the watch\'s map shows.',
             polarity: 'info',
           },
         ],
@@ -1124,17 +1134,17 @@ export const CIVIC_GUARD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The hideout is cleared or it is not — either way, the informant\'s role in the outcome ' +
-          'is worth considering. A warned target means the intelligence was compromised ' +
-          'before it reached the raid.',
+          'The hideout is cleared and the contraband seized. One shelf held goods the informant never mentioned.',
+        byOutcome: lossBands({
+          overview:
+            'The den was empty and the stove still warm. Someone warned them before the raid.',
+        }),
         changes: [
           {
             id: 'raid_informant',
             kind: 'future_hook',
             title: 'Informant Reliability',
-            detail:
-              'Someone provided the intelligence. Whether they were paid to tell the truth ' +
-              'or to steer the watch is a question the raid answered, one way or another.',
+            detail: 'Someone told the watch where to look. They were paid by one side or both.',
             polarity: 'info',
           },
         ],
@@ -2073,8 +2083,11 @@ export const CIVIC_GUARD_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The petition is resolved or not. The citizen leaves with their version of how ' +
-          'the guard handled it, which will travel further than the interaction itself.',
+          'The citizen left with an answer. The street will hear how the guard handled it.',
+        byOutcome: lossBands({
+          overview:
+            'The citizen left angry, and the complaint will have {name}\'s name on it. The street will hear it first.',
+        }),
         changes: [
           {
             id: 'citizen_petition_reputation',
@@ -2203,15 +2216,14 @@ export const CG_JOIN_TEMPLATE: UnifiedActionTemplate = {
     variants: {},
     fallback: {
       overview:
-        'The trial is complete. {name} is either a recruit of the Civic Guard or not — ' +
-        'and the guard\'s door is open to one outcome and holds at the other.',
+        '{name} passed the trial. The recruiter hands over a tabard, and {name} is a recruit of the Civic Guard.',
       changes: [
         {
           id: 'join_outcome',
           kind: 'reputation',
           title: 'Civic Guard Status',
-          detail: 'Acceptance or deferral. The trial determined which.',
-          polarity: 'mixed',
+          detail: '{name} is a recruit of the Civic Guard.',
+          polarity: 'gain',
         },
       ],
       reactionPrompt: 'The trial said something about who is ready.',

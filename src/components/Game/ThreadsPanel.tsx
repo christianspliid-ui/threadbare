@@ -44,6 +44,9 @@ import type { EncounterStakesRowLine } from './encounterStakesRows';
 import type { StoryRisk } from '../../engine/lossWear';
 import { StoryMeter } from './StoryMeter';
 import { STRATEGIC_BADGE_BG_OPACITY } from '../../engine/strategicPresentation';
+import { TICKS_PER_DAY } from '../../data/attention-constants';
+import { TIER_PROMOTION_THRESHOLDS } from '../../data/influence-content';
+import { PAUSE_MODE_MIN_TIER } from '../../types/encounterVisibility';
 import { THREAD_PIP_LABEL } from '../../data/frame-content';
 
 /**
@@ -357,6 +360,9 @@ const ATTENTION_REFUSAL_TOOLTIP: Record<string, string> = {
   thread_too_thin: 'ui.attention.thread_too_thin',
 };
 
+/** Days a new thread is held before its mortal can stop the world. */
+const DAYS_UNTIL_A_THREAD_CAN_ASK = Math.ceil(TIER_PROMOTION_THRESHOLDS[PAUSE_MODE_MIN_TIER] / TICKS_PER_DAY);
+
 function fillName(text: string | undefined, name: string): string {
   return (text ?? '').replace(/{name}/g, name);
 }
@@ -396,7 +402,7 @@ export function AutoToggle({ asking, name, onToggle }: {
     <Tooltip
       label={refusalEntry?.label ?? label}
       desc={refusalEntry
-        ? refusalEntry.desc
+        ? fillName(refusalEntry.desc, name).replace(/{days}/g, String(DAYS_UNTIL_A_THREAD_CAN_ASK))
         : [fillName(entry?.desc, name), switchHint].filter(Boolean).join(' ')}
       focusable={false}
     >

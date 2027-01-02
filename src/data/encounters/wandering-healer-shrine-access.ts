@@ -125,7 +125,7 @@ const LINEAR_AFTERMATH = {
       id: 'ward_policy_tested',
       kind: 'reputation' as const,
       title: 'Ward Policy Tested',
-      detail: 'Thornwall Ward\'s outsider ban was either bent or held. The community remembers.',
+      detail: 'Thornwall Ward does not let outsiders in. People remember who asked it to.',
       polarity: 'mixed' as const,
     },
   ],

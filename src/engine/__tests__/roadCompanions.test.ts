@@ -25,6 +25,8 @@ import {
 } from '../../data/road-companion-constants';
 import { companionLines } from '../../data/road-companion-content';
 import { phaseAscendantBeatDirector, resolvePendingBeat } from '../ascendantBeat';
+import { getCapabilityTier, getCapabilityWord, REACH_RUNG_PHRASES } from '../../data/domain-words';
+import { computeFullProfile } from '../domainCapability';
 import type { GameState } from '../../types/gameState';
 import type { ChapterRecord } from '../../types/chapterRecord';
 
@@ -118,6 +120,16 @@ describe('who is offered', () => {
     expect(companionLines(by('bram'), 'Kael').tie).toBe('Was there when Kael lost Scene 2.');
     expect(companionLines(by('mira'), 'Kael').tie).toBe('Drew Kael into Scene 3.');
     expect(companionLines(by('corvin'), 'Kael').who).toBe('Claimant heir');
+  });
+
+  it('names the best reach with the word and rung the character sheet uses', () => {
+    const graph = makeGraph();
+    for (const c of roadCompanionCandidates(makeState(graph, SCENES), 10)) {
+      const { reach } = c.strength!;
+      const capability = computeFullProfile(graph, c.agentId)[reach].capability;
+      expect(c.strength!.label).toBe(getCapabilityWord(reach, capability));
+      expect(companionLines(c, 'Kael').strength).toContain(REACH_RUNG_PHRASES[getCapabilityTier(capability)]);
+    }
   });
 
   it('never offers someone already bound', () => {

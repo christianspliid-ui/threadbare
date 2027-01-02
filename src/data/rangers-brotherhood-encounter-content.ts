@@ -15,6 +15,7 @@
  *   • {?has_artifact} — utilitarian gear: bows, maps, tracking horns, weathered rope
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -276,14 +277,19 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
       variants: {},
       fallback: {
         overview:
-          'The hunt at {location} is resolved — cleanly or not. The valley will know the outcome ' +
-          'by the count at the next feeding.',
+          'The beast that took the goats near {location} is dead in its own den.',
+        outcomeEffects: lossMark('Let a wounded beast get away', ['rb']),
+        byOutcome: lossBands({
+          overview:
+            'The beast is wounded and loose in the hills near {location}. The valley will count its goats again tomorrow.',
+        }),
         changes: [
+          lostRow('rb_quest_track_beast_lost', 'It Got Away', 'The goatherds know who let the beast go.', 'know who'),
           {
-            id: 'hunt_standing',
+            id: 'hunt_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Hunt Record',
-            detail: 'A dead beast is a closed matter. A wounded one is a future problem. The Brotherhood tallies both.',
+            detail: 'The Brotherhood writes down one dead beast next to {name}\'s name.',
             polarity: 'mixed',
           },
         ],
@@ -321,7 +327,7 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
             closeAfterSelection: true,
           },
           {
-            id: 'hunt_seed_return',
+            id: 'hunt_seed_return', endsIn: 'lost',
             label: 'The wounded beast will come back tonight. Hungry and angry.',
             intent:
               'A wounded predator that knows the valley layout will return at night when the advantage ' +
@@ -338,7 +344,7 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
             closeAfterSelection: true,
           },
           {
-            id: 'hunt_tally',
+            id: 'hunt_tally', endsIn: 'won',
             label: 'Hunt is done. File the report.',
             intent: 'The livestock are safer. A clean report for the Brotherhood captain.',
             effects: [
@@ -718,12 +724,16 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
       variants: {},
       fallback: {
         overview:
-          'The rescue out of {location} is resolved. The family is back or still in the field — ' +
-          'either way, the Brotherhood has a record of what the country near the old mill road ' +
-          'will do to someone who does not know it.',
+          'The family is home in {location}, all three of them. The Brotherhood marks the old mill road as a danger.',
+        outcomeEffects: lossMark('Left a father at the creek overnight', ['rb']),
+        byOutcome: lossBands({
+          overview:
+            'Night is falling with the father still down at the creek. {name} has to go back to {location} for a stretcher.',
+        }),
         changes: [
+          lostRow('rb_quest_wilderness_rescue_lost', 'The Night at the Creek', 'The family will remember how long the stretcher took.', 'will remember'),
           {
-            id: 'rescue_standing',
+            id: 'rescue_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Rescue Record',
             detail: 'The Brotherhood earns its place in the settlement by doing this work without ceremony.',
@@ -733,7 +743,14 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
         reactionPrompt: 'What does the god take from the rescue?',
         reactions: [
           {
-            id: 'rescue_mark_debt',
+            id: 'rescue_unfinished', endsIn: 'lost',
+            label: 'Send the stretcher.',
+            intent: 'The Brotherhood does not close this report until the father is home.',
+            effects: [],
+            closeAfterSelection: true,
+          },
+          {
+            id: 'rescue_mark_debt', endsIn: 'won',
             label: 'The family owes a debt. That is not nothing in a frontier settlement.',
             intent:
               'A family saved is a family with a memory of it. Their gratitude will translate to ' +
@@ -751,7 +768,7 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
             closeAfterSelection: true,
           },
           {
-            id: 'rescue_tally',
+            id: 'rescue_tally', endsIn: 'won',
             label: 'Rescue complete. The Brotherhood logs it and moves on.',
             intent: 'Three lives back at {location}. The kind of work the Brotherhood was built for.',
             effects: [
@@ -1387,15 +1404,19 @@ export const RANGERS_BROTHERHOOD_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The great hunt near {location} has resolved. The frontier is either safer or more ' +
-          'dangerous, depending on how the last shot landed. Either way, the Brotherhood has ' +
-          'a record of this hunt — what the beast was, where it lived, what it knew.',
+          'The old beast of the tor is dead, and the frontier near {location} is safer for it.',
+        outcomeEffects: lossMark('Hunted by the beast that got away', ['rb']),
+        byOutcome: lossBands({
+          overview:
+            'The beast is wounded and loose east of {location}, and it knows {name}\'s scent.',
+        }),
         changes: [
+          lostRow('rb_elite_monster_hunt_lost', 'It Knows the Scent', 'The beast has hunted back before. It knows {name} now.', 'knows {name} now'),
           {
-            id: 'great_hunt_outcome',
+            id: 'great_hunt_outcome', endsIn: 'won',
             kind: 'reputation',
             title: 'Great Hunt Record',
-            detail: 'A legendary kill is told at campfires for a generation. A legendary failure is told longer.',
+            detail: 'The Brotherhood will tell this kill at its fires for a generation.',
             polarity: 'mixed',
           },
         ],
@@ -1419,7 +1440,7 @@ export const RANGERS_BROTHERHOOD_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'great_hunt_seed_legend',
+            id: 'great_hunt_seed_legend', endsIn: 'won',
             label: 'The kill will draw hunters from outside the Brotherhood.',
             intent:
               'A legendary kill is a story that travels. Others will come to verify it, learn from ' +
@@ -1435,7 +1456,7 @@ export const RANGERS_BROTHERHOOD_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'great_hunt_tally',
+            id: 'great_hunt_tally', endsIn: 'won',
             label: 'The hunt is filed. The frontier is opened.',
             intent: 'A legendary kill, documented. The Brotherhood\'s maps of the frontier have new annotations.',
             effects: [
@@ -1572,15 +1593,19 @@ export const RANGERS_BROTHERHOOD_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The frontier engagement near {location} is over. The Brotherhood held or gave ground — ' +
-          'either way, the column knows now that the frontier is defended, which changes their ' +
-          'calculus for what comes next.',
+          'The Brotherhood held the frontier near {location}, and the column is marching back south without its supplies.',
+        outcomeEffects: lossMark('Gave up the north post', ['rb']),
+        byOutcome: lossBands({
+          overview:
+            'The north post is lost and the Brotherhood holds the second line near {location}. {name} is still counting the dead.',
+        }),
         changes: [
+          lostRow('rb_elite_frontier_defense_lost', 'The North Post', 'The ones who got out of the north post know who gave the order to fall back.', 'know who'),
           {
-            id: 'frontier_defense_outcome',
+            id: 'frontier_defense_outcome', endsIn: 'won',
             kind: 'faction_reputation',
             title: 'Frontier Defense',
-            detail: 'A defended frontier is a message. A broken one is also a message. The Brotherhood sent one.',
+            detail: 'Whoever sent the column knows now that the frontier is guarded.',
             polarity: 'mixed',
           },
         ],
@@ -1607,7 +1632,7 @@ export const RANGERS_BROTHERHOOD_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'frontier_tally',
+            id: 'frontier_tally', endsIn: 'won',
             label: 'Frontier held. File the engagement report.',
             intent: 'The Brotherhood held the line. The record shows the count and the method.',
             effects: [
@@ -1914,11 +1939,16 @@ export const RANGERS_BROTHERHOOD_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The equipment trade at {location} is done. What {name} carries out of the exchange ' +
-          'will either improve the next patrol or it will not.',
+          '{name} leaves the trade in {location} with a better bow and a knife that sits right.',
+        outcomeEffects: lossMark('Offered gear nobody wanted', ['rb']),
+        byOutcome: lossBands({
+          overview:
+            'Nobody in {location} wanted the old gear. {name} packs it up again.',
+        }),
         changes: [
+          lostRow('rb_social_equipment_trade_lost', 'No Takers', 'The other rangers have seen the state of {name}\'s gear.', 'have seen'),
           {
-            id: 'equipment_standing',
+            id: 'equipment_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Equipment Exchange',
             detail: 'Rangers who trade honestly are rangers whose gear you can trust when they hand it to you.',
@@ -1928,7 +1958,14 @@ export const RANGERS_BROTHERHOOD_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does the god note from the equipment exchange?',
         reactions: [
           {
-            id: 'equipment_tally',
+            id: 'equipment_unsold', endsIn: 'lost',
+            label: 'Keep the old gear.',
+            intent: 'It still works. {name} can try again at the next trade.',
+            effects: [],
+            closeAfterSelection: true,
+          },
+          {
+            id: 'equipment_tally', endsIn: 'won',
             label: 'Practical trade. The Brotherhood maintains its gear.',
             intent: 'A clean exchange, honestly done. The kind of maintenance that keeps rangers in the field.',
             effects: [
@@ -2034,8 +2071,7 @@ export const RB_JOIN_TEMPLATE: UnifiedActionTemplate = {
         contested_lost: RB_JOIN_DEFERRED_BAND,
       },
       overview:
-        'The Brotherhood trial at {location} is complete. {name} either joins the roster today ' +
-        'or has a specific gap to close before the next attempt.',
+        '{name} found the dog and is on the Brotherhood\'s roster from today.',
       changes: [
         {
           id: 'join_outcome',
@@ -2128,8 +2164,11 @@ export const RB_PROMOTION_TEMPLATE: UnifiedActionTemplate = {
     variants: {},
     fallback: {
       overview:
-        'The endurance trial near {location} is complete. {name} either carries a new rank ' +
-        'or a specific gap to close over the next season.',
+        '{name} lasted the seven days alone and holds the new rank.',
+      byOutcome: lossBands({
+        overview:
+          '{name} came back in on the fifth day. The rank waits for another season.',
+      }),
       changes: [
         {
           id: 'promotion_outcome',
@@ -2142,7 +2181,7 @@ export const RB_PROMOTION_TEMPLATE: UnifiedActionTemplate = {
       reactionPrompt: 'What does the god take from the seven days in the deep country?',
       reactions: [
         {
-          id: 'promotion_advanced',
+          id: 'promotion_advanced', endsIn: 'won',
           label: 'The rank is earned. The country agreed.',
           intent:
             'The Brotherhood\'s trial produced the right answer. {name} carries a higher rank ' +
@@ -2157,7 +2196,7 @@ export const RB_PROMOTION_TEMPLATE: UnifiedActionTemplate = {
           closeAfterSelection: true,
         },
         {
-          id: 'promotion_gap',
+          id: 'promotion_gap', endsIn: 'lost',
           label: 'Five days was honest. The three-month gap will close it.',
           intent: 'The Brotherhood respects the honest acknowledgment more than a seven-day lie.',
           effects: [

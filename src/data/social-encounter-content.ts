@@ -15,6 +15,7 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import {
@@ -161,7 +162,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             id: 'alliance_standing',
             kind: 'reputation',
             title: 'Alliance Standing',
-            detail: 'By now {target} has updated {target:their} read on {name}. Trust is either forming or was tested and found wanting.',
+            detail: '{target} thinks differently of {name} now.',
             polarity: 'mixed',
           },
         ],
@@ -1246,21 +1247,26 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'An intimidation in {location}. Either {target} yielded or didn\'t — ' +
-          'either way, they now have a mark that affects how they relate to {name}.',
+          '{target} gave in to {name} in {location}, and will not forget how it was done.',
+        outcomeEffects: lossMark('Made a threat that did not work', ['social']),
+        byOutcome: lossBands({
+          overview:
+            '{target} refused {name} in {location}, and now knows what {name} will try.',
+        }),
         changes: [
+          lostRow('social_intimidate_lost', 'An Empty Threat', '{target} is telling people that {name}\'s threats come to nothing.', 'telling people'),
           {
-            id: 'intimidation_record',
+            id: 'intimidation_record', endsIn: 'won',
             kind: 'reputation',
             title: 'Intimidation Record',
-            detail: 'Successful intimidation builds shadow reputation and plants a fear-debt. Failed intimidation exposes vulnerability.',
+            detail: 'People in {location} have heard that {name} gets {their} way by threats.',
             polarity: 'mixed',
           },
         ],
-        reactionPrompt: 'What does the target carry from this encounter — compliance or resistance?',
+        reactionPrompt: 'What does {target} carry away from this?',
         reactions: [
           {
-            id: 'intimidate_mark_fear',
+            id: 'intimidate_mark_fear', endsIn: 'won',
             label: 'Compliance — and {target} is now waiting for a moment to reverse it safely.',
             intent:
               'Coerced compliance is temporary. {target} accepted the terms but is already looking ' +
@@ -1292,7 +1298,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'intimidate_mark_defiance',
+            id: 'intimidate_mark_defiance', endsIn: 'lost',
             label: 'Refusal — and {target} now knows {name} attempted it.',
             intent:
               'Failed intimidation does not end the relationship. It reshapes it. ' +

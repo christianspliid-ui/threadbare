@@ -20,6 +20,7 @@
  *     consolidation step respond to how the prior step was resolved.
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import type { FactionEncounterMeta } from '../types/faction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
@@ -401,20 +402,25 @@ export const UNDERKING_COURT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       branchOnStep: 1,
       variants: {},
       fallback: {
-        overview: 'The cargo travels. It arrives or it does not. The Court\'s ledger of routes updates itself either way.',
+        overview:
+          'The cargo is past the gate watch and delivered. The Court marks the route as good.',
+        byOutcome: lossBands({
+          overview:
+            'The gate watch has the cargo. The Court strikes the route and writes down what {name} owes.',
+        }),
         changes: [
           {
             id: 'uk_smuggle_standing',
             kind: 'reputation_tally',
             title: 'Route Knowledge Deepens',
-            detail: 'Every run, successful or not, tells the Court something about which watch captains are reliable.',
+            detail: 'The Court knows more about which watch captains it can rely on.',
             polarity: 'mixed',
           },
         ],
         reactionPrompt: 'What does the throne beneath make of the run?',
         reactions: [
           {
-            id: 'uk.smuggle.quiet_payout',
+            id: 'uk.smuggle.quiet_payout', endsIn: 'won',
             label: 'Bank the run. Move on to the next.',
             intent: 'A route that worked is a route worth not talking about.',
             effects: [
@@ -1059,20 +1065,27 @@ export const UNDERKING_COURT_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
       branchOnStep: 2,
       variants: {},
       fallback: {
-        overview: 'The city wakes with the same council, the same captains, the same halls — and a new shape to who truly decides. Or it does not. Either way, no one writes it down.',
+        overview:
+          'The city wakes with the same council in the same halls, and the council answers to the Court. No one writes it down.',
+        outcomeEffects: lossMark('Named in a coup that failed', ['uk']),
+        byOutcome: lossBands({
+          overview:
+            'The coup came apart before morning. The council still rules, and it is looking for someone to blame.',
+        }),
         changes: [
+          lostRow('uk_elite_shadow_coup_lost', 'Names in the Open', 'One of the council\'s people heard {name}\'s name that night.', 'heard'),
           {
-            id: 'uk_coup_standing',
+            id: 'uk_coup_standing', endsIn: 'won',
             kind: 'reputation_tally',
             title: 'The Order of Speaking',
-            detail: 'The Court keeps its own map of who actually rules. Tonight the map was either extended or rolled up again.',
+            detail: 'The Court keeps its own map of who rules, and it has been redrawn tonight.',
             polarity: 'mixed',
           },
         ],
-        reactionPrompt: 'What does the throne beneath do with the completed (or failed) work?',
+        reactionPrompt: 'What does the throne beneath do now?',
         reactions: [
           {
-            id: 'uk.coup.seal_total',
+            id: 'uk.coup.seal_total', endsIn: 'won',
             label: 'Seal the network. The Court holds the city. Silence is the only record.',
             intent: 'A coup finished is a coup forgotten. The compact\'s highest form is the one no one can prove happened.',
             effects: [
@@ -1098,7 +1111,7 @@ export const UNDERKING_COURT_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'uk.coup.burn_traces',
+            id: 'uk.coup.burn_traces', endsIn: 'lost',
             label: 'Burn the exposed agents. Accept the retreat and the cost.',
             intent: 'A coup that can be traced is a coup that cannot hold. The Court prefers a clean exit to a slow unraveling.',
             effects: [
@@ -1448,14 +1461,15 @@ export const UK_JOIN_TEMPLATE: UnifiedActionTemplate = {
         critical_failure: UK_JOIN_DEFERRED_BAND,
         contested_lost: UK_JOIN_DEFERRED_BAND,
       },
-      overview: 'The test ends. The Court either extends the compact or does not. Either way, the silence that follows is intentional.',
+      overview:
+        '{name} brought back the prize and nobody saw it go. The Court takes {name} in at the lowest rank.',
       changes: [
         {
           id: 'uk_join_standing',
           kind: 'faction_reputation',
-          title: 'The Compact Begins (or Doesn\'t)',
-          detail: 'The Court\'s ledger either gains a new name or does not — and no one outside this room will know which.',
-          polarity: 'mixed',
+          title: 'The Compact Begins',
+          detail: '{name} is in the Court\'s ledger. No one outside that room will hear of it.',
+          polarity: 'gain',
         },
       ],
       reactionPrompt: 'What does the throne beneath take from this applicant?',
@@ -1515,7 +1529,18 @@ export const UK_PROMOTION_TEMPLATE: UnifiedActionTemplate = {
     branchOnStep: 0,
     variants: {},
     fallback: {
-      overview: 'The proving ends. A rank either advances or does not. The Underking, somewhere, closes a ledger.',
+      overview:
+        '{name} passed the proving and holds a higher rank in the Court. The Underking has it in the ledger.',
+      outcomeEffects: lossMark('Failed the Underking\'s proving', ['uk']),
+      byOutcome: lossBands({
+        overview:
+          '{name} failed the proving and keeps the old rank. The Court will ask again when it chooses.',
+        changes: [lostRow('uk_promotion_lost', 'Found Wanting', 'The Underking remembers who failed the proving.', 'remembers')],
+        reactionPrompt: 'The Court says no more about it.',
+        reactions: [
+          { id: 'loss_told', label: 'Held at the same rank.', intent: 'No advancement is sealed. {name} keeps the old rank.', effects: [], closeAfterSelection: true },
+        ],
+      }),
       changes: [
         {
           id: 'uk_promotion_standing',

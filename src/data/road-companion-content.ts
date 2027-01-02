@@ -4,6 +4,7 @@
  */
 
 import type { CompanionCandidate } from '../engine/roadCompanions';
+import { REACH_RUNG_PHRASES } from './domain-words';
 
 export const COMPANION_COPY = {
   /** `{first}` → the First's short name. */
@@ -21,7 +22,7 @@ export const COMPANION_COPY = {
   footer: 'The Mortal Thread card still binds anyone you can see, to watch from afar.',
   labels: {
     tie: 'Tie',
-    strength: 'Good at',
+    strength: 'Best at',
     want: 'Wants',
     knownFor: 'Known for',
     trouble: 'Trouble',
@@ -37,8 +38,8 @@ export const COMPANION_COPY = {
   troubleEnemy: 'At odds with {other}.',
   troubleDebt: 'Owes {other} a favour.',
   troubleSharedLoss: 'Carries the loss they shared with {first}.',
-  /** `{reach}` → the reach's name, `{label}` → the standing word. */
-  strength: '{reach}: {label}',
+  /** `{reach}` → the reach's name, `{label}` → the standing word, `{rung}` → its place among five. */
+  strength: '{reach}: {label}, {rung}',
   chronicleTitle: 'A Thread Bound',
   /** `{name}` → the mortal's name. */
   chronicleBound: 'You bound {name}, met on your First\'s road.',
@@ -91,7 +92,7 @@ export function companionLines(c: CompanionCandidate, firstName: string): Compan
   return {
     who,
     tie,
-    strength: c.strength ? fill(COMPANION_COPY.strength, { reach: cap(c.strength.reach), label: c.strength.label }) : null,
+    strength: c.strength ? fill(COMPANION_COPY.strength, { reach: cap(c.strength.reach), label: c.strength.label, rung: REACH_RUNG_PHRASES[c.strength.rung] ?? '' }) : null,
     want: c.want,
     knownFor: c.knownFor,
     trouble,

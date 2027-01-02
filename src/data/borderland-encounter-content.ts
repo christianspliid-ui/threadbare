@@ -29,6 +29,7 @@
  * NFP #1: All difficulty values are named constants (Tunability).
  */
 
+import { lossBands } from './ending-bands';
 import type { UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 
@@ -271,7 +272,11 @@ export const BORDERLAND_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'Scouts at {location} — what they saw or did not see decides the next twenty miles of road.',
+          'The scouts near {location} will not carry word of {name} home.',
+        byOutcome: lossBands({
+          overview:
+            'The scouts near {location} got away with {name}\'s face in mind. Someone will hear of it.',
+        }),
         changes: [
           {
             id: 'scouts_outcome',
@@ -284,7 +289,14 @@ export const BORDERLAND_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does the god take from the watching?',
         reactions: [
           {
-            id: 'scouts_marked_by_band',
+            id: 'scouts_no_word_home', endsIn: 'won',
+            label: 'No word gets home.',
+            intent: 'Whoever sent the scouts will wait for them, and then wonder.',
+            effects: [],
+            closeAfterSelection: true,
+          },
+          {
+            id: 'scouts_marked_by_band', endsIn: 'lost',
             label: 'A face has been carried home.',
             intent:
               'Failure here is not the end — it is the beginning of a different kind of trouble. ' +
@@ -620,8 +632,11 @@ export const BORDERLAND_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'A starving boy on the {location} road met {name} and either lived or didn\'t. ' +
-          'These are the kinds of small choices the borderland writes a person from.',
+          '{name} took the boy\'s knife on the {location} road and decided what became of him.',
+        byOutcome: lossBands({
+          overview:
+            'The boy on the {location} road bolted into the ditch-grass, still starving and still armed.',
+        }),
         changes: [
           {
             id: 'deserter_outcome',
@@ -1231,8 +1246,11 @@ export const BORDERLAND_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'Wolves outside {location} have either been pushed off the map or written {name} onto theirs. ' +
-          'Wilderness keeps its own ledger.',
+          'The pack outside {location} ran from a burning brand. It will keep away for a while.',
+        byOutcome: lossBands({
+          overview:
+            'The pack circled until dawn outside {location}. {name} is alive and has not slept.',
+        }),
         changes: [
           {
             id: 'wolves_outcome',
@@ -1942,7 +1960,7 @@ export const BORDERLAND_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             id: 'plague_outcome',
             kind: 'reputation_tally',
             title: 'Plague Watch',
-            detail: 'A nest has been engaged. The hamlets downwind will know one way or the other within a fortnight.',
+            detail: 'The villages downwind are watching for coughs.',
             polarity: 'mixed',
           },
         ],

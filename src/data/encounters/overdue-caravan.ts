@@ -396,7 +396,7 @@ const TEMPLATE_BASE: UnifiedActionTemplate = {
     branchOnStep: 0,
     variants: {},
     fallback: {
-      overview: 'The search is over, one way or the other. The house knows now what the old road did with its '
+      overview: 'The search is over. The house knows now what the old road did with its '
         + 'season.',
       changes: [
         {
