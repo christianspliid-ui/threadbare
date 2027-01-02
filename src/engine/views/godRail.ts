@@ -72,7 +72,7 @@ import {
 } from './subjects/godSheet';
 import type { GodRailSectionId } from '../../data/frame-registry';
 import { shownRaceState } from '../raceForecast';
-import { RACE_TOOLTIP_ID, RACE_HOVER_LABEL } from '../../data/race-content';
+import { RACE_TOOLTIP_ID, RACE_HOVER_LABEL, raceHoverBody } from '../../data/race-content';
 
 // ─── Shapes ──────────────────────────────────────────────────────────
 
@@ -335,7 +335,7 @@ export function mandateRailRow(mandate: MandateRowView | null): GodRailRow {
   return {
     id: 'mandate', renders: true, summary: mandateSummary(mandate),
     ...(mandate?.race ? { summaryTooltipId: RACE_TOOLTIP_ID } : {}),
-    ...(mandate?.race?.sentence ? { summaryHover: { label: RACE_HOVER_LABEL, desc: mandate.race.sentence } } : {}),
+    ...(mandate?.race?.sentence ? { summaryHover: { label: RACE_HOVER_LABEL, desc: raceHoverBody(mandate.race) } } : {}),
   };
 }
 

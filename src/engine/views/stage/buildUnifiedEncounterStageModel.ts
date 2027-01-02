@@ -1204,7 +1204,7 @@ export function buildUnifiedEncounterStageModel(
   // producer is retired, so `choices` is now empty for every unauthored step and
   // the branch below would have rendered a screen with no move on it at all.
   // Fate-alone is the replacement: the stage still frames the moment (motive,
-  // test, cast) and offers `Stay silent, let fate answer`. Note the check reads the built
+  // test, cast) and offers `Play no card, let fate answer`. Note the check reads the built
   // `choices`, never re-derives the condition here, so the two cannot drift.
   const choices = buildChoices(args, ctx);
   const nudgePhase = isAftermath

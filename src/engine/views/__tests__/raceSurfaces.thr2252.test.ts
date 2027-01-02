@@ -10,6 +10,7 @@ import { mandateSummary, mandateRailRow } from '../godRail';
 import { buildWarmRecap, snapshotWarmRecap, warmRecapLineText } from '../warmRecap';
 import {
   RACE_FORECAST_LINES,
+  RACE_WAY_OUT,
   RACE_LEVER_STAY,
   RACE_RAIL_WORDS,
   RACE_RECAP_CAME_INTO_VIEW_LEAD,
@@ -84,7 +85,7 @@ describe('THR-2252 — the folded rail row', () => {
 
   it('the race word carries its reason in the hover, so "Doom lands first" never comes bare', () => {
     const stalled = mandateRailRow(row({ state: 'stalled', sentence: RACE_FORECAST_LINES.stalled, word: RACE_RAIL_WORDS.stalled }));
-    expect(stalled.summaryHover?.desc).toBe(RACE_FORECAST_LINES.stalled);
+    expect(stalled.summaryHover?.desc).toBe(`${RACE_FORECAST_LINES.stalled} ${RACE_WAY_OUT}`);
     expect(mandateRailRow(row(null)).summaryHover).toBeUndefined();
   });
 

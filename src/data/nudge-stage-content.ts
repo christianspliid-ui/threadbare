@@ -414,8 +414,11 @@ export const NUDGE_HAND_HEADING = 'What you can do';
  */
 export const NUDGE_COMMIT_LABEL = 'Play your hand, let fate answer';
 
-/** The commit verb with nothing staged — silence is a choice with odds (THR-1714). */
-export const NUDGE_COMMIT_LABEL_SILENT = 'Stay silent, let fate answer';
+/**
+ * The commit verb with nothing staged: a choice with odds of its own (THR-1714). "Stay silent"
+ * read as giving the scene up (agent round 26), so it says what is done: no card is played.
+ */
+export const NUDGE_COMMIT_LABEL_SILENT = 'Play no card, let fate answer';
 
 /**
  * THR-2218 — which step a played hand lands on, said on the hand bar before

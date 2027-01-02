@@ -2,25 +2,28 @@
 /**
  * MapLensSwitch on Tabs (THR-1878 plan § D1, D2).
  *
- * One toggle per MAP_LENSES row with its key cap; radio, not stack; the legend is
+ * One toggle per MAP_LENSES row, its key in the hover; radio, not stack; the legend is
  * derived from the lens's view model and MAP_MARKERS; while a moment holds the lens off
  * the button stays pressed and the legend steps aside.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MapLensSwitch } from '../MapLensSwitch';
+import { getUITooltip } from '../../../../data/ui-content';
 import { MAP_LENSES } from '../../../../data/map-lenses';
 import { THREADS_LENS_WORDS } from '../../../../data/view-content';
 
 const THREADS_LEGEND = { head: THREADS_LENS_WORDS.legendHead, lines: THREADS_LENS_WORDS.legend, emptyLine: null };
 
 describe('MapLensSwitch', () => {
-  it('draws one toggle per MAP_LENSES row with its key cap, inside a toolbar', () => {
+  it('draws one toggle per MAP_LENSES row, its key in the hover, inside a toolbar', () => {
     render(<MapLensSwitch active={null} onChange={() => {}} bandColors={{}} />);
     expect(screen.getByRole('toolbar', { name: 'Map lenses' })).toBeTruthy();
     for (const lens of MAP_LENSES) {
       const btn = screen.getByTestId(`map-lens-${lens.id}`);
-      expect(btn.textContent).toBe(`${lens.label}${lens.key}`);
+      // The key is in the hover: on the bar "Trouble 3" read as a count (agent rounds 25 and 26).
+      expect(btn.textContent).toBe(lens.label);
+      expect(getUITooltip(lens.tooltipId)?.desc).toContain(`Key ${lens.key}.`);
       expect(btn.getAttribute('aria-pressed')).toBe('false');
     }
   });

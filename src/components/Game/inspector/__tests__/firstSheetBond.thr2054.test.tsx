@@ -136,18 +136,18 @@ describe('THR-2054 — odds before the essence is taken', () => {
     expect(rolled.length).toBeGreaterThan(0);
   });
 
-  it('arming the card shows "Odds: …" beside the Cast button, before any cast', () => {
+  it('arming the card shows its odds as a wedge beside the Cast button, before any cast', () => {
     const actOn: ActOnVM = {
       heading: 'Act on Thessa',
       emptyLine: null,
-      cards: [{ actionId: 'ta_x', name: 'Bless', sphere: 'spirit', available: true, reason: null, odds: 'Favorable' }],
+      cards: [{ actionId: 'ta_x', name: 'Bless', sphere: 'spirit', available: true, reason: null, odds: 'Favorable', oddsTier: 'favorable' }],
     };
     let casts = 0;
     const { container } = render(<ActOnRow actOn={actOn} targetName="Thessa" onCast={() => { casts++; return { cast: true, reason: null }; }} />);
     expect(container.querySelector('[data-act-odds]')).toBeNull();
     fireEvent.click(container.querySelector('[data-act-card="ta_x"] button')!);
     expect(casts).toBe(0);
-    expect(container.querySelector('[data-act-odds]')?.textContent).toBe('Odds: Favorable');
+    expect(container.querySelector('[data-act-odds]')?.getAttribute('aria-label')).toBe('Odds: Favorable');
     expect(container.querySelector('[data-act-cast="ta_x"]')).not.toBeNull();
   });
 });

@@ -30,12 +30,12 @@ describe('CostPips ghost and dear pips (THR-1750 § U6)', () => {
 });
 
 describe('MapLensSwitch (THR-1750 § U2)', () => {
-  it('off: the Dominion button with its key, no legend; click turns it on', () => {
+  it('off: the Dominion button, no legend; click turns it on', () => {
     const onToggle = vi.fn();
     render(<MapLensSwitch active={null} onChange={onToggle} bandColors={{}} />);
     const btn = screen.getByTestId('map-lens-dominion');
     expect(btn.getAttribute('aria-pressed')).toBe('false');
-    expect(btn.textContent).toBe('Dominion1');
+    expect(btn.textContent).toBe('Dominion');
     expect(screen.queryByTestId('map-lens-legend')).toBeNull();
     fireEvent.click(btn);
     expect(onToggle).toHaveBeenCalledWith('dominion');

@@ -4120,7 +4120,7 @@ export const ENRICHED_DILEMMA_LIBRARY: readonly EnrichedDilemmaTemplate[] = [
     id: 'AX-STONE-04',
     category: 'axiological',
     targetValuePair: 'preservation_transformation',
-    setup: 'Something happens to {agent.name} that has never happened to anyone in {agent.location}: a sign from the divine. Not a subtle sign — a visible one. A pillar of light, or a voice in the wind, or a wound that heals overnight. The settlement gathers and stares. The priest says it means {agent.name} has been chosen. Chosen for what, no one knows. But the word spreads: {agent.name} is marked. People who used to ignore {agent.name} now step aside. People who used to challenge {agent.name} now look away. The power of being considered holy is intoxicating. The responsibility is terrifying.',
+    setup: 'At noon a pillar of light stands over {agent.name} in the middle of {agent.location}, and stays there long enough for everyone to come out and look. Nothing like it has happened here before. The priest says it means {agent.name} has been chosen. Chosen for what, no one knows. But the word spreads: {agent.name} is marked. People who used to ignore {agent.name} now step aside. People who used to challenge {agent.name} now look away. The power of being considered holy is intoxicating. The responsibility is terrifying.',
     godVoice: '',
     choices: [
       {

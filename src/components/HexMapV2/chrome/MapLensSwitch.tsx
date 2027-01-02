@@ -1,8 +1,8 @@
 /**
  * MapLensSwitch — the map lens bar and its legend (THR-1750 § U2; rebuilt by THR-1878 § D1).
  *
- * One toggle per `MAP_LENSES` row on the shared `Tabs kind="toggle" allowNone`: label
- * plus key cap, pressed state an underline and `aria-pressed`, never gold (Law 31) —
+ * One toggle per `MAP_LENSES` row on the shared `Tabs kind="toggle" allowNone`: its label
+ * (the key is in its tooltip: "Trouble 3" read as a count, agent rounds 25 and 26), pressed state an underline and `aria-pressed`, never gold (Law 31) —
  * the frontier line stays the one gold emphasis on the map while Dominion is on.
  * Radio, not stack: pressing a lens turns any other off; pressing it again turns it
  * off. Each button carries its lens's `ui.*` tooltip (Laws 1, 17); while a moment or
@@ -82,7 +82,6 @@ export const MapLensSwitch = memo(function MapLensSwitch({ active, suppressed = 
               key={lens.id}
               value={lens.id}
               label={lens.label}
-              keyCap={lens.key}
               testId={`map-lens-${lens.id}`}
               tooltipId={lens.tooltipId}
               tooltipDesc={pressedAndHeld && desc ? `${desc} ${LENS_VIEW_WORDS.suppressedByStage}.` : undefined}

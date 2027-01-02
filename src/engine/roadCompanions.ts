@@ -157,13 +157,13 @@ function strengthOf(graph: WorldGraph, agentId: string): CompanionStrength | nul
 }
 
 /** The weightiest virtue and vice among the deeds the world seeded this person with. */
-function deedsOf(props: Record<string, unknown>): { knownFor: string | null; shadow: string | null } {
+function deedsOf(props: Record<string, unknown>, told?: ReadonlySet<string>): { knownFor: string | null; shadow: string | null } {
   let virtue: { text: string; magnitude: number } | null = null;
   let vice: { text: string; magnitude: number } | null = null;
   const ids = Array.isArray(props.originVignettes) ? props.originVignettes : [];
   for (const id of ids) {
     const v = typeof id === 'string' ? getOriginVignetteById(id) : undefined;
-    if (!v) continue;
+    if (!v || told?.has(v.text)) continue;
     if (v.pole === 'virtue' && (!virtue || v.magnitude > virtue.magnitude)) virtue = v;
     if (v.pole === 'vice' && (!vice || v.magnitude > vice.magnitude)) vice = v;
   }
@@ -254,13 +254,19 @@ export function describeCompanions(
     const known = new Map(roadCompanionCandidates(state, COMPANION_DESCRIBE_SCAN).map(c => [c.agentId, c]));
     const bound = new Set(state.graph.getOutgoingEdges(state.ascendantId, 'thread').map(e => e.target));
     const out: CompanionCandidate[] = [];
+    const told = new Set<string>();
     for (const id of agentIds) {
       const node = state.graph.getNode(id);
       if (!node || bound.has(id) || isGone(node.properties)) continue;
       const c = known.get(id) ?? buildCandidate(state.graph, id, {
         kind: 'same_place', templateName: placeOf(state.graph, id)?.name ?? '', lost: false, tick: state.tick ?? 0, sharedScenes: 0,
       }, state.tick ?? 0);
-      if (c) out.push(c);
+      if (!c) continue;
+      // Two people offered side by side never carry the same deed: the second tells their next
+      // one, or none (agent round 26: two candidates, one sentence of trouble).
+      const deeds = deedsOf(node.properties, told);
+      for (const text of [deeds.knownFor, deeds.shadow]) if (text) told.add(text);
+      out.push({ ...c, knownFor: deeds.knownFor, shadow: deeds.shadow });
     }
     return out;
   } catch {

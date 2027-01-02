@@ -1111,7 +1111,7 @@ export interface EncounterStageModel {
    * THR-1121 — **also present, with an empty `cards` array, when the step
    * authored neither a hand nor choices.** That is the fate-alone screen:
    * `Nothing here answers to you. Let it play out.` over the usual motive/test
-   * framing, with `Stay silent, let fate answer` as the only move. It exists because the
+   * framing, with `Play no card, let fate answer` as the only move. It exists because the
    * generic supportive/coercive/withdrawn stance triple that used to carry such
    * steps is retired, so `choices` is now empty for every unauthored step and
    * the absent branch would render a scene with nothing to do on it.
