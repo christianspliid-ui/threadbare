@@ -121,9 +121,9 @@ import { GATE_DUTY_NUDGE_IDS } from '../data/civic-guard-encounter-content';
 import { emitTrace } from './traceBuffer';
 import { castRoomLeft, deedBandOf, mandateCastCredit, mandateDeedCredit, mandateDeedSpheres } from './mandateLedger';
 import { MANDATE_DEED_STRONG_POINTS } from '../data/game-config';
-import { MANDATE_DEED_TITLE, mandateCastDeedLine, mandateDeedLine } from '../data/ascendant-bar-content';
+import { MANDATE_DEED_TITLE, MANDATE_DEED_WAY, mandateCastDeedLine, mandateDeedLine } from '../data/ascendant-bar-content';
 import { isWonOutcome, measureWinPaths, storyCountsForLegend, WIN_LEGEND_TARGET, WIN_PATHS_ENABLED } from './winPaths';
-import { WIN_PATH_WORDS } from '../data/win-path-content';
+import { WIN_PATH_WORDS, goalPaceOf } from '../data/win-path-content';
 import { actionGodPaid } from './unifiedActionLifecycle';
 import { sphereWord } from '../data/essence-format';
 import type { MandateCredit } from '../types/sphereAffinity';
@@ -3643,7 +3643,7 @@ export function mandateDeedForChapter(
     direction: 'gain',
     // THR-2258 — the cluster reads the deed's whole size; `detail` says the named sphere's points.
     magnitude: { ladder: 'mandate', band: strong ? 1 : 0, raw: total },
-    stateNoun: { text: 'Mandate', tooltipId: 'ui.mandate_tracker' },
+    stateNoun: { text: MANDATE_DEED_WAY, tooltipId: 'ui.win_remembrance' },
     storyWeight: 'beat',
     actorId: action.actorId,
     ...(actorName ? { actorName } : {}),
@@ -3691,12 +3691,17 @@ export function legendRowForChapter(
     const counted = storyCountsForLegend({
       outcome: action.outcome, routine: false, godPaid: actionGodPaid(action), compelled: !!action.compelledByGod,
     });
-    const before = measureWinPaths(state).find(p => p.id === 'legend')?.current ?? 0;
+    const ways = measureWinPaths(state);
+    const before = ways.find(p => p.id === 'legend')?.current ?? 0;
+    const pace = goalPaceOf(
+      [(before + 1) / WIN_LEGEND_TARGET, state.mandateState.progress ?? 0, ...ways.map(p => p.progress)],
+      state.doomClock?.progress ?? 0,
+    );
     return {
       id: `${action.actionId}:legend`,
       kind: 'shell_state',
       title: WIN_PATH_WORDS.storyCountedTitle,
-      detail: counted ? WIN_PATH_WORDS.storyCounted(before + 1, WIN_LEGEND_TARGET) : WIN_PATH_WORDS.storyNotCounted,
+      detail: counted ? WIN_PATH_WORDS.storyCounted(before + 1, WIN_LEGEND_TARGET, pace) : WIN_PATH_WORDS.storyNotCounted,
       polarity: counted ? 'gain' : 'info',
       ...(counted ? { category: 'boon' as const, direction: 'gain' as const } : {}),
       stateNoun: { text: 'Legend', tooltipId: 'ui.win_legend' },
@@ -3760,7 +3765,7 @@ export function mandateCastForPlace(
     polarity: 'gain',
     category: 'boon',
     direction: 'gain',
-    stateNoun: { text: 'Mandate', tooltipId: 'ui.mandate_tracker' },
+    stateNoun: { text: MANDATE_DEED_WAY, tooltipId: 'ui.win_remembrance' },
     storyWeight: 'beat',
     actorId: action.actorId,
   };

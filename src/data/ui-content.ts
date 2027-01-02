@@ -461,6 +461,10 @@ export const UI_TOOLTIPS: Record<string, TooltipContent> = {
     label: 'Legend',
     desc: 'A way to win your {{ui.mandate_tracker}}. One for each story a held mortal wins with your card played or under your compulsion. Daily work and stories won without you do not count.',
   },
+  'ui.win_remembrance': {
+    label: 'Remembrance',
+    desc: 'A way to win your {{ui.mandate_tracker}}. Rises most when you tend or defend a place you hold. Your cards in a held mortal\'s story add a little. Claiming adds nothing.',
+  },
   'ui.mandate_tracker': {
     label: 'Active Mandates',
     // THR-2004 — a mandate neither slows the Doom nor grants essence: a checkpoint kept

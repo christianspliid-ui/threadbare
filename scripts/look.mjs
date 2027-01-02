@@ -4,6 +4,7 @@
 //                                    a lost ending: extra URL flags ride on LOOK_QUERY
 //   node scripts/look.mjs swing      plays every card it can and stops where a step opens on
 //                                    "Your cards turned this" (a matter of luck: it may never come)
+// LOOK_CARDS=1 plays what it can on the way to an ending, so the god's hand is in the story.
 // LOOK_HOVER=<selector> adds a picture with that element's hover open.
 // Needs a dev server: `npx vite --port 5199 --strictPort`. Pictures go to .cache/look/.
 import { createRequire } from 'node:module';
@@ -57,6 +58,7 @@ for (let i = 0; i < MAX_STEPS && !found; i += 1) {
   }
   if ((want === 'aftermath' || want === 'swing') && (await has(TARGETS.scene))) {
     stops += 1;
+    if (process.env.LOOK_CARDS) { await playHand(); await page.waitForTimeout(300); }
     // A covering layer (a first-use hint, a gift) can sit over the button: press it anyway.
     await page.locator(TARGETS.scene).first().click({ timeout: 5000 })
       .catch(() => page.locator(TARGETS.scene).first().evaluate((el) => el.click()));
