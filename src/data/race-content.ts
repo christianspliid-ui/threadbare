@@ -48,6 +48,13 @@ export const RACE_RAIL_WORDS: Readonly<Record<Exclude<RaceState, 'hidden'>, stri
   stalled: 'Doom lands first',
 };
 
+/** What to do about it, after the forecast in the rail's hover, when Doom is ahead. */
+export const RACE_WAY_OUT = 'Win stories with your hand in them to get ahead.';
+/** The rail hover's body: the forecast, and the way out while Doom is ahead. */
+export function raceHoverBody(race: { readonly state: RaceState; readonly sentence: string }): string {
+  return race.state === 'doom_first' || race.state === 'stalled' ? `${race.sentence} ${RACE_WAY_OUT}` : race.sentence;
+}
+
 /** The turn alert's lead, before the forecast sentence. */
 export const RACE_TURN_LEAD = 'How the age ends has shifted.';
 /** The first-sight alert's lead (once per age — never "shifted"). */

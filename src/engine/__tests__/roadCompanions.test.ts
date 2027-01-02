@@ -275,3 +275,15 @@ describe('bindPayingSphere', () => {
     expect(bindPayingSphere(undefined, 'mind', 'spirit', 20)).toBe('mind');
   });
 });
+
+describe('the deeds of people offered side by side', () => {
+  it('never tells one deed of two people', () => {
+    const g = makeGraph();
+    const deed = 'origin.eye.vice.over-a-trifle';
+    for (const id of ['bram', 'corvin']) g.getNode(id)!.properties.originVignettes = [deed];
+    const shadows = describeCompanions(makeState(g, []), ['bram', 'corvin']).map(c => c.shadow);
+    expect(shadows).toHaveLength(2);
+    expect(shadows[0]).toMatch(/missing trifle/);
+    expect(shadows[1]).toBeNull();
+  });
+});

@@ -63,14 +63,14 @@ export const RECEIPT_EVENT_SIGNIFICANCE_MODAL = 0.85;
  */
 export const RECEIPT_FRAME_LINES: Record<OutcomeBand, readonly string[]> = {
   surge: [
-    'The world bent the way you pressed it, and then bent a little further.',
-    'Your will landed clean, and the answer came back louder than the asking.',
-    'What you set in motion arrived whole — nothing lost between intent and outcome.',
+    'It went better than you asked.',
+    'It worked, and did more than you meant it to.',
+    'All of it worked, with nothing lost on the way.',
   ],
   neutral: [
-    'It went as you meant it to. The world took the shape you gave it.',
-    'Quiet work, quietly done. The thread holds where you laid it.',
-    'No drama in the doing — only the change, now loose in the world.',
+    'It went as you meant it to.',
+    'It worked, without any fuss.',
+    'It is done.',
   ],
   strained: [
     'It held, but the world charged you for the holding.',

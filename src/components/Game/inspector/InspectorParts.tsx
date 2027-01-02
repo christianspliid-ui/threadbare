@@ -12,6 +12,7 @@ import { LinkRows, SectionLabel } from '../../shared/Section';
 import { INSPECTOR_WORDS } from '../../../data/view-content';
 import { bandAccentColor } from '../outcomeBandAccent';
 import { Tooltip } from '../../shared/Tooltip';
+import { ForecastWedge } from '../encounter-stage/shells/NudgeStageHeader';
 
 const blockStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', minWidth: 0 };
 
@@ -103,10 +104,12 @@ export function ActOnRow({ actOn, targetName, onCast, compact = false }: {
                     {card.fate.word}
                   </span>
                 )}
-                {isArmed && card.odds && (
-                  <Tooltip id={card.oddsTier ? `ui.forecast.${card.oddsTier}` : undefined}>
-                    <span data-act-odds={card.odds} style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                      {INSPECTOR_WORDS.castOdds.replace('{word}', card.odds)}
+                {isArmed && card.odds && card.oddsTier && (
+                  <Tooltip id={`ui.forecast.${card.oddsTier}`}>
+                    {/* The wedge, its word in the hover: "Odds: Fated" was a bare word where every
+                        other odds is a mark (agent round 26). */}
+                    <span data-act-odds={card.odds} aria-label={INSPECTOR_WORDS.castOdds.replace('{word}', card.odds)} style={{ display: 'inline-flex' }}>
+                      <ForecastWedge tier={card.oddsTier} word={card.odds} compact />
                     </span>
                   </Tooltip>
                 )}

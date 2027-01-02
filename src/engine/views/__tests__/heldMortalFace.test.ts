@@ -5,6 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { mortalFace } from '../entityVisualResolver';
+import { rowVisual } from '../rowVisual';
 import type { WorldGraph } from '../../graph';
 
 function graphWith(held: boolean): WorldGraph {
@@ -25,5 +26,12 @@ describe('a held mortal shows their face', () => {
   it('the same mortal, once held by a thread, gets their portrait', () => {
     const face = mortalFace(graphWith(true), 'a1', new Map() as never);
     expect(face?.src).toBe('/portraits/wanderer.png');
+  });
+
+  // Agent round 26: the Threads list draws through `rowVisual`, which still showed the letter.
+  it('a list row follows the same rule', () => {
+    const row = (held: boolean) => rowVisual({ graph: graphWith(held), familiarityMap: new Map() as never }, { kind: 'agent', id: 'a1' });
+    expect(row(false)?.src ?? null).toBeNull();
+    expect(row(true)?.src).toBe('/portraits/wanderer.png');
   });
 });

@@ -4,7 +4,7 @@
  *
  * Pins the faces a screenshot cannot hold: the opening names the real mortal,
  * *Bond without a hand* waves an unplayed rite through, it is absent while a
- * test is in play (the test offers "Stay silent"), and the bond-only card offers
+ * test is in play (the test offers "Play no card"), and the bond-only card offers
  * the two-card hand with the exit above it.
  */
 

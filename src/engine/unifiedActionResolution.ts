@@ -1248,7 +1248,7 @@ function playerCastTargetId(action: UnifiedAction): string | undefined {
   return action.targetId;
 }
 
-function appendAftermathChanges(
+export function appendAftermathChanges(
   action: UnifiedAction,
   newChanges: readonly EncounterAftermathChange[],
   /**
@@ -1266,9 +1266,19 @@ function appendAftermathChanges(
   const kept = supersededIds.length === 0
     ? (action.aftermathChanges ?? [])
     : (action.aftermathChanges ?? []).filter(c => !supersededIds.includes(c.id));
+  // A cast's own result (what Piercing Gaze read, a rebuke's hold, an answered prayer) lands
+  // after the ending is written, and the receipt reads the ending's rows, so a row added here
+  // has to reach both or the player never sees it (agent round 26: "only Eye grew").
+  const summary = action.aftermathSummary;
   return {
     ...action,
     aftermathChanges: [...kept, ...newChanges],
+    ...(summary ? {
+      aftermathSummary: {
+        ...summary,
+        changes: [...newChanges, ...(summary.changes ?? []).filter(c => !supersededIds.includes(c.id))],
+      },
+    } : {}),
   };
 }
 

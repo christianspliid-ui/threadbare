@@ -56,7 +56,7 @@ describe('composeWhoTheyAre (THR-2097 § S1.7)', () => {
       means: 'Getting by',
       godMark: { name: 'Heartfire', line: 'Their resolve holds where others break.' },
     }, 'Kael');
-    expect(out?.text).toBe('A true believer who works as a shrine-keeper, and a zealot by calling. Kael gets by. Your mark is on them: Heartfire — their resolve holds where others break.');
+    expect(out?.text).toBe('A true believer who works as a shrine-keeper, and a zealot by calling. Kael earns enough to live on. Your mark is on them: Heartfire — their resolve holds where others break.');
     const terms = out?.parts.filter(p => typeof p !== 'string') ?? [];
     expect(terms.map(t => (typeof t === 'string' ? '' : t.tooltipId))).toEqual(['archetype.true_believer', 'ui.trade', 'ui.calling', undefined]);
   });

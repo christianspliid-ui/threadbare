@@ -176,7 +176,7 @@ export function ThreadingRite({
   // through (the engine's seeded no-hand bond). At the bond it rolls the bond with
   // no cards and keeps what the player already played and paid for — the tests'
   // pole shifts and the chosen spark — rather than discarding them. During the
-  // tests and the spark pick it is absent: each test offers "Stay silent", and a
+  // tests and the spark pick it is absent: each test offers "Play no card", and a
   // spark must be chosen.
   const withoutHand = useMemo<(() => void) | null>(() => {
     if (bondRolled) return null;

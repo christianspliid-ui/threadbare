@@ -60,7 +60,7 @@ async function untilVisible(page, sel, { pressScene = false } = {}) {
   await page.evaluate(() => { const c = document.querySelector('[data-testid="veil-content-column"]'); if (c) c.scrollTop = c.scrollHeight; });
   await page.waitForTimeout(400);
   for (const [name, box] of Object.entries({ cards: [705, 605, 1585, 872], 'hand-foot': [700, 928, 1600, 1010], 'dot-odds': [712, 832, 905, 860] })) await clip(page, name, box);
-  await page.locator('button:has-text("Stay silent")').first().click().catch(() => {});
+  await page.locator('button:has-text("Play no card")').first().click().catch(() => {});
   await page.waitForTimeout(2500);
   await clip(page, 'step2-header', [700, 95, 1600, 230]);
   await page.close();
@@ -81,7 +81,7 @@ for (const [outcome, prefix] of [['success', 'win'], ['failure', 'loss']]) {
   const page = await open(SEEDED);
   const clear = async () => {
     for (let i = 0; i < 4; i += 1) {
-      const silent = page.locator('button:has-text("Stay silent")').first();
+      const silent = page.locator('button:has-text("Play no card")').first();
       if (await silent.isVisible().catch(() => false)) { await silent.click().catch(() => {}); await page.waitForTimeout(1500); }
       if (await visible(page, ENDING)) { await page.locator(ENDING).first().click().catch(() => {}); await page.waitForTimeout(600); }
       const back = page.locator('text=Back to the map').first();

@@ -67,7 +67,7 @@ export const HOMED_SURFACES = [
   { kind: 'meet-the-first', surfaceId: 'MeetTheFirstFlow', home: 'ceremony', stopsTime: true, holderName: 'meeting The First', heldLine: 'Meeting your First' },
   { kind: 'threading-rite', surfaceId: 'ThreadingRite', home: 'ceremony', stopsTime: true, waitsTurn: 'dialogs', arrival: true, holderName: 'the threading rite', heldLine: 'The threading rite with {subject}' },
   // The cold open (2026-12-11): the god remembers a piece of its past between the First's scenes.
-  { kind: 'remembering', surfaceId: 'Remembering', home: 'ceremony', stopsTime: true, waitsTurn: 'dialogs', arrival: true, holderName: 'a memory of your own', heldLine: 'Something of your own comes back' },
+  { kind: 'remembering', surfaceId: 'Remembering', home: 'ceremony', stopsTime: true, waitsTurn: 'dialogs', arrival: true, holderName: 'a memory', heldLine: 'Something of your own comes back' },
   { kind: 'encounter', surfaceId: 'EncounterVeil', home: 'stage', stopsTime: true, palette: 'encounter', holderName: 'an encounter', heldLine: '{title}, with {subject}' },
   // THR-2151 — the encounter veil as the live answering card: a step committed on a
   // running clock waits on the Stage for its answer while the world turns underneath,
@@ -78,7 +78,7 @@ export const HOMED_SURFACES = [
   { kind: 'story-beat', surfaceId: 'StoryBeatModal', home: 'stage', stopsTime: true, arrival: true, palette: 'story', holderName: 'a story beat', heldLine: "A turn in {subject}'s story" },
   // The cold open (2026-12-17): a short look at the world, once, right after the bond.
   { kind: 'world-intro', surfaceId: 'WorldIntro', home: 'dialog', stopsTime: true, palette: 'story', holderName: 'a look at the world' },
-  { kind: 'ascendant-beat', surfaceId: 'AscendantBeatModal', home: 'dialog', stopsTime: true, palette: 'story', holderName: 'a beat of your story' },
+  { kind: 'ascendant-beat', surfaceId: 'AscendantBeatModal', home: 'dialog', stopsTime: true, palette: 'story', holderName: 'your own story' },
   { kind: 'choice-set', surfaceId: 'ChoiceSetModal', home: 'dialog', stopsTime: true, holderName: 'a choice' },
   { kind: 'emergence-dilemma', surfaceId: 'EmergenceDilemmaModal', home: 'stage', stopsTime: true, arrival: true, palette: 'elder', holderName: 'a new power', heldLine: 'A new power at {subject}' },
   { kind: 'divine-receipt', surfaceId: 'DivineReceiptModal', home: 'dialog', stopsTime: true, waitsTurn: 'foreground', arrival: true, palette: 'gain', holderName: 'what your act bought', heldLine: 'What your act bought' },

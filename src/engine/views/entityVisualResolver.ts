@@ -248,6 +248,18 @@ export function resolveEntityVisual(
     : { tier: 'fallback', glyph, gradientIndex, alt, kind };
 }
 
+/** A held mortal's face is never hidden behind the knowledge gate. `false` restores the gate for everyone. */
+export const HELD_MORTALS_SHOW_THEIR_FACE = true;
+
+/** True when a thread holds this mortal, so every picture of them is their face. */
+export function isHeldByThread(graph: WorldGraph, id: string): boolean {
+  try {
+    return HELD_MORTALS_SHOW_THEIR_FACE && graph.getIncomingEdges(id, 'thread').length > 0;
+  } catch {
+    return false; // fail-soft: the knowledge gate decides
+  }
+}
+
 /**
  * THR-2099 — a mortal's face for a chrome chip (the god rail, Needs you), or null when the
  * id is not a mortal: a missing node, a god, a faction or a culture. Gated by what the god
@@ -255,9 +267,6 @@ export function resolveEntityVisual(
  * `detailPageResolvers.ts`): below `recognised` the tile is the silhouette, so the chip and
  * the page cannot disagree (PC-6). A missing familiarity map reads as familiarity 0.
  */
-/** A held mortal's face is never hidden behind the knowledge gate. `false` restores the gate for everyone. */
-export const HELD_MORTALS_SHOW_THEIR_FACE = true;
-
 export function mortalFace(
   graph: WorldGraph | null | undefined,
   id: string,
@@ -270,11 +279,7 @@ export function mortalFace(
   // A mortal the god holds by a thread is known, whatever the familiarity count says: a newly
   // bound mortal showed her face in the rite and then a grey letter everywhere after (agent
   // rounds 18 and 19).
-  let held = false;
-  try {
-    held = HELD_MORTALS_SHOW_THEIR_FACE && (graph?.getIncomingEdges(id, 'thread').length ?? 0) > 0;
-  } catch { /* fail-soft: the knowledge gate decides */ }
-  if (held) return resolveEntityVisual({ id, kind: 'agent', name: node.name }, graph, {});
+  if (graph && isHeldByThread(graph, id)) return resolveEntityVisual({ id, kind: 'agent', name: node.name }, graph, {});
   const familiarity = familiarityMap && typeof familiarityMap.get === 'function' ? getFamiliarity(familiarityMap, id) : 0;
   return resolveEntityVisual({ id, kind: 'agent', name: node.name }, graph, { knowledgeLevel: getKnowledgeLevel(familiarity) });
 }

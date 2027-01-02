@@ -137,10 +137,10 @@ export const WHO_THEY_ARE_CLAUSES = {
   knowsTheWayToLead: ' {name} knows the way to {x} — {lead}.',
 } as const;
 
-/** THR-2097 — the means clause's verb phrase per wealth tier ("Kael gets by."). */
+/** THR-2097 — the means clause's verb phrase per wealth tier ("Kael earns enough to live on."). */
 export const WHO_THEY_ARE_MEANS: Readonly<Record<'Destitute' | 'Getting by' | 'Comfortable' | 'Wealthy' | 'Magnate', string>> = {
-  Destitute: 'has nothing',
-  'Getting by': 'gets by',
+  Destitute: 'has no money',
+  'Getting by': 'earns enough to live on',
   Comfortable: 'lives in comfort',
   Wealthy: 'is wealthy',
   Magnate: 'is rich beyond counting',

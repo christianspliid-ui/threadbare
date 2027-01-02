@@ -22,6 +22,7 @@ import { getFamiliarity, getKnowledgeLevel } from '../familiarity';
 import { locationHex } from '../effects/castRelocation';
 import { getHexSphereInfluence } from '../hexZoom';
 import {
+  isHeldByThread,
   resolveEntityVisual,
   type EntityVisualDescriptor,
   type EntityVisualKind,
@@ -95,7 +96,7 @@ export function rowVisual(ctx: RowVisualContext, ref: RowVisualRef): EntityVisua
   try {
     const graph = ctx.graph ?? null;
     const opts: ResolveEntityVisualOpts = {};
-    if (GATED_KINDS.has(kind)) {
+    if (GATED_KINDS.has(kind) && !(graph && isHeldByThread(graph, ref.id))) {
       const map = ctx.familiarityMap;
       const familiarity = map && typeof map.get === 'function' ? getFamiliarity(map, ref.id) : 0;
       opts.knowledgeLevel = getKnowledgeLevel(familiarity);

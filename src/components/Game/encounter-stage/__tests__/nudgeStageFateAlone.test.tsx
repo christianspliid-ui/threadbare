@@ -10,7 +10,7 @@
  * `probabilityBoost` — the pre-nudge paid-RNG-modifier layer the Nudge Model
  * pivot rejects (THR-773/WS0). That producer is retired, so such a step now
  * renders the nudge stage with an empty hand: the moment is still framed, and
- * `Stay silent, let fate answer` is the only move.
+ * `Play no card, let fate answer` is the only move.
  *
  * Christian's finding, THR-974 verdict session (2026-08-15), on Swindler Found
  * step 2: *"this step 2 and the choices seem like legacy encounter design. am I
