@@ -58,7 +58,7 @@ import { mandateDeedLine, mandateFillLine } from '../../../data/ascendant-bar-co
 import { mandateTrendOf } from '../../mandateLedger';
 import { APOTHEOSIS_THREAD_TIER, measureWinPaths, nearestApotheosisTier, WIN_PATHS_ENABLED, type WinPathId } from '../../winPaths';
 import { doomDaysLeft } from '../doomDaysLeft';
-import { goalPaceNeededLine, WIN_COUNTS_ARE_LIVE, GOAL_PACE_DEFAULT_WAY, GOAL_PACE_STRIP_ENABLED, GOAL_PACE_SWITCH_MARGIN, GOAL_PACE_WORDS, WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN, WIN_PATH_WORDS, winPathGainCauseLine, winPathGainLine } from '../../../data/win-path-content';
+import { goalPaceNeededLine, goalPaceOf, WIN_COUNTS_ARE_LIVE, GOAL_PACE_DEFAULT_WAY, GOAL_PACE_STRIP_ENABLED, GOAL_PACE_SWITCH_MARGIN, GOAL_PACE_WORDS, WAYS_SHOW_NO_COUNT_BEFORE_A_GAIN, WIN_PATH_WORDS, winPathGainCauseLine, winPathGainLine } from '../../../data/win-path-content';
 import { MANDATE_CHECKPOINT_THRESHOLDS } from '../../../data/game-config';
 import { sphereWord } from '../../../data/essence-format';
 import type { RaceState } from '../../../types/mandate';
@@ -698,7 +698,7 @@ export function selectGoalPace(gameState: GameState): GoalPaceView | null {
     const way = won ?? (fullest.progress >= usual.progress + GOAL_PACE_SWITCH_MARGIN ? fullest : usual);
     const fill = won ? 1 : way.progress;
     // The omen's own comparison: the fullest way at least as full as the Doom holds it.
-    const pace: GoalPaceView['pace'] = won || st.completed ? 'won' : fullest.progress >= doom ? 'ahead' : 'behind';
+    const pace: GoalPaceView['pace'] = won || st.completed ? 'won' : goalPaceOf([fullest.progress], doom);
     const days = doomDaysLeft(gameState.doomClock, st.raceWatch, gameState.tick, 1);
     const paceNeeded = pace === 'won' ? '' : goalPaceNeededLine(way.left, days);
     return {

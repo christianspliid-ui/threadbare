@@ -136,11 +136,17 @@ export const MANDATE_TREND_WORD: Record<string, string> = {
  * (2026-12-26): the old strong line said "raised your Mandate far" for 4 points of a
  * target of 155, and a player saw the bar unmoved beside it.
  */
-export const MANDATE_DEED_LINE = "{mortal}'s deed raised your Mandate by {points} in {Sphere}.";
+export const MANDATE_DEED_LINE = "{mortal}'s deed raised Remembrance by {points} in {Sphere}.";
 /** An empty `{mortal}` slot reads this (PC-3). */
 export const MANDATE_DEED_MORTAL_FALLBACK = 'A mortal bound to you';
 /** The aftermath row's title. */
-export const MANDATE_DEED_TITLE = 'Your Mandate rose';
+export const MANDATE_DEED_TITLE = 'Remembrance rose';
+/**
+ * The way to win a deed or a place cast feeds, as the row names it. It used to say "Mandate",
+ * beside a Legend row that is also the Mandate: agent round 26, "two different progress
+ * things that both go up when I win, could not tell them apart".
+ */
+export const MANDATE_DEED_WAY = 'Remembrance';
 /** The opened Mandate block's heading over the last deeds. */
 export const MANDATE_RECENT_DEEDS_HEADING = 'Last deeds';
 
@@ -150,7 +156,7 @@ export const MANDATE_CARD_HINT = 'Counts toward your Mandate.';
 // THR-2249 — the god's own cast on a place in a Mandate sphere. No strong form: a place
 // cast is one fixed-cost act (plan 2026-11-19-thr-2245 § Player-facing text).
 /** The aftermath row and the "last deeds" line for a place cast. */
-export const MANDATE_CAST_DEED_LINE = 'Your hand on {place} raised your Mandate in {Sphere}.';
+export const MANDATE_CAST_DEED_LINE = 'Your hand on {place} raised Remembrance in {Sphere}.';
 /** An empty `{place}` slot reads this. */
 export const MANDATE_CAST_PLACE_FALLBACK = 'a place you hold';
 
