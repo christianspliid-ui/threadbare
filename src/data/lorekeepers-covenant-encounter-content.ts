@@ -170,7 +170,7 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.excavate_archive',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 2,
-                seedLabel: 'Incomplete ruin entry at {location} warrants a senior excavation survey',
+                seedLabel: 'The ruin at {location} was only half searched.',
                 inheritContext: true, // the same ruin entry continues
               },
               { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
@@ -302,7 +302,7 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.decipher_prophecy',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS,
-                seedLabel: 'Translation at {location} contains implications a senior scholar should assess',
+                seedLabel: 'A line in the translation from {location} needs an older scholar\'s eyes.',
                 inheritContext: true, // the same translation thread
               },
               { kind: 'reputation_tally' as const, key: 'star.positive', delta: 1 },
@@ -444,7 +444,7 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.compose_treatise',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS,
-                seedLabel: 'Recovered tome at {location} contains material worth a full treatise',
+                seedLabel: 'The book found at {location} deserves more than one reading.',
                 inheritContext: true, // the SAME tome
               },
               { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
@@ -865,7 +865,7 @@ export const LOREKEEPERS_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.elite.cosmic_revelation',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 2,
-                seedLabel: 'Deciphered prophecy at {location} contains an implication only a cosmic-scale investigation can resolve',
+                seedLabel: 'The prophecy from {location} names a thing nobody here can check.',
                 inheritContext: true, // the SAME prophecy
               },
             ],
@@ -1010,7 +1010,7 @@ export const LOREKEEPERS_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.compose_treatise',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS,
-                seedLabel: 'Archive excavated at {location} — contents warrant a full Covenant treatise',
+                seedLabel: 'The Covenant wants the archive from {location} written up in full.',
                 inheritContext: true, // the SAME archive contents
               },
             ],
@@ -1272,7 +1272,7 @@ export const LOREKEEPERS_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.elite.forbidden_library',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 4,
-                seedLabel: 'Forbidden library at {location} referenced a second restricted collection elsewhere',
+                seedLabel: 'A book at {location} mentions a second locked library.',
                 priority: 1.5,
               },
             ],
@@ -1411,7 +1411,7 @@ export const LOREKEEPERS_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.elite.cosmic_revelation',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 5,
-                seedLabel: 'Cosmic observation at {location} implies a second investigation is needed',
+                seedLabel: 'What was seen in the sky over {location} has to be seen twice.',
                 inheritContext: true, // the same observation thread
                 priority: 1.3,
               },
@@ -1707,7 +1707,7 @@ export const LOREKEEPERS_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.quest.recover_tome',
                 delayTicks: FACTION_PROSE_SEED_DELAY_SOCIAL_TICKS,
-                seedLabel: 'Manuscript exchange at {location} failed — the needed volume must be recovered',
+                seedLabel: 'The manuscript was not traded at {location}. It will have to be fetched.',
                 inheritContext: true, // the SAME volume must be recovered
               },
             ],

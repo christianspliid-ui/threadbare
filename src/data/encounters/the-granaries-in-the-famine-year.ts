@@ -289,7 +289,7 @@ const GRANARIES_OPENED_AFTERMATH = {
           query: { kind: 'encounter_template', tags: ['#consortium_errand'] },
           delayTicks: 18,
           priority: 1.1,
-          seedLabel: 'The open-handed house becomes an institution',
+          seedLabel: 'The house that opened its granary is asked to do it every year.',
         },
         {
           // THR-529: opening the granaries to feed a starving region — and rooting that mercy into

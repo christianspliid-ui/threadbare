@@ -168,7 +168,7 @@ export const TEMPLE_OF_SPHERES_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'ts.senior.sphere_communion',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS,
-                seedLabel: 'Restored shrine at {location} is ready for sphere communion work',
+                seedLabel: 'The shrine at {location} is mended and ready to be used.',
                 inheritContext: true, // the SAME restored shrine
               },
             ],

@@ -70,7 +70,7 @@ export const EXAMPLE_THREAD_BOND_TESTED: Partial<UnifiedActionTemplate> = {
         // Uses causal prose: {cause:label} and {cause:ticksAgo} can appear in the seeded encounter's prose.
         {
           kind: 'encounter_seed',
-          seedLabel: 'Aftermath of the broken pact',
+          seedLabel: 'The pact is broken, and both sides remember it.',
           targetAgentId: 'actor',
           eligibleAfterTicks: 6,
           templateId: 'example.thread_bond_tested',

@@ -167,7 +167,7 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
                 kind: 'encounter_seed',
                 templateId: 'rb.quest.clear_threat',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 2,
-                seedLabel: 'Patrol fugitive may return to {location} with reinforcements',
+                seedLabel: 'The one who got away from the patrol may come back to {location} with friends.',
                 inheritContext: true, // the SAME fugitive returns
               },
             ],
@@ -605,7 +605,7 @@ export const RANGERS_BROTHERHOOD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
                 kind: 'encounter_seed',
                 templateId: 'rb.senior.ambush_raiders',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 2,
-                seedLabel: 'Escaped operatives may return to {location} with a larger force',
+                seedLabel: 'The ones who escaped may come back to {location} with more.',
                 inheritContext: true, // the SAME operatives return
               },
             ],
