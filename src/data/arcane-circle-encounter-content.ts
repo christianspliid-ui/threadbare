@@ -9,6 +9,7 @@
  * edge of dangerous knowledge.
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -197,7 +198,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'ac.quest.anomaly_report',
                 delayTicks: 10,
-                seedLabel: 'The ley deviation at the third marker requires a dedicated investigation',
+                seedLabel: 'The ley line bends at the third marker, and nobody knows why yet.',
                 inheritContext: true, // same site, third marker
               },
               { kind: 'faction_reputation_gain', factionId: 'arcane_circle', amount: 0.05 },
@@ -470,7 +471,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 encounterFamily: 'ac.quest',
                 delayTicks: 15,
-                seedLabel: 'The ward probing at {location} suggests someone is preparing an approach',
+                seedLabel: 'Somebody has been testing the wards at {location}.',
                 inheritContext: true, // same place is being probed
               },
             ],
@@ -753,12 +754,16 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The anomaly report sits in the circle\'s review queue. ' +
-          'The field disturbance in {location} continues, or it doesn\'t — ' +
-          'the report only captures what was observed, not what comes next.',
+          '{name}\'s report is filed, and the magister has set a review for next week. The disturbance in {location} has not stopped.',
+        outcomeEffects: lossMark('Filed a report the circle set aside', ['ac']),
+        byOutcome: lossBands({
+          overview:
+            'The circle set {name}\'s report aside as too thin. The disturbance in {location} has not stopped, and nobody is looking at it.',
+        }),
         changes: [
+          lostRow('ac_quest_anomaly_report_lost', 'Set Aside', 'The magister remembers whose report was too thin to use.', 'remembers'),
           {
-            id: 'anomaly_report_filed',
+            id: 'anomaly_report_filed', endsIn: 'won',
             kind: 'item',
             title: 'Anomaly Report',
             detail: 'Filed with the circle. A disturbance documented and queued for senior review.',
@@ -779,7 +784,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'ac.senior.planar_probe',
                 delayTicks: 12,
-                seedLabel: 'The anomaly at {location} develops into something the circle can\'t ignore',
+                seedLabel: 'The trouble at {location} is growing, and the circle has noticed.',
                 inheritContext: true, // the SAME anomaly develops
               },
               { kind: 'faction_reputation_gain', factionId: 'arcane_circle', amount: 0.05 },
@@ -787,7 +792,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'anomaly_report_trust_queue',
+            id: 'anomaly_report_trust_queue', endsIn: 'won',
             label: 'The circle has processes. Trust them.',
             intent:
               'The report is filed. Senior mages will review it. ' +
@@ -900,13 +905,16 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The probe is complete or collapsed. Either way, {location}\'s tower ' +
-          'has pushed across the planar boundary and something there has registered it. ' +
-          'The circle has new data or partial data. Both outcomes carry the same coda: ' +
-          'the observation ran in both directions.',
+          'The probe came back with data from across the boundary. The watcher on the other side saw it come, and knows about the tower in {location}.',
+        outcomeEffects: lossMark('Traced to the tower by something across the boundary', ['ac']),
+        byOutcome: lossBands({
+          overview:
+            'The probe collapsed before it returned. It stayed open long enough for the watcher across the boundary to trace it to the tower in {location}.',
+        }),
         changes: [
+          lostRow('ac_senior_planar_probe_lost', 'Traced', 'What lives across the boundary knows where {name} works.', 'knows where'),
           {
-            id: 'planar_probe_knowledge',
+            id: 'planar_probe_knowledge', endsIn: 'won',
             kind: 'item',
             title: 'Planar Data',
             detail: 'Observations from adjacent space — geometry, activity, awareness levels.',
@@ -925,7 +933,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'The boundary was crossed, briefly. What does the god read in what returned?',
         reactions: [
           {
-            id: 'planar_probe_file_data',
+            id: 'planar_probe_file_data', endsIn: 'won',
             label: 'The observation is valuable. File it.',
             intent:
               'Planar data of this specificity is rare. The god marks the ' +
@@ -1066,15 +1074,19 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The enchantment is complete or it isn\'t. Either way, the workshop ' +
-          'at {location} has processed another commission, and {name} has ' +
-          'learned something about the gap between instruction and understanding.',
+          'The enchantment is bound and the object will keep it. The workshop in {location} has a finished piece with {name}\'s work in it.',
+        outcomeEffects: lossMark('Cracked a commissioned vessel at the last step', ['ac']),
+        byOutcome: lossBands({
+          overview:
+            'The vessel cracked at the final bind. {name} knows which step failed, and the workshop in {location} has a marked object nobody ordered.',
+        }),
         changes: [
+          lostRow('ac_senior_enchant_artifact_lost', 'A Cracked Commission', 'The client has heard whose hands the vessel cracked in.', 'has heard'),
           {
-            id: 'enchant_artifact_product',
+            id: 'enchant_artifact_product', endsIn: 'won',
             kind: 'item',
             title: 'Enchanted Object',
-            detail: 'A functional magical artifact, or a cracked vessel with a failed working inside.',
+            detail: 'A working enchanted object, finished and ready to hand over.',
             polarity: 'mixed',
           },
         ],
@@ -1114,7 +1126,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'enchant_artifact_release',
+            id: 'enchant_artifact_release', endsIn: 'won',
             label: 'The work is done. Release it.',
             intent: 'Made and delivered. The god does not track what it does next.',
             effects: [
@@ -1222,13 +1234,16 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The expedition is over. The ruin exists in the same configuration it did before ' +
-          '{name} arrived — or it doesn\'t, if the defenses activated. ' +
-          'Either way, the circle now knows the site is accessible, that something ' +
-          'within it still functions, and that the gap in the archive record was intentional.',
+          '{name} brought the lost formulae out of the ruin. The circle now knows the site can be reached, and that the gap in its own archive was made on purpose.',
+        outcomeEffects: lossMark('Woke the defenses of an old ruin', ['ac']),
+        byOutcome: lossBands({
+          overview:
+            'The ruin\'s defenses woke and {name} ran, hurt, with thin notes. The circle now knows the site still works and will fight back.',
+        }),
         changes: [
+          lostRow('ac_senior_ruin_expedition_lost', 'What Woke', 'The ruin\'s defenses know {name} now, and they are still awake.', 'know {name} now'),
           {
-            id: 'ruin_expedition_knowledge',
+            id: 'ruin_expedition_knowledge', endsIn: 'won',
             kind: 'item',
             title: 'Recovered Formulae',
             detail: 'Lost workings and architectural records from an arcane site whose purpose is unclear.',
@@ -1414,17 +1429,17 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The grand thesis has been presented, defended, and demonstrated. ' +
-          'The circle\'s understanding of arcane mechanics has shifted — either ' +
-          'because the theory holds, or because they\'ve watched it fail in a way ' +
-          'that suggests it was almost right. Both outcomes are significant. ' +
-          '{name} is someone different now than {they} was{s} before the presentation.',
+          'The thesis held, and the demonstration went further than it claimed. The council is rewriting what it teaches.',
+        byOutcome: lossBands({
+          overview:
+            'The working broke its bounds in front of the council before {name} could hold it. Everyone in the room saw how close it came.',
+        }),
         changes: [
           {
-            id: 'grand_thesis_standing',
+            id: 'grand_thesis_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Academic Standing',
-            detail: 'A successful thesis establishes {name} at the leading edge of the circle\'s research.',
+            detail: '{name} now leads the circle\'s research.',
             polarity: 'mixed',
           },
           {
@@ -1614,17 +1629,17 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The breach is sealed, or it isn\'t quite. Either way, {name} has been in ' +
-          'direct contact with a planar tear, and whatever maintained the intentional ' +
-          'fraying has had extended opportunity to observe {name} working. ' +
-          'The basement at {location} is safe. The broader question about why the ' +
-          'breach appeared there specifically is not resolved.',
+          'The breach under {location} is sealed for good. Whoever kept it open had time to watch {name} work, and nobody knows yet why it was there.',
+        byOutcome: lossBands({
+          overview:
+            'The breach under {location} is smaller but still open. Whoever keeps it open had time to watch {name} work.',
+        }),
         changes: [
           {
-            id: 'breach_seal_outcome',
+            id: 'breach_seal_outcome', endsIn: 'won',
             kind: 'reputation',
             title: 'Breach Response',
-            detail: 'A sealed breach elevates {name}\'s standing among practical mages. A partial seal raises questions.',
+            detail: 'The mages who do this work for a living know who sealed it.',
             polarity: 'mixed',
           },
           {
@@ -1636,7 +1651,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             polarity: 'info',
           },
         ],
-        reactionPrompt: 'The breach is sealed or narrowed. What does the god hold from the encounter?',
+        reactionPrompt: 'What does the god hold from the breach?',
         reactions: [
           {
             id: 'breach_seal_mark_cause',
@@ -1658,7 +1673,7 @@ export const ARCANE_CIRCLE_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'breach_seal_recent_event',
+            id: 'breach_seal_recent_event', endsIn: 'won',
             label: 'The circle knows what {name} did today.',
             intent:
               'Sealing a planar breach is significant work, and the circle\'s senior members ' +
@@ -1748,15 +1763,19 @@ export const ARCANE_CIRCLE_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The lecture hall empties and {name} carries what {they} took{s} from it. ' +
-          'The circle runs dozens of these; most are good. This one was either better than most ' +
-          'or reminded {name} how much remains to understand.',
+          'The lecture hall empties and {name} leaves with two new ideas.',
+        outcomeEffects: lossMark('Was lost in a lecture and was seen to be', ['ac']),
+        byOutcome: lossBands({
+          overview:
+            'The lecture was pitched past {name}. The hall empties, and little of it stays.',
+        }),
         changes: [
+          lostRow('ac_social_lecture_hall_lost', 'The Wrong Question', 'The lecturer noticed that {name} did not follow.', 'noticed'),
           {
-            id: 'lecture_hall_knowledge',
+            id: 'lecture_hall_knowledge', endsIn: 'won',
             kind: 'item',
             title: 'New Framework',
-            detail: 'A concept encountered, partially understood, ready to either confirm or complicate existing assumptions.',
+            detail: '{name} understood enough of it to put it to use.',
             polarity: 'gain',
           },
         ],
@@ -1796,7 +1815,7 @@ export const ARCANE_CIRCLE_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'lecture_hall_release',
+            id: 'lecture_hall_release', endsIn: 'won',
             label: 'Absorbed and released.',
             intent: 'The knowledge was taken. The god does not track what {name} does with it.',
             effects: [
@@ -1869,12 +1888,16 @@ export const ARCANE_CIRCLE_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The exchange concludes. {name} carries what {they} acquired, or doesn\'t, ' +
-          'and returns what {they} gave{s} to the pool of shared knowledge ' +
-          'that the circle maintains by informal consensus.',
+          '{name} leaves the exchange with a formula worth developing.',
+        outcomeEffects: lossMark('Left a spell exchange with nothing', ['ac']),
+        byOutcome: lossBands({
+          overview:
+            'Every formula on offer failed in the ring. {name} leaves with nothing worth the trade.',
+        }),
         changes: [
+          lostRow('ac_social_spell_exchange_lost', 'Nothing to Trade For', 'The others in the ring saw what {name} came to offer.', 'saw'),
           {
-            id: 'spell_exchange_formula',
+            id: 'spell_exchange_formula', endsIn: 'won',
             kind: 'item',
             title: 'Exchanged Formulae',
             detail: 'A working shared and a working received. Knowledge is more useful in circulation.',
@@ -1904,7 +1927,7 @@ export const ARCANE_CIRCLE_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'spell_exchange_release',
+            id: 'spell_exchange_release', endsIn: 'won',
             label: 'The formula is useful. That\'s enough.',
             intent: 'The exchange was complete. The god releases the thread.',
             effects: [
@@ -1981,22 +2004,26 @@ export const ARCANE_CIRCLE_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The library closes for the evening, or {name} leaves before it does. ' +
-          'What {they} found{s} or didn\'t find is now part of {their} knowledge ' +
-          'of what the circle holds — and what it misfiled.',
+          '{name} found a text in the wrong section, filed under a name that hides what it is.',
+        outcomeEffects: lossMark('Searched the circle\'s library and found nothing new', ['ac']),
+        byOutcome: lossBands({
+          overview:
+            '{name} found only books {they} already knew. The library closes for the evening.',
+        }),
         changes: [
+          lostRow('ac_social_library_browse_lost', 'Asking for Old Books', 'The librarian has noted what {name} keeps looking for.', 'has noted'),
           {
-            id: 'library_browse_find',
+            id: 'library_browse_find', endsIn: 'won',
             kind: 'item',
             title: 'Library Discovery',
-            detail: 'Something found in the wrong place, or nothing found. Depends on the morning.',
-            polarity: 'mixed',
+            detail: 'A text nobody was meant to find by looking for it.',
+            polarity: 'gain',
           },
         ],
         reactionPrompt: 'What does the god notice in what {name} found on those shelves?',
         reactions: [
           {
-            id: 'library_browse_misfiled',
+            id: 'library_browse_misfiled', endsIn: 'won',
             label: 'That text wasn\'t filed by accident.',
             intent:
               'Books in the wrong section of the circle\'s catalog are either errors ' +
@@ -2121,9 +2148,7 @@ export const AC_JOIN_TEMPLATE: UnifiedActionTemplate = {
         contested_lost: AC_JOIN_DEFERRED_BAND,
       },
       overview:
-        '{name} either joins the circle or doesn\'t. The examination room is ' +
-        'cleaned and reset for the next candidate, with the same efficiency the circle ' +
-        'applies to all processes it considers important.',
+        '{name} passed and is an apprentice of the circle. The examination room is cleaned and reset for the next candidate.',
       changes: [
         {
           id: 'ac_join_membership',
@@ -2223,10 +2248,17 @@ export const AC_PROMOTION_TEMPLATE: UnifiedActionTemplate = {
     variants: {},
     fallback: {
       overview:
-        'The examination is scored and entered in the circle\'s records. ' +
-        '{name} either advances or continues at the current rank, ' +
-        'with the particular clarity that comes from having been evaluated ' +
-        'by people who know precisely what they\'re looking for.',
+        '{name} passed the examination and holds the new rank. It is entered in the circle\'s records.',
+      outcomeEffects: lossMark('Decided badly in front of the examiners', ['ac']),
+      byOutcome: lossBands({
+        overview:
+          '{name} worked well and decided badly, and the examiners saw both. The rank stays where it was.',
+        changes: [lostRow('ac_promotion_lost', 'In the Examiners\' Notes', 'The examiners wrote down the decision {name} got wrong.', 'wrote down')],
+        reactionPrompt: 'The examiners close their books.',
+        reactions: [
+          { id: 'loss_told', label: 'Back to the same rank.', intent: '{name} can sit the examination again another season.', effects: [], closeAfterSelection: true },
+        ],
+      }),
       changes: [
         {
           id: 'ac_promotion_rank',

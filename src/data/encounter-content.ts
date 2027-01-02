@@ -11387,8 +11387,7 @@ const ENCOUNTER_TEMPLATES_RAW: EncounterEntry[] = [
       variants: {},
       fallback: {
         overview:
-          'The work is done or it is not, and either way the light gets put out and the '
-          + 'room goes back to being a room.',
+          'The arm is set and the man is asleep. The light is put out, and the room goes back to being a room.',
         changes: [],
         reactions: [
           {

@@ -18,7 +18,7 @@ describe('reading a hand (2026-12-06)', () => {
   });
 
   it('lifts the Mandate line to the bar only when every card carries the same one', () => {
-    const line = 'Counts toward your Mandate.';
+    const line = 'Counts toward Remembrance.';
     expect(sharedHandHint([card('a', { mandateHint: line }), card('b', { mandateHint: line })])).toBe(line);
     expect(sharedHandHint([card('a', { mandateHint: line }), card('b')])).toBeNull();
     expect(sharedHandHint([card('a', { mandateHint: line })])).toBeNull();

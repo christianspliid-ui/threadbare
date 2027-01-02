@@ -8,6 +8,7 @@
  * for reconnaissance, encounter seeds for consequences that echo forward).
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -264,21 +265,26 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The back room empties. The deal is done or it isn\'t. ' +
-          'The fence is already thinking about the next transaction.',
+          '{name} sold the goods at a fair price. The fence is already thinking about the next deal.',
+        outcomeEffects: lossMark('Sold stolen goods for thin coin', ['tg']),
+        byOutcome: lossBands({
+          overview:
+            '{name} sold the goods for thin coin. The fence is already thinking about the next deal.',
+        }),
         changes: [
+          lostRow('tg_quest_fence_goods_lost', 'Sold Cheap', 'The fence knows now how low {name} will go.', 'knows now'),
           {
-            id: 'fence_goods_relation',
+            id: 'fence_goods_relation', endsIn: 'won',
             kind: 'reputation',
             title: 'Fence Relationship',
-            detail: 'A good deal builds a standing arrangement. A bad one costs leverage.',
-            polarity: 'mixed',
+            detail: 'The fence will deal with {name} again.',
+            polarity: 'gain',
           },
         ],
         reactionPrompt: 'What thread runs forward from this deal?',
         reactions: [
           {
-            id: 'fence_goods_standing_arrangement',
+            id: 'fence_goods_standing_arrangement', endsIn: 'won',
             label: 'Build the connection.',
             intent:
               'A reliable fence is worth cultivating. The god notes this contact — someone who ' +
@@ -394,12 +400,16 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The merchant goes about their day, unaware that their movements have been catalogued. ' +
-          'The intelligence is complete or it isn\'t — but either way, {name} knows more about ' +
-          'this mark than the mark would be comfortable with.',
+          '{name} has a way into the merchant\'s house: a back window in a guard\'s blind corner. The merchant goes about the day and knows nothing.',
+        outcomeEffects: lossMark('Seen hanging around a merchant\'s house', ['tg']),
+        byOutcome: lossBands({
+          overview:
+            'Every way into the merchant\'s house is watched or warded. {name} knows the merchant\'s day by heart and still has no way in.',
+        }),
         changes: [
+          lostRow('tg_quest_case_the_mark_lost', 'Seen at the Corner', 'A guard has noticed {name} walking past the house too often.', 'noticed'),
           {
-            id: 'case_mark_intel',
+            id: 'case_mark_intel', endsIn: 'won',
             kind: 'future_hook',
             title: 'Target Intelligence',
             detail: 'Schedule, entry points, guard rotation — this information has a window before it goes stale.',
@@ -438,7 +448,7 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'tg.quest.warehouse_raid',
                 delayTicks: 8,
-                seedLabel: 'The casing job opens a window for the follow-up',
+                seedLabel: 'The place has been watched, and there is an hour when nobody is on the door.',
                 inheritContext: true, // the raid hits the SAME cased mark
               },
             ],
@@ -1274,16 +1284,19 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The vault break is over — complete or collapsed. Either way, {location}\'s ' +
-          'authorities are asking questions that didn\'t exist before tonight. ' +
-          'The guild\'s network is buzzing. A job at this scale leaves marks ' +
-          'whether or not it succeeded.',
+          'The capital vault is open and empty, and {name} was there. The authorities in {location} are asking questions, and the guild\'s whole network is talking.',
+        outcomeEffects: lossMark('Named by a crew member after a failed vault job', ['tg']),
+        byOutcome: lossBands({
+          overview:
+            'The alarms went and the crew scattered with the vault still shut. The authorities in {location} are asking who was there.',
+        }),
         changes: [
+          lostRow('tg_elite_vault_break_lost', 'The Crew Scattered', 'One of the crew was caught and knows {name}\'s name.', 'knows {name}\'s name'),
           {
-            id: 'vault_break_legend',
+            id: 'vault_break_legend', endsIn: 'won',
             kind: 'reputation',
             title: 'Underworld Standing',
-            detail: 'A successful vault break elevates {name} to legend. A failed attempt still earns respect for trying.',
+            detail: 'The guild will talk about {name} and this vault for years.',
             polarity: 'gain',
           },
           {
@@ -1297,7 +1310,7 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'The vault break is done. What thread does the god pull forward?',
         reactions: [
           {
-            id: 'vault_break_silent_legend',
+            id: 'vault_break_silent_legend', endsIn: 'won',
             label: 'Let the story spread quietly.',
             intent:
               'In the guild\'s circles, what happened tonight will be known. ' +
@@ -1334,7 +1347,7 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 encounterFamily: 'civic_guard',
                 delayTicks: 25,
                 priority: 1.5,
-                seedLabel: 'The vault investigation reaches a named suspect',
+                seedLabel: 'The search for who opened the vault has come down to one name.',
               },
             ],
             closeAfterSelection: true,
@@ -1463,15 +1476,17 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The shadow war ends or continues, depending on how the final move landed. ' +
-          'Either way, {location}\'s criminal underworld has absorbed a significant disruption, ' +
-          'and the survivors — on both sides — are adjusting their calculations accordingly.',
+          'The rival guild is out of the lower quarter of {location}. Its survivors are still in the city and know who did it.',
+        byOutcome: lossBands({
+          overview:
+            'The rival boss got away with enough people to rebuild. The war over {location} goes on, and both sides have losses to count.',
+        }),
         changes: [
           {
-            id: 'shadow_war_territory',
+            id: 'shadow_war_territory', endsIn: 'won',
             kind: 'reputation',
             title: 'Territory Control',
-            detail: 'A decisive victory secures the guild\'s position. A partial victory creates instability.',
+            detail: 'The guild holds the lower quarter.',
             polarity: 'mixed',
           },
           {
@@ -1482,10 +1497,10 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             polarity: 'info',
           },
         ],
-        reactionPrompt: 'The shadow war is over, or it isn\'t. What does the god see from here?',
+        reactionPrompt: 'What does the god see from here?',
         reactions: [
           {
-            id: 'shadow_war_consolidate',
+            id: 'shadow_war_consolidate', endsIn: 'won',
             label: 'Consolidate the win.',
             intent:
               'The territory is secured. The god marks the outcome in the guild\'s history — ' +
@@ -1513,7 +1528,7 @@ export const THIEVES_GUILD_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 encounterFamily: 'tg.quest',
                 delayTicks: 30,
                 priority: 1.2,
-                seedLabel: 'Rival guild remnants resurface with a specific grievance',
+                seedLabel: 'What is left of the rival guild has come back with a complaint.',
                 inheritContext: true, // the SAME survivors return with the grudge
               },
               {
@@ -1705,21 +1720,26 @@ export const THIEVES_GUILD_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The back room empties. Coin exchanged or not, the fence goes back to {their} ' +
-          'furniture display and {name} steps back into {location}\'s ordinary street noise.',
+          'The haul is sold at a good price. The fence goes back to {their} furniture display and {name} goes back to the street in {location}.',
+        outcomeEffects: lossMark('Tried to sell goods too hot for the fence', ['tg']),
+        byOutcome: lossBands({
+          overview:
+            'The fence would not touch the haul. {name} carries it home through the streets of {location}.',
+        }),
         changes: [
+          lostRow('tg_social_fence_deal_lost', 'Goods Nobody Will Buy', 'The fence remembers {name} as the one with goods too hot to sell.', 'remembers'),
           {
-            id: 'fence_deal_contact',
+            id: 'fence_deal_contact', endsIn: 'won',
             kind: 'reputation',
             title: 'Fence Relationship',
-            detail: 'A reliable fence is a professional asset. A bad deal is a closed door.',
+            detail: '{name} has a fence who pays fairly.',
             polarity: 'mixed',
           },
         ],
         reactionPrompt: 'What does this fence represent going forward?',
         reactions: [
           {
-            id: 'fence_deal_cultivate',
+            id: 'fence_deal_cultivate', endsIn: 'won',
             label: 'Note this contact.',
             intent:
               'A fence who deals fairly and doesn\'t ask too many questions is worth maintaining. ' +
@@ -1810,12 +1830,16 @@ export const THIEVES_GUILD_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The rumor trade is a small transaction in a large economy. ' +
-          'What was exchanged is either useful or it isn\'t, ' +
-          'and the network continues its circulation regardless.',
+          '{name} traded gossip for a tip worth acting on.',
+        outcomeEffects: lossMark('Paid full price for an old rumor', ['tg']),
+        byOutcome: lossBands({
+          overview:
+            '{name} paid full price for old news. The seller is already telling it to the next buyer.',
+        }),
         changes: [
+          lostRow('tg_social_rumor_trade_lost', 'Easy Money', 'The seller knows now that {name} pays before asking.', 'knows now'),
           {
-            id: 'rumor_trade_intel',
+            id: 'rumor_trade_intel', endsIn: 'won',
             kind: 'item',
             title: 'Intelligence',
             detail: 'A tip with a shelf life. Information decays.',
@@ -1825,7 +1849,7 @@ export const THIEVES_GUILD_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What did the god hear at the exchange?',
         reactions: [
           {
-            id: 'rumor_trade_file_tip',
+            id: 'rumor_trade_file_tip', endsIn: 'won',
             label: 'The tip is worth remembering.',
             intent:
               'What was traded — a patrol pattern, a merchant\'s schedule, a wealthy visitor — ' +
@@ -1939,8 +1963,7 @@ export const TG_JOIN_TEMPLATE: UnifiedActionTemplate = {
         contested_lost: TG_JOIN_DEFERRED_BAND,
       },
       overview:
-        'The test is over. {name} either belongs to the guild now, or doesn\'t, ' +
-        'and the {location} market continues its commerce, indifferent to either outcome.',
+        'The lift was clean. {name} belongs to the guild now, and the market in {location} never noticed.',
       changes: [
         {
           id: 'tg_join_membership',
@@ -2031,9 +2054,17 @@ export const TG_PROMOTION_TEMPLATE: UnifiedActionTemplate = {
     variants: {},
     fallback: {
       overview:
-        'The advancement test is scored and filed. {name} either moved up or didn\'t, ' +
-        'and the guild\'s hierarchy updates itself with the efficiency of an organization ' +
-        'that has processed this result many times before.',
+        'The test job went clean. {name} holds the next rank in the guild.',
+      outcomeEffects: lossMark('Botched the guild\'s test job', ['tg']),
+      byOutcome: lossBands({
+        overview:
+          '{name} botched the test job and stays at the old rank. The guild saw how far off it was.',
+        changes: [lostRow('tg_promotion_lost', 'The Botched Test', 'The guild remembers what {name} did wrong, and who had to clean it up.', 'remembers')],
+        reactionPrompt: 'The guild has gone quiet again.',
+        reactions: [
+          { id: 'loss_told', label: 'Back to the old work.', intent: '{name} keeps the old rank and the old jobs.', effects: [], closeAfterSelection: true },
+        ],
+      }),
       changes: [
         {
           id: 'tg_promotion_rank',

@@ -21,6 +21,7 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import {
@@ -144,10 +145,16 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'A brawl at {location}. Either way, the room watched — and in taverns, what the room watches carries.',
+          '{name} was the one left standing in {location}, and the whole room saw it.',
+        outcomeEffects: lossMark('Lost a tavern brawl in front of everyone', ['tavern']),
+        byOutcome: lossBands({
+          overview:
+            '{name} was dragged out of the brawl in {location} by the collar, and the whole room saw it.',
+        }),
         changes: [
+          lostRow('tavern_brawl_lost', 'Dragged Out', 'The whole room remembers who lost.', 'remembers'),
           {
-            id: 'brawl_standing',
+            id: 'brawl_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Bar-room Standing',
             detail: 'Winners of tavern brawls earn a specific reputation: useful in some rooms, disqualifying in others.',
@@ -157,7 +164,7 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does the room remember about this fight?',
         reactions: [
           {
-            id: 'brawl_rematch_seed',
+            id: 'brawl_rematch_seed', endsIn: 'won',
             label: 'A rematch is sworn — {target} will come for {name} again.',
             intent:
               'A public loss at {location} is carried heavier than the injury. {target} will be back, sober, with friends.',
@@ -173,7 +180,7 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'tavern.the_challenge',
                 delayTicks: 28,
-                seedLabel: 'Beaten brawler returns to {location} seeking rematch with {name}',
+                seedLabel: 'The brawler {name} beat is back in {location} and wants another go.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
@@ -181,7 +188,7 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'brawl_witnessed_victory',
+            id: 'brawl_witnessed_victory', endsIn: 'won',
             label: 'The fight happened in public. Everyone who was there saw it.',
             intent:
               'A brawl won in front of witnesses at {location} travels on its own. People will name {name} as somebody to reckon with — or avoid.',
@@ -198,7 +205,7 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'brawl_public_loss',
+            id: 'brawl_public_loss', endsIn: 'lost',
             label: '{name} lost — in front of a full house.',
             intent:
               'A public defeat at {location} is the kind of thing the room retells. The story shapes how {name} is read in future rooms.',
@@ -777,7 +784,7 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'tavern.shady_deal',
                 delayTicks: 24,
-                seedLabel: 'Contact returns to {location} with fresh business for {name}',
+                seedLabel: '{name}\'s contact is back in {location} with new work.',
               },
               { kind: 'reputation_tally', key: 'shadow.positive', delta: 1 },
             ],
@@ -889,7 +896,7 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.forge_alliance',
                 delayTicks: 12,
-                seedLabel: 'New companion seeks {name} for first orders after {location} recruitment',
+                seedLabel: 'The one hired in {location} wants to know what {name} needs done.',
               },
               { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
             ],
@@ -1447,7 +1454,11 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'A warning given at {location}. Gifts of information create specific kinds of obligations, whether accepted or not.',
+          '{name} heard the watcher out in {location} and will keep off the east road. The watcher will expect to be remembered for it.',
+        byOutcome: lossBands({
+          overview:
+            '{name} shrugged off the watcher\'s warning in {location}. What waits on the east road will still be there.',
+        }),
         changes: [
           {
             id: 'warning_record',
@@ -1460,7 +1471,7 @@ export const TAVERN_UNIFIED_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does {name} do with what the watcher told {them}?',
         reactions: [
           {
-            id: 'warning_intel_route_danger',
+            id: 'warning_intel_route_danger', endsIn: 'won',
             label: 'A specific danger on a specific road — names, place, timeframe.',
             intent:
               'The warning was concrete: a route, a party of bad actors, a week. {name} can plan around it or arrive prepared.',

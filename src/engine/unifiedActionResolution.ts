@@ -121,9 +121,9 @@ import { GATE_DUTY_NUDGE_IDS } from '../data/civic-guard-encounter-content';
 import { emitTrace } from './traceBuffer';
 import { castRoomLeft, deedBandOf, mandateCastCredit, mandateDeedCredit, mandateDeedSpheres } from './mandateLedger';
 import { MANDATE_DEED_STRONG_POINTS } from '../data/game-config';
-import { MANDATE_DEED_TITLE, mandateCastDeedLine, mandateDeedLine } from '../data/ascendant-bar-content';
+import { MANDATE_DEED_TITLE, MANDATE_DEED_WAY, mandateCastDeedLine, mandateDeedLine } from '../data/ascendant-bar-content';
 import { isWonOutcome, measureWinPaths, storyCountsForLegend, WIN_LEGEND_TARGET, WIN_PATHS_ENABLED } from './winPaths';
-import { WIN_PATH_WORDS } from '../data/win-path-content';
+import { WIN_PATH_WORDS, goalPaceOf } from '../data/win-path-content';
 import { actionGodPaid } from './unifiedActionLifecycle';
 import { sphereWord } from '../data/essence-format';
 import type { MandateCredit } from '../types/sphereAffinity';
@@ -3643,7 +3643,7 @@ export function mandateDeedForChapter(
     direction: 'gain',
     // THR-2258 — the cluster reads the deed's whole size; `detail` says the named sphere's points.
     magnitude: { ladder: 'mandate', band: strong ? 1 : 0, raw: total },
-    stateNoun: { text: 'Mandate', tooltipId: 'ui.mandate_tracker' },
+    stateNoun: { text: MANDATE_DEED_WAY, tooltipId: 'ui.win_remembrance' },
     storyWeight: 'beat',
     actorId: action.actorId,
     ...(actorName ? { actorName } : {}),
@@ -3691,12 +3691,17 @@ export function legendRowForChapter(
     const counted = storyCountsForLegend({
       outcome: action.outcome, routine: false, godPaid: actionGodPaid(action), compelled: !!action.compelledByGod,
     });
-    const before = measureWinPaths(state).find(p => p.id === 'legend')?.current ?? 0;
+    const ways = measureWinPaths(state);
+    const before = ways.find(p => p.id === 'legend')?.current ?? 0;
+    const pace = goalPaceOf(
+      [(before + 1) / WIN_LEGEND_TARGET, state.mandateState.progress ?? 0, ...ways.map(p => p.progress)],
+      state.doomClock?.progress ?? 0,
+    );
     return {
       id: `${action.actionId}:legend`,
       kind: 'shell_state',
       title: WIN_PATH_WORDS.storyCountedTitle,
-      detail: counted ? WIN_PATH_WORDS.storyCounted(before + 1, WIN_LEGEND_TARGET) : WIN_PATH_WORDS.storyNotCounted,
+      detail: counted ? WIN_PATH_WORDS.storyCounted(before + 1, WIN_LEGEND_TARGET, pace) : WIN_PATH_WORDS.storyNotCounted,
       polarity: counted ? 'gain' : 'info',
       ...(counted ? { category: 'boon' as const, direction: 'gain' as const } : {}),
       stateNoun: { text: 'Legend', tooltipId: 'ui.win_legend' },
@@ -3760,7 +3765,7 @@ export function mandateCastForPlace(
     polarity: 'gain',
     category: 'boon',
     direction: 'gain',
-    stateNoun: { text: 'Mandate', tooltipId: 'ui.mandate_tracker' },
+    stateNoun: { text: MANDATE_DEED_WAY, tooltipId: 'ui.win_remembrance' },
     storyWeight: 'beat',
     actorId: action.actorId,
   };
@@ -4176,7 +4181,7 @@ function fireResolvedActionTriggers(
  * ending) or the derived overview. Shared by the rolled route and the fight's
  * no-roll end (THR-1538). No-op for an unresolved action.
  */
-function withResolvedAftermathSummary(
+export function withResolvedAftermathSummary(
   finalAction: UnifiedAction,
   action: UnifiedAction,
   template: UnifiedActionTemplate,
@@ -4212,10 +4217,13 @@ function withResolvedAftermathSummary(
       ?? buildEncounterAftermathReactions(template);
     // THR-1964 — the first line says what decided the ending, authored or derived.
     const resolvedSteps = causeLineSteps(finalAction, template);
+    // Agent round 26: the notice "Veshkar won First Devotion, at a price." is this line, and it
+    // missed the rule the Chronicle's line already followed (`GOD_CAST_AT_COST_READS_WON`).
+    const toldBand = (world ? reportedBand(world.state, finalAction.actorId, finalAction.outcome) : undefined) ?? finalAction.outcome;
     const causeLine = buildAftermathCauseLine({
       actorName: currentActorName,
       templateName: title,
-      outcome: finalAction.outcome,
+      outcome: toldBand,
       steps: resolvedSteps,
     });
     // 2026-12-16 — a lost ending says what was learned once, not a boon per Reach.
@@ -4224,7 +4232,7 @@ function withResolvedAftermathSummary(
       : changes, finalAction.outcome, currentActorName);
     // THR-1964 — an "at a price" ending always names its price.
     const priceRow = priceRowFor({
-      outcome: finalAction.outcome,
+      outcome: toldBand,
       actorId: finalAction.actorId,
       actorName: currentActorName,
       changes: summaryChanges,

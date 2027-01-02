@@ -35,6 +35,12 @@ export const GOAL_PACE_WORDS = {
 /** The rail, the strip and the Mandate window count the ways as they stand now, not as the Mandate phase last stored them. */
 export const WIN_COUNTS_ARE_LIVE = true;
 
+/** The omen's own comparison: the fullest way at least as full as the Doom is ahead of it. Pure. */
+export function goalPaceOf(fills: readonly number[], doom: number): 'ahead' | 'behind' {
+  const fullest = Math.max(0, ...fills.filter(n => Number.isFinite(n)));
+  return fullest >= Math.max(0, Math.min(1, Number.isFinite(doom) ? doom : 0)) ? 'ahead' : 'behind';
+}
+
 /** "That is one every 1.4 days until the Doom lands." Empty when nothing is left or the days are unknown. */
 export function goalPaceNeededLine(left: number | null, daysLeft: number | null): string {
   if (!left || left <= 0 || daysLeft === null || !Number.isFinite(daysLeft) || daysLeft <= 0) return '';
@@ -82,7 +88,14 @@ export const WIN_PATH_WORDS = {
   lastGainsHeading: 'Last',
   /** The aftermath row when a won story counts, and when it does not. */
   storyCountedTitle: 'Legend',
-  storyCounted: (current: number, target: number): string => `${current}/${target}. A story won with your hand in it.`,
+  /**
+   * Agent round 26: two of three players learned what wins from a hover after an hour, and
+   * none knew whether they were on track. The ending of a won story is the one place all
+   * three read, so its row says the goal the first time and the pace after that.
+   */
+  storyCounted: (current: number, target: number, pace?: 'ahead' | 'behind'): string => current <= 1 || !pace
+    ? `${current}/${target}. Win ${target} stories with your hand in them before the Doom and the age is yours.`
+    : `${current}/${target} stories toward winning the age. ${GOAL_PACE_WORDS[pace]}`,
   storyNotCounted: 'Unchanged. Won without a card of yours, so it does not count toward Legend.',
   /** The Chronicle line the age ends on when this path wins. */
   /** The won age runs on until the First's journey closes (`ageCloses.ts`). */

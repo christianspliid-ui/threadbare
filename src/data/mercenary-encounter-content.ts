@@ -7,6 +7,7 @@
  * keeping it honest, keeping the word. Never: glory.
  */
 
+import { lossBands } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -463,8 +464,11 @@ export const MERCENARY_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The line outside {location} moved, or it did not, and the pay follows the clause either way. '
-          + 'The ground was wet the whole time. The contract covered wet ground.',
+          'The gate outside {location} opened and the Company drew double pay. The ground was wet the whole time.',
+        byOutcome: lossBands({
+          overview:
+            'The gate outside {location} held and the Company drew base pay. The ground was wet the whole time.',
+        }),
         changes: [
           {
             id: 'mc_siege_work_standing',
@@ -686,21 +690,24 @@ export const MERCENARY_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'Three days of ground, held or not held, and a debrief in numbers. '
-          + 'The captain files it and the stone outside the barracks gets whatever it gets.',
+          '{name} held the line for three days, and the Company drew full pay. The captain files the numbers.',
+        byOutcome: lossBands({
+          overview:
+            'The line broke on the second day, and the Company took a cut in pay. The captain is still counting who came back.',
+        }),
         changes: [
           {
             id: 'mc_field_command_standing',
             kind: 'reputation',
             title: 'Command Record',
-            detail: 'Ground read, line held, count reported. Two more names want in on the next contract, or they do not.',
+            detail: 'The Company has a record of how {name} leads.',
             polarity: 'mixed',
           },
         ],
         reactionPrompt: 'What does the god take from the command?',
         reactions: [
           {
-            id: 'mc_field_command_held_three_days',
+            id: 'mc_field_command_held_three_days', endsIn: 'won',
             label: 'Three days, line held, clean numbers.',
             intent: 'The ground was read correctly and the contract was kept to its stated term. Feeling is not a number; this is.',
             effects: [
@@ -788,8 +795,11 @@ export const MERCENARY_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'Terms were named without decoration and the other side either took them or did not. '
-          + 'Less blood than expected, or preparation for the next step of the contract.',
+          'The holdout signed the Company\'s terms, with less blood than anyone expected.',
+        byOutcome: lossBands({
+          overview:
+            'The holdout refused the Company\'s terms at the gate. The captain is already planning the assault.',
+        }),
         changes: [
           {
             id: 'mc_negotiation_standing',
@@ -921,7 +931,7 @@ export const MERCENARY_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'mc.senior.hostile_negotiation',
                 delayTicks: FACTION_PROSE_SEED_DELAY_SOCIAL_TICKS,
-                seedLabel: 'mc_extraction_reprisal_talks',
+                seedLabel: 'Whoever wanted that person kept has asked for a meeting.',
               },
               {
                 kind: 'recent_event',
@@ -1054,7 +1064,7 @@ export const MERCENARY_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'mc.elite.siege_contract',
                 delayTicks: FACTION_PROSE_SEED_DELAY_SOCIAL_TICKS * 2,
-                seedLabel: 'mc_war_council_first_contract',
+                seedLabel: 'The contract is signed. Next comes the siege it was signed for.',
               },
               {
                 kind: 'recent_event',
@@ -1152,8 +1162,11 @@ export const MERCENARY_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The gate opened or it did not, and the clause covered it either way. '
-          + 'The stone gets a date and a number, and the Company moves to the next ground.',
+          'The gate opened and the Company drew full pay. The stone gets a date and a number.',
+        byOutcome: lossBands({
+          overview:
+            'The gate held and the Company drew part of its pay. The stone gets a date and a number.',
+        }),
         changes: [
           {
             id: 'mc_siege_contract_standing',
@@ -1166,7 +1179,7 @@ export const MERCENARY_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
             id: 'mc_siege_contract_veteran',
             kind: 'trait',
             title: 'Siege Veteran',
-            detail: 'Two weeks on a line that the ground said would take three. That is carried afterwards whether or not it is mentioned.',
+            detail: 'Two weeks on a line that the ground said would take three.',
             polarity: 'mixed',
           },
         ],

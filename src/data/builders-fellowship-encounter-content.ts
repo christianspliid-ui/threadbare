@@ -10,6 +10,7 @@
  *
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -1105,7 +1106,7 @@ export const BUILDERS_FELLOWSHIP_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
                 kind: 'encounter_seed',
                 templateId: 'bf.elite.grand_monument',
                 delayTicks: 25,
-                seedLabel: 'Fortification commission marks {name} as someone the city trusts with large projects',
+                seedLabel: 'The city has more walls to build, and remembers who built the last one.',
               },
             ],
             closeAfterSelection: true,
@@ -1215,8 +1216,11 @@ export const BUILDERS_FELLOWSHIP_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
       variants: {},
       fallback: {
         overview:
-          'The craft challenge is complete. What {name} made exists in the world now, ' +
-          'carrying the question it was asking whether or not the judges answer it correctly.',
+          'The judges handled {name}\'s piece with care, and they have not stopped talking about it.',
+        byOutcome: lossBands({
+          overview:
+            '{name}\'s piece is good work. Another was better, and the judges said so.',
+        }),
         changes: [
           {
             id: 'mastercraft_standing',
@@ -1250,7 +1254,7 @@ export const BUILDERS_FELLOWSHIP_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
             closeAfterSelection: true,
           },
           {
-            id: 'masterwork_fell_short',
+            id: 'masterwork_fell_short', endsIn: 'lost',
             label: 'The final hour revealed the limit.',
             intent:
               'The work was honest and the limit was real. ' +
@@ -1602,7 +1606,7 @@ export const BUILDERS_FELLOWSHIP_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = 
                 kind: 'encounter_seed',
                 templateId: 'bf.senior.master_craft',
                 delayTicks: 20,
-                seedLabel: 'A structural innovation at this scale draws craftspeople to study and attempt variations',
+                seedLabel: 'Builders are coming from other towns to see how it was done.',
               },
             ],
             closeAfterSelection: true,
@@ -1834,7 +1838,7 @@ export const BUILDERS_FELLOWSHIP_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'bf.quest.craft_commission',
                 delayTicks: 8,
-                seedLabel: 'A feast conversation may lead to a commission introduction',
+                seedLabel: 'Somebody at the feast knows a lord who wants something built.',
                 inheritContext: true, // the same contact follows up
               },
             ],
@@ -1915,11 +1919,16 @@ export const BUILDERS_FELLOWSHIP_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The quarterly trade floor is complete. {name} has either found what was needed ' +
-          'or learned something about what is currently scarce.',
+          'The quarterly trade floor is closed. {name} swapped the surplus for what was needed.',
+        outcomeEffects: lossMark('Left the trade floor with everything unsold', ['bf']),
+        byOutcome: lossBands({
+          overview:
+            'The quarterly trade floor is closed. {name} found nothing on the list and carries the surplus home.',
+        }),
         changes: [
+          lostRow('bf_social_material_trade_lost', 'Surplus on the Shelf', 'The other traders saw {name} leave with everything {they} brought.', 'saw'),
           {
-            id: 'trade_standing',
+            id: 'trade_standing', endsIn: 'won',
             kind: 'reputation',
             title: 'Fellowship Exchange',
             detail: 'The Fellowship functions because these transactions are generally honest.',
@@ -1948,7 +1957,7 @@ export const BUILDERS_FELLOWSHIP_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'trade_tally',
+            id: 'trade_tally', endsIn: 'won',
             label: 'The trade was fair.',
             intent: 'The exchange is complete. The fellowship functions because these transactions are generally honest.',
             effects: [
@@ -2054,8 +2063,7 @@ export const BF_JOIN_TEMPLATE: UnifiedActionTemplate = {
         contested_lost: BF_JOIN_DEFERRED_BAND,
       },
       overview:
-        'The application test is complete. {name} either join{s} the Fellowship today ' +
-        'or returns when the work is cleaner.',
+        'The joint held. {name} is a member of the Fellowship from today.',
       changes: [
         {
           id: 'join_outcome',

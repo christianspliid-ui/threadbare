@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PremonitionModal } from '../PremonitionModal';
 import { AutoToggle } from '../ThreadsPanel';
 import { WorldGraph } from '../../../engine/graph';
@@ -163,4 +163,12 @@ describe('attention toggle is a switch (THR-1783)', () => {
     expect(control.style.border).not.toContain('transparent');
     expect(screen.getByTestId('attention-toggle-track')).not.toBeNull();
   });
+});
+
+// Agent round 17: "Strengthen it first" named no way to do it.
+it('a thread too new to ask says when it can, in days', async () => {
+  render(<AutoToggle asking={false} name="Kael" onToggle={() => ({ ok: false, reason: 'thread_too_thin' })} />);
+  fireEvent.click(screen.getByRole('switch'));
+  fireEvent.pointerEnter(screen.getByRole('switch'));
+  await waitFor(() => expect(document.body.textContent).toMatch(/too new for Kael.*by itself 2 days after binding/));
 });

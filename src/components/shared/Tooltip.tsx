@@ -13,6 +13,7 @@ import { resolveTooltip } from '../../engine/tooltipResolver';
 import { FOCUSABLE_SELECTOR } from './focusableSelector';
 import { TEXT_TOKENS_REM, remToPx } from './layoutContract';
 import { TRANSIENT_ESCAPE_LAYER, useEscapeLayer } from './useEscapeLayer';
+import { enteredAtRest } from './restingPointer';
 import { Z_BAND } from './zBands';
 
 interface TooltipProps {
@@ -433,10 +434,19 @@ export const Tooltip = React.memo(function Tooltip({
 
   // React dispatches `pointerover` before the emulated `pointerenter`, so a pointer
   // arriving straight onto a nested trigger has already marked this one hidden.
-  const handlePointerEnter = () => {
+  // A trigger that lands under a resting mouse waits for the mouse to move (`restingPointer.ts`).
+  const waitsForMoveRef = useRef(false);
+  const handlePointerEnter = (e: React.PointerEvent) => {
+    waitsForMoveRef.current = enteredAtRest(e);
+    if (!waitsForMoveRef.current && !hiddenByNestedRef.current) showTooltip();
+  };
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!waitsForMoveRef.current || (e.movementX === 0 && e.movementY === 0)) return;
+    waitsForMoveRef.current = false;
     if (!hiddenByNestedRef.current) showTooltip();
   };
   const handlePointerLeave = () => {
+    waitsForMoveRef.current = false;
     hiddenByNestedRef.current = false;
     hideTooltip();
   };
@@ -456,7 +466,7 @@ export const Tooltip = React.memo(function Tooltip({
       }
     } else if (hiddenByNestedRef.current) {
       hiddenByNestedRef.current = false;
-      showTooltip();
+      if (!waitsForMoveRef.current) showTooltip();
     }
   };
   // THR-2057 — open on keyboard focus only. Focus that follows a click, or that a
@@ -626,6 +636,7 @@ export const Tooltip = React.memo(function Tooltip({
       <WrapperTag
         ref={triggerRef as any}
         onPointerEnter={handlePointerEnter}
+        onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onPointerOver={handlePointerOver}
         onFocus={handleFocus}

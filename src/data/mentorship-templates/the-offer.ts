@@ -279,8 +279,7 @@ export const MENTORSHIP_THE_OFFER_TEMPLATE: UnifiedActionTemplate = {
     },
     fallback: {
       overview:
-        'The offer was made and answered. The shape of the apprentice\'s life turned one way ' +
-        'or the other.',
+        'The offer was made, and the apprentice has answered it.',
       changes: [],
     },
   },

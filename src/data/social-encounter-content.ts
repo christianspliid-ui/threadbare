@@ -15,6 +15,7 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import {
@@ -161,7 +162,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             id: 'alliance_standing',
             kind: 'reputation',
             title: 'Alliance Standing',
-            detail: 'By now {target} has updated {target:their} read on {name}. Trust is either forming or was tested and found wanting.',
+            detail: '{target} thinks differently of {name} now.',
             polarity: 'mixed',
           },
         ],
@@ -185,7 +186,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.forge_alliance',
                 delayTicks: 24,
-                seedLabel: 'New ally calls in a favor from {name}',
+                seedLabel: '{name}\'s new ally needs a favor.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
@@ -209,7 +210,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.investigate_reputation',
                 delayTicks: 18,
-                seedLabel: 'Slighted party studies {name}\'s reputation before the next meeting',
+                seedLabel: 'The one who was slighted is asking around about {name}.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'heart.negative', delta: 1 },
@@ -348,7 +349,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.establish_patronage',
                 delayTicks: 18,
-                seedLabel: 'New member seeks guidance from {name} — the recruiter\'s first obligation',
+                seedLabel: 'The new recruit has come to {name} with a question.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
@@ -894,7 +895,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.negotiate_deal',
                 delayTicks: 30,
-                seedLabel: 'Counterparty seeks to renegotiate terms of prior deal with {name}',
+                seedLabel: 'The other side wants to reopen the deal with {name}.',
               },
               { kind: 'reputation_tally', key: 'gold.positive', delta: 1 },
             ],
@@ -1094,7 +1095,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.forge_alliance',
                 delayTicks: 12,
-                seedLabel: 'Target acts on persuasion — follow-up encounter with {name}',
+                seedLabel: 'The one {name} talked round has done it, and comes to say so.',
               },
               { kind: 'reputation_tally', key: 'heart.positive', delta: 1 },
             ],
@@ -1111,7 +1112,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.intimidate',
                 delayTicks: 20,
-                seedLabel: 'Target reverses prior commitment — confronts {name} over the persuasion',
+                seedLabel: 'The one {name} talked round has had second thoughts.',
               },
               { kind: 'reputation_tally', key: 'heart.negative', delta: 1 },
             ],
@@ -1246,21 +1247,26 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'An intimidation in {location}. Either {target} yielded or didn\'t — ' +
-          'either way, they now have a mark that affects how they relate to {name}.',
+          '{target} gave in to {name} in {location}, and will not forget how it was done.',
+        outcomeEffects: lossMark('Made a threat that did not work', ['social']),
+        byOutcome: lossBands({
+          overview:
+            '{target} refused {name} in {location}, and now knows what {name} will try.',
+        }),
         changes: [
+          lostRow('social_intimidate_lost', 'An Empty Threat', '{target} is telling people that {name}\'s threats come to nothing.', 'telling people'),
           {
-            id: 'intimidation_record',
+            id: 'intimidation_record', endsIn: 'won',
             kind: 'reputation',
             title: 'Intimidation Record',
-            detail: 'Successful intimidation builds shadow reputation and plants a fear-debt. Failed intimidation exposes vulnerability.',
+            detail: 'People in {location} have heard that {name} gets {their} way by threats.',
             polarity: 'mixed',
           },
         ],
-        reactionPrompt: 'What does the target carry from this encounter — compliance or resistance?',
+        reactionPrompt: 'What does {target} carry away from this?',
         reactions: [
           {
-            id: 'intimidate_mark_fear',
+            id: 'intimidate_mark_fear', endsIn: 'won',
             label: 'Compliance — and {target} is now waiting for a moment to reverse it safely.',
             intent:
               'Coerced compliance is temporary. {target} accepted the terms but is already looking ' +
@@ -1284,7 +1290,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.challenge_duel',
                 delayTicks: 36,
-                seedLabel: 'Cowed target seeks confrontation with {name} once balance shifts',
+                seedLabel: 'The one {name} frightened is waiting for a better day.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'iron.positive', delta: 1 },
@@ -1292,7 +1298,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'intimidate_mark_defiance',
+            id: 'intimidate_mark_defiance', endsIn: 'lost',
             label: 'Refusal — and {target} now knows {name} attempted it.',
             intent:
               'Failed intimidation does not end the relationship. It reshapes it. ' +
@@ -1449,7 +1455,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.investigate_reputation',
                 delayTicks: 40,
-                seedLabel: 'Target begins to suspect something is wrong — investigates {name}\'s story',
+                seedLabel: 'Somebody is checking whether {name}\'s story holds.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'shadow.positive', delta: 1 },
@@ -1632,7 +1638,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.forge_alliance',
                 delayTicks: 15,
-                seedLabel: 'Witnessed duelist seeks {name} after public victory — respect opens doors',
+                seedLabel: 'The one who lost the duel would rather have {name} as a friend.',
               },
               { kind: 'reputation_tally', key: 'iron.positive', delta: 2 },
             ],
@@ -1662,7 +1668,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.challenge_duel',
                 delayTicks: 48,
-                seedLabel: 'Defeated duelist seeks rematch when their position has recovered',
+                seedLabel: 'The one who lost the duel is training for another.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'iron.negative', delta: 1 },
@@ -1814,7 +1820,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.investigate_reputation',
                 delayTicks: 30,
-                seedLabel: 'Sabotage damage surfaces — target investigates, {name} is a possible suspect',
+                seedLabel: 'The sabotage has been found, and {name} is on the list of names.',
               },
               { kind: 'reputation_tally', key: 'shadow.positive', delta: 1 },
             ],
@@ -2132,7 +2138,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.persuade',
                 delayTicks: 24,
-                seedLabel: 'Patron {name} calls on client to repay their debt with an action',
+                seedLabel: 'A favor is owed to {name}, and it is time to ask for it.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'gold.positive', delta: 1 },
@@ -2156,7 +2162,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.forge_alliance',
                 delayTicks: 18,
-                seedLabel: 'Grateful client introduces {name} to their own network — alliance opportunity',
+                seedLabel: 'The one {name} helped has friends who want to meet.',
                 inheritContext: true,
               },
               { kind: 'reputation_tally', key: 'gold.positive', delta: 2 },
@@ -2362,7 +2368,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.political_leverage',
                 delayTicks: 48,
-                seedLabel: 'Target deploys counter-leverage against {name} once position is recovered',
+                seedLabel: 'The one {name} leaned on is looking for something to lean back with.',
               },
               { kind: 'reputation_tally', key: 'shadow.negative', delta: 1 },
             ],
@@ -2514,7 +2520,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.recruit_faction',
                 delayTicks: 24,
-                seedLabel: 'Founded group reaches critical mass — {name} is called to guide next expansion',
+                seedLabel: 'The group {name} founded has grown, and asks what comes next.',
               },
               { kind: 'reputation_tally', key: 'heart.positive', delta: 2 },
             ],
@@ -2531,7 +2537,7 @@ export const SOCIAL_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed',
                 templateId: 'social.political_leverage',
                 delayTicks: 30,
-                seedLabel: 'Former founder-member uses the fracture against {name} politically',
+                seedLabel: 'An old founder is telling their side of the split, and it is not kind to {name}.',
               },
               { kind: 'reputation_tally', key: 'heart.negative', delta: 1 },
             ],

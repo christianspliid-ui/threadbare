@@ -137,7 +137,7 @@ describe('THR-2208 — mandateDeedForChapter', () => {
     const deed = mandateDeedForChapter(state, chapter({ mandateSphereSpend: { mind: 2 } }), { sphereAffinity: 'mind' }, 'Kael Thornweaver', 40);
     expect(deed?.credits[0]).toMatchObject({ sphere: 'mind', points: MANDATE_DEED_BASE_POINTS + 2 * MANDATE_DEED_POINTS_PER_ESSENCE });
     // The row says the points (2026-12-26): "far" for 4 of 155 read as a lie beside the bar.
-    expect(deed?.change.detail).toBe(`Kael Thornweaver's deed raised your Mandate by ${mandateDeedPointsWord(MANDATE_DEED_BASE_POINTS + 2 * MANDATE_DEED_POINTS_PER_ESSENCE)} in Mind.`);
+    expect(deed?.change.detail).toBe(`Kael Thornweaver's deed raised Remembrance by ${mandateDeedPointsWord(MANDATE_DEED_BASE_POINTS + 2 * MANDATE_DEED_POINTS_PER_ESSENCE)} in Mind.`);
   });
 
   it('an unthreaded mortal credits nothing', () => {
@@ -172,7 +172,7 @@ describe('THR-2208 — the Mandate folds deeds and reads the last day', () => {
     expect(MANDATE_TREND_WORD[row.trend]).toBe('Rising');
     expect(INSPECTOR_WORDS.mandateTrend[row.trend]).toBe('Rising');
     expect(row.recentDeedLines).toHaveLength(1);
-    expect(row.recentDeedLines[0]).toMatch(/^Kael Thornweaver's deed raised your Mandate by [\d.]+ in Mind\.$/);
+    expect(row.recentDeedLines[0]).toMatch(/^Kael Thornweaver's deed raised Remembrance by [\d.]+ in Mind\.$/);
 
     state = step(state, 40 + MANDATE_TREND_WINDOW_TICKS);
     expect(state.mandateState?.recentLedgerDelta).toBe(0);
@@ -187,7 +187,7 @@ describe('THR-2208 — the Mandate folds deeds and reads the last day', () => {
     state = step(state, 40, { pendingMandateCredits: credits });
     const points = credits.reduce((sum, c) => sum + c.points, 0);
     const line = selectMandateRow(state)?.recentDeedLines[0] ?? '';
-    expect(line).toMatch(/^Kael Thornweaver's deed raised your Mandate by [\d.]+ in Mind\.$/);
+    expect(line).toMatch(/^Kael Thornweaver's deed raised Remembrance by [\d.]+ in Mind\.$/);
     expect(line).not.toContain('far');
     expect(points).toBeGreaterThan(0);
   });
@@ -216,7 +216,7 @@ describe('THR-2208 — trend, window and lines', () => {
   });
 
   it('the card hint is the plan\'s exact text', () => {
-    expect(MANDATE_CARD_HINT).toBe('Counts toward your Mandate.');
+    expect(MANDATE_CARD_HINT).toBe('Counts toward Remembrance.');
   });
 });
 

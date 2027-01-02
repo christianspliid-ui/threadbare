@@ -154,7 +154,7 @@ export const OPENING_REVEAL_TABLE: readonly OpeningRevealRow[] = [
   { surface: 'rivals', trigger: { kind: 'rival_acted' }, newLabel: 'Rivals' },
   // THR-2265: the Mandate arrives with its first mention — the Seat gift or the first
   // Aftermath that credits it — and jumps the queue, so the row is on screen when the
-  // words "raised your Mandate" are.
+  // words "raised Remembrance" are.
   { surface: 'mandate', trigger: { kind: 'mandate_named' }, newLabel: 'Mandates', jumpsQueue: true },
   // 2026-12-26: the Doom comes with the Mandate, the two clocks of one race. It waited
   // for the Seat gift and then its turn behind five panels, while the rail already said

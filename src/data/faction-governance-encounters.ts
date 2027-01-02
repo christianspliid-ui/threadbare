@@ -408,7 +408,7 @@ export const FACTION_INHERITANCE_TEMPLATE: UnifiedActionTemplate = {
               encounterFamily: 'faction_internal_pressure',
               delayTicks: 6,
               priority: 0.70,
-              seedLabel: 'first act as leader: the faction tests its new seat',
+              seedLabel: 'A new leader gives a first order, and the others watch who obeys.',
             },
           ],
           closeAfterSelection: true,

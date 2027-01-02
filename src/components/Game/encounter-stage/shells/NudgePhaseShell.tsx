@@ -960,8 +960,8 @@ export function NudgePhaseShell({
               <Tooltip
                 id={`ui.forecast.${hand.forecast.tier}`}
                 {...(stepLine && hand.cards.length > 0
-                  ? { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${stepLine} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
-                  : { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() })}
+                  ? { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${stepLine} ${phase.baseSumLine ?? getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() }
+                  : { desc: `${forecastExactLine(hand.forecast.probability, hand.baseForecast.probability)} ${forecastShortfallLine(hand.baseForecast.probability, phase.baseShortfall)} ${phase.baseSumLine ?? getUITooltip(`ui.forecast.${hand.forecast.tier}`)?.desc ?? ''}`.trim() })}
               >
                 <span
                   {...(stepLine && hand.cards.length > 0 ? { 'data-testid': 'nudge-hand-step', 'data-step-line': stepLine } : {})}

@@ -14,6 +14,7 @@
  * ledgers change the stakes of Covenant work).
  */
 
+import { lossBands, lossMark, lostRow } from './ending-bands';
 import type { AftermathOutcomeOverride, UnifiedActionTemplate } from '../types/unifiedAction';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
 import type { FactionEncounterMeta } from '../types/faction';
@@ -170,7 +171,7 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.excavate_archive',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 2,
-                seedLabel: 'Incomplete ruin entry at {location} warrants a senior excavation survey',
+                seedLabel: 'The ruin at {location} was only half searched.',
                 inheritContext: true, // the same ruin entry continues
               },
               { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
@@ -302,7 +303,7 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.decipher_prophecy',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS,
-                seedLabel: 'Translation at {location} contains implications a senior scholar should assess',
+                seedLabel: 'A line in the translation from {location} needs an older scholar\'s eyes.',
                 inheritContext: true, // the same translation thread
               },
               { kind: 'reputation_tally' as const, key: 'star.positive', delta: 1 },
@@ -383,14 +384,19 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
       variants: {},
       fallback: {
         overview:
-          'The volume is back — or its absence is properly recorded for the first time. ' +
-          'The Covenant updates the annal either way.',
+          'The missing volume is back on its shelf, and the Covenant has closed the gap in the annal.',
+        outcomeEffects: lossMark('Broke the binding of a recovered tome', ['lk']),
+        byOutcome: lossBands({
+          overview:
+            'The missing volume is back with a broken binding. The Covenant is listing what was lost from it.',
+        }),
         changes: [
+          lostRow('lk_quest_recover_tome_lost', 'The Broken Binding', 'The Covenant wrote down whose hands the binding broke in.', 'wrote down'),
           {
             id: 'tome_recovered',
             kind: 'item',
             title: 'Volume Located',
-            detail: 'A missing tome is either returned or its fate entered in the annal.',
+            detail: 'The missing volume has been found.',
             polarity: 'gain',
           },
         ],
@@ -444,7 +450,7 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.compose_treatise',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS,
-                seedLabel: 'Recovered tome at {location} contains material worth a full treatise',
+                seedLabel: 'The book found at {location} deserves more than one reading.',
                 inheritContext: true, // the SAME tome
               },
               { kind: 'reputation_tally' as const, key: 'eye.positive', delta: 1 },
@@ -452,7 +458,7 @@ export const LOREKEEPERS_COVENANT_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] =
             closeAfterSelection: true,
           },
           {
-            id: 'lk.tome.pass',
+            id: 'lk.tome.pass', endsIn: 'won',
             label: 'Let the recovery stand. The annal has what it needs.',
             intent: 'The hole is closed. That is enough.',
             effects: [],
@@ -865,7 +871,7 @@ export const LOREKEEPERS_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.elite.cosmic_revelation',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 2,
-                seedLabel: 'Deciphered prophecy at {location} contains an implication only a cosmic-scale investigation can resolve',
+                seedLabel: 'The prophecy from {location} names a thing nobody here can check.',
                 inheritContext: true, // the SAME prophecy
               },
             ],
@@ -1010,7 +1016,7 @@ export const LOREKEEPERS_SENIOR_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.senior.compose_treatise',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS,
-                seedLabel: 'Archive excavated at {location} — contents warrant a full Covenant treatise',
+                seedLabel: 'The Covenant wants the archive from {location} written up in full.',
                 inheritContext: true, // the SAME archive contents
               },
             ],
@@ -1272,7 +1278,7 @@ export const LOREKEEPERS_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.elite.forbidden_library',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 4,
-                seedLabel: 'Forbidden library at {location} referenced a second restricted collection elsewhere',
+                seedLabel: 'A book at {location} mentions a second locked library.',
                 priority: 1.5,
               },
             ],
@@ -1411,7 +1417,7 @@ export const LOREKEEPERS_ELITE_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.elite.cosmic_revelation',
                 delayTicks: FACTION_PROSE_SEED_DELAY_QUEST_TICKS * 5,
-                seedLabel: 'Cosmic observation at {location} implies a second investigation is needed',
+                seedLabel: 'What was seen in the sky over {location} has to be seen twice.',
                 inheritContext: true, // the same observation thread
                 priority: 1.3,
               },
@@ -1582,13 +1588,17 @@ export const LOREKEEPERS_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The forum at {location} is in the record. The debate produced either a note or the absence of one — the Covenant records both outcomes.',
+          'Both accounts from the forum in {location} are dated and in the annal, with {name}\'s hand in the margin.',
+        byOutcome: lossBands({
+          overview:
+            'The forum in {location} is over, and {name}\'s entry lacks a name. The Covenant will ask for it.',
+        }),
         changes: [
           {
             id: 'debate_attended',
             kind: 'reputation',
             title: 'Forum Attended',
-            detail: 'The Covenant argued from the record. The record is unchanged or enlarged.',
+            detail: 'The Covenant argued from the record, and wrote the argument down.',
             polarity: 'mixed',
           },
         ],
@@ -1664,20 +1674,26 @@ export const LOREKEEPERS_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The exchange at {location} closed — or did not. The Covenant notes the outcome with the date and the hand that attended.',
+          '{name} traded the duplicate in {location}, and a gap in the annal is closed.',
+        outcomeEffects: lossMark('Offered a duplicate nobody needed', ['lk']),
+        byOutcome: lossBands({
+          overview:
+            'Nobody in {location} had what the annal needs. {name} carries the duplicate home.',
+        }),
         changes: [
+          lostRow('lk_social_manuscript_exchange_lost', 'The Duplicate', 'The other collectors know now that {name}\'s copy is not rare.', 'know now'),
           {
-            id: 'manuscript_exchanged',
+            id: 'manuscript_exchanged', endsIn: 'won',
             kind: 'reputation',
             title: 'Manuscript Exchange',
-            detail: 'A gap in the Covenant\'s annal may have closed. The exchange is entered.',
+            detail: 'One gap fewer in the Covenant\'s annal.',
             polarity: 'mixed',
           },
         ],
         reactionPrompt: 'What does the god take from the exchange?',
         reactions: [
           {
-            id: 'lk.manu.record',
+            id: 'lk.manu.record', endsIn: 'won',
             label: 'Enter what was received. An exchange that closes a gap is worth a dated entry.',
             intent:
               'You enter what the Covenant received — not the object, but the entry it filled. ' +
@@ -1697,7 +1713,7 @@ export const LOREKEEPERS_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'lk.manu.seed',
+            id: 'lk.manu.seed', endsIn: 'lost',
             label: 'Mark the gap that could not close. The right manuscript is somewhere — and worth finding.',
             intent:
               'The exchange failed because the Covenant does not yet hold what the other hand needs. ' +
@@ -1707,7 +1723,7 @@ export const LOREKEEPERS_SOCIAL_TEMPLATES: UnifiedActionTemplate[] = [
                 kind: 'encounter_seed' as const,
                 templateId: 'lk.quest.recover_tome',
                 delayTicks: FACTION_PROSE_SEED_DELAY_SOCIAL_TICKS,
-                seedLabel: 'Manuscript exchange at {location} failed — the needed volume must be recovered',
+                seedLabel: 'The manuscript was not traded at {location}. It will have to be fetched.',
                 inheritContext: true, // the SAME volume must be recovered
               },
             ],

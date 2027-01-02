@@ -400,7 +400,7 @@ const FORMAL_CHANNEL_AFTERMATH = {
           encounterFamily: 'liminal.quest',
           delayTicks: 25,
           priority: 1.0,
-          seedLabel: '{cast:patron} — patron relationship deepens into ongoing thread',
+          seedLabel: '{cast:patron} would like to be called on again.',
         },
       ],
       closeAfterSelection: true,

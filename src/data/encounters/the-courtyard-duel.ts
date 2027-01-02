@@ -486,7 +486,7 @@ const MANIPULATE_TERMS_AFTERMATH = {
           encounterFamily: 'liminal.quest',
           delayTicks: 30,
           priority: 1.0,
-          seedLabel: 'The dormant accusation resurfaces — {cast:challenger} seeks second satisfaction',
+          seedLabel: '{cast:challenger} has not let the accusation go, and wants a second duel.',
         },
       ],
       closeAfterSelection: true,

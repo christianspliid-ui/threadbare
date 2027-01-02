@@ -332,8 +332,16 @@ export interface EncounterAftermathMagnitude {
  */
 export type EncounterAftermathStoryWeight = 'incidental' | 'beat';
 
+/**
+ * Which ending a row or an answer belongs to. An ending shared by a win and a loss
+ * kept answers written for one of them ("The rank is earned") on both; a tagged one
+ * shows only on its own side. Absent: true on both.
+ */
+export type AftermathEnding = 'won' | 'lost';
+
 export interface EncounterAftermathChange {
   readonly id: string;
+  readonly endsIn?: AftermathEnding;
   readonly kind: EncounterAftermathChangeKind;
   readonly title: string;
   readonly detail: string;
@@ -1743,6 +1751,7 @@ export interface PlantedAppointment {
 
 export interface EncounterAftermathReaction {
   readonly id: string;
+  readonly endsIn?: AftermathEnding;
   readonly label: string;
   readonly intent?: string;
   readonly effects: readonly EncounterAftermathReactionEffect[];
@@ -2602,13 +2611,25 @@ export function applyAftermathOutcomeBand(
 ): AftermathVariant {
   if (!outcome) return variant;
   const band = variant.byOutcome?.[outcome];
-  if (!band) return variant;
-  return {
+  if (!band) return keepEnding(variant, outcome);
+  return keepEnding({
     ...variant,
     overview: band.overview ?? variant.overview,
     changes: band.changes ?? variant.changes,
     reactionPrompt: band.reactionPrompt ?? variant.reactionPrompt,
     reactions: band.reactions ?? variant.reactions,
+  }, outcome);
+}
+
+/** Drop the rows and answers tagged for the other ending. Untouched when none is. */
+function keepEnding(variant: AftermathVariant, outcome: UnifiedActionOutcome): AftermathVariant {
+  const other: AftermathEnding = LOSS_OUTCOMES.has(outcome) ? 'won' : 'lost';
+  const tagged = (x: { readonly endsIn?: AftermathEnding }) => x.endsIn === other;
+  if (!variant.changes?.some(tagged) && !variant.reactions?.some(tagged)) return variant;
+  return {
+    ...variant,
+    changes: variant.changes.filter(c => !tagged(c)),
+    reactions: variant.reactions?.filter(r => !tagged(r)),
   };
 }
 

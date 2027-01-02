@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * THR-2265 — browser-verify substitution (jsdom-render): the Mandate rail row and
- * the card's "Counts toward your Mandate." line, on the real hook and the real
+ * the card's "Counts toward Remembrance." line, on the real hook and the real
  * card shell.
  *
  * - `useOpeningReveal`: on the render where The First's chapter first credits the
@@ -115,7 +115,7 @@ function renderCard(state: GameState): void {
   render(<NudgePhaseShell phase={phase} onCommit={() => {}} />);
 }
 
-describe('THR-2265 · the card says "Counts toward your Mandate." only once the row can be on screen', () => {
+describe('THR-2265 · the card says "Counts toward Remembrance." only once the row can be on screen', () => {
   it('renders no Mandate line before the Mandate is named', () => {
     renderCard(staged({ tick: 15 }));
     expect(screen.queryByLabelText(MANDATE_CARD_HINT)).toBeNull();

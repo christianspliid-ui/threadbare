@@ -136,7 +136,7 @@ describe('THR-2249 — mandateCastForPlace', () => {
     const out = mandateCastForPlace(makeState(), cast(), { sphereAffinity: 'mind' }, 40);
     expect(out?.credits).toEqual([expect.objectContaining({ entityId: 'shrine', sphere: 'mind', points: 3 * MANDATE_CAST_POINTS_PER_ESSENCE, source: 'cast' })]);
     expect(out?.change.title).toBe(MANDATE_DEED_TITLE);
-    expect(out?.change.detail).toBe('Your hand on Shrine of Ash raised your Mandate in Mind.');
+    expect(out?.change.detail).toBe('Your hand on Shrine of Ash raised Remembrance in Mind.');
     expect(out?.change.detail).not.toMatch(/\d/);
   });
 
@@ -155,8 +155,8 @@ describe('THR-2249 — mandateCastForPlace', () => {
 
   it('a nameless place reads the fallback', () => {
     const out = mandateCastForPlace(makeState(), cast({ targetId: 'nameless' }), { sphereAffinity: 'mind' }, 40);
-    expect(out?.change.detail).toBe(`Your hand on ${MANDATE_CAST_PLACE_FALLBACK} raised your Mandate in Mind.`);
-    expect(mandateCastDeedLine('  ', 'Order')).toBe('Your hand on a place you hold raised your Mandate in Order.');
+    expect(out?.change.detail).toBe(`Your hand on ${MANDATE_CAST_PLACE_FALLBACK} raised Remembrance in Mind.`);
+    expect(mandateCastDeedLine('  ', 'Order')).toBe('Your hand on a place you hold raised Remembrance in Order.');
   });
 
   it('credits nothing for a mortal target, a missing target, a non-player source, or another actor', () => {

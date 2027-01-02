@@ -26,6 +26,7 @@
  * NFP #1: All difficulty values are named constants (Tunability).
  */
 
+import { lossBands } from './ending-bands';
 import type { ActionStep, AftermathVariant, UnifiedActionTemplate } from '../types/unifiedAction';
 import type { FightResult } from '../types/fight';
 import { ENCOUNTER_TYPE_MOTIVATIONS } from '../types/encounter';
@@ -419,9 +420,11 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The lair near {location} is what {name} made it — emptied, or not. ' +
-          'Either outcome leaves a residue: the corpse that needs handling, ' +
-          'or the beast that has now seen a hunter and survived.',
+          'The beast near {location} is dead and its lair is empty. There is a carcass to deal with before others smell it.',
+        byOutcome: lossBands({
+          overview:
+            'The beast near {location} still has its lair, and it has {name}\'s blood on the floor. It will know the smell again.',
+        }),
         changes: [
           {
             id: 'minor_hunt_outcome',
@@ -434,7 +437,14 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does the god take from the engagement?',
         reactions: [
           {
-            id: 'minor_hunt_record_kill',
+            id: 'minor_hunt_unfinished', endsIn: 'lost',
+            label: 'The lair is still there.',
+            intent: '{name} knows the way in now, and what waits at the end of it.',
+            effects: [],
+            closeAfterSelection: true,
+          },
+          {
+            id: 'minor_hunt_record_kill', endsIn: 'won',
             label: 'Mark this as the work the world expects of {name}.',
             intent:
               'Beast-hunting is repetition. One lair is a chore; ten is a profession. ' +
@@ -449,7 +459,7 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'minor_hunt_seed_return',
+            id: 'minor_hunt_seed_return', endsIn: 'won',
             label: 'The lair will not stay empty.',
             intent:
               'Wilderness fills the spaces hunters clear. ' +
@@ -467,7 +477,7 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'minor_hunt_creature_lore',
+            id: 'minor_hunt_creature_lore', endsIn: 'won',
             label: '{name} learned how this kind of beast dies.',
             intent:
               'There is a way the body folded that {name} did not see coming, and a way the breath went out ' +
@@ -584,14 +594,17 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'The wilds at {location} have either lost a predator or gained a memory. ' +
-          'Wilderness keeps its own ledger, separate from human reckoning, and the entry has been made.',
+          'The predator near {location} broke off and will think twice about this trail.',
+        byOutcome: lossBands({
+          overview:
+            'The predator near {location} went to ground with {name}\'s blood on it. {name} will limp for a while.',
+        }),
         changes: [
           {
             id: 'ambush_outcome',
             kind: 'reputation_tally',
             title: 'Predator Ledger',
-            detail: 'A wilderness encounter, one way or another. The wilds know whether {name} is prey or peer.',
+            detail: 'The beast has met {name} once and will know {name} again.',
             polarity: 'mixed',
           },
         ],
@@ -924,9 +937,11 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
       variants: {},
       fallback: {
         overview:
-          'A settlement has been hit by a horde. ' +
-          'Whether {location} survived or did not, the region\'s weather has changed; ' +
-          'omens shift around the news of it for a long time afterward.',
+          '{location} stands. The horde broke on {name}\'s line, and whole streets are dark tonight.',
+        byOutcome: lossBands({
+          overview:
+            'The horde took {location}. {name} got out through the back alleys with whoever could still run.',
+        }),
         changes: [
           {
             id: 'horde_raid_outcome',
@@ -939,7 +954,7 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
         reactionPrompt: 'What does the god send into the world from this?',
         reactions: [
           {
-            id: 'horde_raid_emit_heroism',
+            id: 'horde_raid_emit_heroism', endsIn: 'won',
             label: 'The defense was a story worth carrying.',
             intent:
               'Successful defenses against hordes do something to the regional weather. ' +
@@ -958,7 +973,7 @@ export const MONSTER_ENCOUNTER_TEMPLATES: UnifiedActionTemplate[] = [
             closeAfterSelection: true,
           },
           {
-            id: 'horde_raid_emit_atrocity',
+            id: 'horde_raid_emit_atrocity', endsIn: 'lost',
             label: 'A settlement was lost. The region knows.',
             intent:
               'A devastated settlement stains the regional fabric in a way that does not wash out for years. ' +
