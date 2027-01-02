@@ -4181,7 +4181,7 @@ function fireResolvedActionTriggers(
  * ending) or the derived overview. Shared by the rolled route and the fight's
  * no-roll end (THR-1538). No-op for an unresolved action.
  */
-function withResolvedAftermathSummary(
+export function withResolvedAftermathSummary(
   finalAction: UnifiedAction,
   action: UnifiedAction,
   template: UnifiedActionTemplate,
@@ -4217,10 +4217,13 @@ function withResolvedAftermathSummary(
       ?? buildEncounterAftermathReactions(template);
     // THR-1964 — the first line says what decided the ending, authored or derived.
     const resolvedSteps = causeLineSteps(finalAction, template);
+    // Agent round 26: the notice "Veshkar won First Devotion, at a price." is this line, and it
+    // missed the rule the Chronicle's line already followed (`GOD_CAST_AT_COST_READS_WON`).
+    const toldBand = (world ? reportedBand(world.state, finalAction.actorId, finalAction.outcome) : undefined) ?? finalAction.outcome;
     const causeLine = buildAftermathCauseLine({
       actorName: currentActorName,
       templateName: title,
-      outcome: finalAction.outcome,
+      outcome: toldBand,
       steps: resolvedSteps,
     });
     // 2026-12-16 — a lost ending says what was learned once, not a boon per Reach.
@@ -4229,7 +4232,7 @@ function withResolvedAftermathSummary(
       : changes, finalAction.outcome, currentActorName);
     // THR-1964 — an "at a price" ending always names its price.
     const priceRow = priceRowFor({
-      outcome: finalAction.outcome,
+      outcome: toldBand,
       actorId: finalAction.actorId,
       actorName: currentActorName,
       changes: summaryChanges,
