@@ -79,7 +79,7 @@ Reordered 2026-12-11; `story-repeats` watches the struck goal "a story is never 
 
 Scorecard rows with no goal. Promote one when it turns red and matters more than a goal above.
 
-- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.7 of 4 (rounds in `rounds.json`). Round 10 (12-28): maybe-yes, maybe-yes, maybe. Round 11 (12-28, new clock): maybe-yes, maybe, maybe-no; the skimmer lost seven rolls of seven on good odds (the model wins 22 of 23).
+- **Would they keep playing** (`christian-verdict`, `agent-verdict`): the judges of everything above. Agent players stand at 2.7 of 4 (round 21, `rounds.json`).
 - **The engine keeps up** (`same-seed`, `tick-cost`, `nightly-tests`): a tick costs 119 ms and gets 1.6 times slower over a run. `agent_decision` (ambitions finding targets, `findValidTargets`) and `unified_action_progress` are the large phases; the distance matrix rebuilds 374 times in 520 ticks; nobody has asked whether the world should hold twice as many people by year two. Frame rate on a real graphics card is still unmeasured.
 - **Names keep the tone** (`name-leaks`): "Horsepolis" beside "Wraithwood"; a seed label that prints `{location}` unfilled.
 - **Written scenes that play**: 36% of drawable scenes never played in three worlds (Content tab).
@@ -96,6 +96,7 @@ Fix when the screen is open anyway.
 - Round 26 (maybe, maybe-yes, maybe-no; notes in `/mnt/project-files/director/agent-play-26/`): no crash; round 25's lean line, move banner and growing hand not seen again. Open: Continue jumps 40 px a second after the ending shows (two missed it); a Needs you row that cannot be opened; the goal found at minute 12 by hover; the first map says nothing to do; the skimmer never below 95.
 - 12-24: The Stone's Judgement plants "a generation has passed" 50 ticks later, on any fellowship errand; a prayer line names an altar anywhere (`card-answer-content.ts`).
 - Numbers one hover away (veteran player): boon size, upkeep per tick, what an origin, flaw or path does.
+- Round 17: a card-bound mortal is stuck on Lives on, and "Strengthen it first" names no way; the Civic Guard win never says if he joined; "Good at" lists Clumsy.
 
 ## The director's loop
 
